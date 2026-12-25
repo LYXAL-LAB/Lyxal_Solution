@@ -1,0 +1,943 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur pipedrive (lot C11 a ; plan
+# §17.38). API de Pipedrive, versions 2 (affaires, personnes, organisations, produits, activités,
+# projets) et 1 (ce que la version 2 n'offre pas : pistes, notes, fichiers, courriels, filtres,
+# objectifs), générée depuis les deux descriptions OpenAPI du fournisseur, puis relue (plan §6.3).
+#
+# Spécification lue : répertoire des deux descriptions publiées
+# (https://developers.pipedrive.com/docs/api/v1/openapi.yaml et
+# https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml), converties en JSON indenté de
+# 2 espaces, clés triées, sous les noms openapi-v1.json et openapi-v2.json. Seule correction :
+# l'adresse servers de la version 1 (https://api.pipedrive.com/v1) écrite
+# https://api.pipedrive.com/api/v1, chemin de l'adresse de l'entreprise que la documentation
+# recommande (« Requests »). Aucune licence déclarée : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/pipedrive --spec <répertoire>
+#
+# Entreprise choisie à la connexion (étiquette d'adresse company de connector.json :
+# <entreprise>.pipedrive.com).
+
+# Opération écrite à la main (functions/pipedrive.surql) : essai et « qui suis-je » (GET /v1/users/me)
+keep = ["user_whoami"]
+
+# Une seule des portées listées par une opération suffit (lecture ou accès complet)
+scopes_any = true
+
+[connector]
+id = "pipedrive"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm"]
+documentation = "https://developers.pipedrive.com/docs/api/v1"
+base_url = "https://{company}.pipedrive.com/api"
+host_suffixes = ["pipedrive.com"]
+
+[source]
+url = "https://developers.pipedrive.com/docs/api/v1/openapi.yaml et openapi-v2.yaml (non recopiées)"
+license = "aucune licence déclarée : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Moyens : jeton d'API de la personne (en-tête x-api-token), OAuth 2.0 par code (PKCE S256, client
+# en Basic). Les portées sont fixées dans l'application chez Pipedrive ; la réponse du point de
+# jeton rend celles qui sont accordées, séparées par des virgules
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-api-token" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://oauth.pipedrive.com/oauth/authorize", token_url = "https://oauth.pipedrive.com/oauth/token", revoke_url = "https://oauth.pipedrive.com/oauth/revoke", pkce = "S256", client_auth = "client_secret_basic", scope_separator = ",", default_scopes = ["base"] },
+]
+
+[exclude]
+"GET /v1/activityFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/billing/subscriptions/addons" = "abonnement de l'entreprise : hors du périmètre de la première version"
+"POST /v1/callLogs" = "réservée aux applications de téléphonie de la place de marché (portée phone-integration)"
+"GET /v1/callLogs" = "réservée aux applications de téléphonie de la place de marché (portée phone-integration)"
+"DELETE /v1/callLogs/{id}" = "réservée aux applications de téléphonie de la place de marché (portée phone-integration)"
+"GET /v1/callLogs/{id}" = "réservée aux applications de téléphonie de la place de marché (portée phone-integration)"
+"POST /v1/callLogs/{id}/recordings" = "réservée aux applications de téléphonie de la place de marché (portée phone-integration)"
+"POST /v1/channels" = "réservée aux applications de messagerie de la place de marché (portée messengers-integration), dépréciée"
+"DELETE /v1/channels/{id}" = "réservée aux applications de messagerie de la place de marché (portée messengers-integration), dépréciée"
+"POST /v1/channels/messages/receive" = "réservée aux applications de messagerie de la place de marché (portée messengers-integration), dépréciée"
+"DELETE /v1/channels/{channel-id}/conversations/{conversation-id}" = "réservée aux applications de messagerie de la place de marché (portée messengers-integration), dépréciée"
+"GET /v1/deals/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/deals/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/deals/{id}/followers/{follower_id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/dealFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/dealFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/dealFields" = "champs personnalisés : opérations de la version 2 reprises"
+"GET /v1/dealFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/dealFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"PUT /v1/dealFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/files" = "envoi de fichier en multipart, non repris"
+"DELETE /v1/filters" = "suppression de plusieurs filtres à la fois, résultat rendu pour l'ensemble : suppression d'un seul filtre reprise"
+"GET /v1/leads/search" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/legacyTeams" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"POST /v1/legacyTeams" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"GET /v1/legacyTeams/{id}" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"PUT /v1/legacyTeams/{id}" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"GET /v1/legacyTeams/{id}/users" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"POST /v1/legacyTeams/{id}/users" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"DELETE /v1/legacyTeams/{id}/users" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"GET /v1/legacyTeams/user/{id}" = "équipes d'administration (ancienne forme) : hors du périmètre de la première version"
+"POST /v1/meetings/userProviderLinks" = "réservée aux applications de visioconférence de la place de marché (portée video-calls)"
+"DELETE /v1/meetings/userProviderLinks/{id}" = "réservée aux applications de visioconférence de la place de marché (portée video-calls)"
+"GET /v1/noteFields" = "description des champs fixes d'une note, sans usage"
+"GET /v1/oauth/authorize" = "parcours d'autorisation OAuth, fait par lyxal_connect"
+"POST /v1/oauth/token" = "parcours d'autorisation OAuth, fait par lyxal_connect"
+"GET /v1/organizations/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/organizations/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/organizations/{id}/followers/{follower_id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/organizationFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/organizationFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/organizationFields" = "champs personnalisés : opérations de la version 2 reprises"
+"GET /v1/organizationFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/organizationFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"PUT /v1/organizationFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/permissionSets" = "administration des droits des utilisateurs : hors du périmètre de la première version"
+"GET /v1/permissionSets/{id}" = "administration des droits des utilisateurs : hors du périmètre de la première version"
+"GET /v1/permissionSets/{id}/assignments" = "administration des droits des utilisateurs : hors du périmètre de la première version"
+"GET /v1/persons/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/persons/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/persons/{id}/followers/{follower_id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/persons/{id}/picture" = "envoi de fichier en multipart, non repris"
+"GET /v1/personFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/personFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/personFields" = "champs personnalisés : opérations de la version 2 reprises"
+"GET /v1/personFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/personFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"PUT /v1/personFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/products/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/products/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/products/{id}/followers/{follower_id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/productFields" = "champs personnalisés : opérations de la version 2 reprises"
+"GET /v1/productFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/productFields" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/productFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/productFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"PUT /v1/productFields/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/projects" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/projects" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/projects/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"PUT /v1/projects/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/projects/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/projects/{id}/archive" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/projects/boards" = "tableaux et phases des projets : opérations de la version 2 reprises"
+"GET /v1/projects/boards/{id}" = "tableaux et phases des projets : opérations de la version 2 reprises"
+"GET /v1/projects/phases" = "tableaux et phases des projets : opérations de la version 2 reprises"
+"GET /v1/projects/phases/{id}" = "tableaux et phases des projets : opérations de la version 2 reprises"
+"GET /v1/projectTemplates" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/projectTemplates/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/roles" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"POST /v1/roles" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"DELETE /v1/roles/{id}" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"GET /v1/roles/{id}" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"PUT /v1/roles/{id}" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"DELETE /v1/roles/{id}/assignments" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"GET /v1/roles/{id}/assignments" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"POST /v1/roles/{id}/assignments" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"GET /v1/roles/{id}/settings" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"POST /v1/roles/{id}/settings" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"GET /v1/roles/{id}/pipelines" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"PUT /v1/roles/{id}/pipelines" = "administration des rôles des utilisateurs : hors du périmètre de la première version"
+"GET /v1/tasks" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/tasks" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/tasks/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"PUT /v1/tasks/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"DELETE /v1/tasks/{id}" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"POST /v1/users" = "administration des utilisateurs de l'entreprise (invitation, désactivation) : hors du périmètre de la première version"
+"GET /v1/users/me" = "écrite à la main (user_whoami)"
+"PUT /v1/users/{id}" = "administration des utilisateurs de l'entreprise (invitation, désactivation) : hors du périmètre de la première version"
+"GET /v1/users/{id}/followers" = "même opération dans la version 2 de l'API, reprise (moins coûteuse en jetons du budget quotidien)"
+"GET /v1/users/{id}/permissions" = "droits et réglages d'un utilisateur : hors du périmètre de la première version"
+"GET /v1/users/{id}/roleAssignments" = "droits et réglages d'un utilisateur : hors du périmètre de la première version"
+"GET /v1/users/{id}/roleSettings" = "droits et réglages d'un utilisateur : hors du périmètre de la première version"
+"GET /v1/userConnections" = "droits et réglages d'un utilisateur : hors du périmètre de la première version"
+"GET /v1/userSettings" = "droits et réglages d'un utilisateur : hors du périmètre de la première version"
+"POST /v1/webhooks" = "reçoit le mot de passe d'accès au point d'arrivée (http_auth_password) : un secret ne passe jamais par une opération"
+"DELETE /v2/deals/{id}/products" = "plusieurs éléments à la fois, résultat rendu par élément : opération d'un seul élément reprise"
+"POST /v2/deals/{id}/products/bulk" = "plusieurs éléments à la fois, résultat rendu par élément : opération d'un seul élément reprise"
+"GET /v2/persons/{id}/picture" = "ne rend que des adresses d'image, ouvertes sans connexion (signée pour 7 jours pour un produit) : une adresse signée ne passe jamais par une opération"
+"GET /v2/products/{id}/images" = "ne rend que des adresses d'image, ouvertes sans connexion (signée pour 7 jours pour un produit) : une adresse signée ne passe jamais par une opération"
+"POST /v2/products/{id}/images" = "envoi de fichier en multipart, non repris"
+"PUT /v2/products/{id}/images" = "envoi de fichier en multipart, non repris"
+
+[services.map]
+Activities = "activities"
+ActivityFields = "activities"
+ActivityTypes = "activities"
+Deals = "deals"
+DealProducts = "deals"
+DealInstallments = "deals"
+DealFields = "deal_fields"
+DealProductFields = "deal_fields"
+Leads = "leads"
+LeadLabels = "leads"
+LeadSources = "leads"
+LeadFields = "leads"
+Persons = "persons"
+PersonFields = "persons"
+Organizations = "organizations"
+OrganizationFields = "organizations"
+OrganizationRelationships = "organizations"
+Products = "products"
+ProductFields = "products"
+Pipelines = "pipelines"
+Stages = "pipelines"
+Projects = "projects"
+ProjectTemplates = "projects"
+ProjectFields = "projects"
+ProjectBoards = "projects"
+ProjectPhases = "projects"
+Tasks = "projects"
+Notes = "notes"
+Files = "files"
+Mailbox = "mailbox"
+Filters = "filters"
+Goals = "goals"
+ItemSearch = "search"
+Recents = "search"
+Users = "users"
+Currencies = "users"
+Webhooks = "webhooks"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.activities]
+fr = "Activités"
+en = "Activities"
+
+[services.labels.deals]
+fr = "Affaires"
+en = "Deals"
+
+[services.labels.deal_fields]
+fr = "Champs des affaires"
+en = "Deal fields"
+
+[services.labels.leads]
+fr = "Pistes"
+en = "Leads"
+
+[services.labels.persons]
+fr = "Personnes"
+en = "Persons"
+
+[services.labels.organizations]
+fr = "Organisations"
+en = "Organizations"
+
+[services.labels.products]
+fr = "Produits"
+en = "Products"
+
+[services.labels.pipelines]
+fr = "Pipelines et étapes"
+en = "Pipelines and stages"
+
+[services.labels.projects]
+fr = "Projets"
+en = "Projects"
+
+[services.labels.notes]
+fr = "Notes"
+en = "Notes"
+
+[services.labels.files]
+fr = "Fichiers"
+en = "Files"
+
+[services.labels.mailbox]
+fr = "Courriels"
+en = "Mailbox"
+
+[services.labels.filters]
+fr = "Filtres"
+en = "Filters"
+
+[services.labels.goals]
+fr = "Objectifs"
+en = "Goals"
+
+[services.labels.search]
+fr = "Recherche et changements récents"
+en = "Search and recent changes"
+
+[services.labels.users]
+fr = "Utilisateurs et devises"
+en = "Users and currencies"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Listes de la version 2 (et historiques) : curseur additional_data.next_cursor ; listes de la
+# version 1 : décalage suivant additional_data.pagination.next_start, absent à la dernière page
+[pagination.operations]
+deal_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_file_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+deal_update_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+deal_participant_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_mail_message_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+deal_participant_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+file_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+lead_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+lead_archived_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+lead_field_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+mail_thread_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+note_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+note_comment_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+organization_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+organization_file_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+organization_update_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+organization_mail_message_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+person_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+person_file_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+person_update_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+person_mail_message_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+person_product_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+product_deal_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+product_file_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+recent_change_list = { style = "cursor_param", param = "start", next = "/additional_data/pagination/next_start" }
+activity_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+activity_field_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_archived_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_follower_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_follower_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_product_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_product_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_installment_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_field_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+person_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+person_follower_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+person_follower_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+person_field_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+organization_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+organization_follower_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+organization_follower_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+organization_field_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+product_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+product_follower_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+product_follower_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+product_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+product_variation_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+deal_product_field_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+product_field_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+lead_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+organization_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+person_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+item_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+item_field_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+stage_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+pipeline_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+project_field_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+project_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+project_archived_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+project_template_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+project_search = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+project_changelog_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+task_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+user_follower_list = { style = "cursor_param", param = "cursor", next = "/additional_data/next_cursor" }
+
+# Rafales documentées : de 80 requêtes par 2 secondes et par jeton OAuth (offre Lite) à 480 ; un
+# jeton d'API, de 20 à 120 ; recherches, 10. Budget quotidien de jetons de l'entreprise en plus,
+# refusé en 429
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# { success, error, error_info, code, data } : success faux est un refus, même dans un 2xx
+[errors]
+style = "success_code"
+code = "/success"
+success = true
+
+[inputs]
+integers = ["start", "limit"]
+# Pays en toutes lettres ; devise ou « default_currency »
+plain = ["country", "totals_convert_currency"]
+
+# Adresses de courriel qui écrivent dans l'historique d'une fiche (copie cachée), lien d'entrée
+# d'une réunion, adresse et emplacement du corps d'un courriel, point d'arrivée d'un webhook et ses
+# identifiants
+[secrets]
+redact = ["cc_email", "deal_dropbox_bcc", "person_dropbox_bcc", "conference_meeting_url", "body_url", "s3_bucket_path", "subscription_url", "http_auth_user", "http_auth_password"]
+
+# smart_bcc_email : rendu quand l'appelant le demande (include_fields), sans être décrit
+[secrets.undeclared]
+smart_bcc_email = "visible_to"
+
+# Historique d'une fiche : objets de toute sorte (activité, affaire, courriel) que la description
+# ne détaille pas
+[secrets.operations]
+deal_update_list = ["cc_email", "smart_bcc_email", "deal_dropbox_bcc", "person_dropbox_bcc", "conference_meeting_url", "body_url", "s3_bucket_path"]
+person_update_list = ["cc_email", "smart_bcc_email", "deal_dropbox_bcc", "person_dropbox_bcc", "conference_meeting_url", "body_url", "s3_bucket_path"]
+organization_update_list = ["cc_email", "smart_bcc_email", "deal_dropbox_bcc", "person_dropbox_bcc", "conference_meeting_url", "body_url", "s3_bucket_path"]
+
+[writes]
+sensitive = ["deal_merge", "organization_merge", "person_merge", "deal_lead_convert", "lead_deal_convert", "deal_field_update", "person_field_update", "organization_field_update", "product_field_update", "deal_product_field_update", "project_field_update", "pipeline_update", "stage_update"]
+
+[cases]
+auth = "oauth2_code"
+config = { company = "exemple" }
+
+# Personnes et adresses des exemples des descriptions
+[cases.replace]
+"jane@pipedrive.com" = "jeanne@exemple.test"
+"john.doe@pipedrive.com" = "jean.exemple@exemple.test"
+"namna.nanaaa@pipedrive.com" = "camille@exemple.test"
+"person@pipedrive.com" = "personne@exemple.test"
+"john.smith@pipedrive.com" = "jean.dupont@exemple.test"
+"foo.bar@pipedrive.com" = "essai@exemple.test"
+"john@pipedrive.com" = "jean@exemple.test"
+"heheh.nono@pipedrive.com" = "dominique@exemple.test"
+"moo.moo@pipedrive.com" = "claude@exemple.test"
+"jane.doe@pipedrive.com" = "jeanne.exemple@exemple.test"
+"gogoog.yayay@pipedrive.com" = "andrea@exemple.test"
+"attendee@pipedrivemail.com" = "participant@exemple.test"
+"john@doe.com" = "jean@exemple.test"
+"some@email.com" = "personne2@exemple.test"
+"user@email.com" = "personne3@exemple.test"
+"email1@email.com" = "personne4@exemple.test"
+"email2@email.com" = "personne5@exemple.test"
+"example@email.com" = "personne6@exemple.test"
+"primary@email.com" = "personne7@exemple.test"
+"secondary@email.com" = "personne8@exemple.test"
+"Will Smith" = "Jean Exemple"
+"Bortoloni" = "Exemple"
+"Gabriel" = "Camille"
+"Mustamäe tee 3a, 10615 Tallinn" = "1 rue de l'Exemple, Paris"
+"Mustamäe tee 4b, 10615 Tallinn" = "2 rue de l'Exemple, Paris"
+"95781006_794143070992462_4330873630616453120_n.jpg" = "image.jpg"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[labels_fr]
+activity_create = "Créer une activité"
+activity_delete = "Supprimer une activité"
+activity_field_get = "Lire un champ des activités"
+activity_field_list = "Lister les champs des activités"
+activity_get = "Lire une activité"
+activity_list = "Lister les activités"
+activity_type_create = "Créer un type d'activité"
+activity_type_delete = "Supprimer un type d'activité"
+activity_type_list = "Lister les types d'activité"
+activity_type_update = "Modifier un type d'activité"
+activity_update = "Modifier une activité"
+board_create = "Créer un tableau de projets"
+board_delete = "Supprimer un tableau de projets"
+board_get = "Lire un tableau de projets"
+board_list = "Lister les tableaux de projets"
+board_update = "Modifier un tableau de projets"
+currency_list = "Lister les devises"
+deal_archived_list = "Lister les affaires archivées"
+deal_changelog_list = "Lister l'historique des champs d'une affaire"
+deal_conversion_status_get = "Lire l'état de la conversion d'une affaire"
+deal_create = "Créer une affaire"
+deal_delete = "Supprimer une affaire"
+deal_discount_add = "Ajouter une remise à une affaire"
+deal_discount_delete = "Retirer une remise d'une affaire"
+deal_discount_list = "Lister les remises d'une affaire"
+deal_discount_update = "Modifier une remise d'une affaire"
+deal_duplicate = "Dupliquer une affaire"
+deal_field_create = "Créer un champ des affaires"
+deal_field_delete = "Supprimer un champ des affaires"
+deal_field_get = "Lire un champ des affaires"
+deal_field_list = "Lister les champs des affaires"
+deal_field_options_add = "Ajouter des choix à un champ des affaires"
+deal_field_options_delete = "Supprimer des choix d'un champ des affaires"
+deal_field_options_update = "Modifier des choix d'un champ des affaires"
+deal_field_update = "Modifier un champ des affaires"
+deal_file_list = "Lister les fichiers d'une affaire"
+deal_follower_add = "Ajouter un abonné à une affaire"
+deal_follower_changelog_list = "Lister l'historique des abonnés d'une affaire"
+deal_follower_delete = "Retirer un abonné d'une affaire"
+deal_follower_list = "Lister les abonnés d'une affaire"
+deal_get = "Lire une affaire"
+deal_installment_add = "Ajouter une échéance à une affaire"
+deal_installment_delete = "Retirer une échéance d'une affaire"
+deal_installment_list = "Lister les échéances de plusieurs affaires"
+deal_installment_update = "Modifier une échéance d'une affaire"
+deal_lead_convert = "Convertir une affaire en piste"
+deal_list = "Lister les affaires"
+deal_mail_message_list = "Lister les courriels d'une affaire"
+deal_merge = "Fusionner deux affaires"
+deal_participant_add = "Ajouter un participant à une affaire"
+deal_participant_changelog_list = "Lister l'historique des participants d'une affaire"
+deal_participant_delete = "Retirer un participant d'une affaire"
+deal_participant_list = "Lister les participants d'une affaire"
+deal_permitted_user_list = "Lister les utilisateurs qui ont accès à une affaire"
+deal_product_add = "Ajouter un produit à une affaire"
+deal_product_delete = "Retirer un produit d'une affaire"
+deal_product_field_create = "Créer un champ des produits d'une affaire"
+deal_product_field_delete = "Supprimer un champ des produits d'une affaire"
+deal_product_field_get = "Lire un champ des produits d'une affaire"
+deal_product_field_list = "Lister les champs des produits d'une affaire"
+deal_product_field_options_add = "Ajouter des choix à un champ des produits d'une affaire"
+deal_product_field_options_delete = "Supprimer des choix d'un champ des produits d'une affaire"
+deal_product_field_options_update = "Modifier des choix d'un champ des produits d'une affaire"
+deal_product_field_update = "Modifier un champ des produits d'une affaire"
+deal_product_list = "Lister les produits d'une affaire"
+deal_product_search = "Lister les produits de plusieurs affaires"
+deal_product_update = "Modifier un produit d'une affaire"
+deal_search = "Rechercher des affaires"
+deal_summary_get = "Lire le total des affaires"
+deal_timeline_get = "Lire les affaires par période"
+deal_update = "Modifier une affaire"
+deal_update_list = "Lister les mises à jour d'une affaire"
+file_delete = "Supprimer un fichier"
+file_download = "Télécharger un fichier"
+file_get = "Lire un fichier"
+file_list = "Lister les fichiers"
+file_remote_create = "Créer un fichier Google Drive lié à un élément"
+file_remote_link = "Lier un fichier Google Drive à un élément"
+file_update = "Modifier un fichier"
+filter_create = "Créer un filtre"
+filter_delete = "Supprimer un filtre"
+filter_get = "Lire un filtre"
+filter_helper_get = "Lire les conditions possibles des filtres"
+filter_list = "Lister les filtres"
+filter_update = "Modifier un filtre"
+goal_create = "Créer un objectif"
+goal_delete = "Supprimer un objectif"
+goal_result_get = "Lire l'avancement d'un objectif"
+goal_search = "Rechercher des objectifs"
+goal_update = "Modifier un objectif"
+item_field_search = "Rechercher les valeurs d'un champ"
+item_search = "Rechercher dans tous les éléments"
+lead_archived_list = "Lister les pistes archivées"
+lead_conversion_status_get = "Lire l'état de la conversion d'une piste"
+lead_create = "Créer une piste"
+lead_deal_convert = "Convertir une piste en affaire"
+lead_delete = "Supprimer une piste"
+lead_field_list = "Lister les champs des pistes"
+lead_get = "Lire une piste"
+lead_label_create = "Créer une étiquette de piste"
+lead_label_delete = "Supprimer une étiquette de piste"
+lead_label_list = "Lister les étiquettes de piste"
+lead_label_update = "Modifier une étiquette de piste"
+lead_list = "Lister les pistes"
+lead_permitted_user_list = "Lister les utilisateurs qui ont accès à une piste"
+lead_search = "Rechercher des pistes"
+lead_source_list = "Lister les sources de piste"
+lead_update = "Modifier une piste"
+mail_message_get = "Lire un courriel"
+mail_thread_delete = "Supprimer une conversation de courriels"
+mail_thread_get = "Lire une conversation de courriels"
+mail_thread_list = "Lister les conversations de courriels"
+mail_thread_mail_message_list = "Lister les courriels d'une conversation de courriels"
+mail_thread_update = "Modifier une conversation de courriels"
+note_comment_add = "Ajouter un commentaire à une note"
+note_comment_delete = "Retirer un commentaire d'une note"
+note_comment_get = "Lire un commentaire d'une note"
+note_comment_list = "Lister les commentaires d'une note"
+note_comment_update = "Modifier un commentaire d'une note"
+note_create = "Créer une note"
+note_delete = "Supprimer une note"
+note_get = "Lire une note"
+note_list = "Lister les notes"
+note_update = "Modifier une note"
+organization_changelog_list = "Lister l'historique des champs d'une organisation"
+organization_create = "Créer une organisation"
+organization_delete = "Supprimer une organisation"
+organization_field_create = "Créer un champ des organisations"
+organization_field_delete = "Supprimer un champ des organisations"
+organization_field_get = "Lire un champ des organisations"
+organization_field_list = "Lister les champs des organisations"
+organization_field_options_add = "Ajouter des choix à un champ des organisations"
+organization_field_options_delete = "Supprimer des choix d'un champ des organisations"
+organization_field_options_update = "Modifier des choix d'un champ des organisations"
+organization_field_update = "Modifier un champ des organisations"
+organization_file_list = "Lister les fichiers d'une organisation"
+organization_follower_add = "Ajouter un abonné à une organisation"
+organization_follower_changelog_list = "Lister l'historique des abonnés d'une organisation"
+organization_follower_delete = "Retirer un abonné d'une organisation"
+organization_follower_list = "Lister les abonnés d'une organisation"
+organization_get = "Lire une organisation"
+organization_list = "Lister les organisations"
+organization_mail_message_list = "Lister les courriels d'une organisation"
+organization_merge = "Fusionner deux organisations"
+organization_permitted_user_list = "Lister les utilisateurs qui ont accès à une organisation"
+organization_relationship_create = "Créer une relation entre organisations"
+organization_relationship_delete = "Supprimer une relation entre organisations"
+organization_relationship_get = "Lire une relation entre organisations"
+organization_relationship_list = "Lister les relations entre organisations"
+organization_relationship_update = "Modifier une relation entre organisations"
+organization_search = "Rechercher des organisations"
+organization_update = "Modifier une organisation"
+organization_update_list = "Lister les mises à jour d'une organisation"
+person_changelog_list = "Lister l'historique des champs d'une personne"
+person_create = "Créer une personne"
+person_delete = "Supprimer une personne"
+person_field_create = "Créer un champ des personnes"
+person_field_delete = "Supprimer un champ des personnes"
+person_field_get = "Lire un champ des personnes"
+person_field_list = "Lister les champs des personnes"
+person_field_options_add = "Ajouter des choix à un champ des personnes"
+person_field_options_delete = "Supprimer des choix d'un champ des personnes"
+person_field_options_update = "Modifier des choix d'un champ des personnes"
+person_field_update = "Modifier un champ des personnes"
+person_file_list = "Lister les fichiers d'une personne"
+person_follower_add = "Ajouter un abonné à une personne"
+person_follower_changelog_list = "Lister l'historique des abonnés d'une personne"
+person_follower_delete = "Retirer un abonné d'une personne"
+person_follower_list = "Lister les abonnés d'une personne"
+person_get = "Lire une personne"
+person_list = "Lister les personnes"
+person_mail_message_list = "Lister les courriels d'une personne"
+person_merge = "Fusionner deux personnes"
+person_permitted_user_list = "Lister les utilisateurs qui ont accès à une personne"
+person_picture_delete = "Supprimer la photo d'une personne"
+person_product_list = "Lister les produits d'une personne"
+person_search = "Rechercher des personnes"
+person_update = "Modifier une personne"
+person_update_list = "Lister les mises à jour d'une personne"
+phase_create = "Créer une phase de projets"
+phase_delete = "Supprimer une phase de projets"
+phase_get = "Lire une phase de projets"
+phase_list = "Lister les phases de projets"
+phase_update = "Modifier une phase de projets"
+pipeline_conversion_statistics_get = "Lire les taux de conversion d'un pipeline"
+pipeline_create = "Créer un pipeline"
+pipeline_delete = "Supprimer un pipeline"
+pipeline_get = "Lire un pipeline"
+pipeline_list = "Lister les pipelines"
+pipeline_movement_statistics_get = "Lire les mouvements d'affaires d'un pipeline"
+pipeline_update = "Modifier un pipeline"
+product_create = "Créer un produit"
+product_deal_list = "Lister les affaires d'un produit"
+product_delete = "Supprimer un produit"
+product_duplicate = "Dupliquer un produit"
+product_field_create = "Créer un champ des produits"
+product_field_delete = "Supprimer un champ des produits"
+product_field_get = "Lire un champ des produits"
+product_field_list = "Lister les champs des produits"
+product_field_options_add = "Ajouter des choix à un champ des produits"
+product_field_options_delete = "Supprimer des choix d'un champ des produits"
+product_field_options_update = "Modifier des choix d'un champ des produits"
+product_field_update = "Modifier un champ des produits"
+product_file_list = "Lister les fichiers d'un produit"
+product_follower_add = "Ajouter un abonné à un produit"
+product_follower_changelog_list = "Lister l'historique des abonnés d'un produit"
+product_follower_delete = "Retirer un abonné d'un produit"
+product_follower_list = "Lister les abonnés d'un produit"
+product_get = "Lire un produit"
+product_image_delete = "Supprimer l'image d'un produit"
+product_list = "Lister les produits"
+product_permitted_user_list = "Lister les utilisateurs qui ont accès à un produit"
+product_search = "Rechercher des produits"
+product_update = "Modifier un produit"
+product_variation_add = "Ajouter une variante à un produit"
+product_variation_delete = "Retirer une variante d'un produit"
+product_variation_list = "Lister les variantes d'un produit"
+product_variation_update = "Modifier une variante d'un produit"
+project_activity_list = "Lister les activités d'un projet"
+project_archive = "Archiver un projet"
+project_archived_list = "Lister les projets archivés"
+project_changelog_list = "Lister l'historique des champs d'un projet"
+project_create = "Créer un projet"
+project_delete = "Supprimer un projet"
+project_field_create = "Créer un champ des projets"
+project_field_delete = "Supprimer un champ des projets"
+project_field_get = "Lire un champ des projets"
+project_field_list = "Lister les champs des projets"
+project_field_options_add = "Ajouter des choix à un champ des projets"
+project_field_options_delete = "Supprimer des choix d'un champ des projets"
+project_field_options_update = "Modifier des choix d'un champ des projets"
+project_field_update = "Modifier un champ des projets"
+project_get = "Lire un projet"
+project_group_list = "Lister les groupes d'un projet"
+project_list = "Lister les projets"
+project_permitted_user_list = "Lister les utilisateurs qui ont accès à un projet"
+project_plan_activity_update = "Déplacer une activité dans le plan d'un projet"
+project_plan_get = "Lire le plan d'un projet"
+project_plan_task_update = "Déplacer une tâche dans le plan d'un projet"
+project_search = "Rechercher des projets"
+project_task_list = "Lister les tâches d'un projet"
+project_template_get = "Lire un modèle de projet"
+project_template_list = "Lister les modèles de projet"
+project_update = "Modifier un projet"
+recent_change_list = "Lister les changements récents"
+stage_create = "Créer une étape"
+stage_delete = "Supprimer une étape"
+stage_get = "Lire une étape"
+stage_list = "Lister les étapes"
+stage_update = "Modifier une étape"
+task_create = "Créer une tâche"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches"
+task_update = "Modifier une tâche"
+user_follower_list = "Lister les abonnés d'un utilisateur"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_search = "Rechercher des utilisateurs"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/activityTypes/{id}" = "activity_type_delete"
+"DELETE /v1/deals/{id}/participants/{deal_participant_id}" = "deal_participant_delete"
+"DELETE /v1/files/{id}" = "file_delete"
+"DELETE /v1/filters/{id}" = "filter_delete"
+"DELETE /v1/goals/{id}" = "goal_delete"
+"DELETE /v1/leadLabels/{id}" = "lead_label_delete"
+"DELETE /v1/leads/{id}" = "lead_delete"
+"DELETE /v1/mailbox/mailThreads/{id}" = "mail_thread_delete"
+"DELETE /v1/notes/{id}" = "note_delete"
+"DELETE /v1/notes/{id}/comments/{commentId}" = "note_comment_delete"
+"DELETE /v1/organizationRelationships/{id}" = "organization_relationship_delete"
+"DELETE /v1/persons/{id}/picture" = "person_picture_delete"
+"DELETE /v1/webhooks/{id}" = "webhook_delete"
+"DELETE /v2/activities/{id}" = "activity_delete"
+"DELETE /v2/boards/{id}" = "board_delete"
+"DELETE /v2/dealFields/{field_code}" = "deal_field_delete"
+"DELETE /v2/dealFields/{field_code}/options" = "deal_field_options_delete"
+"DELETE /v2/dealProductFields/{field_code}" = "deal_product_field_delete"
+"DELETE /v2/dealProductFields/{field_code}/options" = "deal_product_field_options_delete"
+"DELETE /v2/deals/{id}" = "deal_delete"
+"DELETE /v2/deals/{id}/discounts/{discount_id}" = "deal_discount_delete"
+"DELETE /v2/deals/{id}/followers/{follower_id}" = "deal_follower_delete"
+"DELETE /v2/deals/{id}/installments/{installment_id}" = "deal_installment_delete"
+"DELETE /v2/deals/{id}/products/{product_attachment_id}" = "deal_product_delete"
+"DELETE /v2/organizationFields/{field_code}" = "organization_field_delete"
+"DELETE /v2/organizationFields/{field_code}/options" = "organization_field_options_delete"
+"DELETE /v2/organizations/{id}" = "organization_delete"
+"DELETE /v2/organizations/{id}/followers/{follower_id}" = "organization_follower_delete"
+"DELETE /v2/personFields/{field_code}" = "person_field_delete"
+"DELETE /v2/personFields/{field_code}/options" = "person_field_options_delete"
+"DELETE /v2/persons/{id}" = "person_delete"
+"DELETE /v2/persons/{id}/followers/{follower_id}" = "person_follower_delete"
+"DELETE /v2/phases/{id}" = "phase_delete"
+"DELETE /v2/pipelines/{id}" = "pipeline_delete"
+"DELETE /v2/productFields/{field_code}" = "product_field_delete"
+"DELETE /v2/productFields/{field_code}/options" = "product_field_options_delete"
+"DELETE /v2/products/{id}" = "product_delete"
+"DELETE /v2/products/{id}/followers/{follower_id}" = "product_follower_delete"
+"DELETE /v2/products/{id}/images" = "product_image_delete"
+"DELETE /v2/products/{id}/variations/{product_variation_id}" = "product_variation_delete"
+"DELETE /v2/projectFields/{field_code}" = "project_field_delete"
+"DELETE /v2/projectFields/{field_code}/options" = "project_field_options_delete"
+"DELETE /v2/projects/{id}" = "project_delete"
+"DELETE /v2/stages/{id}" = "stage_delete"
+"DELETE /v2/tasks/{id}" = "task_delete"
+"GET /v1/activityTypes" = "activity_type_list"
+"GET /v1/currencies" = "currency_list"
+"GET /v1/deals/summary" = "deal_summary_get"
+"GET /v1/deals/timeline" = "deal_timeline_get"
+"GET /v1/deals/{id}/changelog" = "deal_changelog_list"
+"GET /v1/deals/{id}/files" = "deal_file_list"
+"GET /v1/deals/{id}/flow" = "deal_update_list"
+"GET /v1/deals/{id}/mailMessages" = "deal_mail_message_list"
+"GET /v1/deals/{id}/participants" = "deal_participant_list"
+"GET /v1/deals/{id}/participantsChangelog" = "deal_participant_changelog_list"
+"GET /v1/deals/{id}/permittedUsers" = "deal_permitted_user_list"
+"GET /v1/files" = "file_list"
+"GET /v1/files/{id}" = "file_get"
+"GET /v1/files/{id}/download" = "file_download"
+"GET /v1/filters" = "filter_list"
+"GET /v1/filters/helpers" = "filter_helper_get"
+"GET /v1/filters/{id}" = "filter_get"
+"GET /v1/goals/find" = "goal_search"
+"GET /v1/goals/{id}/results" = "goal_result_get"
+"GET /v1/leadFields" = "lead_field_list"
+"GET /v1/leadLabels" = "lead_label_list"
+"GET /v1/leadSources" = "lead_source_list"
+"GET /v1/leads" = "lead_list"
+"GET /v1/leads/archived" = "lead_archived_list"
+"GET /v1/leads/{id}" = "lead_get"
+"GET /v1/leads/{id}/permittedUsers" = "lead_permitted_user_list"
+"GET /v1/mailbox/mailMessages/{id}" = "mail_message_get"
+"GET /v1/mailbox/mailThreads" = "mail_thread_list"
+"GET /v1/mailbox/mailThreads/{id}" = "mail_thread_get"
+"GET /v1/mailbox/mailThreads/{id}/mailMessages" = "mail_thread_mail_message_list"
+"GET /v1/notes" = "note_list"
+"GET /v1/notes/{id}" = "note_get"
+"GET /v1/notes/{id}/comments" = "note_comment_list"
+"GET /v1/notes/{id}/comments/{commentId}" = "note_comment_get"
+"GET /v1/organizationRelationships" = "organization_relationship_list"
+"GET /v1/organizationRelationships/{id}" = "organization_relationship_get"
+"GET /v1/organizations/{id}/changelog" = "organization_changelog_list"
+"GET /v1/organizations/{id}/files" = "organization_file_list"
+"GET /v1/organizations/{id}/flow" = "organization_update_list"
+"GET /v1/organizations/{id}/mailMessages" = "organization_mail_message_list"
+"GET /v1/organizations/{id}/permittedUsers" = "organization_permitted_user_list"
+"GET /v1/persons/{id}/changelog" = "person_changelog_list"
+"GET /v1/persons/{id}/files" = "person_file_list"
+"GET /v1/persons/{id}/flow" = "person_update_list"
+"GET /v1/persons/{id}/mailMessages" = "person_mail_message_list"
+"GET /v1/persons/{id}/permittedUsers" = "person_permitted_user_list"
+"GET /v1/persons/{id}/products" = "person_product_list"
+"GET /v1/pipelines/{id}/conversion_statistics" = "pipeline_conversion_statistics_get"
+"GET /v1/pipelines/{id}/movement_statistics" = "pipeline_movement_statistics_get"
+"GET /v1/products/{id}/deals" = "product_deal_list"
+"GET /v1/products/{id}/files" = "product_file_list"
+"GET /v1/products/{id}/permittedUsers" = "product_permitted_user_list"
+"GET /v1/projects/{id}/activities" = "project_activity_list"
+"GET /v1/projects/{id}/groups" = "project_group_list"
+"GET /v1/projects/{id}/plan" = "project_plan_get"
+"GET /v1/projects/{id}/tasks" = "project_task_list"
+"GET /v1/recents" = "recent_change_list"
+"GET /v1/users" = "user_list"
+"GET /v1/users/find" = "user_search"
+"GET /v1/users/{id}" = "user_get"
+"GET /v1/webhooks" = "webhook_list"
+"GET /v2/activities" = "activity_list"
+"GET /v2/activities/{id}" = "activity_get"
+"GET /v2/activityFields" = "activity_field_list"
+"GET /v2/activityFields/{field_code}" = "activity_field_get"
+"GET /v2/boards" = "board_list"
+"GET /v2/boards/{id}" = "board_get"
+"GET /v2/dealFields" = "deal_field_list"
+"GET /v2/dealFields/{field_code}" = "deal_field_get"
+"GET /v2/dealProductFields" = "deal_product_field_list"
+"GET /v2/dealProductFields/{field_code}" = "deal_product_field_get"
+"GET /v2/deals" = "deal_list"
+"GET /v2/deals/archived" = "deal_archived_list"
+"GET /v2/deals/installments" = "deal_installment_list"
+"GET /v2/deals/products" = "deal_product_search"
+"GET /v2/deals/search" = "deal_search"
+"GET /v2/deals/{id}" = "deal_get"
+"GET /v2/deals/{id}/convert/status/{conversion_id}" = "deal_conversion_status_get"
+"GET /v2/deals/{id}/discounts" = "deal_discount_list"
+"GET /v2/deals/{id}/followers" = "deal_follower_list"
+"GET /v2/deals/{id}/followers/changelog" = "deal_follower_changelog_list"
+"GET /v2/deals/{id}/products" = "deal_product_list"
+"GET /v2/itemSearch" = "item_search"
+"GET /v2/itemSearch/field" = "item_field_search"
+"GET /v2/leads/search" = "lead_search"
+"GET /v2/leads/{id}/convert/status/{conversion_id}" = "lead_conversion_status_get"
+"GET /v2/organizationFields" = "organization_field_list"
+"GET /v2/organizationFields/{field_code}" = "organization_field_get"
+"GET /v2/organizations" = "organization_list"
+"GET /v2/organizations/search" = "organization_search"
+"GET /v2/organizations/{id}" = "organization_get"
+"GET /v2/organizations/{id}/followers" = "organization_follower_list"
+"GET /v2/organizations/{id}/followers/changelog" = "organization_follower_changelog_list"
+"GET /v2/personFields" = "person_field_list"
+"GET /v2/personFields/{field_code}" = "person_field_get"
+"GET /v2/persons" = "person_list"
+"GET /v2/persons/search" = "person_search"
+"GET /v2/persons/{id}" = "person_get"
+"GET /v2/persons/{id}/followers" = "person_follower_list"
+"GET /v2/persons/{id}/followers/changelog" = "person_follower_changelog_list"
+"GET /v2/phases" = "phase_list"
+"GET /v2/phases/{id}" = "phase_get"
+"GET /v2/pipelines" = "pipeline_list"
+"GET /v2/pipelines/{id}" = "pipeline_get"
+"GET /v2/productFields" = "product_field_list"
+"GET /v2/productFields/{field_code}" = "product_field_get"
+"GET /v2/products" = "product_list"
+"GET /v2/products/search" = "product_search"
+"GET /v2/products/{id}" = "product_get"
+"GET /v2/products/{id}/followers" = "product_follower_list"
+"GET /v2/products/{id}/followers/changelog" = "product_follower_changelog_list"
+"GET /v2/products/{id}/variations" = "product_variation_list"
+"GET /v2/projectFields" = "project_field_list"
+"GET /v2/projectFields/{field_code}" = "project_field_get"
+"GET /v2/projectTemplates" = "project_template_list"
+"GET /v2/projectTemplates/{id}" = "project_template_get"
+"GET /v2/projects" = "project_list"
+"GET /v2/projects/archived" = "project_archived_list"
+"GET /v2/projects/search" = "project_search"
+"GET /v2/projects/{id}" = "project_get"
+"GET /v2/projects/{id}/changelog" = "project_changelog_list"
+"GET /v2/projects/{id}/permittedUsers" = "project_permitted_user_list"
+"GET /v2/stages" = "stage_list"
+"GET /v2/stages/{id}" = "stage_get"
+"GET /v2/tasks" = "task_list"
+"GET /v2/tasks/{id}" = "task_get"
+"GET /v2/users/{id}/followers" = "user_follower_list"
+"PATCH /v1/leadLabels/{id}" = "lead_label_update"
+"PATCH /v1/leads/{id}" = "lead_update"
+"PATCH /v2/activities/{id}" = "activity_update"
+"PATCH /v2/boards/{id}" = "board_update"
+"PATCH /v2/dealFields/{field_code}" = "deal_field_update"
+"PATCH /v2/dealFields/{field_code}/options" = "deal_field_options_update"
+"PATCH /v2/dealProductFields/{field_code}" = "deal_product_field_update"
+"PATCH /v2/dealProductFields/{field_code}/options" = "deal_product_field_options_update"
+"PATCH /v2/deals/{id}" = "deal_update"
+"PATCH /v2/deals/{id}/discounts/{discount_id}" = "deal_discount_update"
+"PATCH /v2/deals/{id}/installments/{installment_id}" = "deal_installment_update"
+"PATCH /v2/deals/{id}/products/{product_attachment_id}" = "deal_product_update"
+"PATCH /v2/organizationFields/{field_code}" = "organization_field_update"
+"PATCH /v2/organizationFields/{field_code}/options" = "organization_field_options_update"
+"PATCH /v2/organizations/{id}" = "organization_update"
+"PATCH /v2/personFields/{field_code}" = "person_field_update"
+"PATCH /v2/personFields/{field_code}/options" = "person_field_options_update"
+"PATCH /v2/persons/{id}" = "person_update"
+"PATCH /v2/phases/{id}" = "phase_update"
+"PATCH /v2/pipelines/{id}" = "pipeline_update"
+"PATCH /v2/productFields/{field_code}" = "product_field_update"
+"PATCH /v2/productFields/{field_code}/options" = "product_field_options_update"
+"PATCH /v2/products/{id}" = "product_update"
+"PATCH /v2/products/{id}/variations/{product_variation_id}" = "product_variation_update"
+"PATCH /v2/projectFields/{field_code}" = "project_field_update"
+"PATCH /v2/projectFields/{field_code}/options" = "project_field_options_update"
+"PATCH /v2/projects/{id}" = "project_update"
+"PATCH /v2/stages/{id}" = "stage_update"
+"PATCH /v2/tasks/{id}" = "task_update"
+"POST /v1/activityTypes" = "activity_type_create"
+"POST /v1/deals/{id}/duplicate" = "deal_duplicate"
+"POST /v1/deals/{id}/participants" = "deal_participant_add"
+"POST /v1/files/remote" = "file_remote_create"
+"POST /v1/files/remoteLink" = "file_remote_link"
+"POST /v1/filters" = "filter_create"
+"POST /v1/goals" = "goal_create"
+"POST /v1/leadLabels" = "lead_label_create"
+"POST /v1/leads" = "lead_create"
+"POST /v1/notes" = "note_create"
+"POST /v1/notes/{id}/comments" = "note_comment_add"
+"POST /v1/organizationRelationships" = "organization_relationship_create"
+"POST /v2/activities" = "activity_create"
+"POST /v2/boards" = "board_create"
+"POST /v2/dealFields" = "deal_field_create"
+"POST /v2/dealFields/{field_code}/options" = "deal_field_options_add"
+"POST /v2/dealProductFields" = "deal_product_field_create"
+"POST /v2/dealProductFields/{field_code}/options" = "deal_product_field_options_add"
+"POST /v2/deals" = "deal_create"
+"POST /v2/deals/{id}/convert/lead" = "deal_lead_convert"
+"POST /v2/deals/{id}/discounts" = "deal_discount_add"
+"POST /v2/deals/{id}/followers" = "deal_follower_add"
+"POST /v2/deals/{id}/installments" = "deal_installment_add"
+"POST /v2/deals/{id}/products" = "deal_product_add"
+"POST /v2/leads/{id}/convert/deal" = "lead_deal_convert"
+"POST /v2/organizationFields" = "organization_field_create"
+"POST /v2/organizationFields/{field_code}/options" = "organization_field_options_add"
+"POST /v2/organizations" = "organization_create"
+"POST /v2/organizations/{id}/followers" = "organization_follower_add"
+"POST /v2/personFields" = "person_field_create"
+"POST /v2/personFields/{field_code}/options" = "person_field_options_add"
+"POST /v2/persons" = "person_create"
+"POST /v2/persons/{id}/followers" = "person_follower_add"
+"POST /v2/phases" = "phase_create"
+"POST /v2/pipelines" = "pipeline_create"
+"POST /v2/productFields" = "product_field_create"
+"POST /v2/productFields/{field_code}/options" = "product_field_options_add"
+"POST /v2/products" = "product_create"
+"POST /v2/products/{id}/duplicate" = "product_duplicate"
+"POST /v2/products/{id}/followers" = "product_follower_add"
+"POST /v2/products/{id}/variations" = "product_variation_add"
+"POST /v2/projectFields" = "project_field_create"
+"POST /v2/projectFields/{field_code}/options" = "project_field_options_add"
+"POST /v2/projects" = "project_create"
+"POST /v2/projects/{id}/archive" = "project_archive"
+"POST /v2/stages" = "stage_create"
+"POST /v2/tasks" = "task_create"
+"PUT /v1/activityTypes/{id}" = "activity_type_update"
+"PUT /v1/deals/{id}/merge" = "deal_merge"
+"PUT /v1/files/{id}" = "file_update"
+"PUT /v1/filters/{id}" = "filter_update"
+"PUT /v1/goals/{id}" = "goal_update"
+"PUT /v1/mailbox/mailThreads/{id}" = "mail_thread_update"
+"PUT /v1/notes/{id}" = "note_update"
+"PUT /v1/notes/{id}/comments/{commentId}" = "note_comment_update"
+"PUT /v1/organizationRelationships/{id}" = "organization_relationship_update"
+"PUT /v1/organizations/{id}/merge" = "organization_merge"
+"PUT /v1/persons/{id}/merge" = "person_merge"
+"PUT /v1/projects/{id}/plan/activities/{activityId}" = "project_plan_activity_update"
+"PUT /v1/projects/{id}/plan/tasks/{taskId}" = "project_plan_task_update"

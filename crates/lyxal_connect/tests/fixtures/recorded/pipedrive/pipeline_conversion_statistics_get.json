@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "start_date": "2026-01-15",
+    "end_date": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/pipelines/1/conversion_statistics",
+    "query": {
+      "start_date": "2026-01-15",
+      "end_date": "2026-01-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "lost_conversion": 0,
+        "stage_conversions": [
+          {
+            "conversion_rate": 0,
+            "from_stage_id": 1,
+            "to_stage_id": 2
+          }
+        ],
+        "won_conversion": 0
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "data": {
+      "lost_conversion": 0,
+      "stage_conversions": [
+        {
+          "conversion_rate": 0,
+          "from_stage_id": 1,
+          "to_stage_id": 2
+        }
+      ],
+      "won_conversion": 0
+    },
+    "success": true
+  }
+}

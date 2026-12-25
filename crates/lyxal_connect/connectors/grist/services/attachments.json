@@ -1,0 +1,178 @@
+{
+  "operations": [
+    {
+      "id": "attachment_list",
+      "effect": "read",
+      "scopes": [
+        "doc:read"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un document",
+        "en": "List metadata of all attachments in a doc"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "attachments"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "sort": "input.sort",
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/records",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_get",
+      "effect": "read",
+      "scopes": [
+        "doc:read"
+      ],
+      "labels": {
+        "fr": "Lire la fiche d'une pièce jointe",
+        "en": "Get the metadata for an attachment"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "attachments",
+          "input.attachment_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "attachment_download",
+      "effect": "read",
+      "scopes": [
+        "doc:read"
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe",
+        "en": "Download the contents of an attachment"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "attachments",
+          "input.attachment_id",
+          "download"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

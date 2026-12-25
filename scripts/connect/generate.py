@@ -2204,6 +2204,10 @@ class Spec:
         # contenu HTML d'une campagne ou d'un article, au-delà de MAX_STRING) et noms où elle a servi
         self.text_lengths: dict[str, int] = {}
         self.text_lengths_used: set[str] = set()
+        # Nombre d'éléments admis d'une liste d'un corps ([inputs.list_lengths], lot C11 a, Klaviyo :
+        # travaux qui ne rendent aucun résultat par élément), par « <opération>.<champ> »
+        self.list_lengths: dict[str, int] = {}
+        self.list_lengths_used: set[str] = set()
         self.skip_binary = False
         # Corps multipart/form-data sans fichier exigé lus en formulaire simple ([body]
         # multipart_as_form) ; listes et objets d'un formulaire donnés en un texte ([inputs] form_texts)
@@ -2875,6 +2879,10 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         length = {"max_length": int(schema.get("maxItems", MAX_ARRAY))}
         if schema.get("minItems"):
             length["min_length"] = int(schema["minItems"])
+        if ctx.spec and where in ctx.spec.list_lengths:
+            length = {"max_length": ctx.spec.list_lengths[where], "min_length": 1}
+            ctx.spec.list_lengths_used.add(where)
+            ctx.note("inputs", f"{where} : {length['max_length']} élément(s) au plus par appel (réglages [inputs.list_lengths])")
         item_kind = items.get("type") or ("object" if "properties" in items else None)
         item_steps, _ = pipeline(ctx, items, name, f"{where}[]", depth + 1)
         if item_kind == "string":
@@ -3469,6 +3477,11 @@ class Generator:
         if not isinstance(text_lengths, dict) or not all(isinstance(v, int) and not isinstance(v, bool) and MAX_STRING < v <= 1_000_000 for v in text_lengths.values()):
             raise GenerateError(f"[inputs.text_lengths] : table {{ champ = nombre de {MAX_STRING + 1} à 1000000 }} attendue")
         self.spec.text_lengths = text_lengths
+        # Listes d'un corps ramenées à peu d'éléments ([inputs.list_lengths], lot C11 a, Klaviyo)
+        list_lengths = inputs_settings.get("list_lengths", {})
+        if not isinstance(list_lengths, dict) or not all(isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= MAX_ARRAY for v in list_lengths.values()):
+            raise GenerateError(f"[inputs.list_lengths] : table {{ \"<opération>.<champ>\" = nombre de 1 à {MAX_ARRAY} }} attendue")
+        self.spec.list_lengths = list_lengths
         self.brackets_used: set[str] = set()
         self.commas_used: set[str] = set()
         merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
@@ -3711,7 +3724,15 @@ class Generator:
         self.scope = self.scope_rules()
         self.scope_services: dict[str, str] = {}
         kept, excluded = [], []
+        # Chemins décrits dans un autre fichier que la description ne contient pas (lot C11 a,
+        # Grist : /scim/… renvoie à scim/users.yml) : écartés seulement sur réglage, avec sa raison
+        external = (self.settings.get("paths") or {}).get("skip_external")
+        skipped = 0
         for path, item in sorted((self.spec.document.get("paths") or {}).items()):
+            if external and isinstance(item, dict) and not str(item.get("$ref", "#/")).startswith("#/"):
+                excluded.append((f"* {path}", str(external), "réglages"))
+                skipped += 1
+                continue
             item = self.spec.resolve(item)
             for method in METHODS + OTHER_METHODS:
                 if method not in item:
@@ -3766,6 +3787,8 @@ class Generator:
                     excluded.append((key, "corps de requête sur GET", "automatique"))
                     continue
                 kept.append(operation)
+        if external and not skipped:
+            raise GenerateError("[paths] skip_external : aucun chemin décrit dans un autre fichier")
         seen = {o.key for o in kept} | {e[0] for e in excluded}
         for key in sorted(set(self.settings.get("effects") or {}) - seen):
             self.ctx.note("effects", f"effet des réglages sans opération dans la spécification : {key}")
@@ -5541,6 +5564,9 @@ class Generator:
         unknown_patterns = sorted(set(self.spec.body_patterns) - self.spec.body_patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.body_patterns] : champs inconnus : {', '.join(unknown_patterns)}")
+        unknown_lists = sorted(set(self.spec.list_lengths) - self.spec.list_lengths_used)
+        if unknown_lists:
+            raise GenerateError(f"[inputs.list_lengths] : listes jamais rencontrées : {', '.join(unknown_lists)}")
         unknown_lengths = sorted(set(self.spec.text_lengths) - self.spec.text_lengths_used)
         if unknown_lengths:
             raise GenerateError(f"[inputs.text_lengths] : champs de texte sans maxLength jamais rencontrés : {', '.join(unknown_lengths)}")

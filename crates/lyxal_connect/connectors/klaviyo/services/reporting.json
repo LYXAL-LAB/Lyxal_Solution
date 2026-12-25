@@ -1,0 +1,1150 @@
+{
+  "operations": [
+    {
+      "id": "campaign_report_query",
+      "effect": "read",
+      "scopes": [
+        "campaigns:read"
+      ],
+      "labels": {
+        "fr": "Calculer les résultats des campagnes",
+        "en": "Query Campaign Values"
+      },
+      "input": {
+        "fields": {
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "statistics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "average_order_value",
+                          "bounce_rate",
+                          "bounced",
+                          "bounced_or_failed",
+                          "bounced_or_failed_rate",
+                          "click_rate",
+                          "click_to_open_rate",
+                          "clicks",
+                          "clicks_unique",
+                          "conversion_rate",
+                          "conversion_uniques",
+                          "conversion_value",
+                          "conversions",
+                          "delivered",
+                          "delivery_rate",
+                          "failed",
+                          "failed_rate",
+                          "message_segment_count_sum",
+                          "open_rate",
+                          "opens",
+                          "opens_unique",
+                          "recipients",
+                          "revenue_per_recipient",
+                          "spam_complaint_rate",
+                          "spam_complaints",
+                          "text_message_credit_usage_amount",
+                          "text_message_roi",
+                          "text_message_spend",
+                          "unsubscribe_rate",
+                          "unsubscribe_uniques",
+                          "unsubscribes"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "conversion_metric_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "campaign_id",
+                          "campaign_message_id",
+                          "campaign_message_name",
+                          "group",
+                          "group_name",
+                          "send_channel",
+                          "tag_id",
+                          "tag_name",
+                          "text_message_format",
+                          "variation",
+                          "variation_name"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "campaign-values-reports"
+        ],
+        "query": {
+          "page_cursor": "input.page_cursor"
+        },
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "campaign-values-report",
+              "attributes": {
+                "statistics": "input.statistics",
+                "timeframe": "input.timeframe",
+                "conversion_metric_id": "input.conversion_metric_id",
+                "group_by": "input.group_by",
+                "filter": "input.filter"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_series_report_query",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Calculer les résultats des scénarios dans le temps",
+        "en": "Query Flow Series"
+      },
+      "input": {
+        "fields": {
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "statistics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "average_order_value",
+                          "bounce_rate",
+                          "bounced",
+                          "bounced_or_failed",
+                          "bounced_or_failed_rate",
+                          "click_rate",
+                          "click_to_open_rate",
+                          "clicks",
+                          "clicks_unique",
+                          "conversion_rate",
+                          "conversion_uniques",
+                          "conversion_value",
+                          "conversions",
+                          "delivered",
+                          "delivery_rate",
+                          "failed",
+                          "failed_rate",
+                          "message_segment_count_sum",
+                          "open_rate",
+                          "opens",
+                          "opens_unique",
+                          "recipients",
+                          "revenue_per_recipient",
+                          "spam_complaint_rate",
+                          "spam_complaints",
+                          "text_message_credit_usage_amount",
+                          "text_message_roi",
+                          "text_message_spend",
+                          "unsubscribe_rate",
+                          "unsubscribe_uniques",
+                          "unsubscribes"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "daily",
+                    "hourly",
+                    "monthly",
+                    "weekly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "conversion_metric_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "flow_id",
+                          "flow_message_id",
+                          "flow_message_name",
+                          "flow_name",
+                          "send_channel",
+                          "tag_id",
+                          "tag_name",
+                          "text_message_format",
+                          "variation",
+                          "variation_name"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "flow-series-reports"
+        ],
+        "query": {
+          "page_cursor": "input.page_cursor"
+        },
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "flow-series-report",
+              "attributes": {
+                "statistics": "input.statistics",
+                "timeframe": "input.timeframe",
+                "interval": "input.interval",
+                "conversion_metric_id": "input.conversion_metric_id",
+                "group_by": "input.group_by",
+                "filter": "input.filter"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "flow_report_query",
+      "effect": "read",
+      "scopes": [
+        "flows:read"
+      ],
+      "labels": {
+        "fr": "Calculer les résultats des scénarios",
+        "en": "Query Flow Values"
+      },
+      "input": {
+        "fields": {
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "statistics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "average_order_value",
+                          "bounce_rate",
+                          "bounced",
+                          "bounced_or_failed",
+                          "bounced_or_failed_rate",
+                          "click_rate",
+                          "click_to_open_rate",
+                          "clicks",
+                          "clicks_unique",
+                          "conversion_rate",
+                          "conversion_uniques",
+                          "conversion_value",
+                          "conversions",
+                          "delivered",
+                          "delivery_rate",
+                          "failed",
+                          "failed_rate",
+                          "message_segment_count_sum",
+                          "open_rate",
+                          "opens",
+                          "opens_unique",
+                          "recipients",
+                          "revenue_per_recipient",
+                          "spam_complaint_rate",
+                          "spam_complaints",
+                          "text_message_credit_usage_amount",
+                          "text_message_roi",
+                          "text_message_spend",
+                          "unsubscribe_rate",
+                          "unsubscribe_uniques",
+                          "unsubscribes"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "conversion_metric_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "flow_id",
+                          "flow_message_id",
+                          "flow_message_name",
+                          "flow_name",
+                          "send_channel",
+                          "tag_id",
+                          "tag_name",
+                          "text_message_format",
+                          "variation",
+                          "variation_name"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "flow-values-reports"
+        ],
+        "query": {
+          "page_cursor": "input.page_cursor"
+        },
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "flow-values-report",
+              "attributes": {
+                "statistics": "input.statistics",
+                "timeframe": "input.timeframe",
+                "conversion_metric_id": "input.conversion_metric_id",
+                "group_by": "input.group_by",
+                "filter": "input.filter"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "form_series_report_query",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Calculer les résultats des formulaires dans le temps",
+        "en": "Query Form Series"
+      },
+      "input": {
+        "fields": {
+          "statistics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "closed_form",
+                          "closed_form_uniques",
+                          "qualified_form",
+                          "qualified_form_uniques",
+                          "submit_rate",
+                          "submits",
+                          "submitted_form_step",
+                          "submitted_form_step_uniques",
+                          "viewed_form",
+                          "viewed_form_step",
+                          "viewed_form_step_uniques",
+                          "viewed_form_uniques"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "daily",
+                    "hourly",
+                    "monthly",
+                    "weekly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "form_id",
+                          "form_version_id"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "form-series-reports"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "form-series-report",
+              "attributes": {
+                "statistics": "input.statistics",
+                "timeframe": "input.timeframe",
+                "interval": "input.interval",
+                "group_by": "input.group_by",
+                "filter": "input.filter"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "form_report_query",
+      "effect": "read",
+      "scopes": [
+        "forms:read"
+      ],
+      "labels": {
+        "fr": "Calculer les résultats des formulaires",
+        "en": "Query Form Values"
+      },
+      "input": {
+        "fields": {
+          "statistics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "closed_form",
+                          "closed_form_uniques",
+                          "qualified_form",
+                          "qualified_form_uniques",
+                          "submit_rate",
+                          "submits",
+                          "submitted_form_step",
+                          "submitted_form_step_uniques",
+                          "viewed_form",
+                          "viewed_form_step",
+                          "viewed_form_step_uniques",
+                          "viewed_form_uniques"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_by": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "form_id",
+                          "form_version_id"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "form-values-reports"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "form-values-report",
+              "attributes": {
+                "statistics": "input.statistics",
+                "timeframe": "input.timeframe",
+                "group_by": "input.group_by",
+                "filter": "input.filter"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_series_report_query",
+      "effect": "read",
+      "scopes": [
+        "segments:read"
+      ],
+      "labels": {
+        "fr": "Calculer les résultats des segments dans le temps",
+        "en": "Query Segment Series"
+      },
+      "input": {
+        "fields": {
+          "statistics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "members_added",
+                          "members_removed",
+                          "net_members_changed",
+                          "total_members"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "daily",
+                    "hourly",
+                    "monthly",
+                    "weekly"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "segment-series-reports"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "segment-series-report",
+              "attributes": {
+                "statistics": "input.statistics",
+                "timeframe": "input.timeframe",
+                "interval": "input.interval",
+                "filter": "input.filter"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_report_query",
+      "effect": "read",
+      "scopes": [
+        "segments:read"
+      ],
+      "labels": {
+        "fr": "Calculer les résultats des segments",
+        "en": "Query Segment Values"
+      },
+      "input": {
+        "fields": {
+          "statistics": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "members_added",
+                          "members_removed",
+                          "net_members_changed",
+                          "total_members"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "segment-values-reports"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "segment-values-report",
+              "attributes": {
+                "statistics": "input.statistics",
+                "timeframe": "input.timeframe",
+                "filter": "input.filter"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

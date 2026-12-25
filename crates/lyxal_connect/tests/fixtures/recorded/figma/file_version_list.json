@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "file_versions:read"
+  ],
+  "input": {
+    "file_key": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/files/exemple/versions",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "versions": [
+        {
+          "id": "exemple",
+          "created_at": "2026-01-15T10:00:00Z",
+          "label": "exemple",
+          "description": "exemple",
+          "user": {
+            "id": "exemple",
+            "handle": "exemple",
+            "img_url": "exemple"
+          },
+          "thumbnail_url": "exemple"
+        }
+      ],
+      "pagination": {
+        "prev_page": "exemple",
+        "next_page": "https://api.figma.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "versions": [
+      {
+        "id": "exemple",
+        "created_at": "2026-01-15T10:00:00Z",
+        "label": "exemple",
+        "description": "exemple",
+        "user": {
+          "id": "exemple",
+          "handle": "exemple"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.figma.com/page-2"
+  }
+}

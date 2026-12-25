@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "table_id": "exemple",
+    "columns": [
+      {
+        "id": "pet",
+        "fields": {
+          "label": "Pet"
+        }
+      },
+      {
+        "id": "popularity",
+        "fields": {
+          "label": "Popularity ❤",
+          "type": "Int"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/docs/exemple/tables/exemple/columns",
+    "query": {},
+    "body_json": {
+      "columns": [
+        {
+          "id": "pet",
+          "fields": {
+            "label": "Pet"
+          }
+        },
+        {
+          "id": "popularity",
+          "fields": {
+            "label": "Popularity ❤",
+            "type": "Int"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

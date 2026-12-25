@@ -1,0 +1,101 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "term": "exemple",
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/persons/search",
+    "query": {
+      "term": "exemple",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": {
+        "items": [
+          {
+            "item": {
+              "custom_fields": [],
+              "emails": [
+                "jeanne@exemple.test"
+              ],
+              "id": 1,
+              "name": "Jane Doe",
+              "notes": [],
+              "organization": {
+                "address": null,
+                "id": 1,
+                "name": "Organization name"
+              },
+              "owner": {
+                "id": 1
+              },
+              "phones": [
+                "+372 555555555"
+              ],
+              "type": "person",
+              "visible_to": 3
+            },
+            "result_score": 0.5092
+          }
+        ]
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "additional_data": {
+      "next_cursor": "jeton-exemple"
+    },
+    "data": {
+      "items": [
+        {
+          "item": {
+            "custom_fields": [],
+            "emails": [
+              "jeanne@exemple.test"
+            ],
+            "id": 1,
+            "name": "Jane Doe",
+            "notes": [],
+            "organization": {
+              "address": null,
+              "id": 1,
+              "name": "Organization name"
+            },
+            "owner": {
+              "id": 1
+            },
+            "phones": [
+              "+372 555555555"
+            ],
+            "type": "person",
+            "visible_to": 3
+          },
+          "result_score": 0.5092
+        }
+      ]
+    },
+    "success": true
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

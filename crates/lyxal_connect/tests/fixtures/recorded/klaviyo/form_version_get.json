@@ -1,0 +1,142 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "1234567"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/form-versions/1234567",
+    "query": {},
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "type": "form-version",
+        "id": "1234567",
+        "attributes": {
+          "form_type": "banner",
+          "variation_name": "exemple",
+          "ab_test": {
+            "variation_name": "exemple"
+          },
+          "status": "draft",
+          "created_at": "2024-03-04T00:00:00Z",
+          "updated_at": "2024-03-04T00:00:00Z"
+        },
+        "relationships": {
+          "form": {
+            "data": {
+              "type": "form",
+              "id": "exemple"
+            },
+            "links": {
+              "self": "https://exemple.test/a",
+              "related": "https://exemple.test/a"
+            }
+          }
+        },
+        "links": {
+          "self": "https://exemple.test/a"
+        }
+      },
+      "included": [
+        {
+          "type": "form",
+          "id": "Y6nRLr",
+          "attributes": {
+            "name": "Cyber Monday Deals",
+            "status": "draft",
+            "ab_test": false,
+            "created_at": "2024-03-04T00:00:00Z",
+            "updated_at": "2024-03-04T00:00:00Z"
+          },
+          "relationships": {
+            "form-versions": {}
+          },
+          "links": {
+            "self": "https://exemple.test/a"
+          }
+        }
+      ],
+      "links": {
+        "self": "https://exemple.test/a"
+      },
+      "meta": {
+        "agent_hints": {
+          "next_steps": [
+            "exemple"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "type": "form-version",
+      "id": "1234567",
+      "attributes": {
+        "form_type": "banner",
+        "variation_name": "exemple",
+        "ab_test": {
+          "variation_name": "exemple"
+        },
+        "status": "draft",
+        "created_at": "2024-03-04T00:00:00Z",
+        "updated_at": "2024-03-04T00:00:00Z"
+      },
+      "relationships": {
+        "form": {
+          "data": {
+            "type": "form",
+            "id": "exemple"
+          },
+          "links": {
+            "self": "https://exemple.test/a",
+            "related": "https://exemple.test/a"
+          }
+        }
+      },
+      "links": {
+        "self": "https://exemple.test/a"
+      }
+    },
+    "included": [
+      {
+        "type": "form",
+        "id": "Y6nRLr",
+        "attributes": {
+          "name": "Cyber Monday Deals",
+          "status": "draft",
+          "ab_test": false,
+          "created_at": "2024-03-04T00:00:00Z",
+          "updated_at": "2024-03-04T00:00:00Z"
+        },
+        "relationships": {
+          "form-versions": {}
+        },
+        "links": {
+          "self": "https://exemple.test/a"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://exemple.test/a"
+    },
+    "meta": {
+      "agent_hints": {
+        "next_steps": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

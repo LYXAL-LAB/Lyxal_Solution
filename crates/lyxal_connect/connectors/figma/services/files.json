@@ -1,0 +1,331 @@
+{
+  "operations": [
+    {
+      "id": "file_get",
+      "effect": "read",
+      "scopes": [
+        "file_content:read"
+      ],
+      "labels": {
+        "fr": "Lire un fichier",
+        "en": "Get file JSON"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "geometry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "plugin_data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "branch_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key"
+        ],
+        "query": {
+          "version": "input.version",
+          "ids": "input.ids",
+          "depth": "input.depth",
+          "geometry": "input.geometry",
+          "plugin_data": "input.plugin_data",
+          "branch_data": "input.branch_data"
+        }
+      },
+      "output": {
+        "redact": [
+          "thumbnailUrl",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_meta_get",
+      "effect": "read",
+      "scopes": [
+        "file_metadata:read"
+      ],
+      "labels": {
+        "fr": "Lire les informations d'un fichier",
+        "en": "Get file metadata"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "meta"
+        ]
+      },
+      "output": {
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_node_get",
+      "effect": "read",
+      "scopes": [
+        "file_content:read"
+      ],
+      "labels": {
+        "fr": "Lire des calques d'un fichier",
+        "en": "Get file JSON for specific nodes"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "depth": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "geometry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "plugin_data": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "nodes"
+        ],
+        "query": {
+          "ids": "input.ids",
+          "version": "input.version",
+          "depth": "input.depth",
+          "geometry": "input.geometry",
+          "plugin_data": "input.plugin_data"
+        }
+      },
+      "output": {
+        "redact": [
+          "thumbnailUrl"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_version_list",
+      "effect": "read",
+      "scopes": [
+        "file_versions:read"
+      ],
+      "labels": {
+        "fr": "Lister les versions d'un fichier",
+        "en": "Get versions of a file"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "versions"
+        ],
+        "query": {
+          "page_size": "input.page_size"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/pagination/next_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/versions",
+        "key": "versions",
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "deals:full"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "amount": 2,
+    "billing_date": "exemple",
+    "description": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v2/deals/1/installments",
+    "query": {},
+    "body_json": {
+      "amount": 2,
+      "billing_date": "exemple",
+      "description": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "amount": 10,
+        "billing_date": "2025-03-10",
+        "deal_id": 1,
+        "description": "Delivery Fee",
+        "id": 1
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "data": {
+      "amount": 10,
+      "billing_date": "2025-03-10",
+      "deal_id": 1,
+      "description": "Delivery Fee",
+      "id": 1
+    },
+    "success": true
+  }
+}

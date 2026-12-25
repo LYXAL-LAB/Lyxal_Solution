@@ -1,0 +1,1197 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur klaviyo (lot C11 a ; plan
+# §17.38). API de Klaviyo (JSON:API, révision 2026-10-15) : profils, listes, segments, événements,
+# campagnes, scénarios, modèles, catalogue, coupons, formulaires, avis, rapports, générée depuis la
+# description OpenAPI publiée par Klaviyo, recopiée ici, puis relue (plan §6.3).
+
+# Opération écrite à la main (functions/klaviyo.surql) : essai et « qui suis-je » (GET /api/accounts)
+keep = ["account_whoami"]
+
+[connector]
+id = "klaviyo"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing", "email"]
+documentation = "https://developers.klaviyo.com/en/reference/api_overview"
+base_url = "https://a.klaviyo.com"
+
+[source]
+path = "../../specs/klaviyo/openapi.json.gz"
+url = "https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json"
+license = "MIT (dépôt klaviyo/openapi), texte recopié dans specs/klaviyo/LICENSE"
+
+# Moyens : clé d'API privée (en-tête Authorization: Klaviyo-API-Key <clé>), OAuth 2.0 par code
+# (PKCE S256 exigé, client en Basic)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "Klaviyo-API-Key {token}" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://www.klaviyo.com/oauth/authorize", token_url = "https://a.klaviyo.com/oauth/token", revoke_url = "https://a.klaviyo.com/oauth/revoke", pkce = "S256", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["accounts:read"] },
+]
+
+# Révision de l'API, fixée
+[headers]
+revision = "2026-10-15"
+
+# Portées : x-klaviyo-scopes de chaque opération, toutes exigées
+[scopes]
+"GET /api/accounts" = ["accounts:read"]
+"GET /api/accounts/{id}" = ["accounts:read"]
+"GET /api/campaigns" = ["campaigns:read"]
+"POST /api/campaigns" = ["campaigns:write"]
+"GET /api/campaigns/{id}" = ["campaigns:read"]
+"PATCH /api/campaigns/{id}" = ["campaigns:write"]
+"DELETE /api/campaigns/{id}" = ["campaigns:write"]
+"GET /api/campaign-messages" = ["campaigns:read"]
+"POST /api/campaign-messages" = ["campaigns:write"]
+"GET /api/campaign-messages/{id}" = ["campaigns:read"]
+"PATCH /api/campaign-messages/{id}" = ["campaigns:write"]
+"DELETE /api/campaign-messages/{id}" = ["campaigns:write"]
+"GET /api/campaign-send-jobs/{id}" = ["campaigns:read"]
+"PATCH /api/campaign-send-jobs/{id}" = ["campaigns:write"]
+"GET /api/campaign-recipient-estimation-jobs/{id}" = ["campaigns:read"]
+"GET /api/campaign-recipient-estimations/{id}" = ["campaigns:read"]
+"GET /api/campaign-audiences/{id}" = ["campaigns:read"]
+"PATCH /api/campaign-audiences/{id}" = ["campaigns:write"]
+"DELETE /api/campaign-audiences/{id}" = ["campaigns:write"]
+"GET /api/campaign-variations/{id}" = ["campaigns:read"]
+"PATCH /api/campaign-variations/{id}" = ["campaigns:write"]
+"DELETE /api/campaign-variations/{id}" = ["campaigns:write"]
+"POST /api/campaign-clone" = ["campaigns:write"]
+"POST /api/campaign-message-assign-template" = ["campaigns:write"]
+"POST /api/campaign-send-jobs" = ["campaigns:write"]
+"POST /api/campaign-recipient-estimation-jobs" = ["campaigns:write"]
+"POST /api/campaign-audiences" = ["campaigns:write"]
+"POST /api/campaign-audience-clone" = ["campaigns:write"]
+"POST /api/campaign-message-clone" = ["campaigns:write"]
+"POST /api/campaign-variations" = ["campaigns:write"]
+"POST /api/campaign-message-schedule" = ["campaigns:write"]
+"PATCH /api/campaign-message-schedule/{id}" = ["campaigns:write"]
+"GET /api/campaign-messages/{id}/campaign" = ["campaigns:read"]
+"GET /api/campaign-messages/{id}/template" = ["campaigns:read", "templates:read"]
+"GET /api/campaign-messages/{id}/image" = ["campaigns:read", "images:read"]
+"PATCH /api/campaign-messages/{id}/relationships/image" = ["campaigns:write", "images:read"]
+"GET /api/campaign-messages/{id}/campaign-audience" = ["campaigns:read"]
+"GET /api/campaigns/{id}/tags" = ["campaigns:read", "tags:read"]
+"GET /api/campaign-messages/{id}/tags" = ["campaigns:read", "tags:read"]
+"GET /api/campaigns/{id}/campaign-messages" = ["campaigns:read"]
+"GET /api/campaigns/{id}/campaign-audiences" = ["campaigns:read"]
+"GET /api/campaign-audiences/{id}/campaign" = ["campaigns:read"]
+"GET /api/campaign-audiences/{id}/campaign-messages" = ["campaigns:read"]
+"GET /api/campaign-variations/{id}/campaign-message" = ["campaigns:read"]
+"GET /api/campaign-variations/{id}/translation" = ["campaigns:read"]
+"GET /api/campaign-variations/{id}/image" = ["campaigns:read"]
+"GET /api/campaign-messages/{id}/campaign-variations" = ["campaigns:read"]
+"GET /api/catalog-items" = ["catalogs:read"]
+"POST /api/catalog-items" = ["catalogs:write"]
+"GET /api/catalog-items/{id}" = ["catalogs:read"]
+"PATCH /api/catalog-items/{id}" = ["catalogs:write"]
+"DELETE /api/catalog-items/{id}" = ["catalogs:write"]
+"GET /api/catalog-variants" = ["catalogs:read"]
+"POST /api/catalog-variants" = ["catalogs:write"]
+"GET /api/catalog-variants/{id}" = ["catalogs:read"]
+"PATCH /api/catalog-variants/{id}" = ["catalogs:write"]
+"DELETE /api/catalog-variants/{id}" = ["catalogs:write"]
+"GET /api/catalog-categories" = ["catalogs:read"]
+"POST /api/catalog-categories" = ["catalogs:write"]
+"GET /api/catalog-categories/{id}" = ["catalogs:read"]
+"PATCH /api/catalog-categories/{id}" = ["catalogs:write"]
+"DELETE /api/catalog-categories/{id}" = ["catalogs:write"]
+"POST /api/back-in-stock-subscriptions" = ["catalogs:write", "profiles:write"]
+"GET /api/catalog-categories/{id}/items" = ["catalogs:read"]
+"POST /api/catalog-categories/{id}/relationships/items" = ["catalogs:write"]
+"PATCH /api/catalog-categories/{id}/relationships/items" = ["catalogs:write"]
+"DELETE /api/catalog-categories/{id}/relationships/items" = ["catalogs:write"]
+"GET /api/catalog-items/{id}/variants" = ["catalogs:read"]
+"GET /api/catalog-items/{id}/categories" = ["catalogs:read"]
+"POST /api/catalog-items/{id}/relationships/categories" = ["catalogs:write"]
+"PATCH /api/catalog-items/{id}/relationships/categories" = ["catalogs:write"]
+"DELETE /api/catalog-items/{id}/relationships/categories" = ["catalogs:write"]
+"POST /api/conversation-messages" = ["conversations:write"]
+"GET /api/coupons" = ["coupons:read"]
+"POST /api/coupons" = ["coupons:write"]
+"GET /api/coupons/{id}" = ["coupons:read"]
+"PATCH /api/coupons/{id}" = ["coupons:write"]
+"DELETE /api/coupons/{id}" = ["coupons:write"]
+"GET /api/coupon-codes" = ["coupon-codes:read"]
+"POST /api/coupon-codes" = ["coupon-codes:write"]
+"GET /api/coupon-codes/{id}" = ["coupon-codes:read"]
+"PATCH /api/coupon-codes/{id}" = ["coupon-codes:write"]
+"DELETE /api/coupon-codes/{id}" = ["coupon-codes:write"]
+"GET /api/coupon-codes/{id}/coupon" = ["coupons:read"]
+"GET /api/coupons/{id}/coupon-codes" = ["coupon-codes:read"]
+"POST /api/data-privacy-deletion-jobs" = ["data-privacy:write"]
+"GET /api/events" = ["events:read"]
+"POST /api/events" = ["events:write"]
+"GET /api/events/{id}" = ["events:read"]
+"GET /api/events/{id}/metric" = ["events:read", "metrics:read"]
+"GET /api/events/{id}/profile" = ["events:read", "profiles:read"]
+"GET /api/flows" = ["flows:read"]
+"GET /api/flows/{id}" = ["flows:read"]
+"PATCH /api/flows/{id}" = ["flows:write"]
+"DELETE /api/flows/{id}" = ["flows:write"]
+"GET /api/flow-actions/{id}" = ["flows:read"]
+"DELETE /api/flow-actions/{id}" = ["flows:write"]
+"GET /api/flow-messages/{id}" = ["flows:read"]
+"GET /api/flows/{id}/flow-actions" = ["flows:read"]
+"GET /api/flows/{id}/tags" = ["flows:read", "tags:read"]
+"GET /api/flow-actions/{id}/flow" = ["flows:read"]
+"GET /api/flow-actions/{id}/flow-messages" = ["flows:read"]
+"GET /api/flow-messages/{id}/flow-action" = ["flows:read"]
+"GET /api/flow-messages/{id}/template" = ["templates:read"]
+"GET /api/forms" = ["forms:read"]
+"POST /api/forms" = ["forms:write"]
+"GET /api/forms/{id}" = ["forms:read"]
+"PATCH /api/forms/{id}" = ["forms:write"]
+"DELETE /api/forms/{id}" = ["forms:write"]
+"GET /api/form-versions/{id}" = ["forms:read"]
+"POST /api/form-publish-jobs" = ["forms:write"]
+"POST /api/form-unpublish-jobs" = ["forms:write"]
+"GET /api/forms/{id}/form-versions" = ["forms:read"]
+"GET /api/form-versions/{id}/form" = ["forms:read"]
+"GET /api/images" = ["images:read"]
+"POST /api/images" = ["images:write"]
+"GET /api/images/{id}" = ["images:read"]
+"PATCH /api/images/{id}" = ["images:write"]
+"GET /api/lists" = ["lists:read"]
+"POST /api/lists" = ["lists:write"]
+"GET /api/lists/{id}" = ["lists:read"]
+"PATCH /api/lists/{id}" = ["lists:write"]
+"DELETE /api/lists/{id}" = ["lists:write"]
+"GET /api/lists/{id}/tags" = ["lists:read", "tags:read"]
+"GET /api/lists/{id}/profiles" = ["lists:read", "profiles:read"]
+"POST /api/lists/{id}/relationships/profiles" = ["lists:write", "profiles:write"]
+"DELETE /api/lists/{id}/relationships/profiles" = ["lists:write", "profiles:write"]
+"GET /api/lists/{id}/flow-triggers" = ["flows:read", "lists:read"]
+"GET /api/metrics" = ["metrics:read"]
+"GET /api/metrics/{id}" = ["metrics:read"]
+"GET /api/metric-properties/{id}" = ["metrics:read"]
+"GET /api/custom-metrics" = ["metrics:read"]
+"POST /api/custom-metrics" = ["metrics:write"]
+"GET /api/custom-metrics/{id}" = ["metrics:read"]
+"PATCH /api/custom-metrics/{id}" = ["metrics:write"]
+"DELETE /api/custom-metrics/{id}" = ["metrics:write"]
+"GET /api/mapped-metrics" = ["metrics:read"]
+"GET /api/mapped-metrics/{id}" = ["metrics:read"]
+"PATCH /api/mapped-metrics/{id}" = ["metrics:write"]
+"POST /api/metric-aggregates" = ["metrics:read"]
+"GET /api/metrics/{id}/flow-triggers" = ["flows:read", "metrics:read"]
+"GET /api/metrics/{id}/metric-properties" = ["metrics:read"]
+"GET /api/metric-properties/{id}/metric" = ["metrics:read"]
+"GET /api/custom-metrics/{id}/metrics" = ["metrics:read"]
+"GET /api/mapped-metrics/{id}/metric" = ["metrics:read"]
+"GET /api/mapped-metrics/{id}/custom-metric" = ["metrics:read"]
+"GET /api/profiles" = ["profiles:read"]
+"POST /api/profiles" = ["profiles:write"]
+"GET /api/profiles/{id}" = ["profiles:read"]
+"PATCH /api/profiles/{id}" = ["profiles:write"]
+"GET /api/profile-suppression-bulk-create-jobs" = ["subscriptions:read"]
+"POST /api/profile-suppression-bulk-create-jobs" = ["profiles:write", "subscriptions:write"]
+"GET /api/profile-suppression-bulk-create-jobs/{job_id}" = ["subscriptions:read"]
+"GET /api/profile-suppression-bulk-delete-jobs" = ["subscriptions:read"]
+"POST /api/profile-suppression-bulk-delete-jobs" = ["subscriptions:write"]
+"GET /api/profile-suppression-bulk-delete-jobs/{job_id}" = ["subscriptions:read"]
+"POST /api/profile-import" = ["profiles:write"]
+"POST /api/profile-merge" = ["profiles:write"]
+"POST /api/profile-subscription-bulk-create-jobs" = ["lists:write", "profiles:write", "subscriptions:write"]
+"POST /api/profile-subscription-bulk-delete-jobs" = ["lists:write", "profiles:write", "subscriptions:write"]
+"GET /api/profiles/{id}/lists" = ["lists:read", "profiles:read"]
+"GET /api/profiles/{id}/segments" = ["profiles:read", "segments:read"]
+"GET /api/profiles/{id}/conversation" = ["conversations:read", "profiles:read"]
+"GET /api/profiles/{id}/conversations" = ["conversations:read", "profiles:read"]
+"POST /api/campaign-values-reports" = ["campaigns:read"]
+"POST /api/flow-values-reports" = ["flows:read"]
+"POST /api/flow-series-reports" = ["flows:read"]
+"POST /api/form-values-reports" = ["forms:read"]
+"POST /api/form-series-reports" = ["forms:read"]
+"POST /api/segment-values-reports" = ["segments:read"]
+"POST /api/segment-series-reports" = ["segments:read"]
+"GET /api/reviews" = ["reviews:read"]
+"GET /api/reviews/{id}" = ["reviews:read"]
+"PATCH /api/reviews/{id}" = ["reviews:write"]
+"GET /api/segments" = ["segments:read"]
+"POST /api/segments" = ["segments:write"]
+"GET /api/segments/{id}" = ["segments:read"]
+"PATCH /api/segments/{id}" = ["segments:write"]
+"DELETE /api/segments/{id}" = ["segments:write"]
+"GET /api/segments/{id}/tags" = ["segments:read", "tags:read"]
+"GET /api/segments/{id}/profiles" = ["profiles:read", "segments:read"]
+"GET /api/segments/{id}/flow-triggers" = ["flows:read", "segments:read"]
+"GET /api/tags" = ["tags:read"]
+"POST /api/tags" = ["tags:read", "tags:write"]
+"GET /api/tags/{id}" = ["tags:read"]
+"PATCH /api/tags/{id}" = ["tags:read", "tags:write"]
+"DELETE /api/tags/{id}" = ["tags:read", "tags:write"]
+"GET /api/tag-groups" = ["tags:read"]
+"POST /api/tag-groups" = ["tags:read", "tags:write"]
+"GET /api/tag-groups/{id}" = ["tags:read"]
+"PATCH /api/tag-groups/{id}" = ["tags:read", "tags:write"]
+"DELETE /api/tag-groups/{id}" = ["tags:read", "tags:write"]
+"POST /api/tags/{id}/relationships/flows" = ["flows:write", "tags:write"]
+"DELETE /api/tags/{id}/relationships/flows" = ["flows:write", "tags:write"]
+"POST /api/tags/{id}/relationships/campaigns" = ["campaigns:write", "tags:write"]
+"DELETE /api/tags/{id}/relationships/campaigns" = ["campaigns:write", "tags:write"]
+"POST /api/tags/{id}/relationships/lists" = ["lists:write", "tags:write"]
+"DELETE /api/tags/{id}/relationships/lists" = ["lists:write", "tags:write"]
+"POST /api/tags/{id}/relationships/segments" = ["segments:write", "tags:write"]
+"DELETE /api/tags/{id}/relationships/segments" = ["segments:write", "tags:write"]
+"GET /api/tags/{id}/tag-group" = ["tags:read"]
+"GET /api/tag-groups/{id}/tags" = ["tags:read"]
+"GET /api/templates" = ["templates:read"]
+"POST /api/templates" = ["templates:write"]
+"GET /api/templates/{id}" = ["templates:read"]
+"PATCH /api/templates/{id}" = ["templates:write"]
+"DELETE /api/templates/{id}" = ["templates:write"]
+"GET /api/template-universal-content" = ["templates:read"]
+"POST /api/template-universal-content" = ["templates:write"]
+"GET /api/template-universal-content/{id}" = ["templates:read"]
+"PATCH /api/template-universal-content/{id}" = ["templates:write"]
+"DELETE /api/template-universal-content/{id}" = ["templates:write"]
+"GET /api/template-conversion-jobs" = ["templates:read"]
+"POST /api/template-conversion-jobs" = ["templates:write"]
+"GET /api/template-conversion-jobs/{id}" = ["templates:read"]
+"POST /api/template-render" = ["templates:read"]
+"POST /api/template-clone" = ["templates:write"]
+"POST /api/template-preview-send-jobs" = ["templates:write"]
+"POST /api/template-universal-content-clone" = ["templates:write"]
+"GET /api/translations" = ["translations:read"]
+"POST /api/translations" = ["translations:write"]
+"GET /api/translations/{id}" = ["translations:read"]
+"PATCH /api/translations/{id}" = ["translations:write"]
+"DELETE /api/translations/{id}" = ["translations:write"]
+"GET /api/translations/{id}/campaign-variation" = ["campaigns:read", "translations:read"]
+"GET /api/translations/{id}/flow-message" = ["flows:read", "translations:read"]
+"GET /api/translations/{id}/template" = ["templates:read", "translations:read"]
+"GET /api/translations/{id}/template-universal-content" = ["templates:read", "translations:read"]
+"GET /api/webhooks" = ["webhooks:read"]
+"GET /api/webhooks/{id}" = ["webhooks:read"]
+"DELETE /api/webhooks/{id}" = ["webhooks:write"]
+"GET /api/webhook-topics" = ["webhooks:read"]
+"GET /api/webhook-topics/{id}" = ["webhooks:read"]
+
+[exclude]
+"GET /api/billing-usage" = "consommation facturée du compte : hors du périmètre de la première version"
+"GET /api/billing-usage/{id}" = "consommation facturée du compte : hors du périmètre de la première version"
+"GET /api/brand-logos" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"POST /api/brand-logos" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-logos/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"PATCH /api/brand-logos/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"DELETE /api/brand-logos/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-buttons" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"POST /api/brand-buttons" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-buttons/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"PATCH /api/brand-buttons/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"DELETE /api/brand-buttons/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-colors" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"POST /api/brand-colors" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-colors/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"PATCH /api/brand-colors/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"DELETE /api/brand-colors/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-voice/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"PATCH /api/brand-voice/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-social-groups" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"POST /api/brand-social-groups" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-social-groups/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"PATCH /api/brand-social-groups/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"DELETE /api/brand-social-groups/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-email-defaults" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/brand-email-defaults/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"PATCH /api/brand-email-defaults/{id}" = "charte graphique du compte (logos, boutons, couleurs, réseaux sociaux) : réglage fait dans Klaviyo, hors du périmètre de la première version"
+"GET /api/campaign-messages/{id}/relationships/campaign" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-messages/{id}/relationships/template" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-messages/{id}/relationships/image" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-messages/{id}/relationships/campaign-audience" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaigns/{id}/relationships/tags" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-messages/{id}/relationships/tags" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaigns/{id}/relationships/campaign-messages" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaigns/{id}/relationships/campaign-audiences" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-audiences/{id}/relationships/campaign" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-audiences/{id}/relationships/campaign-messages" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-variations/{id}/relationships/campaign-message" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-variations/{id}/relationships/translation" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-variations/{id}/relationships/image" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/campaign-messages/{id}/relationships/campaign-variations" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/coupon-code-bulk-create-jobs" = "travail groupé de codes de coupon (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/coupon-code-bulk-create-jobs" = "travail groupé de codes de coupon (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/coupon-code-bulk-create-jobs/{job_id}" = "travail groupé de codes de coupon (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/profile-bulk-import-jobs" = "import groupé de profils (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/profile-bulk-import-jobs" = "import groupé de profils (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/profile-bulk-import-jobs/{job_id}" = "import groupé de profils (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/profile-bulk-import-jobs/{id}/lists" = "import groupé de profils (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/profile-bulk-import-jobs/{id}/profiles" = "import groupé de profils (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/profile-bulk-import-jobs/{id}/import-errors" = "import groupé de profils (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-item-bulk-create-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-item-bulk-create-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-item-bulk-create-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-item-bulk-update-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-item-bulk-update-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-item-bulk-update-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-item-bulk-delete-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-item-bulk-delete-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-item-bulk-delete-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-variant-bulk-create-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-variant-bulk-create-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-variant-bulk-create-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-variant-bulk-update-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-variant-bulk-update-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-variant-bulk-update-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-variant-bulk-delete-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-variant-bulk-delete-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-variant-bulk-delete-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-category-bulk-create-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-category-bulk-create-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-category-bulk-create-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-category-bulk-update-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-category-bulk-update-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-category-bulk-update-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-category-bulk-delete-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"POST /api/catalog-category-bulk-delete-jobs" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-category-bulk-delete-jobs/{job_id}" = "travail groupé du catalogue (résultat par élément rendu plus tard) : opérations d'un seul élément reprises"
+"GET /api/catalog-categories/{id}/relationships/items" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/catalog-items/{id}/relationships/variants" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/catalog-items/{id}/relationships/categories" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/coupon-codes/{id}/relationships/coupon" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/coupons/{id}/relationships/coupon-codes" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/data-sources" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/data-sources" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/data-sources/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"DELETE /api/data-sources/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/source-mappings/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"PATCH /api/source-mappings/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/object-types" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"DELETE /api/object-types/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-schemas/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"PATCH /api/object-schemas/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-records/{id}" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/data-source-record-bulk-create-jobs" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/data-source-record-create-jobs" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/object-record-bulk-delete-jobs" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/object-records" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/relationships/object-records" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/object-ingestion-logs" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/relationships/object-ingestion-logs" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/current-schema" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/relationships/current-schema" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/draft-schema" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/relationships/draft-schema" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/schema-versions" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/relationships/schema-versions" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/relationships/object-types" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-types/{id}/relationships/profile-object-types" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-schemas/{id}/source-mapping" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-schemas/{id}/relationships/source-mapping" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-schemas/{id}/relationships/object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/object-schemas/{id}/relationships/object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"PATCH /api/object-schemas/{id}/relationships/object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"DELETE /api/object-schemas/{id}/relationships/object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"GET /api/object-schemas/{id}/relationships/profile-object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/object-schemas/{id}/relationships/profile-object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"PATCH /api/object-schemas/{id}/relationships/profile-object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"DELETE /api/object-schemas/{id}/relationships/profile-object-schemas" = "objets personnalisés (sources, schémas, correspondances) : intégration de données à part, hors du périmètre de la première version"
+"POST /api/event-bulk-create-jobs" = "travail groupé sans suivi : la réponse n'annonce aucun résultat par événement ; POST /api/events repris"
+"GET /api/events/{id}/relationships/metric" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/events/{id}/relationships/profile" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"POST /api/flows" = "la définition d'une action d'appel de webhook porte son adresse et ses en-têtes, donc des identifiants : un secret ne passe jamais par une opération"
+"PATCH /api/flow-actions/{id}" = "la définition d'une action d'appel de webhook porte son adresse et ses en-têtes, donc des identifiants : un secret ne passe jamais par une opération"
+"POST /api/flow-actions" = "la définition d'une action d'appel de webhook porte son adresse et ses en-têtes, donc des identifiants : un secret ne passe jamais par une opération"
+"GET /api/flows/{id}/relationships/flow-actions" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/flows/{id}/relationships/tags" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/flow-actions/{id}/relationships/flow" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/flow-actions/{id}/relationships/flow-messages" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/flow-messages/{id}/relationships/flow-action" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/flow-messages/{id}/relationships/template" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/forms/{id}/relationships/form-versions" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/form-versions/{id}/relationships/form" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"POST /api/image-upload" = "envoi de fichier en multipart : POST /api/images reprend une image depuis son adresse"
+"GET /api/lists/{id}/relationships/tags" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/lists/{id}/relationships/profiles" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/lists/{id}/relationships/flow-triggers" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/metrics/{id}/relationships/flow-triggers" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/metrics/{id}/relationships/metric-properties" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/metric-properties/{id}/relationships/metric" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/custom-metrics/{id}/relationships/metrics" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/mapped-metrics/{id}/relationships/metric" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/mapped-metrics/{id}/relationships/custom-metric" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/push-tokens" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"POST /api/push-tokens" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"GET /api/push-tokens/{id}" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"DELETE /api/push-tokens/{id}" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"GET /api/profiles/{id}/push-tokens" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"GET /api/profiles/{id}/relationships/push-tokens" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"GET /api/profiles/{id}/relationships/lists" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/profiles/{id}/relationships/segments" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/profiles/{id}/relationships/conversation" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/profiles/{id}/relationships/conversations" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/profile-bulk-import-jobs/{id}/relationships/lists" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/profile-bulk-import-jobs/{id}/relationships/profiles" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/push-tokens/{id}/profile" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"GET /api/push-tokens/{id}/relationships/profile" = "jeton d'appareil des notifications push (rendu ou reçu) : un secret ne passe jamais par une opération"
+"GET /api/segments/{id}/relationships/tags" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/segments/{id}/relationships/profiles" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/segments/{id}/relationships/flow-triggers" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/tags/{id}/relationships/flows" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/tags/{id}/relationships/campaigns" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/tags/{id}/relationships/lists" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/tags/{id}/relationships/segments" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/tags/{id}/relationships/tag-group" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/tag-groups/{id}/relationships/tags" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/text-messaging-configurations/{id}" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"GET /api/text-messaging-senders" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"POST /api/text-messaging-senders" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"GET /api/text-messaging-senders/{id}" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"GET /api/text-messaging-sender-registrations/{id}" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"POST /api/text-messaging-configurations" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"POST /api/text-messaging-sender-registrations" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"GET /api/text-messaging-senders/{id}/text-messaging-sender-registration" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"GET /api/text-messaging-senders/{id}/relationships/text-messaging-sender-registration" = "expéditeurs de SMS et leur enregistrement réglementaire auprès des opérateurs : réglage fait dans Klaviyo"
+"GET /api/tracking-settings" = "réglage du suivi des liens (UTM) du compte : fait dans Klaviyo"
+"GET /api/tracking-settings/{id}" = "réglage du suivi des liens (UTM) du compte : fait dans Klaviyo"
+"PATCH /api/tracking-settings/{id}" = "réglage du suivi des liens (UTM) du compte : fait dans Klaviyo"
+"GET /api/translations/{id}/relationships/campaign-variation" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/translations/{id}/relationships/flow-message" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/translations/{id}/relationships/template" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/translations/{id}/relationships/template-universal-content" = "identifiants seuls d'objets liés, que rend aussi l'opération de même objet sans « relationships »"
+"GET /api/web-feeds" = "l'adresse d'un flux web peut porter des identifiants d'accès : un secret ne passe jamais par une opération"
+"POST /api/web-feeds" = "l'adresse d'un flux web peut porter des identifiants d'accès : un secret ne passe jamais par une opération"
+"GET /api/web-feeds/{id}" = "l'adresse d'un flux web peut porter des identifiants d'accès : un secret ne passe jamais par une opération"
+"PATCH /api/web-feeds/{id}" = "l'adresse d'un flux web peut porter des identifiants d'accès : un secret ne passe jamais par une opération"
+"DELETE /api/web-feeds/{id}" = "l'adresse d'un flux web peut porter des identifiants d'accès : un secret ne passe jamais par une opération"
+"POST /api/webhooks" = "reçoit la clé de signature du webhook (secret_key) : un secret ne passe jamais par une opération"
+"PATCH /api/webhooks/{id}" = "reçoit la clé de signature du webhook (secret_key) : un secret ne passe jamais par une opération"
+"GET /client/review-values-reports" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"GET /client/reviews" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/reviews" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"GET /client/geofences" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/subscriptions" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/push-tokens" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/push-token-unregister" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/events" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/profiles" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/event-bulk-create" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"POST /client/back-in-stock-subscriptions" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+"GET /client/ip-allowlists/{id}" = "API du navigateur d'un visiteur, appelée avec la seule clé publique du compte : hors d'une connexion de serveur"
+
+[services.map]
+"Accounts" = "accounts"
+"Campaigns" = "campaigns"
+"Catalogs" = "catalogs"
+"Conversations" = "messages"
+"Coupons" = "coupons"
+"Data Privacy" = "profiles"
+"Profiles" = "profiles"
+"Events" = "events"
+"Flows" = "flows"
+"Forms" = "forms"
+"Images" = "images"
+"Lists" = "lists"
+"Metrics" = "metrics"
+"Reporting" = "reporting"
+"Reviews" = "reviews"
+"Segments" = "segments"
+"Tags" = "tags"
+"Templates" = "templates"
+"Translations" = "translations"
+"Webhooks" = "webhooks"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.accounts]
+fr = "Comptes"
+en = "Accounts"
+
+[services.labels.campaigns]
+fr = "Campagnes"
+en = "Campaigns"
+
+[services.labels.catalogs]
+fr = "Catalogue"
+en = "Catalog"
+
+[services.labels.coupons]
+fr = "Coupons"
+en = "Coupons"
+
+[services.labels.events]
+fr = "Événements"
+en = "Events"
+
+[services.labels.flows]
+fr = "Scénarios"
+en = "Flows"
+
+[services.labels.forms]
+fr = "Formulaires"
+en = "Forms"
+
+[services.labels.images]
+fr = "Images"
+en = "Images"
+
+[services.labels.lists]
+fr = "Listes"
+en = "Lists"
+
+[services.labels.messages]
+fr = "Messages des conversations"
+en = "Conversation messages"
+
+[services.labels.metrics]
+fr = "Métriques"
+en = "Metrics"
+
+[services.labels.profiles]
+fr = "Profils"
+en = "Profiles"
+
+[services.labels.reporting]
+fr = "Rapports"
+en = "Reporting"
+
+[services.labels.reviews]
+fr = "Avis"
+en = "Reviews"
+
+[services.labels.segments]
+fr = "Segments"
+en = "Segments"
+
+[services.labels.tags]
+fr = "Étiquettes"
+en = "Tags"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.translations]
+fr = "Traductions"
+en = "Translations"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Limites par compte et par opération, de « XS » (1 par seconde, 15 par minute) à « XL » (350 par
+# seconde) : la plus courante des lectures et écritures, « M », est retenue ; Retry-After suivi
+[rate_limit]
+per_second = 10
+level = "connection"
+
+# Erreurs JSON:API : { errors: [{ id, status, code, title, detail }] }
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+[pagination.default]
+style = "next_url"
+next = "/links/next"
+
+[inputs]
+comma_lists = true
+# Choix des champs rendus (JSON:API « sparse fieldsets ») : la réponse entière est rendue
+query_omitted = [
+    "fields[account]",
+    "fields[attribution]",
+    "fields[campaign-audience]",
+    "fields[campaign-message-schedule]",
+    "fields[campaign-message]",
+    "fields[campaign-recipient-estimation-job]",
+    "fields[campaign-recipient-estimation]",
+    "fields[campaign-send-job]",
+    "fields[campaign-values-report]",
+    "fields[campaign-variation]",
+    "fields[campaign]",
+    "fields[catalog-category]",
+    "fields[catalog-item]",
+    "fields[catalog-variant]",
+    "fields[conversation]",
+    "fields[coupon-code]",
+    "fields[coupon]",
+    "fields[custom-metric]",
+    "fields[event]",
+    "fields[flow-action]",
+    "fields[flow-message]",
+    "fields[flow-series-report]",
+    "fields[flow-values-report]",
+    "fields[flow]",
+    "fields[form-publish-job]",
+    "fields[form-series-report]",
+    "fields[form-unpublish-job]",
+    "fields[form-values-report]",
+    "fields[form-version]",
+    "fields[form]",
+    "fields[image]",
+    "fields[list]",
+    "fields[mapped-metric]",
+    "fields[metric-aggregate]",
+    "fields[metric-property]",
+    "fields[metric]",
+    "fields[profile-suppression-bulk-create-job]",
+    "fields[profile-suppression-bulk-delete-job]",
+    "fields[profile]",
+    "fields[push-token]",
+    "fields[review]",
+    "fields[segment-series-report]",
+    "fields[segment-values-report]",
+    "fields[segment]",
+    "fields[tag-group]",
+    "fields[tag]",
+    "fields[template-conversion-job]",
+    "fields[template-preview-send-job]",
+    "fields[template-universal-content]",
+    "fields[template]",
+    "fields[translation]",
+    "fields[webhook-topic]",
+    "fields[webhook]",
+]
+
+# Recherches et calculs demandés en POST, sans rien écrire
+[effects]
+"POST /api/metric-aggregates" = "read"
+"POST /api/campaign-values-reports" = "read"
+"POST /api/flow-values-reports" = "read"
+"POST /api/flow-series-reports" = "read"
+"POST /api/form-values-reports" = "read"
+"POST /api/form-series-reports" = "read"
+"POST /api/segment-values-reports" = "read"
+"POST /api/segment-series-reports" = "read"
+"POST /api/template-render" = "read"
+
+# token : jeton d'appareil des notifications push ; screenshot_url : adresse d'une capture d'écran
+# d'un modèle ; endpoint_url : adresse de rappel d'un webhook, qui peut porter des identifiants
+[secrets]
+redact = ["token", "screenshot_url"]
+
+[secrets.operations]
+webhook_list = ["endpoint_url"]
+webhook_get = ["endpoint_url"]
+# Action de scénario qui appelle un webhook : adresse et en-têtes de l'appel
+flow_list = ["headers", "/**/message/url", "/**/definition/url"]
+flow_get = ["headers", "/**/message/url", "/**/definition/url"]
+flow_action_get = ["headers", "/**/message/url", "/**/definition/url"]
+flow_message_get = ["headers", "/**/message/url", "/**/definition/url"]
+flow_flow_action_list = ["headers", "/**/message/url", "/**/definition/url"]
+flow_action_message_list = ["headers", "/**/message/url", "/**/definition/url"]
+flow_message_action_get = ["headers", "/**/message/url", "/**/definition/url"]
+
+[secrets.exceptions]
+public_api_key = "clé publique du compte, écrite dans les pages web (égale à l'identifiant du compte) : aucun accès aux données"
+pin_color = "couleur d'une épingle d'un formulaire, pas un code"
+
+[writes]
+sensitive = [
+    "campaign_send", "campaign_message_schedule", "campaign_message_schedule_update", "conversation_message_send", "template_preview_send",
+    "profile_deletion_request", "profile_merge", "profile_suppress", "profile_unsuppress", "profile_subscribe", "profile_unsubscribe",
+    "back_in_stock_subscription_create", "form_publish", "flow_update", "catalog_category_items_replace", "catalog_item_categories_replace",
+]
+
+# Un seul profil par appel : la réponse (202) ne rend aucun résultat par profil
+[inputs.list_lengths]
+"profile_subscribe.profiles.data" = 1
+"profile_unsubscribe.profiles.data" = 1
+"profile_suppress.profiles.data" = 1
+"profile_unsuppress.profiles.data" = 1
+
+[cases]
+auth = "bearer"
+
+# L'exemple de la description range l'identifiant du profil dans ses attributs, que son schéma refuse
+[cases.input.back_in_stock_subscription_create]
+profile = { data = { type = "profile", id = "01GDDKASAP8TKDDA2GRZDSVP4H", attributes = { email = "camille@exemple.test" } } }
+
+# Le Core retire les espaces de tête et de fin d'un texte : l'exemple de la description en porte
+[cases.input.template_update]
+html = "<html><body>hello world</body></html>"
+
+# Personne et société des exemples de la description
+[cases.replace]
+"sarah.mason@klaviyo-demo.com" = "camille@exemple.test"
+"contact@klaviyo-demo.com" = "contact@exemple.test"
+"john@doe.com" = "jean@exemple.test"
+"Sarah" = "Camille"
+"Mason" = "Exemple"
+"Jane" = "Jeanne"
+"Smith" = "Exemple"
+"John D" = "Jean D"
+"89 E 42nd St" = "1 rue de l'Exemple"
+"https://images.pexels.com/photos/3760854/pexels-photo-3760854.jpeg" = "https://exemple.test/image.jpg"
+
+[test]
+operation = "account_whoami"
+
+[whoami]
+operation = "account_whoami"
+
+[labels_fr]
+account_get = "Lire un compte"
+account_list = "Lister les comptes"
+back_in_stock_subscription_create = "Inscrire un profil à l'avis de retour en stock d'un article"
+campaign_audience_campaign_get = "Lire la campagne d'une audience de campagne"
+campaign_audience_clone = "Dupliquer une audience de campagne"
+campaign_audience_create = "Créer une audience de campagne"
+campaign_audience_delete = "Supprimer une audience de campagne"
+campaign_audience_get = "Lire une audience de campagne"
+campaign_audience_message_list = "Lister les messages d'une audience de campagne"
+campaign_audience_update = "Modifier une audience de campagne"
+campaign_campaign_audience_list = "Lister les audiences d'une campagne"
+campaign_campaign_message_list = "Lister les messages d'une campagne"
+campaign_clone = "Dupliquer une campagne"
+campaign_create = "Créer une campagne"
+campaign_delete = "Supprimer une campagne"
+campaign_get = "Lire une campagne"
+campaign_list = "Lister les campagnes"
+campaign_message_audience_get = "Lire l'audience d'un message de campagne"
+campaign_message_campaign_get = "Lire la campagne d'un message de campagne"
+campaign_message_clone = "Dupliquer un message de campagne"
+campaign_message_create = "Créer un message de campagne"
+campaign_message_delete = "Supprimer un message de campagne"
+campaign_message_get = "Lire un message de campagne"
+campaign_message_image_get = "Lire l'image d'un message de campagne"
+campaign_message_image_update = "Changer l'image d'un message de campagne"
+campaign_message_list = "Lister les messages de campagne"
+campaign_message_schedule = "Planifier l'envoi d'un message de campagne"
+campaign_message_schedule_update = "Modifier la planification d'un message de campagne"
+campaign_message_tag_list = "Lister les étiquettes d'un message de campagne"
+campaign_message_template_assign = "Attribuer un modèle à un message de campagne"
+campaign_message_template_get = "Lire le modèle d'un message de campagne"
+campaign_message_update = "Modifier un message de campagne"
+campaign_message_variation_list = "Lister les variantes d'un message de campagne"
+campaign_recipient_estimation_get = "Lire l'estimation des destinataires d'une campagne"
+campaign_recipient_estimation_job_get = "Lire l'état du calcul des destinataires d'une campagne"
+campaign_recipient_estimation_refresh = "Relancer l'estimation des destinataires d'une campagne"
+campaign_report_query = "Calculer les résultats des campagnes"
+campaign_send = "Envoyer une campagne"
+campaign_send_job_cancel = "Annuler un envoi de campagne en cours"
+campaign_send_job_get = "Lire l'état d'un envoi de campagne"
+campaign_tag_list = "Lister les étiquettes d'une campagne"
+campaign_update = "Modifier une campagne"
+campaign_variation_create = "Créer une variante de campagne"
+campaign_variation_delete = "Supprimer une variante de campagne"
+campaign_variation_get = "Lire une variante de campagne"
+campaign_variation_image_get = "Lire l'image d'une variante de campagne"
+campaign_variation_message_get = "Lire le message d'une variante de campagne"
+campaign_variation_translation_get = "Lire la traduction d'une variante de campagne"
+campaign_variation_update = "Modifier une variante de campagne"
+catalog_category_create = "Créer une catégorie du catalogue"
+catalog_category_delete = "Supprimer une catégorie du catalogue"
+catalog_category_get = "Lire une catégorie du catalogue"
+catalog_category_item_list = "Lister les articles d'une catégorie du catalogue"
+catalog_category_items_add = "Ajouter des articles à une catégorie du catalogue"
+catalog_category_items_remove = "Retirer des articles d'une catégorie du catalogue"
+catalog_category_items_replace = "Remplacer les articles d'une catégorie du catalogue"
+catalog_category_list = "Lister les catégories du catalogue"
+catalog_category_update = "Modifier une catégorie du catalogue"
+catalog_item_categories_add = "Ajouter des catégories à un article du catalogue"
+catalog_item_categories_remove = "Retirer des catégories d'un article du catalogue"
+catalog_item_categories_replace = "Remplacer les catégories d'un article du catalogue"
+catalog_item_category_list = "Lister les catégories d'un article du catalogue"
+catalog_item_create = "Créer un article du catalogue"
+catalog_item_delete = "Supprimer un article du catalogue"
+catalog_item_get = "Lire un article du catalogue"
+catalog_item_list = "Lister les articles du catalogue"
+catalog_item_update = "Modifier un article du catalogue"
+catalog_item_variant_list = "Lister les variantes d'article d'un article du catalogue"
+catalog_variant_create = "Créer une variante d'article du catalogue"
+catalog_variant_delete = "Supprimer une variante d'article du catalogue"
+catalog_variant_get = "Lire une variante d'article du catalogue"
+catalog_variant_list = "Lister les variantes d'article du catalogue"
+catalog_variant_update = "Modifier une variante d'article du catalogue"
+conversation_message_send = "Envoyer un message dans une conversation"
+coupon_code_coupon_get = "Lire le coupon d'un code de coupon"
+coupon_code_create = "Créer un code de coupon"
+coupon_code_delete = "Supprimer un code de coupon"
+coupon_code_get = "Lire un code de coupon"
+coupon_code_list = "Lister les codes de coupon"
+coupon_code_update = "Modifier un code de coupon"
+coupon_coupon_code_list = "Lister les codes de coupon d'un coupon"
+coupon_create = "Créer un coupon"
+coupon_delete = "Supprimer un coupon"
+coupon_get = "Lire un coupon"
+coupon_list = "Lister les coupons"
+coupon_update = "Modifier un coupon"
+custom_metric_create = "Créer une métrique personnalisée"
+custom_metric_delete = "Supprimer une métrique personnalisée"
+custom_metric_get = "Lire une métrique personnalisée"
+custom_metric_list = "Lister les métriques personnalisées"
+custom_metric_metric_list = "Lister les métriques d'une métrique personnalisée"
+custom_metric_update = "Modifier une métrique personnalisée"
+event_create = "Créer un événement"
+event_get = "Lire un événement"
+event_list = "Lister les événements"
+event_metric_get = "Lire la métrique d'un événement"
+event_profile_get = "Lire le profil d'un événement"
+flow_action_delete = "Supprimer une action de scénario"
+flow_action_flow_get = "Lire le scénario d'une action de scénario"
+flow_action_get = "Lire une action de scénario"
+flow_action_message_list = "Lister les messages d'une action de scénario"
+flow_delete = "Supprimer un scénario"
+flow_flow_action_list = "Lister les actions d'un scénario"
+flow_get = "Lire un scénario"
+flow_list = "Lister les scénarios"
+flow_message_action_get = "Lire l'action d'un message de scénario"
+flow_message_get = "Lire un message de scénario"
+flow_message_template_get = "Lire le modèle d'un message de scénario"
+flow_report_query = "Calculer les résultats des scénarios"
+flow_series_report_query = "Calculer les résultats des scénarios dans le temps"
+flow_tag_list = "Lister les étiquettes d'un scénario"
+flow_update = "Modifier un scénario"
+form_create = "Créer un formulaire"
+form_delete = "Supprimer un formulaire"
+form_form_version_list = "Lister les versions d'un formulaire"
+form_get = "Lire un formulaire"
+form_list = "Lister les formulaires"
+form_publish = "Publier un formulaire"
+form_report_query = "Calculer les résultats des formulaires"
+form_series_report_query = "Calculer les résultats des formulaires dans le temps"
+form_unpublish = "Dépublier un formulaire"
+form_update = "Modifier un formulaire"
+form_version_form_get = "Lire le formulaire d'une version de formulaire"
+form_version_get = "Lire une version de formulaire"
+image_get = "Lire une image"
+image_import = "Importer une image depuis son adresse"
+image_list = "Lister les images"
+image_update = "Modifier une image"
+list_create = "Créer une liste"
+list_delete = "Supprimer une liste"
+list_flow_list = "Lister les scénarios déclenchés par une liste"
+list_get = "Lire une liste"
+list_list = "Lister les listes"
+list_profile_list = "Lister les profils d'une liste"
+list_profiles_add = "Ajouter des profils à une liste"
+list_profiles_remove = "Retirer des profils d'une liste"
+list_tag_list = "Lister les étiquettes d'une liste"
+list_update = "Modifier une liste"
+mapped_metric_custom_metric_get = "Lire la métrique personnalisée d'une métrique de référence"
+mapped_metric_get = "Lire une métrique de référence"
+mapped_metric_list = "Lister les métriques de référence"
+mapped_metric_metric_get = "Lire la métrique d'une métrique de référence"
+mapped_metric_update = "Modifier une métrique de référence"
+metric_aggregate_query = "Calculer les agrégats d'une métrique"
+metric_flow_list = "Lister les scénarios déclenchés par une métrique"
+metric_get = "Lire une métrique"
+metric_list = "Lister les métriques"
+metric_metric_property_list = "Lister les propriétés d'une métrique"
+metric_property_get = "Lire une propriété de métrique"
+metric_property_metric_get = "Lire la métrique d'une propriété de métrique"
+profile_conversation_get = "Lire la conversation d'un profil"
+profile_conversation_list = "Lister les conversations d'un profil"
+profile_create = "Créer un profil"
+profile_deletion_request = "Demander l'effacement des données personnelles d'un profil"
+profile_get = "Lire un profil"
+profile_list = "Lister les profils"
+profile_list_list = "Lister les listes d'un profil"
+profile_merge = "Fusionner des profils"
+profile_segment_list = "Lister les segments d'un profil"
+profile_subscribe = "Abonner un profil aux envois commerciaux"
+profile_suppress = "Interdire les envois à des profils (mise en suppression)"
+profile_suppression_job_get = "Lire l'état d'une mise en suppression groupée"
+profile_suppression_job_list = "Lister les mises en suppression groupées de profils"
+profile_unsubscribe = "Désabonner un profil des envois commerciaux"
+profile_unsuppress = "Lever la suppression de profils"
+profile_unsuppression_job_get = "Lire l'état d'une levée de suppression groupée"
+profile_unsuppression_job_list = "Lister les levées de suppression groupées de profils"
+profile_update = "Modifier un profil"
+profile_upsert = "Créer ou modifier un profil"
+review_get = "Lire un avis"
+review_list = "Lister les avis"
+review_update = "Modifier un avis"
+segment_create = "Créer un segment"
+segment_delete = "Supprimer un segment"
+segment_flow_list = "Lister les scénarios déclenchés par un segment"
+segment_get = "Lire un segment"
+segment_list = "Lister les segments"
+segment_profile_list = "Lister les profils d'un segment"
+segment_report_query = "Calculer les résultats des segments"
+segment_series_report_query = "Calculer les résultats des segments dans le temps"
+segment_tag_list = "Lister les étiquettes d'un segment"
+segment_update = "Modifier un segment"
+tag_campaigns_add = "Étiqueter des campagnes"
+tag_campaigns_remove = "Retirer une étiquette de campagnes"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_flows_add = "Étiqueter des scénarios"
+tag_flows_remove = "Retirer une étiquette de scénarios"
+tag_get = "Lire une étiquette"
+tag_group_create = "Créer un groupe d'étiquettes"
+tag_group_delete = "Supprimer un groupe d'étiquettes"
+tag_group_get = "Lire un groupe d'étiquettes"
+tag_group_list = "Lister les groupes d'étiquettes"
+tag_group_tag_list = "Lister les étiquettes d'un groupe d'étiquettes"
+tag_group_update = "Modifier un groupe d'étiquettes"
+tag_list = "Lister les étiquettes"
+tag_lists_add = "Étiqueter des listes"
+tag_lists_remove = "Retirer une étiquette de listes"
+tag_segments_add = "Étiqueter des segments"
+tag_segments_remove = "Retirer une étiquette de segments"
+tag_tag_group_get = "Lire le groupe d'étiquettes d'une étiquette"
+tag_update = "Modifier une étiquette"
+template_clone = "Dupliquer un modèle"
+template_conversion_job_create = "Lancer la conversion d'un modèle"
+template_conversion_job_get = "Lire l'état d'une conversion de modèle"
+template_conversion_job_list = "Lister les travaux de conversion de modèle"
+template_create = "Créer un modèle"
+template_delete = "Supprimer un modèle"
+template_get = "Lire un modèle"
+template_list = "Lister les modèles"
+template_preview_send = "Envoyer l'aperçu d'un modèle"
+template_render = "Calculer le rendu d'un modèle"
+template_update = "Modifier un modèle"
+translation_campaign_variation_get = "Lire la variante de campagne d'une traduction"
+translation_create = "Créer une traduction"
+translation_delete = "Supprimer une traduction"
+translation_flow_message_get = "Lire le message de scénario d'une traduction"
+translation_get = "Lire une traduction"
+translation_list = "Lister les traductions"
+translation_template_get = "Lire le modèle d'une traduction"
+translation_template_universal_content_get = "Lire le contenu universel de modèle d'une traduction"
+translation_update = "Modifier une traduction"
+universal_content_clone = "Dupliquer un contenu universel de modèle"
+universal_content_create = "Créer un contenu universel de modèle"
+universal_content_delete = "Supprimer un contenu universel de modèle"
+universal_content_get = "Lire un contenu universel de modèle"
+universal_content_list = "Lister les contenus universels de modèle"
+universal_content_update = "Modifier un contenu universel de modèle"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+webhook_topic_get = "Lire un sujet de webhook"
+webhook_topic_list = "Lister les sujets de webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/campaign-audiences/{id}" = "campaign_audience_delete"
+"DELETE /api/campaign-messages/{id}" = "campaign_message_delete"
+"DELETE /api/campaign-variations/{id}" = "campaign_variation_delete"
+"DELETE /api/campaigns/{id}" = "campaign_delete"
+"DELETE /api/catalog-categories/{id}" = "catalog_category_delete"
+"DELETE /api/catalog-categories/{id}/relationships/items" = "catalog_category_items_remove"
+"DELETE /api/catalog-items/{id}" = "catalog_item_delete"
+"DELETE /api/catalog-items/{id}/relationships/categories" = "catalog_item_categories_remove"
+"DELETE /api/catalog-variants/{id}" = "catalog_variant_delete"
+"DELETE /api/coupon-codes/{id}" = "coupon_code_delete"
+"DELETE /api/coupons/{id}" = "coupon_delete"
+"DELETE /api/custom-metrics/{id}" = "custom_metric_delete"
+"DELETE /api/flow-actions/{id}" = "flow_action_delete"
+"DELETE /api/flows/{id}" = "flow_delete"
+"DELETE /api/forms/{id}" = "form_delete"
+"DELETE /api/lists/{id}" = "list_delete"
+"DELETE /api/lists/{id}/relationships/profiles" = "list_profiles_remove"
+"DELETE /api/segments/{id}" = "segment_delete"
+"DELETE /api/tag-groups/{id}" = "tag_group_delete"
+"DELETE /api/tags/{id}" = "tag_delete"
+"DELETE /api/tags/{id}/relationships/campaigns" = "tag_campaigns_remove"
+"DELETE /api/tags/{id}/relationships/flows" = "tag_flows_remove"
+"DELETE /api/tags/{id}/relationships/lists" = "tag_lists_remove"
+"DELETE /api/tags/{id}/relationships/segments" = "tag_segments_remove"
+"DELETE /api/template-universal-content/{id}" = "universal_content_delete"
+"DELETE /api/templates/{id}" = "template_delete"
+"DELETE /api/translations/{id}" = "translation_delete"
+"DELETE /api/webhooks/{id}" = "webhook_delete"
+"GET /api/accounts" = "account_list"
+"GET /api/accounts/{id}" = "account_get"
+"GET /api/campaign-audiences/{id}" = "campaign_audience_get"
+"GET /api/campaign-audiences/{id}/campaign" = "campaign_audience_campaign_get"
+"GET /api/campaign-audiences/{id}/campaign-messages" = "campaign_audience_message_list"
+"GET /api/campaign-messages" = "campaign_message_list"
+"GET /api/campaign-messages/{id}" = "campaign_message_get"
+"GET /api/campaign-messages/{id}/campaign" = "campaign_message_campaign_get"
+"GET /api/campaign-messages/{id}/campaign-audience" = "campaign_message_audience_get"
+"GET /api/campaign-messages/{id}/campaign-variations" = "campaign_message_variation_list"
+"GET /api/campaign-messages/{id}/image" = "campaign_message_image_get"
+"GET /api/campaign-messages/{id}/tags" = "campaign_message_tag_list"
+"GET /api/campaign-messages/{id}/template" = "campaign_message_template_get"
+"GET /api/campaign-recipient-estimation-jobs/{id}" = "campaign_recipient_estimation_job_get"
+"GET /api/campaign-recipient-estimations/{id}" = "campaign_recipient_estimation_get"
+"GET /api/campaign-send-jobs/{id}" = "campaign_send_job_get"
+"GET /api/campaign-variations/{id}" = "campaign_variation_get"
+"GET /api/campaign-variations/{id}/campaign-message" = "campaign_variation_message_get"
+"GET /api/campaign-variations/{id}/image" = "campaign_variation_image_get"
+"GET /api/campaign-variations/{id}/translation" = "campaign_variation_translation_get"
+"GET /api/campaigns" = "campaign_list"
+"GET /api/campaigns/{id}" = "campaign_get"
+"GET /api/campaigns/{id}/campaign-audiences" = "campaign_campaign_audience_list"
+"GET /api/campaigns/{id}/campaign-messages" = "campaign_campaign_message_list"
+"GET /api/campaigns/{id}/tags" = "campaign_tag_list"
+"GET /api/catalog-categories" = "catalog_category_list"
+"GET /api/catalog-categories/{id}" = "catalog_category_get"
+"GET /api/catalog-categories/{id}/items" = "catalog_category_item_list"
+"GET /api/catalog-items" = "catalog_item_list"
+"GET /api/catalog-items/{id}" = "catalog_item_get"
+"GET /api/catalog-items/{id}/categories" = "catalog_item_category_list"
+"GET /api/catalog-items/{id}/variants" = "catalog_item_variant_list"
+"GET /api/catalog-variants" = "catalog_variant_list"
+"GET /api/catalog-variants/{id}" = "catalog_variant_get"
+"GET /api/coupon-codes" = "coupon_code_list"
+"GET /api/coupon-codes/{id}" = "coupon_code_get"
+"GET /api/coupon-codes/{id}/coupon" = "coupon_code_coupon_get"
+"GET /api/coupons" = "coupon_list"
+"GET /api/coupons/{id}" = "coupon_get"
+"GET /api/coupons/{id}/coupon-codes" = "coupon_coupon_code_list"
+"GET /api/custom-metrics" = "custom_metric_list"
+"GET /api/custom-metrics/{id}" = "custom_metric_get"
+"GET /api/custom-metrics/{id}/metrics" = "custom_metric_metric_list"
+"GET /api/events" = "event_list"
+"GET /api/events/{id}" = "event_get"
+"GET /api/events/{id}/metric" = "event_metric_get"
+"GET /api/events/{id}/profile" = "event_profile_get"
+"GET /api/flow-actions/{id}" = "flow_action_get"
+"GET /api/flow-actions/{id}/flow" = "flow_action_flow_get"
+"GET /api/flow-actions/{id}/flow-messages" = "flow_action_message_list"
+"GET /api/flow-messages/{id}" = "flow_message_get"
+"GET /api/flow-messages/{id}/flow-action" = "flow_message_action_get"
+"GET /api/flow-messages/{id}/template" = "flow_message_template_get"
+"GET /api/flows" = "flow_list"
+"GET /api/flows/{id}" = "flow_get"
+"GET /api/flows/{id}/flow-actions" = "flow_flow_action_list"
+"GET /api/flows/{id}/tags" = "flow_tag_list"
+"GET /api/form-versions/{id}" = "form_version_get"
+"GET /api/form-versions/{id}/form" = "form_version_form_get"
+"GET /api/forms" = "form_list"
+"GET /api/forms/{id}" = "form_get"
+"GET /api/forms/{id}/form-versions" = "form_form_version_list"
+"GET /api/images" = "image_list"
+"GET /api/images/{id}" = "image_get"
+"GET /api/lists" = "list_list"
+"GET /api/lists/{id}" = "list_get"
+"GET /api/lists/{id}/flow-triggers" = "list_flow_list"
+"GET /api/lists/{id}/profiles" = "list_profile_list"
+"GET /api/lists/{id}/tags" = "list_tag_list"
+"GET /api/mapped-metrics" = "mapped_metric_list"
+"GET /api/mapped-metrics/{id}" = "mapped_metric_get"
+"GET /api/mapped-metrics/{id}/custom-metric" = "mapped_metric_custom_metric_get"
+"GET /api/mapped-metrics/{id}/metric" = "mapped_metric_metric_get"
+"GET /api/metric-properties/{id}" = "metric_property_get"
+"GET /api/metric-properties/{id}/metric" = "metric_property_metric_get"
+"GET /api/metrics" = "metric_list"
+"GET /api/metrics/{id}" = "metric_get"
+"GET /api/metrics/{id}/flow-triggers" = "metric_flow_list"
+"GET /api/metrics/{id}/metric-properties" = "metric_metric_property_list"
+"GET /api/profile-suppression-bulk-create-jobs" = "profile_suppression_job_list"
+"GET /api/profile-suppression-bulk-create-jobs/{job_id}" = "profile_suppression_job_get"
+"GET /api/profile-suppression-bulk-delete-jobs" = "profile_unsuppression_job_list"
+"GET /api/profile-suppression-bulk-delete-jobs/{job_id}" = "profile_unsuppression_job_get"
+"GET /api/profiles" = "profile_list"
+"GET /api/profiles/{id}" = "profile_get"
+"GET /api/profiles/{id}/conversation" = "profile_conversation_get"
+"GET /api/profiles/{id}/conversations" = "profile_conversation_list"
+"GET /api/profiles/{id}/lists" = "profile_list_list"
+"GET /api/profiles/{id}/segments" = "profile_segment_list"
+"GET /api/reviews" = "review_list"
+"GET /api/reviews/{id}" = "review_get"
+"GET /api/segments" = "segment_list"
+"GET /api/segments/{id}" = "segment_get"
+"GET /api/segments/{id}/flow-triggers" = "segment_flow_list"
+"GET /api/segments/{id}/profiles" = "segment_profile_list"
+"GET /api/segments/{id}/tags" = "segment_tag_list"
+"GET /api/tag-groups" = "tag_group_list"
+"GET /api/tag-groups/{id}" = "tag_group_get"
+"GET /api/tag-groups/{id}/tags" = "tag_group_tag_list"
+"GET /api/tags" = "tag_list"
+"GET /api/tags/{id}" = "tag_get"
+"GET /api/tags/{id}/tag-group" = "tag_tag_group_get"
+"GET /api/template-conversion-jobs" = "template_conversion_job_list"
+"GET /api/template-conversion-jobs/{id}" = "template_conversion_job_get"
+"GET /api/template-universal-content" = "universal_content_list"
+"GET /api/template-universal-content/{id}" = "universal_content_get"
+"GET /api/templates" = "template_list"
+"GET /api/templates/{id}" = "template_get"
+"GET /api/translations" = "translation_list"
+"GET /api/translations/{id}" = "translation_get"
+"GET /api/translations/{id}/campaign-variation" = "translation_campaign_variation_get"
+"GET /api/translations/{id}/flow-message" = "translation_flow_message_get"
+"GET /api/translations/{id}/template" = "translation_template_get"
+"GET /api/translations/{id}/template-universal-content" = "translation_template_universal_content_get"
+"GET /api/webhook-topics" = "webhook_topic_list"
+"GET /api/webhook-topics/{id}" = "webhook_topic_get"
+"GET /api/webhooks" = "webhook_list"
+"GET /api/webhooks/{id}" = "webhook_get"
+"PATCH /api/campaign-audiences/{id}" = "campaign_audience_update"
+"PATCH /api/campaign-message-schedule/{id}" = "campaign_message_schedule_update"
+"PATCH /api/campaign-messages/{id}" = "campaign_message_update"
+"PATCH /api/campaign-messages/{id}/relationships/image" = "campaign_message_image_update"
+"PATCH /api/campaign-send-jobs/{id}" = "campaign_send_job_cancel"
+"PATCH /api/campaign-variations/{id}" = "campaign_variation_update"
+"PATCH /api/campaigns/{id}" = "campaign_update"
+"PATCH /api/catalog-categories/{id}" = "catalog_category_update"
+"PATCH /api/catalog-categories/{id}/relationships/items" = "catalog_category_items_replace"
+"PATCH /api/catalog-items/{id}" = "catalog_item_update"
+"PATCH /api/catalog-items/{id}/relationships/categories" = "catalog_item_categories_replace"
+"PATCH /api/catalog-variants/{id}" = "catalog_variant_update"
+"PATCH /api/coupon-codes/{id}" = "coupon_code_update"
+"PATCH /api/coupons/{id}" = "coupon_update"
+"PATCH /api/custom-metrics/{id}" = "custom_metric_update"
+"PATCH /api/flows/{id}" = "flow_update"
+"PATCH /api/forms/{id}" = "form_update"
+"PATCH /api/images/{id}" = "image_update"
+"PATCH /api/lists/{id}" = "list_update"
+"PATCH /api/mapped-metrics/{id}" = "mapped_metric_update"
+"PATCH /api/profiles/{id}" = "profile_update"
+"PATCH /api/reviews/{id}" = "review_update"
+"PATCH /api/segments/{id}" = "segment_update"
+"PATCH /api/tag-groups/{id}" = "tag_group_update"
+"PATCH /api/tags/{id}" = "tag_update"
+"PATCH /api/template-universal-content/{id}" = "universal_content_update"
+"PATCH /api/templates/{id}" = "template_update"
+"PATCH /api/translations/{id}" = "translation_update"
+"POST /api/back-in-stock-subscriptions" = "back_in_stock_subscription_create"
+"POST /api/campaign-audience-clone" = "campaign_audience_clone"
+"POST /api/campaign-audiences" = "campaign_audience_create"
+"POST /api/campaign-clone" = "campaign_clone"
+"POST /api/campaign-message-assign-template" = "campaign_message_template_assign"
+"POST /api/campaign-message-clone" = "campaign_message_clone"
+"POST /api/campaign-message-schedule" = "campaign_message_schedule"
+"POST /api/campaign-messages" = "campaign_message_create"
+"POST /api/campaign-recipient-estimation-jobs" = "campaign_recipient_estimation_refresh"
+"POST /api/campaign-send-jobs" = "campaign_send"
+"POST /api/campaign-values-reports" = "campaign_report_query"
+"POST /api/campaign-variations" = "campaign_variation_create"
+"POST /api/campaigns" = "campaign_create"
+"POST /api/catalog-categories" = "catalog_category_create"
+"POST /api/catalog-categories/{id}/relationships/items" = "catalog_category_items_add"
+"POST /api/catalog-items" = "catalog_item_create"
+"POST /api/catalog-items/{id}/relationships/categories" = "catalog_item_categories_add"
+"POST /api/catalog-variants" = "catalog_variant_create"
+"POST /api/conversation-messages" = "conversation_message_send"
+"POST /api/coupon-codes" = "coupon_code_create"
+"POST /api/coupons" = "coupon_create"
+"POST /api/custom-metrics" = "custom_metric_create"
+"POST /api/data-privacy-deletion-jobs" = "profile_deletion_request"
+"POST /api/events" = "event_create"
+"POST /api/flow-series-reports" = "flow_series_report_query"
+"POST /api/flow-values-reports" = "flow_report_query"
+"POST /api/form-publish-jobs" = "form_publish"
+"POST /api/form-series-reports" = "form_series_report_query"
+"POST /api/form-unpublish-jobs" = "form_unpublish"
+"POST /api/form-values-reports" = "form_report_query"
+"POST /api/forms" = "form_create"
+"POST /api/images" = "image_import"
+"POST /api/lists" = "list_create"
+"POST /api/lists/{id}/relationships/profiles" = "list_profiles_add"
+"POST /api/metric-aggregates" = "metric_aggregate_query"
+"POST /api/profile-import" = "profile_upsert"
+"POST /api/profile-merge" = "profile_merge"
+"POST /api/profile-subscription-bulk-create-jobs" = "profile_subscribe"
+"POST /api/profile-subscription-bulk-delete-jobs" = "profile_unsubscribe"
+"POST /api/profile-suppression-bulk-create-jobs" = "profile_suppress"
+"POST /api/profile-suppression-bulk-delete-jobs" = "profile_unsuppress"
+"POST /api/profiles" = "profile_create"
+"POST /api/segment-series-reports" = "segment_series_report_query"
+"POST /api/segment-values-reports" = "segment_report_query"
+"POST /api/segments" = "segment_create"
+"POST /api/tag-groups" = "tag_group_create"
+"POST /api/tags" = "tag_create"
+"POST /api/tags/{id}/relationships/campaigns" = "tag_campaigns_add"
+"POST /api/tags/{id}/relationships/flows" = "tag_flows_add"
+"POST /api/tags/{id}/relationships/lists" = "tag_lists_add"
+"POST /api/tags/{id}/relationships/segments" = "tag_segments_add"
+"POST /api/template-clone" = "template_clone"
+"POST /api/template-conversion-jobs" = "template_conversion_job_create"
+"POST /api/template-preview-send-jobs" = "template_preview_send"
+"POST /api/template-render" = "template_render"
+"POST /api/template-universal-content" = "universal_content_create"
+"POST /api/template-universal-content-clone" = "universal_content_clone"
+"POST /api/templates" = "template_create"
+"POST /api/translations" = "translation_create"

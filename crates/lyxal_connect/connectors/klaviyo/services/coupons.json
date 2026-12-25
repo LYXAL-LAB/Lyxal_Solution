@@ -1,0 +1,955 @@
+{
+  "operations": [
+    {
+      "id": "coupon_code_list",
+      "effect": "read",
+      "scopes": [
+        "coupon-codes:read"
+      ],
+      "labels": {
+        "fr": "Lister les codes de coupon",
+        "en": "Get Coupon Codes"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "coupon-codes"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "include": "input.include",
+          "page[cursor]": "input.page_cursor",
+          "page[size]": "input.page_size"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_code_create",
+      "effect": "write",
+      "scopes": [
+        "coupon-codes:write"
+      ],
+      "labels": {
+        "fr": "Créer un code de coupon",
+        "en": "Create Coupon Code"
+      },
+      "input": {
+        "fields": {
+          "unique_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "coupon": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "data": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "coupon"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "coupon-codes"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "coupon-code",
+              "attributes": {
+                "unique_code": "input.unique_code",
+                "expires_at": "input.expires_at"
+              },
+              "relationships": {
+                "coupon": "input.coupon"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_code_get",
+      "effect": "read",
+      "scopes": [
+        "coupon-codes:read"
+      ],
+      "labels": {
+        "fr": "Lire un code de coupon",
+        "en": "Get Coupon Code"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "coupon-codes",
+          "input.id"
+        ],
+        "query": {
+          "include": "input.include"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_code_update",
+      "effect": "write",
+      "scopes": [
+        "coupon-codes:write"
+      ],
+      "labels": {
+        "fr": "Modifier un code de coupon",
+        "en": "Update Coupon Code"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASSIGNED_TO_PROFILE",
+                    "DELETING",
+                    "PROCESSING",
+                    "UNASSIGNED",
+                    "USED",
+                    "VERSION_NOT_ACTIVE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "coupon-codes",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "coupon-code",
+              "id": "input.id",
+              "attributes": {
+                "status": "input.status",
+                "expires_at": "input.expires_at"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_code_delete",
+      "effect": "write",
+      "scopes": [
+        "coupon-codes:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un code de coupon",
+        "en": "Delete Coupon Code"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "coupon-codes",
+          "input.id"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_code_coupon_get",
+      "effect": "read",
+      "scopes": [
+        "coupons:read"
+      ],
+      "labels": {
+        "fr": "Lire le coupon d'un code de coupon",
+        "en": "Get Coupon For Coupon Code"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "coupon-codes",
+          "input.id",
+          "coupon"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_list",
+      "effect": "read",
+      "scopes": [
+        "coupons:read"
+      ],
+      "labels": {
+        "fr": "Lister les coupons",
+        "en": "Get Coupons"
+      },
+      "input": {
+        "fields": {
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "coupons"
+        ],
+        "query": {
+          "page[cursor]": "input.page_cursor",
+          "page[size]": "input.page_size"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "coupons"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_create",
+      "effect": "write",
+      "scopes": [
+        "coupons:write"
+      ],
+      "labels": {
+        "fr": "Créer un coupon",
+        "en": "Create Coupon"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "monitor_configuration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assigner_configuration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "used": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ALWAYS_ASSIGN",
+                                "ASSIGN_IF_EXPIRED",
+                                "NEVER_ASSIGN"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "unused_expired": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ALWAYS_ASSIGN",
+                                "NEVER_ASSIGN"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "coupons"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "coupon",
+              "attributes": {
+                "external_id": "input.external_id",
+                "description": "input.description",
+                "monitor_configuration": "input.monitor_configuration",
+                "assigner_configuration": "input.assigner_configuration"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_get",
+      "effect": "read",
+      "scopes": [
+        "coupons:read"
+      ],
+      "labels": {
+        "fr": "Lire un coupon",
+        "en": "Get Coupon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "coupons",
+          "input.id"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_update",
+      "effect": "write",
+      "scopes": [
+        "coupons:write"
+      ],
+      "labels": {
+        "fr": "Modifier un coupon",
+        "en": "Update Coupon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "monitor_configuration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "assigner_configuration": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "used": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ALWAYS_ASSIGN",
+                                "ASSIGN_IF_EXPIRED",
+                                "NEVER_ASSIGN"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "unused_expired": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ALWAYS_ASSIGN",
+                                "NEVER_ASSIGN"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "coupons",
+          "input.id"
+        ],
+        "headers": {
+          "content-type": "application/vnd.api+json",
+          "revision": "2026-10-15"
+        },
+        "body": {
+          "json": {
+            "data": {
+              "type": "coupon",
+              "id": "input.id",
+              "attributes": {
+                "description": "input.description",
+                "monitor_configuration": "input.monitor_configuration",
+                "assigner_configuration": "input.assigner_configuration"
+              }
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_delete",
+      "effect": "write",
+      "scopes": [
+        "coupons:write"
+      ],
+      "labels": {
+        "fr": "Supprimer un coupon",
+        "en": "Delete Coupon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "coupons",
+          "input.id"
+        ],
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "coupon_coupon_code_list",
+      "effect": "read",
+      "scopes": [
+        "coupon-codes:read"
+      ],
+      "labels": {
+        "fr": "Lister les codes de coupon d'un coupon",
+        "en": "Get Coupon Codes for Coupon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "coupons",
+          "input.id",
+          "coupon-codes"
+        ],
+        "query": {
+          "filter": "input.filter",
+          "page[cursor]": "input.page_cursor",
+          "page[size]": "input.page_size"
+        },
+        "headers": {
+          "revision": "2026-10-15"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "coupon_codes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

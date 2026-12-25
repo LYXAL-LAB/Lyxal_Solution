@@ -1,0 +1,434 @@
+{
+  "operations": [
+    {
+      "id": "recent_change_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les changements récents",
+        "en": "Get recents"
+      },
+      "input": {
+        "fields": {
+          "since_timestamp": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "activity",
+                    "activityType",
+                    "deal",
+                    "file",
+                    "filter",
+                    "note",
+                    "person",
+                    "organization",
+                    "pipeline",
+                    "product",
+                    "stage",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "recents"
+        ],
+        "query": {
+          "since_timestamp": "input.since_timestamp",
+          "items": "input.items",
+          "start": "input.start",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start",
+        "next": "/additional_data/pagination/next_start"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "recents",
+        "redact": [
+          "cc_email",
+          "conference_meeting_url",
+          "deal_dropbox_bcc",
+          "person_dropbox_bcc",
+          "smart_bcc_email"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "item_search",
+      "effect": "read",
+      "scopes": [
+        "search:read"
+      ],
+      "labels": {
+        "fr": "Rechercher dans tous les éléments",
+        "en": "Perform a search from multiple item types"
+      },
+      "input": {
+        "fields": {
+          "term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "item_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "deal",
+                          "person",
+                          "organization",
+                          "product",
+                          "lead",
+                          "file",
+                          "mail_attachment",
+                          "project"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "address",
+                          "code",
+                          "custom_fields",
+                          "email",
+                          "name",
+                          "notes",
+                          "phone",
+                          "title",
+                          "description"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "search_for_related_items": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "exact_match": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "deal.cc_email",
+                          "person.picture",
+                          "product.price"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "itemSearch"
+        ],
+        "query": {
+          "term": "input.term",
+          "item_types": "input.item_types",
+          "fields": "input.fields",
+          "search_for_related_items": "input.search_for_related_items",
+          "exact_match": "input.exact_match",
+          "include_fields": "input.include_fields",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/additional_data/next_cursor"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "item_field_search",
+      "effect": "read",
+      "scopes": [
+        "search:read"
+      ],
+      "labels": {
+        "fr": "Rechercher les valeurs d'un champ",
+        "en": "Perform a search using a specific field from an item type"
+      },
+      "input": {
+        "fields": {
+          "term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "deal",
+                    "lead",
+                    "person",
+                    "organization",
+                    "product",
+                    "project"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "match": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "exact",
+                    "beginning",
+                    "middle"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "itemSearch",
+          "field"
+        ],
+        "query": {
+          "term": "input.term",
+          "entity_type": "input.entity_type",
+          "match": "input.match",
+          "field": "input.field",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/additional_data/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "field"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "workspace_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/workspaces/1/access",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "maxInheritedRole": "owners",
+      "users": [
+        {
+          "id": 1,
+          "name": "Camille",
+          "email": "camille@exemple.test",
+          "access": "owners",
+          "parentAccess": "owners"
+        }
+      ]
+    }
+  },
+  "output": {
+    "maxInheritedRole": "owners",
+    "users": [
+      {
+        "id": 1,
+        "name": "Camille",
+        "email": "camille@exemple.test",
+        "access": "owners",
+        "parentAccess": "owners"
+      }
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "operations": [
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "doc:webhooks"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks d'un document",
+        "en": "Webhooks associated with a document"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "webhooks"
+        ]
+      },
+      "output": {
+        "pointer": "/webhooks",
+        "key": "webhooks",
+        "redact": [
+          "authorization",
+          "unsubscribeKey",
+          "url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_queue_clear",
+      "effect": "write",
+      "scopes": [
+        "doc:webhooks"
+      ],
+      "labels": {
+        "fr": "Vider la file d'attente des webhooks d'un document",
+        "en": "Empty a document's queue of undelivered payloads"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "webhooks",
+          "queue"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_queue_item_clear",
+      "effect": "write",
+      "scopes": [
+        "doc:webhooks"
+      ],
+      "labels": {
+        "fr": "Vider la file d'attente d'un webhook",
+        "en": "Clear queue for a specific webhook"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "webhooks",
+          "queue",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "doc:webhooks"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Remove a webhook"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -48,8 +48,9 @@ de textes longs et de paginations), le **lot C9 a** (connecteurs Zendesk, Twilio
 WooCommerce et Freshdesk ; corrections de paginations, de textes longs et de listes à plusieurs
 valeurs), le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, SendGrid et Box ;
 portées OAuth de Zendesk), le **lot M4** (choix fermé d'hôtes par connexion : régions d'Intercom, de
-SendGrid et de Typeform ; corps renvoyé avec les pages suivantes) et le **lot C10 b** (connecteurs
-Zoho CRM, Mailgun et Chargebee) ; la suite est dans
+SendGrid et de Typeform ; corps renvoyé avec les pages suivantes), le **lot C10 b** (connecteurs
+Zoho CRM, Mailgun et Chargebee) et le **lot C11 a** (connecteurs Pipedrive, Klaviyo, Figma, Grist et
+PostHog) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2170,6 +2171,132 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 `tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
+
+## Connecteurs du lot C11 a : ventes, marketing, conception, tableurs et analytique
+
+Début du lot C11 de l'inventaire. Cinq connecteurs **générés** puis relus, en version `0.1.0`. Aucun
+compte créé, aucune API appelée avec une clé : essais réels à l'étape finale. Un cas enregistré par
+opération au moins, rejoué par `tests/it/execute.rs` (`recorded_cases_lot_c11_a`) ; données et
+opérations jouées par `tests/connectors/<id>.test.surql`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `pipedrive` | Deux descriptions OpenAPI de la documentation (v1 et v2), **sans licence** : non recopiées, empreinte notée | Jeton d'API dans `x-api-token`, ou OAuth 2.0 par code avec PKCE ; étiquette d'adresse `company` | 262 dans 18 services, dont `user_whoami` écrit à la main (`GET /v1/users/me`) ; 117 exclues | 128 lectures, 134 écritures ; 66 listes (curseur en v2, rang en v1) ; `success: false` lu comme un refus ; déclencheur `events` |
+| `klaviyo` | OpenAPI 3.0 de `klaviyo/openapi` (révision `2026-10-15`), licence MIT recopiée (`specs/klaviyo/`) | Clé privée en `Klaviyo-API-Key {clé}`, ou OAuth 2.0 par code avec PKCE | 234 dans 20 services, dont `account_whoami` écrit à la main (`GET /api/accounts`) ; 203 exclues | 128 lectures, 106 écritures ; corps JSON:API ; en-tête `revision` fixé ; 56 listes par adresse suivante ; aucun déclencheur |
+| `figma` | OpenAPI de `figma/rest-api-spec`, licence MIT recopiée (`specs/figma/`) | Jeton personnel dans `X-Figma-Token`, ou OAuth 2.0 par code avec PKCE | 38 dans 9 services, dont `user_whoami` écrit à la main (`GET /v1/me`) ; 22 exclues | 31 lectures, 7 écritures ; 12 listes ; déclencheur `events` |
+| `grist` | OpenAPI de la documentation, licence CC BY-SA 4.0 : non recopiée, empreinte notée | Clé d'API en `Bearer`, ou OAuth 2.0 par code avec PKCE ; étiquette d'adresse `team` | 50 dans 7 services, dont `user_whoami` écrit à la main (`GET /profile/user`) ; 84 exclues | 25 lectures, 25 écritures ; aucune liste paginée chez Grist ; requête SQL en lecture ; aucun déclencheur |
+| `posthog` | OpenAPI servie par PostHog, **sans licence déclarée** : non recopiée, empreinte notée | Clé d'API personnelle en `Bearer` ; région `us` ou `eu` choisie par connexion | 144 dans 16 services, dont `user_whoami` écrit à la main (`GET /api/users/@me/`) ; 2 946 exclues | 73 lectures, 71 écritures ; 27 listes ; barre oblique finale des chemins ; aucun déclencheur |
+
+**Périmètre.** Pipedrive : affaires, pistes, personnes, organisations, produits, activités, projets,
+notes, fichiers en lecture, courriels en lecture, objectifs, filtres, recherche ; hors du lot : opérations
+dépréciées de la v1, administration, rôles, canaux de messagerie, envois de fichiers. Klaviyo : profils,
+listes, segments, événements, campagnes, modèles, flux, catalogue, coupons, avis, formulaires, mesures ;
+hors du lot : API publique des sites (clé de site), objets propres, marques, facturation, travaux groupés,
+création d'un flux. Figma : fichiers, commentaires, versions, projets, bibliothèques,
+variables, ressources de développement ; hors du lot : rendus d'images, journaux et administration de
+l'entreprise. Grist : espaces, documents, tables, colonnes, lignes, pièces jointes en lecture ; hors du lot :
+écriture des droits d'accès, SCIM, administration, assistants. PostHog : analyses, tableaux de bord, drapeaux,
+expériences, cohortes, personnes, sondages, enregistrements, erreurs, annotations ; hors du lot : le reste
+de sa description (plus de 3 000 routes, dont beaucoup internes à son interface). Raison de chaque exclusion dans
+`coverage.md`.
+
+**Refus rendus dans un `2xx`.** Pipedrive rend `success: false` : toutes ses opérations le lisent
+(`success_code`), un refus donne `CONNECT_REMOTE_REJECTED`. PostHog fait de même pour rattacher,
+réunir et scinder des erreurs : ces trois opérations le lisent. Les opérations à résultat par élément
+(travaux groupés de Klaviyo, produits d'une affaire en lot chez Pipedrive, actions `bulk_*` de PostHog,
+archivage de réponses d'un sondage) sont exclues. Klaviyo n'abonne, ne désabonne, n'interdit et ne rétablit
+un profil que par un travail qui prend une liste et ne rend aucun résultat par profil : ces quatre
+opérations ne prennent qu'**un profil** ; leur réussite veut dire que le travail est accepté, pas fini.
+Les options d'un champ de Pipedrive se modifient par lot : sa documentation dit l'opération atomique.
+
+**Requêtes libres.** Grist : `sql_query` et l'adresse `GET …/sql` n'admettent qu'une instruction `SELECT`
+d'après sa documentation ; seule la première est offerte, en lecture. Une telle requête peut nommer les
+tables internes du document (`_grist_…` : structure, règles d'accès, déclencheurs) : elle porte donc les
+droits de lecture de la clé, sans plus. D'après le code public de Grist (`grist-core`),
+l'adresse et la clé d'un webhook et la clé d'un partage n'y sont pas : elles sont rangées dans la base du
+service. Les réglages d'une synchronisation (`_grist_Syncs`) y sont ; leur contenu n'a pas été vérifié. Les autres opérations refusent une table dont le nom commence par
+`_`. PostHog : aucune garantie de lecture seule trouvée dans sa documentation pour HogQL ; `query` et les
+routes qui l'exécutent sont exclues. Une analyse ou une cohorte se définit pourtant par une requête, qui
+peut contenir du HogQL : leur création et leur modification sont en écriture, signalées sensibles. Les
+filtres `properties` et `having_predicates` de quelques listes admettent aussi une expression.
+
+**Portées OAuth.** Klaviyo, Figma : chaque opération exige la portée que sa description nomme ; chez Figma, `files:read`, large et
+dépréciée, n'est pas proposée. Grist :
+portées de la documentation ; `user.profile:read` par défaut. Pipedrive : les portées se choisissent dans
+l'application chez Pipedrive ; la description donne des **alternatives** (`deals:read` ou `deals:full`), que
+notre contrôle ne sait pas exprimer : seules les portées communes à toutes les alternatives sont exigées,
+les autres refus viennent de Pipedrive. PostHog n'a pas d'OAuth ici (ci-dessous) ; la clé personnelle doit
+porter `user:read` pour l'essai.
+
+**Secrets.** Retirés des réponses, jamais saisis, ou opérations exclues :
+
+* Pipedrive : adresses de copie cachée (`cc_email`, `smart_bcc_email`, `deal_dropbox_bcc`,
+  `person_dropbox_bcc` : qui les connaît écrit dans la fiche), lien d'une réunion
+  (`conference_meeting_url`), adresses du stockage (`body_url`, `s3_bucket_path`), adresse et identifiants
+  d'un webhook (`subscription_url`, `http_auth_user`, `http_auth_password`) retirés ; création d'un
+  webhook et liste des connexions exclues ; `user_whoami` ne rend que les identifiants et le nom ;
+* Klaviyo : jeton push, adresse et en-têtes d'un webhook ou d'une action de flux (`endpoint_url`,
+  `headers`, `/**/message/url`, `/**/definition/url`), `screenshot_url` retirés ; création et modification
+  d'un webhook (`secret_key`) exclues ;
+* Figma : `passcode` et `endpoint` d'un webhook, vignettes et images à adresse signée (`thumbnailUrl`,
+  `thumbnail_url`, `img_url`) retirés ; rendus d'images et création ou modification d'un webhook exclus ;
+* Grist : `unsubscribeKey`, `url` et `authorization` d'un webhook retirés ; jeton d'accès aux pièces
+  jointes, création et modification d'un webhook, partages et clés exclus ;
+* PostHog : `media_preview_urls` (adresses signées) retiré ; clés de projet et personnelles, partages,
+  intégrations, destinations, comptes, projets et configuration distante déchiffrée exclus ; `user_whoami`
+  ne rend que l'identifiant et le nom ; les jetons de projet que la réponse porte (`api_token`,
+  `secret_api_token`, `live_events_token`) sont retirés avant toute lecture.
+
+Laissés, avec leur raison : Pipedrive, `field_key`, `field_code`, `key`, `key_string`, `icon_key`,
+`filter_code` (noms de champs et d'icônes), `pic_hash`, `icon_url` et photos de profil (images),
+`url` d'un fichier (route de l'API, qui demande le jeton) ; Klaviyo, `public_api_key` (clé publique,
+écrite dans les pages des sites), `pin_color`, `unique_code` d'un coupon (la donnée demandée) et empreintes
+de l'adresse d'un profil ; Figma, `file_key` et les clés de composants (identifiants, sans droit
+d'accès) ; PostHog, `colorToken`, `cache_key`, `feature_flag_key`, `productKey` (noms) et
+`has_encrypted_payloads` (indicateur). Le contenu d'une fiche, d'un tableau ou d'un événement est rendu tel
+qu'une personne l'a écrit.
+
+**Effets réels.** Signalés sensibles dans `coverage.md` : suppressions, fusions, conversions et
+modifications de champs, d'entonnoirs et d'étapes (Pipedrive) ; envoi d'une campagne, effacement d'un
+profil, consentements (Klaviyo) ; mise à la corbeille, suppressions et file des webhooks (Grist) ;
+drapeaux, expériences, analyses et cohortes (PostHog).
+
+**Déclencheurs.** `pipedrive` → `events` et `figma` → `events` : webhooks saisis chez le fournisseur.
+Pipedrive ne signe pas : il envoie les identifiants `Basic` donnés à la création ; l'en-tête
+`Authorization` entier est comparé (`shared_token`), le **secret saisi** est donc `Basic ` suivi du Base64
+de `nom:mot de passe`. Figma recopie son `passcode` dans le corps (`shared_token` sur `/passcode`). Aucun
+pour Klaviyo (HMAC sur le corps et un horodatage en date HTTP), Grist (corps en tableau, sans signature)
+et PostHog (webhook d'une destination, dont la configuration est exclue).
+
+**Reportés.** Pipedrive : champs personnalisés des pistes (clés propres à chaque entreprise), envoi de
+fichiers. Klaviyo : envoi d'image, objets propres. Figma : jeton d'organisation, rendus d'images. Grist :
+**instance hébergée par le client** (adresse libre), envoi de pièces jointes. PostHog : **instance
+hébergée par le client** ; OAuth 2.0 (client public désigné par l'adresse d'un document, sans secret) ;
+requêtes HogQL.
+
+Points **à confirmer aux essais réels** : Pipedrive — forme de `scope` dans la réponse du point de jeton
+(séparateur « , »), nom du webhook dans `/meta/entity` ; Figma — renouvellement au point de jeton, comme
+ses métadonnées publiques, alors que sa page de référence nomme encore `/v1/oauth/refresh` ; suite des
+listes de webhooks et de réactions ; `403` rendu au lieu de `401` pour un jeton refusé
+(`CONNECT_REMOTE_REJECTED`) ; Grist — `403` des opérations qu'un jeton OAuth ne peut pas appeler, tables
+internes lisibles par `sql_query` ; PostHog — listes de personnes et de groupes, portées de la clé.
+
+## Décisions prises au lot C11 a, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Pipedrive, Klaviyo, Figma, Grist et PostHog ; Hunter reste au lot C11 |
+| Pipedrive, portées | Seules les portées communes aux alternatives sont exigées ; les autres refus viennent de Pipedrive |
+| Pipedrive, webhook | Identifiants `Basic` comparés en entier par `shared_token`, le secret saisi étant l'en-tête complet |
+| Klaviyo, flux | Lecture, changement d'état et suppression ; aucune création d'un flux ni modification de ses actions, qui peuvent porter une adresse et des en-têtes |
+| Klaviyo, consentements | Abonnement, désabonnement, interdiction et rétablissement d'un seul profil par appel |
+| Grist, SQL | `sql_query` offerte en lecture, sur la foi de la documentation (`SELECT` seul) |
+| Grist, moyens | Clé d'API et OAuth offerts pour toutes les opérations ; celles qu'OAuth ne permet pas sont refusées par Grist |
+| PostHog, périmètre | 144 opérations sur plus de 3 000 ; aucune requête libre ; clé personnelle seule |
+| PostHog, analyses et cohortes | Création et modification offertes, signalées sensibles, leur définition pouvant contenir du HogQL |
+| Instances hébergées | Non offertes (Grist, PostHog) : aucun hôte libre |
+| Générateur | `[inputs.list_lengths]` : nombre d'éléments admis d'une liste d'un corps ; `[paths] skip_external` : chemins décrits dans un autre fichier, absents de la description, exclus avec leur raison |
+| Catégorie | `analytics` ajoutée au catalogue |
 
 ## Connecteurs du lot C10 b : relation client, courriel et abonnements
 

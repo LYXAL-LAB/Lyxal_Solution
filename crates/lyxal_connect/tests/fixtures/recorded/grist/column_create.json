@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "table_id": "exemple",
+    "columns": [
+      {
+        "id": "pet",
+        "fields": {
+          "label": "Pet"
+        }
+      },
+      {
+        "id": "popularity",
+        "fields": {
+          "label": "Popularity ❤",
+          "type": "Int"
+        }
+      },
+      {
+        "id": "Order",
+        "fields": {
+          "type": "Ref:Orders",
+          "visibleCol": 2
+        }
+      },
+      {
+        "id": "Formula",
+        "fields": {
+          "type": "Int",
+          "formula": "$A + $B",
+          "isFormula": true
+        }
+      },
+      {
+        "id": "Status",
+        "fields": {
+          "type": "Choice",
+          "widgetOptions": "{\"choices\":[\"New\",\"Old\"],\"choiceOptions\":{\"New\":{\"fillColor\":\"#FF0000\",\"textColor\":\"#FFFFFF\"}}}"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/docs/exemple/tables/exemple/columns",
+    "query": {},
+    "body_json": {
+      "columns": [
+        {
+          "id": "pet",
+          "fields": {
+            "label": "Pet"
+          }
+        },
+        {
+          "id": "popularity",
+          "fields": {
+            "label": "Popularity ❤",
+            "type": "Int"
+          }
+        },
+        {
+          "id": "Order",
+          "fields": {
+            "type": "Ref:Orders",
+            "visibleCol": 2
+          }
+        },
+        {
+          "id": "Formula",
+          "fields": {
+            "type": "Int",
+            "formula": "$A + $B",
+            "isFormula": true
+          }
+        },
+        {
+          "id": "Status",
+          "fields": {
+            "type": "Choice",
+            "widgetOptions": "{\"choices\":[\"New\",\"Old\"],\"choiceOptions\":{\"New\":{\"fillColor\":\"#FF0000\",\"textColor\":\"#FFFFFF\"}}}"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "columns": [
+        {
+          "id": "pet"
+        },
+        {
+          "id": "popularity"
+        }
+      ]
+    }
+  },
+  "output": {
+    "columns": [
+      {
+        "id": "pet"
+      },
+      {
+        "id": "popularity"
+      }
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "id": "posthog",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.posthog.name",
+    "description": "connect.posthog.description"
+  },
+  "categories": [
+    "analytics"
+  ],
+  "stability": "beta",
+  "documentation": "https://posthog.com/docs/api",
+  "hosts": {
+    "exact": [
+      "eu.posthog.com",
+      "us.posthog.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{region.api}",
+  "address_labels": {
+    "region": {
+      "source": "config",
+      "hosts": {
+        "eu": {
+          "api": "eu.posthog.com"
+        },
+        "us": {
+          "api": "us.posthog.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 4,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "annotations",
+      "labels": {
+        "fr": "Annotations",
+        "en": "Annotations"
+      }
+    },
+    {
+      "id": "actions",
+      "labels": {
+        "fr": "Actions",
+        "en": "Actions"
+      }
+    },
+    {
+      "id": "cohorts",
+      "labels": {
+        "fr": "Cohortes",
+        "en": "Cohorts"
+      }
+    },
+    {
+      "id": "dashboards",
+      "labels": {
+        "fr": "Tableaux de bord",
+        "en": "Dashboards"
+      }
+    },
+    {
+      "id": "definitions",
+      "labels": {
+        "fr": "Définitions d'événements et de propriétés",
+        "en": "Event and property definitions"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Événements",
+        "en": "Events"
+      }
+    },
+    {
+      "id": "experiments",
+      "labels": {
+        "fr": "Expériences",
+        "en": "Experiments"
+      }
+    },
+    {
+      "id": "feature_flags",
+      "labels": {
+        "fr": "Drapeaux de fonctionnalité",
+        "en": "Feature flags"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes",
+        "en": "Groups"
+      }
+    },
+    {
+      "id": "insights",
+      "labels": {
+        "fr": "Analyses",
+        "en": "Insights"
+      }
+    },
+    {
+      "id": "persons",
+      "labels": {
+        "fr": "Personnes",
+        "en": "Persons"
+      }
+    },
+    {
+      "id": "session_recordings",
+      "labels": {
+        "fr": "Enregistrements de session",
+        "en": "Session recordings"
+      }
+    },
+    {
+      "id": "surveys",
+      "labels": {
+        "fr": "Enquêtes",
+        "en": "Surveys"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "error_tracking",
+      "labels": {
+        "fr": "Suivi des erreurs",
+        "en": "Error tracking"
+      }
+    }
+  ]
+}

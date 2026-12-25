@@ -1,0 +1,75 @@
+{
+  "operations": [
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "Get all Webhooks"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "webhooks"
+        ]
+      },
+      "output": {
+        "redact": [
+          "http_auth_password",
+          "http_auth_user",
+          "subscription_url"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "admin"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete existing Webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

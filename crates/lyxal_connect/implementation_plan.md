@@ -4711,6 +4711,63 @@ contrôle du paquet et constantes des paquets embarqués ; aucun `panic!`. *Erre
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun
 alias. *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
+### 17.38. Lot C11 a : Pipedrive, Klaviyo, Figma, Grist et PostHog — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C11 a », « Décisions prises au lot
+C11 a »), `CONNECTORS.md` (§11, §13) et `ROADMAP.md` (« Compléments du lot C11 a »). Ni `lyxal_crypto`,
+`lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne changent ; ni le format déclaré, ni les fonctions
+SurrealQL, ni le code Rust d'exécution, hors registre des paquets embarqués ; aucune dépendance, aucun
+moyen d'authentification, aucun code d'erreur nouveau ; aucun compte créé, aucune API appelée avec des
+identifiants.
+
+Bilan : `pipedrive` (262 opérations, 18 services, 117 exclues), `klaviyo` (234, 20 services, 203
+exclues), `figma` (38, 9 services, 22 exclues), `grist` (50, 7 services, 84 exclues) et `posthog` (144,
+16 services, 2 946 exclues), un cas enregistré par opération, rejoué (`recorded_cases_lot_c11_a`).
+Catalogue : 118 connecteurs dont 8 d'essai, 19 473 opérations déclarées.
+
+Décisions hors plan, validées par le CTO le 2026-12-25 (délégation) :
+
+1. **Pipedrive** : descriptions sans licence, non recopiées ; portées en alternatives réduites à leurs
+   portées communes, les autres refus venant de Pipedrive ; webhook vérifié en `shared_token` sur l'en-tête
+   `Authorization` entier, faute de signature chez Pipedrive.
+2. **Klaviyo** : révision `2026-10-15` fixée ; aucun flux créé, aucun travail groupé, aucune
+   saisie du secret d'un webhook ; consentements d'un seul profil par appel, la réussite voulant dire
+   travail accepté ; aucun déclencheur.
+3. **Figma** : renouvellement du jeton au point de jeton d'après les métadonnées publiques de Figma, la page
+   de référence nommant une autre adresse ; rendus d'images exclus.
+4. **Grist** : `sql_query` en lecture sur la foi de la documentation (`SELECT` seul) ; deux moyens posés de
+   la même façon, les opérations fermées à OAuth étant refusées par Grist.
+5. **PostHog** : 144 opérations sur plus de 3 000 ; HogQL exclu ; analyses et cohortes en écriture sensible,
+   leur définition pouvant contenir une requête ; région `us` ou `eu` sans valeur par défaut ; clé
+   personnelle seule.
+6. **Instances hébergées par le client** (Grist, PostHog) : non offertes, aucun hôte libre.
+7. **Générateur** : `[paths] skip_external`, `[inputs.list_lengths]` ; sans effet sur les paquets livrés.
+8. **Catalogue** : catégorie `analytics`.
+
+**Fonctions du Core réutilisées** : règles des catalogues du Core pour toutes les entrées, `enum` pour la
+région, `fn::validation_required_string` et `fn::validation_integer` dans « qui suis-je ».
+**Manquantes** : aucune.
+
+**Signalé, rien d'écrit** : portées en alternatives ; adresse de renouvellement distincte ; opération
+réservée à un moyen quand deux moyens ont le même `apply` ; horodatage en date HTTP dans `hmac` ; corps de
+webhook en tableau à la racine ; client OAuth public sans secret ; clés d'objet propres à un compte.
+
+**Risques** : les descriptions de Pipedrive, de Grist et de PostHog changent sans version : leur empreinte
+est notée, la régénération montre l'écart ; la description de PostHog change souvent ; une requête SQL de
+Grist lit tout ce que la clé lit, tables internes comprises ; un webhook de Pipedrive n'est protégé que par
+un secret partagé, sans horodatage.
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation, vue,
+séquence, recherche plein texte, similarité, requête en direct ni historique ajoutés ou modifiés : les
+paquets sont lus par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans
+`lyxal_connect` et son générateur. *Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — cinq « qui
+suis-je » et leurs erreurs en fonctions pures, sous la liste blanche de `ConnectorChecker` ; seeds
+rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun `panic!`. *Erreurs* — aucun code
+nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias.
+*Validation CTO* — obtenue le 2026-12-25 (délégation).
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

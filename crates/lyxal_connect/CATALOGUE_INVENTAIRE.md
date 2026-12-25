@@ -585,19 +585,19 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 258 | Mailjet | Marketing, e-mailing, SMS | Basic (clé d'API et clé secrète) | OpenAPI 3.1 (sans licence) | décl. N8, PD 1 | 6 : AP MK N8 NG PD ZP | 276 | fort | lot C7 quinquies livré (mailjet : 101 opérations ; webhooks, Parse API, Content API et SMS reportés) |
 | 259 | Databricks | Analytique, BI | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. N8 | 6 : AP MK N8 NG PD ZP | 739 | fort | C10 |
 | 260 | Freshservice | Support client | Basic / clé/jeton / personnalisée | — | décl. AP 8, PD 4 | 6 : AP MK N8 NG PD ZP | 503 | fort | C11 |
-| 261 | PostHog | Analytique, BI | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 1 | 6 : AP MK N8 NG PD ZP | 537 | fort | C11 |
+| 261 | PostHog | Analytique, BI | OAuth2 / clé/jeton / personnalisée | [OpenAPI](https://us.posthog.com/api/schema/) ✓ (sans licence déclarée) | destination configurée chez PostHog, non offerte | 6 : AP MK N8 NG PD ZP | 537 | fort | lot C11 a livré (posthog : 144 opérations) |
 | 262 | Hunter | CRM, ventes, prospection | clé/jeton | — | décl. AP 1 | 6 : AP MK N8 NG PD ZP | 765 | fort | C11 |
 | 263 | Mattermost | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. PD 1 | 6 : AP MK N8 NG PD ZP | 825 | fort | C11 |
 | 264 | Okta | Identité, sécurité | OAuth2 / OAuth2 client_credentials / clé/jeton / personnalisée | — | décl. AP 1, PD 1 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 946 | fort | C11 |
 | 265 | Baserow | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | décl. AP 7, PD 1 | 6 : AP MK N8 NG PD ZP | 1023 | fort | C11 |
 | 266 | Discourse | Messagerie, chat, visio | clé/jeton / personnalisée | — | décl. AP 5, PD 3 | 6 : AP MK N8 NG PD ZP | 1177 | fort | C11 |
-| 267 | Grist | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton / personnalisée | — | décl. AP 2, PD 2 | 6 : AP MK N8 NG PD ZP | 1480 | fort | C11 |
-| 268 | Figma | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. N8, AP 5, PD 1 | 6 : AP MK N8 NG PD ZP | 1643 | fort | C11 |
-| 269 | Pipedrive | CRM, ventes, prospection | OAuth2 / clé/jeton | [openapi](https://developers.pipedrive.com/docs/api/v1) | Basic sur l'adresse | 5 : AP N8 NG PD ZP | 47 | fort | C11 |
+| 267 | Grist | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton / personnalisée | [OpenAPI](https://support.getgrist.com/api/) ✓ (CC BY-SA 4.0, non recopiée) | aucune signature, corps en tableau | 6 : AP MK N8 NG PD ZP | 1480 | fort | lot C11 a livré (grist : 50 opérations) |
+| 268 | Figma | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | [figma/rest-api-spec](https://github.com/figma/rest-api-spec) ✓ (MIT, recopiée) | `passcode` recopié dans le corps | 6 : AP MK N8 NG PD ZP | 1643 | fort | lot C11 a livré (figma : 38 opérations) |
+| 269 | Pipedrive | CRM, ventes, prospection | OAuth2 / clé/jeton | [openapi](https://developers.pipedrive.com/docs/api/v1) ✓ (sans licence) | `Basic` envoyé dans `Authorization` | 5 : AP N8 NG PD ZP | 47 | fort | lot C11 a livré (pipedrive : 262 opérations) |
 | 270 | NocoDB | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | décl. PD 3 | 6 : AP MK N8 NG PD ZP | 2292 | fort | C11 |
 | 271 | Tally | Formulaires, sondages | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 63 | fort | C11 |
 | 272 | Salesforce | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes | — | décl. N8, AP 9 ; webhooks (NG) | 5 : AP MK N8 NG ZP | 30 | fort | C11 (salesforce) |
-| 273 | Klaviyo | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | [klaviyo/openapi](https://github.com/klaviyo/openapi) | signature (à confirmer) | 5 : AP MK NG PD ZP | 64 | fort | C11 |
+| 273 | Klaviyo | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | [klaviyo/openapi](https://github.com/klaviyo/openapi) ✓ (MIT, recopiée) | HMAC-SHA256 (corps + horodatage en date HTTP) | 5 : AP MK NG PD ZP | 64 | fort | lot C11 a livré (klaviyo : 234 opérations) |
 | 274 | Fathom | Messagerie, chat, visio | OAuth2 / clé/jeton | — | décl. AP 1, PD 1 ; webhooks (NG) | 5 : AP MK NG PD ZP | 76 | fort | C11 |
 | 275 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | C12 |
 | 276 | PandaDoc | Fichiers, documents, GED | OAuth2 / clé/jeton | — | décl. AP 6, PD 5 | 5 : AP MK NG PD ZP | 103 | fort | C12 |

@@ -1,0 +1,59 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "library_analytics:read"
+  ],
+  "input": {
+    "file_key": "exemple",
+    "group_by": "variable"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/analytics/libraries/exemple/variable/actions",
+    "query": {
+      "group_by": "variable"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rows": [
+        {
+          "week": "exemple",
+          "variable_key": "exemple",
+          "variable_name": "exemple",
+          "variable_type": "exemple",
+          "collection_key": "exemple",
+          "collection_name": "exemple",
+          "detachments": 2,
+          "insertions": 2
+        }
+      ],
+      "next_page": false,
+      "cursor": "exemple"
+    }
+  },
+  "output": {
+    "actions": [
+      {
+        "week": "exemple",
+        "variable_key": "exemple",
+        "variable_name": "exemple",
+        "variable_type": "exemple",
+        "collection_key": "exemple",
+        "collection_name": "exemple",
+        "detachments": 2,
+        "insertions": 2
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

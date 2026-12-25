@@ -2922,3 +2922,133 @@ IF !record::exists(i18n_translation:["connect.zoho_crm.description", "fr", "inst
 IF !record::exists(i18n_translation:["connect.zoho_crm.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.zoho_crm.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.zoho_crm.description⟩, locale: i18n_locale:⟨en⟩, text: "Zoho CRM: records of every module, notes, tags, deal contacts, conversion, emails, users and module metadata.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Relation client Zoho CRM : enregistrements de tous les modules, notes, étiquettes, contacts d'affaire, conversion, courriels, utilisateurs et description des modules."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.category.analytics⟩) THEN (
+    CREATE i18n_key:⟨connect.category.analytics⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.analytics", full_key: "connect.category.analytics", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.analytics", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.analytics", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.analytics⟩, locale: i18n_locale:⟨fr⟩, text: "Analyse d'audience et de produit", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Analyse d'audience et de produit"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.analytics", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.analytics", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.analytics⟩, locale: i18n_locale:⟨en⟩, text: "Product and audience analytics", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Analyse d'audience et de produit"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pipedrive.name⟩) THEN (
+    CREATE i18n_key:⟨connect.pipedrive.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "pipedrive.name", full_key: "connect.pipedrive.name", description: "Nom du connecteur pipedrive", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pipedrive.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pipedrive.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pipedrive.name⟩, locale: i18n_locale:⟨fr⟩, text: "Pipedrive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pipedrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pipedrive.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pipedrive.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pipedrive.name⟩, locale: i18n_locale:⟨en⟩, text: "Pipedrive", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Pipedrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pipedrive.description⟩) THEN (
+    CREATE i18n_key:⟨connect.pipedrive.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "pipedrive.description", full_key: "connect.pipedrive.description", description: "Description du connecteur pipedrive", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pipedrive.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pipedrive.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pipedrive.description⟩, locale: i18n_locale:⟨fr⟩, text: "Relation client Pipedrive : affaires, pistes, personnes, organisations, produits, activités, projets, notes, courriels et recherche.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Relation client Pipedrive : affaires, pistes, personnes, organisations, produits, activités, projets, notes, courriels et recherche."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pipedrive.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pipedrive.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pipedrive.description⟩, locale: i18n_locale:⟨en⟩, text: "Pipedrive CRM: deals, leads, persons, organizations, products, activities, projects, notes, mail and search.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Relation client Pipedrive : affaires, pistes, personnes, organisations, produits, activités, projets, notes, courriels et recherche."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.klaviyo.name⟩) THEN (
+    CREATE i18n_key:⟨connect.klaviyo.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "klaviyo.name", full_key: "connect.klaviyo.name", description: "Nom du connecteur klaviyo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.klaviyo.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.klaviyo.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.klaviyo.name⟩, locale: i18n_locale:⟨fr⟩, text: "Klaviyo", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Klaviyo"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.klaviyo.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.klaviyo.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.klaviyo.name⟩, locale: i18n_locale:⟨en⟩, text: "Klaviyo", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Klaviyo"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.klaviyo.description⟩) THEN (
+    CREATE i18n_key:⟨connect.klaviyo.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "klaviyo.description", full_key: "connect.klaviyo.description", description: "Description du connecteur klaviyo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.klaviyo.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.klaviyo.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.klaviyo.description⟩, locale: i18n_locale:⟨fr⟩, text: "Marketing Klaviyo : profils, listes, segments, campagnes, scénarios, modèles, événements, catalogue, coupons et rapports.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing Klaviyo : profils, listes, segments, campagnes, scénarios, modèles, événements, catalogue, coupons et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.klaviyo.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.klaviyo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.klaviyo.description⟩, locale: i18n_locale:⟨en⟩, text: "Klaviyo marketing: profiles, lists, segments, campaigns, flows, templates, events, catalog, coupons and reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing Klaviyo : profils, listes, segments, campagnes, scénarios, modèles, événements, catalogue, coupons et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.figma.name⟩) THEN (
+    CREATE i18n_key:⟨connect.figma.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "figma.name", full_key: "connect.figma.name", description: "Nom du connecteur figma", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.figma.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.figma.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.figma.name⟩, locale: i18n_locale:⟨fr⟩, text: "Figma", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Figma"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.figma.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.figma.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.figma.name⟩, locale: i18n_locale:⟨en⟩, text: "Figma", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Figma"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.figma.description⟩) THEN (
+    CREATE i18n_key:⟨connect.figma.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "figma.description", full_key: "connect.figma.description", description: "Description du connecteur figma", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.figma.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.figma.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.figma.description⟩, locale: i18n_locale:⟨fr⟩, text: "Conception Figma : fichiers, commentaires, projets, bibliothèques, variables, ressources de développement et statistiques.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Conception Figma : fichiers, commentaires, projets, bibliothèques, variables, ressources de développement et statistiques."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.figma.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.figma.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.figma.description⟩, locale: i18n_locale:⟨en⟩, text: "Figma design: files, comments, projects, libraries, variables, dev resources and analytics.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Conception Figma : fichiers, commentaires, projets, bibliothèques, variables, ressources de développement et statistiques."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.grist.name⟩) THEN (
+    CREATE i18n_key:⟨connect.grist.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "grist.name", full_key: "connect.grist.name", description: "Nom du connecteur grist", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.grist.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.grist.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.grist.name⟩, locale: i18n_locale:⟨fr⟩, text: "Grist", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Grist"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.grist.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.grist.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.grist.name⟩, locale: i18n_locale:⟨en⟩, text: "Grist", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Grist"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.grist.description⟩) THEN (
+    CREATE i18n_key:⟨connect.grist.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "grist.description", full_key: "connect.grist.description", description: "Description du connecteur grist", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.grist.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.grist.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.grist.description⟩, locale: i18n_locale:⟨fr⟩, text: "Tableur et base de données Grist : espaces de travail, documents, tables, colonnes, lignes, pièces jointes et requêtes SQL en lecture.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableur et base de données Grist : espaces de travail, documents, tables, colonnes, lignes, pièces jointes et requêtes SQL en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.grist.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.grist.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.grist.description⟩, locale: i18n_locale:⟨en⟩, text: "Grist spreadsheet-database: workspaces, documents, tables, columns, records, attachments and read-only SQL queries.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tableur et base de données Grist : espaces de travail, documents, tables, colonnes, lignes, pièces jointes et requêtes SQL en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.posthog.name⟩) THEN (
+    CREATE i18n_key:⟨connect.posthog.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "posthog.name", full_key: "connect.posthog.name", description: "Nom du connecteur posthog", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.posthog.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.posthog.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.posthog.name⟩, locale: i18n_locale:⟨fr⟩, text: "PostHog", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PostHog"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.posthog.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.posthog.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.posthog.name⟩, locale: i18n_locale:⟨en⟩, text: "PostHog", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PostHog"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.posthog.description⟩) THEN (
+    CREATE i18n_key:⟨connect.posthog.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "posthog.description", full_key: "connect.posthog.description", description: "Description du connecteur posthog", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.posthog.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.posthog.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.posthog.description⟩, locale: i18n_locale:⟨fr⟩, text: "Analyse de produit PostHog : analyses, tableaux de bord, personnes, cohortes, drapeaux de fonctionnalité, expériences, enquêtes et erreurs.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Analyse de produit PostHog : analyses, tableaux de bord, personnes, cohortes, drapeaux de fonctionnalité, expériences, enquêtes et erreurs."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.posthog.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.posthog.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.posthog.description⟩, locale: i18n_locale:⟨en⟩, text: "PostHog product analytics: insights, dashboards, persons, cohorts, feature flags, experiments, surveys and errors.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Analyse de produit PostHog : analyses, tableaux de bord, personnes, cohortes, drapeaux de fonctionnalité, expériences, enquêtes et erreurs."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.figma.events⟩) THEN (
+    CREATE i18n_key:⟨connect.figma.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "figma.events", full_key: "connect.figma.events", description: "Déclencheur events de figma", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.figma.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.figma.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.figma.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événements d'une équipe, d'un projet ou d'un fichier Figma", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événements d'une équipe, d'un projet ou d'un fichier Figma"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.figma.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.figma.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.figma.events⟩, locale: i18n_locale:⟨en⟩, text: "Events of a Figma team, project or file", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événements d'une équipe, d'un projet ou d'un fichier Figma"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.pipedrive.events⟩) THEN (
+    CREATE i18n_key:⟨connect.pipedrive.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "pipedrive.events", full_key: "connect.pipedrive.events", description: "Déclencheur events de pipedrive", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pipedrive.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pipedrive.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.pipedrive.events⟩, locale: i18n_locale:⟨fr⟩, text: "Créations, modifications et suppressions dans Pipedrive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créations, modifications et suppressions dans Pipedrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.pipedrive.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.pipedrive.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.pipedrive.events⟩, locale: i18n_locale:⟨en⟩, text: "Creations, changes and deletions in Pipedrive", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créations, modifications et suppressions dans Pipedrive"), created_at: time::now(), updated_at: time::now() }
+) END;

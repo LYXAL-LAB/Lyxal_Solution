@@ -1,0 +1,505 @@
+{
+  "operations": [
+    {
+      "id": "component_set_get",
+      "effect": "read",
+      "scopes": [
+        "library_assets:read"
+      ],
+      "labels": {
+        "fr": "Lire un jeu de composants publié",
+        "en": "Get component set"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "component_sets",
+          "input.key"
+        ]
+      },
+      "output": {
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "component_get",
+      "effect": "read",
+      "scopes": [
+        "library_assets:read"
+      ],
+      "labels": {
+        "fr": "Lire un composant publié",
+        "en": "Get component"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "components",
+          "input.key"
+        ]
+      },
+      "output": {
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_component_set_list",
+      "effect": "read",
+      "scopes": [
+        "library_content:read"
+      ],
+      "labels": {
+        "fr": "Lister les jeux de composants publiés d'un fichier",
+        "en": "Get file component sets"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "component_sets"
+        ]
+      },
+      "output": {
+        "pointer": "/meta/component_sets",
+        "key": "component_sets",
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_component_list",
+      "effect": "read",
+      "scopes": [
+        "library_content:read"
+      ],
+      "labels": {
+        "fr": "Lister les composants publiés d'un fichier",
+        "en": "Get file components"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "components"
+        ]
+      },
+      "output": {
+        "pointer": "/meta/components",
+        "key": "components",
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_style_list",
+      "effect": "read",
+      "scopes": [
+        "library_content:read"
+      ],
+      "labels": {
+        "fr": "Lister les styles publiés d'un fichier",
+        "en": "Get file styles"
+      },
+      "input": {
+        "fields": {
+          "file_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "files",
+          "input.file_key",
+          "styles"
+        ]
+      },
+      "output": {
+        "pointer": "/meta/styles",
+        "key": "styles",
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "style_get",
+      "effect": "read",
+      "scopes": [
+        "library_assets:read"
+      ],
+      "labels": {
+        "fr": "Lire un style publié",
+        "en": "Get style"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "styles",
+          "input.key"
+        ]
+      },
+      "output": {
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_component_set_list",
+      "effect": "read",
+      "scopes": [
+        "team_library_content:read"
+      ],
+      "labels": {
+        "fr": "Lister les jeux de composants publiés d'une équipe",
+        "en": "Get team component sets"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "teams",
+          "input.team_id",
+          "component_sets"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursor/after",
+        "items": "/meta/component_sets",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/meta/component_sets",
+        "key": "component_sets",
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_component_list",
+      "effect": "read",
+      "scopes": [
+        "team_library_content:read"
+      ],
+      "labels": {
+        "fr": "Lister les composants publiés d'une équipe",
+        "en": "Get team components"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "teams",
+          "input.team_id",
+          "components"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursor/after",
+        "items": "/meta/components",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/meta/components",
+        "key": "components",
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_style_list",
+      "effect": "read",
+      "scopes": [
+        "team_library_content:read"
+      ],
+      "labels": {
+        "fr": "Lister les styles publiés d'une équipe",
+        "en": "Get team styles"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "teams",
+          "input.team_id",
+          "styles"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "after": "input.after"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursor/after",
+        "items": "/meta/styles",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/meta/styles",
+        "key": "styles",
+        "redact": [
+          "img_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

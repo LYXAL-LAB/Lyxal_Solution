@@ -1056,7 +1056,13 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   niveau, nommé comme dans la description et qui y porte un motif ; mêmes contrôles ; numéro de
   voie de l'Urssaf, écrit avec une anticipation), `[paths]
   trailing_slash` (`true` : barre oblique finale d'un chemin de la description gardée,
-  `http.trailing_slash`, et attendue dans les cas ; Django REST Framework, RNB), et en dernier la
+  `http.trailing_slash`, et attendue dans les cas ; Django REST Framework, RNB),
+  `[inputs.list_lengths]` (lot C11 a, Klaviyo : `"<opération>.<champ>.<champ>" = 1`, nombre
+  d'éléments admis d'une liste d'un corps, 1 au moins, pour un travail à plusieurs éléments dont la
+  réponse ne rend aucun résultat par élément ; une liste jamais rencontrée arrête la génération), `[paths]
+  skip_external` (lot C11 a, Grist : raison pour laquelle les chemins décrits par un `$ref` vers un
+  autre fichier, absent de la description, sont exclus ; sans ce réglage la génération s'arrête, et
+  un réglage sans chemin concerné l'arrête aussi), et en dernier la
   table `[names]`, tenue par le générateur.
 * **Extension collée à un paramètre** : `{annee}.json` se déclare comme `{name}:batchUpdate` de
   Google, segment composé `{ "join": ["input.annee", ".json"] }`.
@@ -1379,6 +1385,11 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`mailgun`](connectors/mailgun/) | 9 services (généré ; non recopiée, aucune licence) : `messages`, `domains`, `dkim`, `events`, `suppressions`, `mailing_lists`, `templates`, `analytics`, `limits` | Clé d'API en `Basic` (nom `api`) ; région `us` ou `eu` choisie par connexion | 118 ; 149 exclues (IP dédiées, webhooks, comptes, clés, identifiants SMTP, réacheminements) | Corps de formulaire ; listes par `/paging/next` arrêtées à la page vide ; mot de passe SMTP, adresse d'archivage et adresses des messages conservés retirés ; aucun déclencheur |
 | [`chargebee`](connectors/chargebee/) | 16 services (généré, licence MIT recopiée), dont `customers`, `subscriptions`, `invoices`, `credit_notes`, `quotes`, `transactions`, `catalog`, `coupons`, `usages` | Clé d'API en `Basic` ; étiquette d'adresse `site` | 377 ; 143 exclues (moyens de paiement, pages hébergées, portail, adresses signées, webhooks) | Formulaires à crochets ; curseur `/next_offset` ; en-tête `chargebee-idempotency-key` ; cartes, comptes bancaires et jetons de passerelle retirés ; aucun déclencheur |
 | [`zoho_crm`](connectors/zoho_crm/) | 7 services (généré depuis 55 descriptions ; non recopiées, aucune licence) : `records`, `related_records`, `notes`, `sales`, `tags`, `metadata`, `organization` | OAuth 2.0 par code sans PKCE, en-tête `Zoho-oauthtoken` ; centre de données `us`, `eu`, `in`, `au` ou `cn` choisi par connexion | 82 : 81 générées et `organization_whoami` écrit à la main (`GET /org`) ; 181 exclues (administration, automatisations, appels groupés) | Un seul élément par écriture, son code lu par `success_code` ; listes par numéro de page ou jeton ; aucun déclencheur |
+| [`pipedrive`](connectors/pipedrive/) | 18 services (généré depuis 2 descriptions ; non recopiées, aucune licence), dont `deals`, `leads`, `persons`, `organizations`, `products`, `activities`, `projects`, `notes`, `search` | Jeton d'API dans `x-api-token`, ou OAuth 2.0 par code avec PKCE ; étiquette d'adresse `company` | 262 : 261 générées et `user_whoami` écrit à la main (`GET /v1/users/me`) ; 117 exclues (dépréciées, administration, fichiers envoyés) | `success_code` sur `/success` ; curseur (v2) ou rang (v1) ; adresses de copie cachée retirées ; déclencheur `events` |
+| [`klaviyo`](connectors/klaviyo/) | 20 services (généré, licence MIT recopiée), dont `profiles`, `lists`, `segments`, `events`, `campaigns`, `flows`, `templates`, `catalogs`, `coupons` | Clé privée (`token_template: "Klaviyo-API-Key {token}"`), ou OAuth 2.0 par code avec PKCE | 234 : 233 générées et `account_whoami` écrit à la main (`GET /api/accounts`) ; 203 exclues (API publique, objets propres, travaux groupés, secrets de webhook) | JSON:API ; en-tête `revision` ; `next_url` sur `/links/next` ; aucun déclencheur |
+| [`figma`](connectors/figma/) | 9 services (généré, licence MIT recopiée) : `account`, `files`, `comments`, `folders`, `libraries`, `variables`, `dev_resources`, `analytics`, `webhooks` | Jeton personnel dans `X-Figma-Token`, ou OAuth 2.0 par code avec PKCE | 38 : 37 générées et `user_whoami` écrit à la main (`GET /v1/me`) ; 22 exclues (images signées, administration, secrets de webhook) | `passcode` et vignettes signées retirés ; `folder_meta_get` réservée à OAuth ; déclencheur `events` |
+| [`grist`](connectors/grist/) | 7 services (généré ; non recopiée, CC BY-SA 4.0) : `account`, `workspaces`, `documents`, `tables`, `records`, `attachments`, `webhooks` | Clé d'API en `Bearer`, ou OAuth 2.0 par code avec PKCE ; étiquette d'adresse `team` | 50 : 49 générées et `user_whoami` écrit à la main (`GET /profile/user`) ; 84 exclues (écriture des droits d'accès, administration, SCIM, jetons) | Requête SQL en lecture (`SELECT` seul chez Grist) ; aucune pagination ; aucun déclencheur |
+| [`posthog`](connectors/posthog/) | 16 services (généré ; non recopiée, aucune licence déclarée), dont `insights`, `dashboards`, `feature_flags`, `experiments`, `cohorts`, `persons`, `surveys`, `error_tracking` | Clé personnelle en `Bearer` ; région `us` ou `eu` choisie par connexion | 144 : 143 générées et `user_whoami` écrit à la main (`GET /api/users/@me/`) ; 2 946 exclues (requêtes libres, clés, partages, intégrations, routes internes) | Barre oblique finale ; `next_url` sur `/next` ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1416,7 +1427,9 @@ paramètres triés, corps de formulaire, secret : jeton d'accès du compte) ; `m
 (webhook saisi, `X-WC-Webhook-Signature` en Base64, identifiant `X-WC-Webhook-Delivery-ID`, type
 `X-WC-Webhook-Topic`) ; `acuity` → `events` (webhook saisi, `X-Acuity-Signature`, HMAC-SHA256 du corps
 en Base64, corps de formulaire, secret : clé d'API) ; `linear` → `events` (webhook saisi,
-`Linear-Signature` en hexadécimal, identifiant `Linear-Delivery`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+`Linear-Signature` en hexadécimal, identifiant `Linear-Delivery`) ; `pipedrive` → `events` (webhook
+saisi, identifiants `Basic` de l'en-tête `Authorization` comparés en entier, `shared_token`) ; `figma` →
+`events` (webhook saisi, `passcode` recopié dans le corps, `shared_token`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

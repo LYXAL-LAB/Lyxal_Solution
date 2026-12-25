@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "statistics": [
+      "total_members",
+      "net_members_changed"
+    ],
+    "timeframe": {},
+    "filter": "any(segment_id,[\"xyz123\",\"ghi456\"])"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/segment-values-reports",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "segment-values-report",
+        "attributes": {
+          "statistics": [
+            "total_members",
+            "net_members_changed"
+          ],
+          "timeframe": {},
+          "filter": "any(segment_id,[\"xyz123\",\"ghi456\"])"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "type": "segment-values-report",
+        "attributes": {
+          "results": [
+            {
+              "groupings": {
+                "segment_id": "abc123"
+              },
+              "statistics": {
+                "total_members": 120,
+                "net_members_changed": 53
+              }
+            },
+            {
+              "groupings": {
+                "segment_id": "def123"
+              },
+              "statistics": {
+                "total_members": 250,
+                "net_members_changed": 113
+              }
+            }
+          ]
+        }
+      },
+      "links": {
+        "self": "https://exemple.test/a"
+      },
+      "meta": {
+        "agent_hints": {
+          "next_steps": [
+            "exemple"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "type": "segment-values-report",
+      "attributes": {
+        "results": [
+          {
+            "groupings": {
+              "segment_id": "abc123"
+            },
+            "statistics": {
+              "total_members": 120,
+              "net_members_changed": 53
+            }
+          },
+          {
+            "groupings": {
+              "segment_id": "def123"
+            },
+            "statistics": {
+              "total_members": 250,
+              "net_members_changed": 113
+            }
+          }
+        ]
+      }
+    },
+    "links": {
+      "self": "https://exemple.test/a"
+    },
+    "meta": {
+      "agent_hints": {
+        "next_steps": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

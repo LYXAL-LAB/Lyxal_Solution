@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "recents:read"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/persons/1/changelog",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "aWQ6NTQ0"
+      },
+      "data": [
+        {
+          "actor_user_id": 26,
+          "change_source": "app",
+          "change_source_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+          "field_key": "51c27e4a19c3bedd91162a9d446707c1f95174ea",
+          "is_bulk_update_flag": false,
+          "new_value": "200",
+          "old_value": null,
+          "time": "2024-02-12 09:14:35"
+        },
+        {
+          "actor_user_id": 26,
+          "change_source": "app",
+          "change_source_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+          "field_key": "email",
+          "is_bulk_update_flag": false,
+          "new_value": "jeanne.exemple@exemple.test",
+          "old_value": "jean.exemple@exemple.test",
+          "time": "2024-02-12 09:10:12"
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "changelog": [
+      {
+        "actor_user_id": 26,
+        "change_source": "app",
+        "change_source_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "field_key": "51c27e4a19c3bedd91162a9d446707c1f95174ea",
+        "is_bulk_update_flag": false,
+        "new_value": "200",
+        "old_value": null,
+        "time": "2024-02-12 09:14:35"
+      },
+      {
+        "actor_user_id": 26,
+        "change_source": "app",
+        "change_source_user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
+        "field_key": "email",
+        "is_bulk_update_flag": false,
+        "new_value": "jeanne.exemple@exemple.test",
+        "old_value": "jean.exemple@exemple.test",
+        "time": "2024-02-12 09:10:12"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "aWQ6NTQ0"
+  }
+}

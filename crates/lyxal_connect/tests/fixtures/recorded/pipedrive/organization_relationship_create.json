@@ -1,0 +1,113 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "contacts:full"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "rel_linked_org_id": 1,
+    "rel_owner_org_id": 1,
+    "type": "parent"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/organizationRelationships",
+    "query": {},
+    "body_json": {
+      "rel_linked_org_id": 1,
+      "rel_owner_org_id": 1,
+      "type": "parent"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "active_flag": "true",
+        "add_time": "2020-09-22 08:58:28",
+        "id": 1,
+        "rel_linked_org_id": {
+          "active_flag": true,
+          "address": "USA",
+          "cc_email": "company@pipedrivemail.com",
+          "name": "Telia",
+          "owner_id": 925000,
+          "people_count": 2,
+          "value": 1480
+        },
+        "rel_owner_org_id": {
+          "active_flag": true,
+          "address": "1 rue de l'Exemple, Paris",
+          "cc_email": "company@pipedrivemail.com",
+          "name": "Pipedrive Inc.",
+          "owner_id": 925000,
+          "people_count": 1,
+          "value": 1481
+        },
+        "type": "parent",
+        "update_time": "2020-09-22 08:58:28"
+      },
+      "related_objects": {
+        "organization": {
+          "1482": {
+            "active_flag": true,
+            "address": "2 rue de l'Exemple, Paris",
+            "cc_email": "org@pipedrivemail.com",
+            "id": 457,
+            "name": "Yandex",
+            "owner_id": 9271535,
+            "people_count": 2
+          }
+        }
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "data": {
+      "active_flag": "true",
+      "add_time": "2020-09-22 08:58:28",
+      "id": 1,
+      "rel_linked_org_id": {
+        "active_flag": true,
+        "address": "USA",
+        "name": "Telia",
+        "owner_id": 925000,
+        "people_count": 2,
+        "value": 1480
+      },
+      "rel_owner_org_id": {
+        "active_flag": true,
+        "address": "1 rue de l'Exemple, Paris",
+        "name": "Pipedrive Inc.",
+        "owner_id": 925000,
+        "people_count": 1,
+        "value": 1481
+      },
+      "type": "parent",
+      "update_time": "2020-09-22 08:58:28"
+    },
+    "related_objects": {
+      "organization": {
+        "1482": {
+          "active_flag": true,
+          "address": "2 rue de l'Exemple, Paris",
+          "id": 457,
+          "name": "Yandex",
+          "owner_id": 9271535,
+          "people_count": 2
+        }
+      }
+    },
+    "success": true
+  }
+}

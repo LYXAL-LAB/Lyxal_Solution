@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "table_id": "exemple",
+    "records": [
+      {
+        "fields": {
+          "pet": "cat",
+          "popularity": 67
+        }
+      },
+      {
+        "fields": {
+          "pet": "dog",
+          "popularity": 95
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/docs/exemple/tables/exemple/records",
+    "query": {},
+    "body_json": {
+      "records": [
+        {
+          "fields": {
+            "pet": "cat",
+            "popularity": 67
+          }
+        },
+        {
+          "fields": {
+            "pet": "dog",
+            "popularity": 95
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "records": [
+        {
+          "id": 1
+        },
+        {
+          "id": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "id": 1
+      },
+      {
+        "id": 2
+      }
+    ]
+  }
+}

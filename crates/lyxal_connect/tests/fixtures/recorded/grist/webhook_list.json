@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/docs/exemple/webhooks",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "webhooks": [
+        {
+          "id": "xxxxxxx-xxxx-xxxx-xxxxxxxxxxxxxxxx",
+          "fields": {
+            "name": "new-project-email",
+            "memo": "Send an email when a project is added",
+            "url": "https://example.com/webhook/123",
+            "enabled": false,
+            "eventTypes": [
+              "add",
+              "update"
+            ],
+            "isReadyColumn": null,
+            "tableId": "Projects",
+            "unsubscribeKey": "exemple"
+          },
+          "usage": {
+            "numWaiting": 1,
+            "status": "idle",
+            "updatedTime": 1685637500424,
+            "lastSuccessTime": 1685637500424,
+            "lastFailureTime": 1685637500424,
+            "lastErrorMessage": null,
+            "lastHttpStatus": 200,
+            "lastEventBatch": {
+              "size": 1,
+              "attempts": 1,
+              "status": "success"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "webhooks": [
+      {
+        "id": "xxxxxxx-xxxx-xxxx-xxxxxxxxxxxxxxxx",
+        "fields": {
+          "name": "new-project-email",
+          "memo": "Send an email when a project is added",
+          "enabled": false,
+          "eventTypes": [
+            "add",
+            "update"
+          ],
+          "isReadyColumn": null,
+          "tableId": "Projects"
+        },
+        "usage": {
+          "numWaiting": 1,
+          "status": "idle",
+          "updatedTime": 1685637500424,
+          "lastSuccessTime": 1685637500424,
+          "lastFailureTime": 1685637500424,
+          "lastErrorMessage": null,
+          "lastHttpStatus": 200,
+          "lastEventBatch": {
+            "size": 1,
+            "attempts": 1,
+            "status": "success"
+          }
+        }
+      }
+    ]
+  }
+}

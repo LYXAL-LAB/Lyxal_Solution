@@ -1,0 +1,440 @@
+{
+  "operations": [
+    {
+      "id": "annotation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les annotations",
+        "en": "List annotations"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "projects",
+          "input.project_id",
+          "annotations"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "search": "input.search"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "annotations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "annotation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une annotation",
+        "en": "Create an annotation"
+      },
+      "input": {
+        "fields": {
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "date_marker": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "creation_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "USR",
+                    "GIT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dashboard_item": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "dashboard_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "dashboard_item",
+                    "dashboard",
+                    "project",
+                    "organization",
+                    "recording"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "hidden_in_user_interface": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "projects",
+          "input.project_id",
+          "annotations"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "content": "input.content",
+            "date_marker": "input.date_marker",
+            "creation_type": "input.creation_type",
+            "dashboard_item": "input.dashboard_item",
+            "dashboard_id": "input.dashboard_id",
+            "deleted": "input.deleted",
+            "scope": "input.scope",
+            "emoji": "input.emoji",
+            "hidden_in_user_interface": "input.hidden_in_user_interface"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "annotation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une annotation",
+        "en": "Get an annotation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "projects",
+          "input.project_id",
+          "annotations",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "annotation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une annotation",
+        "en": "Update an annotation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "date_marker": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "creation_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "USR",
+                    "GIT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dashboard_item": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "dashboard_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "dashboard_item",
+                    "dashboard",
+                    "project",
+                    "organization",
+                    "recording"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "emoji": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 16
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "hidden_in_user_interface": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "projects",
+          "input.project_id",
+          "annotations",
+          "input.id"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "content": "input.content",
+            "date_marker": "input.date_marker",
+            "creation_type": "input.creation_type",
+            "dashboard_item": "input.dashboard_item",
+            "dashboard_id": "input.dashboard_id",
+            "deleted": "input.deleted",
+            "scope": "input.scope",
+            "emoji": "input.emoji",
+            "hidden_in_user_interface": "input.hidden_in_user_interface"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

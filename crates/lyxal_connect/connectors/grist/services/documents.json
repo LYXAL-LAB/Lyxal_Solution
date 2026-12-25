@@ -1,0 +1,679 @@
+{
+  "operations": [
+    {
+      "id": "document_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document",
+        "en": "Describe a document"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le nom ou l'épinglage d'un document",
+        "en": "Modify document metadata (but not its contents)"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_pinned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "docs",
+          "input.doc_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "isPinned": "input.is_pinned"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_access_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes qui ont accès à un document",
+        "en": "List users with access to document"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "access"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_copy",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier un document dans un espace de travail",
+        "en": "Copies a document to a workspace."
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "document_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "as_template": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "copy"
+        ],
+        "body": {
+          "json": {
+            "workspaceId": "input.workspace_id",
+            "documentName": "input.document_name",
+            "asTemplate": "input.as_template"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_download",
+      "effect": "read",
+      "scopes": [
+        "doc:download"
+      ],
+      "labels": {
+        "fr": "Télécharger un document entier",
+        "en": "Content of document, as an Sqlite file"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "nohistory": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "template": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "download"
+        ],
+        "query": {
+          "nohistory": "input.nohistory",
+          "template": "input.template"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_export_xlsx",
+      "effect": "read",
+      "scopes": [
+        "doc:read"
+      ],
+      "labels": {
+        "fr": "Exporter un document au format Excel",
+        "en": "Content of document, as an Excel file"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "header": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "colId",
+                    "label"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,254}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "download",
+          "xlsx"
+        ],
+        "query": {
+          "header": "input.header",
+          "tableId": "input.table_id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer un document vers un autre espace de travail",
+        "en": "Move document to another workspace."
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspace": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "move"
+        ],
+        "body": {
+          "json": {
+            "workspace": "input.workspace"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_pin",
+      "effect": "write",
+      "labels": {
+        "fr": "Épingler un document",
+        "en": "Pin a document"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "pin"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_trash",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre un document à la corbeille",
+        "en": "Move document to trash"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "remove"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_snapshot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sauvegardes d'un document",
+        "en": "List document snapshots"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "raw": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "snapshots"
+        ],
+        "query": {
+          "raw": "input.raw"
+        }
+      },
+      "output": {
+        "pointer": "/snapshots",
+        "key": "snapshots"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_state_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les états de l'historique d'un document",
+        "en": "Get document action history states"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "states"
+        ]
+      },
+      "output": {
+        "pointer": "/states",
+        "key": "states"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_unpin",
+      "effect": "write",
+      "labels": {
+        "fr": "Désépingler un document",
+        "en": "Unpin a document"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "unpin"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer un document de la corbeille",
+        "en": "Restore document from trash"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "docs",
+          "input.doc_id",
+          "unremove"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "workspace_document_create",
+      "effect": "write",
+      "scopes": [
+        "doc:write",
+        "doc.schema:write"
+      ],
+      "labels": {
+        "fr": "Créer un document vide dans un espace de travail",
+        "en": "Create an empty document"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_pinned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "workspaces",
+          "input.workspace_id",
+          "docs"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "isPinned": "input.is_pinned"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

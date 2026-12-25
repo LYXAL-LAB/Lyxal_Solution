@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "project_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/projects/exemple/error_tracking/spike_events/",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 123,
+      "next": "http://api.example.org/accounts/?offset=400&limit=100",
+      "previous": "http://api.example.org/accounts/?offset=200&limit=100",
+      "results": [
+        {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "issue": {
+            "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "name": "exemple",
+            "description": "exemple"
+          },
+          "detected_at": "2026-01-15T10:00:00Z",
+          "computed_baseline": 2,
+          "current_bucket_value": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "spike_events": [
+      {
+        "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "issue": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "name": "exemple",
+          "description": "exemple"
+        },
+        "detected_at": "2026-01-15T10:00:00Z",
+        "computed_baseline": 2,
+        "current_bucket_value": 1
+      }
+    ]
+  },
+  "next": {
+    "url": "http://api.example.org/accounts/?offset=400&limit=100"
+  }
+}

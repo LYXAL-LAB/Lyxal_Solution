@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "tables": [
+      {
+        "id": "People",
+        "columns": [
+          {
+            "id": "pet",
+            "fields": {
+              "label": "Pet"
+            }
+          },
+          {
+            "id": "popularity",
+            "fields": {
+              "label": "Popularity ❤"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/docs/exemple/tables",
+    "query": {},
+    "body_json": {
+      "tables": [
+        {
+          "id": "People",
+          "columns": [
+            {
+              "id": "pet",
+              "fields": {
+                "label": "Pet"
+              }
+            },
+            {
+              "id": "popularity",
+              "fields": {
+                "label": "Popularity ❤"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "tables": [
+        {
+          "id": "People"
+        },
+        {
+          "id": "Places"
+        }
+      ]
+    }
+  },
+  "output": {
+    "tables": [
+      {
+        "id": "People"
+      },
+      {
+        "id": "Places"
+      }
+    ]
+  }
+}

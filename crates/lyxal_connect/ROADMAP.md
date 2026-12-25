@@ -156,7 +156,8 @@ lot C8 c (formulaires, bases, marketing et comptabilité) réalisé, Telegram re
 lot C9 a (support client, téléphonie, courriel et boutique) réalisé (README, « Connecteurs du lot C9 a ») ;
 lot C10 a (rendez-vous, projets, support client, courriel et fichiers) réalisé (README, « Connecteurs du lot C10 a ») ;
 lot C10 b (relation client, courriel et abonnements) réalisé (README, « Connecteurs du lot C10 b ») ;
-C3 bis programme France ci-dessous ; Telegram (C8), reste de C9 et de C10, C11 à C29 intérêt fort ;
+lot C11 a (ventes, marketing, conception, tableurs et analytique) réalisé (README, « Connecteurs du lot C11 a ») ;
+C3 bis programme France ci-dessous ; Telegram (C8), reste de C9, de C10 et de C11, C12 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -437,6 +438,18 @@ Compléments du lot C7 :
   joignable, documentation derrière un jeton), Divalto (aucun portail public), Cegid, EBP, EBP
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
+
+Compléments du lot C11 a :
+
+* **Pipedrive** : champs personnalisés des pistes ; envoi de fichiers ; canaux de messagerie.
+* **Klaviyo** : déclencheur (HMAC du corps suivi d'un horodatage en date HTTP) ; objets propres, envoi
+  d'image.
+* **Figma** : jeton d'organisation ; rendus d'images (adresses signées, à télécharger en Rust).
+* **Grist** : instance hébergée par le client (adresse choisie, avec contrôle SSRF) ; pièces jointes ;
+  déclencheur (corps en tableau, sans signature) ; opérations réservées à la clé d'API.
+* **PostHog** : instance hébergée par le client ; OAuth 2.0 à client public ; HogQL quand sa lecture seule
+  est garantie par la documentation.
+* À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C10 b :
 
@@ -895,6 +908,11 @@ d'instruction non publiés sauf mention contraire).
     C10 b » : Zoho CRM, Mailgun, Chargebee). Reste du lot C10 : BambooHR, SurveyMonkey, Harvest. À
     demander : une organisation et un client OAuth Zoho ouvert à plusieurs centres, un compte Mailgun
     en région européenne, un site d'essai Chargebee.
+18. **Lot C11 a — ventes, marketing, conception, tableurs et analytique** : réalisé (README,
+    « Connecteurs du lot C11 a » : Pipedrive, Klaviyo, Figma, Grist, PostHog). Reste du lot C11 :
+    Freshservice, Hunter, Mattermost, Okta, Baserow, Discourse, NocoDB, Tally, Salesforce, Fathom. À
+    demander : un compte d'essai chez les cinq éditeurs, une application OAuth chez Pipedrive, Klaviyo,
+    Figma et Grist.
 
 Hors programme :
 
@@ -1000,6 +1018,11 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot C11 a, aucune implémentation) : portées en alternatives (Pipedrive) ; adresse de
+  renouvellement distincte du point de jeton (Figma) ; opération réservée à un moyen quand deux moyens se
+  posent de la même façon (Grist) ; horodatage en date HTTP dans la vérification `hmac` (Klaviyo) ; corps
+  d'un webhook en tableau à la racine (Grist) ; client OAuth public désigné par l'adresse d'un document,
+  sans secret (PostHog) ; clés d'objet propres à chaque compte dans un corps déclaré (Pipedrive).
 * Besoins signalés (lot C10 b, aucune implémentation) : signature écrite dans le corps (Mailgun) ;
   adresse de base par opération portant une étiquette d'adresse (Chargebee) ; portée d'un seul module
   acceptée à la place de la portée générale (Zoho CRM) ; secret d'une application différent par région

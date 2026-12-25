@@ -1,0 +1,131 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/products",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "add_time": "2019-12-19T11:36:49Z",
+          "billing_frequency": "monthly",
+          "billing_frequency_cycles": 4,
+          "category": "Retail",
+          "code": "MPENCIL",
+          "custom_fields": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                }
+              ]
+            },
+            "description": "A map of custom fields with hash-based keys",
+            "type": "object"
+          },
+          "description": "Product description",
+          "id": 1,
+          "is_deleted": false,
+          "is_linkable": true,
+          "name": "Mechanical Pencil",
+          "owner_id": 1234,
+          "prices": [
+            {
+              "cost": 2,
+              "currency": "EUR",
+              "direct_cost": 1,
+              "notes": "this is a note",
+              "price": 5,
+              "product_id": 1
+            }
+          ],
+          "tax": 0,
+          "unit": "",
+          "update_time": "2019-12-19T11:36:49Z",
+          "visible_to": 3
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "products": [
+      {
+        "add_time": "2019-12-19T11:36:49Z",
+        "billing_frequency": "monthly",
+        "billing_frequency_cycles": 4,
+        "category": "Retail",
+        "code": "MPENCIL",
+        "custom_fields": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            ]
+          },
+          "description": "A map of custom fields with hash-based keys",
+          "type": "object"
+        },
+        "description": "Product description",
+        "id": 1,
+        "is_deleted": false,
+        "is_linkable": true,
+        "name": "Mechanical Pencil",
+        "owner_id": 1234,
+        "prices": [
+          {
+            "cost": 2,
+            "currency": "EUR",
+            "direct_cost": 1,
+            "notes": "this is a note",
+            "price": 5,
+            "product_id": 1
+          }
+        ],
+        "tax": 0,
+        "unit": "",
+        "update_time": "2019-12-19T11:36:49Z",
+        "visible_to": 3
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

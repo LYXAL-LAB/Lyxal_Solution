@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "recipients": [
+      "test@example.com"
+    ],
+    "context": {
+      "first_name": "Jeanne"
+    },
+    "template": {
+      "data": {
+        "type": "template",
+        "id": "exemple"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/template-preview-send-jobs",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "template-preview-send-job",
+        "attributes": {
+          "recipients": [
+            "test@example.com"
+          ],
+          "context": {
+            "first_name": "Jeanne"
+          }
+        },
+        "relationships": {
+          "template": {
+            "data": {
+              "type": "template",
+              "id": "exemple"
+            }
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "type": "template-preview-send-job",
+        "id": "exemple",
+        "attributes": {
+          "status": "cancelled",
+          "created_at": "2022-11-08T00:00:00+00:00"
+        },
+        "links": {
+          "self": "https://exemple.test/a"
+        }
+      },
+      "links": {
+        "self": "https://exemple.test/a"
+      },
+      "meta": {
+        "agent_hints": {
+          "next_steps": [
+            "exemple"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "type": "template-preview-send-job",
+      "id": "exemple",
+      "attributes": {
+        "status": "cancelled",
+        "created_at": "2022-11-08T00:00:00+00:00"
+      },
+      "links": {
+        "self": "https://exemple.test/a"
+      }
+    },
+    "links": {
+      "self": "https://exemple.test/a"
+    },
+    "meta": {
+      "agent_hints": {
+        "next_steps": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

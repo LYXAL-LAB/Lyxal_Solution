@@ -1,0 +1,220 @@
+{
+  "id": "pipedrive",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.pipedrive.name",
+    "description": "connect.pipedrive.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.pipedrive.com/docs/api/v1",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "pipedrive.com"
+    ]
+  },
+  "base_url": "https://{company}.pipedrive.com/api",
+  "address_labels": {
+    "company": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-token"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://oauth.pipedrive.com/oauth/authorize",
+      "token_url": "https://oauth.pipedrive.com/oauth/token",
+      "revoke_url": "https://oauth.pipedrive.com/oauth/revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_basic",
+      "scope_separator": ",",
+      "default_scopes": [
+        "base"
+      ],
+      "offered_scopes": [
+        "activities:read",
+        "contact-fields:full",
+        "contacts:read",
+        "deal-fields:full",
+        "deals:read",
+        "goals:read",
+        "leads:read",
+        "mail:read",
+        "product-fields:full",
+        "products:read",
+        "projects:read"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "activities",
+      "labels": {
+        "fr": "Activités",
+        "en": "Activities"
+      }
+    },
+    {
+      "id": "deals",
+      "labels": {
+        "fr": "Affaires",
+        "en": "Deals"
+      }
+    },
+    {
+      "id": "deal_fields",
+      "labels": {
+        "fr": "Champs des affaires",
+        "en": "Deal fields"
+      }
+    },
+    {
+      "id": "leads",
+      "labels": {
+        "fr": "Pistes",
+        "en": "Leads"
+      }
+    },
+    {
+      "id": "persons",
+      "labels": {
+        "fr": "Personnes",
+        "en": "Persons"
+      }
+    },
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Organisations",
+        "en": "Organizations"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits",
+        "en": "Products"
+      }
+    },
+    {
+      "id": "pipelines",
+      "labels": {
+        "fr": "Pipelines et étapes",
+        "en": "Pipelines and stages"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "notes",
+      "labels": {
+        "fr": "Notes",
+        "en": "Notes"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "mailbox",
+      "labels": {
+        "fr": "Courriels",
+        "en": "Mailbox"
+      }
+    },
+    {
+      "id": "filters",
+      "labels": {
+        "fr": "Filtres",
+        "en": "Filters"
+      }
+    },
+    {
+      "id": "goals",
+      "labels": {
+        "fr": "Objectifs",
+        "en": "Goals"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche et changements récents",
+        "en": "Search and recent changes"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs et devises",
+        "en": "Users and currencies"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "authorization"
+      },
+      "secret": "supplied",
+      "event_type": "/meta/entity",
+      "event_id": "/meta/id",
+      "labels": {
+        "name": "connect.pipedrive.events"
+      }
+    }
+  ]
+}

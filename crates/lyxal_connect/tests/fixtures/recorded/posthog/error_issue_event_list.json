@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "project_id": "exemple",
+    "issue_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/projects/exemple/error_tracking/query/issue_events/",
+    "query": {},
+    "body_json": {
+      "issueId": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "uuid": "exemple",
+          "distinct_id": "exemple",
+          "timestamp": "2026-01-15T10:00:00Z",
+          "properties": {}
+        }
+      ],
+      "hasMore": false,
+      "limit": 1,
+      "offset": 1,
+      "nextOffset": 1
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "uuid": "exemple",
+        "distinct_id": "exemple",
+        "timestamp": "2026-01-15T10:00:00Z",
+        "properties": {}
+      }
+    ],
+    "hasMore": false,
+    "limit": 1,
+    "offset": 1,
+    "nextOffset": 1
+  }
+}

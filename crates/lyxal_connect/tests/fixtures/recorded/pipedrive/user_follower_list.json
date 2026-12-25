@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "users:read"
+  ],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/users/1/followers",
+    "query": {
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": [
+        {
+          "add_time": "2021-01-01T00:00:00Z",
+          "user_id": 1
+        }
+      ],
+      "success": true
+    }
+  },
+  "output": {
+    "followers": [
+      {
+        "add_time": "2021-01-01T00:00:00Z",
+        "user_id": 1
+      }
+    ]
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

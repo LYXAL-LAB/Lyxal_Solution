@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "team": "docs"
+  },
+  "input": {
+    "doc_id": "exemple",
+    "sql": "select * from Pets where popularity >= ?",
+    "args": [
+      50
+    ],
+    "timeout": 500
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/docs/exemple/sql",
+    "query": {},
+    "body_json": {
+      "sql": "select * from Pets where popularity >= ?",
+      "args": [
+        50
+      ],
+      "timeout": 500
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

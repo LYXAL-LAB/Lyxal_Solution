@@ -1,0 +1,105 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "term": "exemple",
+    "limit": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/deals/search",
+    "query": {
+      "term": "exemple",
+      "limit": "100"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "additional_data": {
+        "next_cursor": "jeton-exemple"
+      },
+      "data": {
+        "items": [
+          {
+            "item": {
+              "currency": "USD",
+              "custom_fields": [],
+              "id": 1,
+              "is_archived": false,
+              "notes": [],
+              "organization": null,
+              "owner": {
+                "id": 1
+              },
+              "person": {
+                "id": 1,
+                "name": "Jane Doe"
+              },
+              "stage": {
+                "id": 1,
+                "name": "Lead In"
+              },
+              "status": "open",
+              "title": "Jane Doe deal",
+              "type": "deal",
+              "value": 100,
+              "visible_to": 3
+            },
+            "result_score": 1.22
+          }
+        ]
+      },
+      "success": true
+    }
+  },
+  "output": {
+    "additional_data": {
+      "next_cursor": "jeton-exemple"
+    },
+    "data": {
+      "items": [
+        {
+          "item": {
+            "currency": "USD",
+            "custom_fields": [],
+            "id": 1,
+            "is_archived": false,
+            "notes": [],
+            "organization": null,
+            "owner": {
+              "id": 1
+            },
+            "person": {
+              "id": 1,
+              "name": "Jane Doe"
+            },
+            "stage": {
+              "id": 1,
+              "name": "Lead In"
+            },
+            "status": "open",
+            "title": "Jane Doe deal",
+            "type": "deal",
+            "value": 100,
+            "visible_to": 3
+          },
+          "result_score": 1.22
+        }
+      ]
+    },
+    "success": true
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

@@ -1715,6 +1715,27 @@ class LotC2Complements(unittest.TestCase):
             finally:
                 workspace.close()
 
+    def test_list_lengths_bound_a_body_list(self):
+        # Lot C11 a (Klaviyo) : travail à plusieurs profils dont la réponse ne rend aucun résultat
+        # par profil, ramené à un seul élément, à tout niveau du corps
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["profiles"] = {"type": "object", "properties": {"data": {"type": "array", "items": {"type": "object", "properties": {"code": {"type": "string"}}}}}}
+        for setting, expected in (('[inputs.list_lengths]\n"widget_create.profiles.data" = 1\n\n', {"max_length": 1, "min_length": 1}), ("", {"max_length": generate.MAX_ARRAY})):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", setting + "[test]"))
+            try:
+                self.assertEqual(workspace.run(), 0)
+                fields = workspace.operations()["widget_create"]["input"]["fields"]["profiles"]["pipeline"][-1]["options"]["schema"]["fields"]
+                self.assertEqual(fields["data"]["pipeline"][1], {"rule": "array_length", "options": expected})
+            finally:
+                workspace.close()
+        for wrong in ('"widget_create.inconnu" = 1', '"widget_create.profiles.data" = 0', '"widget_create.profiles.data" = true'):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[inputs.list_lengths]\n{wrong}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, wrong)
+            finally:
+                workspace.close()
+
     def test_trailing_slash_is_kept_when_asked(self):
         # Chemins de Django REST Framework (RNB) : barre oblique finale gardée par [paths]
         # trailing_slash, pour les seuls chemins qui la portent ; sans le réglage, sortie inchangée
@@ -1893,6 +1914,23 @@ class LotCM1(unittest.TestCase):
             self.assertEqual(case["login"]["response"]["body"], {"data": {"access_token": "jeton-session-essai", "expires_in": 1200}})
         finally:
             workspace.close()
+
+    def test_external_paths_are_skipped_on_demand_only(self):
+        # Lot C11 a (Grist) : chemin décrit dans un autre fichier, que la description ne contient pas
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/scim/Users"] = {"$ref": "./scim/users.yml#/users"}
+        setting = SETTINGS + '\n[paths]\nskip_external = "décrit dans un autre fichier"\n'
+        for document, settings, status in ((spec, SETTINGS, 2), (MINIMAL, setting, 2), (spec, setting, 0)):
+            workspace = Workspace(document, settings)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(workspace.run(), status)
+                if status == 0:
+                    self.assertEqual(sorted(workspace.operations()), ["widget_create", "widget_get", "widget_list"])
+                    coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+                    self.assertRegex(coverage, r"\* /v1/scim/Users.*décrit dans un autre fichier")
+            finally:
+                workspace.close()
 
     def test_session_login_refuses_a_missing_configuration(self):
         body = 'body = { json = { public_key = "secret.public_key", secret_key = "secret.secret_key" } }'

@@ -1,0 +1,123 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "statistics": [
+      "viewed_form",
+      "submit_rate"
+    ],
+    "timeframe": {},
+    "filter": "and(equals(form_id,\"abc123\"),any(form_version_id,[\"xyz123\",\"ghi456\"]))"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/form-values-reports",
+    "query": {},
+    "body_json": {
+      "data": {
+        "type": "form-values-report",
+        "attributes": {
+          "statistics": [
+            "viewed_form",
+            "submit_rate"
+          ],
+          "timeframe": {},
+          "filter": "and(equals(form_id,\"abc123\"),any(form_version_id,[\"xyz123\",\"ghi456\"]))"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Klaviyo-API-Key jeton-essai",
+      "revision": "2026-10-15",
+      "content-type": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "data": {
+        "type": "form-values-report",
+        "attributes": {
+          "results": [
+            {
+              "groupings": {
+                "form_id": "abc123",
+                "form_version_id": "012tuy"
+              },
+              "statistics": {
+                "viewed_form": 90,
+                "submits": 9,
+                "submit_rate": 0.1
+              }
+            },
+            {
+              "groupings": {
+                "form_id": "abc123",
+                "form_version_id": "756ghi"
+              },
+              "statistics": {
+                "viewed_form": 10,
+                "submits": 1,
+                "submit_rate": 0.1
+              }
+            }
+          ]
+        }
+      },
+      "links": {
+        "self": "https://exemple.test/a"
+      },
+      "meta": {
+        "agent_hints": {
+          "next_steps": [
+            "exemple"
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "type": "form-values-report",
+      "attributes": {
+        "results": [
+          {
+            "groupings": {
+              "form_id": "abc123",
+              "form_version_id": "012tuy"
+            },
+            "statistics": {
+              "viewed_form": 90,
+              "submits": 9,
+              "submit_rate": 0.1
+            }
+          },
+          {
+            "groupings": {
+              "form_id": "abc123",
+              "form_version_id": "756ghi"
+            },
+            "statistics": {
+              "viewed_form": 10,
+              "submits": 1,
+              "submit_rate": 0.1
+            }
+          }
+        ]
+      }
+    },
+    "links": {
+      "self": "https://exemple.test/a"
+    },
+    "meta": {
+      "agent_hints": {
+        "next_steps": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

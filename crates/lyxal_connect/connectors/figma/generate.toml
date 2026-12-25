@@ -1,0 +1,317 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur figma (lot C11 a ; plan
+# §17.38). API REST de Figma (fichiers, commentaires, versions, dossiers, bibliothèques, variables,
+# ressources de développement, webhooks), générée depuis la description OpenAPI 3.1 publiée par
+# Figma, puis relue (plan §6.3).
+#
+# Déclencheur events (connector.json) : webhook créé chez Figma avec un code (passcode) choisi par
+# la personne, que Figma renvoie dans le corps de chaque message : verification shared_token sur
+# /passcode, code retiré du message avant son rangement.
+
+# Opération écrite à la main (functions/figma.surql) : essai et « qui suis-je » (GET /v1/me)
+keep = ["user_whoami"]
+
+[connector]
+id = "figma"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developers.figma.com/docs/rest-api/"
+base_url = "https://api.figma.com"
+
+[source]
+path = "../../specs/figma/openapi.yaml.gz"
+url = "https://github.com/figma/rest-api-spec (openapi/openapi.yaml, version 0.47.0, lue le 2026-12-25 ; recopiée compressée)"
+license = "MIT (Copyright 2023 Figma), recopiée dans specs/figma/LICENSE"
+
+# Moyens : jeton personnel dans l'en-tête X-Figma-Token ; OAuth 2.0 par code avec PKCE. Le jeton
+# d'une organisation (« plan access token ») n'est lié à aucune personne : GET /v1/me ne l'accepte
+# pas, aucun compte à identifier. Renouvellement demandé au point de jeton, que les métadonnées du
+# serveur d'autorisation annoncent (grant_types_supported: refresh_token) ; la documentation REST
+# décrit aussi /v1/oauth/refresh, adresse à part que le format n'offre pas.
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-figma-token" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://www.figma.com/oauth", token_url = "https://api.figma.com/v1/oauth/token", revoke_url = "https://api.figma.com/v1/oauth/revoke", pkce = "S256", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = ["current_user:read"], offered_scopes = [] },
+]
+
+# Refusée aux jetons personnels par Figma (jeton d'organisation ou OAuth)
+[auth.operations]
+folder_meta_get = "bearer"
+
+# Limites de Figma par minute, selon l'offre et le type de siège (10 à 20 lectures de fichier par
+# minute) : débit prudent, puis attente de Retry-After
+[rate_limit]
+per_second = 1
+burst = 5
+level = "connection"
+
+# Erreurs : { status, err } ou { status, error: true, message }, sans code propre
+[errors]
+style = "http_status"
+
+# Portées fines seulement : files:read, qui les ouvre toutes, est dépréciée et jamais offerte
+[scopes]
+"GET /v1/files/{file_key}" = ["file_content:read"]
+"GET /v1/files/{file_key}/nodes" = ["file_content:read"]
+"GET /v1/files/{file_key}/meta" = ["file_metadata:read"]
+"GET /v2/teams/{team_id}/folders" = ["folders:read"]
+"GET /v2/folders/{folder_id}/folders" = ["folders:read"]
+"GET /v2/folders/{folder_id}/files" = ["folders:read"]
+"GET /v2/folders/{folder_id}/meta" = ["folder_metadata:read"]
+"GET /v1/files/{file_key}/versions" = ["file_versions:read"]
+"GET /v1/files/{file_key}/comments" = ["file_comments:read"]
+"POST /v1/files/{file_key}/comments" = ["file_comments:write"]
+"DELETE /v1/files/{file_key}/comments/{comment_id}" = ["file_comments:write"]
+"GET /v1/files/{file_key}/comments/{comment_id}/reactions" = ["file_comments:read"]
+"POST /v1/files/{file_key}/comments/{comment_id}/reactions" = ["file_comments:write"]
+"DELETE /v1/files/{file_key}/comments/{comment_id}/reactions" = ["file_comments:write"]
+"GET /v1/teams/{team_id}/components" = ["team_library_content:read"]
+"GET /v1/files/{file_key}/components" = ["library_content:read"]
+"GET /v1/components/{key}" = ["library_assets:read"]
+"GET /v1/teams/{team_id}/component_sets" = ["team_library_content:read"]
+"GET /v1/files/{file_key}/component_sets" = ["library_content:read"]
+"GET /v1/component_sets/{key}" = ["library_assets:read"]
+"GET /v1/teams/{team_id}/styles" = ["team_library_content:read"]
+"GET /v1/files/{file_key}/styles" = ["library_content:read"]
+"GET /v1/styles/{key}" = ["library_assets:read"]
+"GET /v2/webhooks" = ["webhooks:read"]
+"GET /v2/webhooks/{webhook_id}" = ["webhooks:read"]
+"DELETE /v2/webhooks/{webhook_id}" = ["webhooks:write"]
+"GET /v1/files/{file_key}/variables/local" = ["file_variables:read"]
+"GET /v1/files/{file_key}/variables/published" = ["file_variables:read"]
+"POST /v1/files/{file_key}/variables" = ["file_variables:write"]
+"GET /v1/files/{file_key}/dev_resources" = ["file_dev_resources:read"]
+"DELETE /v1/files/{file_key}/dev_resources/{dev_resource_id}" = ["file_dev_resources:write"]
+"GET /v1/analytics/libraries/{file_key}/component/actions" = ["library_analytics:read"]
+"GET /v1/analytics/libraries/{file_key}/component/usages" = ["library_analytics:read"]
+"GET /v1/analytics/libraries/{file_key}/style/actions" = ["library_analytics:read"]
+"GET /v1/analytics/libraries/{file_key}/style/usages" = ["library_analytics:read"]
+"GET /v1/analytics/libraries/{file_key}/variable/actions" = ["library_analytics:read"]
+"GET /v1/analytics/libraries/{file_key}/variable/usages" = ["library_analytics:read"]
+
+[exclude]
+"GET /v1/me" = "écrite à la main (user_whoami) : seuls l'identifiant et le nom affiché de la personne sont rendus"
+"GET /v1/images/{file_key}" = "rend des adresses signées d'images, lisibles par quiconque pendant 30 jours"
+"GET /v1/files/{file_key}/images" = "rend des adresses signées d'images, lisibles par quiconque pendant 14 jours"
+"POST /v2/webhooks" = "reçoit et rend le code de vérification (passcode) du webhook"
+"PUT /v2/webhooks/{webhook_id}" = "reçoit et rend le code de vérification (passcode) du webhook"
+"GET /v2/webhooks/{webhook_id}/requests" = "rend les messages envoyés, qui portent le code de vérification (passcode) du webhook"
+"GET /v2/teams/{team_id}/webhooks" = "dépréciée par Figma au profit de GET /v2/webhooks"
+"GET /v1/teams/{team_id}/projects" = "dépréciée par Figma au profit de GET /v2/teams/{team_id}/folders"
+"GET /v1/projects/{project_id}/meta" = "dépréciée par Figma au profit de GET /v2/folders/{folder_id}/meta"
+"GET /v1/projects/{project_id}/files" = "dépréciée par Figma au profit de GET /v2/folders/{folder_id}/files"
+"POST /v1/dev_resources" = "résultat par élément : un lien refusé est rendu dans errors d'une réponse 200"
+"PUT /v1/dev_resources" = "résultat par élément : un lien refusé est rendu dans errors d'une réponse 200"
+"POST /v1/files/{file_key}/duplicate" = "réservée aux applications OAuth privées d'une offre Enterprise"
+"POST /v1/teams" = "réservée aux applications OAuth privées d'une offre Enterprise"
+"GET /v1/teams/{team_id}" = "réservée aux applications OAuth privées et aux jetons d'organisation"
+"POST /v1/teams/{team_id}/invites" = "réservée aux applications OAuth privées d'une offre Enterprise"
+"POST /v1/teams/{team_id}/folders" = "réservée aux applications OAuth privées d'une offre Enterprise"
+"GET /v1/activity_logs" = "journal de l'organisation, réservé à un administrateur d'une offre Enterprise (jeton d'organisation ou portée org:activity_log_read)"
+"POST /v1/developer_logs" = "journal des jetons et des appels de l'organisation, réservé au jeton d'organisation"
+"GET /v1/ai_usage/daily" = "réservée au jeton d'organisation"
+"GET /v1/payments" = "reçoit un jeton de paiement d'une extension (plugin_payment_token)"
+"GET /v1/oembed" = "code HTML d'intégration d'une adresse, sans donnée du fichier"
+
+[[services.pattern]]
+pattern = '^\S+ /v1/files/\{file_key\}(?:/nodes|/meta|/versions)?$'
+service = "files"
+
+[[services.pattern]]
+pattern = '^\S+ /v1/files/\{file_key\}/comments.*$'
+service = "comments"
+
+[[services.pattern]]
+pattern = '^\S+ /v2/(?:teams|folders)/.*$'
+service = "folders"
+
+[[services.pattern]]
+pattern = '^\S+ /v1/(?:teams/\{team_id\}/|files/\{file_key\}/)?(?:components|component_sets|styles)(?:/\{key\})?$'
+service = "libraries"
+
+[[services.pattern]]
+pattern = '^\S+ /v1/files/\{file_key\}/variables.*$'
+service = "variables"
+
+[[services.pattern]]
+pattern = '^\S+ /v1/files/\{file_key\}/dev_resources.*$'
+service = "dev_resources"
+
+[[services.pattern]]
+pattern = '^\S+ /v1/analytics/.*$'
+service = "analytics"
+
+[[services.pattern]]
+pattern = '^\S+ /v2/webhooks.*$'
+service = "webhooks"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.files]
+fr = "Fichiers et versions"
+en = "Files and versions"
+
+[services.labels.comments]
+fr = "Commentaires et réactions"
+en = "Comments and reactions"
+
+[services.labels.folders]
+fr = "Dossiers"
+en = "Folders"
+
+[services.labels.libraries]
+fr = "Composants et styles publiés"
+en = "Published components and styles"
+
+[services.labels.variables]
+fr = "Variables"
+en = "Variables"
+
+[services.labels.dev_resources]
+fr = "Ressources de développement"
+en = "Dev resources"
+
+[services.labels.analytics]
+fr = "Usage des bibliothèques"
+en = "Library analytics"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[secrets]
+# passcode : code de vérification d'un webhook ; vignettes et images de profil : adresses d'images
+# lisibles sans connexion (les vignettes sont signées)
+redact = ["passcode", "thumbnailUrl", "thumbnail_url", "img_url"]
+
+# Adresse de rappel d'un webhook : elle peut porter un secret
+[secrets.operations]
+webhook_get = ["endpoint"]
+webhook_list = ["endpoint"]
+webhook_delete = ["endpoint"]
+
+# Listes : curseur numérique after des bibliothèques d'une équipe (cursor.after de la réponse,
+# absent à la dernière page), adresse next_page des versions ; next_page des réactions et des webhooks
+# est rendu dans cursor, comme le dit la documentation
+[pagination.operations]
+team_component_list = { style = "cursor_param", param = "after", next = "/meta/cursor/after", items = "/meta/components", stop_on_empty = true }
+team_component_set_list = { style = "cursor_param", param = "after", next = "/meta/cursor/after", items = "/meta/component_sets", stop_on_empty = true }
+team_style_list = { style = "cursor_param", param = "after", next = "/meta/cursor/after", items = "/meta/styles", stop_on_empty = true }
+file_version_list = { style = "next_url", next = "/pagination/next_page" }
+file_comment_reaction_list = { style = "cursor_param", param = "cursor", next = "/pagination/next_page" }
+webhook_list = { style = "cursor_param", param = "cursor", next = "/pagination/next_page" }
+
+[output.operations]
+team_component_list = { pointer = "/meta/components", key = "components" }
+team_component_set_list = { pointer = "/meta/component_sets", key = "component_sets" }
+team_style_list = { pointer = "/meta/styles", key = "styles" }
+file_component_list = { pointer = "/meta/components", key = "components" }
+file_component_set_list = { pointer = "/meta/component_sets", key = "component_sets" }
+file_style_list = { pointer = "/meta/styles", key = "styles" }
+
+[inputs]
+# Curseurs arrière et bornes d'identifiant : la suite des pages ne va qu'en avant
+query_omitted = ["before", "file_version_list:after"]
+
+[writes]
+sensitive = ["file_variable_update"]
+
+[labels_fr]
+library_component_action_list = "Lister les actions sur les composants d'une bibliothèque"
+library_component_usage_list = "Lister les usages des composants d'une bibliothèque"
+library_style_action_list = "Lister les actions sur les styles d'une bibliothèque"
+library_style_usage_list = "Lister les usages des styles d'une bibliothèque"
+library_variable_action_list = "Lister les actions sur les variables d'une bibliothèque"
+library_variable_usage_list = "Lister les usages des variables d'une bibliothèque"
+component_get = "Lire un composant publié"
+component_set_get = "Lire un jeu de composants publié"
+file_comment_create = "Ajouter un commentaire à un fichier"
+file_comment_delete = "Supprimer un commentaire"
+file_comment_list = "Lister les commentaires d'un fichier"
+file_comment_reaction_create = "Ajouter une réaction à un commentaire"
+file_comment_reaction_delete = "Retirer une réaction d'un commentaire"
+file_comment_reaction_list = "Lister les réactions à un commentaire"
+file_component_list = "Lister les composants publiés d'un fichier"
+file_component_set_list = "Lister les jeux de composants publiés d'un fichier"
+file_dev_resource_delete = "Supprimer une ressource de développement"
+file_dev_resource_list = "Lister les ressources de développement d'un fichier"
+file_get = "Lire un fichier"
+file_meta_get = "Lire les informations d'un fichier"
+file_node_get = "Lire des calques d'un fichier"
+file_style_list = "Lister les styles publiés d'un fichier"
+file_variable_local_get = "Lire les variables locales d'un fichier"
+file_variable_published_get = "Lire les variables publiées d'un fichier"
+file_variable_update = "Créer, modifier ou supprimer des variables d'un fichier"
+file_version_list = "Lister les versions d'un fichier"
+folder_file_list = "Lister les fichiers d'un dossier"
+subfolder_list = "Lister les sous-dossiers d'un dossier"
+folder_meta_get = "Lire les informations d'un dossier"
+style_get = "Lire un style publié"
+team_component_list = "Lister les composants publiés d'une équipe"
+team_component_set_list = "Lister les jeux de composants publiés d'une équipe"
+team_folder_list = "Lister les dossiers d'une équipe"
+team_style_list = "Lister les styles publiés d'une équipe"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+
+[cases]
+auth = "oauth2_code"
+
+[cases.input.file_variable_update]
+variable_collections = [{ action = "CREATE", id = "collection-provisoire", name = "Couleurs", initialModeId = "mode-provisoire" }]
+variables = [{ action = "CREATE", id = "variable-provisoire", name = "fond", variableCollectionId = "collection-provisoire", resolvedType = "COLOR" }]
+variable_mode_values = [{ variableId = "variable-provisoire", modeId = "mode-provisoire", value = { r = 1, g = 1, b = 1, a = 1 } }]
+
+[cases.input.file_node_get]
+file_key = "cle-du-fichier"
+ids = "1:5,1:6"
+depth = 2
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/files/{file_key}/comments/{comment_id}" = "file_comment_delete"
+"DELETE /v1/files/{file_key}/comments/{comment_id}/reactions" = "file_comment_reaction_delete"
+"DELETE /v1/files/{file_key}/dev_resources/{dev_resource_id}" = "file_dev_resource_delete"
+"DELETE /v2/webhooks/{webhook_id}" = "webhook_delete"
+"GET /v1/analytics/libraries/{file_key}/component/actions" = "library_component_action_list"
+"GET /v1/analytics/libraries/{file_key}/component/usages" = "library_component_usage_list"
+"GET /v1/analytics/libraries/{file_key}/style/actions" = "library_style_action_list"
+"GET /v1/analytics/libraries/{file_key}/style/usages" = "library_style_usage_list"
+"GET /v1/analytics/libraries/{file_key}/variable/actions" = "library_variable_action_list"
+"GET /v1/analytics/libraries/{file_key}/variable/usages" = "library_variable_usage_list"
+"GET /v1/component_sets/{key}" = "component_set_get"
+"GET /v1/components/{key}" = "component_get"
+"GET /v1/files/{file_key}" = "file_get"
+"GET /v1/files/{file_key}/comments" = "file_comment_list"
+"GET /v1/files/{file_key}/comments/{comment_id}/reactions" = "file_comment_reaction_list"
+"GET /v1/files/{file_key}/component_sets" = "file_component_set_list"
+"GET /v1/files/{file_key}/components" = "file_component_list"
+"GET /v1/files/{file_key}/dev_resources" = "file_dev_resource_list"
+"GET /v1/files/{file_key}/meta" = "file_meta_get"
+"GET /v1/files/{file_key}/nodes" = "file_node_get"
+"GET /v1/files/{file_key}/styles" = "file_style_list"
+"GET /v1/files/{file_key}/variables/local" = "file_variable_local_get"
+"GET /v1/files/{file_key}/variables/published" = "file_variable_published_get"
+"GET /v1/files/{file_key}/versions" = "file_version_list"
+"GET /v1/styles/{key}" = "style_get"
+"GET /v1/teams/{team_id}/component_sets" = "team_component_set_list"
+"GET /v1/teams/{team_id}/components" = "team_component_list"
+"GET /v1/teams/{team_id}/styles" = "team_style_list"
+"GET /v2/folders/{folder_id}/files" = "folder_file_list"
+"GET /v2/folders/{folder_id}/folders" = "subfolder_list"
+"GET /v2/folders/{folder_id}/meta" = "folder_meta_get"
+"GET /v2/teams/{team_id}/folders" = "team_folder_list"
+"GET /v2/webhooks" = "webhook_list"
+"GET /v2/webhooks/{webhook_id}" = "webhook_get"
+"POST /v1/files/{file_key}/comments" = "file_comment_create"
+"POST /v1/files/{file_key}/comments/{comment_id}/reactions" = "file_comment_reaction_create"
+"POST /v1/files/{file_key}/variables" = "file_variable_update"
