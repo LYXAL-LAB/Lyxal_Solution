@@ -7,7 +7,8 @@
 //!    fichier (`fn::mail_content_expire`) ;
 //! 2. pierres tombales plus anciennes que la conservation de leur organisation
 //!    (`fn::mail_tombstone_purge`) ;
-//! 3. fiches d'idempotence des remises et identifiants déjà vus des scripts Sieve échus
+//! 3. fiches d'idempotence des remises, identifiants déjà vus des scripts Sieve, échantillons et
+//!    réputations de l'anti-spam, messages retenus en quarantaine échus
 //!    (`fn::mail_delivery_purge`) ;
 //! 4. comptes en suppression purgés par étapes (`fn::mail_account_purge_step`) ;
 //! 5. file d'envoi (`fn::mail_queue_purge`) : fichiers des envois finis, envois finis depuis
@@ -45,6 +46,10 @@ pub struct MaintenanceReport {
     pub deliveries: u64,
     /// Identifiants déjà vus des scripts Sieve échus retirés.
     pub sieve_seen: u64,
+    /// Échantillons d'apprentissage anti-spam et fiches de réputation échus retirés.
+    pub spam_records: u64,
+    /// Messages retenus en quarantaine jusqu'à leur échéance, retirés sans être remis.
+    pub quarantine: u64,
     /// Comptes purgés.
     pub accounts: u64,
     /// Messages retirés des comptes purgés.
@@ -125,7 +130,17 @@ impl MailMaintenance {
                 .await?;
             report.deliveries += count(done.removed);
             report.sieve_seen += count(done.seen_removed);
-            if done.removed < self.batch && done.seen_removed < self.batch {
+            report.spam_records +=
+                count(done.spam_samples_removed) + count(done.spam_reputation_removed);
+            report.quarantine += count(done.quarantine_removed);
+            if done
+                .removed
+                .max(done.seen_removed)
+                .max(done.spam_samples_removed)
+                .max(done.spam_reputation_removed)
+                .max(done.quarantine_removed)
+                < self.batch
+            {
                 break;
             }
         }

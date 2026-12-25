@@ -816,3 +816,45 @@ async fn spam_learning_measures() {
         .await;
     println!("MESURE fichier du modèle (2^20 par défaut) : {sizes:?} octets ; traits d'un échantillon : {features} octets au plus");
 }
+
+/// Coût d'un déplacement vers « Junk », échantillon compris (plan du lot 11, §12) : apprentissage
+/// coupé, puis actif ; un message à la fois, puis 1 000 en deux appels (500 au plus par appel).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "mesure"]
+async fn spam_learning_move_measures() {
+    let bench = bench().await;
+    let (_, jean, _) = people(&bench).await;
+    let junk = folder(&bench, &jean, "junk").await;
+    for round in 0..2 {
+        for learning in [false, true] {
+            bench
+                .run(&format!(
+                    "RETURN fn::mail_settings_set({{ spam_learning: {learning} }});"
+                ))
+                .await;
+            let mut messages = Vec::new();
+            for rank in 0..1_100 {
+                let raw = message(&format!("d{round}{learning}{rank}"), "bonjour", "");
+                messages.push(deposit(&bench, &jean, "alpha", SpecialUse::Inbox, raw).await);
+            }
+            let whole = messages.split_off(100);
+            let mut times = Vec::new();
+            for one in messages {
+                let started = std::time::Instant::now();
+                relocate(&jean, vec![one], &junk).await;
+                times.push(started.elapsed());
+            }
+            times.sort();
+            let started = std::time::Instant::now();
+            for part in whole.chunks(500) {
+                relocate(&jean, part.to_vec(), &junk).await;
+            }
+            println!(
+                "MESURE déplacement, apprentissage {learning} : un message p50 {:?}, p95 {:?} ; 1 000 messages {:?}",
+                times[50],
+                times[95],
+                started.elapsed()
+            );
+        }
+    }
+}

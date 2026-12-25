@@ -18,6 +18,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use lyxal_mail::SpamSettings;
+
 use crate::measures::{accounts, mean, message, percentile};
 use crate::smtp::{serve, Client, Options};
 use crate::support::{measure_bench, Bench};
@@ -28,13 +30,18 @@ async fn smtp_load(
     addresses: Vec<String>,
     clients: usize,
     total: usize,
+    spam: bool,
 ) {
     // Limites de la session et de la cadence par réseau levées : tous les clients sont en 127.0.0.1
     let mut options = Options::new();
     options.config.max_messages_per_session = 1_000;
     options.config.messages_per_network_per_minute = [1_000_000; 3];
+    options.spam = spam.then(SpamSettings::default);
     let server = serve(bench, options).await;
     let server = Arc::new(server);
+    // Messages propres à ce passage : les mêmes octets seraient reconnus comme déjà remis
+    static RUN: AtomicUsize = AtomicUsize::new(0);
+    let run = RUN.fetch_add(1, Ordering::Relaxed);
     let addresses = Arc::new(addresses);
     let next = Arc::new(AtomicUsize::new(0));
     let refused = Arc::new(AtomicUsize::new(0));
@@ -75,7 +82,7 @@ async fn smtp_load(
                     client.cmd("RSET").await;
                     continue;
                 }
-                let body = message(&format!("charge-{index}"));
+                let body = message(&format!("charge-{run}-{index}"));
                 client.send(&body).await;
                 let sent = Instant::now();
                 client.send(b"\r\n.\r\n").await;
@@ -109,6 +116,25 @@ async fn smtp_load(
         snapshot["commit_conflicts_replayed"],
         snapshot["commit_split_batches"],
     );
+    if let Some(engine) = &server.spam {
+        let counts = engine.snapshot();
+        let mean = |name: &str| {
+            let get = |suffix: &str| {
+                counts
+                    .get(&format!("{name}_{suffix}"))
+                    .copied()
+                    .unwrap_or(0)
+            };
+            get("micros") as f64 / get("count").max(1) as f64 / 1_000.0
+        };
+        println!(
+            "  moyennes de l'anti-spam : analyse {:.1} ms, DNS {:.1} ms, règles {:.1} ms, préparation {:.1} ms",
+            mean("phase1"),
+            mean("dns"),
+            mean("phase3"),
+            mean("prepare"),
+        );
+    }
     assert_eq!(
         snapshot["messages_accepted"] as usize + refused.load(Ordering::Relaxed),
         total
@@ -131,7 +157,7 @@ async fn smtp_load_hundred_accounts_fifty_clients() {
     let (bench, engine) = measure_bench().await;
     let targets = addresses(&bench, "alpha", 100).await;
     let label = format!("SMTP, 100 comptes, 50 clients, {engine}");
-    smtp_load(&label, &bench, targets, 50, 3_000).await;
+    smtp_load(&label, &bench, targets, 50, 3_000, false).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -140,7 +166,7 @@ async fn smtp_load_one_account_twenty_clients() {
     let (bench, engine) = measure_bench().await;
     let targets = addresses(&bench, "alpha", 1).await;
     let label = format!("SMTP, un compte, 20 clients, {engine}");
-    smtp_load(&label, &bench, targets, 20, 1_000).await;
+    smtp_load(&label, &bench, targets, 20, 1_000, false).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -149,5 +175,25 @@ async fn smtp_load_single_message_latency() {
     let (bench, engine) = measure_bench().await;
     let targets = addresses(&bench, "alpha", 1).await;
     let label = format!("SMTP, un client, {engine}");
-    smtp_load(&label, &bench, targets, 1, 200).await;
+    smtp_load(&label, &bench, targets, 1, 200, false).await;
+}
+
+/// Surcoût de l'anti-spam sur la remise (plan du lot 11, §12) : mêmes messages sans et avec le
+/// moteur (règles, classifieur sans modèle, réputation vide, aucune liste DNS), passages
+/// alternés sur la même base, le premier hors mesure (base neuve).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "mesure, hors CI"]
+async fn smtp_load_spam_overhead() {
+    let (bench, engine) = measure_bench().await;
+    let targets = addresses(&bench, "alpha", 100).await;
+    for round in 0..=3 {
+        for spam in [false, true] {
+            let with = if spam { "avec" } else { "sans" };
+            for (clients, total) in [(1, 200), (8, 600)] {
+                let label =
+                    format!("passage {round}, {with} anti-spam, {clients} client(s), {engine}");
+                smtp_load(&label, &bench, targets.clone(), clients, total, spam).await;
+            }
+        }
+    }
 }

@@ -65,6 +65,7 @@ impl Book {
 
     fn add(&mut self, hash: String, label: SpamLabel) {
         let row = self.rows.entry(hash.clone()).or_insert(SpamReputation {
+            account: lyxal_surreal::RecordId::parse_simple("mail_account:essai").unwrap(),
             hash,
             ham: 0,
             spam: 0,
@@ -92,7 +93,7 @@ impl Book {
         assert!(hashes.len() <= 8, "{} lectures", hashes.len());
         let known: Vec<_> = hashes
             .iter()
-            .filter_map(|hash| self.rows.get(hash).cloned())
+            .filter_map(|hash| self.rows.get(hash))
             .collect();
         lookup.tag(&known, freemail)
     }

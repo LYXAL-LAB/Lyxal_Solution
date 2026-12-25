@@ -19,12 +19,22 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_hash_check($hash: any) -> object {
 } COMMENT "Interne : contrôle d'une empreinte d'identité (HMAC tronqué à 128 bits : 32 chiffres hexadécimaux en minuscules, décision J21) par lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_spam_hashes_check($hashes: any) -> object {
-    -- Une expression pour toute la liste : lue à chaque remise, pour chaque compte
-    LET $strings = fn::validation_array_of_strings($hashes, true, 32, 32);
-    IF !$strings.valid OR array::len($hashes) = 0 { RETURN $strings; };
-    LET $hex = fn::validation_regex(array::join($hashes, " "), "^[0-9a-f]{32}(?: [0-9a-f]{32}){0,7}$");
-    RETURN IF $hex.valid { $strings } ELSE { $hex };
-} COMMENT "Interne : contrôle des empreintes lues pour un compte (0 à 8, forme de fn::mail_spam_hash_check) par lyxal_core";
+    -- Une expression pour toutes les empreintes d'une remise (8 par compte, 64 comptes)
+    LET $sized = fn::validation_array_length($hashes, 0, 512);
+    IF !$sized.valid OR array::len($hashes) = 0 { RETURN $sized; };
+    LET $text = array::join($hashes, " ");
+    LET $length = 33 * array::len($hashes) - 1;
+    LET $exact = fn::validation_required_string($text, $length, $length);
+    LET $hex = IF $exact.valid { fn::validation_regex($text, "^[0-9a-f]{32}(?: [0-9a-f]{32})*$") } ELSE { $exact };
+    RETURN IF $hex.valid { $sized } ELSE { $hex };
+} COMMENT "Interne : contrôle des empreintes lues pour les comptes d'une remise (0 à 512, forme de fn::mail_spam_hash_check) par lyxal_core, sans fermeture par empreinte";
+
+DEFINE FUNCTION OVERWRITE fn::mail_spam_prepare_account_check($account: any) -> object {
+    RETURN fn::validation_checks_report($account, {
+        account: fn::validation_record($account.account, "mail_account"),
+        reputation: fn::validation_array_length($account.reputation, 0, 8)
+    });
+} COMMENT "Interne : contrôle d'un compte de fn::mail_spam_prepare ({ account, reputation : 8 empreintes au plus, dont la forme est contrôlée pour tout le lot par fn::mail_spam_hashes_check }) par les primitives de lyxal_core ; rapport de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_spam_reputation_add($tenant: record<auth_organization>, $account: record<mail_account>, $entries: array, $label: string, $delta: int) -> none {
     FOR $entry IN $entries {
@@ -52,8 +62,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_purge($limit: int) -> object {
     -- Réputation sans écriture depuis un an (plan §4.6, décision J15)
     LET $stale = (SELECT VALUE id FROM mail_spam_reputation WHERE updated_at < $now - 365d ORDER BY updated_at LIMIT $limit);
     IF array::len($stale) > 0 AND array::len(DELETE $stale RETURN BEFORE) = 0 { THROW "MAIL_WRITE_FORBIDDEN"; };
-    RETURN { samples: array::len($samples), reputation: array::len($stale) };
-} COMMENT "Interne : maintenance anti-spam ($limit au plus de chaque) : échantillons échus (conservation de l'installation, 180 jours par défaut) et fiches de réputation sans écriture depuis 365 jours retirés ; { samples, reputation } ; écriture filtrée : THROW MAIL_WRITE_FORBIDDEN (appelée par fn::mail_delivery_purge)";
+    -- Messages retenus échus (décision J15), du plus récent au plus ancien : la date du plus ancien
+    -- du compte n'est recalculée qu'une fois ; contenus libérés, puis purgés comme les autres
+    LET $held = (SELECT id, expires_at, received_at FROM mail_quarantine WHERE expires_at < $now ORDER BY expires_at LIMIT $limit);
+    LET $expired = (SELECT VALUE id FROM $held ORDER BY received_at DESC);
+    IF array::len($expired) > 0 AND array::len(DELETE $expired RETURN BEFORE) = 0 { THROW "MAIL_WRITE_FORBIDDEN"; };
+    RETURN { samples: array::len($samples), reputation: array::len($stale), quarantine: array::len($expired) };
+} COMMENT "Interne : maintenance anti-spam ($limit au plus de chaque) : échantillons échus (conservation de l'installation, 180 jours par défaut) et fiches de réputation sans écriture depuis 365 jours, messages retenus en quarantaine au-delà de leur conservation (30 jours par défaut) retirés ; { samples, reputation, quarantine } ; écriture filtrée : THROW MAIL_WRITE_FORBIDDEN (appelée par fn::mail_delivery_purge)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_spam_account_purge($account: record<mail_account>, $limit: int) -> int {
     -- Quarantaine (lectrice des contenus), échantillons, réputation, listes du compte, par lots
@@ -68,65 +83,74 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_account_purge($account: record<mail_acco
     RETURN 0;
 } COMMENT "Interne : étape anti-spam de la purge d'un compte en suppression ($limit au plus) : quarantaine, puis échantillons, puis réputation, puis listes d'expéditeurs du compte, une table par appel ; nombre de fiches retirées (0 : plus rien) ; écriture filtrée : THROW MAIL_WRITE_FORBIDDEN (appelée par fn::mail_account_purge_step)";
 
-DEFINE FUNCTION OVERWRITE fn::mail_spam_prepare_account($account: record<mail_account>, $hashes: array, $replies: array, $listed: array, $authenticated: bool) -> object {
-    LET $mine = array::filter($listed, |$l| $l.account IS NONE OR $l.account = $account);
-    LET $known = IF array::len($hashes) = 0 { [] } ELSE { (SELECT id, ham, spam, last FROM array::map($hashes, |$h| fn::mail_spam_reputation_key($account, $h))) };
-    -- Réponse reconnue : un Message-ID cité figure dans le dossier de rôle sent du compte (décision J23)
-    LET $sent = IF array::len($replies) = 0 { NONE } ELSE { (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = $account AND role = "sent" LIMIT 1) };
-    RETURN {
-        account: $account,
-        allow: $authenticated AND array::any($mine, |$l| $l.kind = "allow"),
-        block: array::any($mine, |$l| $l.kind = "block"),
-        -- L'empreinte est la fin de l'identifiant de la fiche (fn::mail_spam_reputation_key)
-        reputation: array::map($known, |$k| { hash: array::last(string::split(<string> record::id($k.id), "_")), ham: $k.ham, spam: $k.spam, last: $k.last }),
-        replied: $sent IS NOT NONE AND array::len(SELECT VALUE id FROM mail_message WHERE account = $account AND message_id IN $replies AND mailbox = $sent LIMIT 1) > 0
+DEFINE FUNCTION OVERWRITE fn::mail_spam_listed($tenant: record<auth_organization>, $value: string) -> array {
+    RETURN (SELECT account, kind FROM mail_spam_sender WHERE tenant = $tenant AND value = $value);
+} COMMENT "Interne : entrées des listes d'expéditeurs de toute une organisation qui portent une valeur (index (tenant, value) lu par égalité : value IN relirait toutes les listes de l'organisation)";
+
+DEFINE FUNCTION OVERWRITE fn::mail_spam_replied($sent: object, $replies: array) -> bool {
+    -- Une lecture d'index par Message-ID : message_id IN relirait tous les messages du compte
+    FOR $reply IN $replies {
+        IF array::len(SELECT VALUE id FROM mail_message WITH INDEX mail_message_message_id WHERE account = $sent.account AND message_id = $reply AND mailbox = $sent.id LIMIT 1) > 0 { RETURN true; };
     };
-} COMMENT "Interne : données du verdict d'un compte pour fn::mail_spam_prepare : listes retenues ($listed), fiches de réputation connues, réponse à un message envoyé ; fonction à part, car une fermeture recopie toutes les variables visibles, dont le lot des comptes";
+    RETURN false;
+} COMMENT "Interne : vrai si un des Message-ID cités ($replies) est celui d'un message du dossier sent d'un compte ($sent : { id, account }), décision J23";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_prepare
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::mail_spam_prepare($params: object) {
-    LET $report = fn::validation_fields_execute($params, {
-        tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
-        accounts: { checks: [|$v: any| fn::validation_array_length($v, 0, 64), |$v: any| array::map($v, |$a: any| fn::validation_checks_report($a, {
-            account: fn::validation_record($a.account, "mail_account"),
-            reputation: fn::mail_spam_hashes_check($a.reputation),
-            replies: IF fn::validation_array_length($a.replies, 0, 16).valid { fn::validation_array_of_strings($a.replies, true, 1, 2048) } ELSE { fn::validation_array_length($a.replies, 0, 16) }
-        }))], required: true },
-        sender: { checks: [|$v: any| fn::validation_checks_report($v, {
-            address: fn::validation_optional_string($v.address, 3, 254),
-            domain: fn::validation_optional_string($v.domain, 1, 253),
-            org_domain: fn::validation_optional_string($v.org_domain, 1, 253),
-            authenticated: fn::validation_boolean($v.authenticated)
-        })] },
-        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
-    }, "reject");
+    -- Primitives du Core appelées directement (décision P4) et lectures faites pour tout le lot : une
+    -- fermeture recopierait les 64 comptes et leurs empreintes à chaque appel
+    LET $sized = fn::validation_array_length($params.accounts, 0, 64);
+    LET $cited = fn::validation_array_length(IF $params.replies IS NONE { [] } ELSE { $params.replies }, 0, 16);
+    LET $sender = $params.sender;
+    LET $report = fn::validation_checks_report(IF $sender IS NONE { object::remove($params, "sender") } ELSE { $params }, object::extend({
+        tenant: fn::validation_record($params.tenant, "auth_organization"),
+        accounts: IF $sized.valid { (SELECT VALUE fn::mail_spam_prepare_account_check($this) FROM $sized.value) } ELSE { $sized },
+        replies: IF $cited.valid { fn::validation_array_of_strings($cited.value, true, 1, 2048) } ELSE { $cited },
+        language: fn::validation_language_code(IF $params.language IS NONE { "fr" } ELSE { $params.language }, false, NONE)
+    }, IF $sender IS NONE { {} } ELSE { { sender: fn::validation_checks_report($sender, {
+        address: fn::validation_optional_string($sender.address, 3, 254),
+        domain: fn::validation_optional_string($sender.domain, 1, 253),
+        org_domain: fn::validation_optional_string($sender.org_domain, 1, 253),
+        authenticated: fn::validation_boolean($sender.authenticated)
+    }) } }));
     IF !$report.valid {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
+    LET $hashes = fn::mail_spam_hashes_check(array::flatten($p.accounts.reputation));
+    IF !$hashes.valid { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { accounts: [$hashes.code] } }); };
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $ids = $p.accounts.account;
     IF array::len(array::distinct($ids)) != array::len($ids) { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { accounts: ["unique"] } }); };
     -- Comptes de l'organisation seulement (aucune donnée d'une autre organisation)
     LET $found = (SELECT VALUE id FROM $ids WHERE tenant = $p.tenant);
-    IF array::len($found) != array::len($ids) { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, { accounts: array::map(array::complement($ids, $found), |$a| <string> $a) }); };
+    IF array::len($found) != array::len($ids) { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, { accounts: (SELECT VALUE <string> $this FROM array::complement($ids, $found)) }); };
     LET $settings = fn::mail_settings_effective({ tenant: $p.tenant });
     LET $model = (SELECT version, bits, object, ham_samples, spam_samples, reset_at FROM ONLY fn::mail_spam_model_key($p.tenant));
     -- Listes d'expéditeurs : adresse, domaine, domaine d'organisation (index (tenant, value))
-    LET $candidates = array::filter([
-        IF $p.sender.address IS NONE { NONE } ELSE { fn::sanitize_lowercase($p.sender.address) },
-        IF $p.sender.domain IS NONE { NONE } ELSE { string::concat("@", fn::sanitize_lowercase($p.sender.domain)) },
-        IF $p.sender.org_domain IS NONE { NONE } ELSE { string::concat("@", fn::sanitize_lowercase($p.sender.org_domain)) }
-    ], |$c| $c IS NOT NONE);
-    LET $listed = IF array::len($candidates) = 0 { [] } ELSE {
-        (SELECT account, kind FROM mail_spam_sender WHERE tenant = $p.tenant AND value IN $candidates AND (account IS NONE OR account IN $ids))
-    };
+    LET $candidates = array::distinct([
+        IF $p.sender.address IS NONE { "" } ELSE { fn::sanitize_lowercase($p.sender.address) },
+        IF $p.sender.domain IS NONE { "" } ELSE { string::concat("@", fn::sanitize_lowercase($p.sender.domain)) },
+        IF $p.sender.org_domain IS NONE { "" } ELSE { string::concat("@", fn::sanitize_lowercase($p.sender.org_domain)) }
+    ])[WHERE $this != ""];
+    LET $listed = array::flatten((SELECT VALUE fn::mail_spam_listed($p.tenant, $this) FROM $candidates));
+    LET $allowed = $listed[WHERE kind = "allow"].account;
+    LET $blocked = $listed[WHERE kind = "block"].account;
     -- Une approbation ne vaut que pour un expéditeur authentifié (décision J13, règle de Mox)
     LET $authenticated = $p.sender.authenticated ?? false;
-    LET $accounts = array::map($p.accounts, |$a| fn::mail_spam_prepare_account($a.account, $a.reputation ?? [], $a.replies ?? [], $listed, $authenticated));
+    LET $org_allow = $authenticated AND array::len($allowed[WHERE $this IS NONE]) > 0;
+    LET $org_block = array::len($blocked[WHERE $this IS NONE]) > 0;
+    -- Fiches de réputation de tous les comptes, lues par identifiant en une fois ; l'empreinte est la
+    -- fin de l'identifiant (fn::mail_spam_reputation_key)
+    LET $keys = array::flatten((SELECT VALUE (SELECT VALUE fn::mail_spam_reputation_key($parent.account, $this) FROM $parent.reputation) FROM $p.accounts));
+    LET $reputation = (SELECT account, string::slice(<string> record::id(id), -32) AS hash, ham, spam, last FROM $keys);
+    -- Réponse reconnue : un Message-ID cité figure dans le dossier de rôle sent du compte (décision J23)
+    LET $sent = IF array::len($p.replies) = 0 { [] } ELSE { (SELECT id, account FROM mail_mailbox WITH INDEX mail_mailbox_role WHERE account IN $ids AND role = "sent") };
+    LET $replied = (SELECT VALUE account FROM $sent WHERE fn::mail_spam_replied($this, $p.replies));
+    LET $accounts = (SELECT account, $org_allow OR ($authenticated AND account IN $allowed) AS allow, $org_block OR account IN $blocked AS block, account IN $replied AS replied FROM $p.accounts);
     RETURN fn::result_ok({
         settings: {
             enabled: $settings.spam_enabled, junk_score: $settings.spam_junk_score, quarantine_score: $settings.spam_quarantine_score, reject_score: $settings.spam_reject_score,
@@ -134,10 +158,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_prepare($params: object) {
             dnsbl: $settings.spam_dnsbl, dnsbl_key: $settings.spam_dnsbl_key, min_samples: $settings.spam_min_samples
         },
         model: IF $model == NONE { NONE } ELSE { { version: $model.version, bits: $model.bits, active: fn::mail_spam_model_active($model, $settings.spam_min_samples), reset_at: $model.reset_at } },
-        organization: { allow: $authenticated AND array::any($listed, |$l| $l.account IS NONE AND $l.kind = "allow"), block: array::any($listed, |$l| $l.account IS NONE AND $l.kind = "block") },
-        accounts: $accounts
+        organization: { allow: $org_allow, block: $org_block },
+        accounts: $accounts,
+        reputation: $reputation
     });
-} COMMENT "Préparation du verdict d'un message pour les comptes destinataires d'une organisation ({ tenant, accounts : 0 à 64 × { account, reputation : empreintes d'identités (8 au plus, 32 chiffres hexadécimaux), replies : Message-ID cités par In-Reply-To et References (16 au plus) }, sender : { address, domain, org_domain, authenticated } (facultatif) }) : { settings : { enabled, junk_score, quarantine_score, reject_score, scores, learning, learn_replies, traps (un piège touché pèse au verdict), dnsbl, dnsbl_key, min_samples }, model : { version, bits, active, reset_at } ou NONE, organization : { allow, block } (liste de l'organisation seule : transferts de ses alias), accounts : [{ account, allow (approuvé par sa liste ou celle de l'organisation, expéditeur authentifié seulement), block, reputation : [{ hash, ham, spam, last }] (fiches existantes), replied (un Message-ID cité est dans son dossier sent) }] } ; MAIL_ACCOUNT_NOT_FOUND (compte absent ou d'une autre organisation). Droit : session système, compte de service";
+} COMMENT "Préparation du verdict d'un message pour les comptes destinataires d'une organisation ({ tenant, accounts : 0 à 64 × { account, reputation : empreintes d'identités (8 au plus, 32 chiffres hexadécimaux) }, replies : Message-ID cités par In-Reply-To et References (16 au plus ; [] par défaut), sender : { address, domain, org_domain, authenticated } (facultatif) }) : { settings : { enabled, junk_score, quarantine_score, reject_score, scores, learning, learn_replies, traps (un piège touché pèse au verdict), dnsbl, dnsbl_key, min_samples }, model : { version, bits, active, reset_at } ou NONE, organization : { allow, block } (liste de l'organisation seule : transferts de ses alias), accounts : [{ account, allow (approuvé par sa liste ou celle de l'organisation, expéditeur authentifié seulement), block, replied (un Message-ID cité est dans son dossier sent) }], reputation : [{ account, hash, ham, spam, last }] (fiches existantes de tous les comptes) } ; MAIL_ACCOUNT_NOT_FOUND (compte absent ou d'une autre organisation). Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_key_set

@@ -3,7 +3,8 @@
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
 au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, transport sûr et rapports
-au lot 7 : rapports DMARC et TLS reçus et émis, MTA-STS, ARC, DANE à l'envoi, `REQUIRETLS`).
+au lot 7 : rapports DMARC et TLS reçus et émis, MTA-STS, ARC, DANE à l'envoi, `REQUIRETLS`,
+anti-spam au lot 11).
 Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
@@ -14,7 +15,6 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 11 — Anti-spam | Règles, listes DNS (désactivées par défaut), classifieur FTRL par organisation et apprentissage, réputation par compte, quarantaine (sans la partie IA de Stalwart, propriétaire) ; plan validé le 2026-12-21 : [`implementation_plan.md`](implementation_plan.md) (décisions J1 à J68) ; sous-lots 11b à 11e réalisés (README « État actuel : anti-spam ») ; restent la quarantaine et la conformité (11f) ; listes DNS hors catalogue (SpamCop, Mailspike, SenderScore, Barracuda, SpamEatingMonkey, `virusfree.cz`, `blocklist.de`) : conditions à lire avant de les offrir | Stalwart `spam-filter`, `nlp` ; jeu de règles `stalwartlabs/spam-filter` v3.0.8 ; Mox `junk`, `reputation` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -334,10 +334,27 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   binaire optimisé (disque du poste de développement insuffisant pour une compilation `release`
   pendant ce sous-lot) : `tests/it/outbound.rs`, `measure_throughput_to_the_fake_mx`, à lancer
   sur la machine de référence.
+* **Anti-spam : points ouverts du lot 11.**
+  * **Quarantaine** : la garder désactivée jusqu'aux écrans et routes du lot 13 (liste,
+    libération, retrait, nombres de l'administrateur, compte des libérations, résumé envoyé au
+    titulaire par un module abonné à `mail.spam.quarantined`).
+  * **Faux positifs** : 0,48 à 0,87 % sur le corpus public avec le classifieur, objectif 0,1 % non
+    tenu. À reprendre sur du courrier réel (lot 22) avant de changer un point ou d'activer le
+    refus. Premier suspect : le courrier sans SPF, DKIM ni DMARC, avant l'apprentissage.
+  * **Comparaison avec Stalwart 1.1.1** (`tools/spam_oracle/`, hors du workspace) : non faite ;
+    `spam-filter` dépend de `common` et de `store`, donc de presque tout le serveur à compiler.
+  * **Corpus TREC 2007** : accord d'usage à lire et à accepter par le CTO.
+  * **`fn::mail_spam_prepare` pour 64 comptes** : 47 ms au p95 avec huit fiches de réputation par
+    compte, 86 ms quand le message en cite deux autres (objectif 40 ms) ; 8,7 ms pour un compte
+    (objectif 5 ms). À remesurer sur la machine de référence.
+  * **Déplacement vers « Junk »** : l'écriture de l'échantillon ajoute 10 ms par message et un tiers
+    du temps de 1 000 messages (objectifs 5 ms et 20 % non tenus) : écriture groupée des
+    échantillons à instruire.
+  * **Lot d'apprentissage** : l'ouverture des contenus un par un par `lyxal_storage` fait 7 des 8 s
+    d'un lot de 200 ; une ouverture groupée des clés le corrigerait (décision J55).
+  * **Listes DNS hors catalogue** (SpamCop, Mailspike, SenderScore, Barracuda, SpamEatingMonkey,
+    `virusfree.cz`, `blocklist.de`) : conditions à lire avant de les offrir.
 * **Envoi : points ouverts du lot 6.**
-  * Un message mis en quarantaine par DMARC (`p=quarantine`) reçu sur un alias est transféré
-    comme les autres (rangé dans « Junk » localement) : réglé au lot 11 (décision J8 : pas de
-    transfert d'un message indésirable, `550` si le transfert est le seul destinataire).
   * Réponses automatiques reçues sur l'adresse de retour d'un module : écartées ; un module qui
     voudrait les lire demanderait un événement (plan du fournisseur de `lyxal_notification`).
   * Contenu illisible deux fois de suite → échec définitif `5.3.0` : compté par nœud (mémoire),
@@ -478,6 +495,9 @@ Moyens à fournir par le CTO (décision P11), avant le lot 22 et dès le lot 6 p
 | 8 | Thunderbird, Apple Mail, Outlook, client Android ; mot de passe d'application | Configurer le compte, lire, classer, supprimer, chercher, laisser en veille | Synchronisation juste entre logiciels ; pas de message en double ni perdu ; IDLE fonctionne |
 | 9, 10 | Idem | Recherche dans le texte et les pièces jointes ; filtre Sieve et réponse d'absence | Résultats justes ; filtre appliqué à la réception |
 | 11 | Flux réel sur le domaine d'essai ; résolveur Unbound local ; clé Spamhaus DQS (décision J4) | Laisser arriver du courrier légitime et du spam pendant plusieurs semaines ; marquer indésirable ou non dans Thunderbird, Apple Mail, Outlook ; activer Spamhaus, SpamCop, DNSWL ; GTUBE et adresses d'essai des listes ; alias transféré vers Gmail ; filtre `spamtest` | Taux de faux positifs et de spam reconnu relevés ; échantillons écrits par chaque logiciel, modèle actif après 100 + 100 ; zones servies, refus de l'opérateur détecté ; transfert d'un indésirable refusé (J8) ; détail : `implementation_plan.md` §11.4 |
+| 11 | Listes DNS activées après accord ; adresses d'essai des listes (`127.0.0.2`, `dbltest.com`, `test.uribl.com`) ; message GTUBE ou construit | Interroger, envoyer ; puis interroger sans clé depuis le résolveur de l'hébergeur | Étiquettes attendues, « Junk » ou refus selon les seuils ; réponses `127.255.255.x` comptées `refused`, sonde « dégradé » |
+| 11 | Alias transféré vers Gmail ; filtre Sieve avec `spamtest` | Recevoir un message indésirable sur l'alias, puis sur le compte filtré | Non transféré, `550 5.7.1` si l'alias est seul destinataire ; `fileinto "INBOX"` l'emporte sur « Junk » |
+| 11 | Écrans du lot 13, `spam_quarantine_score` réglé sur un compte d'essai | Recevoir, consulter, libérer, laisser échoir | Message hors des boîtes, libéré une fois en boîte de réception, retiré après 30 jours |
 | 12 | Client JMAP | Lire, envoyer, recevoir une notification push | Conforme aux suites JMAP retenues |
 | 13 | DNS du domaine | Obtenir un certificat automatique ; configuration automatique dans Thunderbird, Apple Mail, Outlook | Certificat délivré et renouvelé ; compte configuré sans saisie des serveurs |
 | 22 | Tout ce qui précède | Rejouer l'ensemble avant la clôture | Liste vide |

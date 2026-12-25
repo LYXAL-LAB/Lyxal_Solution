@@ -65,9 +65,9 @@ use crate::dns::MailResolver;
 use crate::error::MailError;
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{
-    MailBytes, MailRecordId, SettingsGetParams, SpamPrepareAccount, SpamPrepareParams,
-    SpamPrepared, SpamPreparedModel, SpamResult, SpamSentItem, SpamSentRecordParams,
-    SpamTrapRecordParams, SpamTrapResult, SpamVerdictKind,
+    MailBytes, MailRecordId, QuarantineReason, SettingsGetParams, SpamPrepareAccount,
+    SpamPrepareParams, SpamPrepared, SpamPreparedModel, SpamReputation, SpamResult, SpamSentItem,
+    SpamSentRecordParams, SpamTrapRecordParams, SpamTrapResult, SpamVerdictKind,
 };
 use crate::net::{MemoryBudget, MemoryClass};
 use crate::store::MailStore;
@@ -525,13 +525,25 @@ pub(crate) struct Judgement {
     pub required: f32,
     /// Réponse reçue à un message envoyé par le compte, jugée saine : à apprendre (J6).
     pub learn: bool,
+    /// Pièce jointe dangereuse (raison donnée au titulaire d'un message retenu).
+    pub attachment: bool,
 }
 
 impl Judgement {
     /// Indésirable ou pire : dossier « Junk », ni transfert, ni redirection, ni réponse
-    /// d'absence. La quarantaine (11f) est rangée en « Junk » jusque-là (J7, J17).
+    /// d'absence.
     pub(crate) fn junk(&self) -> bool {
         self.verdict != Verdict::Ham
+    }
+
+    /// À retenir hors des boîtes : raison donnée au titulaire. `dmarc` : le domaine de l'auteur
+    /// demande la quarantaine de ce message.
+    pub(crate) fn quarantine(&self, dmarc: bool) -> Option<QuarantineReason> {
+        (self.verdict == Verdict::Quarantine).then_some(match (dmarc, self.attachment) {
+            (true, _) => QuarantineReason::Dmarc,
+            (false, true) => QuarantineReason::Attachment,
+            (false, false) => QuarantineReason::Score,
+        })
     }
 
     /// À refuser pour cette organisation.
@@ -561,12 +573,23 @@ impl SpamVerdicts {
     }
 }
 
-/// Résultat gardé avec le message (`reception.spam`).
-pub(crate) fn stored_result(judgement: Option<&Judgement>) -> SpamResult {
+/// Étiquettes d'une pièce jointe dangereuse (extension exécutable, nom trompeur).
+const DANGEROUS_ATTACHMENT: &[&str] = &[
+    "MIME_BAD_EXTENSION",
+    "MIME_DOUBLE_BAD_EXTENSION",
+    "MIME_BAD_EXT_WITH_BAD_UNICODE",
+    "MIME_BAD_UNICODE",
+];
+
+/// Résultat gardé avec le message (`reception.spam`) ; `held` : message retenu en quarantaine
+/// (un même score peut l'être par une organisation et rangé en « Junk » par une autre).
+pub(crate) fn stored_result(judgement: Option<&Judgement>, held: bool) -> SpamResult {
     match judgement {
         None => SpamResult::not_scanned(),
         Some(judgement) => SpamResult {
-            verdict: if judgement.junk() {
+            verdict: if held {
+                SpamVerdictKind::Quarantine
+            } else if judgement.junk() {
                 SpamVerdictKind::Junk
             } else {
                 SpamVerdictKind::Ham
@@ -1031,6 +1054,10 @@ impl SpamEngine {
             None => None,
         };
         let authenticated = analysed.origin.authenticated();
+        let attachment = analysed
+            .tags
+            .iter()
+            .any(|tag| DANGEROUS_ATTACHMENT.contains(&tag));
         let decide = |probability: Option<f32>, known: Known| {
             // Étiquettes ajoutées après les règles : aucune du jeu embarqué ne les lit
             let mut tags = analysed.tags.clone();
@@ -1078,6 +1105,7 @@ impl SpamEngine {
                     && prepared.learn_replies
                     && !known.block
                     && earned == Verdict::Ham,
+                attachment,
             };
             (judgement, score)
         };
@@ -1224,19 +1252,26 @@ impl SpamEngine {
                                 .get(done + index)
                                 .map(Lookup::hashes)
                                 .unwrap_or_default(),
-                            replies: analysed.replies.clone(),
                         })
                         .collect(),
+                    replies: analysed.replies.clone(),
                     sender: sender.clone(),
                 })
                 .await?;
+            // Fiches rendues en une liste pour tout le lot : rangées par compte
+            let rows = std::mem::take(&mut prepared.reputation);
+            let mut of: BTreeMap<String, Vec<&SpamReputation>> = BTreeMap::new();
+            for row in &rows {
+                of.entry(row.account.to_sql()).or_default().push(row);
+            }
             let known: Vec<Known> = std::mem::take(&mut prepared.accounts)
                 .into_iter()
                 .enumerate()
                 .map(|(index, account)| Known {
-                    reputation: lookups
-                        .get(done + index)
-                        .and_then(|lookup| lookup.tag(&account.reputation, freemail)),
+                    reputation: lookups.get(done + index).and_then(|lookup| {
+                        let rows = of.get(&account.account.to_sql());
+                        lookup.tag(rows.map_or(&[], Vec::as_slice), freemail)
+                    }),
                     allow: account.allow,
                     block: account.block,
                     replied: account.replied,
@@ -1459,16 +1494,17 @@ mod tests {
     }
 
     #[test]
-    fn the_stored_result_folds_quarantine_and_reject_into_junk() {
-        assert_eq!(stored_result(None), SpamResult::not_scanned());
+    fn the_stored_result_tells_a_held_message_from_junk() {
+        assert_eq!(stored_result(None, false), SpamResult::not_scanned());
         let judgement = Judgement {
             verdict: Verdict::Reject,
             score: 12.345,
             percent: 100,
             required: 5.0,
             learn: false,
+            attachment: false,
         };
-        let stored = stored_result(Some(&judgement));
+        let stored = stored_result(Some(&judgement), false);
         assert_eq!(stored.verdict, SpamVerdictKind::Junk);
         assert_eq!(stored.score, Some(12.35));
         assert_eq!(stored.percent, Some(100));
@@ -1478,8 +1514,26 @@ mod tests {
             percent: 5,
             required: 5.0,
             learn: false,
+            attachment: false,
         };
-        assert_eq!(stored_result(Some(&ham)).verdict, SpamVerdictKind::Ham);
+        assert_eq!(
+            stored_result(Some(&ham), false).verdict,
+            SpamVerdictKind::Ham
+        );
         assert!(!ham.junk() && judgement.junk() && judgement.reject());
+        // Seul un verdict de quarantaine retient ; DMARC l'emporte sur la pièce jointe
+        assert!(ham.quarantine(true).is_none() && judgement.quarantine(true).is_none());
+        let mut held = Judgement {
+            verdict: Verdict::Quarantine,
+            ..judgement
+        };
+        assert_eq!(
+            stored_result(Some(&held), true).verdict,
+            SpamVerdictKind::Quarantine
+        );
+        assert_eq!(held.quarantine(false), Some(QuarantineReason::Score));
+        held.attachment = true;
+        assert_eq!(held.quarantine(false), Some(QuarantineReason::Attachment));
+        assert_eq!(held.quarantine(true), Some(QuarantineReason::Dmarc));
     }
 }

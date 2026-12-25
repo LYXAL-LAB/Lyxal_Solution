@@ -156,7 +156,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_begin($params: object) {
     });
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_content" }); };
     RETURN fn::result_ok({ duplicate: false, content: $created.id, storage_key: $created.key });
-} COMMENT "Ouvre la remise d'un message à un compte ({ account, size (octets en clair), delivery_key (empreinte BLAKE3 en hexadécimal, 64 caractères : adresse inscrite du destinataire, expéditeur de l'enveloppe, octets reçus) }) : message déjà remis à ce compte dans les 7 jours : { duplicate: true, messages (fiches inscrites par la première remise, une par dossier ; [] : message écarté ou refusé par un filtre), rejected (raison du refus d'un filtre Sieve à la première remise, NONE sinon : l'appelant rend le même refus) } (rien n'est réservé) ; sinon compte actif, taille (MAIL_MESSAGE_TOO_LARGE) et quota (MAIL_QUOTA_EXCEEDED, mail.quota.exceeded au premier refus) contrôlés, contenu pending de protection platform réservé pour 1 h : { duplicate: false, content, storage_key (clé du fichier à écrire dans le bucket chiffré lyxal-mail de l'organisation) }. Droit : session système, compte de service";
+} COMMENT "Ouvre la remise d'un message à un compte ({ account, size (octets en clair), delivery_key (empreinte BLAKE3 en hexadécimal, 64 caractères : adresse inscrite du destinataire, expéditeur de l'enveloppe, octets reçus) }) : message déjà remis à ce compte dans les 7 jours : { duplicate: true, messages (fiches inscrites par la première remise, une par dossier ; [] : message écarté ou refusé par un filtre, ou retenu en quarantaine), rejected (raison du refus d'un filtre Sieve à la première remise, NONE sinon : l'appelant rend le même refus) } (rien n'est réservé) ; sinon compte actif, taille (MAIL_MESSAGE_TOO_LARGE) et quota (MAIL_QUOTA_EXCEEDED, mail.quota.exceeded au premier refus) contrôlés, contenu pending de protection platform réservé pour 1 h : { duplicate: false, content, storage_key (clé du fichier à écrire dans le bucket chiffré lyxal-mail de l'organisation) }. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_delivery_commit
@@ -211,10 +211,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_purge($params: object) {
     IF array::len($due) > 0 AND array::len($removed) = 0 { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_delivery" }); };
     -- Identifiants déjà vus des scripts Sieve échus (lot 10), dans la même limite
     LET $seen_removed = fn::mail_sieve_seen_purge($p.limit);
-    -- Anti-spam (lot 11) : échantillons échus, réputation sans écriture depuis un an
+    -- Anti-spam (lot 11) : quarantaine et échantillons échus, réputation sans écriture depuis un an
     LET $spam = fn::mail_spam_purge($p.limit);
-    RETURN fn::result_ok({ removed: array::len($removed), seen_removed: $seen_removed, spam_samples_removed: $spam.samples, spam_reputation_removed: $spam.reputation });
-} COMMENT "Maintenance ({ limit : 1 000 }) : fiches d'idempotence des remises échues (7 jours) et identifiants déjà vus des scripts Sieve échus, échantillons anti-spam échus et fiches de réputation sans écriture depuis 365 jours retirés, limit au plus de chaque ; { removed, seen_removed, spam_samples_removed, spam_reputation_removed }. Droit : session système, compte de service";
+    RETURN fn::result_ok({ removed: array::len($removed), seen_removed: $seen_removed, spam_samples_removed: $spam.samples, spam_reputation_removed: $spam.reputation, quarantine_removed: $spam.quarantine });
+} COMMENT "Maintenance ({ limit : 1 000 }) : fiches d'idempotence des remises échues (7 jours) et identifiants déjà vus des scripts Sieve échus, échantillons anti-spam échus et fiches de réputation sans écriture depuis 365 jours, messages retenus en quarantaine au-delà de leur conservation retirés, limit au plus de chaque ; { removed, seen_removed, spam_samples_removed, spam_reputation_removed, quarantine_removed }. Droit : session système, compte de service";
 
 
 -- ----------------------------------------------------------------------------
@@ -228,13 +228,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_key($account: record<mail_account>, 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_target_check($target: any) -> object {
     LET $flag = |$v: any| fn::validation_boolean(IF $v IS NONE { false } ELSE { $v });
     LET $keywords = fn::validation_array_length(IF $target.keywords IS NONE { [] } ELSE { $target.keywords }, NONE, 100);
-    -- Désignation du dossier : identifiant, rôle SPECIAL-USE ou chemin, chacun facultatif
-    LET $named = object::extend(object::extend(
+    -- Désignation du dossier : identifiant, rôle SPECIAL-USE ou chemin, chacun facultatif ; ou
+    -- quarantaine (lot 11), qui n'en admet aucune (clé inconnue du rapport)
+    LET $named = IF $target.quarantine IS NOT NONE { { quarantine: fn::validation_enum($target.quarantine, ["score", "attachment", "dmarc"], true) } } ELSE { object::extend(object::extend(
         IF $target.mailbox IS NONE { {} } ELSE { { mailbox: fn::validation_record($target.mailbox, "mail_mailbox") } },
         IF $target.special_use IS NONE { {} } ELSE { { special_use: fn::validation_enum($target.special_use, ["inbox", "drafts", "sent", "junk", "trash", "archive"], true) } }),
-        IF $target.path IS NONE { {} } ELSE { { path: fn::validation_required_string($target.path, 1, 1024) } });
+        IF $target.path IS NONE { {} } ELSE { { path: fn::validation_required_string($target.path, 1, 1024) } }) };
     -- Désignations absentes (NONE : option vide rendue par Rust) retirées de l'objet contrôlé
-    LET $absent = IF type::is_object($target) { array::filter(["mailbox", "special_use", "path"], |$f| $target[$f] IS NONE) } ELSE { [] };
+    LET $absent = IF type::is_object($target) { array::filter(["mailbox", "special_use", "path", "quarantine"], |$f| $target[$f] IS NONE) } ELSE { [] };
     RETURN fn::validation_checks_report(IF array::len($absent) = 0 { $target } ELSE { object::remove($target, $absent) }, object::extend({
         create: $flag($target.create), seen: $flag($target.seen), answered: $flag($target.answered), flagged: $flag($target.flagged),
         deleted: $flag($target.deleted), draft: $flag($target.draft),
@@ -242,7 +243,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_target_check($target: any) -> object
             array::map($keywords.value, |$k: any| { LET $text = fn::validation_required_string($k, 1, 128); RETURN IF $text.valid { fn::validation_regex($text.value, fn::mail_keyword_pattern()) } ELSE { $text }; })
         } ELSE { $keywords }
     }, $named));
-} COMMENT "Interne : contrôle d'une cible d'un élément de fn::mail_delivery_commit par les primitives de lyxal_core ({ mailbox (identifiant), special_use (inbox, drafts, sent, junk, trash, archive), path (chemin, 1 024 caractères), create, seen, answered, flagged, deleted, draft (faux par défaut), keywords (100 atomes IMAP de 128 caractères au plus, [] par défaut) } ; clés inconnues refusées) ; rapport de lyxal_core";
+} COMMENT "Interne : contrôle d'une cible d'un élément de fn::mail_delivery_commit par les primitives de lyxal_core ({ mailbox (identifiant), special_use (inbox, drafts, sent, junk, trash, archive), path (chemin, 1 024 caractères), ou quarantine (score, attachment, dmarc : message retenu, sans désignation de dossier, drapeaux ni mots-clés écrits), create, seen, answered, flagged, deleted, draft (faux par défaut), keywords (100 atomes IMAP de 128 caractères au plus, [] par défaut) } ; clés inconnues refusées) ; rapport de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_seen_check($seen: any) -> object {
     LET $now = time::now();
@@ -252,9 +253,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_seen_check($seen: any) -> object {
     });
 } COMMENT "Interne : contrôle d'un identifiant déjà vu d'un élément de fn::mail_delivery_commit ({ hash : empreinte de 32 chiffres hexadécimaux, expires_at : échéance d'ici 31 jours }) par les primitives de lyxal_core ; rapport de lyxal_core";
 
-DEFINE FUNCTION OVERWRITE fn::mail_delivery_spam_check($spam: any) -> object {
-    -- Score et pourcentage présents si et seulement si le message a été analysé (décision J22)
-    LET $verdict = fn::validation_enum($spam.verdict, ["ham", "junk", "not_scanned"], true);
+DEFINE FUNCTION OVERWRITE fn::mail_delivery_spam_check($spam: any, $held: bool) -> object {
+    -- Score et pourcentage présents si et seulement si le message a été analysé (décision J22) ; verdict
+    -- quarantine pour un message retenu, et pour lui seul
+    LET $verdict = fn::validation_enum($spam.verdict, IF $held { ["quarantine"] } ELSE { ["ham", "junk", "not_scanned"] }, true);
     LET $scanned = $verdict.valid AND $verdict.value != "not_scanned";
     LET $absent = IF type::is_object($spam) { array::filter(["score", "percent"], |$f| $spam[$f] IS NONE) } ELSE { [] };
     LET $measured = IF $scanned {
@@ -264,7 +266,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_spam_check($spam: any) -> object {
         {}
     };
     RETURN fn::validation_checks_report(IF array::len($absent) = 0 OR !type::is_object($spam) { $spam } ELSE { object::remove($spam, $absent) }, object::extend({ verdict: $verdict }, $measured));
-} COMMENT "Interne : contrôle du résultat anti-spam d'un élément de fn::mail_delivery_commit par les primitives de lyxal_core ({ verdict : ham, junk ou not_scanned ; score (-10 000 à 10 000) et percent (0 à 100) exigés pour un message analysé, refusés pour not_scanned }) ; rapport de lyxal_core";
+} COMMENT "Interne : contrôle du résultat anti-spam d'un élément de fn::mail_delivery_commit par les primitives de lyxal_core ({ verdict : ham, junk ou not_scanned, quarantine pour un message retenu ($held) ; score (-10 000 à 10 000) et percent (0 à 100) exigés pour un message analysé, refusés pour not_scanned }) ; rapport de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
     -- Champ facultatif à sa valeur par défaut s'il est absent (NULL reste refusé) ; contrôles
@@ -275,7 +277,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
     LET $structure = fn::validation_object($item.structure);
     LET $reception = $item.reception;
     -- Cibles (lot 10) : boîte de réception par défaut ; 0 à 8 (aucune : message écarté par un filtre)
-    LET $targets = fn::validation_array_length(IF $item.targets IS NONE { [{ special_use: "inbox" }] } ELSE { $item.targets }, 0, 8);
+    LET $given = fn::validation_array_length(IF $item.targets IS NONE { [{ special_use: "inbox" }] } ELSE { $item.targets }, 0, 8);
+    -- Quarantaine (lot 11) : seule cible de l'élément
+    LET $held = $given.valid AND array::any($given.value.quarantine);
+    LET $targets = IF $held { fn::validation_array_length($given.value, 1, 1) } ELSE { $given };
     -- Champs facultatifs sans valeur par défaut : contrôlés quand ils sont donnés, sinon retirés
     -- de l'objet contrôlé (décalage horaire de Date, fichier d'un message écarté, identifiants vus)
     LET $absent = IF type::is_object($item) { array::filter(["sent_offset", "object", "sieve", "learn"], |$f| $item[$f] IS NONE) } ELSE { [] };
@@ -318,7 +323,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
             dmarc: fn::validation_enum($reception.dmarc, ["none", "pass", "fail", "temperror", "permerror"], true),
             iprev: fn::validation_enum($reception.iprev, ["none", "pass", "fail", "temperror", "permerror"], true),
             antivirus: fn::validation_enum($reception.antivirus, ["clean", "not_scanned"], true),
-            spam: fn::mail_delivery_spam_check($reception.spam),
+            spam: fn::mail_delivery_spam_check($reception.spam, $held),
             tls: fn::validation_boolean($reception.tls)
         })
     }, $optional));
@@ -421,11 +426,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     };
     LET $inbox = (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = $account AND role = "inbox" LIMIT 1);
     IF $inbox == NONE { RETURN $fail("MAIL_MAILBOX_NOT_FOUND", {}); };
-    LET $targets = fn::mail_delivery_targets($account, $inbox, $item.targets, $settings.max_mailboxes_per_account);
+    -- Quarantaine : aucun dossier, une seule lecture du contenu
+    LET $held = $item.targets[0].quarantine;
+    LET $targets = IF $held IS NOT NONE { [] } ELSE { fn::mail_delivery_targets($account, $inbox, $item.targets, $settings.max_mailboxes_per_account) };
     -- Tous les contrôles précèdent les écritures : taille, quota (une inscription par dossier), UID
     IF $content.size > $settings.max_message_bytes { RETURN $fail("MAIL_MESSAGE_TOO_LARGE", { size: $content.size, max_message_bytes: $settings.max_message_bytes }); };
     LET $quota = $owner.quota_bytes ?? $settings.default_quota_bytes;
-    IF $quota IS NOT NONE AND $owner.used_bytes + $content.size * array::len($targets) > $quota {
+    IF $quota IS NOT NONE AND $owner.used_bytes + $content.size * math::max([1, array::len($targets)]) > $quota {
         IF $owner.quota_exceeded_at IS NONE { UPDATE $account SET quota_exceeded_at = time::now(); };
         RETURN $fail("MAIL_QUOTA_EXCEEDED", { quota_bytes: $quota, used_bytes: $owner.used_bytes });
     };
@@ -433,6 +440,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     IF array::any((SELECT VALUE uid_next FROM $known_boxes), |$n| $n > 4294967295) { RETURN $fail("MAIL_MAILBOX_UID_EXHAUSTED", {}); };
     LET $stored = (UPDATE ONLY $content.id SET state = "stored", object = $object.data.id);
     IF $stored == NONE { RETURN $fail("MAIL_WRITE_FORBIDDEN", { table: "mail_content" }); };
+    -- Message retenu hors des boîtes (lot 11) : fiche de quarantaine et fiche d'idempotence dans la
+    -- même transaction que le lien du fichier ; ni fil, ni échantillon avant sa libération
+    IF $held IS NOT NONE {
+        LET $kept = fn::mail_quarantine_put($account, $owner.tenant, $content, $item, $held, $settings.spam_quarantine_retention_days);
+        LET $noted = (CREATE ONLY $delivery CONTENT { tenant: $owner.tenant, account: $account, messages: [], expires_at: time::now() + 7d });
+        IF $noted == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
+        RETURN { messages: [], duplicate: false, discarded: false, quarantine: $kept };
+    };
     -- Dossiers à créer (chemin et create), parents compris, tous sous la limite (replis déjà résolus
     -- par fn::mail_delivery_targets) : un refus annule le lot
     LET $placed = array::map($targets, |$t| {
@@ -462,7 +477,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     LET $recorded = (CREATE ONLY $delivery CONTENT { tenant: $owner.tenant, account: $account, messages: $made.message, expires_at: time::now() + 7d });
     IF $recorded == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
     RETURN { messages: $made, duplicate: false, discarded: false };
-} COMMENT "Interne : un élément de fn::mail_delivery_commit ($account : compte actif ; $item : élément validé ; $settings : réglages effectifs de l'organisation). Message déjà remis : { messages : [{ message, uid, mailbox (NONE si le message n'existe plus) }], duplicate: true, discarded (aucune cible à la première remise), rejected (raison du refus d'un filtre à la première remise, NONE sinon) } ; sans cible : contenu et fichier libérés, identifiants vus et fiche d'idempotence écrits (raison du refus sieve.rejected comprise), { messages: [], duplicate: false, discarded: true } ; sinon contrôles d'abord (contenu, fichier, taille, quota pour une inscription par dossier, UID) : une erreur d'élément est rendue ({ error }) sans rien écrire ni annuler les autres ; puis contenu lié à son fichier, dossiers à créer créés (limite atteinte : boîte de réception), un message par dossier (origine delivery, même email_id, même fil ; mot-clé $junk posé dans le dossier de rôle junk pour un verdict junk ; mots-clés au-delà des limites écartés), identifiants vus, échantillon d'apprentissage (learn, si l'organisation apprend des réponses) et fiche d'idempotence : { messages, duplicate: false, discarded: false }";
+} COMMENT "Interne : un élément de fn::mail_delivery_commit ($account : compte actif ; $item : élément validé ; $settings : réglages effectifs de l'organisation). Message déjà remis : { messages : [{ message, uid, mailbox (NONE si le message n'existe plus) }], duplicate: true, discarded (aucune cible à la première remise), rejected (raison du refus d'un filtre à la première remise, NONE sinon) } ; sans cible : contenu et fichier libérés, identifiants vus et fiche d'idempotence écrits (raison du refus sieve.rejected comprise), { messages: [], duplicate: false, discarded: true } ; sinon contrôles d'abord (contenu, fichier, taille, quota pour une inscription par dossier, UID) : une erreur d'élément est rendue ({ error }) sans rien écrire ni annuler les autres ; puis contenu lié à son fichier ; cible quarantine : message retenu (fn::mail_quarantine_put) et fiche d'idempotence, { messages: [], duplicate: false, discarded: false, quarantine } ; autres cibles : dossiers à créer créés (limite atteinte : boîte de réception), un message par dossier (origine delivery, même email_id, même fil ; mot-clé $junk posé dans le dossier de rôle junk pour un verdict junk ; mots-clés au-delà des limites écartés), identifiants vus, échantillon d'apprentissage (learn, si l'organisation apprend des réponses) et fiche d'idempotence : { messages, duplicate: false, discarded: false }";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_inscribe($account: record<mail_account>, $owner: object, $content: object, $item: object, $target: object, $thread: object, $email_id: string) -> object {
     LET $box = (SELECT uid_next FROM ONLY $target.mailbox);

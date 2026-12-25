@@ -12,6 +12,7 @@ mod dns;
 mod domain;
 mod mailbox;
 mod message;
+mod quarantine;
 mod queue;
 mod reception;
 mod report;
@@ -63,6 +64,11 @@ pub use message::{
     MessageSortRow, MessageTarget, MessageThreadPage, MessageThreadRow, MessageUidPage,
     MessageVersion, MoveResult, MovedMessage, RemovedEntry, SearchHeader, SearchNode,
     SortKeyFields, SystemFlag, ThreadGetParams, ThreadMessages, TransferParams, UidRange,
+};
+pub use quarantine::{
+    QuarantineCount, QuarantineDeleteParams, QuarantineDeleted, QuarantineEnvelope, QuarantineItem,
+    QuarantineListParams, QuarantinePage, QuarantineReason, QuarantineReleaseParams,
+    QuarantineReleased, QuarantineSummary, QuarantineSummaryParams,
 };
 pub use queue::{
     ClaimedRecipient, DeliveredItem, DestinationFailure, DsnAction, DsnDoneParams, DsnDue,

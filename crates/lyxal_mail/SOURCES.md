@@ -377,6 +377,15 @@ workspace `tools/dkim_oracle/` n'est pas étendu à ARC (`ROADMAP.md`).
 
 Aucun code de Stalwart n'est repris au 11e (Stalwart 1.1.1 n'a pas de module de réputation).
 
+### 3.14. Lot 11 : quarantaine et conformité (sous-lot 11f)
+
+Quarantaine (`functions/mail_quarantine.surql`, `src/models/quarantine.rs`,
+`tests/it/quarantine.rs`) : écrite pour Lyxal, aucune source reprise. Corpus public de SpamAssassin
+(`https://spamassassin.apache.org/old/publiccorpus`) : lu sur place, **jamais versé** ; son
+`readme.html` laisse les droits aux auteurs des messages et demande de ne pas les renvoyer dans un
+système de courrier réel ni d'interroger des listes DNS avec eux. Archives et empreintes SHA-256
+figées dans `scripts/sources/fetch_sources.sh`.
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de

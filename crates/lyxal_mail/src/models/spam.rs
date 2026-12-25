@@ -195,8 +195,6 @@ pub struct SpamPrepareAccount {
     pub account: String,
     /// Empreintes des identités du message (8 au plus, 32 chiffres hexadécimaux).
     pub reputation: Vec<String>,
-    /// Message-ID cités par In-Reply-To et References (16 au plus).
-    pub replies: Vec<String>,
 }
 
 /// Paramètres de `fn::mail_spam_prepare`.
@@ -206,6 +204,8 @@ pub struct SpamPrepareParams {
     pub tenant: String,
     /// Comptes destinataires (64 au plus ; aucun : alias qui ne fait que transférer).
     pub accounts: Vec<SpamPrepareAccount>,
+    /// Message-ID cités par In-Reply-To et References (16 au plus), les mêmes pour tous.
+    pub replies: Vec<String>,
     /// Expéditeur.
     pub sender: Option<SpamSender>,
 }
@@ -253,6 +253,8 @@ pub struct SpamPreparedModel {
 /// Réputation connue d'une identité pour un compte.
 #[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
 pub struct SpamReputation {
+    /// Compte.
+    pub account: MailRecordId,
     /// Empreinte.
     pub hash: String,
     /// Messages sains.
@@ -272,8 +274,6 @@ pub struct SpamPreparedAccount {
     pub allow: bool,
     /// Expéditeur bloqué.
     pub block: bool,
-    /// Identités connues.
-    pub reputation: Vec<SpamReputation>,
     /// Réponse à un message envoyé par le compte.
     pub replied: bool,
 }
@@ -298,6 +298,8 @@ pub struct SpamPrepared {
     pub organization: SpamListed,
     /// Comptes, dans l'ordre demandé.
     pub accounts: Vec<SpamPreparedAccount>,
+    /// Identités connues, tous comptes confondus.
+    pub reputation: Vec<SpamReputation>,
 }
 
 /// Résultat de `fn::mail_spam_key_open`.

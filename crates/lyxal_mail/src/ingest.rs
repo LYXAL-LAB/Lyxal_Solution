@@ -362,7 +362,11 @@ impl MailIngest {
         item.learn = delivery.learn.filter(|_| item.object.is_some());
         match self.queue.commit(&delivery.account, item).await {
             Ok(outcome) => {
-                if let (Some(search), DeliveryOutcome::Delivered { .. }) = (&self.search, &outcome)
+                // Un message retenu en quarantaine est indexé aussi : prêt à sa libération
+                if let (
+                    Some(search),
+                    DeliveryOutcome::Delivered { .. } | DeliveryOutcome::Quarantined { .. },
+                ) = (&self.search, &outcome)
                 {
                     if let Ok(account) = RecordId::parse_simple(&delivery.account) {
                         search

@@ -3,13 +3,15 @@
 //! Mesures de l'anti-spam d'un nœud (plan du lot 11, §7.3) : messages analysés ou non (par
 //! motif), verdicts par classe, histogramme du score, durées des temps de l'analyse et de la
 //! préparation, questions DNS par sorte et par issue (par identifiant de liste du jeu de
-//! règles), étiquettes vues par nom, refus SMTP, transferts sautés, classifieur consulté ou non,
+//! règles), étiquettes vues par nom, refus SMTP, mises en quarantaine, transferts sautés, classifieur consulté ou non,
 //! apprentissage, réputation. Aucune adresse, aucun domaine, aucune adresse IP, aucun sujet, aucun
 //! mot : les clés ne viennent que du code et du jeu de règles embarqué.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
+
+use crate::models::QuarantineReason;
 
 /// Fenêtre de la sonde des listes DNS (plan §7.4).
 const HEALTH_WINDOW: Duration = Duration::from_secs(300);
@@ -184,6 +186,18 @@ impl SpamMetrics {
     /// Refus SMTP `550 5.7.1` d'un message jugé à refuser par tous ses comptes.
     pub(crate) fn refused(&self) {
         self.add("smtp_refused", 1);
+    }
+
+    /// Message retenu en quarantaine pour un compte, par raison.
+    pub(crate) fn quarantined(&self, reason: QuarantineReason) {
+        self.add(
+            match reason {
+                QuarantineReason::Score => "quarantined.score",
+                QuarantineReason::Attachment => "quarantined.attachment",
+                QuarantineReason::Dmarc => "quarantined.dmarc",
+            },
+            1,
+        );
     }
 
     /// Verdict « à refuser » ramené à « indésirable » (un autre destinataire l'accepte, route

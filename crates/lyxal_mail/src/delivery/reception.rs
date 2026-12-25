@@ -216,7 +216,7 @@ impl Reception {
         } else {
             match self
                 .pipeline
-                .deposit_judged(message, &screened, &verdicts)
+                .deposit_judged(message, &screened, &verdicts, true)
                 .await
             {
                 PipelineResult::Delivered { outcomes } => outcomes,

@@ -348,13 +348,13 @@ impl Lookup {
 
     /// Étiquette du signal tiré des fiches rendues. `freemail` : l'auteur écrit d'une
     /// messagerie grand public, son domaine et ses signatures ne disent rien de lui.
-    pub(super) fn tag(&self, known: &[SpamReputation], freemail: bool) -> Option<&'static str> {
+    pub(super) fn tag(&self, known: &[&SpamReputation], freemail: bool) -> Option<&'static str> {
         let find = |hash: &Option<String>| {
             let hash = hash.as_ref()?;
             known
                 .iter()
                 .find(|row| &row.hash == hash)
-                .map(Counts::from)
+                .map(|row| Counts::from(*row))
                 .filter(|counts| counts.total() > 0)
         };
         let auth = self

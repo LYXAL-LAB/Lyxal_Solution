@@ -504,7 +504,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $first = fn::mail_delivery_purge({ limit: 1 }).data;
     LET $second = fn::mail_delivery_purge({}).data;
     LET $third = fn::mail_delivery_purge({}).data;
-    LET $nothing = { seen_removed: 0, spam_samples_removed: 0, spam_reputation_removed: 0 };
+    LET $nothing = { seen_removed: 0, spam_samples_removed: 0, spam_reputation_removed: 0, quarantine_removed: 0 };
     RETURN $first == object::extend({ removed: 1 }, $nothing) AND $second == object::extend({ removed: 1 }, $nothing) AND $third == object::extend({ removed: 0 }, $nothing)
         AND !record::exists(fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(702)))
         AND array::len(SELECT VALUE id FROM mail_delivery) == $kept AND $kept > 30

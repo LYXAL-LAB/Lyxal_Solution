@@ -5,7 +5,8 @@
 -- et organisation sans apprentissage ; compteurs du modèle tenus par la garde ; écritures directes
 -- refusées ; listes d'expéditeurs (titulaire, organisation, limites par la fonction et par la
 -- garde) ; préparation du verdict ; clé de hachage ; échantillons et modèle sous bail ; réputation ;
--- remise à zéro par l'administrateur ; quarantaine (lectrice du contenu, libérée une fois) ;
+-- remise à zéro par l'administrateur ; quarantaine (remise retenue hors des boîtes, place comptée,
+-- liste du titulaire, nombres de l'administrateur, libération une fois, retrait, échéance) ;
 -- purges ; suppression du compte et de l'organisation.
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
@@ -113,7 +114,7 @@
         AND $settings.{ spam_enabled, spam_junk_score, spam_quarantine_score, spam_reject_score, spam_scores, spam_learning, spam_learn_replies, spam_traps, spam_dnsbl, spam_model_bits, spam_min_samples, spam_sample_retention_days, spam_quarantine_retention_days }
             == { spam_enabled: true, spam_junk_score: 5.0, spam_quarantine_score: NONE, spam_reject_score: NONE, spam_scores: {}, spam_learning: true, spam_learn_replies: true, spam_traps: true, spam_dnsbl: [], spam_model_bits: 20, spam_min_samples: 100, spam_sample_retention_days: 180, spam_quarantine_retention_days: 30 }
         AND fn::mail_spam_refusal("mail_spam_sample", { tenant: auth_organization:absente }, NONE) IS NONE
-        AND fn::mail_spam_purge(10) == { samples: 0, reputation: 0 }
+        AND fn::mail_spam_purge(10) == { samples: 0, reputation: 0, quarantine: 0 }
         AND fn::mail_spam_account_purge($jean, 10) == 0
         AND fn::mail_spam_tenant(auth_organization:beta) == auth_organization:beta;
 };
@@ -121,16 +122,21 @@
 -- test: internes : empreintes, résultat anti-spam d'une remise, élément d'inscription d'échantillons, portée des listes, geste sans apprentissage, compteurs sans objet
 {
     LET $jean = type::record(fn::essai_id("jean"));
+    LET $jean_id = fn::essai_id("jean");
     RETURN fn::mail_spam_hash_check("0123456789abcdef0123456789abcdef").valid
         AND !fn::mail_spam_hash_check("0123456789ABCDEF0123456789ABCDEF").valid AND !fn::mail_spam_hash_check("0123").valid
         AND fn::mail_spam_hashes_check([]).valid AND fn::mail_spam_hashes_check([fn::essai_empreinte(1), fn::essai_empreinte(2)]).value == [fn::essai_empreinte(1), fn::essai_empreinte(2)]
-        AND !fn::mail_spam_hashes_check([fn::essai_empreinte(1), "XYZ"]).valid AND !fn::mail_spam_hashes_check(array::map(<array> (0..9), |$n| fn::essai_empreinte($n))).valid AND !fn::mail_spam_hashes_check(NONE).valid
-        AND fn::mail_spam_prepare_account(type::record(fn::essai_id("jean")), [], [], [{ account: NONE, kind: "allow" }], false) == { account: type::record(fn::essai_id("jean")), allow: false, block: false, reputation: [], replied: false }
-        AND fn::mail_delivery_spam_check({ verdict: "junk", score: 6.5, percent: 65 }).valid
-        AND fn::mail_delivery_spam_check({ verdict: "not_scanned" }).valid
-        AND !fn::mail_delivery_spam_check({ verdict: "not_scanned", score: 1.0, percent: 10 }).valid
-        AND !fn::mail_delivery_spam_check({ verdict: "ham" }).valid
-        AND !fn::mail_delivery_spam_check({ verdict: "quarantine", score: 20.0, percent: 100 }).valid
+        AND !fn::mail_spam_hashes_check([fn::essai_empreinte(1), "XYZ"]).valid AND !fn::mail_spam_prepare_account_check({ account: $jean_id, reputation: array::map(<array> (0..9), |$n| fn::essai_empreinte($n)) }).valid
+        AND !fn::mail_spam_hashes_check([string::concat(fn::essai_empreinte(1), " ", fn::essai_empreinte(2))]).valid AND !fn::mail_spam_hashes_check(NONE).valid
+        AND fn::mail_spam_prepare_account_check({ account: $jean_id, reputation: [fn::essai_empreinte(1)] }).valid
+        AND !fn::mail_spam_prepare_account_check({ account: $jean_id, reputation: [], replies: [] }).valid AND !fn::mail_spam_prepare_account_check("x").valid
+        AND fn::mail_spam_listed(auth_organization:alpha, "absent@ailleurs.test") == []
+        AND !fn::mail_spam_replied({ id: mail_mailbox:absent, account: $jean }, ["m1@ailleurs.test"])
+        AND fn::mail_delivery_spam_check({ verdict: "junk", score: 6.5, percent: 65 }, false).valid
+        AND fn::mail_delivery_spam_check({ verdict: "not_scanned" }, false).valid
+        AND !fn::mail_delivery_spam_check({ verdict: "not_scanned", score: 1.0, percent: 10 }, false).valid
+        AND !fn::mail_delivery_spam_check({ verdict: "ham" }, false).valid
+        AND !fn::mail_delivery_spam_check({ verdict: "quarantine", score: 20.0, percent: 100 }, false).valid
         AND fn::mail_spam_sample_item_check({ sample: "mail_spam_sample:x" }).valid
         AND fn::mail_spam_sample_item_check({ sample: "mail_spam_sample:x", features: <bytes> "abc", reputation: [{ hash: "0123456789abcdef0123456789abcdef", kind: "dkim" }] }).valid
         AND !fn::mail_spam_sample_item_check({ sample: "mail_spam_sample:x", reputation: [{ hash: "0123456789abcdef0123456789abcdef", kind: "sent_to" }] }).valid
@@ -362,16 +368,18 @@ CREATE mail_spam_sender:lim_trop CONTENT { tenant: auth_organization:alpha, acco
     LET $jean = fn::essai_id("jean");
     LET $marie = fn::essai_id("marie");
     UPSERT fn::mail_spam_reputation_key(type::record($jean), fn::essai_empreinte(1)) CONTENT { tenant: auth_organization:alpha, account: type::record($jean), kind: "from", ham: 2, spam: 0, last: ["ham", "ham"] };
-    LET $accounts = [{ account: $jean, reputation: [fn::essai_empreinte(1), fn::essai_empreinte(2)], replies: ["envoi-1@alpha.test"] }, { account: $marie, reputation: [], replies: ["inconnu@alpha.test"] }];
-    LET $signed = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: $accounts, sender: { address: "Chef@partenaire.test", domain: "partenaire.test", org_domain: "partenaire.test", authenticated: true } });
-    LET $forged = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: $accounts, sender: { address: "chef@partenaire.test", domain: "partenaire.test", authenticated: false } });
-    LET $blocked = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: $accounts, sender: { address: "x@ailleurs.test", domain: "ailleurs.test", authenticated: true } });
-    LET $none = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: $jean, reputation: [], replies: [] }] });
+    LET $accounts = [{ account: $jean, reputation: [fn::essai_empreinte(1), fn::essai_empreinte(2)] }, { account: $marie, reputation: [] }];
+    LET $replies = ["inconnu@alpha.test", "envoi-1@alpha.test"];
+    LET $signed = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: $accounts, replies: $replies, sender: { address: "Chef@partenaire.test", domain: "partenaire.test", org_domain: "partenaire.test", authenticated: true } });
+    LET $forged = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: $accounts, replies: $replies, sender: { address: "chef@partenaire.test", domain: "partenaire.test", authenticated: false } });
+    LET $blocked = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: $accounts, replies: $replies, sender: { address: "x@ailleurs.test", domain: "ailleurs.test", authenticated: true } });
+    LET $none = fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: $jean, reputation: [] }] });
     IF !$signed.ok { RETURN $signed; };
     RETURN $signed.data.accounts == [
-            { account: type::record($jean), allow: true, block: false, reputation: [{ hash: fn::essai_empreinte(1), ham: 2, spam: 0, last: ["ham", "ham"] }], replied: true },
-            { account: type::record($marie), allow: true, block: false, reputation: [], replied: false }
+            { account: type::record($jean), allow: true, block: false, replied: true },
+            { account: type::record($marie), allow: true, block: false, replied: false }
         ]
+        AND $signed.data.reputation == [{ account: type::record($jean), hash: fn::essai_empreinte(1), ham: 2, spam: 0, last: ["ham", "ham"] }]
         AND $forged.data.accounts.allow == [false, false]
         AND $blocked.data.accounts.block == [true, true] AND $blocked.data.accounts.allow == [false, false]
         AND $none.data.accounts[0].{ allow, block, replied } == { allow: false, block: false, replied: false }
@@ -383,14 +391,14 @@ CREATE mail_spam_sender:lim_trop CONTENT { tenant: auth_organization:alpha, acco
 -- en tant que: worker
 {
     LET $jean = fn::essai_id("jean");
-    RETURN fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: fn::essai_id("autre"), reputation: [], replies: [] }] }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
-        AND fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: $jean, reputation: [], replies: [] }, { account: $jean, reputation: [], replies: [] }] }).error.code == "MAIL_INVALID_PARAMETERS"
-        AND fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: $jean, reputation: ["XYZ"], replies: [] }] }).error.code == "MAIL_INVALID_PARAMETERS";
+    RETURN fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: fn::essai_id("autre"), reputation: [] }] }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+        AND fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: $jean, reputation: [] }, { account: $jean, reputation: [] }] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: $jean, reputation: ["XYZ"] }] }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
 -- test: la préparation est réservée au compte de service
 -- en tant que: jean
-RETURN fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: fn::essai_id("jean"), reputation: [], replies: [] }] }).error.code == "MAIL_PERMISSION_DENIED";
+RETURN fn::mail_spam_prepare({ tenant: "auth_organization:alpha", accounts: [{ account: fn::essai_id("jean"), reputation: [] }] }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: clé de hachage du modèle : posée une fois (la première gagne), enveloppe qui nomme une autre clé
 -- en tant que: worker
@@ -623,41 +631,221 @@ RETURN fn::mail_spam_model_status({}).data.{ active, version } == { active: true
         AND fn::mail_spam_sent_record({ items: [] }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
--- test: quarantaine : inscrite par le compte de service sur un contenu stocké (lecteur compté), lisible du seul titulaire
+-- préparation: aides de la quarantaine : élément retenu, état d'un compte
 {
-    LET $content = (SELECT VALUE content FROM ONLY type::record(fn::essai_garde("message_ham")));
-    LET $refs = (SELECT VALUE refs FROM ONLY $content);
-    CREATE mail_quarantine:q1 CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), content: $content, score: 15.0, reason: "score",
-        envelope: { date: time::now(), from: "exp@ailleurs.test", subject: "Offre" }, received_at: time::now(), expires_at: time::now() + 30d };
-    fn::essai_garder("q_content", <string> $content);
-    fn::essai_garder("q_refs", $refs);
-    RETURN (SELECT VALUE refs FROM ONLY $content) == $refs + 1;
+    DEFINE FUNCTION OVERWRITE fn::essai_retenu($account: string, $n: int, $reason: string, $extra: object) -> object {
+        RETURN fn::essai_element($account, $n, { verdict: "quarantine", score: 22.5, percent: 100 }, object::extend({ targets: [{ quarantine: $reason }] }, $extra));
+    };
+    DEFINE FUNCTION OVERWRITE fn::essai_compte($account: string) -> object {
+        RETURN (SELECT used_bytes, message_count, quarantine_count, quarantine_oldest FROM ONLY type::record($account));
+    };
+    DEFINE FUNCTION OVERWRITE fn::essai_volume_juste($account: string) -> bool {
+        LET $id = type::record($account);
+        RETURN (SELECT VALUE used_bytes FROM ONLY $id) == math::sum(SELECT VALUE size FROM mail_message WHERE account = $id) + math::sum(SELECT VALUE size FROM mail_quarantine WHERE account = $id AND released_at IS NONE);
+    };
 };
 
--- test: quarantaine invisible d'un autre membre et de l'administrateur (M11)
--- en tant que: admin
-RETURN count(SELECT VALUE id FROM mail_quarantine) == 0;
+-- test: quarantaine : remise retenue hors des boîtes, contenu lu une fois, place comptée, événement sans donnée personnelle, rejeu reconnu
+-- en tant que: worker
+{
+    LET $jean = fn::essai_id("jean");
+    LET $avant = fn::essai_compte($jean);
+    LET $item = fn::essai_retenu($jean, 40, "score", { received_at: time::now() - 2h });
+    LET $done = fn::essai_remise($jean, [$item]).data.items[0];
+    LET $row = (SELECT * FROM ONLY type::record(<string> $done.quarantine));
+    LET $apres = fn::essai_compte($jean);
+    LET $again = fn::essai_remise($jean, [$item]).data.items[0];
+    LET $begin = fn::mail_delivery_begin({ account: $jean, size: 100, delivery_key: fn::essai_cle(40) }).data;
+    fn::essai_garder("q1", <string> $done.quarantine);
+    fn::essai_garder("q1_content", <string> $row.content);
+    RETURN $done.messages == [] AND !$done.duplicate AND !$done.discarded AND $row.reason == "score" AND $row.score == 22.5 AND $row.size == 100
+        AND $row.envelope == { from: "Expéditeur <exp@ailleurs.test>", subject: "Offre" } AND $row.expires_at > time::now() + 29d
+        AND (SELECT refs, state, expires_at FROM ONLY $row.content) == { refs: 1, state: "stored", expires_at: NONE }
+        AND $apres.used_bytes == $avant.used_bytes + 100 AND $apres.message_count == $avant.message_count AND $apres.quarantine_count == 1 AND $apres.quarantine_oldest == $row.received_at
+        AND $again.duplicate AND $begin.duplicate AND $begin.messages == [] AND fn::essai_compte($jean) == $apres
+        AND count(SELECT VALUE id FROM mail_message WHERE content = $row.content) == 0;
+};
 
--- test: quarantaine : libération par le titulaire, puis seconde libération refusée par la garde
+-- test: quarantaine : l'événement ne porte ni expéditeur, ni sujet, ni score ; aucun mail.message.received
+{
+    LET $publie = array::last(fn::essai_evenements("mail.spam.quarantined"));
+    RETURN $publie.{ tenant, account, quarantine, reason } == { tenant: "auth_organization:alpha", account: fn::essai_id("jean"), quarantine: fn::essai_garde("q1"), reason: "score" }
+        AND array::sort(object::keys($publie)) == ["account", "at", "quarantine", "reason", "tenant"];
+};
+
+-- test: quarantaine : cible seule, verdict quarantine exigé avec elle et refusé sans elle
+-- en tant que: worker
+{
+    LET $jean = fn::essai_id("jean");
+    LET $item = fn::essai_retenu($jean, 41, "score", {});
+    LET $code = |$i: any| fn::essai_remise($jean, [$i]).error.code;
+    RETURN $code(object::extend($item, { targets: [{ quarantine: "score" }, { special_use: "inbox" }] })) == "MAIL_INVALID_PARAMETERS"
+        AND $code(object::extend($item, { targets: [{ quarantine: "score", special_use: "junk" }] })) == "MAIL_INVALID_PARAMETERS"
+        AND $code(object::extend($item, { targets: [{ quarantine: "autre" }] })) == "MAIL_INVALID_PARAMETERS"
+        AND $code(object::extend($item, { targets: [{ special_use: "junk" }] })) == "MAIL_INVALID_PARAMETERS"
+        AND $code(object::extend($item, { reception: object::extend($item.reception, { spam: { verdict: "junk", score: 6.0, percent: 60 } }) })) == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_delivery_spam_check({ verdict: "quarantine", score: 20.0, percent: 100 }, true).valid;
+};
+
+-- test: quarantaine : un message au-delà du quota est refusé sans rien écrire (l'expéditeur réessaie), contenu toujours réservé
+-- en tant que: worker
+{
+    LET $jean = fn::essai_id("jean");
+    LET $item = fn::essai_retenu($jean, 42, "attachment", {});
+    LET $used = (SELECT VALUE used_bytes FROM ONLY type::record($jean));
+    UPDATE type::record($jean) SET quota_bytes = $used + 99;
+    LET $refused = fn::essai_remise($jean, [$item]).data.items[0];
+    UPDATE type::record($jean) SET quota_bytes = $used + 100;
+    LET $kept = fn::essai_remise($jean, [$item]).data.items[0];
+    fn::essai_garder("q2", <string> $kept.quarantine);
+    -- Compte plein : la libération passe tout de même, la place est déjà comptée
+    RETURN $refused.error.code == "MAIL_QUOTA_EXCEEDED" AND $kept.quarantine IS NOT NONE AND (SELECT VALUE quarantine_count FROM ONLY type::record($jean)) == 2;
+};
+
+-- test: quarantaine invisible d'un autre membre
+-- en tant que: marie
+RETURN count(SELECT VALUE id FROM mail_quarantine) == 0 AND fn::mail_quarantine_list({}).data == { items: [], cursor: NONE }
+    AND fn::mail_quarantine_list({ account: fn::essai_id("jean") }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+    AND fn::mail_quarantine_list({ cursor: fn::essai_garde("q1") }).error.code == "MAIL_INVALID_PARAMETERS"
+    AND fn::mail_quarantine_release({ quarantine: fn::essai_garde("q1") }).error.code == "MAIL_QUARANTINE_NOT_FOUND"
+    AND fn::mail_quarantine_delete({ quarantine: fn::essai_garde("q1") }).error.code == "MAIL_QUARANTINE_NOT_FOUND"
+    AND fn::mail_quarantine_summary({}).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: quarantaine : l'administrateur ne lit que des nombres (M11), et ne libère rien
+-- en tant que: admin
+{
+    LET $summary = fn::mail_quarantine_summary({}).data;
+    RETURN count(SELECT VALUE id FROM mail_quarantine) == 0
+        AND $summary.accounts.{ account, count } == [{ account: type::record(fn::essai_id("jean")), count: 2 }] AND $summary.accounts[0].oldest < time::now() - 1h AND $summary.cursor IS NONE
+        AND object::keys($summary.accounts[0]) == ["account", "count", "oldest"]
+        AND fn::mail_quarantine_list({ account: fn::essai_id("jean") }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+        AND fn::mail_quarantine_release({ quarantine: fn::essai_garde("q1") }).error.code == "MAIL_QUARANTINE_NOT_FOUND"
+        AND fn::mail_quarantine_summary({ tenant: "auth_organization:beta" }).error.code == "MAIL_PERMISSION_DENIED";
+};
+
+-- test: quarantaine : liste du titulaire, du plus récent au plus ancien, par pages
+-- en tant que: jean
+{
+    LET $all = fn::mail_quarantine_list({}).data;
+    LET $first = fn::mail_quarantine_list({ limit: 1 }).data;
+    LET $second = fn::mail_quarantine_list({ limit: 1, cursor: <string> $first.cursor }).data;
+    RETURN $all.items.quarantine == [type::record(fn::essai_garde("q2")), type::record(fn::essai_garde("q1"))] AND $all.cursor IS NONE
+        AND $all.items.reason == ["attachment", "score"] AND $all.items[1].envelope.subject == "Offre"
+        AND $first.items.quarantine == [$all.items[0].quarantine] AND $second.items.quarantine == [$all.items[1].quarantine] AND $second.cursor IS NONE;
+};
+
+-- test: quarantaine : le titulaire n'écrit pas un faux message reçu (résultats de réception inventés)
+-- en tant que: jean
+-- attendu-erreur: MAIL_WRITE_FORBIDDEN
+{
+    LET $row = (SELECT * FROM ONLY type::record(fn::essai_garde("q1")));
+    LET $box = (SELECT id, uid_next FROM ONLY type::record(fn::essai_id("jean_inbox")));
+    LET $owner = (SELECT tenant, identity FROM ONLY $row.account);
+    LET $item = object::extend($row.entry, { received_at: $row.received_at, reception: object::extend($row.entry.reception, { dmarc: "fail" }) });
+    LET $content = (SELECT id, protection, size FROM ONLY $row.content);
+    fn::mail_delivery_inscribe($row.account, $owner, $content, $item, { mailbox: $box.id, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }, { thread: "t", orphan: false }, "e");
+};
+
+-- test: quarantaine : fiche close sans message inscrit refusée par la garde
+-- en tant que: jean
+-- attendu-erreur: MAIL_WRITE_FORBIDDEN
+UPDATE type::record(fn::essai_garde("q1")) SET released_at = time::now(), entry = NONE;
+
+-- test: quarantaine : libération par le titulaire : message inscrit une fois dans la boîte de réception, comme une remise, échantillon sain
+-- en tant que: jean
+{
+    LET $jean = fn::essai_id("jean");
+    LET $avant = fn::essai_compte($jean);
+    LET $held = (SELECT received_at FROM ONLY type::record(fn::essai_garde("q1")));
+    LET $freed = fn::mail_quarantine_release({ quarantine: fn::essai_garde("q1") });
+    LET $message = (SELECT * FROM ONLY $freed.data.message);
+    LET $apres = fn::essai_compte($jean);
+    fn::essai_garder("q1_message", <string> $freed.data.message);
+    RETURN $freed.ok AND $message.mailbox == type::record(fn::essai_id("jean_inbox")) AND $message.origin == "delivery" AND !$message.seen AND $message.keywords == []
+        AND $message.received_at == $held.received_at AND $message.message_id == "m40@ailleurs.test" AND $message.reception.spam.verdict == "quarantine"
+        AND $apres.used_bytes == $avant.used_bytes AND $apres.message_count == $avant.message_count + 1 AND $apres.quarantine_count == 1 AND $apres.quarantine_oldest > $avant.quarantine_oldest
+        AND (SELECT refs, state FROM ONLY $message.content) == { refs: 1, state: "stored" }
+        AND fn::essai_etiquette($message.id) == { label: "ham", source: "release" }
+        AND fn::mail_quarantine_release({ quarantine: fn::essai_garde("q1") }).error.code == "MAIL_QUARANTINE_RELEASED"
+        AND fn::mail_quarantine_delete({ quarantine: fn::essai_garde("q1") }).error.code == "MAIL_QUARANTINE_RELEASED"
+        AND count(SELECT VALUE id FROM mail_message WHERE content = $message.content) == 1
+        AND fn::mail_quarantine_list({}).data.items.quarantine == [type::record(fn::essai_garde("q2"))];
+};
+
+-- test: quarantaine : volume juste, événement mail.message.received publié à la libération seulement
+RETURN fn::essai_volume_juste(fn::essai_id("jean"))
+    AND array::len(array::filter(fn::essai_evenements("mail.message.received"), |$e| $e.message == fn::essai_garde("q1_message") AND $e.spam == "quarantine")) == 1;
+
+-- test: quarantaine : fiche libérée jamais rouverte
 -- en tant que: jean
 -- attendu-erreur: MAIL_QUARANTINE_RELEASED
+UPDATE type::record(fn::essai_garde("q1")) SET released_at = time::now() + 1s;
+
+-- test: quarantaine : inscription directe par un titulaire filtrée
+-- en tant que: jean
+RETURN (CREATE mail_quarantine:q9 CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), content: type::record(fn::essai_garde("q1_content")), size: 100, score: 15.0, reason: "score",
+    envelope: { date: NONE, from: NONE, subject: NONE }, received_at: time::now(), expires_at: time::now() + 30d }) == [];
+
+-- test: quarantaine, internes : identifiants plus petits pour un message plus récent, fiche fermée à un message qu'elle ne retient pas ; quota de jean levé
 {
-    LET $first = (UPDATE ONLY mail_quarantine:q1 SET released_at = time::now() RETURN VALUE released_at);
-    IF $first IS NONE { RETURN false; };
-    UPDATE mail_quarantine:q1 SET released_at = time::now() + 1s;
+    LET $jean = type::record(fn::essai_id("jean"));
+    UPDATE $jean SET quota_bytes = NONE;
+    LET $old = fn::mail_quarantine_key_text($jean, d"1970-01-01T00:00:00Z");
+    LET $new = fn::mail_quarantine_key_text($jean, time::now());
+    LET $held = type::record(fn::essai_garde("q2"));
+    RETURN $new < $old AND string::len($new) == string::len($old) AND string::starts_with($new, string::concat(<string> record::id($jean), "_"))
+        AND !fn::mail_quarantine_held({ content: mail_content:absent, account: $jean })
+        AND !fn::mail_quarantine_held({ content: (SELECT VALUE content FROM ONLY $held), account: type::record(fn::essai_id("marie")) })
+        AND fn::mail_quarantine_load($held).{ code, id: row.id } == { code: NONE, id: $held }
+        AND fn::mail_quarantine_load(mail_quarantine:absente).code == "MAIL_QUARANTINE_NOT_FOUND";
 };
 
 -- test: quarantaine : inscription sur le contenu d'un autre compte refusée par la garde
 -- en tant que: worker
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
-CREATE mail_quarantine:q2 CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("marie")), content: type::record(fn::essai_garde("q_content")), score: 15.0, reason: "score",
-    envelope: { date: NONE, from: NONE, subject: NONE }, received_at: time::now(), expires_at: time::now() + 30d };
+{
+    LET $item = fn::essai_retenu(fn::essai_id("jean"), 46, "score", {});
+    fn::mail_quarantine_put(type::record(fn::essai_id("marie")), auth_organization:alpha, { id: type::record($item.content), size: 100 }, $item, "score", 30);
+};
 
--- test: quarantaine : suppression par le titulaire, lecteur du contenu rendu
+-- test: quarantaine : compte désactivé : ni libération, ni retrait
+{
+    LET $jean = type::record(fn::essai_id("jean"));
+    fn::mail_account_update({ account: <string> $jean, state: "disabled" });
+    LET $release = fn::mail_quarantine_release({ quarantine: fn::essai_garde("q2") });
+    LET $delete = fn::mail_quarantine_delete({ quarantine: fn::essai_garde("q2") });
+    LET $enabled = fn::mail_account_update({ account: <string> $jean, state: "active" });
+    RETURN $enabled.ok AND $release.error.code == "MAIL_ACCOUNT_DISABLED" AND $delete.error.code == "MAIL_ACCOUNT_DISABLED";
+};
+
+-- test: quarantaine : retrait par le titulaire : contenu libéré, place rendue
 -- en tant que: jean
 {
-    LET $deleted = (DELETE ONLY mail_quarantine:q1 RETURN BEFORE);
-    RETURN $deleted IS NOT NONE AND (SELECT VALUE refs FROM ONLY type::record(fn::essai_garde("q_content"))) == fn::essai_garde("q_refs");
+    LET $jean = fn::essai_id("jean");
+    LET $content = (SELECT VALUE content FROM ONLY type::record(fn::essai_garde("q2")));
+    LET $avant = fn::essai_compte($jean);
+    LET $done = fn::mail_quarantine_delete({ quarantine: fn::essai_garde("q2") });
+    LET $apres = fn::essai_compte($jean);
+    RETURN $done.data.quarantine == type::record(fn::essai_garde("q2")) AND $apres.used_bytes == $avant.used_bytes - 100 AND $apres.quarantine_count == 0 AND $apres.quarantine_oldest IS NONE
+        AND (SELECT refs, state FROM ONLY $content) == { refs: 0, state: "released" }
+        AND fn::mail_quarantine_delete({ quarantine: fn::essai_garde("q2") }).error.code == "MAIL_QUARANTINE_NOT_FOUND";
+};
+
+-- test: quarantaine : fiches échues ni listées ni libérables, retirées par la maintenance ; les autres gardées
+{
+    LET $jean = type::record(fn::essai_id("jean"));
+    LET $rows = array::map([43, 44], |$n| {
+        LET $item = fn::essai_retenu(<string> $jean, $n, "dmarc", { received_at: time::now() - 1h });
+        LET $content = (UPDATE ONLY type::record($item.content) SET state = "stored", object = type::record($item.object));
+        RETURN fn::mail_quarantine_put($jean, auth_organization:alpha, { id: $content.id, size: 100 }, $item, "dmarc", 0);
+    });
+    LET $kept = fn::essai_remise(<string> $jean, [fn::essai_retenu(<string> $jean, 45, "dmarc", {})]).data.items[0].quarantine;
+    LET $listed = fn::mail_quarantine_list({ account: <string> $jean }).data.items.quarantine;
+    LET $late = fn::mail_quarantine_release({ quarantine: <string> $rows[0] }).error.code;
+    LET $purged = fn::mail_delivery_purge({}).data;
+    LET $account = fn::essai_compte(<string> $jean);
+    RETURN $listed == [$kept] AND $late == "MAIL_QUARANTINE_NOT_FOUND" AND $purged.quarantine_removed == 2 AND !record::exists($rows[0]) AND record::exists($kept)
+        AND $account.quarantine_count == 1 AND $account.quarantine_oldest == (SELECT VALUE received_at FROM ONLY $kept) AND fn::essai_volume_juste(<string> $jean);
 };
 
 -- test: remise à zéro du modèle refusée à un membre
@@ -783,6 +971,8 @@ CREATE fn::mail_spam_trap_key(auth_organization:alpha, string::repeat("f", 64)) 
 {
     LET $marie = type::record(fn::essai_id("marie"));
     LET $done = fn::essai_remise(<string> $marie, [fn::essai_element(<string> $marie, 20, { verdict: "ham", score: 0.0, percent: 0 }, { learn: { label: "ham", source: "reply" } })]);
+    LET $held = fn::essai_remise(<string> $marie, [fn::essai_retenu(<string> $marie, 21, "score", {})]).data.items[0].quarantine;
+    IF $held IS NONE { THROW "ESSAI_QUARANTAINE"; };
     fn::mail_spam_reputation_add(auth_organization:alpha, $marie, [{ hash: fn::essai_empreinte(20), kind: "dkim" }], "spam", 1);
     fn::mail_account_delete({ account: <string> $marie });
 };
@@ -793,7 +983,7 @@ CREATE fn::mail_spam_trap_key(auth_organization:alpha, string::repeat("f", 64)) 
     LET $marie = type::record(fn::essai_id("marie"));
     LET $steps = array::map(<array> (0..10), |$i| fn::mail_account_purge_step({ limit: 200 }));
     IF array::any($steps, |$s| !$s.ok) { RETURN $steps; };
-    RETURN !record::exists($marie) AND count(SELECT VALUE id FROM mail_spam_sender WHERE account = $marie) == 0
+    RETURN !record::exists($marie) AND count(SELECT VALUE id FROM mail_quarantine WHERE account = $marie) == 0 AND count(SELECT VALUE id FROM mail_content WHERE account = $marie) == 0 AND count(SELECT VALUE id FROM mail_spam_sender WHERE account = $marie) == 0
         AND count(SELECT VALUE id FROM mail_spam_sample WHERE account = $marie) == 0
         AND count(SELECT VALUE id FROM mail_spam_reputation WHERE account = $marie) == 0
         AND count(SELECT VALUE id FROM mail_spam_sender WHERE tenant = auth_organization:alpha AND account IS NONE) == 2

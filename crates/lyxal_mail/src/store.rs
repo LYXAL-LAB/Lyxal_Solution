@@ -50,6 +50,10 @@ use crate::models::{
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
 };
 use crate::models::{
+    QuarantineDeleteParams, QuarantineDeleted, QuarantineListParams, QuarantinePage,
+    QuarantineReleaseParams, QuarantineReleased, QuarantineSummary, QuarantineSummaryParams,
+};
+use crate::models::{
     SearchFailedParams, SearchFailedResult, SearchIndexWriteParams, SearchIndexWritten,
     SearchKeyGetParams, SearchKeyRecord, SearchKeySetParams, SearchPending, SearchPendingParams,
     SearchReindexParams, SearchReindexResult, SearchTextResolveParams, SearchTexts,
@@ -751,6 +755,35 @@ impl MailStore {
     /// `fn::mail_spam_prepare` : données du verdict d'un message pour ses comptes destinataires.
     pub async fn spam_prepare(&self, params: SpamPrepareParams) -> Call<SpamPrepared> {
         self.call_fn("mail_spam_prepare", params).await
+    }
+
+    /// `fn::mail_quarantine_list` : messages retenus d'un compte, au titulaire.
+    pub async fn quarantine_list(&self, params: QuarantineListParams) -> Call<QuarantinePage> {
+        self.call_fn("mail_quarantine_list", params).await
+    }
+
+    /// `fn::mail_quarantine_release` : libère un message retenu dans la boîte de réception.
+    pub async fn quarantine_release(
+        &self,
+        params: QuarantineReleaseParams,
+    ) -> Call<QuarantineReleased> {
+        self.call_fn("mail_quarantine_release", params).await
+    }
+
+    /// `fn::mail_quarantine_delete` : retire un message retenu sans le lire.
+    pub async fn quarantine_delete(
+        &self,
+        params: QuarantineDeleteParams,
+    ) -> Call<QuarantineDeleted> {
+        self.call_fn("mail_quarantine_delete", params).await
+    }
+
+    /// `fn::mail_quarantine_summary` : nombre de messages retenus par compte, à l'administrateur.
+    pub async fn quarantine_summary(
+        &self,
+        params: QuarantineSummaryParams,
+    ) -> Call<QuarantineSummary> {
+        self.call_fn("mail_quarantine_summary", params).await
     }
 
     /// `fn::mail_spam_sample_claim` : réserve des échantillons à apprendre.

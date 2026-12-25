@@ -69,7 +69,18 @@ DEFINE FIELD OVERWRITE used_bytes ON TABLE mail_account
     TYPE int
     DEFAULT 0
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
-    COMMENT "Volume des messages, en octets (ressource STORAGE ; une copie compte à nouveau), tenu par les événements";
+    COMMENT "Volume des messages, en octets (ressource STORAGE ; une copie compte à nouveau), messages retenus en quarantaine compris (lot 11), tenu par les événements";
+
+DEFINE FIELD OVERWRITE quarantine_count ON TABLE mail_account
+    TYPE int
+    DEFAULT 0
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Nombre de messages retenus en quarantaine et non libérés (lot 11), tenu par les événements : seul nombre que voit l'administrateur (décision M11)";
+
+DEFINE FIELD OVERWRITE quarantine_oldest ON TABLE mail_account
+    TYPE option<datetime>
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Réception du plus ancien message retenu et non libéré (NONE : aucun), tenue par les événements";
 
 DEFINE FIELD OVERWRITE modseq ON TABLE mail_account
     TYPE int

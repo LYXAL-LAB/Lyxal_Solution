@@ -30,6 +30,7 @@ mod mox;
 mod mta_sts;
 mod outbound;
 mod pop3;
+mod quarantine;
 mod queue;
 mod reception;
 mod reports;

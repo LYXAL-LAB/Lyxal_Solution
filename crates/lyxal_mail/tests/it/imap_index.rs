@@ -708,7 +708,7 @@ async fn attachment_text_is_searched_and_older_versions_are_reindexed() {
     client.command("x", "LOGOUT").await;
 }
 
-struct CaptureWriter(Arc<Mutex<Vec<u8>>>);
+pub(crate) struct CaptureWriter(pub(crate) Arc<Mutex<Vec<u8>>>);
 
 impl std::io::Write for CaptureWriter {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {

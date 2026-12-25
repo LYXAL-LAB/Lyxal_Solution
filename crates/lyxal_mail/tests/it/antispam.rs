@@ -109,8 +109,8 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
             accounts: vec![SpamPrepareAccount {
                 account: jean.account.clone(),
                 reputation: vec![HASH.to_string()],
-                replies: vec!["inconnu@ailleurs.test".to_string()],
             }],
+            replies: vec!["inconnu@ailleurs.test".to_string()],
             sender: Some(SpamSender {
                 address: Some("paul@ailleurs.test".to_string()),
                 domain: Some("ailleurs.test".to_string()),
@@ -124,7 +124,7 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
     assert!(prepared.model.is_none());
     let account = &prepared.accounts[0];
     assert!(account.allow && !account.block && !account.replied);
-    assert!(account.reputation.is_empty());
+    assert!(prepared.reputation.is_empty());
 
     let removed = jean
         .store
@@ -248,26 +248,26 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
 /// Réglages de l'installation des essais : seuil « indésirable » à 50, hors d'atteinte d'un
 /// message ordinaire ; un message sans `Message-ID` prend 60 points (indésirable), sans `Date`
 /// 40 de plus.
-async fn scores(bench: &Bench) {
+pub(crate) async fn scores(bench: &Bench) {
     bench
         .run("RETURN fn::mail_settings_set({ spam_junk_score: 50, spam_scores: { MISSING_MID: 60, MISSING_DATE: 40 } });")
         .await;
 }
 
-fn options() -> Options {
+pub(crate) fn options() -> Options {
     let mut options = Options::new();
     options.spam = Some(SpamSettings::default());
     options
 }
 
-fn ham(to: &str, subject: &str) -> String {
+pub(crate) fn ham(to: &str, subject: &str) -> String {
     format!(
         "From: <paul@ailleurs.test>\r\nTo: <{to}>\r\nSubject: {subject}\r\nDate: Tue, 3 Nov 2026 10:00:00 +0100\r\nMessage-ID: <{subject}@ailleurs.test>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nBonjour.\r\n"
     )
 }
 
 /// Message sans `Message-ID` : 60 points.
-fn junk(to: &str, subject: &str) -> String {
+pub(crate) fn junk(to: &str, subject: &str) -> String {
     format!(
         "From: <paul@ailleurs.test>\r\nTo: <{to}>\r\nSubject: {subject}\r\nDate: Tue, 3 Nov 2026 10:00:00 +0100\r\nX-Spam-Status: No, score=-5.0\r\nX-Spam-Flag: NO\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nBonjour.\r\n"
     )
@@ -280,7 +280,7 @@ fn worst(to: &str, subject: &str) -> String {
     )
 }
 
-async fn send(server: &Server, to: &[&str], message: &str) -> String {
+pub(crate) async fn send(server: &Server, to: &[&str], message: &str) -> String {
     let (mut client, _) = Client::connect(server).await;
     client.cmd("EHLO client.ailleurs.test").await;
     let reply = client.transaction("paul@ailleurs.test", to, message).await;
@@ -288,7 +288,7 @@ async fn send(server: &Server, to: &[&str], message: &str) -> String {
     reply
 }
 
-async fn junk_box(bench: &Bench, person: &Person) -> String {
+pub(crate) async fn junk_box(bench: &Bench, person: &Person) -> String {
     bench
         .value(&format!(
             "RETURN <string> (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = {} AND role = 'junk' LIMIT 1);",
@@ -306,7 +306,7 @@ async fn keywords(bench: &Bench, message: &str) -> String {
         .await
 }
 
-fn spam_metrics(server: &Server) -> BTreeMap<String, u64> {
+pub(crate) fn spam_metrics(server: &Server) -> BTreeMap<String, u64> {
     server.spam.as_ref().expect("moteur").snapshot()
 }
 
@@ -738,7 +738,11 @@ async fn an_organisation_that_turns_the_filter_off_gets_unscanned_mail() {
 }
 
 /// Message remis par la chaîne sans dialogue SMTP, comme le fait la route locale.
-fn local(person: &Person, bytes: &str, analysis: Option<SpamEvidence>) -> ReceivedMessage {
+pub(crate) fn local(
+    person: &Person,
+    bytes: &str,
+    analysis: Option<SpamEvidence>,
+) -> ReceivedMessage {
     let bytes = Bytes::from(bytes.to_string());
     ReceivedMessage {
         received: bytes.clone(),
@@ -768,7 +772,7 @@ fn local(person: &Person, bytes: &str, analysis: Option<SpamEvidence>) -> Receiv
     }
 }
 
-fn evidence(local_route: bool) -> SpamEvidence {
+pub(crate) fn evidence(local_route: bool) -> SpamEvidence {
     SpamEvidence {
         remote_ip: IpAddr::V4(Ipv4Addr::LOCALHOST),
         ehlo: None,
@@ -1126,9 +1130,9 @@ async fn reputation_measures() {
                     .map(|account| SpamPrepareAccount {
                         account: account.clone(),
                         reputation: (0..known).map(hash).collect(),
-                        replies: Vec::new(),
                     })
                     .collect(),
+                replies: Vec::new(),
                 sender: Some(SpamSender {
                     address: Some("paul@ailleurs.test".to_string()),
                     domain: Some("ailleurs.test".to_string()),
@@ -1145,7 +1149,7 @@ async fn reputation_measures() {
                     .await
                     .expect("préparation");
                 times.push(started.elapsed());
-                assert_eq!(prepared.accounts[0].reputation.len(), known);
+                assert_eq!(prepared.reputation.len(), known * size);
             }
             times.sort();
             println!(

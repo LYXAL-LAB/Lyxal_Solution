@@ -8,6 +8,7 @@
 use lyxal_surreal::{SurrealValue, Value};
 
 use super::message::{MessageEnvelope, SortKeyFields};
+use super::quarantine::QuarantineReason;
 use super::types::{MailDatetime, MailRecordId, MailValue};
 use crate::auth::{DkimResult, DmarcResult, IprevResult, SpfResult};
 
@@ -119,7 +120,7 @@ pub enum SpamVerdictKind {
     Ham,
     /// Message jugé indésirable (rangé dans « Junk » par défaut, mot-clé `$junk`).
     Junk,
-    /// Message retenu en quarantaine puis libéré par son titulaire.
+    /// Message retenu en quarantaine ; gardé par le message inscrit à sa libération.
     Quarantine,
     /// Message non analysé (anti-spam coupé, adresse de rapport, route locale sans analyse).
     NotScanned,
@@ -249,6 +250,9 @@ pub enum SpecialUse {
 /// deux fois reçoit une seule inscription (drapeaux et mots-clés réunis).
 #[derive(Debug, Clone, PartialEq, Eq, Default, SurrealValue)]
 pub struct DeliveryTarget {
+    /// Message retenu en quarantaine, hors de tout dossier ; exclusif des autres champs et des
+    /// autres cibles.
+    pub quarantine: Option<QuarantineReason>,
     /// Dossier du compte (`mail_mailbox:<clé>`).
     pub mailbox: Option<String>,
     /// Rôle SPECIAL-USE (`:specialuse` de la RFC 8579).
@@ -273,6 +277,14 @@ pub struct DeliveryTarget {
 }
 
 impl DeliveryTarget {
+    /// Quarantaine du compte (lot 11), pour `reason`.
+    pub fn quarantine(reason: QuarantineReason) -> Self {
+        Self {
+            quarantine: Some(reason),
+            ..Self::default()
+        }
+    }
+
     /// Dossier désigné par son rôle, sans drapeau.
     pub fn special_use(role: SpecialUse) -> Self {
         Self {
@@ -408,6 +420,8 @@ pub struct DeliveryItemResult {
     /// Message écarté par un filtre (aucun dossier) : rien n'a été inscrit.
     #[surreal(default)]
     pub discarded: bool,
+    /// Message retenu en quarantaine : fiche écrite, aucun message inscrit.
+    pub quarantine: Option<MailRecordId>,
     /// Message déjà remis et refusé par le filtre Sieve à la première remise : raison du refus.
     pub rejected: Option<String>,
     /// Erreur de l'élément ; les autres éléments du lot ne sont pas annulés.
@@ -432,4 +446,6 @@ pub struct DeliveriesPurged {
     pub spam_samples_removed: i64,
     /// Fiches de réputation sans écriture depuis 365 jours retirées (lot 11).
     pub spam_reputation_removed: i64,
+    /// Fiches de quarantaine échues retirées, avec leur contenu si nul autre ne le lit (lot 11).
+    pub quarantine_removed: i64,
 }
