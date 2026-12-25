@@ -4556,7 +4556,7 @@ exclus. *Événements* — aucun. *Cryptographie* — inchangée, vérification 
 dette* — versions `0.1.0`, aucun alias. *Validation CTO* — obtenue le
 2026-12-25 (délégation).
 
-### 17.36. Lot M4 : choix fermé d'hôtes par connexion (fait) — décisions hors plan à valider par le CTO
+### 17.36. Lot M4 : choix fermé d'hôtes par connexion (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 **Besoin.** Intercom, SendGrid et Typeform n'étaient joignables qu'à leur adresse des États-Unis, alors
 que les clients de Lyxal sont en Europe. L'étiquette d'adresse du lot A2 ne remplace qu'un label
@@ -4618,7 +4618,7 @@ les données, la personne la choisit) :
 Connecteur d'essai `test_region` (3 opérations). Catalogue : 110 connecteurs dont 8 d'essai, 18 168
 opérations déclarées.
 
-Décisions hors plan, à valider par le CTO :
+Décisions hors plan, validées par le CTO le 2026-12-25 (délégation) :
 
 1. **Hôtes complets seulement** : pas de texte partiel (`{region.suffixe}` collé à un nom). Une seule
    forme, contrôlée hôte par hôte.
@@ -4652,9 +4652,9 @@ recherche plein texte, similarité, requêtes en direct, historique, séquences,
 commentées, sous 300 lignes, appelées par `tests/connectors/test_region.test.surql` ; aucun `THROW`.
 *Rust* — aucun `panic!`, aucun client HTTP. *Erreurs* — aucun code nouveau ; aucune valeur saisie dans une
 erreur. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — une seule forme, aucun alias,
-aucune migration ajoutée. *Validation CTO* — **à obtenir**.
+aucune migration ajoutée. *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
-### 17.37. Lot C10 b : Zoho CRM, Mailgun et Chargebee — décisions hors plan à valider par le CTO
+### 17.37. Lot C10 b : Zoho CRM, Mailgun et Chargebee — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C10 b », « Décisions prises au lot
 C10 b »), `CONNECTORS.md` (§5, §11, §13) et `ROADMAP.md` (« Compléments du lot C10 b »). Ni
@@ -4666,7 +4666,7 @@ Bilan : `zoho_crm` (82 opérations, 7 services, 181 exclues), `mailgun` (118, 9 
 et `chargebee` (377, 16 services, 143 exclues), un cas enregistré par opération, rejoué
 (`recorded_cases_lot_c10_b`). Catalogue : 113 connecteurs dont 8 d'essai, 18 745 opérations déclarées.
 
-Décisions hors plan, à valider par le CTO :
+Décisions hors plan, validées par le CTO le 2026-12-25 (délégation) :
 
 1. **Zoho CRM, écritures** : un seul élément par appel, son code lu ; un refus rendu dans un `2xx` donne
    `CONNECT_REMOTE_REJECTED`. Aucune opération sur plusieurs éléments.
@@ -4709,7 +4709,7 @@ paquets sont lus par les tables et fonctions existantes ; rien d'autre à évalu
 suis-je » en fonctions pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* —
 contrôle du paquet et constantes des paquets embarqués ; aucun `panic!`. *Erreurs* — aucun code
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun
-alias. *Validation CTO* — **à obtenir**.
+alias. *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

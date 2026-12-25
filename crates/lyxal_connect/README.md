@@ -2254,7 +2254,7 @@ bibliothèques l'emploient) ; Chargebee — écriture de `group_by`, répété c
 Zoho CRM — révocation en formulaire, comme sa bibliothèque officielle, `prompt=consent` à chaque
 autorisation, portée des étiquettes.
 
-## Décisions prises au lot C10 b, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C10 b, absentes du plan (validées par le CTO le 2026-12-25, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
