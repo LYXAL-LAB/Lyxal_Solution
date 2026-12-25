@@ -30,7 +30,7 @@
         AND array::all($pkg.operations, |$o| $o.scopes == ["apidata"] AND $o.http.base_url IS NONE)
         -- Une seule liste paginée par le transport : la recherche des dossiers d'un cabinet (page, size)
         AND array::filter($pkg.operations, |$o| $o.pagination IS NOT NONE).id == ["company_folder_search"]
-        AND ($op("company_folder_search")).pagination == { style: "page_number", param: "page", size: "input.size" }
+        AND ($op("company_folder_search")).pagination == { style: "page_number", param: "page" }
         -- Effets que la méthode ne dit pas : GET qui écrivent, POST qui calcule
         AND ($op("folder_unarchive")).http.method = "GET" AND ($op("folder_unarchive")).effect = "write"
         AND ($op("folder_archived_delete")).http.method = "GET" AND ($op("folder_archived_delete")).effect = "write"

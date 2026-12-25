@@ -414,7 +414,7 @@ Renouvellement : tâche `connect.webhook_renew` (toutes les heures), abonnements
    compté pour la sonde, journalisé avec le seul code et le réseau masqué de l'expéditeur ;
 6. défi `url_verification` de Slack renvoyé en texte et défi `endpoint.url_validation` de Zoom
    (après la vérification) ; message `sync` de Google accepté sans être rangé ;
-7. corps : objet JSON (vide : `{}` ; sinon `400`), formulaire encodé (`body_format: "form"`,
+7. corps : objet JSON (vide : `{}` ; sinon `400`), tableau JSON si `items` vaut `""` (lot F5), formulaire encodé (`body_format: "form"`,
    Twilio : rangé en objet de textes), ou lot d'éléments au pointeur `items`
    (Microsoft) ; pour chaque élément : identifiant (pointeur, en-têtes déclarés, sinon empreinte
    SHA-256), type, compte routé d'un webhook d'application, en-têtes gardés ; notifications de cycle
@@ -1188,7 +1188,8 @@ aucun code d'erreur nouveau ; `lyxal_crypto` et `lyxal_core` ne sont pas touché
   Contrôlé par `ConnectorPackage` et par `fn::connect_definition_check` (moteur du Core,
   `CONNECT_AUTH_MODE_UNSUPPORTED` pour un autre moyen ou une adresse choisie) ; envoyé par
   `lyxal_outbound::auth::oauth2::client_credentials` (paramètre `extra`, recontrôlé avant tout
-  envoi). Sans déclaration, la demande est inchangée. Connecteur d'essai `test_auth` : son
+  envoi). Sans déclaration, la demande est inchangée. Un texte fixe du connecteur (`value`) et le moyen
+  `oauth2_code` sont admis depuis le lot F5. Connecteur d'essai `test_auth` : son
   moyen `oauth2_client_credentials` déclare `app_id` (cas `me_get.application`, formulaire et
   `Basic` vérifiés) ; paquet refusé `tests/fixtures/packages_refused/jeton_champ_secret`.
 * **Suppression d'une application** (`Connections::delete_app`, route

@@ -507,7 +507,7 @@ impl OAuthFlow {
         let granted = tokens
             .scope
             .as_deref()
-            .map(|scope| split_scopes(scope))
+            .map(split_scopes)
             .unwrap_or_else(|| consumed.scopes.clone());
         let expires_at = tokens.expires_in.map(|seconds| now_unix() + seconds);
         let stored = OAuthTokens {

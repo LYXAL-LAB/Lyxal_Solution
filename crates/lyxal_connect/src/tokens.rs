@@ -653,7 +653,7 @@ impl TokenSource {
         };
         let renewed = self.hold(claim, exchange).await?;
         let rotated = renewed.refresh_token.is_some();
-        let scopes = renewed.scope.as_deref().map(|scope| split_scopes(scope));
+        let scopes = renewed.scope.as_deref().map(split_scopes);
         let expires_at = renewed.expires_in.map(|seconds| now_unix() + seconds);
         let stored = OAuthTokens {
             access_token: renewed.access_token,

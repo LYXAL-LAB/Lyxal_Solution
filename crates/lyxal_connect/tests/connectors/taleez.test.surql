@@ -18,7 +18,7 @@
         AND array::len($pkg.operations) = 38
         AND $pkg.operations.id CONTAINSALL ["job_list", "job_get", "job_create", "job_application_create", "candidate_list", "candidate_create", "candidate_update", "candidate_pool_add", "pool_candidate_list", "recruiter_list", "spontaneous_application_create"]
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE)
-        AND ($op("job_list")).pagination == { style: "page_number", param: "page", size: "input.page_size", start: 0, has_more: "/hasMore" }
+        AND ($op("job_list")).pagination == { style: "page_number", param: "page", start: 0, has_more: "/hasMore" }
         AND ($op("candidate_create")).effect = "write" AND ($op("candidate_list")).effect = "read";
 };
 

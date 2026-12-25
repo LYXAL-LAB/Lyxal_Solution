@@ -18,7 +18,7 @@
         AND $pkg.header.auth == [{ kind: "basic", apply: "basic" }] AND $pkg.header.test.operation = "store_currency_get" AND !$pkg.header.whoami
         -- Boutique à l'adresse choisie par la personne : ni adresse ni hôte dans le paquet
         AND $pkg.header.destination = "user_chosen" AND !$pkg.header.base_url AND !$pkg.header.hosts
-        AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "x-wc-webhook-signature", algorithm: "sha256", encoding: "base64", content: "body" }, secret: "supplied", event_id_headers: ["x-wc-webhook-delivery-id"], event_type_header: "x-wc-webhook-topic", labels: { name: "connect.woocommerce.events" } }]
+        AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "x-wc-webhook-signature", algorithm: "sha256", encoding: "base64", content: "body" }, secret: "supplied", handshake: "webhook_id_ping", event_id_headers: ["x-wc-webhook-delivery-id"], event_type_header: "x-wc-webhook-topic", labels: { name: "connect.woocommerce.events" } }]
         AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
         -- Clé d'une commande et lien de paiement, champs libres des extensions, réglages
         AND array::all(["order_list", "order_get", "order_create", "order_update"], |$id| ($op($id)).output.redact CONTAINSALL ["order_key", "payment_url", "meta_data"])

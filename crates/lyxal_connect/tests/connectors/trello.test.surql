@@ -22,7 +22,7 @@
         AND $pkg.header.auth[0].parts == ["api_key", "token"] AND $pkg.header.auth[0].headers[0].name = "authorization"
         AND array::all($pkg.operations, |$o| object::keys($o.http.query ?? {}) CONTAINSNONE ["key", "token", "tokens", "pluginData"])
         AND $pkg.header.rate_limit == { per_second: 10, level: "connection" }
-        AND $pkg.header.triggers IS NONE
+        AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "x-trello-webhook", algorithm: "sha1", encoding: "base64", content: "body+url" }, secret: "supplied", handshake: "head_ok", event_id: "/action/id", event_type: "/action/type", labels: { name: "connect.trello.events" } }] AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
         AND $pkg.operations.id CONTAINSNONE ["webhook_create", "webhook_update", "token_get", "batch_get"]
         AND ($op("webhook_get")).output.redact == ["callbackURL"]
         -- Adresse qui commente une carte au nom de la personne, clés du calendrier et du courriel

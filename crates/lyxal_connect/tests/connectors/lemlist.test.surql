@@ -40,7 +40,7 @@
         AND ($op("campaign_step_skip")).errors == { style: "http_status" }
         AND ($op("contact_search")).pagination == { style: "offset_limit", param: "offset", size: "input.limit", total: "/total" }
         AND ($op("contact_search")).output == { pointer: "/data", key: "contacts" }
-        AND ($op("inbox_message_list")).pagination == { style: "offset_limit", param: "skip", size: "input.limit" }
+        AND ($op("inbox_message_list")).pagination == { style: "offset_limit", param: "skip" }
         AND ($op("inbox_message_list")).output == { pointer: "/data", key: "messages" }
         AND ($op("deliverability_incident_list")).output == { pointer: "/data/incidents", key: "incidents" }
         AND ($op("signal_agent_history_list")).pagination == { style: "page_number", param: "page", size: "input.limit", items: "/data" }

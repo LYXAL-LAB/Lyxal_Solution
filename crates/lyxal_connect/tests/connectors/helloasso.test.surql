@@ -24,8 +24,8 @@
         AND $pkg.operations.id CONTAINSALL ["checkout_intent_create", "checkout_intent_get", "form_list", "form_get", "order_list", "order_get", "order_cancel", "item_list", "payment_list", "payment_get", "organization_get", "directory_organization_search", "partner_organization_list"]
         AND !($pkg.operations.id CONTAINSANY ["payment_refund", "partner_get", "partner_notification_update"])
         AND array::all($pkg.operations, |$o| $o.http.base_url IS NONE)
-        AND ($op("payment_list")).pagination == { style: "page_number", param: "pageIndex", size: "input.page_size", start: 1 }
-        AND ($op("item_list")).pagination == { style: "page_number", param: "pageIndex", size: "input.page_size", start: 1 }
+        AND ($op("payment_list")).pagination == { style: "page_number", param: "pageIndex", start: 1 }
+        AND ($op("item_list")).pagination == { style: "page_number", param: "pageIndex", start: 1 }
         AND ($op("directory_organization_search")).pagination == { style: "cursor_param", param: "continuationToken", next: "/pagination/continuationToken", stop_on_empty: true } AND ($op("directory_organization_search")).effect = "read"
         AND ($op("directory_form_search")).pagination == ($op("directory_organization_search")).pagination AND ($op("partner_organization_list")).pagination == ($op("directory_organization_search")).pagination
         AND ($op("directory_organization_search")).output == { pointer: "/data", key: "organizations" }

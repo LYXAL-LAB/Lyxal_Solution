@@ -406,3 +406,16 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
 -- test: aucune table lisible ni modifiable sous l'identité sans droits
 -- en tant que: runner
 RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_package) == [];
+
+-- test: aide interne : page suivante ou fin de liste au-delà du rang que le service refuse
+-- en tant que: runner
+{
+    LET $pages = { style: "page_number", param: "page", declared_start: 1, max_rank: 100 };
+    LET $offsets = { style: "offset_limit", param: "offset", size: 20, max_rank: 100, total: "/total" };
+    LET $p = |$page: any, $total: any| { response: { body: { total: $total } }, input: { per_page: 25 }, page: $page, language: "fr" };
+    RETURN !fn::connect_declared_beyond(object::extend($pages, { size: "input.per_page" }), $p({ page: 3 }, NONE), [], { page: 4 })
+        AND fn::connect_declared_beyond(object::extend($pages, { size: "input.per_page" }), $p({ page: 4 }, NONE), [], { page: 5 })
+        AND !fn::connect_declared_beyond($offsets, $p({ offset: 60 }, 400), [], { offset: 80 })
+        AND fn::connect_declared_beyond($offsets, $p({ offset: 80 }, 100), [], NONE)
+        AND !fn::connect_declared_beyond($offsets, $p({ offset: 40 }, 60), [], NONE);
+};
