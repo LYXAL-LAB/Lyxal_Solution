@@ -9,10 +9,9 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 14b — Fuseaux et récurrences | Noms IANA et Windows, `VTIMEZONE` propres ; `RRULE`, `RDATE`, `EXDATE`, `RECURRENCE-ID` ; développement par fenêtre sous budget ; bornes d'une série, ajoutées à la projection | Stalwart `calcard` (`common/timezone.rs`, `icalendar/dates.rs`, `datecalc`) | — |
 | 14c — vCard | 2.1, 3.0 et 4.0 lus, 3.0 et 4.0 écrits ; conversion ; groupes ; projections | Stalwart `calcard/vcard` | — |
 | 14d — XML borné | Lecteur, écrivain, noms, valeurs conservées | Stalwart `dav-proto/parser` (modèle) | — |
-| 14e — Conformité | Corpus et oracle, fuzzing long, mesures | CalDAVTester, sabre/vobject | 14b à 14d |
+| 14e — Conformité | Corpus et oracle, fuzzing long, mesures | CalDAVTester, sabre/vobject | 14c, 14d |
 | 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1, 3, 14 |
 | 16 — CalDAV | Rapports CalDAV, propriétés Apple, restitution à l'octet près | Stalwart `dav/calendar` | lot 15 |
 | 17 — Tâches, partage, disponibilités | Droits complets, délégation, `free-busy-query` | idem ; RustiCal | lot 16 |
@@ -29,7 +28,7 @@ qui concernent le courrier.
 
 ## Après le programme
 
-Stockage de fichiers WebDAV (Stalwart `dav/file`), sur `lyxal_storage` ; WebDAV-Push
+Calendriers non grégoriens (`RSCALE`, RFC 7529), si un besoin réel apparaît. Stockage de fichiers WebDAV (Stalwart `dav/file`), sur `lyxal_storage` ; WebDAV-Push
 (brouillon) ; service de fuseaux RFC 7808.
 
 ## Essais réels à faire

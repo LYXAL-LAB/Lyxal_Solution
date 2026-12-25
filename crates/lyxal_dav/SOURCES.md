@@ -63,6 +63,13 @@ Fichiers absents de ce tableau : écrits pour Lyxal. Chaque lot ajoute ses ligne
 | `src/ical/model.rs`, `src/ical/parse.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/icalendar/mod.rs`, `parser.rs` | modèle : composants à plat, lecture | 14a |
 | `src/text/head.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/tokenizer.rs` | modèle : guillemets et accent circonflexe des paramètres | 14a |
 | `src/text/write.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/writer.rs` | modèle : repli des lignes | 14a |
+| `src/tz/names.rs` | Stalwart, données d'Unicode (CLDR `windowsZones`) et numéros `CdoTimeZoneId` d'Exchange | `3adead9` | idem ; données CLDR sous `Unicode-3.0` (`LICENSES/Unicode-3.0.txt`) | `crates/calcard/src/common/timezone.rs` | porté : 303 noms et 75 numéros de fuseaux | 14b |
+| `src/tz/resolve.rs`, `src/tz/custom.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/timezone.rs`, `crates/calcard/src/icalendar/timezone.rs` | modèle : ordre des recherches d'un `TZID`, fuseau propre | 14b |
+| `src/recur/` | Stalwart | `3adead9` | idem | `crates/calcard/src/icalendar/dates.rs`, `crates/calcard/src/datecalc/` | modèle : maîtres, exceptions, `RANGE=THISANDFUTURE` ; le calcul des règles est écrit pour Lyxal | 14b |
+
+`src/civil.rs` suit les algorithmes de calendrier publiés par Howard Hinnant (domaine public), écrits
+ici en Rust. La base IANA vient de `jiff-tzdb` (domaine public). `python-dateutil` (BSD-3-Clause ou
+Apache-2.0) sert d'oracle hors du dépôt : aucun code n'en est repris.
 
 Les fichiers `tests/fixtures/ical/*.ics` sont écrits pour Lyxal : ils imitent la forme des
 fichiers d'Apple, d'Outlook, d'Exchange, de Google et d'Evolution, avec des noms fictifs

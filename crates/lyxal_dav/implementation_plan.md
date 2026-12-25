@@ -1,8 +1,8 @@
 # Plan d'implémentation — lot 14 : formats agenda et contact (`lyxal_dav`)
 
 **État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation).
-**Sous-lot 14a réalisé** ; 14b à 14e à venir. Écarts et décisions hors plan du 14a : §17,
-validés. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
+**Sous-lots 14a et 14b réalisés** ; 14c à 14e à venir. Écarts et décisions hors plan : 14a au §17,
+validés ; 14b au §18, **à valider**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
 
 Crate touché : `lyxal_dav` (créé au 14a, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
 (membre), `deny.toml` (exception déjà préparée en commentaire), `scripts/sources/fetch_sources.sh`
@@ -698,9 +698,7 @@ dit ce que chaque possibilité **exige des formats**, pour ne pas y revenir au l
   changements publics.
 * Comportement actuel d'iOS et de macOS devant une carte convertie ou un `VTIMEZONE` réduit :
   inconnu.
-* Licence de la table des noms de Windows (données CLDR d'Unicode reprises par la source) : mention
-  à relever à 14b.
-* `python-dateutil` comme oracle : choisi de mémoire, non essayé.
+* `python-dateutil` comme oracle : essayé à 14b (relevés au `README.md`).
 
 ---
 
@@ -762,3 +760,33 @@ visés, relecture comprise).
 **Laissé** : à 14b, tout ce qui interprète un `TZID` ou une règle (dont les cas du §11.2 sur les
 fuseaux, `DTSTART` hors de la règle, l'heure d'été, les séries anciennes) et `bounds` dans la
 projection ; à 14e, les essais transposés de `sabre-io/vobject` et une heure de fuzzing par cible.
+
+---
+
+## 18. Sous-lot 14b : décisions hors plan, à valider
+
+| N° | Sujet | Choix fait |
+| :- | :--- | :--- |
+| **HB1** | Moteur des règles écrit, non porté | `datecalc` (2 278 lignes) reste le modèle ; un moteur court calcule directement les dates du n-ième intervalle. L'avance directe est donc la même opération que l'énumération, pour toutes les combinaisons sauf `COUNT`, compté depuis le début. Prouvé par la propriété 4 (1 100 000 séries) |
+| **HB2** | Budget donné aussi à `resolve` | un `VTIMEZONE` propre est calculé une fois, de 1900 à 2200, sur le budget de la requête, et non fenêtre par fenêtre ; au-delà de 4 096 changements, le fuseau est inconnu |
+| **HB3** | Noms préfixés | tout préfixe `/registre/…/Zone/Ville` est accepté, et non une liste ; `(UTC+01:00) nom` aussi |
+| **HB4** | `BYWEEKNO` sans `BYDAY` | jour de la semaine du début (RFC 5545 §3.3.10), là où Stalwart et `dateutil` rendent la semaine entière |
+| **HB5** | Règles permises mais inhabituelles | parties que la norme interdit ensemble : lues comme des filtres et signalées (`UnusualRule`) ; rang de `BYDAY` hors d'un mois ou d'une année ignoré ; seconde 60 lue 59 ; `SKIP` respecté. Règle horaire d'une date sans heure : ignorée (`InvalidRule`) |
+| **HB6** | Règles horaires et plus courtes | avancent en heure d'horloge ; deux heures sautées qui tombent au même instant ne font qu'une occurrence |
+| **HB7** | `UNTIL` en UTC d'une série sans fuseau | comparé à l'heure d'horloge : sinon la fin dépendrait du lecteur et sortirait des bornes |
+| **HB8** | Fuseau inconnu et bornes | bornes élargies de deux jours, série calculée comme sans fuseau : justes quel que soit le fuseau de l'agenda. Dates avec fuseau : deux heures de marge |
+| **HB9** | Identité d'une occurrence | `Occurrence::recurrence_id` est un `ZonedMoment` ; pas de type `InstanceId`. Une heure sautée est rendue normalisée (03:30) ; les autres dates de la série gardent l'heure écrite. Sans fuseau, la date d'origine garde l'heure écrite, pour ne pas dépendre du lecteur |
+| **HB10** | Durées | `DTEND` : temps écoulé (RFC 5545 §3.8.5.3) ; `DURATION` : jours d'horloge et heures exactes. Journée entière finissant le jour même : un jour, signalé |
+| **HB11** | Diagnostics ajoutés | `MissingStart` (aucune occurrence, recouvrement inconnu, bornes extrêmes), `InvalidRule`, `UnusualRule` |
+| **HB12** | Plus de quatre règles | les quatre premières, `complete` faux, série dite sans fin |
+| **HB13** | `overlaps` | tables de la RFC 4791 §9.9, y compris `COMPLETED` et `CREATED` d'une tâche et les périodes d'un `VFREEBUSY` |
+| **HB14** | Alarmes | date fixe : une seule sonnerie pour la série ; `REPEAT` exige une `DURATION` positive ; 3 000 au plus ; occurrences annulées et alarmes acquittées laissées à l'appelant |
+| **HB15** | `VTIMEZONE` écrit | 60 ans pour une série sans fin ; règle annuelle seulement si le moteur la vérifie, dates (`RDATE`) sinon ; toujours un `STANDARD` |
+| **HB16** | Exception dont la date est aussi dans `EXDATE` | rendue : l'exception est écrite, elle l'emporte |
+| **HB17** | Licence de la table de Windows | données CLDR sous `Unicode-3.0` : texte ajouté à `LICENSES/`, mention au registre |
+
+**Objectifs du §12 mesurés à 14b** : tous tenus (relevés au `README.md`). Budget gardé à 2 000 000
+d'unités : une requête hostile l'épuise en 36 ms, tout le corpus y tient sans difficulté.
+
+**Laissé à 14e** : essais transposés de `sabre-io/vobject`, une heure de fuzzing par cible, exports
+réels (P11).
