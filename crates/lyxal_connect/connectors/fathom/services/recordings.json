@@ -1,0 +1,68 @@
+{
+  "operations": [
+    {
+      "id": "recording_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé d'une réunion",
+        "en": "Get summary"
+      },
+      "input": {
+        "fields": {
+          "recording_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recordings",
+          "input.recording_id",
+          "summary"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "recording_transcript_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la transcription d'une réunion",
+        "en": "Get transcript"
+      },
+      "input": {
+        "fields": {
+          "recording_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "recordings",
+          "input.recording_id",
+          "transcript"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

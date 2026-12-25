@@ -1,0 +1,198 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur tally (lot C11 b ; plan
+# §17.39). API de Tally (formulaires, questions, réponses, espaces de travail, dossiers, mesures,
+# webhooks), générée depuis la description OpenAPI de sa documentation, non recopiée ici, puis
+# relue (plan §6.3). Pour la relire : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/tally --spec <fichier>
+
+# Opération écrite à la main (functions/tally.surql) : essai et « qui suis-je » (GET /users/me)
+keep = ["user_whoami"]
+
+[connector]
+id = "tally"
+version = "0.1.0"
+stability = "beta"
+categories = ["forms"]
+documentation = "https://developers.tally.so/api-reference/introduction"
+base_url = "https://api.tally.so"
+
+[source]
+download = "https://developers.tally.so/api-reference/openapi.json"
+license = "la description nomme « MIT » sans en joindre le texte ni le titulaire : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Clé d'API de la personne. Tally ne documente aucun parcours OAuth.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# 100 requêtes par minute
+[rate_limit]
+per_second = 1
+level = "connection"
+
+[errors]
+style = "http_status"
+
+# Version datée de l'API
+[headers]
+"tally-version" = "2025-02-01"
+
+[exclude]
+"GET /users/me" = "écrite à la main (user_whoami) : seuls l'identifiant et le nom de la personne sont rendus"
+"GET /organizations/{organizationId}/users" = "personnes et invitations de l'organisation : administration, dans Tally"
+"DELETE /organizations/{organizationId}/users/{userId}" = "personnes et invitations de l'organisation : administration, dans Tally"
+"GET /organizations/{organizationId}/invites" = "personnes et invitations de l'organisation : administration, dans Tally"
+"POST /organizations/{organizationId}/invites" = "personnes et invitations de l'organisation : administration, dans Tally"
+"DELETE /organizations/{organizationId}/invites/{inviteId}" = "personnes et invitations de l'organisation : administration, dans Tally"
+"POST /webhooks" = "reçoit l'adresse de rappel, le secret de signature et les en-têtes du webhook : à créer dans Tally, puis à saisir au point d'arrivée"
+"PATCH /webhooks/{webhookId}" = "reçoit l'adresse de rappel, le secret de signature et les en-têtes du webhook"
+"GET /webhooks/{webhookId}/events" = "rend l'adresse de rappel et les remises entières (réponses au formulaire, adresses des fichiers)"
+"POST /webhooks/{webhookId}/events/{eventId}" = "rejoue une remise lue par la liste des remises, exclue"
+
+[[services.pattern]]
+pattern = '^\S+ /forms/\{formId\}/submissions'
+service = "submissions"
+
+[[services.pattern]]
+pattern = '^\S+ /forms/\{formId\}/analytics'
+service = "analytics"
+
+[[services.pattern]]
+pattern = '^\S+ /forms'
+service = "forms"
+
+[[services.pattern]]
+pattern = '^\S+ /workspaces'
+service = "workspaces"
+
+[[services.pattern]]
+pattern = '^\S+ /webhooks'
+service = "webhooks"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.forms]
+fr = "Formulaires"
+en = "Forms"
+
+[services.labels.submissions]
+fr = "Réponses"
+en = "Submissions"
+
+[services.labels.analytics]
+fr = "Mesures"
+en = "Analytics"
+
+[services.labels.workspaces]
+fr = "Espaces de travail et dossiers"
+en = "Workspaces and folders"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Questions du formulaire à lire par form_question_list
+[output.operations]
+form_submission_list = { pointer = "/submissions", key = "submissions" }
+
+# Mot de passe d'un formulaire : ni saisi ni rendu
+[inputs.body_omitted]
+"POST /forms" = ["settings/password"]
+"PATCH /forms/{formId}" = ["settings/password"]
+"PATCH /forms/{formId}/blocks" = ["settings/password"]
+
+# Adresses signées d'une réponse (aperçu, PDF, fichiers déposés et signatures ; formattedAnswer les
+# reprend en texte), mot de passe d'un formulaire, secret, en-têtes et adresse de rappel d'un webhook
+[secrets]
+redact = ["password", "previewUrl", "pdfUrl", "signingSecret", "httpHeaders"]
+
+[secrets.operations]
+form_submission_list = ["formattedAnswer", "/**/answer/*/url"]
+form_submission_get = ["formattedAnswer", "/**/answer/*/url"]
+webhook_list = ["url"]
+
+# Écritures à effet réel : un formulaire peut être publié et envoyer ses réponses par courriel
+[writes]
+sensitive = ["form_create", "form_update", "form_block_update"]
+
+[pagination.operations]
+workspace_list = { style = "page_number", param = "page", has_more = "/hasMore" }
+
+[cases]
+auth = "bearer"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[labels_fr]
+form_block_list = "Lister les blocs d'un formulaire"
+form_block_update = "Remplacer les blocs d'un formulaire"
+form_create = "Créer un formulaire"
+form_delete = "Mettre un formulaire à la corbeille"
+form_dimensions_get = "Lire la répartition des visites d'un formulaire"
+form_drop_off_get = "Lire les abandons d'un formulaire question par question"
+form_get = "Lire un formulaire"
+form_list = "Lister les formulaires"
+form_metrics_get = "Lire les mesures d'un formulaire"
+form_question_list = "Lister les questions d'un formulaire"
+form_question_update = "Modifier le titre d'une question"
+form_submission_counts_get = "Lire le nombre de réponses d'un formulaire dans le temps"
+form_submission_delete = "Supprimer une réponse à un formulaire"
+form_submission_get = "Lire une réponse à un formulaire"
+form_submission_list = "Lister les réponses à un formulaire"
+form_update = "Modifier un formulaire"
+form_visit_counts_get = "Lire le nombre de visites d'un formulaire dans le temps"
+webhook_delete = "Supprimer un webhook"
+webhook_list = "Lister les webhooks"
+workspace_create = "Créer un espace de travail"
+workspace_delete = "Supprimer un espace de travail et ses formulaires"
+workspace_folder_create = "Créer un dossier dans un espace de travail"
+workspace_folder_delete = "Supprimer un dossier et ses sous-dossiers"
+workspace_folder_list = "Lister les dossiers d'un espace de travail"
+workspace_folder_update = "Renommer ou déplacer un dossier"
+workspace_get = "Lire un espace de travail"
+workspace_list = "Lister les espaces de travail"
+workspace_update = "Renommer un espace de travail"
+
+[labels_en]
+form_dimensions_get = "Read a form's visitor breakdowns"
+form_drop_off_get = "Read a form's drop-off per question"
+form_metrics_get = "Read a form's metrics"
+form_submission_counts_get = "Read a form's submission counts over time"
+form_visit_counts_get = "Read a form's visit counts over time"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /forms/{formId}" = "form_delete"
+"DELETE /forms/{formId}/submissions/{submissionId}" = "form_submission_delete"
+"DELETE /webhooks/{webhookId}" = "webhook_delete"
+"DELETE /workspaces/{workspaceId}" = "workspace_delete"
+"DELETE /workspaces/{workspaceId}/folders/{id}" = "workspace_folder_delete"
+"GET /forms" = "form_list"
+"GET /forms/{formId}" = "form_get"
+"GET /forms/{formId}/analytics/dimensions" = "form_dimensions_get"
+"GET /forms/{formId}/analytics/drop-off" = "form_drop_off_get"
+"GET /forms/{formId}/analytics/metrics" = "form_metrics_get"
+"GET /forms/{formId}/analytics/submissions" = "form_submission_counts_get"
+"GET /forms/{formId}/analytics/visits" = "form_visit_counts_get"
+"GET /forms/{formId}/blocks" = "form_block_list"
+"GET /forms/{formId}/questions" = "form_question_list"
+"GET /forms/{formId}/submissions" = "form_submission_list"
+"GET /forms/{formId}/submissions/{submissionId}" = "form_submission_get"
+"GET /webhooks" = "webhook_list"
+"GET /workspaces" = "workspace_list"
+"GET /workspaces/{workspaceId}" = "workspace_get"
+"GET /workspaces/{workspaceId}/folders" = "workspace_folder_list"
+"PATCH /forms/{formId}" = "form_update"
+"PATCH /forms/{formId}/blocks" = "form_block_update"
+"PATCH /forms/{formId}/questions/{questionId}" = "form_question_update"
+"PATCH /workspaces/{workspaceId}" = "workspace_update"
+"PATCH /workspaces/{workspaceId}/folders/{id}" = "workspace_folder_update"
+"POST /forms" = "form_create"
+"POST /workspaces" = "workspace_create"
+"POST /workspaces/{workspaceId}/folders" = "workspace_folder_create"

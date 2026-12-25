@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "form_id": "exemple",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/forms/exemple/submissions",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "tally-version": "2025-02-01"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

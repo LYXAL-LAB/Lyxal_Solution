@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/webhooks",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "tally-version": "2025-02-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "webhooks": [
+        {
+          "id": "exemple",
+          "formId": "exemple",
+          "url": "exemple",
+          "signingSecret": "exemple",
+          "httpHeaders": [
+            {}
+          ],
+          "eventTypes": [
+            "FORM_RESPONSE"
+          ],
+          "externalSubscriber": "exemple",
+          "isEnabled": false,
+          "lastSyncedAt": "2026-01-15T10:00:00Z",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "page": 2,
+      "limit": 2,
+      "hasMore": true,
+      "totalCount": 2
+    }
+  },
+  "output": {
+    "webhooks": [
+      {
+        "id": "exemple",
+        "formId": "exemple",
+        "eventTypes": [
+          "FORM_RESPONSE"
+        ],
+        "externalSubscriber": "exemple",
+        "isEnabled": false,
+        "lastSyncedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

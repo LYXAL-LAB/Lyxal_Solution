@@ -1,0 +1,541 @@
+{
+  "operations": [
+    {
+      "id": "email_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les boîtes d'envoi",
+        "en": "List sending email accounts"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-accounts"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une boîte d'envoi",
+        "en": "Get a sending email account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-accounts",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_account_health_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état de santé d'une boîte d'envoi",
+        "en": "Get an email account's health report"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-accounts",
+          "input.id",
+          "health-report"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_account_sequence_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les séquences qui utilisent une boîte d'envoi",
+        "en": "List the sequences using an email account"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-accounts",
+          "input.id",
+          "sequences"
+        ],
+        "query": {
+          "include_archived": "input.include_archived",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_account_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'usage d'une boîte d'envoi",
+        "en": "Get an email account's usage"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-accounts",
+          "input.id",
+          "usage"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "message_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les messages envoyés et reçus",
+        "en": "List messages sent and received"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "outgoing",
+                    "incoming"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "read": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "replied": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "bounced": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unsubscribed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "out_of_office": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sequence_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "email_account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sent_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "sent_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "received_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "received_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "messages"
+        ],
+        "query": {
+          "status": "input.status",
+          "direction": "input.direction",
+          "read": "input.read",
+          "replied": "input.replied",
+          "bounced": "input.bounced",
+          "unsubscribed": "input.unsubscribed",
+          "out_of_office": "input.out_of_office",
+          "lead_id": "input.lead_id",
+          "sequence_id": "input.sequence_id",
+          "email_account_id": "input.email_account_id",
+          "sent_after": "input.sent_after",
+          "sent_before": "input.sent_before",
+          "received_after": "input.received_after",
+          "received_before": "input.received_before",
+          "q": "input.q",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/messages",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un courriel",
+        "en": "Send an email"
+      },
+      "input": {
+        "fields": {
+          "email_account_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 250
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200000
+                }
+              }
+            ],
+            "required": true
+          },
+          "message_format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "html"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "messages"
+        ],
+        "body": {
+          "json": {
+            "email_account_id": "input.email_account_id",
+            "lead_id": "input.lead_id",
+            "to": "input.to",
+            "subject": "input.subject",
+            "body": "input.body",
+            "message_format": "input.message_format"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

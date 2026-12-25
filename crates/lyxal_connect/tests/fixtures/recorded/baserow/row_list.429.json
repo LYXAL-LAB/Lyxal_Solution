@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "table_id": 7,
+    "size": 100,
+    "filters": "{\"filter_type\":\"AND\",\"filters\":[{\"field\":1,\"type\":\"contains\",\"value\":\"Chantier\"}],\"groups\":[]}"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/database/rows/table/7/",
+    "query": {
+      "filters": "{\"filter_type\":\"AND\",\"filters\":[{\"field\":1,\"type\":\"contains\",\"value\":\"Chantier\"}],\"groups\":[]}",
+      "size": "100"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

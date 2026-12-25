@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "id": 1,
+    "emails": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/campaigns/1/recipients",
+    "query": {},
+    "body_json": {
+      "emails": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "recipients_added": 0,
+        "skipped_recipients": [
+          {
+            "email": "client@exemple.test",
+            "reason": "duplicate"
+          }
+        ]
+      },
+      "meta": {
+        "params": {}
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

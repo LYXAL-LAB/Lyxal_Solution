@@ -1,0 +1,538 @@
+{
+  "operations": [
+    {
+      "id": "leads_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les listes de prospects",
+        "en": "List leads lists"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads_lists"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/leads_lists",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une liste de prospects",
+        "en": "Create a leads list"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "leads_list_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "static",
+                    "dynamic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "leads_lists"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "leads_list_folder_id": "input.leads_list_folder_id",
+            "type": "input.type",
+            "filters": "input.filters"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_folder_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dossiers de listes de prospects",
+        "en": "List leads list folders"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads_lists",
+          "folders"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/folders",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier de listes de prospects",
+        "en": "Create a leads list folder"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "374151",
+                    "3489F9",
+                    "10B981",
+                    "F5BA0B",
+                    "EF4444",
+                    "7C3AED",
+                    "F97316",
+                    "E5E7EB",
+                    "B4D9F7",
+                    "BAE6B0",
+                    "FDE68A",
+                    "FBD0D0",
+                    "D4C4F8",
+                    "FFD79B"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "leads_lists",
+          "folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "color": "input.color"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_folder_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un dossier de listes de prospects",
+        "en": "Update a leads list folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "374151",
+                    "3489F9",
+                    "10B981",
+                    "F5BA0B",
+                    "EF4444",
+                    "7C3AED",
+                    "F97316",
+                    "E5E7EB",
+                    "B4D9F7",
+                    "BAE6B0",
+                    "FDE68A",
+                    "FBD0D0",
+                    "D4C4F8",
+                    "FFD79B"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "leads_lists",
+          "folders",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "color": "input.color"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_folder_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un dossier de listes de prospects",
+        "en": "Delete a leads list folder"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "leads_lists",
+          "folders",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une liste de prospects et ses prospects",
+        "en": "Get a leads list and its leads"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "leads_lists",
+          "input.id"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une liste de prospects",
+        "en": "Update a leads list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "leads_list_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "leads_lists",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "leads_list_folder_id": "input.leads_list_folder_id",
+            "filters": "input.filters"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "leads_list_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une liste de prospects",
+        "en": "Delete a leads list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "leads_lists",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "hunter",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.hunter.name",
+    "description": "connect.hunter.description"
+  },
+  "categories": [
+    "crm",
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://hunter.io/api-documentation/v2",
+  "hosts": {
+    "exact": [
+      "api.hunter.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.hunter.io/v2",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "header",
+      "header": "x-api-key"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche d'adresses et d'entreprises",
+        "en": "Email and company search"
+      }
+    },
+    {
+      "id": "enrichment",
+      "labels": {
+        "fr": "Enrichissement",
+        "en": "Enrichment"
+      }
+    },
+    {
+      "id": "leads",
+      "labels": {
+        "fr": "Prospects",
+        "en": "Leads"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes de prospects",
+        "en": "Leads lists"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises suivies",
+        "en": "Tracked companies"
+      }
+    },
+    {
+      "id": "sequences",
+      "labels": {
+        "fr": "Séquences et modèles",
+        "en": "Sequences and templates"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages et boîtes d'envoi",
+        "en": "Messages and email accounts"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte et équipe",
+        "en": "Account and team"
+      }
+    }
+  ]
+}

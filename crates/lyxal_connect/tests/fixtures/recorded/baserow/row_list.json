@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "table_id": 7,
+    "size": 100,
+    "filters": "{\"filter_type\":\"AND\",\"filters\":[{\"field\":1,\"type\":\"contains\",\"value\":\"Chantier\"}],\"groups\":[]}"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/database/rows/table/7/",
+    "query": {
+      "filters": "{\"filter_type\":\"AND\",\"filters\":[{\"field\":1,\"type\":\"contains\",\"value\":\"Chantier\"}],\"groups\":[]}",
+      "size": "100"
+    },
+    "headers": {
+      "authorization": "Token jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1000,
+      "next": null,
+      "previous": null,
+      "results": [
+        {
+          "id": 12,
+          "order": "1.00000000000000000000",
+          "field_1": "Chantier exemple",
+          "field_2": [
+            {
+              "url": "https://media.exemple.test/fichier.png",
+              "thumbnails": {
+                "tiny": {
+                  "url": "https://media.exemple.test/vignette.png",
+                  "width": 21,
+                  "height": 21
+                }
+              },
+              "visible_name": "plan.png",
+              "name": "fichier.png",
+              "size": 229940,
+              "mime_type": "image/png",
+              "is_image": true
+            }
+          ],
+          "field_3": [
+            {
+              "id": 4,
+              "value": "Lot 4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "rows": [
+      {
+        "id": 12,
+        "order": "1.00000000000000000000",
+        "field_1": "Chantier exemple",
+        "field_2": [
+          {
+            "visible_name": "plan.png",
+            "name": "fichier.png",
+            "size": 229940,
+            "mime_type": "image/png",
+            "is_image": true
+          }
+        ],
+        "field_3": [
+          {
+            "id": 4,
+            "value": "Lot 4"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

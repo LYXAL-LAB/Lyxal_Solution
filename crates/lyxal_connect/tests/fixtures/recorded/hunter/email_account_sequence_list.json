@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "id": 1,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/email-accounts/1/sequences",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {}
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 1,
+          "name": "exemple",
+          "status": "exemple",
+          "recipients_allocated": 1,
+          "emails_scheduled": 1
+        }
+      ],
+      "meta": {
+        "total": 1000,
+        "limit": 1,
+        "offset": 1
+      }
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": 1,
+        "name": "exemple",
+        "status": "exemple",
+        "recipients_allocated": 1,
+        "emails_scheduled": 1
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

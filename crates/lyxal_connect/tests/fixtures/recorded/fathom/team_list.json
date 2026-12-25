@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/external/v1/teams",
+    "query": {},
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "limit": 1,
+      "next_cursor": "exemple",
+      "items": [
+        {
+          "name": "Sales",
+          "created_at": "2023-11-10T12:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "teams": [
+      {
+        "name": "Sales",
+        "created_at": "2023-11-10T12:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

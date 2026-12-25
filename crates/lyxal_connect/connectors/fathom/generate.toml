@@ -1,0 +1,117 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur fathom (lot C11 b ; plan
+# §17.39). API publique de Fathom (comptes rendus de réunions : réunions, résumés, transcriptions,
+# équipes, membres, webhooks), générée depuis la description OpenAPI de sa documentation, non
+# recopiée ici, puis relue (plan §6.3). Pour la relire : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/fathom --spec <fichier>
+
+[connector]
+id = "fathom"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developers.fathom.ai/api-reference"
+base_url = "https://api.fathom.ai/external/v1"
+
+[source]
+download = "https://developers.fathom.ai/api-reference/openapi.yaml"
+suffix = ".yaml"
+license = "aucune licence déclarée : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Clé d'API de la personne (réglages de Fathom, « API Access »). OAuth n'est pas offert : aucune
+# opération ne rend l'identité de la personne connectée, et les adresses du parcours ne sont
+# documentées que dans les bibliothèques de Fathom.
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-api-key" },
+]
+
+# 60 requêtes par minute et par personne
+[rate_limit]
+per_second = 1
+level = "connection"
+
+[errors]
+style = "http_status"
+
+[exclude]
+"POST /recordings/{recording_id}/download" = "prépare un fichier rendu par une adresse signée"
+"GET /recordings/{recording_id}/downloads/{download_id}" = "rend les adresses signées de la vidéo et du son"
+"POST /webhooks" = "rend le secret de signature du webhook : à créer dans les réglages de Fathom, puis à saisir au point d'arrivée"
+
+[[services.pattern]]
+pattern = '^GET /(?:meetings|meeting_types)$'
+service = "meetings"
+
+[[services.pattern]]
+pattern = '^GET /recordings/'
+service = "recordings"
+
+[[services.pattern]]
+pattern = '^GET /(?:teams|team_members|users)$'
+service = "teams"
+
+[[services.pattern]]
+pattern = '^DELETE /webhooks/'
+service = "webhooks"
+
+[services.labels.meetings]
+fr = "Réunions"
+en = "Meetings"
+
+[services.labels.recordings]
+fr = "Résumés et transcriptions"
+en = "Summaries and transcripts"
+
+[services.labels.teams]
+fr = "Équipes et membres"
+en = "Teams and members"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[inputs]
+# destination_url : envoi du résumé ou de la transcription à une adresse quelconque, hors de Lyxal
+query_omitted = ["destination_url"]
+
+# Lien de partage (ouvre l'enregistrement sans compte Fathom) et lien d'entrée de la réunion.
+# Restent l'adresse de la réunion dans Fathom (url) et celle d'un passage (recording_playback_url) :
+# la description les distingue du lien de partage (fathom.video/<réunion>, fathom.video/calls/…,
+# contre fathom.video/share/…)
+[secrets]
+redact = ["share_url", "meeting_url"]
+
+[cases]
+auth = "api_key_header"
+
+# Personnes et entreprises des exemples de la description
+[cases.replace]
+"acme.com" = "exemple.test"
+"client.com" = "client.test"
+"alice.johnson@" = "camille@"
+"Alice Johnson" = "Camille Exemple"
+"us02web.zoom.us/j/123456789" = "visio.exemple.test/reunion"
+
+[test]
+operation = "team_list"
+
+[labels_fr]
+meeting_list = "Lister les réunions enregistrées"
+meeting_type_list = "Lister les types de réunion"
+recording_summary_get = "Lire le résumé d'une réunion"
+recording_transcript_get = "Lire la transcription d'une réunion"
+team_list = "Lister les équipes"
+team_member_list = "Lister les membres des équipes"
+user_list = "Lister les personnes du compte et leurs droits"
+webhook_delete = "Supprimer un webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /webhooks/{id}" = "webhook_delete"
+"GET /meeting_types" = "meeting_type_list"
+"GET /meetings" = "meeting_list"
+"GET /recordings/{recording_id}/summary" = "recording_summary_get"
+"GET /recordings/{recording_id}/transcript" = "recording_transcript_get"
+"GET /team_members" = "team_member_list"
+"GET /teams" = "team_list"
+"GET /users" = "user_list"

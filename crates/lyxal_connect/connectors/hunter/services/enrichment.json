@@ -1,0 +1,130 @@
+{
+  "operations": [
+    {
+      "id": "person_company_enrich",
+      "effect": "read",
+      "labels": {
+        "fr": "Enrichir une personne et son entreprise (décompté)",
+        "en": "Enrich a person and their company"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "combined",
+          "find"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "company_enrich",
+      "effect": "read",
+      "labels": {
+        "fr": "Enrichir une entreprise (décompté)",
+        "en": "Enrich a company"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "companies",
+          "find"
+        ],
+        "query": {
+          "domain": "input.domain"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "person_enrich",
+      "effect": "read",
+      "labels": {
+        "fr": "Enrichir une personne (décompté)",
+        "en": "Enrich a person"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "linkedin_handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "people",
+          "find"
+        ],
+        "query": {
+          "email": "input.email",
+          "linkedin_handle": "input.linkedin_handle"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    }
+  ]
+}

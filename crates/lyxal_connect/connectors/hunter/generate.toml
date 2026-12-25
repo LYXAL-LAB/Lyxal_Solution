@@ -1,0 +1,401 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur hunter (lot C11 b ; plan
+# §17.39). API v2 de Hunter : recherche d'adresses professionnelles, enrichissement, prospects,
+# listes, entreprises suivies, séquences de courriels, messages, consommation.
+#
+# La description OpenAPI publiée par Hunter laisse sans schéma le corps des écritures et place la
+# clé d'API dans les corps : la description specs/hunter/openapi.json a été écrite pour ce
+# connecteur à partir de la documentation publique (chemins, noms, types et valeurs admises ; aucun
+# texte ni exemple recopié).
+#
+# Aucun déclencheur : Hunter ne documente pas de signature de ses webhooks.
+#
+# Opérations écrites à la main (functions/hunter.surql) : essai et « qui suis-je » ; vérification
+# d'une adresse, dont une réponse 202 (en cours) ou 222 (échec) n'est pas un résultat
+keep = ["user_whoami", "email_verify"]
+
+[connector]
+id = "hunter"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm", "marketing"]
+documentation = "https://hunter.io/api-documentation/v2"
+base_url = "https://api.hunter.io/v2"
+
+[source]
+path = "../../specs/hunter/openapi.json"
+url = "https://hunter.io/api-documentation/v2 (documentation publique lue le 2026-12-25 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Clé d'API dans l'en-tête X-API-KEY, jamais dans l'adresse
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "header", header = "x-api-key" },
+]
+
+# Limites documentées par opération (5 à 50 par seconde) : la plus basse
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Erreurs : { errors: [{ id, code, details }] }
+[errors]
+style = "json_pointer"
+code = "/errors/0/id"
+
+# Un destinataire à la fois : refusé, il est rendu dans un 201 avec un compte à zéro
+[errors.operations]
+sequence_recipient_add = { style = "success_code", code = "/data/recipients_added", success = 1 }
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[effects]
+"POST /discover" = "read"
+
+[exclude]
+"GET /email-verifier" = "écrite à la main (email_verify) : une vérification en cours (202) ou en échec (222) n'est pas un résultat"
+"GET /account-stats" = "profil de la personne de la clé, déjà lu par account_get"
+"GET /usage/history" = "journal des appels de l'équipe : adresse IP et navigateur des personnes, valeurs cherchées"
+"GET /connected-apps" = "intégrations de l'équipe : administration, dans Hunter"
+"GET /api-keys" = "clés d'API de l'équipe"
+"POST /api-keys" = "rend une clé d'API"
+"PUT /api-keys/{id}" = "clés d'API de l'équipe"
+"DELETE /api-keys/{id}" = "clés d'API de l'équipe"
+"GET /webhooks" = "rend les adresses de rappel, où Hunter conseille de mettre un jeton"
+"GET /webhooks/{id}" = "rend l'adresse de rappel, où Hunter conseille de mettre un jeton"
+"POST /webhooks" = "reçoit l'adresse de rappel ; webhooks sans signature documentée, donc non reçus"
+"PUT /webhooks/{id}" = "reçoit l'adresse de rappel ; webhooks sans signature documentée, donc non reçus"
+"DELETE /webhooks" = "webhooks sans signature documentée, donc non repris"
+"PUT /leads/bulk" = "résultat par prospect rendu dans une réponse 2xx"
+"GET /leads/bulk/exist" = "résultat par adresse rendu dans une réponse 2xx ; lead_lookup lit une adresse"
+"POST /leads/bulk/move" = "traitement différé, rendu sans moyen d'en lire l'issue"
+"POST /leads/bulk/delete" = "suppression en nombre, au résultat partiel rendu dans une réponse 2xx"
+"POST /companies/bulk/move" = "traitement différé, rendu sans moyen d'en lire l'issue"
+"POST /companies/bulk/copy" = "traitement différé, rendu sans moyen d'en lire l'issue"
+"POST /companies/bulk/delete" = "suppression en nombre, au résultat partiel rendu dans une réponse 2xx"
+"POST /companies/bulk/tag" = "traitement différé, rendu sans moyen d'en lire l'issue"
+"DELETE /campaigns/{id}/recipients" = "résultat par destinataire rendu dans une réponse 2xx"
+"POST /sequences/{id}/test" = "envois d'essai différés, rendus sans moyen d'en lire l'issue"
+"PUT /email-accounts/{id}" = "réglages des boîtes d'envoi : administration, dans Hunter"
+"POST /multi-domain-search" = "ne sert qu'à préparer multi-domain-search/reveal, exclue"
+"POST /multi-domain-search/reveal" = "résultat par adresse, décompté, rendu dans une réponse 2xx"
+
+[[services.pattern]]
+pattern = '^(?:POST /discover|GET /domain-search|GET /domains-suggestion|GET /domain-count|GET /email-finder|GET /email-verifier|GET /email-insight|GET /email-count|POST /multi-domain-search|POST /multi-domain-search/reveal)$'
+service = "search"
+
+[[services.pattern]]
+pattern = '^(?:GET /people/find|GET /companies/find|GET /combined/find)$'
+service = "enrichment"
+
+[[services.pattern]]
+pattern = '^(?:GET /leads|POST /leads|PUT /leads|GET /leads/\{id\}|PUT /leads/\{id\}|DELETE /leads/\{id\}|GET /leads/exist|POST /leads/\{id\}/enrich|POST /leads/\{id\}/tags|DELETE /leads/\{id\}/tags/\{tag_id\}|GET /tags|POST /tags|GET /tags/\{id\}|PUT /tags/\{id\}|DELETE /tags/\{id\}|GET /leads_custom_attributes|POST /leads_custom_attributes|PUT /leads_custom_attributes/\{id\}|DELETE /leads_custom_attributes/\{id\}|PUT /leads/bulk|GET /leads/bulk/exist|POST /leads/bulk/move|POST /leads/bulk/delete)$'
+service = "leads"
+
+[[services.pattern]]
+pattern = '^(?:GET /leads_lists|POST /leads_lists|GET /leads_lists/\{id\}|PUT /leads_lists/\{id\}|DELETE /leads_lists/\{id\}|GET /leads_lists/folders|POST /leads_lists/folders|PUT /leads_lists/folders/\{id\}|DELETE /leads_lists/folders/\{id\})$'
+service = "lists"
+
+[[services.pattern]]
+pattern = '^(?:GET /companies|POST /companies|GET /companies/\{id\}|DELETE /companies/\{id\}|GET /company-lists|POST /company-lists|GET /company-lists/\{id\}|PUT /company-lists/\{id\}|DELETE /company-lists/\{id\}|GET /company-lists/\{company_list_id\}/companies|POST /company-lists/\{company_list_id\}/companies|DELETE /company-lists/\{company_list_id\}/companies/\{id\}|GET /company-tags|POST /company-tags|GET /company-tags/\{id\}|PUT /company-tags/\{id\}|DELETE /company-tags/\{id\}|POST /companies/\{company_id\}/tags|DELETE /companies/\{company_id\}/tags/\{tag_id\}|POST /companies/bulk/move|POST /companies/bulk/copy|POST /companies/bulk/delete|POST /companies/bulk/tag)$'
+service = "companies"
+
+[[services.pattern]]
+pattern = '^(?:GET /sequences|POST /sequences|GET /sequences/\{id\}|PUT /sequences/\{id\}|DELETE /sequences/\{id\}|POST /sequences/\{id\}/start|POST /sequences/\{id\}/pause|DELETE /sequences/\{id\}/pause|POST /sequences/\{id\}/archive|GET /sequences/\{id\}/stats|GET /campaigns/\{id\}/recipients|POST /campaigns/\{id\}/recipients|DELETE /campaigns/\{id\}/recipients|GET /sequences/\{sequence_id\}/follow-ups|POST /sequences/\{sequence_id\}/follow-ups|GET /sequences/\{sequence_id\}/follow-ups/\{id\}|PUT /sequences/\{sequence_id\}/follow-ups/\{id\}|DELETE /sequences/\{sequence_id\}/follow-ups/\{id\}|GET /message-templates|POST /message-templates|GET /message-templates/\{id\}|PUT /message-templates/\{id\}|DELETE /message-templates/\{id\}|POST /sequences/\{id\}/test)$'
+service = "sequences"
+
+[[services.pattern]]
+pattern = '^(?:GET /email-accounts|GET /email-accounts/\{id\}|PUT /email-accounts/\{id\}|GET /email-accounts/\{id\}/health-report|GET /email-accounts/\{id\}/usage|GET /email-accounts/\{id\}/sequences|GET /messages|POST /messages)$'
+service = "messages"
+
+[[services.pattern]]
+pattern = '^(?:GET /account|GET /team/members|DELETE /webhooks|GET /webhooks|POST /webhooks|GET /account-stats|GET /usage/history|GET /connected-apps|GET /api-keys|POST /api-keys|PUT /api-keys/\{id\}|DELETE /api-keys/\{id\}|GET /webhooks/\{id\}|PUT /webhooks/\{id\})$'
+service = "account"
+
+[services.labels.search]
+fr = "Recherche d'adresses et d'entreprises"
+en = "Email and company search"
+
+[services.labels.enrichment]
+fr = "Enrichissement"
+en = "Enrichment"
+
+[services.labels.leads]
+fr = "Prospects"
+en = "Leads"
+
+[services.labels.lists]
+fr = "Listes de prospects"
+en = "Leads lists"
+
+[services.labels.companies]
+fr = "Entreprises suivies"
+en = "Tracked companies"
+
+[services.labels.sequences]
+fr = "Séquences et modèles"
+en = "Sequences and templates"
+
+[services.labels.messages]
+fr = "Messages et boîtes d'envoi"
+en = "Messages and email accounts"
+
+[services.labels.account]
+fr = "Compte et équipe"
+en = "Account and team"
+
+# Listes par décalage, jusqu'au total quand Hunter le rend, sinon jusqu'à une page incomplète
+[pagination.operations]
+companies_list_company_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/results" }
+companies_list_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+company_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+company_tag_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+domain_email_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/results", items = "/data/emails" }
+email_account_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+email_account_sequence_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+lead_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+lead_tag_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+leads_list_folder_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+leads_list_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+message_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+sequence_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+sequence_recipient_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+sequence_step_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+team_member_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+template_list = { style = "offset_limit", param = "offset", size = "input.limit", total = "/meta/total" }
+custom_attribute_list = { style = "none" }
+leads_list_get = { style = "none" }
+company_search = { style = "none" }
+domain_suggest = { style = "none" }
+
+[output.operations]
+company_search = {}
+companies_list_company_list = { pointer = "/data", key = "items" }
+companies_list_list = { pointer = "/data/company_lists", key = "items" }
+company_list = { pointer = "/data/companies", key = "items" }
+company_tag_list = { pointer = "/data/company_tags", key = "items" }
+domain_suggest = { pointer = "/data", key = "items" }
+email_account_list = { pointer = "/data", key = "items" }
+email_account_sequence_list = { pointer = "/data", key = "items" }
+lead_list = { pointer = "/data/leads", key = "items" }
+lead_tag_list = { pointer = "/data/tags", key = "items" }
+leads_list_folder_list = { pointer = "/data/folders", key = "items" }
+leads_list_list = { pointer = "/data/leads_lists", key = "items" }
+message_list = { pointer = "/data/messages", key = "items" }
+sequence_list = { pointer = "/data/sequences", key = "items" }
+sequence_recipient_list = { pointer = "/data/recipients", key = "items" }
+sequence_step_list = { pointer = "/data/follow_ups", key = "items" }
+team_member_list = { pointer = "/data", key = "items" }
+template_list = { pointer = "/data/message_templates", key = "items" }
+
+[inputs]
+# Numéros de téléphone tels que Hunter les garde (pas toujours au format international) ;
+# pays : plusieurs codes séparés par « | » dans les filtres
+plain = ["phone_number", "country"]
+# Attributs personnalisés d'un prospect et filtres d'une liste dynamique : clés de l'équipe
+free_objects = ["custom_attributes", "filters"]
+
+# Taille de page appliquée par Hunter quand elle n'est pas donnée : listes sans total
+[inputs.defaults.sequence_list]
+limit = 20
+
+[inputs.defaults.sequence_step_list]
+limit = 20
+
+[inputs.defaults.sequence_recipient_list]
+limit = 20
+
+# Textes des courriels
+[inputs.text_lengths]
+body = 200000
+
+# Écritures à effet réel : envois, séquences lancées, suppressions, enrichissement décompté
+[writes]
+sensitive = ["message_send", "sequence_start", "sequence_resume", "sequence_recipient_add", "lead_enrich"]
+
+[cases]
+auth = "api_key_header"
+
+[labels_fr]
+account_get = "Lire le forfait et les crédits restants"
+companies_list_company_add = "Ajouter une entreprise à une liste"
+companies_list_company_list = "Lister les entreprises d'une liste"
+companies_list_company_remove = "Retirer une entreprise d'une liste"
+companies_list_create = "Créer une liste d'entreprises"
+companies_list_delete = "Supprimer une liste d'entreprises"
+companies_list_get = "Lire une liste d'entreprises"
+companies_list_list = "Lister les listes d'entreprises"
+companies_list_update = "Modifier une liste d'entreprises"
+company_create = "Suivre une entreprise"
+company_delete = "Cesser de suivre une entreprise"
+company_enrich = "Enrichir une entreprise (décompté)"
+company_get = "Lire une entreprise suivie"
+company_list = "Lister les entreprises suivies"
+company_search = "Chercher des entreprises par critères"
+company_tag_assign = "Poser une étiquette sur une entreprise"
+company_tag_create = "Créer une étiquette d'entreprise"
+company_tag_delete = "Supprimer une étiquette d'entreprise"
+company_tag_get = "Lire une étiquette d'entreprise"
+company_tag_list = "Lister les étiquettes d'entreprise"
+company_tag_unassign = "Retirer une étiquette d'une entreprise"
+company_tag_update = "Modifier une étiquette d'entreprise"
+custom_attribute_create = "Créer un attribut personnalisé"
+custom_attribute_delete = "Supprimer un attribut personnalisé"
+custom_attribute_list = "Lister les attributs personnalisés"
+custom_attribute_update = "Renommer un attribut personnalisé"
+domain_count_get = "Compter les domaines selon des critères"
+domain_email_list = "Lister les adresses trouvées pour un domaine (décompté)"
+domain_suggest = "Chercher le domaine d'une entreprise par son nom"
+email_account_get = "Lire une boîte d'envoi"
+email_account_health_get = "Lire l'état de santé d'une boîte d'envoi"
+email_account_list = "Lister les boîtes d'envoi"
+email_account_sequence_list = "Lister les séquences qui utilisent une boîte d'envoi"
+email_account_usage_get = "Lire l'usage d'une boîte d'envoi"
+email_count_get = "Compter les adresses connues d'un domaine"
+email_find = "Trouver l'adresse d'une personne (décompté)"
+email_insight_get = "Lire les signaux de remise d'une adresse"
+lead_create = "Créer un prospect"
+lead_delete = "Supprimer un prospect"
+lead_enrich = "Enrichir un prospect enregistré (décompté)"
+lead_get = "Lire un prospect"
+lead_list = "Lister les prospects"
+lead_lookup = "Vérifier si un prospect existe"
+lead_save = "Créer ou modifier un prospect d'après son adresse"
+lead_tag_add = "Poser une étiquette sur un prospect"
+lead_tag_create = "Créer une étiquette de prospect"
+lead_tag_delete = "Supprimer une étiquette de prospect"
+lead_tag_get = "Lire une étiquette de prospect"
+lead_tag_list = "Lister les étiquettes de prospect"
+lead_tag_remove = "Retirer une étiquette d'un prospect"
+lead_tag_update = "Modifier une étiquette de prospect"
+lead_update = "Modifier un prospect"
+leads_list_create = "Créer une liste de prospects"
+leads_list_delete = "Supprimer une liste de prospects"
+leads_list_folder_create = "Créer un dossier de listes de prospects"
+leads_list_folder_delete = "Supprimer un dossier de listes de prospects"
+leads_list_folder_list = "Lister les dossiers de listes de prospects"
+leads_list_folder_update = "Modifier un dossier de listes de prospects"
+leads_list_get = "Lire une liste de prospects et ses prospects"
+leads_list_list = "Lister les listes de prospects"
+leads_list_update = "Modifier une liste de prospects"
+message_list = "Lister les messages envoyés et reçus"
+message_send = "Envoyer un courriel"
+person_company_enrich = "Enrichir une personne et son entreprise (décompté)"
+person_enrich = "Enrichir une personne (décompté)"
+sequence_archive = "Archiver une séquence"
+sequence_create = "Créer une séquence en brouillon"
+sequence_delete = "Supprimer une séquence en brouillon"
+sequence_get = "Lire une séquence"
+sequence_list = "Lister les séquences"
+sequence_pause = "Mettre une séquence en pause"
+sequence_recipient_add = "Ajouter un destinataire à une séquence"
+sequence_recipient_list = "Lister les destinataires d'une séquence"
+sequence_resume = "Reprendre une séquence en pause"
+sequence_start = "Lancer une séquence"
+sequence_stats_get = "Lire les mesures d'une séquence"
+sequence_step_create = "Ajouter une étape à une séquence"
+sequence_step_delete = "Supprimer la dernière étape d'une séquence"
+sequence_step_get = "Lire une étape d'une séquence"
+sequence_step_list = "Lister les étapes d'une séquence"
+sequence_step_update = "Modifier une étape d'une séquence"
+sequence_update = "Modifier une séquence"
+team_member_list = "Lister les membres de l'équipe"
+template_create = "Créer un modèle de message"
+template_delete = "Supprimer un modèle de message"
+template_get = "Lire un modèle de message"
+template_list = "Lister les modèles de message"
+template_update = "Modifier un modèle de message"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /companies/{company_id}/tags/{tag_id}" = "company_tag_unassign"
+"DELETE /companies/{id}" = "company_delete"
+"DELETE /company-lists/{company_list_id}/companies/{id}" = "companies_list_company_remove"
+"DELETE /company-lists/{id}" = "companies_list_delete"
+"DELETE /company-tags/{id}" = "company_tag_delete"
+"DELETE /leads/{id}" = "lead_delete"
+"DELETE /leads/{id}/tags/{tag_id}" = "lead_tag_remove"
+"DELETE /leads_custom_attributes/{id}" = "custom_attribute_delete"
+"DELETE /leads_lists/folders/{id}" = "leads_list_folder_delete"
+"DELETE /leads_lists/{id}" = "leads_list_delete"
+"DELETE /message-templates/{id}" = "template_delete"
+"DELETE /sequences/{id}" = "sequence_delete"
+"DELETE /sequences/{id}/pause" = "sequence_resume"
+"DELETE /sequences/{sequence_id}/follow-ups/{id}" = "sequence_step_delete"
+"DELETE /tags/{id}" = "lead_tag_delete"
+"GET /account" = "account_get"
+"GET /campaigns/{id}/recipients" = "sequence_recipient_list"
+"GET /combined/find" = "person_company_enrich"
+"GET /companies" = "company_list"
+"GET /companies/find" = "company_enrich"
+"GET /companies/{id}" = "company_get"
+"GET /company-lists" = "companies_list_list"
+"GET /company-lists/{company_list_id}/companies" = "companies_list_company_list"
+"GET /company-lists/{id}" = "companies_list_get"
+"GET /company-tags" = "company_tag_list"
+"GET /company-tags/{id}" = "company_tag_get"
+"GET /domain-count" = "domain_count_get"
+"GET /domain-search" = "domain_email_list"
+"GET /domains-suggestion" = "domain_suggest"
+"GET /email-accounts" = "email_account_list"
+"GET /email-accounts/{id}" = "email_account_get"
+"GET /email-accounts/{id}/health-report" = "email_account_health_get"
+"GET /email-accounts/{id}/sequences" = "email_account_sequence_list"
+"GET /email-accounts/{id}/usage" = "email_account_usage_get"
+"GET /email-count" = "email_count_get"
+"GET /email-finder" = "email_find"
+"GET /email-insight" = "email_insight_get"
+"GET /leads" = "lead_list"
+"GET /leads/exist" = "lead_lookup"
+"GET /leads/{id}" = "lead_get"
+"GET /leads_custom_attributes" = "custom_attribute_list"
+"GET /leads_lists" = "leads_list_list"
+"GET /leads_lists/folders" = "leads_list_folder_list"
+"GET /leads_lists/{id}" = "leads_list_get"
+"GET /message-templates" = "template_list"
+"GET /message-templates/{id}" = "template_get"
+"GET /messages" = "message_list"
+"GET /people/find" = "person_enrich"
+"GET /sequences" = "sequence_list"
+"GET /sequences/{id}" = "sequence_get"
+"GET /sequences/{id}/stats" = "sequence_stats_get"
+"GET /sequences/{sequence_id}/follow-ups" = "sequence_step_list"
+"GET /sequences/{sequence_id}/follow-ups/{id}" = "sequence_step_get"
+"GET /tags" = "lead_tag_list"
+"GET /tags/{id}" = "lead_tag_get"
+"GET /team/members" = "team_member_list"
+"POST /campaigns/{id}/recipients" = "sequence_recipient_add"
+"POST /companies" = "company_create"
+"POST /companies/{company_id}/tags" = "company_tag_assign"
+"POST /company-lists" = "companies_list_create"
+"POST /company-lists/{company_list_id}/companies" = "companies_list_company_add"
+"POST /company-tags" = "company_tag_create"
+"POST /discover" = "company_search"
+"POST /leads" = "lead_create"
+"POST /leads/{id}/enrich" = "lead_enrich"
+"POST /leads/{id}/tags" = "lead_tag_add"
+"POST /leads_custom_attributes" = "custom_attribute_create"
+"POST /leads_lists" = "leads_list_create"
+"POST /leads_lists/folders" = "leads_list_folder_create"
+"POST /message-templates" = "template_create"
+"POST /messages" = "message_send"
+"POST /sequences" = "sequence_create"
+"POST /sequences/{id}/archive" = "sequence_archive"
+"POST /sequences/{id}/pause" = "sequence_pause"
+"POST /sequences/{id}/start" = "sequence_start"
+"POST /sequences/{sequence_id}/follow-ups" = "sequence_step_create"
+"POST /tags" = "lead_tag_create"
+"PUT /company-lists/{id}" = "companies_list_update"
+"PUT /company-tags/{id}" = "company_tag_update"
+"PUT /leads" = "lead_save"
+"PUT /leads/{id}" = "lead_update"
+"PUT /leads_custom_attributes/{id}" = "custom_attribute_update"
+"PUT /leads_lists/folders/{id}" = "leads_list_folder_update"
+"PUT /leads_lists/{id}" = "leads_list_update"
+"PUT /message-templates/{id}" = "template_update"
+"PUT /sequences/{id}" = "sequence_update"
+"PUT /sequences/{sequence_id}/follow-ups/{id}" = "sequence_step_update"
+"PUT /tags/{id}" = "lead_tag_update"

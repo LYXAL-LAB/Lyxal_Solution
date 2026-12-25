@@ -1,0 +1,50 @@
+{
+  "id": "baserow",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.baserow.name",
+    "description": "connect.baserow.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.baserow.io/api/redoc/",
+  "hosts": {
+    "exact": [
+      "api.baserow.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.baserow.io",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "Token {token}"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "table_list"
+  },
+  "services": [
+    {
+      "id": "tables",
+      "labels": {
+        "fr": "Tables et champs",
+        "en": "Tables and fields"
+      }
+    },
+    {
+      "id": "rows",
+      "labels": {
+        "fr": "Lignes",
+        "en": "Rows"
+      }
+    }
+  ]
+}
