@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/event-types/2/scheduling-config",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-06-12"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "eventTypeId": 1,
+        "schedulingType": "roundRobin",
+        "hosts": [
+          {
+            "userId": 1,
+            "name": "John Doe",
+            "username": "john-doe",
+            "mandatory": false,
+            "priority": "medium",
+            "weight": 100,
+            "avatarUrl": "exemple",
+            "groupId": "exemple"
+          }
+        ],
+        "assignAllTeamMembers": false,
+        "hostGroups": [
+          {
+            "id": "exemple",
+            "name": "Sales Team"
+          }
+        ],
+        "rescheduleWithSameRoundRobinHost": false,
+        "allowRRHostChoiceOnReschedule": false,
+        "isRRWeightsEnabled": false,
+        "maxLeadThreshold": 3,
+        "includeNoShowInRRCalculation": false,
+        "crmRecordOwnerFallbackWindowHours": 24,
+        "crmRecordOwnerFallbackWindowSkipWeekends": false
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "eventTypeId": 1,
+      "schedulingType": "roundRobin",
+      "hosts": [
+        {
+          "userId": 1,
+          "name": "John Doe",
+          "username": "john-doe",
+          "mandatory": false,
+          "priority": "medium",
+          "weight": 100,
+          "avatarUrl": "exemple",
+          "groupId": "exemple"
+        }
+      ],
+      "assignAllTeamMembers": false,
+      "hostGroups": [
+        {
+          "id": "exemple",
+          "name": "Sales Team"
+        }
+      ],
+      "rescheduleWithSameRoundRobinHost": false,
+      "allowRRHostChoiceOnReschedule": false,
+      "isRRWeightsEnabled": false,
+      "maxLeadThreshold": 3,
+      "includeNoShowInRRCalculation": false,
+      "crmRecordOwnerFallbackWindowHours": 24,
+      "crmRecordOwnerFallbackWindowSkipWeekends": false
+    }
+  }
+}

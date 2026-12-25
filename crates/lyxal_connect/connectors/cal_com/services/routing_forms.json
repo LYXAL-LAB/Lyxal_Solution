@@ -1,0 +1,143 @@
+{
+  "operations": [
+    {
+      "id": "routing_form_slot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les créneaux selon les réponses d'un formulaire d'orientation",
+        "en": "List slots from routing form answers"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "range",
+                    "time"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "booking_uid_to_reschedule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reschedule_with_same_host": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "routing_form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "routing-forms",
+          "input.routing_form_id",
+          "calculate-slots"
+        ],
+        "query": {
+          "start": "input.start",
+          "end": "input.end",
+          "timeZone": "input.time_zone",
+          "duration": "input.duration",
+          "format": "input.format",
+          "bookingUidToReschedule": "input.booking_uid_to_reschedule",
+          "rescheduleWithSameHost": "input.reschedule_with_same_host"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

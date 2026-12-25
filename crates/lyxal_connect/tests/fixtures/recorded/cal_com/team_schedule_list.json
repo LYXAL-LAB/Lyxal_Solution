@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "take": 1,
+    "skip": 0,
+    "team_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/teams/exemple/schedules",
+    "query": {
+      "take": "1",
+      "skip": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": [
+        {
+          "id": 254,
+          "ownerId": 478,
+          "name": "Catch up hours",
+          "timeZone": "Europe/Rome",
+          "availability": [
+            {
+              "days": [
+                "Monday",
+                "Tuesday"
+              ],
+              "startTime": "17:00",
+              "endTime": "19:00"
+            },
+            {
+              "days": [
+                "Wednesday",
+                "Thursday"
+              ],
+              "startTime": "16:00",
+              "endTime": "20:00"
+            }
+          ],
+          "isDefault": true,
+          "overrides": [
+            {
+              "date": "2024-05-20",
+              "startTime": "18:00",
+              "endTime": "21:00"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "schedules": [
+      {
+        "id": 254,
+        "ownerId": 478,
+        "name": "Catch up hours",
+        "timeZone": "Europe/Rome",
+        "availability": [
+          {
+            "days": [
+              "Monday",
+              "Tuesday"
+            ],
+            "startTime": "17:00",
+            "endTime": "19:00"
+          },
+          {
+            "days": [
+              "Wednesday",
+              "Thursday"
+            ],
+            "startTime": "16:00",
+            "endTime": "20:00"
+          }
+        ],
+        "isDefault": true,
+        "overrides": [
+          {
+            "date": "2024-05-20",
+            "startTime": "18:00",
+            "endTime": "21:00"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

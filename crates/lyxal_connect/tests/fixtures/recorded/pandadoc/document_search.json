@@ -1,0 +1,172 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "q": "contracts created last month"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/beta/documents/search",
+    "query": {
+      "q": "contracts created last month"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "document_id": "msFYActMfJHqNTKH9ig2DF",
+          "name": "Service Agreement - Acme Corp",
+          "status": "document.completed",
+          "date_created": "2026-03-15T10:30:00Z",
+          "owner": {
+            "id": "9FeAY2NB3C9qDdtQRb4tTL",
+            "name": "Jane Doe",
+            "email": "jane.doe@example.com",
+            "avatar": null
+          },
+          "folder": {
+            "id": "Uf7yNEwkELsazbKHDMDAeV",
+            "name": "Active Contracts"
+          },
+          "extra_fields": {
+            "date_sent": "2026-03-16T09:00:00Z",
+            "date_completed": "2026-03-20T14:22:00Z",
+            "tags": [
+              "legal",
+              "Q1-2026"
+            ],
+            "recipients": [
+              {
+                "id": "bQySP2djjJkNKxyVbQ8pu4",
+                "email": "john.smith@example.com",
+                "first_name": "John",
+                "last_name": "Smith",
+                "role_name": "Client",
+                "date_signed": "2026-03-20T14:22:00Z",
+                "type": "signer",
+                "company": "Acme Corp",
+                "is_done": true
+              }
+            ],
+            "recipient_count": 1,
+            "signed_count": 1,
+            "completion_rate": 1,
+            "total": {
+              "amount": 15000,
+              "currency": "USD"
+            },
+            "document_type": {
+              "id": "pXwnAhg8bk9SoBEGGdNu3d",
+              "type": "Non-Disclosure Agreement",
+              "general_type": "Agreement"
+            }
+          }
+        }
+      ],
+      "count": 1,
+      "suggestions": [
+        {
+          "text": "Show only completed contracts"
+        },
+        {
+          "text": "Filter by owner Jane Doe"
+        }
+      ],
+      "message": "Found 1 document matching your query.",
+      "intent": [
+        {
+          "field": "status",
+          "value": "document.completed"
+        },
+        {
+          "field": "date_created",
+          "value": "last month"
+        }
+      ]
+    }
+  },
+  "output": {
+    "results": [
+      {
+        "document_id": "msFYActMfJHqNTKH9ig2DF",
+        "name": "Service Agreement - Acme Corp",
+        "status": "document.completed",
+        "date_created": "2026-03-15T10:30:00Z",
+        "owner": {
+          "id": "9FeAY2NB3C9qDdtQRb4tTL",
+          "name": "Jane Doe",
+          "email": "jane.doe@example.com",
+          "avatar": null
+        },
+        "folder": {
+          "id": "Uf7yNEwkELsazbKHDMDAeV",
+          "name": "Active Contracts"
+        },
+        "extra_fields": {
+          "date_sent": "2026-03-16T09:00:00Z",
+          "date_completed": "2026-03-20T14:22:00Z",
+          "tags": [
+            "legal",
+            "Q1-2026"
+          ],
+          "recipients": [
+            {
+              "id": "bQySP2djjJkNKxyVbQ8pu4",
+              "email": "john.smith@example.com",
+              "first_name": "John",
+              "last_name": "Smith",
+              "role_name": "Client",
+              "date_signed": "2026-03-20T14:22:00Z",
+              "type": "signer",
+              "company": "Acme Corp",
+              "is_done": true
+            }
+          ],
+          "recipient_count": 1,
+          "signed_count": 1,
+          "completion_rate": 1,
+          "total": {
+            "amount": 15000,
+            "currency": "USD"
+          },
+          "document_type": {
+            "id": "pXwnAhg8bk9SoBEGGdNu3d",
+            "type": "Non-Disclosure Agreement",
+            "general_type": "Agreement"
+          }
+        }
+      }
+    ],
+    "count": 1,
+    "suggestions": [
+      {
+        "text": "Show only completed contracts"
+      },
+      {
+        "text": "Filter by owner Jane Doe"
+      }
+    ],
+    "message": "Found 1 document matching your query.",
+    "intent": [
+      {
+        "field": "status",
+        "value": "document.completed"
+      },
+      {
+        "field": "date_created",
+        "value": "last month"
+      }
+    ]
+  }
+}

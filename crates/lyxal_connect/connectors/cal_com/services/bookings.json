@@ -1,0 +1,1901 @@
+{
+  "operations": [
+    {
+      "id": "booking_list",
+      "effect": "read",
+      "scopes": [
+        "BOOKING_READ"
+      ],
+      "labels": {
+        "fr": "Lister les réservations",
+        "en": "List bookings"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "upcoming",
+                    "recurring",
+                    "past",
+                    "cancelled",
+                    "unconfirmed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "attendee_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attendee_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "teams_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after_created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_start": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_end": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_created": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_updated_at": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "bookings"
+        ],
+        "query": {
+          "status": "input.status",
+          "attendeeEmail": "input.attendee_email",
+          "attendeeName": "input.attendee_name",
+          "bookingUid": "input.booking_uid",
+          "eventTypeIds": "input.event_type_ids",
+          "eventTypeId": "input.event_type_id",
+          "teamsIds": "input.teams_ids",
+          "teamId": "input.team_id",
+          "afterStart": "input.after_start",
+          "beforeEnd": "input.before_end",
+          "afterCreatedAt": "input.after_created_at",
+          "beforeCreatedAt": "input.before_created_at",
+          "afterUpdatedAt": "input.after_updated_at",
+          "beforeUpdatedAt": "input.before_updated_at",
+          "sortStart": "input.sort_start",
+          "sortEnd": "input.sort_end",
+          "sortCreated": "input.sort_created",
+          "sortUpdatedAt": "input.sort_updated_at",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "cal-api-version": "2026-05-01"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/pagination/nextCursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "bookings",
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une réservation",
+        "en": "Create a booking"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "attendee": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "phoneNumber": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "language": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ar",
+                                "ca",
+                                "de",
+                                "es",
+                                "eu",
+                                "he",
+                                "id",
+                                "ja",
+                                "lv",
+                                "pl",
+                                "ro",
+                                "sr",
+                                "th",
+                                "vi",
+                                "az",
+                                "cs",
+                                "el",
+                                "es-419",
+                                "fi",
+                                "hr",
+                                "it",
+                                "km",
+                                "nl",
+                                "pt",
+                                "ru",
+                                "sv",
+                                "tr",
+                                "zh-CN",
+                                "bg",
+                                "da",
+                                "en",
+                                "et",
+                                "fr",
+                                "hu",
+                                "iw",
+                                "ko",
+                                "no",
+                                "pt-BR",
+                                "sk",
+                                "sl",
+                                "ta",
+                                "uk",
+                                "zh-TW",
+                                "bn"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "booking_fields_responses": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "lead_enrichment_opt_out": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "event_type_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "usernames": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20,
+                  "min_length": 2
+                }
+              }
+            ]
+          },
+          "host_usernames": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "guests": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "location": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "integration": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "cal-video",
+                                "google-meet",
+                                "zoom",
+                                "whereby-video",
+                                "whatsapp-video",
+                                "webex-video",
+                                "telegram-video",
+                                "tandem",
+                                "sylaps-video",
+                                "skype-video",
+                                "sirius-video",
+                                "signal-video",
+                                "shimmer-video",
+                                "salesroom-video",
+                                "roam-video",
+                                "riverside-video",
+                                "ping-video",
+                                "office365-video",
+                                "mirotalk-video",
+                                "jitsi",
+                                "jelly-video",
+                                "jelly-conferencing",
+                                "huddle",
+                                "facetime-video",
+                                "element-call-video",
+                                "eightxeight-video",
+                                "discord-video",
+                                "demodesk-video",
+                                "campfire-video"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "length_in_minutes": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "routing": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "queuedResponseId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "responseId": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamMemberIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "teamMemberEmail": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "skipContactOwner": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "crmAppSlug": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "crmOwnerRecordType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "crmRecordOwnerFallbackTeamMemberIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "crmRecordOwnerFallbackMode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "relationship",
+                                "attributeRules"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "allow_conflicts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_booking_out_of_bounds": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_booking_limits": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "instant": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "instant_meeting_expires_in_seconds": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "recurrence_count": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 32
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        },
+        "body": {
+          "json": {
+            "start": "input.start",
+            "attendee": "input.attendee",
+            "bookingFieldsResponses": "input.booking_fields_responses",
+            "leadEnrichmentOptOut": "input.lead_enrichment_opt_out",
+            "eventTypeId": "input.event_type_id",
+            "eventTypeSlug": "input.event_type_slug",
+            "username": "input.username",
+            "teamSlug": "input.team_slug",
+            "organizationSlug": "input.organization_slug",
+            "usernames": "input.usernames",
+            "hostUsernames": "input.host_usernames",
+            "guests": "input.guests",
+            "location": "input.location",
+            "metadata": "input.metadata",
+            "lengthInMinutes": "input.length_in_minutes",
+            "routing": "input.routing",
+            "allowConflicts": "input.allow_conflicts",
+            "allowBookingOutOfBounds": "input.allow_booking_out_of_bounds",
+            "skipBookingLimits": "input.skip_booking_limits",
+            "instant": "input.instant",
+            "instantMeetingExpiresInSeconds": "input.instant_meeting_expires_in_seconds",
+            "recurrenceCount": "input.recurrence_count"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_seat_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réservation par l'une de ses places",
+        "en": "Get a booking by one of its seats"
+      },
+      "input": {
+        "fields": {
+          "seat_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "bookings",
+          "by-seat",
+          "input.seat_uid"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réservation",
+        "en": "Get a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une réservation",
+        "en": "Cancel a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cancellation_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cancel_subsequent_bookings": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "seat_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "cancel"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        },
+        "body": {
+          "json": {
+            "cancellationReason": "input.cancellation_reason",
+            "cancelSubsequentBookings": "input.cancel_subsequent_bookings",
+            "seatUid": "input.seat_uid"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_confirm",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Confirmer une réservation",
+        "en": "Confirm a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "confirm"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_decline",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Refuser une réservation",
+        "en": "Decline a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "decline"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        },
+        "body": {
+          "json": {
+            "reason": "input.reason"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_location_update",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier le lieu d'une réservation",
+        "en": "Update the location of a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "address": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "location": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "integration": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "cal-video",
+                                "google-meet",
+                                "zoom",
+                                "whereby-video",
+                                "whatsapp-video",
+                                "webex-video",
+                                "telegram-video",
+                                "tandem",
+                                "sylaps-video",
+                                "skype-video",
+                                "sirius-video",
+                                "signal-video",
+                                "shimmer-video",
+                                "salesroom-video",
+                                "roam-video",
+                                "riverside-video",
+                                "ping-video",
+                                "office365-video",
+                                "mirotalk-video",
+                                "jitsi",
+                                "jelly-video",
+                                "jelly-conferencing",
+                                "huddle",
+                                "facetime-video",
+                                "element-call-video",
+                                "eightxeight-video",
+                                "discord-video",
+                                "demodesk-video",
+                                "campfire-video"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "link": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "notify_hosts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "location"
+        ],
+        "headers": {
+          "cal-api-version": "2024-08-13"
+        },
+        "body": {
+          "json": {
+            "location": "input.location",
+            "notifyHosts": "input.notify_hosts"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_absence_mark",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Noter une absence à une réservation",
+        "en": "Mark an absence on a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "host": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "attendees": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "absent": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "mark-absent"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        },
+        "body": {
+          "json": {
+            "host": "input.host",
+            "attendees": "input.attendees"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_reassign",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Confier une réservation à un autre hôte",
+        "en": "Reassign a booking to another host"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_uuid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "reassign"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        },
+        "body": {
+          "json": {
+            "userUuid": "input.user_uuid",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_host_option_list",
+      "effect": "read",
+      "scopes": [
+        "BOOKING_READ"
+      ],
+      "labels": {
+        "fr": "Lister les hôtes qui peuvent reprendre une réservation",
+        "en": "List the hosts who can take over a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "reassignment-options"
+        ],
+        "query": {
+          "search": "input.search",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/data/nextCursor"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_reschedule_request",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Demander le report d'une réservation",
+        "en": "Request to reschedule a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "reschedule_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "request-reschedule"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        },
+        "body": {
+          "json": {
+            "rescheduleReason": "input.reschedule_reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_reschedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Reporter une réservation",
+        "en": "Reschedule a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "length_in_minutes": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "rescheduled_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "rescheduling_reason": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reschedule_with_same_host": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_conflicts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_booking_out_of_bounds": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "skip_booking_limits": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "seat_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "reschedule"
+        ],
+        "headers": {
+          "cal-api-version": "2026-02-25"
+        },
+        "body": {
+          "json": {
+            "start": "input.start",
+            "lengthInMinutes": "input.length_in_minutes",
+            "rescheduledBy": "input.rescheduled_by",
+            "reschedulingReason": "input.rescheduling_reason",
+            "rescheduleWithSameHost": "input.reschedule_with_same_host",
+            "allowConflicts": "input.allow_conflicts",
+            "allowBookingOutOfBounds": "input.allow_booking_out_of_bounds",
+            "skipBookingLimits": "input.skip_booking_limits",
+            "seatUid": "input.seat_uid"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

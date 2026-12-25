@@ -1,0 +1,124 @@
+{
+  "operations": [
+    {
+      "id": "user_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le nom ou le groupe par défaut du compte",
+        "en": "Update a User"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_group_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "user"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "default_group_guid": "input.default_group_guid"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "emails"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "user_platform_limit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les limites d'appels du compte",
+        "en": "Get Platform Limits"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "platform_limits"
+        ],
+        "query": {
+          "path": "input.path"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/platform_limits",
+        "key": "platform_limits"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte connecté",
+        "en": "Get the connected user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

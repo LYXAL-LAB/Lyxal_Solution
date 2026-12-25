@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/event-types/2/calendar-invites",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-06-12"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "host": {
+          "mode": "custom",
+          "template": "Meeting with {ATTENDEE}",
+          "organizationTemplate": "Organization default: {LINK_TITLE}"
+        },
+        "guest": {
+          "mode": "custom",
+          "template": "Meeting with {ATTENDEE}",
+          "organizationTemplate": "Organization default: {LINK_TITLE}"
+        },
+        "readOnly": false,
+        "hasOrganization": true
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "host": {
+        "mode": "custom",
+        "template": "Meeting with {ATTENDEE}",
+        "organizationTemplate": "Organization default: {LINK_TITLE}"
+      },
+      "guest": {
+        "mode": "custom",
+        "template": "Meeting with {ATTENDEE}",
+        "organizationTemplate": "Organization default: {LINK_TITLE}"
+      },
+      "readOnly": false,
+      "hasOrganization": true
+    }
+  }
+}

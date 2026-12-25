@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "count": 1,
+    "page": 1,
+    "status": [
+      "draft",
+      "active"
+    ],
+    "order_by": "name",
+    "asc": true,
+    "name": "New Form"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/forms",
+    "query": {
+      "count": "1",
+      "page": "1",
+      "status": [
+        "draft",
+        "active"
+      ],
+      "order_by": "name",
+      "asc": "true",
+      "name": "New Form"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

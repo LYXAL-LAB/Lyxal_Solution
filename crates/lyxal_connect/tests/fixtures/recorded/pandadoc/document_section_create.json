@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "document_id": "CFz2UnLXDck3UJkeGGEuB3",
+    "merge_field_scope": "document",
+    "template_uuid": "hryJY9mqYZHjQCYQuSjRQg",
+    "name": "New section from template",
+    "recipients": [
+      {
+        "role": "Client",
+        "email": "client@example.com"
+      },
+      {
+        "role": "Sender",
+        "email": "sender@example.com"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/public/v1/documents/CFz2UnLXDck3UJkeGGEuB3/sections/uploads",
+    "query": {
+      "merge_field_scope": "document"
+    },
+    "body_json": {
+      "template_uuid": "hryJY9mqYZHjQCYQuSjRQg",
+      "name": "New section from template",
+      "recipients": [
+        {
+          "role": "Client",
+          "email": "client@example.com"
+        },
+        {
+          "role": "Sender",
+          "email": "sender@example.com"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "uuid": "LQ6cUT7xevPLUEgJeF8Zrm",
+      "document_uuid": "CFz2UnLXDck3UJkeGGEuB3",
+      "status": "document_sections_upload.UPLOADED",
+      "name": "null",
+      "date_created": "2023-08-28T15:48:09.379860Z",
+      "date_modified": "2023-08-28T15:48:09.379860Z",
+      "info_message": "You need to poll the Document Sections Upload Status method until the status will be changed to document_sections_upload.PROCESSED"
+    }
+  },
+  "output": {
+    "uuid": "LQ6cUT7xevPLUEgJeF8Zrm",
+    "document_uuid": "CFz2UnLXDck3UJkeGGEuB3",
+    "status": "document_sections_upload.UPLOADED",
+    "name": "null",
+    "date_created": "2023-08-28T15:48:09.379860Z",
+    "date_modified": "2023-08-28T15:48:09.379860Z",
+    "info_message": "You need to poll the Document Sections Upload Status method until the status will be changed to document_sections_upload.PROCESSED"
+  }
+}

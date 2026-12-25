@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "custom_domain": "chauncey.ly",
+    "organization_guid": "Oa1bcd234eF"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v4/custom_domains/chauncey.ly/dns",
+    "query": {
+      "organization_guid": "Oa1bcd234eF"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "dns_provider": "namecheap",
+      "domain": "my.domain.com",
+      "type": "CNAME",
+      "records": [
+        "cname.bitly.com"
+      ],
+      "required_records": [
+        {
+          "type": "CNAME",
+          "host": "my",
+          "value": "cname.bitly.com"
+        }
+      ],
+      "records_valid": true
+    }
+  },
+  "output": {
+    "dns_provider": "namecheap",
+    "domain": "my.domain.com",
+    "type": "CNAME",
+    "records": [
+      "cname.bitly.com"
+    ],
+    "required_records": [
+      {
+        "type": "CNAME",
+        "host": "my",
+        "value": "cname.bitly.com"
+      }
+    ],
+    "records_valid": true
+  }
+}

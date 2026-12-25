@@ -1,0 +1,193 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple",
+    "start": "2024-08-13T10:00:00Z",
+    "length_in_minutes": 30,
+    "rescheduling_reason": "User requested reschedule",
+    "reschedule_with_same_host": true,
+    "allow_conflicts": true,
+    "allow_booking_out_of_bounds": true,
+    "skip_booking_limits": true,
+    "seat_uid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings/exemple/reschedule",
+    "query": {},
+    "body_json": {
+      "start": "2024-08-13T10:00:00Z",
+      "lengthInMinutes": 30,
+      "reschedulingReason": "User requested reschedule",
+      "rescheduleWithSameHost": true,
+      "allowConflicts": true,
+      "allowBookingOutOfBounds": true,
+      "skipBookingLimits": true,
+      "seatUid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-02-25",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "id": 123,
+        "uid": "booking_uid_123",
+        "title": "Consultation",
+        "description": "Learn how to integrate scheduling into marketplace.",
+        "hosts": [
+          {
+            "id": 1,
+            "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+            "name": "Jane Doe",
+            "email": "jane100@example.com",
+            "displayEmail": "jane100@example.com",
+            "username": "jane100",
+            "timeZone": "America/Los_Angeles"
+          }
+        ],
+        "status": "accepted",
+        "cancellationReason": "User requested cancellation",
+        "requiresCancellationReason": true,
+        "cancelledByEmail": "canceller@example.com",
+        "reschedulingReason": "User rescheduled the event",
+        "rescheduledByEmail": "rescheduler@example.com",
+        "rescheduledFromUid": "previous_uid_123",
+        "rescheduledToUid": "new_uid_456",
+        "start": "2024-08-13T15:30:00Z",
+        "end": "2024-08-13T16:30:00Z",
+        "duration": 60,
+        "eventTypeId": 50,
+        "eventType": {
+          "id": 1,
+          "slug": "some-event"
+        },
+        "eventUuid": "0199b5d2-7c1e-7f3a-9b4d-2e6f8a1c3d5e",
+        "meetingUrl": "https://example.com/recurring-meeting",
+        "location": "https://example.com/meeting",
+        "absentHost": true,
+        "createdAt": "2024-08-13T15:30:00Z",
+        "updatedAt": "2024-08-13T15:30:00Z",
+        "metadata": {
+          "key": "value"
+        },
+        "rating": 4,
+        "icsUid": "ics_uid_123",
+        "attendees": [
+          {
+            "name": "John Doe",
+            "email": "john@example.com",
+            "displayEmail": "john@example.com",
+            "timeZone": "America/New_York",
+            "language": "en",
+            "absent": false,
+            "phoneNumber": "+1234567890",
+            "seatUid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1",
+            "createdAt": "2024-08-13T15:30:00Z",
+            "bookingFieldsResponses": {
+              "customField": "customValue"
+            },
+            "metadata": {
+              "key": "value"
+            },
+            "status": "cancelled",
+            "confirmationStatus": "accepted"
+          }
+        ],
+        "guests": [
+          "guest1@example.com",
+          "guest2@example.com"
+        ],
+        "bookingFieldsResponses": {
+          "customField": "customValue"
+        },
+        "recurringBookingUid": "recurring_uid_987",
+        "seatUid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1"
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "id": 123,
+      "uid": "booking_uid_123",
+      "title": "Consultation",
+      "description": "Learn how to integrate scheduling into marketplace.",
+      "hosts": [
+        {
+          "id": 1,
+          "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+          "name": "Jane Doe",
+          "email": "jane100@example.com",
+          "displayEmail": "jane100@example.com",
+          "username": "jane100",
+          "timeZone": "America/Los_Angeles"
+        }
+      ],
+      "status": "accepted",
+      "cancellationReason": "User requested cancellation",
+      "requiresCancellationReason": true,
+      "cancelledByEmail": "canceller@example.com",
+      "reschedulingReason": "User rescheduled the event",
+      "rescheduledByEmail": "rescheduler@example.com",
+      "rescheduledFromUid": "previous_uid_123",
+      "rescheduledToUid": "new_uid_456",
+      "start": "2024-08-13T15:30:00Z",
+      "end": "2024-08-13T16:30:00Z",
+      "duration": 60,
+      "eventTypeId": 50,
+      "eventType": {
+        "id": 1,
+        "slug": "some-event"
+      },
+      "eventUuid": "0199b5d2-7c1e-7f3a-9b4d-2e6f8a1c3d5e",
+      "absentHost": true,
+      "createdAt": "2024-08-13T15:30:00Z",
+      "updatedAt": "2024-08-13T15:30:00Z",
+      "metadata": {
+        "key": "value"
+      },
+      "rating": 4,
+      "icsUid": "ics_uid_123",
+      "attendees": [
+        {
+          "name": "John Doe",
+          "email": "john@example.com",
+          "displayEmail": "john@example.com",
+          "timeZone": "America/New_York",
+          "language": "en",
+          "absent": false,
+          "phoneNumber": "+1234567890",
+          "seatUid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1",
+          "createdAt": "2024-08-13T15:30:00Z",
+          "bookingFieldsResponses": {
+            "customField": "customValue"
+          },
+          "metadata": {
+            "key": "value"
+          },
+          "status": "cancelled",
+          "confirmationStatus": "accepted"
+        }
+      ],
+      "guests": [
+        "guest1@example.com",
+        "guest2@example.com"
+      ],
+      "bookingFieldsResponses": {
+        "customField": "customValue"
+      },
+      "recurringBookingUid": "recurring_uid_987",
+      "seatUid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "entity_id": "12345",
+    "entity_type": "deal",
+    "provider": "hubspot",
+    "order_by": "-date_created",
+    "owner_ids": [
+      "owner1",
+      "owner2"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/documents/linked-objects",
+    "query": {
+      "entity_id": "12345",
+      "entity_type": "deal",
+      "provider": "hubspot",
+      "order_by": "-date_created",
+      "owner_ids": [
+        "owner1",
+        "owner2"
+      ]
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

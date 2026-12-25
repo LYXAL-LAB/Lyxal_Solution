@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "status": [
+      "SENT"
+    ],
+    "created_by_user_id": [
+      "nyAnVpY7pZ23FBve8s9xgk"
+    ],
+    "document_id": [
+      "D3okRfgHRX7NEhavcACReB"
+    ],
+    "offset": 0,
+    "limit": 1,
+    "order_by": "-date_created"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v2/notary/notarization-requests",
+    "query": {
+      "status": [
+        "SENT"
+      ],
+      "created_by_user_id": [
+        "nyAnVpY7pZ23FBve8s9xgk"
+      ],
+      "document_id": [
+        "D3okRfgHRX7NEhavcACReB"
+      ],
+      "offset": "0",
+      "limit": "1",
+      "order_by": "-date_created"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "0b2256a2-5803-4ae9-b1b8-595f48e37173",
+          "status": "COMPLETED",
+          "name": "Sample Notarization Request",
+          "document_id": "D3okRfgHRX7NEhavcACReB",
+          "date_created": "2025-01-13T10:25:53.800367Z",
+          "date_started": "2025-01-13T10:30:12.420000Z",
+          "date_completed": "2025-01-13T10:55:44.180000Z",
+          "created_by_user_id": "nyAnVpY7pZ23FBve8s9xgk"
+        },
+        {
+          "id": "f75e053a-25e8-40be-8681-fd755ade2a2b",
+          "status": "SENT",
+          "name": "Another Notarization Request",
+          "document_id": "BhVzRcxH9Z2LgfPPGXFUBa",
+          "date_created": "2025-02-03T09:00:00.000000Z",
+          "date_started": null,
+          "date_completed": null,
+          "created_by_user_id": "nyAnVpY7pZ23FBve8s9xgk"
+        }
+      ],
+      "count": 2
+    }
+  },
+  "output": {
+    "notarization_requests": [
+      {
+        "id": "0b2256a2-5803-4ae9-b1b8-595f48e37173",
+        "status": "COMPLETED",
+        "name": "Sample Notarization Request",
+        "document_id": "D3okRfgHRX7NEhavcACReB",
+        "date_created": "2025-01-13T10:25:53.800367Z",
+        "date_started": "2025-01-13T10:30:12.420000Z",
+        "date_completed": "2025-01-13T10:55:44.180000Z",
+        "created_by_user_id": "nyAnVpY7pZ23FBve8s9xgk"
+      },
+      {
+        "id": "f75e053a-25e8-40be-8681-fd755ade2a2b",
+        "status": "SENT",
+        "name": "Another Notarization Request",
+        "document_id": "BhVzRcxH9Z2LgfPPGXFUBa",
+        "date_created": "2025-02-03T09:00:00.000000Z",
+        "date_started": null,
+        "date_completed": null,
+        "created_by_user_id": "nyAnVpY7pZ23FBve8s9xgk"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

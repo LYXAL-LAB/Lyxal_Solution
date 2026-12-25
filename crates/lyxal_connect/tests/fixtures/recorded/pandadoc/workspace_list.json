@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "q": "Sample Document",
+    "count": 1,
+    "page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/workspaces",
+    "query": {
+      "q": "Sample Document",
+      "count": "1",
+      "page": "1"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "QCTETChxCDRWfM2FW4g9fX",
+          "name": "Workspace",
+          "owner": "membre@example.com",
+          "date_created": "2022-05-14T22:22:41.255046Z"
+        }
+      ],
+      "total": 1
+    }
+  },
+  "output": {
+    "workspaces": [
+      {
+        "id": "QCTETChxCDRWfM2FW4g9fX",
+        "name": "Workspace",
+        "owner": "membre@example.com",
+        "date_created": "2022-05-14T22:22:41.255046Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

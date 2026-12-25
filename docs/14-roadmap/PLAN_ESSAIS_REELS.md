@@ -12,7 +12,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 116 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 121 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 22 n'en demandent pas.
 
 **L'ordre.**
@@ -58,12 +58,12 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 22 |
-| B — compte gratuit, simple clé | apprenti | 25 |
+| B — compte gratuit, simple clé | apprenti | 28 |
 | C — compte gratuit, application à déclarer | apprenti | 20 |
-| D — bac à sable ou compte développeur | apprenti | 14 |
-| E — essai limité ⏳ | apprenti, sur ordre | 19 |
+| D — bac à sable ou compte développeur | apprenti | 15 |
+| E — essai limité ⏳ | apprenti, sur ordre | 20 |
 | F — payant ou accès à demander 💶 ✉️ | CTO d'abord | 16 |
-| **Total** | | **116** |
+| **Total** | | **121** |
 
 ---
 
@@ -268,7 +268,7 @@ dans le projet le 25/12/2026.
 | A21 | **Connecteur générique (n'importe quelle API)** `http` | une API publique, puis un petit serveur d'essai de Claude pour chaque sorte de clé |
 | A22 | **Réception générique d'alertes** `webhook` | une alerte envoyée par Claude au serveur d'essai, avec bonne puis mauvaise signature |
 
-### 7.B Compte gratuit et simple clé (25)
+### 7.B Compte gratuit et simple clé (28)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
@@ -299,6 +299,9 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B23 | **Hunter** `hunter` | Un compte [Hunter](https://hunter.io/users/sign_up) | `API key` | aucun choix à faire | aucune : chercher un domaine d'entreprise public, jamais une personne | non | gratuit : 50 crédits par mois | ✔ 25/12/2026 |
 | B24 | **Dropcontact** `dropcontact` | Un compte [Dropcontact](https://app.dropcontact.com/signup) | `Clé d'API` | aucun choix à faire | 1 contact fictif | non | 50 crédits offerts, puis dès 79 € par mois 💶 | ✔ 25/12/2026 |
 | B25 | **Fathom** `fathom` | Un compte [Fathom](https://fathom.video/users/sign_up), puis « API Access » dans les réglages | `API Key`, et plus tard le secret du webhook | aucun choix à faire | 1 réunion d'essai de 2 minutes, sans personne extérieure | oui : adresse à coller chez le service | gratuit | ✔ 25/12/2026 ; à vérifier : API ouverte sur l'offre gratuite |
+| B26 | **Cal.com** `cal_com` | Un compte [Cal.com](https://app.cal.com/signup) sur l'adresse mondiale `app.cal.com` (pas l'européenne : non proposée), puis une clé d'API | `API key`, et plus tard le secret du webhook | aucun choix à faire | 1 type de rendez-vous, 1 réservation avec la boîte 0.2 | oui : adresse à coller chez le service | gratuit (1 utilisateur) | ✔ 25/12/2026 |
+| B27 | **Attio** `attio` | Un espace [Attio](https://app.attio.com/welcome/sign-in), puis une clé d'API de l'espace | `API key`, et plus tard le secret du webhook | tous les droits proposés, en lecture et écriture | 3 contacts, 1 entreprise | oui : adresse à coller chez le service | gratuit (3 utilisateurs) | ✔ 25/12/2026 |
+| B28 | **Bitly** `bitly` | Un compte [Bitly](https://bitly.com/a/sign_up), puis un jeton | `Access token` | aucun choix à faire : le jeton a tous les droits du compte | 2 liens courts vers une page publique | non | gratuit : 5 liens par mois | ✔ 25/12/2026 |
 
 ### 7.C Compte gratuit et application à déclarer (20)
 
@@ -328,7 +331,7 @@ jeton **et** une application, créer les deux.
 | C18 | **Zoom** `zoom` | Un compte [Zoom](https://zoom.us/signup) Basic, puis une « General app » gérée par l'utilisateur sur le [Marketplace](https://marketplace.zoom.us/) ([aide](https://developers.zoom.us/docs/integrations/create/)), **sans la publier** | `Client ID`, `Client Secret` | `user:read:user`, réunions en lecture et écriture ; adresse de retour | 2 réunions futures sans invité | non | gratuit ; webinaires 💶 non testés | ✔ 25/12/2026 |
 | C19 | **Figma** `figma` | Un compte [Figma](https://www.figma.com/signup) Starter, un jeton personnel et une [application](https://www.figma.com/developers/apps) | `Personal access token` ; `Client ID`, `Client secret` | utilisateur, contenu de fichier et commentaires en lecture ; adresse de retour | 1 fichier avec 2 cadres et 1 commentaire | oui si l'offre le permet | gratuit, très peu d'appels permis | ✔ 25/12/2026 ; à vérifier : webhooks hors équipe payante |
 
-### 7.D Bac à sable ou compte développeur (14)
+### 7.D Bac à sable ou compte développeur (15)
 
 Un « bac à sable » est une copie du service avec de fausses données. Vérifier à chaque connexion que
 l'écran affiche bien « Test », « Sandbox » ou « Développement ».
@@ -349,8 +352,9 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | D12 | **Box** `box` | Un [compte développeur gratuit](https://account.box.com/signup/developer) ([conditions](https://developer.box.com/guides/getting-started/free-developer-plan)), puis une application « OAuth 2.0 » | `Client ID`, `Client Secret` | lire et écrire tous les fichiers ; adresse de retour | 1 dossier, 3 fichiers | non | gratuit | ✔ 25/12/2026 |
 | D13 | **Chargebee** `chargebee` | Un [site de test](https://www.chargebee.com/trial-signup/) gratuit, centre de données **Europe**, puis une clé d'API | `API key` du **site de test**, nom du site (finit par `-test`) | **Full-Access Key** | 2 clients, 1 offre, 1 abonnement | non | gratuit | ✔ 25/12/2026 |
 | D14 | **WhatsApp** `whatsapp` | Un compte Meta Business, une application Meta avec le produit WhatsApp ([premiers pas](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)) ; utiliser le **numéro de test** de Meta et y inscrire le téléphone de l'entreprise comme destinataire | `Jeton d'utilisateur système`, `ID du numéro de téléphone`, `ID du compte WhatsApp Business`, `Clé secrète de l'application` | `whatsapp_business_messaging`, `whatsapp_business_management` | le modèle `hello_world` fourni | oui : adresse à coller chez le service | gratuit avec le numéro de test | ✔ 25/12/2026 |
+| D15 | **PandaDoc** `pandadoc` | Un compte [PandaDoc](https://signup.pandadoc.com/), puis une clé d'API **Sandbox** | `API key` Sandbox, région du compte (US ou EU) | aucun choix à faire | 1 modèle, 1 document fictif adressé à la boîte 0.2 | non | gratuit : 5 documents par mois et bac à sable | ✔ 25/12/2026 |
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (19)
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (20)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -377,6 +381,7 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E17 | **Agorapulse** `agorapulse` | Un [essai de 30 jours](https://www.agorapulse.com/pricing/) | `API key` | aucun choix à faire | 1 page sociale d'essai créée pour l'occasion, sans public | non | ⏳ 30 jours, puis payant 💶 | ✔ 25/12/2026 ; à vérifier : offre qui contient l'API |
 | E18 | **Acuity Scheduling** `acuity` | Un [essai de 7 jours](https://acuityscheduling.com/signup.php) ; l'API demande l'offre Premium | `User ID`, `API Key` | aucun choix à faire | 1 type de rendez-vous, 1 réservation avec la boîte 0.2 | oui : adresse à coller chez le service | ⏳ 7 jours, puis 69 $ par mois 💶 | ✔ 25/12/2026 ; à vérifier : API ouverte pendant l'essai |
 | E19 | **BambooHR** `bamboohr` | Un [essai](https://www.bamboohr.com/signup/) (7 jours selon une source extérieure) | `API Key`, sous-domaine de l'entreprise | compte administrateur | 3 salariés fictifs, 1 candidature | non | ⏳ puis payant 💶 | ◐ 25/12/2026 ; à vérifier : durée et conditions de l'essai |
+| E20 | **SurveyMonkey** `surveymonkey` | Un compte [SurveyMonkey](https://www.surveymonkey.com/user/sign-up/), puis une application brouillon sur le [portail développeur](https://developer.surveymonkey.com/) | `Access token`, région du compte (US, EU ou CA) | tous les droits proposés sans offre payante ; noter ceux qui la demandent | 1 questionnaire, 3 réponses | non | ⏳ application brouillon de 90 jours, puis payant 💶 | ✔ 25/12/2026 |
 
 ### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (16)
 
@@ -410,19 +415,7 @@ nous développons un logiciel de gestion et souhaitons tester la connexion à vo
 données fictives. Proposez-vous un compte de démonstration ou un bac à sable, à quelles conditions et
 à quel prix ? Merci. »*
 
-### 7.G Bientôt prêts — ne rien créer avant le feu vert
-
-Leurs connecteurs sont en cours d'écriture. Les lignes seront complétées à leur livraison.
-
-| Service | Page | À ranger, en principe | Données fictives | Coût (relevé le 25/12/2026) |
-| :--- | :--- | :--- | :--- | :--- |
-| Cal.com | [inscription](https://app.cal.com/signup) | clé d'API ; application OAuth | 1 type de rendez-vous, 1 réservation | gratuit (1 utilisateur) |
-| Attio | [inscription](https://app.attio.com/welcome/sign-in) | clé d'API d'un espace ; application OAuth | 3 contacts, 1 entreprise | gratuit (3 utilisateurs, API et webhooks compris) |
-| PandaDoc | [inscription](https://signup.pandadoc.com/) | clé d'API **Sandbox** | 1 modèle, 1 document fictif | gratuit : 5 documents par mois et bac à sable |
-| Bitly | [inscription](https://bitly.com/a/sign_up) | jeton d'accès | 2 liens courts | gratuit : 5 liens par mois ; webhooks en option 💶 |
-| SurveyMonkey | [inscription](https://www.surveymonkey.com/user/sign-up/), [portail développeur](https://developer.surveymonkey.com/) | jeton d'accès d'une application brouillon | 1 questionnaire, 3 réponses | ⏳ application brouillon de 90 jours, puis offre payante 💶 |
-
-### 7.H Ce que cela peut coûter
+### 7.G Ce que cela peut coûter
 
 | Dépense | Montant relevé | Nécessaire ? |
 | :--- | :--- | :--- |
@@ -494,6 +487,9 @@ s'ajoutent au parcours commun)
 | PostHog | listes de personnes et de groupes ; droits de la clé |
 | Hunter | toute la description, et le refus quand on va trop vite |
 | Fathom | liens dans les comptes rendus ; longues transcriptions |
+| Cal.com | portées des opérations publiques ; versions de l'API par opération ; secret du webhook |
+| Attio | attente demandée quand on va trop vite ; dix opérations sans droit documenté |
+| Bitly | connexion par application ; liens contenant une barre oblique |
 | Tally, Baserow, Dropcontact | rien de particulier : parcours commun |
 | Google | **en premier** : une liste vide (Gmail, Contacts, Drive), une connexion limitée à Sheets, le partage d'un fichier Drive ; puis droits du compte de service et suivi de l'agenda |
 | Slack | page suivante des listes |
@@ -545,6 +541,8 @@ s'ajoutent au parcours commun)
 | Agorapulse | essai de connexion ; suite des listes ; erreurs ; débit |
 | Acuity | contenu des réponses |
 | BambooHR | fin de la liste des candidatures ; types de formation. ⚠️ **Une seule** erreur volontaire : plusieurs clés refusées coupent l'accès |
+| SurveyMonkey | **toute la description** (écrite depuis la documentation) ; adresse de la région ; droits réservés aux offres payantes |
+| PandaDoc | adresse de la région européenne ; débit ; une clé Sandbox suffit |
 | PayFit | signature et forme des alertes |
 | Qonto | le webhook se crée tout seul |
 | Urssaf | adresse de l'API ; façon de se connecter ; recherche sans critère |
@@ -653,6 +651,9 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B23 Hunter `hunter` | ☐ | | ☐ | ☐ | — |  |
 | B24 Dropcontact `dropcontact` | ☐ | | ☐ | ☐ | ☐ |  |
 | B25 Fathom `fathom` | ☐ | | ☐ | ☐ | ☐ |  |
+| B26 Cal.com `cal_com` | ☐ | | ☐ | ☐ | ☐ |  |
+| B27 Attio `attio` | ☐ | | ☐ | ☐ | ☐ |  |
+| B28 Bitly `bitly` | ☐ | | ☐ | ☐ | ☐ |  |
 
 ### Vague C — application à déclarer
 
@@ -696,6 +697,7 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | D12 Box `box` | ☐ | | ☐ | ☐ | ☐ |  |
 | D13 Chargebee `chargebee` | ☐ | | ☐ | ☐ | ☐ |  |
 | D14 WhatsApp `whatsapp` | ☐ | | ☐ | ☐ | ☐ |  |
+| D15 PandaDoc `pandadoc` | ☐ | | ☐ | ☐ | ☐ |  |
 
 ### Vague E — ⏳ sur ordre
 
@@ -721,6 +723,7 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E17 Agorapulse `agorapulse` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 | E18 Acuity Scheduling `acuity` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 | E19 BambooHR `bamboohr` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
+| E20 SurveyMonkey `surveymonkey` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 
 ### Vague F — 💶 ✉️ accord du CTO
 
@@ -742,16 +745,6 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | F14 Weezevent (billetterie) `weezevent` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
 | F15 Taleez (recrutement) `taleez` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
 | F16 iAdvize `iadvize` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-
-### Bientôt prêts (sans action pour l'instant)
-
-| Service | Feu vert | Fait |
-| :--- | :-: | :-: |
-| Cal.com | ☐ | ☐ |
-| Attio | ☐ | ☐ |
-| PandaDoc | ☐ | ☐ |
-| Bitly | ☐ | ☐ |
-| SurveyMonkey | ☐ | ☐ |
 
 ---
 

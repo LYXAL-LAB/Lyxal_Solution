@@ -1,0 +1,442 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur bitly (lot C12 a ; plan
+# §17.40). API v4 de Bitly (liens courts, codes QR, pages, campagnes, domaines, mesures), générée
+# depuis la description OpenAPI publiée par Bitly, puis relue (plan §6.3).
+#
+# Aucun déclencheur : Bitly ne signe pas ses webhooks (il sait seulement demander un jeton à un
+# serveur OAuth du destinataire).
+
+# Opération écrite à la main (functions/bitly.surql) : essai et « qui suis-je » (GET /user)
+keep = ["user_whoami"]
+
+[connector]
+id = "bitly"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing"]
+documentation = "https://dev.bitly.com/api-reference"
+base_url = "https://api-ssl.bitly.com/v4"
+
+[source]
+path = "../../specs/bitly/openapi.json.gz"
+url = "https://dev.bitly.com/v4/v4.json (version 4.0.0, téléchargée le 2026-12-25 ; recopiée compressée, exemples d'identifiant et de secret remplacés)"
+download = "https://dev.bitly.com/v4/v4.json"
+license = "Apache 2.0 (info.license de la description), recopiée avec le texte de la licence dans crates/lyxal_connect/specs/bitly/LICENSE"
+
+# Moyens : jeton d'accès de la personne, ou OAuth 2.0 par code. Bitly n'a pas de portées, son jeton
+# n'expire pas ; le point de jeton rend l'identifiant de la personne (login). PKCE demandé : une
+# application peut l'exiger (require_oauth_pkce), une autre ignore les paramètres.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://bitly.com/oauth/authorize", token_url = "https://api-ssl.bitly.com/oauth/access_token", pkce = "S256", client_auth = "client_secret_post", token_fields = { account_id = "/login", account_label = "/login" } },
+]
+
+# Limites par heure et par minute propres à chaque opération (GET /user/platform_limits)
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[errors]
+style = "json_pointer"
+code = "/message"
+
+[headers]
+accept = "application/json"
+
+[inputs]
+headers_omitted = ["Accept"]
+
+[services.map]
+"Bitlinks" = "links"
+"Custom Bitlinks" = "custom_links"
+"Groups" = "groups"
+"Organizations" = "organizations"
+"Bulk Upload" = "organizations"
+"BSDs" = "domains"
+"Custom Domains" = "domains"
+"User" = "account"
+"Campaigns" = "campaigns"
+"Webhooks" = "webhooks"
+"Bitly Sites" = "sites"
+"QR Codes" = "qr_codes"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.links]
+fr = "Liens courts"
+en = "Bitlinks"
+
+[services.labels.custom_links]
+fr = "Liens personnalisés"
+en = "Custom Bitlinks"
+
+[services.labels.groups]
+fr = "Groupes et mesures"
+en = "Groups and metrics"
+
+[services.labels.organizations]
+fr = "Organisations"
+en = "Organizations"
+
+[services.labels.domains]
+fr = "Domaines personnalisés"
+en = "Custom domains"
+
+[services.labels.campaigns]
+fr = "Campagnes et canaux"
+en = "Campaigns and channels"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[services.labels.sites]
+fr = "Pages Bitly"
+en = "Bitly Pages"
+
+[services.labels.qr_codes]
+fr = "Codes QR"
+en = "QR Codes"
+
+[exclude]
+"GET /user" = "écrite à la main (user_whoami) : seul l'identifiant et le nom de la personne sont rendus"
+"GET /apps/{client_id}" = "fiche publique d'une application OAuth : sans usage pour un compte"
+"GET /domains" = "achat d'un nom de domaine : hors du périmètre"
+"POST /domains" = "achat d'un nom de domaine : engage une dépense et un contrat"
+"GET /domains/{domain}/agreements" = "achat d'un nom de domaine : hors du périmètre"
+"PATCH /groups/{group_guid}/bitlinks" = "modification par lot : la réponse ne liste que les liens modifiés dans un 200, un lien écarté passerait pour un succès"
+"PATCH /groups/{group_guid}/qr-codes" = "modification par lot : la réponse ne liste que les codes modifiés dans un 200, un code écarté passerait pour un succès"
+"POST /organizations/{organization_guid}/bulk_uploads" = "rend une adresse de téléversement signée et ses en-têtes"
+"GET /qr-codes/{qrcode_id}/image" = "l'image d'un code « wifi » porte le mot de passe du réseau, sans que rien ne la distingue avant l'appel : POST /qr-codes/static dessine un code depuis une adresse"
+"POST /webhooks" = "reçoit l'adresse de rappel et un secret client OAuth : à créer dans Bitly"
+"PATCH /webhooks/{webhook_guid}" = "reçoit l'adresse de rappel et un secret client OAuth"
+
+# Webhook : secret client et adresse de rappel ; envoi groupé : adresse de téléversement signée, ses
+# en-têtes et adresse du rapport ; contenu brut d'un code QR (un code « wifi » porte le mot de passe
+# du réseau) ; adresses électroniques de la personne
+[secrets]
+redact = ["client_secret", "oauth_url", "upload_url", "upload_url_expires_at", "headers", "report_url", "serialized_content"]
+
+[secrets.operations]
+organization_webhook_list = ["url", "client_id"]
+webhook_get = ["url", "client_id"]
+webhook_verify = ["url", "client_id"]
+user_update = ["emails"]
+
+# Lectures par POST
+[effects]
+"POST /expand" = "read"
+"POST /groups/{group_guid}/exports" = "read"
+"POST /qr-codes/static" = "read"
+"POST /sites/{launchpad_id}/buttons/youtubeVideo/prevalidate" = "read"
+
+# Champs que Bitly remplit lui-même ; groupe des préférences, déjà donné par le chemin
+[inputs.body_omitted]
+"POST /channels" = ["guid", "created", "modified"]
+"PATCH /channels/{channel_guid}" = ["guid", "created", "modified"]
+"PATCH /groups/{group_guid}/preferences" = ["group_guid"]
+
+[pagination.operations]
+group_bitlink_list = { style = "cursor_param", param = "search_after", next = "/pagination/search_after", stop_on_empty = true }
+group_qr_code_list = { style = "cursor_param", param = "search_after", next = "/pagination/search_after", stop_on_empty = true }
+group_site_list = { style = "cursor_param", param = "search_after", next = "/pagination/search_after", stop_on_empty = true }
+organization_bulk_upload_list = { style = "cursor_param", param = "search_after", next = "/pagination/search_after", stop_on_empty = true }
+# Ni taille de page maximale ni total documentés : page demandée par l'appelant
+site_link_performance_get = { style = "none" }
+
+[output.operations]
+group_site_list = { pointer = "/sites", key = "sites" }
+
+# Écritures visibles de tous ou qui changent où mène un lien déjà diffusé
+[writes]
+sensitive = ["bitlink_update", "custom_bitlink_update", "custom_domain_create", "custom_domain_update", "qr_code_redirect_update", "site_publish"]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[cases.replace]
+"chauncey@bit.ly" = "personne@exemple.test"
+
+[cases]
+auth = "bearer"
+
+[labels_fr]
+aggregate_site_business_card_download_get = "Lire les téléchargements des cartes de visite dans le temps"
+aggregate_site_click_city_get = "Lire les clics sur les pages par ville"
+aggregate_site_click_country_get = "Lire les clics sur les pages par pays"
+aggregate_site_click_device_get = "Lire les clics sur les pages par type d'appareil"
+aggregate_site_click_over_time_get = "Lire les clics sur les pages dans le temps"
+aggregate_site_click_top_get = "Lire les boutons de page les plus cliqués"
+aggregate_site_overview_get = "Lire la synthèse des vues et clics des pages"
+aggregate_site_view_city_get = "Lire les vues des pages par ville"
+aggregate_site_view_country_get = "Lire les vues des pages par pays"
+aggregate_site_view_device_get = "Lire les vues des pages par type d'appareil"
+aggregate_site_view_over_time_get = "Lire les vues des pages dans le temps"
+aggregate_site_view_referrer_get = "Lire les vues des pages par provenance"
+bitlink_agentic_traffic_get = "Lire le trafic des agents d'IA sur un lien court"
+bitlink_city_get = "Lire les clics d'un lien court par ville"
+bitlink_click_get = "Lire les clics d'un lien court dans le temps"
+bitlink_click_summary_get = "Lire le total des clics d'un lien court"
+bitlink_country_get = "Lire les clics d'un lien court par pays"
+bitlink_create = "Créer un lien court"
+bitlink_delete = "Supprimer un lien court"
+bitlink_device_get = "Lire les clics d'un lien court par type d'appareil"
+bitlink_engagement_get = "Lire les interactions d'un lien court dans le temps"
+bitlink_engagement_summary_get = "Lire le total des interactions d'un lien court"
+bitlink_expand = "Lire la destination d'un lien court"
+bitlink_get = "Lire un lien court"
+bitlink_referrer_by_domain_get = "Lire les provenances d'un lien court groupées par domaine"
+bitlink_referrer_get = "Lire les clics d'un lien court par provenance"
+bitlink_referrer_name_get = "Lire les clics d'un lien court par nom de provenance"
+bitlink_referring_domain_get = "Lire les clics d'un lien court par domaine de provenance"
+bitlink_update = "Modifier un lien court"
+bsd_list = "Lister les domaines personnalisés utilisables pour raccourcir"
+campaign_create = "Créer une campagne"
+campaign_get = "Lire une campagne"
+campaign_list = "Lister les campagnes"
+campaign_update = "Modifier une campagne"
+channel_bitlink_add = "Ajouter des liens courts à un canal"
+channel_create = "Créer un canal"
+channel_get = "Lire un canal"
+channel_list = "Lister les canaux"
+channel_update = "Modifier un canal"
+custom_bitlink_click_get = "Lire les clics d'un lien personnalisé dans le temps"
+custom_bitlink_create = "Créer un lien personnalisé"
+custom_bitlink_destination_get = "Lire les clics d'un lien personnalisé par destination"
+custom_bitlink_get = "Lire un lien personnalisé"
+custom_bitlink_update = "Changer le lien court d'un lien personnalisé"
+custom_domain_create = "Ajouter un domaine que l'organisation possède"
+custom_domain_dns_get = "Lire les enregistrements DNS d'un domaine personnalisé"
+custom_domain_get = "Lire un domaine personnalisé"
+custom_domain_list = "Lister les domaines personnalisés d'une organisation"
+custom_domain_update = "Modifier un domaine personnalisé"
+group_agentic_traffic_get = "Lire le trafic des agents d'IA d'un groupe"
+group_bitlink_list = "Lister les liens courts d'un groupe"
+group_bitlink_sorted_list = "Lister les liens courts d'un groupe les plus cliqués"
+group_city_get = "Lire les clics d'un groupe par ville"
+group_click_get = "Lire les clics d'un groupe dans le temps"
+group_code_scan_city_get = "Lire les lectures des codes QR d'un groupe par ville"
+group_code_scan_country_get = "Lire les lectures des codes QR d'un groupe par pays"
+group_code_scan_over_time_get = "Lire les lectures des codes QR d'un groupe dans le temps"
+group_code_scan_top_get = "Lire les codes QR les plus lus d'un groupe"
+group_country_get = "Lire les clics d'un groupe par pays"
+group_device_get = "Lire les clics d'un groupe par type d'appareil"
+group_engagement_over_time_get = "Lire les interactions d'un groupe dans le temps"
+group_engagement_sorted_top_get = "Lire les liens et codes QR d'un groupe aux plus fortes interactions"
+group_engagement_top_get = "Lire les liens d'un groupe aux plus fortes interactions"
+group_export = "Exporter en CSV les liens ou codes QR d'un groupe"
+group_feature_usage_get = "Lire l'usage des quotas d'un groupe"
+group_get = "Lire un groupe"
+group_historical_usage_get = "Lire l'historique d'usage d'un groupe"
+group_link_click_city_get = "Lire les clics sur les liens d'un groupe par ville"
+group_link_click_country_get = "Lire les clics sur les liens d'un groupe par pays"
+group_link_click_device_get = "Lire les clics sur les liens d'un groupe par type d'appareil"
+group_link_click_over_time_get = "Lire les clics sur les liens d'un groupe dans le temps"
+group_link_click_referrer_get = "Lire les clics sur les liens d'un groupe par provenance"
+group_link_click_top_get = "Lire les liens les plus cliqués d'un groupe"
+group_list = "Lister les groupes"
+group_preference_get = "Lire les préférences d'un groupe"
+group_preference_update = "Modifier les préférences d'un groupe"
+group_qr_code_list = "Lister les codes QR d'un groupe"
+group_referrer_get = "Lire les clics d'un groupe par provenance"
+group_referring_network_get = "Lire les clics d'un groupe par réseau de provenance"
+group_shorten_count_get = "Lire le nombre de liens raccourcis d'un groupe"
+group_site_list = "Lister les pages d'un groupe"
+group_tag_list = "Lister les étiquettes d'un groupe"
+group_update = "Modifier un groupe"
+link_shorten = "Raccourcir une adresse"
+organization_bulk_upload_get = "Lire un envoi groupé"
+organization_bulk_upload_list = "Lister les envois groupés d'une organisation"
+organization_get = "Lire une organisation"
+organization_list = "Lister les organisations"
+organization_plan_limit_get = "Lire les limites de l'offre d'une organisation"
+organization_shorten_count_by_group_get = "Lire le nombre de liens raccourcis d'une organisation par groupe"
+organization_shorten_count_get = "Lire le nombre de liens raccourcis d'une organisation"
+organization_webhook_list = "Lister les webhooks d'une organisation"
+qr_code_convert = "Transformer un code QR en lien court"
+qr_code_create = "Créer un code QR"
+qr_code_delete = "Supprimer un code QR"
+qr_code_get = "Lire un code QR"
+qr_code_redirect_update = "Changer la destination d'un code QR"
+qr_code_scan_browser_get = "Lire les lectures d'un code QR par navigateur"
+qr_code_scan_city_get = "Lire les lectures d'un code QR par ville"
+qr_code_scan_country_get = "Lire les lectures d'un code QR par pays"
+qr_code_scan_device_os_get = "Lire les lectures d'un code QR par système d'appareil"
+qr_code_scan_get = "Lire les lectures d'un code QR dans le temps"
+qr_code_scan_summary_get = "Lire le total des lectures d'un code QR"
+qr_code_static_draw = "Dessiner un code QR fixe"
+qr_code_update = "Modifier un code QR"
+site_appearance_update = "Modifier l'apparence d'une page"
+site_block_create = "Ajouter un bloc à une page"
+site_block_delete = "Supprimer un bloc d'une page"
+site_block_update = "Modifier un bloc d'une page"
+site_city_get = "Lire les mesures d'une page par ville"
+site_clone = "Copier une page"
+site_container_create = "Ajouter un groupe de blocs à une page"
+site_country_get = "Lire les mesures d'une page par pays"
+site_create = "Créer une page"
+site_delete = "Supprimer une page"
+site_device_get = "Lire les mesures d'une page par type d'appareil"
+site_draft_delete = "Abandonner le brouillon d'une page"
+site_get = "Lire une page"
+site_image_create = "Ajouter une image à une page"
+site_link_performance_get = "Lire les clics sur les liens d'une page"
+site_publish = "Publier une page"
+site_redirect_delete = "Supprimer une redirection d'une page"
+site_referrer_get = "Lire les mesures d'une page par provenance"
+site_template_apply = "Appliquer un modèle à une page"
+site_template_list = "Lister les modèles de page"
+site_update = "Modifier une page"
+site_view_get = "Lire les vues d'une page dans le temps"
+site_view_summary_get = "Lire le total des vues d'une page"
+site_youtube_button_check = "Vérifier une vidéo YouTube avant de l'ajouter à une page"
+user_platform_limit_list = "Lister les limites d'appels du compte"
+user_update = "Modifier le nom ou le groupe par défaut du compte"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_verify = "Envoyer un essai à un webhook"
+
+[labels_en]
+site_template_list = "Retrieve site templates"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /bitlinks/{bitlink}" = "bitlink_delete"
+"DELETE /qr-codes/{qrcode_id}" = "qr_code_delete"
+"DELETE /sites/{site_id}" = "site_delete"
+"DELETE /sites/{site_id}/blocks/{block_id}" = "site_block_delete"
+"DELETE /sites/{site_id}/draft" = "site_draft_delete"
+"DELETE /sites/{site_id}/redirects/{domain}/{keyword}" = "site_redirect_delete"
+"DELETE /webhooks/{webhook_guid}" = "webhook_delete"
+"GET /aggregate/sites/clicks/cities" = "aggregate_site_click_city_get"
+"GET /aggregate/sites/clicks/countries" = "aggregate_site_click_country_get"
+"GET /aggregate/sites/clicks/devices" = "aggregate_site_click_device_get"
+"GET /aggregate/sites/clicks/over_time" = "aggregate_site_click_over_time_get"
+"GET /aggregate/sites/clicks/top" = "aggregate_site_click_top_get"
+"GET /aggregate/sites/digital_business_card_downloads/over_time" = "aggregate_site_business_card_download_get"
+"GET /aggregate/sites/overview" = "aggregate_site_overview_get"
+"GET /aggregate/sites/views/cities" = "aggregate_site_view_city_get"
+"GET /aggregate/sites/views/countries" = "aggregate_site_view_country_get"
+"GET /aggregate/sites/views/devices" = "aggregate_site_view_device_get"
+"GET /aggregate/sites/views/over_time" = "aggregate_site_view_over_time_get"
+"GET /aggregate/sites/views/referrers" = "aggregate_site_view_referrer_get"
+"GET /bitlinks/{bitlink}" = "bitlink_get"
+"GET /bitlinks/{bitlink}/agentic_traffic" = "bitlink_agentic_traffic_get"
+"GET /bitlinks/{bitlink}/cities" = "bitlink_city_get"
+"GET /bitlinks/{bitlink}/clicks" = "bitlink_click_get"
+"GET /bitlinks/{bitlink}/clicks/summary" = "bitlink_click_summary_get"
+"GET /bitlinks/{bitlink}/countries" = "bitlink_country_get"
+"GET /bitlinks/{bitlink}/devices" = "bitlink_device_get"
+"GET /bitlinks/{bitlink}/engagements" = "bitlink_engagement_get"
+"GET /bitlinks/{bitlink}/engagements/summary" = "bitlink_engagement_summary_get"
+"GET /bitlinks/{bitlink}/referrer_name" = "bitlink_referrer_name_get"
+"GET /bitlinks/{bitlink}/referrers" = "bitlink_referrer_get"
+"GET /bitlinks/{bitlink}/referrers_by_domains" = "bitlink_referrer_by_domain_get"
+"GET /bitlinks/{bitlink}/referring_domains" = "bitlink_referring_domain_get"
+"GET /bsds" = "bsd_list"
+"GET /campaigns" = "campaign_list"
+"GET /campaigns/{campaign_guid}" = "campaign_get"
+"GET /channels" = "channel_list"
+"GET /channels/{channel_guid}" = "channel_get"
+"GET /custom_bitlinks/{custom_bitlink}" = "custom_bitlink_get"
+"GET /custom_bitlinks/{custom_bitlink}/clicks" = "custom_bitlink_click_get"
+"GET /custom_bitlinks/{custom_bitlink}/clicks_by_destination" = "custom_bitlink_destination_get"
+"GET /custom_domains" = "custom_domain_list"
+"GET /custom_domains/{custom_domain}" = "custom_domain_get"
+"GET /custom_domains/{custom_domain}/dns" = "custom_domain_dns_get"
+"GET /groups" = "group_list"
+"GET /groups/{group_guid}" = "group_get"
+"GET /groups/{group_guid}/agentic_traffic/rollup" = "group_agentic_traffic_get"
+"GET /groups/{group_guid}/bitlinks" = "group_bitlink_list"
+"GET /groups/{group_guid}/bitlinks/{sort}" = "group_bitlink_sorted_list"
+"GET /groups/{group_guid}/cities" = "group_city_get"
+"GET /groups/{group_guid}/clicks" = "group_click_get"
+"GET /groups/{group_guid}/codes/scans/cities" = "group_code_scan_city_get"
+"GET /groups/{group_guid}/codes/scans/countries" = "group_code_scan_country_get"
+"GET /groups/{group_guid}/codes/scans/over_time" = "group_code_scan_over_time_get"
+"GET /groups/{group_guid}/codes/scans/top" = "group_code_scan_top_get"
+"GET /groups/{group_guid}/countries" = "group_country_get"
+"GET /groups/{group_guid}/devices" = "group_device_get"
+"GET /groups/{group_guid}/engagements/over_time" = "group_engagement_over_time_get"
+"GET /groups/{group_guid}/engagements/sorted/top" = "group_engagement_sorted_top_get"
+"GET /groups/{group_guid}/engagements/top" = "group_engagement_top_get"
+"GET /groups/{group_guid}/feature_usage" = "group_feature_usage_get"
+"GET /groups/{group_guid}/historical_usage" = "group_historical_usage_get"
+"GET /groups/{group_guid}/links/clicks/cities" = "group_link_click_city_get"
+"GET /groups/{group_guid}/links/clicks/countries" = "group_link_click_country_get"
+"GET /groups/{group_guid}/links/clicks/devices" = "group_link_click_device_get"
+"GET /groups/{group_guid}/links/clicks/over_time" = "group_link_click_over_time_get"
+"GET /groups/{group_guid}/links/clicks/referrers" = "group_link_click_referrer_get"
+"GET /groups/{group_guid}/links/clicks/top" = "group_link_click_top_get"
+"GET /groups/{group_guid}/preferences" = "group_preference_get"
+"GET /groups/{group_guid}/qr-codes" = "group_qr_code_list"
+"GET /groups/{group_guid}/referrers" = "group_referrer_get"
+"GET /groups/{group_guid}/referring_networks" = "group_referring_network_get"
+"GET /groups/{group_guid}/shorten_counts" = "group_shorten_count_get"
+"GET /groups/{group_guid}/sites" = "group_site_list"
+"GET /groups/{group_guid}/tags" = "group_tag_list"
+"GET /organizations" = "organization_list"
+"GET /organizations/{organization_guid}" = "organization_get"
+"GET /organizations/{organization_guid}/bulk_uploads" = "organization_bulk_upload_list"
+"GET /organizations/{organization_guid}/bulk_uploads/{bulk_upload_id}" = "organization_bulk_upload_get"
+"GET /organizations/{organization_guid}/plan_limits" = "organization_plan_limit_get"
+"GET /organizations/{organization_guid}/shorten_counts" = "organization_shorten_count_get"
+"GET /organizations/{organization_guid}/shorten_counts_by_group" = "organization_shorten_count_by_group_get"
+"GET /organizations/{organization_guid}/webhooks" = "organization_webhook_list"
+"GET /qr-codes/{qrcode_id}" = "qr_code_get"
+"GET /qr-codes/{qrcode_id}/scans" = "qr_code_scan_get"
+"GET /qr-codes/{qrcode_id}/scans/browsers" = "qr_code_scan_browser_get"
+"GET /qr-codes/{qrcode_id}/scans/cities" = "qr_code_scan_city_get"
+"GET /qr-codes/{qrcode_id}/scans/countries" = "qr_code_scan_country_get"
+"GET /qr-codes/{qrcode_id}/scans/device_os" = "qr_code_scan_device_os_get"
+"GET /qr-codes/{qrcode_id}/scans/summary" = "qr_code_scan_summary_get"
+"GET /site_templates" = "site_template_list"
+"GET /sites/{site_id}" = "site_get"
+"GET /sites/{site_id}/cities" = "site_city_get"
+"GET /sites/{site_id}/countries" = "site_country_get"
+"GET /sites/{site_id}/devices" = "site_device_get"
+"GET /sites/{site_id}/link_performance" = "site_link_performance_get"
+"GET /sites/{site_id}/referrers" = "site_referrer_get"
+"GET /sites/{site_id}/views" = "site_view_get"
+"GET /sites/{site_id}/views/summary" = "site_view_summary_get"
+"GET /user/platform_limits" = "user_platform_limit_list"
+"GET /webhooks/{webhook_guid}" = "webhook_get"
+"PATCH /bitlinks/{bitlink}" = "bitlink_update"
+"PATCH /campaigns/{campaign_guid}" = "campaign_update"
+"PATCH /channels/{channel_guid}" = "channel_update"
+"PATCH /custom_bitlinks/{custom_bitlink}" = "custom_bitlink_update"
+"PATCH /custom_domains/{custom_domain}" = "custom_domain_update"
+"PATCH /groups/{group_guid}" = "group_update"
+"PATCH /groups/{group_guid}/preferences" = "group_preference_update"
+"PATCH /qr-codes/{qrcode_id}" = "qr_code_update"
+"PATCH /qr-codes/{qrcode_id}/redirect" = "qr_code_redirect_update"
+"PATCH /sites/{site_id}" = "site_update"
+"PATCH /sites/{site_id}/blocks/{block_id}" = "site_block_update"
+"PATCH /user" = "user_update"
+"POST /bitlinks" = "bitlink_create"
+"POST /campaigns" = "campaign_create"
+"POST /channels" = "channel_create"
+"POST /channels/{channel_guid}/bitlinks" = "channel_bitlink_add"
+"POST /custom_bitlinks" = "custom_bitlink_create"
+"POST /custom_domains" = "custom_domain_create"
+"POST /expand" = "bitlink_expand"
+"POST /groups/{group_guid}/exports" = "group_export"
+"POST /qr-codes" = "qr_code_create"
+"POST /qr-codes/static" = "qr_code_static_draw"
+"POST /shorten" = "link_shorten"
+"POST /sites" = "site_create"
+"POST /sites/{launchpad_id}/buttons/youtubeVideo/prevalidate" = "site_youtube_button_check"
+"POST /sites/{site_id}/blocks" = "site_block_create"
+"POST /sites/{site_id}/clone" = "site_clone"
+"POST /sites/{site_id}/containers" = "site_container_create"
+"POST /sites/{site_id}/images" = "site_image_create"
+"POST /sites/{site_id}/publish" = "site_publish"
+"POST /sites/{site_id}/template" = "site_template_apply"
+"POST /webhooks/{webhook_guid}/verify" = "webhook_verify"
+"PUT /qr-codes/{qrcode_id}/to-bitlink" = "qr_code_convert"
+"PUT /sites/{site_id}/appearance" = "site_appearance_update"

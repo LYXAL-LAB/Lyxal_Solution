@@ -166,7 +166,9 @@ lot C10 b (relation client, courriel et abonnements) réalisé (README, « Conne
 lot C11 a (ventes, marketing, conception, tableurs et analytique) réalisé (README, « Connecteurs du lot C11 a ») ;
 lot C11 b (prospection, support interne, bases, formulaires, réunions et personnel) réalisé (README,
 « Connecteurs du lot C11 b ») ;
-C3 bis programme France ci-dessous ; Telegram (C8), reste de C9, de C10 et de C11, C12 à C29 intérêt fort ;
+lot C12 a (rendez-vous, relation client, documents à signer, liens courts et enquêtes) réalisé (README,
+« Connecteurs du lot C12 a ») ;
+C3 bis programme France ci-dessous ; Telegram (C8), reste de C9, de C10, de C11 et de C12, C13 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -459,6 +461,22 @@ Compléments du lot C11 a :
 * **PostHog** : instance hébergée par le client ; OAuth 2.0 à client public ; HogQL quand sa lecture seule
   est garantie par la documentation.
 
+Compléments du lot C12 a :
+
+* **Cal.com** : hôte européen quand la documentation de l'API le nomme ; instance hébergée par le client
+  (adresse choisie, avec contrôle SSRF) ; organisations ; mesures.
+* **Attio** : courriels ; envoi et téléchargement de fichiers ; écritures bêta des attributs d'appel.
+* **PandaDoc** : déclencheur (signature dans l'adresse, corps en tableau) ; envoi et téléchargement de documents en flux, par
+  l'hôte.
+* **Bitly** : images des codes QR ; modifications par lot, avec un résultat lu par élément.
+* **SurveyMonkey** : déclencheur (réponse à la requête `HEAD` de contrôle de l'adresse ; la signature
+  HMAC-SHA1 en Base64 est déjà exprimable, sa clé « identifiant`&`secret » se saisissant d'un bloc) ; ajouts
+  groupés de contacts et de destinataires, avec un résultat lu par élément.
+* **Connecteurs plus anciens** : relire le maximum documenté de chaque pagination par rang ou décalage dont
+  l'entrée de taille n'est pas bornée (`activecampaign`, `bdnb`, `brevo`, `github`, `helloasso`, `infomaniak`,
+  `intercom`, `lemlist`, `qonto`, `scaleway`, `webflow`…) : `[inputs.maximums]` du générateur sert à la borner.
+* À confirmer aux essais réels : points listés dans le README.
+
 Compléments du lot C11 b :
 
 * **Hunter** : API d'essai (entreprises semblables, signaux, occasions) quand elle est stable ; webhooks
@@ -495,9 +513,7 @@ Compléments du lot C10 a :
   quand le nom de sa portée est connu.
 * **Linear** : administration, intégrations, abonnements en direct ; portées partielles
   (`issues:create`, `comments:create`).
-* **BambooHR** : description publique sans licence, à écrire après une relecture des secrets.
-  **SurveyMonkey** et **Harvest** : description à écrire par Lyxal ; Harvest demande un en-tête rempli
-  par la configuration.
+* **Harvest** : description à écrire par Lyxal ; demande un en-tête rempli par la configuration.
 * À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C9 a :
@@ -925,7 +941,7 @@ d'instruction non publiés sauf mention contraire).
     un compte d'essai chez les cinq éditeurs, une application OAuth chez Acuity, Linear, Intercom et
     Box.
 17. **Lot C10 b — relation client, courriel et abonnements** : réalisé (README, « Connecteurs du lot
-    C10 b » : Zoho CRM, Mailgun, Chargebee). Reste du lot C10 : BambooHR, SurveyMonkey, Harvest. À
+    C10 b » : Zoho CRM, Mailgun, Chargebee). Reste du lot C10 : Harvest. À
     demander : une organisation et un client OAuth Zoho ouvert à plusieurs centres, un compte Mailgun
     en région européenne, un site d'essai Chargebee.
 18. **Lot C11 a — ventes, marketing, conception, tableurs et analytique** : réalisé (README,
@@ -935,6 +951,10 @@ d'instruction non publiés sauf mention contraire).
     (README, « Connecteurs du lot C11 b » : Hunter, Freshservice, Baserow, Tally, Fathom, BambooHR). Reste
     du lot C11 : Mattermost, Okta, Discourse, NocoDB, Salesforce. À demander : un compte d'essai et une clé
     chez les six éditeurs.
+20. **Lot C12 a — rendez-vous, relation client, documents à signer, liens courts et enquêtes** : réalisé
+    (README, « Connecteurs du lot C12 a » : Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey). Restent
+    Customer.io et Xero, parmi d'autres du lot C12. À demander : un compte d'essai et une application OAuth
+    chez les cinq éditeurs, dont un compte européen chez SurveyMonkey.
 
 Hors programme :
 
@@ -1040,6 +1060,11 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot C12 a, aucune implémentation) : signature d'un webhook lue dans l'adresse
+  et corps en tableau à la racine (PandaDoc) ; `Retry-After` en date HTTP (Attio) et en-têtes de débit propres
+  (Cal.com, SurveyMonkey) lus par `lyxal_outbound` ; réponse à la requête `HEAD` de contrôle d'une adresse (SurveyMonkey, comme Intercom) ; champs
+  retirés du corps d'un webhook avant son rangement (Cal.com, comme Fathom) ; tailles de page non bornées de
+  connecteurs plus anciens, à relire.
 * Besoins signalés (lot C11 b, aucune implémentation) : contenu signé « corps suivi de l'horodatage » dans
   la vérification `hmac` (BambooHR) ; champs d'une fiche choisis par l'administrateur de la connexion, à la
   place d'une liste fermée (BambooHR) ; champs retirés du corps d'un webhook avant son rangement (Fathom).

@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": 2,
+    "take": 1,
+    "skip": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/event-types/2/webhooks",
+    "query": {
+      "take": "1",
+      "skip": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": [
+        {
+          "payloadTemplate": "{\"content\":\"A new event has been scheduled\",\"type\":\"{{type}}\",\"name\":\"{{title}}\",\"organizer\":\"{{organizer.name}}\",\"booker\":\"{{attendees.0.name}}\"}",
+          "triggers": [
+            "BOOKING_CREATED"
+          ],
+          "customHeaders": [
+            {
+              "name": "Authorization",
+              "value": "***"
+            }
+          ],
+          "time": 5,
+          "timeUnit": "MINUTE",
+          "version": "2021-10-20",
+          "eventTypeId": 2,
+          "id": 2,
+          "subscriberUrl": "exemple",
+          "active": false,
+          "secret": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "webhooks": [
+      {
+        "payloadTemplate": "{\"content\":\"A new event has been scheduled\",\"type\":\"{{type}}\",\"name\":\"{{title}}\",\"organizer\":\"{{organizer.name}}\",\"booker\":\"{{attendees.0.name}}\"}",
+        "triggers": [
+          "BOOKING_CREATED"
+        ],
+        "time": 5,
+        "timeUnit": "MINUTE",
+        "version": "2021-10-20",
+        "eventTypeId": 2,
+        "id": 2,
+        "active": false
+      }
+    ]
+  },
+  "next": {
+    "skip": 1
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "operations": [
+    {
+      "id": "calendar_list",
+      "effect": "read",
+      "scopes": [
+        "APPS_READ"
+      ],
+      "labels": {
+        "fr": "Lister les agendas raccordés",
+        "en": "List connected calendars"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "calendars"
+        ]
+      },
+      "output": {
+        "redact": [
+          "externalId"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "calendar_check",
+      "effect": "read",
+      "scopes": [
+        "APPS_READ"
+      ],
+      "labels": {
+        "fr": "Contrôler le raccordement d'un agenda",
+        "en": "Check a calendar connection"
+      },
+      "input": {
+        "fields": {
+          "calendar": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "apple",
+                    "google",
+                    "office365"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "calendars",
+          "input.calendar",
+          "check"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

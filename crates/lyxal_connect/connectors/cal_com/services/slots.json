@@ -1,0 +1,423 @@
+{
+  "operations": [
+    {
+      "id": "slot_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les créneaux libres d'un type de rendez-vous",
+        "en": "List the available slots of an event type"
+      },
+      "input": {
+        "fields": {
+          "host_usernames": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "booking_uid_to_reschedule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "organization_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "usernames": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "slots"
+        ],
+        "query": {
+          "hostUsernames": "input.host_usernames",
+          "bookingUidToReschedule": "input.booking_uid_to_reschedule",
+          "start": "input.start",
+          "end": "input.end",
+          "organizationSlug": "input.organization_slug",
+          "teamSlug": "input.team_slug",
+          "username": "input.username",
+          "eventTypeSlug": "input.event_type_slug",
+          "eventTypeId": "input.event_type_id",
+          "usernames": "input.usernames",
+          "format": "input.format",
+          "duration": "input.duration",
+          "timeZone": "input.time_zone"
+        },
+        "headers": {
+          "cal-api-version": "2024-09-04"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "slot_reservation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Retenir un créneau",
+        "en": "Reserve a slot"
+      },
+      "input": {
+        "fields": {
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "slot_start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "slot_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reservation_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "slots",
+          "reservations"
+        ],
+        "headers": {
+          "cal-api-version": "2024-09-04"
+        },
+        "body": {
+          "json": {
+            "eventTypeId": "input.event_type_id",
+            "slotStart": "input.slot_start",
+            "slotDuration": "input.slot_duration",
+            "reservationDuration": "input.reservation_duration"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "slot_reservation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un créneau retenu",
+        "en": "Get a reserved slot"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "slots",
+          "reservations",
+          "input.uid"
+        ],
+        "headers": {
+          "cal-api-version": "2024-09-04"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "slot_reservation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un créneau retenu",
+        "en": "Update a reserved slot"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "slot_start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "slot_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reservation_duration": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "slots",
+          "reservations",
+          "input.uid"
+        ],
+        "headers": {
+          "cal-api-version": "2024-09-04"
+        },
+        "body": {
+          "json": {
+            "eventTypeId": "input.event_type_id",
+            "slotStart": "input.slot_start",
+            "slotDuration": "input.slot_duration",
+            "reservationDuration": "input.reservation_duration"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "slot_reservation_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Libérer un créneau retenu",
+        "en": "Release a reserved slot"
+      },
+      "input": {
+        "fields": {
+          "uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "slots",
+          "reservations",
+          "input.uid"
+        ],
+        "headers": {
+          "cal-api-version": "2024-09-04"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

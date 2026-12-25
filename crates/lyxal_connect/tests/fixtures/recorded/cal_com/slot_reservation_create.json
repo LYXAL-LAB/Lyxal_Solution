@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": 123,
+    "slot_start": "2024-09-04T09:00:00Z",
+    "slot_duration": 30,
+    "reservation_duration": 5
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/slots/reservations",
+    "query": {},
+    "body_json": {
+      "eventTypeId": 123,
+      "slotStart": "2024-09-04T09:00:00Z",
+      "slotDuration": 30,
+      "reservationDuration": 5
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2024-09-04",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "eventTypeId": 123,
+        "slotStart": "2024-09-04T09:00:00Z",
+        "slotEnd": "2024-09-04T10:00:00Z",
+        "slotDuration": 30,
+        "reservationUid": "e84be5a3-4696-49e3-acc7-b2f3999c3b94",
+        "reservationDuration": 5,
+        "reservationUntil": "2023-09-04T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "eventTypeId": 123,
+      "slotStart": "2024-09-04T09:00:00Z",
+      "slotEnd": "2024-09-04T10:00:00Z",
+      "slotDuration": 30,
+      "reservationUid": "e84be5a3-4696-49e3-acc7-b2f3999c3b94",
+      "reservationDuration": 5,
+      "reservationUntil": "2023-09-04T10:00:00Z"
+    }
+  }
+}

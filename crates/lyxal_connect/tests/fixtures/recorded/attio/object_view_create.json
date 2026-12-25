@@ -1,0 +1,170 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "object": "people",
+    "data": {
+      "title": "Leads",
+      "type": "table"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/objects/people/views",
+    "query": {},
+    "body_json": {
+      "data": {
+        "title": "Leads",
+        "type": "table"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": {
+          "workspace_id": "14beef7a-99f7-4534-a87e-70b564330a4c",
+          "object_id": "97052eb9-e65e-443f-a297-f2d9a4a7f795",
+          "view_id": "cf7aaeb5-7507-4a84-9c26-9d36e34d7b70"
+        },
+        "title": "All people",
+        "created_at": "2022-11-21T13:22:49.061281000Z",
+        "type": "table",
+        "filter": {
+          "and": [
+            {
+              "attribute": "name",
+              "op": "contains",
+              "value": "Ada"
+            },
+            {
+              "or": [
+                {
+                  "attribute": "stage",
+                  "op": "eq",
+                  "value": "Lead"
+                },
+                {
+                  "attribute": "stage",
+                  "op": "empty"
+                }
+              ]
+            }
+          ]
+        },
+        "sorts": [
+          {
+            "attribute": "name",
+            "field": "last_name",
+            "direction": "asc"
+          }
+        ],
+        "attributes": [
+          {
+            "attribute": "name",
+            "field": "first_name"
+          }
+        ],
+        "kanban": {
+          "status_attribute": [
+            "company",
+            {
+              "object": "companies",
+              "attribute": "name"
+            }
+          ],
+          "show_no_status_column": true,
+          "attribute_label_display": "icon",
+          "aggregation": {
+            "attribute": "deal_value",
+            "type": "sum"
+          }
+        },
+        "metadata": {
+          "41252299-f8c7-4b5e-99c9-4ff8321d2f96": {
+            "kind": "attribute",
+            "title": "Name",
+            "api_slug": "name"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": {
+        "workspace_id": "14beef7a-99f7-4534-a87e-70b564330a4c",
+        "object_id": "97052eb9-e65e-443f-a297-f2d9a4a7f795",
+        "view_id": "cf7aaeb5-7507-4a84-9c26-9d36e34d7b70"
+      },
+      "title": "All people",
+      "created_at": "2022-11-21T13:22:49.061281000Z",
+      "type": "table",
+      "filter": {
+        "and": [
+          {
+            "attribute": "name",
+            "op": "contains",
+            "value": "Ada"
+          },
+          {
+            "or": [
+              {
+                "attribute": "stage",
+                "op": "eq",
+                "value": "Lead"
+              },
+              {
+                "attribute": "stage",
+                "op": "empty"
+              }
+            ]
+          }
+        ]
+      },
+      "sorts": [
+        {
+          "attribute": "name",
+          "field": "last_name",
+          "direction": "asc"
+        }
+      ],
+      "attributes": [
+        {
+          "attribute": "name",
+          "field": "first_name"
+        }
+      ],
+      "kanban": {
+        "status_attribute": [
+          "company",
+          {
+            "object": "companies",
+            "attribute": "name"
+          }
+        ],
+        "show_no_status_column": true,
+        "attribute_label_display": "icon",
+        "aggregation": {
+          "attribute": "deal_value",
+          "type": "sum"
+        }
+      },
+      "metadata": {
+        "41252299-f8c7-4b5e-99c9-4ff8321d2f96": {
+          "kind": "attribute",
+          "title": "Name",
+          "api_slug": "name"
+        }
+      }
+    }
+  }
+}

@@ -404,6 +404,21 @@ pub const FATHOM: EmbeddedPackage = embedded!("fathom");
 /// Connecteur BambooHR (fiches professionnelles, absences, temps passé, recrutement ; clé d'API en
 /// Basic, entreprise en étiquette d'adresse).
 pub const BAMBOOHR: EmbeddedPackage = embedded!("bamboohr");
+/// Connecteur Bitly (liens courts, campagnes, codes QR, pages et statistiques ; jeton d'accès ou
+/// OAuth 2.0).
+pub const BITLY: EmbeddedPackage = embedded!("bitly");
+/// Connecteur Attio (objets, listes, notes, tâches, réunions, séquences, webhook signé ; jeton
+/// d'accès ou OAuth 2.0).
+pub const ATTIO: EmbeddedPackage = embedded!("attio");
+/// Connecteur PandaDoc (documents à signer, modèles, destinataires, contacts, catalogue ; clé d'API
+/// ou OAuth 2.0).
+pub const PANDADOC: EmbeddedPackage = embedded!("pandadoc");
+/// Connecteur Cal.com (réservations, types de rendez-vous, disponibilités, équipes, webhook signé ;
+/// clé d'API ou OAuth 2.0).
+pub const CAL_COM: EmbeddedPackage = embedded!("cal_com");
+/// Connecteur SurveyMonkey (enquêtes, questions, collecteurs, invitations, contacts, réponses ;
+/// jeton d'accès ou OAuth 2.0, centre de données choisi à la connexion).
+pub const SURVEYMONKEY: EmbeddedPackage = embedded!("surveymonkey");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -527,6 +542,11 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     TALLY,
     FATHOM,
     BAMBOOHR,
+    BITLY,
+    ATTIO,
+    PANDADOC,
+    CAL_COM,
+    SURVEYMONKEY,
 ];
 
 /// Module `lyxal_connect`.

@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "qrcode_id": "Qabcde12345",
+    "unit": "month",
+    "units": 1,
+    "unit_reference": "2006-01-02T15:04:05-0700"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v4/qr-codes/Qabcde12345/scans/summary",
+    "query": {
+      "unit": "month",
+      "units": "1",
+      "unit_reference": "2006-01-02T15:04:05-0700"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_scans": 1,
+      "units": 1,
+      "unit": "minute",
+      "unit_reference": "exemple"
+    }
+  },
+  "output": {
+    "total_scans": 1,
+    "units": 1,
+    "unit": "minute",
+    "unit_reference": "exemple"
+  }
+}

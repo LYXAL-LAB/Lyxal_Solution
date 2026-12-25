@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "timestamp_from": "2025-01-28T00:00:00Z",
+    "timestamp_to": "2025-01-28T23:59:59Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/sms-opt-outs",
+    "query": {
+      "timestamp_from": "2025-01-28T00:00:00Z",
+      "timestamp_to": "2025-01-28T23:59:59Z"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "phone_number": "+1234567890",
+          "status": "opt-out",
+          "opt_out_changed": "2025-01-28T12:00:00Z"
+        },
+        {
+          "phone_number": "+1234567891",
+          "status": "opt-in",
+          "opt_out_changed": "2025-01-28T12:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "sms_opt_outs": [
+      {
+        "phone_number": "+1234567890",
+        "status": "opt-out",
+        "opt_out_changed": "2025-01-28T12:00:00Z"
+      },
+      {
+        "phone_number": "+1234567891",
+        "status": "opt-in",
+        "opt_out_changed": "2025-01-28T12:00:00Z"
+      }
+    ]
+  }
+}

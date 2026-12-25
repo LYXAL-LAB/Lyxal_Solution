@@ -1,0 +1,259 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "editor_ver": "ev2",
+    "use_form_field_properties": "true",
+    "template_uuid": "onoznwTq4Y3EELMPyvucnc",
+    "fields": {
+      "Favorite.Color": {
+        "value": "PandaDoc green"
+      },
+      "Delivery": {
+        "value": "Same Day Delivery"
+      },
+      "Like": {
+        "value": true
+      },
+      "Date": {
+        "value": "2019-12-31T00:00:00.000Z"
+      }
+    },
+    "images": [
+      {
+        "name": "Image 1",
+        "urls": [
+          "https://s3.amazonaws.com/pd-static-content/public-docs/pandadoc-panda-bear.png"
+        ]
+      }
+    ],
+    "pricing_tables": [
+      {
+        "name": "Pricing Table 1",
+        "data_merge": true,
+        "options": {
+          "Tax": {
+            "type": "percent",
+            "name": "Tax",
+            "value": 10
+          },
+          "Fee": {
+            "type": "percent",
+            "name": "Fee",
+            "value": 5
+          }
+        },
+        "sections": [
+          {
+            "title": "Sample Section",
+            "default": true,
+            "rows": [
+              {
+                "options": {
+                  "optional": true,
+                  "optional_selected": true,
+                  "qty_editable": true
+                },
+                "data": {
+                  "Name": "Toy Panda",
+                  "Description": "Fluffy!",
+                  "Price": 10,
+                  "QTY": 3,
+                  "Tax": {
+                    "value": 20,
+                    "type": "percent"
+                  },
+                  "Fee": {
+                    "value": 5,
+                    "type": "percent"
+                  }
+                },
+                "custom_fields": {
+                  "Fluffiness": "5 / 5"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "name": "Simple API Sample Document from PandaDoc Template",
+    "recipients": [
+      {
+        "email": "jane@example.com",
+        "first_name": "Jane",
+        "last_name": "Doe",
+        "role": "Client",
+        "signing_order": 1
+      }
+    ],
+    "tokens": [
+      {
+        "name": "Favorite.Pet",
+        "value": "Panda"
+      }
+    ],
+    "metadata": {
+      "my_favorite_pet": "Panda"
+    },
+    "tags": [
+      "created_via_api",
+      "test_document"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/public/v1/documents",
+    "query": {
+      "editor_ver": "ev2",
+      "use_form_field_properties": "true"
+    },
+    "body_json": {
+      "template_uuid": "onoznwTq4Y3EELMPyvucnc",
+      "fields": {
+        "Favorite.Color": {
+          "value": "PandaDoc green"
+        },
+        "Delivery": {
+          "value": "Same Day Delivery"
+        },
+        "Like": {
+          "value": true
+        },
+        "Date": {
+          "value": "2019-12-31T00:00:00.000Z"
+        }
+      },
+      "images": [
+        {
+          "name": "Image 1",
+          "urls": [
+            "https://s3.amazonaws.com/pd-static-content/public-docs/pandadoc-panda-bear.png"
+          ]
+        }
+      ],
+      "pricing_tables": [
+        {
+          "name": "Pricing Table 1",
+          "data_merge": true,
+          "options": {
+            "Tax": {
+              "type": "percent",
+              "name": "Tax",
+              "value": 10
+            },
+            "Fee": {
+              "type": "percent",
+              "name": "Fee",
+              "value": 5
+            }
+          },
+          "sections": [
+            {
+              "title": "Sample Section",
+              "default": true,
+              "rows": [
+                {
+                  "options": {
+                    "optional": true,
+                    "optional_selected": true,
+                    "qty_editable": true
+                  },
+                  "data": {
+                    "Name": "Toy Panda",
+                    "Description": "Fluffy!",
+                    "Price": 10,
+                    "QTY": 3,
+                    "Tax": {
+                      "value": 20,
+                      "type": "percent"
+                    },
+                    "Fee": {
+                      "value": 5,
+                      "type": "percent"
+                    }
+                  },
+                  "custom_fields": {
+                    "Fluffiness": "5 / 5"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "name": "Simple API Sample Document from PandaDoc Template",
+      "recipients": [
+        {
+          "email": "jane@example.com",
+          "first_name": "Jane",
+          "last_name": "Doe",
+          "role": "Client",
+          "signing_order": 1
+        }
+      ],
+      "tokens": [
+        {
+          "name": "Favorite.Pet",
+          "value": "Panda"
+        }
+      ],
+      "metadata": {
+        "my_favorite_pet": "Panda"
+      },
+      "tags": [
+        "created_via_api",
+        "test_document"
+      ]
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "D3okRfgHRX7NEhavcACReB",
+      "name": "Document from Template",
+      "status": "document.uploaded",
+      "date_created": "2024-07-04T19:27:14.927317Z",
+      "date_modified": "2024-07-04T19:27:14.927317Z",
+      "expiration_date": null,
+      "version": null,
+      "uuid": "D3okRfgHRX7NEhavcACReB",
+      "links": [
+        {
+          "rel": "status",
+          "href": "https://api.pandadoc.com/public/v1/documents/D3okRfgHRX7NEhavcACReB",
+          "type": "GET"
+        }
+      ],
+      "info_message": "You need to poll the Document Status method until the status will be changed to document.draft"
+    }
+  },
+  "output": {
+    "id": "D3okRfgHRX7NEhavcACReB",
+    "name": "Document from Template",
+    "status": "document.uploaded",
+    "date_created": "2024-07-04T19:27:14.927317Z",
+    "date_modified": "2024-07-04T19:27:14.927317Z",
+    "expiration_date": null,
+    "version": null,
+    "uuid": "D3okRfgHRX7NEhavcACReB",
+    "links": [
+      {
+        "rel": "status",
+        "href": "https://api.pandadoc.com/public/v1/documents/D3okRfgHRX7NEhavcACReB",
+        "type": "GET"
+      }
+    ],
+    "info_message": "You need to poll the Document Status method until the status will be changed to document.draft"
+  }
+}

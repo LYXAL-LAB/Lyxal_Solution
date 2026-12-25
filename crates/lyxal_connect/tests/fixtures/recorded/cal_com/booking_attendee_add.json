@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple",
+    "name": "John Doe",
+    "time_zone": "America/New_York",
+    "phone_number": "+33100000000",
+    "language": "it",
+    "email": "john.doe@example.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings/exemple/attendees",
+    "query": {},
+    "body_json": {
+      "name": "John Doe",
+      "timeZone": "America/New_York",
+      "phoneNumber": "+33100000000",
+      "language": "it",
+      "email": "john.doe@example.com"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2024-08-13",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "name": "John Doe",
+        "email": "john@example.com",
+        "displayEmail": "john@example.com",
+        "timeZone": "America/New_York",
+        "language": "en",
+        "absent": false,
+        "phoneNumber": "+1234567890",
+        "id": 251,
+        "bookingId": 313
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "name": "John Doe",
+      "email": "john@example.com",
+      "displayEmail": "john@example.com",
+      "timeZone": "America/New_York",
+      "language": "en",
+      "absent": false,
+      "phoneNumber": "+1234567890",
+      "id": 251,
+      "bookingId": 313
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "data": {
+      "email_addresses": [
+        "personne@exemple.test"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sequences/unsubscribed_emails",
+    "query": {},
+    "body_json": {
+      "data": {
+        "email_addresses": [
+          "personne@exemple.test"
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "email_address": "personne@exemple.test",
+          "created_at": "2026-01-02T15:04:05.000Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "email_address": "personne@exemple.test",
+        "created_at": "2026-01-02T15:04:05.000Z"
+      }
+    ]
+  }
+}

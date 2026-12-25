@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "team_id": "exemple",
+    "calendar_invites": {
+      "host": {
+        "mode": "custom",
+        "template": "Meeting with {ATTENDEE}"
+      }
+    },
+    "default_guests": [
+      "notetaker@bots.example.com"
+    ],
+    "length_in_minutes": 60,
+    "length_in_minutes_options": [
+      15,
+      30,
+      60
+    ],
+    "title": "Learn the secrets of masterchief!",
+    "slug": "learn-the-secrets-of-masterchief",
+    "description": "Discover the culinary wonders of the Argentina by making the best flan ever!",
+    "custom_name": "{Link title} between {Organiser} and {Scheduler}",
+    "success_redirect_url": "https://exemple.test/a",
+    "disable_cancelling": {
+      "disabled": true
+    },
+    "disable_rescheduling": {
+      "disabled": false,
+      "minutesBefore": 60
+    },
+    "week_start": "Monday",
+    "private_note_mode": "duplicate_event",
+    "private_note_template": "Meeting with {Attendee name} for {Link title}",
+    "scheduling_type": "collective"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/teams/exemple/event-types",
+    "query": {},
+    "body_json": {
+      "calendarInvites": {
+        "host": {
+          "mode": "custom",
+          "template": "Meeting with {ATTENDEE}"
+        }
+      },
+      "defaultGuests": [
+        "notetaker@bots.example.com"
+      ],
+      "lengthInMinutes": 60,
+      "lengthInMinutesOptions": [
+        15,
+        30,
+        60
+      ],
+      "title": "Learn the secrets of masterchief!",
+      "slug": "learn-the-secrets-of-masterchief",
+      "description": "Discover the culinary wonders of the Argentina by making the best flan ever!",
+      "customName": "{Link title} between {Organiser} and {Scheduler}",
+      "successRedirectUrl": "https://exemple.test/a",
+      "disableCancelling": {
+        "disabled": true
+      },
+      "disableRescheduling": {
+        "disabled": false,
+        "minutesBefore": 60
+      },
+      "weekStart": "Monday",
+      "privateNoteMode": "duplicate_event",
+      "privateNoteTemplate": "Meeting with {Attendee name} for {Link title}",
+      "schedulingType": "collective"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-06-12",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {}
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {}
+  }
+}

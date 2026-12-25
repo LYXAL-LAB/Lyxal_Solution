@@ -1,0 +1,124 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start": "2024-08-13T09:00:00Z",
+    "attendee": {
+      "name": "John Doe",
+      "timeZone": "America/New_York",
+      "phoneNumber": "+33100000000",
+      "language": "it",
+      "email": "john.doe@example.com"
+    },
+    "booking_fields_responses": {
+      "customField": "customValue"
+    },
+    "lead_enrichment_opt_out": false,
+    "event_type_id": 123,
+    "event_type_slug": "my-event-type",
+    "username": "john-doe",
+    "team_slug": "john-doe",
+    "organization_slug": "acme-corp",
+    "usernames": [
+      "alice",
+      "bob"
+    ],
+    "host_usernames": [
+      "alice",
+      "bob"
+    ],
+    "guests": [
+      "guest1@example.com",
+      "guest2@example.com"
+    ],
+    "metadata": {
+      "key": "value"
+    },
+    "length_in_minutes": 30,
+    "routing": {
+      "responseId": 123,
+      "teamMemberIds": [
+        101,
+        102
+      ]
+    },
+    "allow_conflicts": true,
+    "allow_booking_out_of_bounds": true,
+    "skip_booking_limits": true,
+    "instant": true,
+    "instant_meeting_expires_in_seconds": 120,
+    "recurrence_count": 5
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings",
+    "query": {},
+    "body_json": {
+      "start": "2024-08-13T09:00:00Z",
+      "attendee": {
+        "name": "John Doe",
+        "timeZone": "America/New_York",
+        "phoneNumber": "+33100000000",
+        "language": "it",
+        "email": "john.doe@example.com"
+      },
+      "bookingFieldsResponses": {
+        "customField": "customValue"
+      },
+      "leadEnrichmentOptOut": false,
+      "eventTypeId": 123,
+      "eventTypeSlug": "my-event-type",
+      "username": "john-doe",
+      "teamSlug": "john-doe",
+      "organizationSlug": "acme-corp",
+      "usernames": [
+        "alice",
+        "bob"
+      ],
+      "hostUsernames": [
+        "alice",
+        "bob"
+      ],
+      "guests": [
+        "guest1@example.com",
+        "guest2@example.com"
+      ],
+      "metadata": {
+        "key": "value"
+      },
+      "lengthInMinutes": 30,
+      "routing": {
+        "responseId": 123,
+        "teamMemberIds": [
+          101,
+          102
+        ]
+      },
+      "allowConflicts": true,
+      "allowBookingOutOfBounds": true,
+      "skipBookingLimits": true,
+      "instant": true,
+      "instantMeetingExpiresInSeconds": 120,
+      "recurrenceCount": 5
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-02-25",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {}
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {}
+  }
+}

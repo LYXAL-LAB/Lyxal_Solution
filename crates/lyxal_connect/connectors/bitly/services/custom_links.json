@@ -1,0 +1,316 @@
+{
+  "operations": [
+    {
+      "id": "custom_bitlink_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lien personnalisé",
+        "en": "Add Custom Bitlink"
+      },
+      "input": {
+        "fields": {
+          "custom_bitlink": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bitlink_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_bitlinks"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "custom_bitlink": "input.custom_bitlink",
+            "bitlink_id": "input.bitlink_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_bitlink_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un lien personnalisé",
+        "en": "Retrieve Custom Bitlink"
+      },
+      "input": {
+        "fields": {
+          "custom_bitlink": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_bitlinks",
+          "input.custom_bitlink"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_bitlink_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer le lien court d'un lien personnalisé",
+        "en": "Update Custom Bitlink"
+      },
+      "input": {
+        "fields": {
+          "custom_bitlink": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bitlink_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "custom_bitlinks",
+          "input.custom_bitlink"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "bitlink_id": "input.bitlink_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_bitlink_click_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics d'un lien personnalisé dans le temps",
+        "en": "Get Clicks for a Custom Bitlink's Entire History"
+      },
+      "input": {
+        "fields": {
+          "custom_bitlink": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_bitlinks",
+          "input.custom_bitlink",
+          "clicks"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_bitlink_destination_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics d'un lien personnalisé par destination",
+        "en": "Get Metrics for a Custom Bitlink by Destination"
+      },
+      "input": {
+        "fields": {
+          "custom_bitlink": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_bitlinks",
+          "input.custom_bitlink",
+          "clicks_by_destination"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    }
+  ]
+}

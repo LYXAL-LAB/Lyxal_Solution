@@ -1,0 +1,404 @@
+{
+  "operations": [
+    {
+      "id": "user_update",
+      "effect": "write",
+      "scopes": [
+        "PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier mon profil",
+        "en": "Update my profile"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_format": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    12,
+                    24
+                  ]
+                }
+              }
+            ]
+          },
+          "default_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "week_start": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday",
+                    "Sunday"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ar",
+                    "ca",
+                    "de",
+                    "es",
+                    "eu",
+                    "he",
+                    "id",
+                    "ja",
+                    "lv",
+                    "pl",
+                    "ro",
+                    "sr",
+                    "th",
+                    "vi",
+                    "az",
+                    "cs",
+                    "el",
+                    "es-419",
+                    "fi",
+                    "hr",
+                    "it",
+                    "km",
+                    "nl",
+                    "pt",
+                    "ru",
+                    "sv",
+                    "tr",
+                    "zh-CN",
+                    "bg",
+                    "da",
+                    "en",
+                    "et",
+                    "fr",
+                    "hu",
+                    "iw",
+                    "ko",
+                    "no",
+                    "pt-BR",
+                    "sk",
+                    "sl",
+                    "ta",
+                    "uk",
+                    "zh-TW",
+                    "bn"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "avatar_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "bio": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "me"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "timeFormat": "input.time_format",
+            "defaultScheduleId": "input.default_schedule_id",
+            "weekStart": "input.week_start",
+            "timeZone": "input.time_zone",
+            "locale": "input.locale",
+            "avatarUrl": "input.avatar_url",
+            "bio": "input.bio",
+            "metadata": "input.metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_booking_limit_get",
+      "effect": "read",
+      "scopes": [
+        "PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire mes limites de réservation",
+        "en": "Get my booking limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "me",
+          "booking-limits"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_booking_limit_update",
+      "effect": "write",
+      "scopes": [
+        "PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier mes limites de réservation",
+        "en": "Update my booking limits"
+      },
+      "input": {
+        "fields": {
+          "per_day": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "per_week": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "per_month": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "per_year": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "me",
+          "booking-limits"
+        ],
+        "body": {
+          "json": {
+            "perDay": "input.per_day",
+            "perWeek": "input.per_week",
+            "perMonth": "input.per_month",
+            "perYear": "input.per_year"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_booking_limit_clear",
+      "effect": "write",
+      "scopes": [
+        "PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Retirer mes limites de réservation",
+        "en": "Clear my booking limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "me",
+          "booking-limits"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "timezone_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fuseaux horaires",
+        "en": "List time zones"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "timezones"
+        ],
+        "query": {
+          "search": "input.search",
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "timezones"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire mon compte",
+        "en": "Get my account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

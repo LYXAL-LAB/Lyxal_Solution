@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "0192f3a1-7c2b-7d4e-9a10-000000000001",
+    "status": "past"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/contacts/0192f3a1-7c2b-7d4e-9a10-000000000001/history",
+    "query": {
+      "status": "past"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "contactId": "0192f3a1-7c2b-7d4e-9a10-000000000001",
+        "summary": {
+          "meetingCount": 5,
+          "lastMetAt": "2026-10-02T09:30:00.000Z",
+          "usualGapDays": 14,
+          "coveredSince": "2026-07-02T09:30:00.000Z"
+        },
+        "meetings": [
+          {
+            "bookingUid": "8xKqvFZb2Y3mLwP9nRtUe4",
+            "title": "Strategy sync",
+            "startTime": "2026-10-02T09:30:00.000Z",
+            "endTime": "2026-10-02T10:00:00.000Z",
+            "state": "met"
+          }
+        ]
+      },
+      "pagination": {
+        "nextCursor": "exemple",
+        "hasMore": false
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "contactId": "0192f3a1-7c2b-7d4e-9a10-000000000001",
+      "summary": {
+        "meetingCount": 5,
+        "lastMetAt": "2026-10-02T09:30:00.000Z",
+        "usualGapDays": 14,
+        "coveredSince": "2026-07-02T09:30:00.000Z"
+      },
+      "meetings": [
+        {
+          "bookingUid": "8xKqvFZb2Y3mLwP9nRtUe4",
+          "title": "Strategy sync",
+          "startTime": "2026-10-02T09:30:00.000Z",
+          "endTime": "2026-10-02T10:00:00.000Z",
+          "state": "met"
+        }
+      ]
+    },
+    "pagination": {
+      "nextCursor": "exemple",
+      "hasMore": false
+    }
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

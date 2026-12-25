@@ -889,7 +889,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   réservée aux connexions de ce moyen, refusée localement pour les autres — opérations de
   Bridge appelées avec le jeton d'un utilisateur ; opération inconnue, moyen absent ou moyen des
   cas incompatible refusés),
-  `[inputs]` (`headers_omitted` : en-têtes jamais repris comme entrées ; `skip_marked` :
+  `[inputs]` (`headers_omitted` : en-têtes jamais repris comme entrées ; `headers_fixed`
+  (lot C12 a, Cal.com : `cal-api-version`) : en-têtes dont la description impose la valeur opération
+  par opération (`default` ou `example` du paramètre), écrits tels quels dans `http.headers` au lieu
+  d'être une entrée ; `skip_marked` :
   extensions `x-…` qui écartent une propriété des entrées comme `readOnly` (navigations
   `x-ms-navigationProperty` de Graph) ; `keep_marked` (`[inputs.keep_marked]`,
   `"MÉTHODE /chemin" = { <propriété> = "required" | "optional" }`) : propriétés marquées gardées
@@ -933,6 +936,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `""` efface la valeur) ; `untyped_values` (`true`) : valeur sans type déclaré admise sous
   tout type JSON (`allowed_types`), au lieu d'un objet ou d'une liste bornés par leur taille
   sérialisée (Lucca : valeur d'un attribut, texte, nombre ou objet), noté dans le rapport ;
+  `mixed_items` (`true`, lot C12 a, Attio) : listes au choix dont les éléments n'ont pas le même
+  type d'une forme à l'autre (adresses en texte, ou objets), chaque élément admis sous l'un de ces
+  types, au lieu de la première forme seule ;
   `merge_alternatives` (`true`) : partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets
   décrits lue comme les propriétés de toutes ses formes, aucune exigée (Sendcloud : commande
   désignée par son identifiant ou par son numéro) ; `"all"` (lot C9 a, Zendesk) y ajoute le schéma qui
@@ -1057,6 +1063,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   voie de l'Urssaf, écrit avec une anticipation), `[paths]
   trailing_slash` (`true` : barre oblique finale d'un chemin de la description gardée,
   `http.trailing_slash`, et attendue dans les cas ; Django REST Framework, RNB),
+  `[inputs.maximums]` (lot C12 a, BambooHR : `"<opération>.<entrée>" = 200`, plus grande valeur d'un
+  entier de requête que la description n'écrit que dans son texte ; une taille de page au-delà du
+  maximum du service couperait la suite d'une pagination par rang ; une entrée inconnue, qui n'est
+  pas un entier ou déjà bornée plus bas est refusée),
   `[inputs.list_lengths]` (lot C11 a, Klaviyo : `"<opération>.<champ>.<champ>" = 1`, nombre
   d'éléments admis d'une liste d'un corps, 1 au moins, pour un travail à plusieurs éléments dont la
   réponse ne rend aucun résultat par élément ; une liste jamais rencontrée arrête la génération), `[paths]
@@ -1396,6 +1406,11 @@ Rust, jamais par une opération (§14). Essais : `scripts/connect/tests/test_sec
 | [`tally`](connectors/tally/) | 6 services (généré ; non recopiée) : `account`, `forms`, `submissions`, `analytics`, `workspaces`, `webhooks` | Clé d'API en `Bearer` | 29 : 28 générées et `user_whoami` écrit à la main (`GET /users/me`) ; 10 exclues (membres, webhooks) | En-tête `tally-version` ; déclencheur `events` |
 | [`fathom`](connectors/fathom/) | 4 services (généré ; non recopiée, aucune licence) : `meetings`, `recordings`, `teams`, `webhooks` | Clé d'API dans `x-api-key` | 8 générées ; 3 exclues (téléchargements, création de webhook) | Curseur `next_cursor` ; liens de partage et d'entrée retirés ; déclencheur `events` |
 | [`bamboohr`](connectors/bamboohr/) | 7 services (généré ; non recopiée, aucune licence) : `account`, `people`, `time_off`, `time_tracking`, `goals`, `recruiting`, `settings` | Clé d'API en `Basic` ; étiquette d'adresse `company` | 81 : 76 générées et 5 écrites à la main (`user_whoami`, lectures des fiches) ; 320 exclues ou hors périmètre (paie, identité, fichiers, rapports) | Champs des fiches en liste fermée ; aucun déclencheur |
+| [`cal_com`](connectors/cal_com/) | 14 services (généré ; non recopiée, dépôt sous AGPL-3.0) : réservations, types de rendez-vous, horaires, créneaux, absences, équipes, webhooks | Clé d'API en `Bearer`, ou OAuth 2.0 par code | 106 : 105 générées et `user_whoami` écrit à la main (`GET /v2/me`) ; clés, clients OAuth, organisations, agendas externes et visio exclus (386) | En-tête `cal-api-version` par opération ; refus lus sur `/status` (`success_code`) ; liens de réunion retirés ; déclencheur `events` |
+| [`attio`](connectors/attio/) | 14 services (généré ; non recopiée, aucune licence) : objets, attributs, fiches, listes, notes, tâches, commentaires, réunions, séquences | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE | 98 : 97 générées et `user_whoami` écrit à la main (`GET /v2/self`) ; 11 exclues (SQL libre, courriels, fichiers, secrets de webhook) | Compte extérieur : espace de travail ; déclencheur `events` |
+| [`pandadoc`](connectors/pandadoc/) | 12 services (généré, licence MIT recopiée) : documents, destinataires, modèles, contacts, devis, catalogue, notaires, membres | Clé d'API sous `API-Key {token}`, ou OAuth 2.0 par code (`read`, `write`) ; région `us` ou `eu` | 100 : 99 générées et `user_whoami` écrit à la main ; sessions, téléchargements, clés, envois de fichiers et lots exclus (37) | Liens et codes d'accès des destinataires retirés ; aucun déclencheur |
+| [`bitly`](connectors/bitly/) | 10 services (généré, licence Apache 2.0 recopiée) : liens, liens personnalisés, domaines, groupes, campagnes, codes QR, pages, mesures | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE | 135 : 134 générées et `user_whoami` écrit à la main (`GET /user`) ; 11 exclues (lots, images, webhooks) | Aucune portée chez Bitly ; aucun déclencheur |
+| [`surveymonkey`](connectors/surveymonkey/) | 14 services (généré depuis une description écrite pour Lyxal), dont `surveys`, `questions`, `collectors`, `messages`, `contacts`, `responses`, `results`, `workgroups` | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code ; centre de données `us`, `eu` ou `ca` choisi par connexion | 128 : 127 générées et `user_whoami` écrit à la main (`GET /users/me`) ; 17 exclues (lots, page publique, secrets de webhook) | `next_url` sur `/links/next` ; mots de passe et liens personnels retirés ; aucun déclencheur |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -1437,7 +1452,10 @@ en Base64, corps de formulaire, secret : clé d'API) ; `linear` → `events` (we
 saisi, identifiants `Basic` de l'en-tête `Authorization` comparés en entier, `shared_token`) ; `figma` →
 `events` (webhook saisi, `passcode` recopié dans le corps, `shared_token`) ; `tally` → `events` (webhook
 saisi, `Tally-Signature`, HMAC-SHA256 du corps en Base64) ; `fathom` → `events` (webhook saisi, signature
-Svix : `webhook-id`, `webhook-timestamp`, `webhook-signature`, secret `whsec_…`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
+Svix : `webhook-id`, `webhook-timestamp`, `webhook-signature`, secret `whsec_…`) ; `cal_com` → `events`
+(webhook saisi, `X-Cal-Signature-256`, HMAC-SHA256 du corps en hexadécimal, type `/triggerEvent`) ;
+`attio` → `events` (webhook saisi, `Attio-Signature`, HMAC-SHA256 du corps en hexadécimal, identifiant
+`Idempotency-Key`, type `/events/0/event_type`). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
 `mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;

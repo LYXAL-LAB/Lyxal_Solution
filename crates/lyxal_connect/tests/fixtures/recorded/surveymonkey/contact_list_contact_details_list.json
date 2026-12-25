@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "contact_list_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/contact_lists/exemple/contacts/bulk",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "per_page": 50,
+      "page": 1,
+      "total": 1,
+      "links": {
+        "self": "exemple",
+        "next": "https://api.eu.surveymonkey.com/v3/page-2"
+      },
+      "data": [
+        {
+          "id": "1234",
+          "first_name": "Camille",
+          "last_name": "Martin",
+          "email": "camille@exemple.test",
+          "phone_number": "exemple",
+          "custom_fields": {},
+          "status": "active",
+          "href": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "id": "1234",
+        "first_name": "Camille",
+        "last_name": "Martin",
+        "email": "camille@exemple.test",
+        "phone_number": "exemple",
+        "custom_fields": {},
+        "status": "active",
+        "href": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.eu.surveymonkey.com/v3/page-2"
+  }
+}

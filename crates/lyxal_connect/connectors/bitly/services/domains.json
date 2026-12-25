@@ -1,0 +1,343 @@
+{
+  "operations": [
+    {
+      "id": "bsd_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines personnalisés utilisables pour raccourcir",
+        "en": "Get the custom domains you can shorten with"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "bsds"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/bsds",
+        "key": "bsds"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines personnalisés d'une organisation",
+        "en": "Get custom domains for an organization"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_domains"
+        ],
+        "query": {
+          "organization_guid": "input.organization_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/custom_domains",
+        "key": "custom_domains"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_domain_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un domaine que l'organisation possède",
+        "en": "Add a custom domain you own"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "group_guids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "prevalidate": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "custom_domains"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "organization_guid": "input.organization_guid",
+            "custom_domain": "input.custom_domain",
+            "group_guids": "input.group_guids",
+            "prevalidate": "input.prevalidate"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine personnalisé",
+        "en": "Get a custom domain"
+      },
+      "input": {
+        "fields": {
+          "custom_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_domains",
+          "input.custom_domain"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_domain_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un domaine personnalisé",
+        "en": "Edit a custom domain"
+      },
+      "input": {
+        "fields": {
+          "custom_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "root_redirect": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "wildcard_redirect": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "https_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hsts_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "upgrade_insecure_requests": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "custom_domains",
+          "input.custom_domain"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "root_redirect": "input.root_redirect",
+            "wildcard_redirect": "input.wildcard_redirect",
+            "https_enabled": "input.https_enabled",
+            "hsts_enabled": "input.hsts_enabled",
+            "upgrade_insecure_requests": "input.upgrade_insecure_requests"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "custom_domain_dns_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les enregistrements DNS d'un domaine personnalisé",
+        "en": "Get the DNS records for a custom domain"
+      },
+      "input": {
+        "fields": {
+          "custom_domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "custom_domains",
+          "input.custom_domain",
+          "dns"
+        ],
+        "query": {
+          "organization_guid": "input.organization_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    }
+  ]
+}

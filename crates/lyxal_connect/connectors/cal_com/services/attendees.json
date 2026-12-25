@@ -1,0 +1,519 @@
+{
+  "operations": [
+    {
+      "id": "booking_attendee_list",
+      "effect": "read",
+      "scopes": [
+        "BOOKING_READ"
+      ],
+      "labels": {
+        "fr": "Lister les participants d'une réservation",
+        "en": "List the attendees of a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "attendees"
+        ],
+        "headers": {
+          "cal-api-version": "2024-08-13"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "attendees"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_attendee_add",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Ajouter un participant à une réservation",
+        "en": "Add an attendee to a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ar",
+                    "ca",
+                    "de",
+                    "es",
+                    "eu",
+                    "he",
+                    "id",
+                    "ja",
+                    "lv",
+                    "pl",
+                    "ro",
+                    "sr",
+                    "th",
+                    "vi",
+                    "az",
+                    "cs",
+                    "el",
+                    "es-419",
+                    "fi",
+                    "hr",
+                    "it",
+                    "km",
+                    "nl",
+                    "pt",
+                    "ru",
+                    "sv",
+                    "tr",
+                    "zh-CN",
+                    "bg",
+                    "da",
+                    "en",
+                    "et",
+                    "fr",
+                    "hu",
+                    "iw",
+                    "ko",
+                    "no",
+                    "pt-BR",
+                    "sk",
+                    "sl",
+                    "ta",
+                    "uk",
+                    "zh-TW",
+                    "bn"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "attendees"
+        ],
+        "headers": {
+          "cal-api-version": "2024-08-13"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "timeZone": "input.time_zone",
+            "phoneNumber": "input.phone_number",
+            "language": "input.language",
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_attendee_get",
+      "effect": "read",
+      "scopes": [
+        "BOOKING_READ"
+      ],
+      "labels": {
+        "fr": "Lire un participant d'une réservation",
+        "en": "Get an attendee of a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attendee_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "attendees",
+          "input.attendee_id"
+        ],
+        "headers": {
+          "cal-api-version": "2024-08-13"
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "booking_guest_add",
+      "effect": "write",
+      "scopes": [
+        "BOOKING_WRITE"
+      ],
+      "labels": {
+        "fr": "Ajouter des invités à une réservation",
+        "en": "Add guests to a booking"
+      },
+      "input": {
+        "fields": {
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "guests": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "timeZone": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "phoneNumber": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "language": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ar",
+                                      "ca",
+                                      "de",
+                                      "es",
+                                      "eu",
+                                      "he",
+                                      "id",
+                                      "ja",
+                                      "lv",
+                                      "pl",
+                                      "ro",
+                                      "sr",
+                                      "th",
+                                      "vi",
+                                      "az",
+                                      "cs",
+                                      "el",
+                                      "es-419",
+                                      "fi",
+                                      "hr",
+                                      "it",
+                                      "km",
+                                      "nl",
+                                      "pt",
+                                      "ru",
+                                      "sv",
+                                      "tr",
+                                      "zh-CN",
+                                      "bg",
+                                      "da",
+                                      "en",
+                                      "et",
+                                      "fr",
+                                      "hu",
+                                      "iw",
+                                      "ko",
+                                      "no",
+                                      "pt-BR",
+                                      "sk",
+                                      "sl",
+                                      "ta",
+                                      "uk",
+                                      "zh-TW",
+                                      "bn"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contact_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "contact_tag_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "bookings",
+          "input.booking_uid",
+          "guests"
+        ],
+        "headers": {
+          "cal-api-version": "2024-08-13"
+        },
+        "body": {
+          "json": {
+            "guests": "input.guests",
+            "contactIds": "input.contact_ids",
+            "contactTagIds": "input.contact_tag_ids"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

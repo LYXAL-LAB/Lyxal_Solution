@@ -7,13 +7,12 @@ connecteur est livré (décrit alors par le `README.md` et `CONNECTORS.md`). L'i
 
 **Avant P1**, dans l'ordre :
 
-1. **C12 a** : Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey.
-2. **F5** : corrections tirées de la comparaison avec cinq projets d'automatisation (forme des réponses,
+1. **F5** : corrections tirées de la comparaison avec cinq projets d'automatisation (forme des réponses,
    listes tronquées, portées, jetons, webhooks en tableau, réponses compressées).
-3. **F6** : corrections de Google et de Microsoft (liste vide rendue comme une panne, partage Drive, Business
+2. **F6** : corrections de Google et de Microsoft (liste vide rendue comme une panne, partage Drive, Business
    Profile, colonnes SharePoint, téléchargements OneDrive, pièces jointes, `If-Match` de Planner, plages
    Excel, lectures delta).
-4. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
+3. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
    prestation, Lucca, Factorial, Spendesk, HelloAsso, QuickBooks, Procore, Inqom, Fintecture, Alma,
    Ankorstore, Boxtal, Légifrance et INPI, qui ne parlent aujourd'hui qu'au vrai service.
 
@@ -36,7 +35,7 @@ d'API n'a encore été fait pour ces services.
 | Nango | 65fa432 | 1 931 |
 
 - Réunion avec l'inventaire : 5 670 noms, avec quelques doublons d'écriture. 1 364 sont dans au moins deux des cinq projets, 427 dans trois, 106 dans quatre, 68 dans les cinq.
-- Chez nous : 116 connecteurs réels, plus 5 en cours (lot C12 a : Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey). Ces 5 ne sont pas reproposés.
+- Chez nous : 121 connecteurs réels, ceux du lot C12 a compris (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey), non reproposés.
 - Manquants présents dans au moins 4 des 7 sources : **517**, ces 5 compris. Liste en annexe A.
 - Présents dans les 7 sources et manquants : Salesforce, OpenAI, Xero, LinkedIn, Wufoo, Clockify, Customer.io, PagerDuty, Copper, Harvest, GitLab, Okta, Reddit.
 - 179 services présents dans au moins deux projets ouverts manquaient à notre inventaire ; notables : Akeneo, TikTok Ads, Lightspeed Retail, Sage HR, Zoho Expense, Fleetio, Plaid, Pretix, Threads, Saleor, BigQuery.

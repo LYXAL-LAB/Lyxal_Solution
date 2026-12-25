@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "document_id": "D3okRfgHRX7NEhavcACReB",
+    "disable_invitees_notifications": true,
+    "invitation": {
+      "message": "Your session is ready",
+      "invitees": [
+        {
+          "email": "signer@example.com",
+          "first_name": "test",
+          "last_name": "test"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/public/v2/notary/notarization-requests",
+    "query": {},
+    "body_json": {
+      "document_id": "D3okRfgHRX7NEhavcACReB",
+      "disable_invitees_notifications": true,
+      "invitation": {
+        "message": "Your session is ready",
+        "invitees": [
+          {
+            "email": "signer@example.com",
+            "first_name": "test",
+            "last_name": "test"
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "a7c3e9d1-4b6f-4a82-9c15-7e2d8f3b1a6c",
+      "name": "Property Lease Agreement",
+      "status": "SENT",
+      "date_created": "2025-06-10T09:42:17.503000Z",
+      "date_accepted": null,
+      "created_by": {
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john.doe@example.com",
+        "user_id": "nyAnVpY7pZ23FBve8s9xgk"
+      },
+      "invitees": [
+        {
+          "first_name": "Jane",
+          "last_name": "Signer",
+          "email": "jane.signer@example.com",
+          "notarization_link": "https://meet-notarize.pandadoc.com/#/create-session?requestId=a7c3e9d1-4b6f-4a82-9c15-7e2d8f3b1a6c&inviteeId=3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        },
+        {
+          "first_name": "Mark",
+          "last_name": "Smith",
+          "email": "mark.smith@example.com",
+          "notarization_link": "https://meet-notarize.pandadoc.com/#/create-session?requestId=a7c3e9d1-4b6f-4a82-9c15-7e2d8f3b1a6c&inviteeId=7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "a7c3e9d1-4b6f-4a82-9c15-7e2d8f3b1a6c",
+    "name": "Property Lease Agreement",
+    "status": "SENT",
+    "date_created": "2025-06-10T09:42:17.503000Z",
+    "date_accepted": null,
+    "created_by": {
+      "first_name": "John",
+      "last_name": "Doe",
+      "email": "john.doe@example.com",
+      "user_id": "nyAnVpY7pZ23FBve8s9xgk"
+    },
+    "invitees": [
+      {
+        "first_name": "Jane",
+        "last_name": "Signer",
+        "email": "jane.signer@example.com"
+      },
+      {
+        "first_name": "Mark",
+        "last_name": "Smith",
+        "email": "mark.smith@example.com"
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "site_id": "M0000guid01",
+    "unit": "month",
+    "units": 1,
+    "size": 10,
+    "unit_reference": "2006-01-02T15:04:05-0700"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v4/sites/M0000guid01/cities",
+    "query": {
+      "unit": "month",
+      "units": "1",
+      "size": "10",
+      "unit_reference": "2006-01-02T15:04:05-0700"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "unit": "exemple",
+      "units": 1,
+      "facet": "countries",
+      "unit_reference": "exemple",
+      "site_views": [
+        {
+          "views": 1,
+          "value": "exemple"
+        }
+      ],
+      "other_metrics": {
+        "other_city_views": 1,
+        "no_city_views": 1
+      }
+    }
+  },
+  "output": {
+    "unit": "exemple",
+    "units": 1,
+    "facet": "countries",
+    "unit_reference": "exemple",
+    "site_views": [
+      {
+        "views": 1,
+        "value": "exemple"
+      }
+    ],
+    "other_metrics": {
+      "other_city_views": 1,
+      "no_city_views": 1
+    }
+  }
+}

@@ -169,18 +169,6 @@
                 "rule": "integer"
               }
             ]
-          },
-          "per_page": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": 1,
-                  "max_value": 100
-                }
-              }
-            ],
-            "default": 30
           }
         },
         "unknown_keys": "reject"
@@ -197,14 +185,13 @@
         "query": {
           "search_term": "input.search_term",
           "user_email": "input.user_email",
-          "workspace_id": "input.workspace_id",
-          "per_page": "input.per_page"
+          "workspace_id": "input.workspace_id"
         }
       },
       "pagination": {
         "style": "page_number",
         "param": "page",
-        "size": "input.per_page",
+        "size": 30,
         "total": "/meta/total_items"
       },
       "max_pages": 50,

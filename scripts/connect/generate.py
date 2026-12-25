@@ -2199,6 +2199,8 @@ class Spec:
         # merge_alternatives, lot C7 bis, Sendcloud : commande désignée par son identifiant ou par
         # son numéro) : propriétés de toutes les formes admises, aucune exigée
         self.merge_alternatives: bool | str = False
+        # Listes au choix dont les éléments n'ont pas le même type : tous admis ([inputs] mixed_items)
+        self.mixed_items = False
         self.body_patterns_used: set[str] = set()
         # Longueur admise d'un texte de corps sans maxLength ([inputs.text_lengths], lot C8 b :
         # contenu HTML d'une campagne ou d'un article, au-delà de MAX_STRING) et noms où elle a servi
@@ -2500,7 +2502,13 @@ class Spec:
                     continue
                 if len(kinds) == 1 and None not in kinds and next(iter(kinds)) != "object":
                     schema = {**real[0], **rest}
-                    if len(real) > 1:
+                    if kinds == {"array"} and self.mixed_items and len({self.flatten(b.get("items") or {})[0].get("type") for b in real}) > 1:
+                        # Listes dont les éléments n'ont pas le même type d'une forme à l'autre
+                        # ([inputs] mixed_items, lot C12 a, Attio : fiches liées par adresse ou par
+                        # identifiant) : chaque élément prend l'une des formes
+                        schema["items"] = {"anyOf": [form for b in real for form in ((b.get("items") or {}).get("anyOf") or (b.get("items") or {}).get("oneOf") or [b.get("items") or {}])]}
+                        notes.append(f"{key} : listes d'éléments de types différents, tous admis")
+                    elif len(real) > 1:
                         notes.append(f"{key} : première forme retenue")
                 elif len(real) == 1:
                     schema = {**real[0], **rest}
@@ -3410,6 +3418,11 @@ class Generator:
         if not isinstance(self.case_replace, dict) or not all(
                 isinstance(k, str) and k and isinstance(v, str) for k, v in self.case_replace.items()):
             raise GenerateError("[cases.replace] : { \"<texte de l'exemple>\" = \"<texte fictif>\" } attendu")
+        headers_fixed = inputs_settings.get("headers_fixed", [])
+        if not isinstance(headers_fixed, list) or not all(isinstance(h, str) and h for h in headers_fixed):
+            raise GenerateError("[inputs] headers_fixed : liste de noms d'en-têtes attendue")
+        self.headers_fixed = {h.lower() for h in headers_fixed}
+        self.headers_fixed_used: set[str] = set()
         # Opérations dont des propriétés de corps ont été écartées ([inputs.body_omitted])
         self.body_omitted_used: set[str] = set()
         self.single_items_used: set[str] = set()
@@ -3439,6 +3452,15 @@ class Generator:
                 for v in self.input_defaults.values()):
             raise GenerateError("[inputs.defaults] : { <opération> = { <entrée> = <texte, nombre ou booléen> } } attendu")
         self.defaults_used: set[tuple[str, str]] = set()
+        # Plus grande valeur admise d'un entier de requête que la spécification n'écrit que dans son
+        # texte ([inputs.maximums] : { "<opération>.<entrée>" = entier }, lot C12 a : taille de page
+        # au-delà de laquelle le service sert moins d'éléments, ce qui couperait la suite)
+        self.input_maximums: dict[str, int] = inputs_settings.get("maximums", {})
+        if not isinstance(self.input_maximums, dict) or not all(
+                re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", key) and isinstance(v, int) and not isinstance(v, bool) and v >= 1
+                for key, v in self.input_maximums.items()):
+            raise GenerateError('[inputs.maximums] : { "<opération>.<entrée>" = entier de 1 ou plus } attendu')
+        self.maximums_used: set[str] = set()
         self.keep_used: set[str] = set()
         self.bind_used: set[str] = set()
         self.ctx = Context(self.spec)
@@ -3488,6 +3510,10 @@ class Generator:
         if not isinstance(merge_alternatives, bool) and merge_alternatives != "all":
             raise GenerateError('[inputs] merge_alternatives : booléen ou "all" attendu')
         self.spec.merge_alternatives = merge_alternatives
+        mixed_items = (settings.get("inputs") or {}).get("mixed_items", False)
+        if not isinstance(mixed_items, bool):
+            raise GenerateError("[inputs] mixed_items : booléen attendu")
+        self.spec.mixed_items = mixed_items
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
             raise GenerateError("[inputs] untyped_values : booléen attendu")
@@ -4660,6 +4686,16 @@ class Generator:
             if where == "query" and (original in query_omitted or f"{name}:{original}" in query_omitted):
                 self.ctx.note("inputs", f"paramètre {original} non repris (réglages [inputs] query_omitted)")
                 continue
+            if where == "header" and lower in self.headers_fixed:
+                # En-tête dont la valeur est imposée par la description, opération par opération
+                # ([inputs] headers_fixed, lot C12 a, Cal.com : cal-api-version) : écrit tel quel
+                sample = {**parameter, **self.spec.flatten(parameter.get("schema") or {})[0]}
+                value = sample.get("default", sample.get("example"))
+                if lower in RESERVED_HEADERS or not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value):
+                    raise GenerateError(f"[inputs] headers_fixed {original} : {where_label} n'en donne pas la valeur (default ou example)")
+                fixed[lower] = value
+                self.headers_fixed_used.add(lower)
+                continue
             if where == "header" and lower in omitted:
                 self.ctx.note("inputs", f"en-tête {original} non repris (réglages [inputs] headers_omitted)")
                 continue
@@ -4729,6 +4765,15 @@ class Generator:
                 self.patterns_used.add(original)
                 self.ctx.note("inputs", f"{where_label}.{original} : motif remplacé par les réglages ([inputs.patterns])")
             field_name = inputs[(where, original)]
+            capped = f"{name}.{field_name}"
+            if where == "query" and capped in self.input_maximums:
+                flat = self.spec.flatten(schema)[0]
+                most = self.input_maximums[capped]
+                if flat.get("type") != "integer" or (flat.get("maximum") or most + 1) <= most or (flat.get("minimum") or 1) > most:
+                    raise GenerateError(f"[inputs.maximums] {capped} : entier sans plus grande valeur plus petite attendu")
+                schema = resolved = {**flat, "minimum": flat.get("minimum", 1), "maximum": most}
+                self.maximums_used.add(capped)
+                self.ctx.note("inputs", f"{where_label}.{field_name} : {most} au plus (réglages [inputs.maximums])")
             steps, nullable = pipeline(self.ctx, schema, field_name, f"{where_label}.{field_name}")
             entry = {"pipeline": steps}
             if parameter.get("required") or where == "path":
@@ -5542,6 +5587,11 @@ class Generator:
         unknown_defaults = sorted(f"{o}.{f}" for o, given in self.input_defaults.items() for f in given if (o, f) not in self.defaults_used)
         if unknown_defaults:
             raise GenerateError(f"[inputs.defaults] : entrées inconnues : {', '.join(unknown_defaults)}")
+        if self.headers_fixed - self.headers_fixed_used:
+            raise GenerateError(f"[inputs] headers_fixed : en-têtes jamais rencontrés : {', '.join(sorted(self.headers_fixed - self.headers_fixed_used))}")
+        unknown_maximums = sorted(set(self.input_maximums) - self.maximums_used)
+        if unknown_maximums:
+            raise GenerateError(f"[inputs.maximums] : entrées inconnues : {', '.join(unknown_maximums)}")
         unknown_patterns = sorted(set(self.input_patterns) - self.patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.patterns] : paramètres inconnus : {', '.join(unknown_patterns)}")

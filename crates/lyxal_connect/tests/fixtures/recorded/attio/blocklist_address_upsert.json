@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "data": {
+      "addresses": [
+        {
+          "address": "listes@exemple.test",
+          "enforcement_level": "blocked"
+        },
+        {
+          "address": "https://www.newsletter.example.com",
+          "enforcement_level": "blocked"
+        },
+        {
+          "address": "jeanne@exemple.test",
+          "enforcement_level": "protected"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/workspace_blocklist_addresses",
+    "query": {},
+    "body_json": {
+      "data": {
+        "addresses": [
+          {
+            "address": "listes@exemple.test",
+            "enforcement_level": "blocked"
+          },
+          {
+            "address": "https://www.newsletter.example.com",
+            "enforcement_level": "blocked"
+          },
+          {
+            "address": "jeanne@exemple.test",
+            "enforcement_level": "protected"
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "address": "jeanne@exemple.test",
+          "address_type": "email_address",
+          "enforcement_level": "blocked",
+          "created_at": "2026-10-28T09:12:44.210Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "address": "jeanne@exemple.test",
+        "address_type": "email_address",
+        "enforcement_level": "blocked",
+        "created_at": "2026-10-28T09:12:44.210Z"
+      }
+    ]
+  }
+}

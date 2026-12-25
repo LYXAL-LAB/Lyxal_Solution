@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple",
+    "user_uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+    "reason": "Host has to take another call"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings/exemple/reassign",
+    "query": {},
+    "body_json": {
+      "userUuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+      "reason": "Host has to take another call"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-02-25",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "bookingUid": "booking_uid_123",
+        "reassignedTo": {
+          "id": 123,
+          "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+          "name": "John Doe",
+          "email": "john.doe@example.com",
+          "displayEmail": "john.doe@example.com"
+        }
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "bookingUid": "booking_uid_123",
+      "reassignedTo": {
+        "id": 123,
+        "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+        "name": "John Doe",
+        "email": "john.doe@example.com",
+        "displayEmail": "john.doe@example.com"
+      }
+    }
+  }
+}

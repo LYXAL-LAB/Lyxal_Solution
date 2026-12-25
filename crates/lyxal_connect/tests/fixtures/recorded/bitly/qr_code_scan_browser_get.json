@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "qrcode_id": "Qabcde12345",
+    "unit": "month",
+    "units": 1,
+    "size": 10,
+    "unit_reference": "2006-01-02T15:04:05-0700"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v4/qr-codes/Qabcde12345/scans/browsers",
+    "query": {
+      "unit": "month",
+      "units": "1",
+      "size": "10",
+      "unit_reference": "2006-01-02T15:04:05-0700"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "unit": "exemple",
+      "units": 1,
+      "facet": "countries",
+      "unit_reference": "exemple",
+      "metrics": [
+        {
+          "scans": 1,
+          "value": "exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "unit": "exemple",
+    "units": 1,
+    "facet": "countries",
+    "unit_reference": "exemple",
+    "metrics": [
+      {
+        "scans": 1,
+        "value": "exemple"
+      }
+    ]
+  }
+}

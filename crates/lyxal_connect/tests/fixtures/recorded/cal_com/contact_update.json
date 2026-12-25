@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "0192f3a1-7c2b-7d4e-9a10-000000000001",
+    "name": "Jamie R.",
+    "note": "Prefers a scissor cut on top, short back and sides.\nWants a #2 fade.",
+    "is_favorite": true,
+    "email": "jamie.r@example.com",
+    "phone": "+1 415 555 0123"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/contacts/0192f3a1-7c2b-7d4e-9a10-000000000001",
+    "query": {},
+    "body_json": {
+      "name": "Jamie R.",
+      "note": "Prefers a scissor cut on top, short back and sides.\nWants a #2 fade.",
+      "isFavorite": true,
+      "email": "jamie.r@example.com",
+      "phone": "+1 415 555 0123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "type": "calUser",
+        "id": "0192f3a1-7c2b-7d4e-9a10-000000000001",
+        "name": "Jamie Rivera",
+        "email": "jamie.rivera@example.com",
+        "phone": "+14155550123",
+        "isFavorite": false,
+        "tags": [
+          {
+            "id": "0192f3a1-7c2b-7d4e-9a10-00000000000a",
+            "name": "Investors"
+          }
+        ],
+        "username": "jamie",
+        "bookingUrl": "https://cal.com/jamie",
+        "groupBooking": "eligible"
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "type": "calUser",
+      "id": "0192f3a1-7c2b-7d4e-9a10-000000000001",
+      "name": "Jamie Rivera",
+      "email": "jamie.rivera@example.com",
+      "phone": "+14155550123",
+      "isFavorite": false,
+      "tags": [
+        {
+          "id": "0192f3a1-7c2b-7d4e-9a10-00000000000a",
+          "name": "Investors"
+        }
+      ],
+      "username": "jamie",
+      "bookingUrl": "https://cal.com/jamie",
+      "groupBooking": "eligible"
+    }
+  }
+}

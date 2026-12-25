@@ -50,7 +50,8 @@ valeurs), le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, Sen
 portées OAuth de Zendesk), le **lot M4** (choix fermé d'hôtes par connexion : régions d'Intercom, de
 SendGrid et de Typeform ; corps renvoyé avec les pages suivantes), le **lot C10 b** (connecteurs
 Zoho CRM, Mailgun et Chargebee), le **lot C11 a** (connecteurs Pipedrive, Klaviyo, Figma, Grist et
-PostHog) et le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR) ; la
+PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR) et le
+**lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey) ; la
 suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -2173,6 +2174,143 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
 
+## Connecteurs du lot C12 a : rendez-vous, relation client, documents à signer, liens courts et enquêtes
+
+Début du lot C12 de l'inventaire, avec Bitly et SurveyMonkey, restés du lot C10. Cinq connecteurs
+**générés** puis relus, en version `0.1.0`. Aucun compte créé, aucune API appelée avec une clé : essais
+réels à l'étape finale. Un cas enregistré par opération au moins, rejoué par `tests/it/execute.rs`
+(`recorded_cases_lot_c12_a`) ; données et opérations jouées par `tests/connectors/<id>.test.surql`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `cal_com` | OpenAPI de la documentation ; dépôt de Cal.com sous AGPL-3.0 : **non recopiée**, adresse et empreinte notées | Clé d'API en `Bearer`, ou OAuth 2.0 par code | 106 dans 14 services, dont `user_whoami` écrit à la main (`GET /v2/me`) ; 386 exclues | 49 lectures, 57 écritures ; 16 listes par décalage ; en-tête `cal-api-version` propre à chaque opération ; déclencheur `events` |
+| `attio` | OpenAPI de la documentation, **sans licence** : non recopiée, empreinte notée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE | 98 dans 14 services, dont `user_whoami` écrit à la main (`GET /v2/self`) ; 11 exclues | 43 lectures, 55 écritures ; 16 listes ; déclencheur `events` |
+| `pandadoc` | OpenAPI publiée par PandaDoc, licence MIT recopiée (`specs/pandadoc/`) | Clé d'API sous `API-Key {token}`, ou OAuth 2.0 par code ; région choisie à la connexion (`us`, `eu`) | 100 dans 12 services, dont `user_whoami` écrit à la main (`GET /public/v1/members/current`) ; 37 exclues | 47 lectures, 53 écritures ; 12 listes ; aucun déclencheur |
+| `bitly` | OpenAPI publiée par Bitly, licence Apache 2.0 recopiée (`specs/bitly/`) | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code avec PKCE | 135 dans 10 services, dont `user_whoami` écrit à la main (`GET /user`) ; 11 exclues | 98 lectures, 37 écritures ; 4 listes ; aucun déclencheur |
+| `surveymonkey` | Écrite pour Lyxal depuis la documentation publique (faits seulement : `specs/surveymonkey/`), SurveyMonkey ne publiant pas de description lisible par machine | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code ; centre de données choisi à la connexion (`us`, `eu`, `ca`) | 128 dans 14 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 17 exclues | 73 lectures, 55 écritures ; 38 listes par adresse suivante ; aucun déclencheur |
+
+**Périmètre.** Cal.com : réservations, types de rendez-vous, horaires, créneaux, absences, équipes ; hors du
+lot : organisations, clients OAuth et utilisateurs gérés, clés d'API, raccordements d'agendas et de visio,
+occupation des agendas externes, liens privés, flux automatiques, mesures. Attio : objets, attributs, fiches,
+listes, notes, tâches, commentaires, réunions et séquences ; hors du lot : requête SQL libre, courriels,
+téléchargement et envoi de fichiers. PandaDoc : documents, modèles, destinataires, contacts, devis,
+catalogue, notaires ; hors du lot : sessions de signature et d'édition, téléchargements, envois de fichiers,
+clés, traitements par lot. Bitly : liens, domaines, campagnes, codes QR, pages, mesures ; hors du lot :
+modifications par lot, envois groupés, images. SurveyMonkey : enquêtes, collecteurs, messages, contacts,
+réponses, équipes et groupes de travail ; hors du lot : page publique de résultats, ajouts par lot, journal
+des erreurs, SCIM. Raison de chaque exclusion dans `generate.toml` et `coverage.md`.
+
+**« Qui suis-je ».** Écrit à la main pour les cinq, sans adresse électronique rendue : identifiant de la
+personne (Cal.com, PandaDoc, SurveyMonkey), son nom d'utilisateur (Bitly) ou espace de travail (Attio). Un
+jeton d'Attio devenu inactif est annoncé par un `200` : l'essai le refuse
+(`CONNECT_REMOTE_AUTH_FAILED`).
+
+**Refus rendus dans un `2xx`.** Toute réponse de Cal.com porte `status` : une autre valeur que `success` est
+un refus (`success_code`). Les opérations à résultat par élément sont exclues : confirmation et refus par
+place (Cal.com), modifications par lot (Bitly), suppression et devis par lot (PandaDoc), ajouts groupés de
+contacts, de destinataires, de membres et de partages (SurveyMonkey).
+
+**Portées OAuth.** Exactes par opération : 23 pour Cal.com, celles de la description pour Attio, celles du
+texte de chaque point pour SurveyMonkey (21), `read` et `write` pour PandaDoc ; Bitly n'en a pas. Aucune portée qu'aucune
+opération n'exige n'est proposée. Dix opérations d'Attio sur les attributs n'en documentent pas.
+
+**Secrets.** Retirés des réponses, jamais saisis, ou opérations exclues :
+
+* Cal.com : secret, adresse et en-têtes d'un webhook, liens de réunion (`meetingUrl`, `location`, `link`,
+  `appLink`, `metadata.videoCallUrl`) et identifiants d'agendas externes retirés ; clés d'API, clients OAuth,
+  liens privés, codes de vérification, jetons et enregistrements de visio, liens d'agenda, création de
+  webhook exclus ;
+* Attio : adresse d'un enregistrement (`video_url`) et d'un webhook retirées ; création et modification de
+  webhook (secret rendu), téléchargement et envoi de fichiers exclus ;
+* PandaDoc : lien d'un destinataire (`shared_link`), code d'accès, clé partagée et adresse d'un webhook, lien
+  de notarisation, adresses signées des documents, des enregistrements et des champs de fichier retirés ;
+  réglages de vérification d'un destinataire refusés en entrée ; sessions, téléchargements et clés exclus ;
+* Bitly : secret d'application, adresses d'envoi et de rapport signées, adresse et identifiant client d'un
+  webhook retirés ; création et modification de webhook exclues ;
+* SurveyMonkey : mot de passe d'un collecteur, clé, lien personnel d'un destinataire (`survey_link`,
+  `remove_link`), adresse de modification d'une réponse (`edit_url`), adresses de téléchargement, adresse et
+  autorisation d'un webhook retirés ; mot de passe non accepté en entrée.
+
+Laissés, avec leur raison : liens courts de Bitly et adresse publique d'un collecteur de SurveyMonkey (objet
+du service) ; `bookingUid` et `seatUid` de Cal.com (désignent la réservation dans les opérations ;
+l'identifiant d'une réservation ouvre aussi sa page publique) ; `web_url` d'Attio, pages d'analyse de
+SurveyMonkey (connexion exigée) ; transcriptions de réunions d'Attio.
+
+**Données personnelles.** Participants et leurs adresses (Cal.com, Attio), destinataires (PandaDoc),
+répondants, leurs réponses et leur adresse IP (SurveyMonkey). La clé doit être celle d'une personne aux
+droits limités.
+
+**Effets réels.** Signalés sensibles dans `coverage.md` : suppressions ; annulation et demande de report d'une
+réservation, membres d'équipe (Cal.com) ; fusion de fiches, désinscription d'une séquence, liste de blocage
+(Attio) ; envoi, changement d'état et de propriétaire d'un document, destinataires remplacés, demandes de
+notarisation, espaces de travail et leurs membres (PandaDoc) ; changement de destination d'un lien ou d'un code QR, domaine,
+publication d'une page (Bitly) ; envoi d'invitations, remplacement d'une enquête, droits et partages
+(SurveyMonkey).
+
+**Tailles de page.** Une liste par rang ou par décalage s'arrête à la première page plus courte que la taille
+demandée : une taille supérieure au maximum du service couperait la liste sans erreur. Les tailles des
+connecteurs de ce lot sont bornées au maximum documenté, comme celles du lot C11 b relues à cette occasion :
+`service_item_search` de Freshservice (30 rendus quoi qu'on demande : entrée retirée),
+`solution_article_search` (30 au plus) et `timesheet_list` de BambooHR (200 au plus) corrigées ; Hunter,
+Baserow, Tally et Fathom déjà conformes.
+
+**Déclencheurs.** `cal_com` → `events` (webhook saisi, `X-Cal-Signature-256`, HMAC-SHA256 du corps) et
+`attio` → `events` (webhook saisi, `Attio-Signature`, HMAC-SHA256 du corps). Le corps d'un webhook de Cal.com
+porte les liens de réunion et l'adresse des participants, gardés dans la boîte d'arrivée. Aucun pour PandaDoc
+(signature écrite dans l'adresse, non lue par la réception), Bitly (aucune signature) et SurveyMonkey
+(l'adresse doit répondre à une requête `HEAD`).
+
+**Reportés.** Instances de Cal.com hébergées par le client (adresse libre) et hôte européen
+`api.cal.eu`, qui répond mais que la documentation de l'API ne nomme pas, et dont l'application change
+d'adresse (`app.cal.eu` renvoie à `app.eu.cal.com`) ; envois de fichiers de PandaDoc et d'Attio ;
+déclencheurs de PandaDoc et de SurveyMonkey.
+
+**Comparaison avec des projets ouverts.** Chaque connecteur a été comparé à ses équivalents de n8n,
+Activepieces, Pipedream, Airbyte et Nango (faits seulement, aucun code repris) ; en cas de désaccord, la
+documentation du service tranche.
+
+* **Corrigé** : PandaDoc a deux régions séparées (comptes, clés et applications propres), `pandadoc.com` et
+  `pandadoc.eu` : choix fermé ajouté. Hôtes européens relevés chez Nango ; `app.pandadoc.eu` est aussi nommé
+  par la documentation de PandaDoc, et `api.pandadoc.eu` répond sans identifiants comme l'hôte américain.
+* **Confirmé par la documentation** : Attio — en-tête `Idempotency-Key`, corps `{ events: [...] }`, PKCE ;
+  Cal.com — version d'en-tête de chaque opération, curseur des réservations, PKCE réservé aux clients publics ;
+  Bitly — PKCE (réglage `require_oauth_pkce` d'une application dans sa description), réponse du jeton en JSON seulement sous `Accept: application/json`, que `lyxal_outbound` envoie.
+* **Confirmé par ces projets** : `status: error` de Cal.com dans un `2xx` ; pages de 250 (webhooks de Cal.com),
+  100 (PandaDoc), 1 000 (enquêtes) et 100 (réponses détaillées de SurveyMonkey) ; suite des listes de Bitly et de
+  SurveyMonkey ; signature de SurveyMonkey et son contrôle par `HEAD` ; absence de PKCE chez SurveyMonkey.
+* **Confirmé par un appel sans identifiants** : les services de Bitly désignent un lien par deux segments
+  (domaine, code), et la barre oblique encodée (`%2F`) mène à la même route que la barre littérale de ces
+  projets. Un lien à trois segments (`bit.ly/m/…`) n'a pas de route, dans aucune des deux écritures.
+* **Relevé, non traité** : Attio écrit `Retry-After` en date HTTP, que `lyxal_outbound` ne lit pas (secondes
+  seulement) ; Cal.com et SurveyMonkey annoncent leur reprise dans des en-têtes propres (`X-RateLimit-Reset`,
+  `X-Ratelimit-App-Global-Minute-Reset`). Le recul exponentiel s'applique alors. Le corps d'un webhook de
+  PandaDoc est un tableau à la racine.
+
+Points **à confirmer aux essais réels** : SurveyMonkey — toute la description, portées des groupes de travail,
+OAuth sur les centres européen et canadien (la documentation ne nomme que l'hôte américain, mais annonce
+l'hôte de l'API dans la réponse du jeton), paramètre de portées de l'autorisation ; Bitly — PKCE
+au parcours d'autorisation ; Cal.com — portées des opérations publiques ; PandaDoc — débit réel de chaque
+opération, absence de PKCE, OAuth de la région européenne.
+
+## Décisions prises au lot C12 a, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey ; aucun remplaçant |
+| Description écrite | SurveyMonkey : description écrite depuis la documentation publique (chemins, noms, types, portées et valeurs admises, aucun texte repris) |
+| Cal.com, licence | Description non recopiée, le dépôt étant sous AGPL-3.0 ; adresse et empreinte notées |
+| Cal.com, hôte | `api.cal.com` seul ; hôte européen non documenté et instances propres non offerts |
+| Cal.com, liens de réunion | Retirés des réservations ; adresses des participants laissées |
+| Cal.com, identifiant de réservation | Laissé, car toutes les opérations le demandent, bien qu'il ouvre la page publique où la réservation s'annule ou se reporte |
+| PKCE | Demandé pour Bitly et Attio ; non offert pour Cal.com (réservé aux clients publics), PandaDoc et SurveyMonkey (non documenté) |
+| PandaDoc, région | Choix fermé `us`, `eu`, sans valeur par défaut ; `api.pandadoc.eu` connu par Nango et par un appel sans identifiants, non par la documentation |
+| PandaDoc, destinataires | Lien de signature et code d'accès ni lus ni saisis |
+| SurveyMonkey, centre de données | Choix fermé `us`, `eu`, `ca`, sans valeur par défaut |
+| SurveyMonkey, mot de passe d'un collecteur | Ni lu ni saisi ; remplacement complet d'un collecteur exclu, car il l'effacerait |
+| Opérations par lot à sort inconnu | Exclues |
+| Tailles de page | Entrée bornée au maximum documenté ; Freshservice et BambooHR corrigés en gardant la version `0.1.0` |
+| Générateur | `[inputs.maximums]`, `[inputs] mixed_items` et `[inputs] headers_fixed` |
+
 ## Connecteurs du lot C11 b : prospection, support interne, bases, formulaires, réunions et personnel
 
 Suite du lot C11 de l'inventaire. Six connecteurs **générés** puis relus, en version `0.1.0`. Aucun compte
@@ -2608,9 +2746,7 @@ trois autres n'en ont **aucun** :
   code au point de jeton du sous-domaine de l'entreprise (étiquette d'adresse). Données très
   personnelles (salaires, numéros d'identité, comptes bancaires) : relecture longue. Webhooks signés
   en HMAC-SHA256 du corps et d'un horodatage d'en-tête (forme de l'horodatage à vérifier).
-* **SurveyMonkey** : documentation HTML précise, aucune description lisible par machine ; OAuth 2.0
-  ou jeton en `Bearer`. Webhooks signés en HMAC-SHA1 Base64, sous la clé « identifiant client `&`
-  secret client » (saisissable d'un bloc). Description à écrire par Lyxal.
+* **SurveyMonkey** : écrit au lot C12 a (ci-dessus).
 * **Harvest** : documentation HTML précise, aucune description lisible par machine ; jeton en
   `Bearer` ou OAuth 2.0, avec l'en-tête `Harvest-Account-Id` obligatoire (compte à choisir par
   connexion : la configuration doit pouvoir remplir un en-tête) ; aucun webhook documenté.
