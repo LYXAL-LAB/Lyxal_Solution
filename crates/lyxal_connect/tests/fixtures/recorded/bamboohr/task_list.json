@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "project_id": 1,
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/time-tracking/projects/1/tasks",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 1,
+          "name": "Task A",
+          "projectId": 1,
+          "billable": false,
+          "createdAt": "2025-10-15T16:00:00Z",
+          "updatedAt": "2025-10-15T16:00:00Z",
+          "deletedAt": "2025-10-15T16:00:00Z"
+        }
+      ],
+      "meta": {
+        "totalItems": 1000,
+        "page": 1,
+        "pageSize": 25,
+        "totalPages": 2
+      },
+      "_links": {
+        "prev": {
+          "href": "https://exemple.test/a"
+        },
+        "next": {
+          "href": "https://exemple.test/a"
+        }
+      }
+    }
+  },
+  "output": {
+    "tasks": [
+      {
+        "id": 1,
+        "name": "Task A",
+        "projectId": 1,
+        "billable": false,
+        "createdAt": "2025-10-15T16:00:00Z",
+        "updatedAt": "2025-10-15T16:00:00Z",
+        "deletedAt": "2025-10-15T16:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

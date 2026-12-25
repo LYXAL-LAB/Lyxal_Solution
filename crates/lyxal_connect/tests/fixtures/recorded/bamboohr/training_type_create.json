@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "name": "My New Training",
+    "frequency": "12",
+    "renewable": "1",
+    "category": {
+      "id": "3",
+      "name": "CustomApiCategoryName2"
+    },
+    "required": "",
+    "due_from_hire_date": {
+      "unit": "day",
+      "amount": "30"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/training/type",
+    "query": {},
+    "body_json": {
+      "name": "My New Training",
+      "frequency": "12",
+      "renewable": "1",
+      "category": {
+        "id": "3",
+        "name": "CustomApiCategoryName2"
+      },
+      "required": "",
+      "dueFromHireDate": {
+        "unit": "day",
+        "amount": "30"
+      }
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "name": "exemple",
+      "renewable": false,
+      "frequency": 1,
+      "dueFromHireDate": 1,
+      "required": false,
+      "category": {},
+      "linkUrl": "exemple",
+      "description": "exemple",
+      "allowEmployeesToMarkComplete": false
+    }
+  },
+  "output": {
+    "id": 1,
+    "name": "exemple",
+    "renewable": false,
+    "frequency": 1,
+    "dueFromHireDate": 1,
+    "required": false,
+    "category": {},
+    "linkUrl": "exemple",
+    "description": "exemple",
+    "allowEmployeesToMarkComplete": false
+  }
+}

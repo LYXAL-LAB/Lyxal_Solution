@@ -1,0 +1,902 @@
+{
+  "operations": [
+    {
+      "id": "company_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche de l'entreprise",
+        "en": "Get Company Information"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "company_information"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer la fiche d'une personne",
+        "en": "Create Employee"
+      },
+      "input": {
+        "fields": {
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "work_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hire_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "employees"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "workEmail": "input.work_email",
+            "jobTitle": "input.job_title",
+            "department": "input.department",
+            "hireDate": "input.hire_date"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "payPeriod",
+          "payRate",
+          "payType",
+          "photoUrl"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_changed_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes changées depuis une date",
+        "en": "Get Changed Employee IDs"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inserted",
+                    "updated",
+                    "deleted",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "employees",
+          "changed"
+        ],
+        "query": {
+          "since": "input.since",
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_directory_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'annuaire publié de l'entreprise",
+        "en": "Get Employees Directory"
+      },
+      "input": {
+        "fields": {
+          "only_current": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "employees",
+          "directory"
+        ],
+        "query": {
+          "onlyCurrent": "input.only_current"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "redact": [
+          "photoUrl"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la fiche d'une personne",
+        "en": "Update Employee"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "work_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "division": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hire_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "reports_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "employment_history_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mobile_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "home_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "work_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address1": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "address2": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "city": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "zipcode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "country": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "employees",
+          "input.id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "workEmail": "input.work_email",
+            "jobTitle": "input.job_title",
+            "department": "input.department",
+            "division": "input.division",
+            "location": "input.location",
+            "hireDate": "input.hire_date",
+            "reportsTo": "input.reports_to",
+            "employmentHistoryStatus": "input.employment_history_status",
+            "mobilePhone": "input.mobile_phone",
+            "homePhone": "input.home_phone",
+            "workPhone": "input.work_phone",
+            "address1": "input.address1",
+            "address2": "input.address2",
+            "city": "input.city",
+            "state": "input.state",
+            "zipcode": "input.zipcode",
+            "country": "input.country"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "payPeriod",
+          "payRate",
+          "payType",
+          "photoUrl"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes de l'entreprise",
+        "en": "List employees"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:bestEmail|contractEndDate|departmentId|departmentName|displayName|divisionId|divisionName|employeeName|employeeNumber|employmentStatusEffectiveDate|employmentStatusId|employmentStatusName|hireDate|isManager|jobInformationEffectiveDate|jobTitleId|locationId|locationName|middleName|mobilePhone|nickName|originalHireDate|probationEndDate|reportsToId|reportsToName|teams|terminationDate|timezone|userId|workEmail|workPhone|workPhoneExtension)(?:,(?:bestEmail|contractEndDate|departmentId|departmentName|displayName|divisionId|divisionName|employeeName|employeeNumber|employmentStatusEffectiveDate|employmentStatusId|employmentStatusName|hireDate|isManager|jobInformationEffectiveDate|jobTitleId|locationId|locationName|middleName|mobilePhone|nickName|originalHireDate|probationEndDate|reportsToId|reportsToName|teams|terminationDate|timezone|userId|workEmail|workPhone|workPhoneExtension))*$"
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(?:,[0-9]{1,18})*$"
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "department_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "employees"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "filter[ids]": "input.ids",
+          "filter[status]": "input.status",
+          "filter[departmentId]": "input.department_id",
+          "filter[locationId]": "input.location_id",
+          "sort": "input.sort",
+          "page[limit]": "input.limit"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "page[after]",
+        "next": "/meta/page/nextCursor"
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "items",
+        "redact": [
+          "ein",
+          "nationalId",
+          "nationalInsuranceCategory",
+          "nin",
+          "overtimeRate",
+          "paidPer",
+          "payPeriod",
+          "payRate",
+          "paySchedule",
+          "payType",
+          "photoUrl",
+          "sin",
+          "ssn"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche professionnelle d'une personne",
+        "en": "Get an employee's work record"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:bestEmail|department|departmentId|division|divisionId|employeeNumber|employmentStatus|employmentStatusId|firstName|hireDate|jobTitle|jobTitleId|jobTitleName|lastName|location|locationId|middleName|mobilePhone|originalHireDate|preferredName|reportsToId|reportsToName|status|supervisor|terminationDate|workEmail|workPhone|workPhoneExtension)(?:,(?:bestEmail|department|departmentId|division|divisionId|employeeNumber|employmentStatus|employmentStatusId|firstName|hireDate|jobTitle|jobTitleId|jobTitleName|lastName|location|locationId|middleName|mobilePhone|originalHireDate|preferredName|reportsToId|reportsToName|status|supervisor|terminationDate|workEmail|workPhone|workPhoneExtension))*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "only_current": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "employees",
+          "input.id"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "onlyCurrent": "input.only_current"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "redact": [
+          "ein",
+          "nationalId",
+          "nationalInsuranceCategory",
+          "nin",
+          "overtimeRate",
+          "paidPer",
+          "payPeriod",
+          "payRate",
+          "paySchedule",
+          "payType",
+          "photoUrl",
+          "sin",
+          "ssn"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_table_row_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique du poste ou du statut d'une personne",
+        "en": "List an employee's job or employment status history"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "table": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "jobInfo",
+                    "employmentStatus"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "employees",
+          "input.id",
+          "tables",
+          "input.table"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "redact": [
+          "ein",
+          "nationalId",
+          "nationalInsuranceCategory",
+          "nin",
+          "overtimeRate",
+          "paidPer",
+          "payPeriod",
+          "payRate",
+          "paySchedule",
+          "payType",
+          "photoUrl",
+          "sin",
+          "ssn"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "employee_table_changed_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les historiques de poste ou de statut changés depuis une date",
+        "en": "List job or employment status rows changed since a date"
+      },
+      "input": {
+        "fields": {
+          "table": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "jobInfo",
+                    "employmentStatus"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "employees",
+          "changed",
+          "tables",
+          "input.table"
+        ],
+        "query": {
+          "since": "input.since"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "redact": [
+          "ein",
+          "nationalId",
+          "nationalInsuranceCategory",
+          "nin",
+          "overtimeRate",
+          "paidPer",
+          "payPeriod",
+          "payRate",
+          "paySchedule",
+          "payType",
+          "photoUrl",
+          "sin",
+          "ssn"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

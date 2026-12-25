@@ -1,0 +1,447 @@
+{
+  "operations": [
+    {
+      "id": "application_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les candidatures",
+        "en": "Get Job Applications"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "job_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "application_status_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "application_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "job_status_groups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "first_name",
+                    "job_title",
+                    "rating",
+                    "phone",
+                    "status",
+                    "last_updated",
+                    "created_date"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "new_since": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "applicant_tracking",
+          "applications"
+        ],
+        "query": {
+          "page": "input.page",
+          "jobId": "input.job_id",
+          "applicationStatusId": "input.application_status_id",
+          "applicationStatus": "input.application_status",
+          "jobStatusGroups": "input.job_status_groups",
+          "searchString": "input.search_string",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order",
+          "newSince": "input.new_since"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "items": "/applications"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/applications",
+        "key": "applications",
+        "redact": [
+          "avatar"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "application_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une candidature",
+        "en": "Get Job Application Details"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "applicant_tracking",
+          "applications",
+          "input.application_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "redact": [
+          "avatar",
+          "desiredSalary",
+          "fileUrl"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "application_comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Commenter une candidature",
+        "en": "Create Job Application Comment"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "applicant_tracking",
+          "applications",
+          "input.application_id",
+          "comments"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "type": "input.type",
+            "comment": "input.comment"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "application_status_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer le statut d'une candidature",
+        "en": "Update Applicant Status"
+      },
+      "input": {
+        "fields": {
+          "application_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "applicant_tracking",
+          "applications",
+          "input.application_id",
+          "status"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "status": "input.status"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "job_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les offres d'emploi",
+        "en": "Get Job Summaries"
+      },
+      "input": {
+        "fields": {
+          "status_groups": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "count",
+                    "title",
+                    "lead",
+                    "created",
+                    "status"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "applicant_tracking",
+          "jobs"
+        ],
+        "query": {
+          "statusGroups": "input.status_groups",
+          "status_ids": "input.status_ids",
+          "sortBy": "input.sort_by",
+          "sortOrder": "input.sort_order"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "redact": [
+          "avatar"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "application_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les statuts de candidature",
+        "en": "Get Applicant Statuses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "applicant_tracking",
+          "statuses"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

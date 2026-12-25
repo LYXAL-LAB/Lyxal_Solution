@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "id": 1,
+    "name": "Project A",
+    "billable": true,
+    "include_in_payroll": true,
+    "all_employees_assigned": true,
+    "archived": false,
+    "employee_ids": [
+      1,
+      2,
+      3
+    ],
+    "has_tasks": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/time-tracking/projects/1",
+    "query": {},
+    "body_json": {
+      "name": "Project A",
+      "billable": true,
+      "includeInPayroll": true,
+      "allEmployeesAssigned": true,
+      "archived": false,
+      "employeeIds": [
+        1,
+        2,
+        3
+      ],
+      "hasTasks": true
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "name": "Project A",
+      "billable": false,
+      "includeInPayroll": false,
+      "allEmployeesAssigned": true,
+      "archived": false,
+      "hasTasks": true,
+      "createdAt": "2025-10-15T16:00:00Z",
+      "updatedAt": "2025-10-15T16:00:00Z",
+      "deletedAt": "2025-10-15T16:00:00Z",
+      "employeeIds": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "output": {
+    "id": 1,
+    "name": "Project A",
+    "billable": false,
+    "includeInPayroll": false,
+    "allEmployeesAssigned": true,
+    "archived": false,
+    "hasTasks": true,
+    "createdAt": "2025-10-15T16:00:00Z",
+    "updatedAt": "2025-10-15T16:00:00Z",
+    "deletedAt": "2025-10-15T16:00:00Z",
+    "employeeIds": [
+      1,
+      2,
+      3
+    ]
+  }
+}
