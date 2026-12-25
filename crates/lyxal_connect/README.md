@@ -50,8 +50,9 @@ valeurs), le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, Sen
 portées OAuth de Zendesk), le **lot M4** (choix fermé d'hôtes par connexion : régions d'Intercom, de
 SendGrid et de Typeform ; corps renvoyé avec les pages suivantes), le **lot C10 b** (connecteurs
 Zoho CRM, Mailgun et Chargebee), le **lot C11 a** (connecteurs Pipedrive, Klaviyo, Figma, Grist et
-PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR) et le
-**lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey) ; la
+PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR), le
+**lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey) et les **environnements de
+test** de quatorze connecteurs (production par défaut) ; la
 suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -314,7 +315,7 @@ chez le service ou dans le connecteur (`true`).
 « qui suis-je » (`whoami`) si elle est déclarée et différente ; résultat noté
 (`fn::connect_connection_test_record`) ; une connexion par clé en attente ou en erreur est activée
 si l'essai réussit (`fn::connect_connection_activate`, compte extérieur `{ account_id,
-account_label }` rendu par « qui suis-je ») ; un compte déjà relié à une autre connexion de
+account_label }` rendu par « qui suis-je ») ; un compte déjà relié, à la même adresse, à une autre connexion de
 l'organisation fait échouer l'essai (`CONNECT_CONNECTION_EXISTS`). La préparation d'un essai
 (`test: true`) ne permet que ces deux opérations, accepte une connexion `pending` ou `error`, et
 laisse aussi faire son propriétaire titulaire de `connect.connection.create`.
@@ -1220,8 +1221,7 @@ aucun code d'erreur nouveau ; `lyxal_crypto` et `lyxal_core` ne sont pas touché
   signés, demande de jeton avec `app_id`), `tests/authentifications.test.surql` (forme de
   `token_params`, destruction du secret client sous identités), `tests/it/signed.rs`,
   `connect_http` de `lyxal-server` (fiche du secret client absente après le `DELETE`).
-* **Non fait dans ce lot** (ROADMAP, « Compléments de CM3 ») : bac à sable (autre hôte, une
-  étiquette d'adresse vaut un label DNS entier), webhooks (déchiffrement RSA par la clé privée :
+* **Non fait dans ce lot** (ROADMAP, « Compléments de CM3 ») : webhooks (déchiffrement RSA par la clé privée :
   besoin `lyxal_crypto` signalé au CTO, rien n'est écrit), virement sortant (portée `payout`),
   clients, mandats électroniques, ressources `/res/v1`, AIS, administration OAC.
 
@@ -1458,7 +1458,7 @@ nouvelle ; `lyxal_crypto` n'est pas touché.
   `starting_after` (page « Format des données ») ; erreurs lues sur `/error_code`. Six
   corrections faites aux blocs à l'extraction, notées en tête de `generate.toml`. Exclue :
   `POST /v2/orders/{order_id}/status` (dépréciée selon sa page). Toutes les écritures sur un
-  paiement sont sensibles. Non déclarés, faute de source : débit, hôte du bac à sable, webhooks
+  paiement sont sensibles. Non déclarés, faute de source : débit, webhooks
   (IPN), opérations hors de ces pages.
 * **INPI RNE** (`connectors/inpi_rne/`, catégorie `public_data`) : `service_check` (essai),
   `company_list` (recherche paginée par `page`), `company_get` (état actuel ou à une date),
@@ -1470,7 +1470,7 @@ nouvelle ; `lyxal_crypto` n'est pas touché.
   déclaré ne lit ; une page vide ou un curseur qui n'avance pas arrête la suite. SIREN contrôlés
   par la règle `siren` du Core, dates `AAAA-MM-JJ`, identifiants d'actes et de comptes bornés.
   Erreurs par statut (`429` : quotas journaliers de l'INPI). Aucune écriture, aucun dépôt de
-  formalité ; hôte de préproduction et accès SFTP non déclarés.
+  formalité ; accès SFTP non déclaré.
 * **Générateur** (`scripts/connect/generate.py`, plan §17.16 point 14) : l'en-tête attendu d'un
   cas suit `token_template` ; un moyen `session` est rejouable (`[cases] auth = "session"`) :
   chaque cas porte `credentials.parts` (valeurs fictives) et l'appel de connexion (`login` :
@@ -2340,6 +2340,66 @@ d'erreur, règle du Core ni code Rust d'exécution ajouté.
 (description changée ou assemblée) : déclarations, réglages, cas et `coverage.md` corrigés à la main,
 et eux seuls ; la prochaine génération reprendra les mêmes réglages.
 
+## Environnements de test (bacs à sable)
+
+Quatorze connecteurs offrent l'environnement de test officiel de leur éditeur. La personne n'a rien à
+choisir pour travailler : sans choix, la connexion parle à la **production**. Pour un essai, elle donne
+`environment` à la création de la connexion (par clé : `config` de `POST /api/v1/connect/connections` ;
+OAuth : `config` de `POST /api/v1/connect/oauth/start`). La valeur est fixée ensuite : pour passer en
+production, on crée une autre connexion.
+
+| Connecteur | `environment` | API de test | Autorisation et jeton de test | Source publique |
+| :--- | :--- | :--- | :--- | :--- |
+| `qonto` | `sandbox` | `thirdparty-sandbox.staging.qonto.co` | `oauth-sandbox.staging.qonto.co` | docs.qonto.com, « Sandbox » et « Base URLs » |
+| `lucca` | `test` ou `demo` | `<compte>.ilucca-test.net`, `<compte>.ilucca-demo.net` | `accounts.world.luccasoftware.com`, commun à tous | developers.luccasoftware.com, « Environments » |
+| `factorial` | `sandbox` | `api.eu2.demo.factorial.dev` | `id.eu2.demo.factorial.dev` | apidoc.factorialhr.com, « Production and demo » |
+| `spendesk` | `sandbox` | `public-api.demo.spendesk.com` | même hôte | developer.spendesk.com, « Quickstart » |
+| `helloasso` | `sandbox` | `api.helloasso-sandbox.com` | `auth.helloasso-sandbox.com`, jeton à l'hôte de l'API | dev.helloasso.com, « Environnements » |
+| `quickbooks` | `sandbox` | `sandbox-quickbooks.api.intuit.com`, `sandbox-accounts.platform.intuit.com` (« qui suis-je ») | communs à la production | configuration OpenID du bac à sable et SDK d'Intuit |
+| `procore` | `sandbox` | `sandbox.procore.com` | `login-sandbox.procore.com` | developers.procore.com, « Development environments » |
+| `inqom` | `sandbox` | `api-staging.inqom.com` | `auth-staging.inqom.com` | help.inqom.com, « Authentification partenaire » |
+| `fintecture` | `sandbox` | `api.sandbox.fintecture.com` | même hôte | doc.fintecture.com |
+| `alma` | `sandbox` | `api.sandbox.getalma.eu` | sans objet | docs.almapay.com, « Authentification » |
+| `ankorstore` | `sandbox` | `www.public.ankorstore-sandbox.com` | même hôte | ankorstore.github.io/api-docs, « Testing API » |
+| `boxtal` | `sandbox` | `api.boxtal.build` | sans objet | description « API v3 » de Boxtal |
+| `legifrance` | `sandbox` | `sandbox-api.piste.gouv.fr` | `sandbox-oauth.piste.gouv.fr` | foire aux questions de l'API, legifrance.gouv.fr |
+| `inpi_rne` | `sandbox` | `registre-national-entreprises-pprod.inpi.fr` | connexion au même hôte | documentation technique de l'INPI, « Url d'accès en test » |
+
+* **Étanchéité.** Les hôtes de chaque environnement sont écrits dans le paquet (choix fermé d'hôtes,
+  [`CONNECTORS.md`](CONNECTORS.md) §3.1). Appels, « qui suis-je », pages suivantes, abonnements de webhook,
+  échange, renouvellement et révocation du jeton restent sur ceux de la connexion ; une adresse de l'autre
+  environnement rendue par le service est refusée (`CONNECT_DESTINATION_FORBIDDEN`). Seule exception :
+  les hôtes que l'éditeur partage (point de jeton de Lucca, autorisation et jeton d'Intuit), où ce sont les
+  identifiants qui diffèrent.
+* **Identifiants distincts.** Chaque éditeur donne d'autres identifiants à son environnement de test. Une
+  application OAuth est commune à une portée (organisation, sinon installation) : pour garder un essai à
+  côté d'une vraie connexion, déclarer l'application de test dans une organisation d'essai.
+* **Qonto** exige en plus un jeton de bac à sable (`X-Qonto-Staging-Token`) à chaque requête, demande de
+  jeton comprise. C'est la partie `staging_token`, rangée dans `lyxal_secrets` : avec le secret client de
+  l'application (`{ "client_secret": …, "staging_token": … }`), ou dans `credentials.parts` d'une connexion
+  par clé. Elle ne part que vers les deux hôtes du bac à sable ; absente, l'appel est refusé sans rien
+  envoyer ; en production, elle n'est ni demandée ni envoyée.
+* **Urssaf Tiers de prestation** : aucun environnement de test documenté publiquement (le portail est
+  réservé aux comptes) ; le connecteur ne parle qu'à la production.
+* **Non offerts** : bacs à sable payants de Lucca (serveur non publié), bac à sable mensuel de Procore
+  (copie d'une entreprise réelle).
+
+Essais : cas enregistrés `<opération>.sandbox.json` et `<opération>.production.json` de chaque connecteur
+(hôte de l'appel, de la demande de jeton et de l'appel de connexion), `tests/it/environments.rs` (parcours
+OAuth complet des sept connecteurs à autorisation d'une personne, jeton de bac à sable de Qonto, page
+suivante de l'autre environnement refusée).
+
+## Décisions prises pour les environnements de test, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Nom et valeurs | Étiquette `environment`, `production` par défaut et `sandbox` pour tous, quel que soit le nom donné par l'éditeur (démonstration, recette, préproduction) ; `test` et `demo` pour Lucca, qui en a deux |
+| Choix fermé après une étiquette ordinaire | `https://{account}.{environment.domain}` permis : le texte est un domaine écrit dans le paquet et couvert par `hosts.suffixes` |
+| Adresse propre d'une opération | Avec un choix fermé, `http.base_url` prend un texte du même choix, jamais une adresse écrite : le « qui suis-je » de QuickBooks suit l'environnement |
+| Jeton de bac à sable de Qonto | `token_request` d'un en-tête joint (`oauth2_code`) et `hosts` d'un en-tête de `composite_key`, partie alors facultative ; en-têtes d'une demande de jeton par `OAuthClient::headers` de `lyxal_outbound` |
+| Même compte dans deux environnements | Une connexion par compte extérieur **et par adresse** (`fn::connect_account_key`) : la même personne (même identifiant chez Intuit) relie son bac à sable, puis la production ; de même pour deux entreprises. Auparavant la seconde était refusée (`CONNECT_CONNECTION_EXISTS`) |
+| « Qui suis-je » de Lucca | La fonction accepte les trois domaines déclarés : elle ne connaît pas l'environnement ; l'appel, lui, ne quitte pas l'hôte de la connexion |
+
 ## Régions : choix fermé d'hôtes (lot M4)
 
 Un connecteur dont le service a un hôte par région ou par centre de données déclare un **choix fermé** :
@@ -3027,8 +3087,7 @@ factures, devis, paiements reçus, reçus de vente, avoirs, factures de fourniss
 paiements, dépenses et dépôts : lecture, création, modification partielle, suppression ou annulation,
 selon ce que la ligne de commande fait elle-même ; comptes et salariés en lecture ;
 `record_list` lit 20 sortes de fiches par le langage de requête (condition `where` de l'appelant,
-lecture seulement). Production seulement : le bac à sable d'Intuit a ses propres hôtes, y compris
-pour le « qui suis-je ». `realm_id` est saisi à la création de la connexion (l'adresse de retour
+lecture seulement). `realm_id` est saisi à la création de la connexion (l'adresse de retour
 d'Intuit le porte aussi, mais le parcours OAuth ne lit pas ce paramètre) ; une entreprise autre que
 celle autorisée est refusée par Intuit, et l'essai (`company_info_get`) le montre. L'identité du
 compte est celle de la personne Intuit (`sub`).
@@ -3364,7 +3423,7 @@ statut des opérations atomiques (`POST /api/v1/operations`), débit horaire.
 | Livestorm, adresses publiques | `room_link` et `registration_link` rendus ; lien personnel, code d'accès et enregistrements retirés |
 | Livestorm, webhooks | Lecture et suppression gardées, création exclue, aucun déclencheur |
 | Ankorstore, « qui suis-je » | Première marque du compte, identifiant et nom seulement ; plusieurs marques possibles pour un même compte |
-| Ankorstore, périmètre | Production seulement ; `POST /api/v1/orders/{order}/shipping-quotes` gardé en écriture (il crée un devis) |
+| Ankorstore, périmètre | `POST /api/v1/orders/{order}/shipping-quotes` gardé en écriture (il crée un devis) |
 | Ankorstore, étiquettes | `labelUrl` retiré : l'étiquette d'un colis se télécharge sur le site jusqu'au transfert d'un fichier par Rust |
 | Catégories | Existantes seulement : `events` et `marketing` (Livestorm), `ecommerce` (Ankorstore) |
 
@@ -3998,8 +4057,8 @@ Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »)
 
 | Service | Raison du report |
 | :--- | :--- |
-| Procore, reste de l'API | 2 775 opérations hors du périmètre (engagements et marchés, factures, ordres de modification, soumissions, inspections, incidents, plannings, matériel, estimation, appels d'offres, maquettes, flux de validation, webhooks) ; envois de fichiers en `multipart/form-data` ; bac à sable (autres hôtes) |
-| Inqom, autres API | Facturation (161 opérations, corps OData), paiement (82) et analytique (80) : descriptions propres, autres chemins de base et autres portées (`billingapi`, `paymentapi`, `analyticsapi`) ; dépôt d'une pièce comptable (`multipart/form-data`) ; préproduction (autres hôtes) |
+| Procore, reste de l'API | 2 775 opérations hors du périmètre (engagements et marchés, factures, ordres de modification, soumissions, inspections, incidents, plannings, matériel, estimation, appels d'offres, maquettes, flux de validation, webhooks) ; envois de fichiers en `multipart/form-data` |
+| Inqom, autres API | Facturation (161 opérations, corps OData), paiement (82) et analytique (80) : descriptions propres, autres chemins de base et autres portées (`billingapi`, `paymentapi`, `analyticsapi`) ; dépôt d'une pièce comptable (`multipart/form-data`) |
 | Fieldwire | Description lisible (634 blocs OpenAPI de la référence) et moyen `session` existant, mais la suite des listes est rendue dans des **en-têtes de réponse** (`X-Has-More`, `X-Last-Synced-At`) qu'aucun style de pagination ne lit (144 listes) : format de paquet à étendre d'abord (lot de format) ; 123 étiquettes à regrouper sous 64 services |
 | Dolibarr | Aucune description statique : chaque instance produit la sienne (`/api/index.php/explorer/swagger.json`, selon ses modules) et l'explorateur de la démonstration publique répondait `500` le 2026-12-23 ; l'adresse de l'instance est libre (destination choisie, aujourd'hui réservée au connecteur `http`) ; logiciel sous GPL : une description extraite ne serait pas recopiée |
 | PlanRadar | Description servie dans l'application seulement (`401` sans compte) |
@@ -4186,7 +4245,6 @@ livré au lot C6 bis.
 | HelloAsso, secrets | `GET /partners/me` et les deux `PUT` des adresses de notification exclues : leurs réponses portent `signatureKey` ; les suppressions sont gardées (sensibles). Réception des notifications (signature HMAC-SHA256 dans `x-ha-signature`) : déclencheur `notifications` à clé saisie (lot F1) |
 | HelloAsso, pagination | Par numéro de page (`pageIndex`) : le jeton `continuationToken` est encore rendu sur la dernière page (la fin est une page vide), ce que `cursor_param` suivrait sans fin ; il reste une entrée. Les trois listes à jeton seul (annuaire, associations d'un partenaire) suivent le jeton jusqu'à la page vide (`stop_on_empty`, lot F1) |
 | HelloAsso, articles vendus | Les deux listes d'articles n'ont pas de schéma de réponse : sortie `/data` et pagination écrites d'après la documentation (`[output.operations]`), à confirmer |
-| HelloAsso, bac à sable | Autre domaine (`api.helloasso-sandbox.com`), qu'une étiquette d'adresse n'exprime pas (label entier sous un suffixe fixe) : reporté |
 | Spendesk, moyens | La clé d'API d'un client est une connexion d'application (`client_credentials`, identifiants en Basic) ; OAuth 2.0 par code pour un partenaire. Les points de jeton, d'autorisation et d'enregistrement d'un client sont exclus des opérations |
 | Spendesk, pagination de la version 1 | Une page demandée après la dernière rend `404` et la fin ne se lit que dans `meta.pagination.total`, lu par `pagination.total` (lot F1) : treize listes par pages et le plan comptable par décalage s'arrêtent au total rendu ; `wallet_load_list`, qui ne rend pas de total, reste sans pagination déclarée |
 | Spendesk, périmètre | Serveur MCP exclu (autre protocole) ; téléversements par adresse signée exclus avec la création d'une facture reçue, qui en dépend (précédent d'Abby) ; créations de webhook exclues (elles rendent le secret de signature), lectures, modifications et suppressions gardées ; opérations dites expérimentales gardées, leur préfixe écarté des noms ; environnement de démonstration (autre hôte) reporté |
@@ -4246,14 +4304,14 @@ Skello, Swile (aucune description lisible par machine servie sans compte) ; API 
 | :--- | :--- |
 | Périmètre | Trois connecteurs livrés sur treize services visés : les autres sont reportés avec leur raison plutôt que décrits de mémoire |
 | Urssaf, source | Le portail `portailapi.urssaf.fr` est injoignable : la description lue est la copie publiée par api.gouv.fr (`betagouv/api_gouv_swaggers`), sans licence, non recopiée |
-| Urssaf, adresse | La description de Tiers de prestation ne déclare pas d'hôte : l'adresse réunit l'hôte de son point de jeton (`api.urssaf.fr`) et son chemin public (`x-basePathProxy`). Aucune adresse n'est devinée au-delà ; à confirmer aux essais réels. Bac à sable non déclaré : reporté |
+| Urssaf, adresse | La description de Tiers de prestation ne déclare pas d'hôte : l'adresse réunit l'hôte de son point de jeton (`api.urssaf.fr`) et son chemin public (`x-basePathProxy`). Aucune adresse n'est devinée au-delà ; à confirmer aux essais réels. Adresse confirmée depuis par la fiche de l'API sur data.gouv.fr. Aucun environnement de test documenté publiquement |
 | Urssaf, Pajemploi | Non fait. La description publique (12 opérations) ne déclare que des flux OAuth par code et implicite à des adresses internes à l'Urssaf (`provider.urssaf.recouv`) : ni le moyen ni les adresses publiques d'autorisation ne sont connus sans le portail |
 | Urssaf, un connecteur par API | `urssaf_tiers_prestation`, et non un connecteur `urssaf` : chaque API de l'Urssaf a sa propre habilitation, sa portée et son chemin |
 | Urssaf, essai | La seule lecture (`demande_paiement_search`, en `POST`) sert d'essai, appelée sans critère |
 | Motif d'un champ de corps | `[inputs.body_patterns]`, réglage nouveau du générateur : le numéro de voie de l'Urssaf porte un motif à anticipation (`(?!^0$)`), que SurrealDB refuse ; `[inputs.patterns]` ne vise que les paramètres |
 | Factorial, version | La version datée de l'API (`2026-10-01`) est dans l'adresse de base : une version nouvelle est une régénération |
 | Factorial, pagination | Écrite pour chaque liste dont la réponse porte `meta` (`[pagination.operations]`, table tenue par un script de relecture) : la description ne déclare pas `after_id` |
-| Factorial, authentification | Jeton d'entreprise (`resource_owner_type=company`) par défaut ; jeton d'utilisateur et environnement de démonstration (autres hôtes) reportés |
+| Factorial, authentification | Jeton d'entreprise (`resource_owner_type=company`) par défaut ; jeton d'utilisateur reporté |
 | Factorial, webhooks | Les cinq opérations des abonnements sont exclues : leurs réponses portent le secret `challenge` (une opération ne rend jamais de secret ; précédent de Lucca, Yousign et Abby). Réception vérifiée par l'en-tête `x-factorial-wh-challenge` : reportée |
 | Factorial, envois de fichier | Sept opérations `multipart/form-data` exclues (documents, pièces de tâche, messages de recrutement) |
 | Taleez, clé | Clé secrète seule : la clé publique (`X-taleez-api-key`), faite pour un navigateur, ne couvre que cinq lectures que la clé secrète couvre aussi |
@@ -4368,7 +4426,7 @@ CM1 (« Connecteurs Evoliz, Alma et INPI RNE »).
 
 | Point | Décision |
 | :--- | :--- |
-| Légifrance, adresse | La description officielle ne déclare que le bac à sable de PISTE. Le connecteur vise la production (`api.piste.gouv.fr/dila/legifrance/lf-engine-app`, jeton `oauth.piste.gouv.fr/api/oauth/token`) : hôte de production de PISTE donné par la Cour de cassation pour Judilibre, chemin et point de jeton repris de clients publics de l'API, **à confirmer aux essais réels** (portail PISTE injoignable le 2026-12-21) |
+| Légifrance, adresse | La description officielle ne déclare que le bac à sable de PISTE. Le connecteur vise la production (`api.piste.gouv.fr/dila/legifrance/lf-engine-app`, jeton `oauth.piste.gouv.fr/api/oauth/token`) : hôte de production de PISTE donné par la Cour de cassation pour Judilibre, chemin et point de jeton repris de clients publics de l'API, **à confirmer aux essais réels** (portail PISTE injoignable le 2026-12-21) ; bac à sable au choix de la connexion |
 | PISTE, authentification | Légifrance par `client_credentials` (programme France) alors que la description déclare les flux implicite et par code du bac à sable ; Judilibre par la clé `KeyId` seule, que sa description déclare, l'adresse de jeton ne suivant pas l'étiquette d'environnement |
 | INSEE | Trois connecteurs (`insee_melodi`, `insee_series`, `insee_metadonnees`) plutôt qu'un : trois API du portail, trois adresses, trois descriptions ; accès libre sans compte (plans sans clé du portail), contrairement à l'inventaire qui prévoyait un compte |
 | Melodi, filtres | Objets de requête de style `form` éclatés en leurs membres déclarés (`[inputs] form_objects`, réglage nouveau du générateur, sans effet sans lui) ; filtres par dimension à noms libres reportés |
@@ -4481,7 +4539,7 @@ Procore (plus de 3 000 opérations : PR propre).
 | :--- | :--- |
 | Taille du lot | 5 connecteurs sur 15 : les 8 services sans description publique lisible par machine ou derrière un compte sont reportés avec leur raison ; Sellsy et Procore, décrits mais volumineux, sont reportés au lot suivant pour garder la PR relisible |
 | PayFit | OAuth 2.0 des partenaires non offert (programme partenaire ; compte lisible seulement par l'introspection, jeton dans le corps) : clé d'API seule ; entreprise saisie à la création (`config.company_id`) ; webhooks Svix (sur demande à PayFit) : déclencheur `events` à secret saisi (lot F1) |
-| Lucca | Environnements de test et de démonstration (`ilucca-test.net`, `ilucca-demo.net`) reportés : un hôte fait de deux étiquettes (`{account}.{environment}.net`) est refusé par le contrôle de l'en-tête (`CONNECT_HOST_NOT_DECLARED`, gabarit rempli de `x`), le domaine de production `ilucca.net` est seul déclaré ; comptes `.ch` et bacs à sable (`*.sandbox.<serveur>.luccasoftware.com`) reportés ; aucune portée demandée au jeton (celles du client d'API) ; « qui suis-je » par l'hôte de l'adresse que Lucca rend (aucune route ne nomme le compte) ; création d'un point d'arrivée de webhook exclue (la réponse rend le secret de signature, comme Yousign) ; webhooks (points d'arrivée tenus en Rust et réception) et interrogation des collaborateurs par `lastUpdatedAt` reportés |
+| Lucca | Comptes `.ch` et bacs à sable (`*.sandbox.<serveur>.luccasoftware.com`) reportés ; aucune portée demandée au jeton (celles du client d'API) ; « qui suis-je » par l'hôte de l'adresse que Lucca rend (aucune route ne nomme le compte) ; création d'un point d'arrivée de webhook exclue (la réponse rend le secret de signature, comme Yousign) ; webhooks (points d'arrivée tenus en Rust et réception) et interrogation des collaborateurs par `lastUpdatedAt` reportés |
 | Yousign | Abonnements de webhook exclus (secret de signature `secret_key` dans la réponse) ; abonnement tenu en Rust reporté, avec la réception (`X-Yousign-Signature-256` : `hmac` à préfixe `sha256=`, déjà offert) ; envoi de document `multipart/form-data` (remplacement, cachet, archive, logo) reporté (encodeur `multipart_form_data` en fonction propre) ; environnement par étiquette d'adresse plutôt que deux connecteurs |
 | Dropcontact | Pas de « qui suis-je » (aucune route ne rend le compte) ; webhook de résultat sans signature documentée : non reçu |
 | INSEE Sirene | API 3.11 seulement ; V4 en essai (officielle à la mi-2027) reportée ; pagination non déclarée (fin de liste par curseur égal) ; aucune interrogation |
@@ -5148,7 +5206,7 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `RunnerKey` | Clé HS256 de l'accès (32 caractères `A-Z a-z 0-9 _ -`), `Debug` masqué ; tirée par `OsRng` pour les essais, lue dans la configuration de l'hôte en PR 2 |
 | `Schemes` | Schémas spéciaux connus du binaire (authentification, vérification, poignée de main, encodeur, abonnement), remis à l'enregistrement |
 | `ConnectModule` | Descripteur conforme au manifeste ; hook `install` : planifications, enregistrement des paquets embarqués (`RELEASE_CONNECTORS` : `HTTP`, `GOOGLE`, `MICROSOFT`, `SLACK`, `STRIPE`, `WEBHOOK`), tâche `connect.catalog_install` lancée si une release change un paquet installé |
-| `ConnectClient` | `execute(&appelant, ExecuteRequest)` → `ExecuteOutput` / `ExecuteError` ; `test(&appelant, connexion, langue)` → `TestOutcome { ok, code, connection }` ; `whoami_with_token(connecteur, majeure, jeton)` → `Option<Account>` ; `ConnectClient::new` (exécutant ouvert) ou `::lazy` (exécutant ouvert au premier appel, hôte) ; `ClientParts` |
+| `ConnectClient` | `execute(&appelant, ExecuteRequest)` → `ExecuteOutput` / `ExecuteError` ; `test(&appelant, connexion, langue)` → `TestOutcome { ok, code, connection }` ; `whoami_with_token(connecteur, majeure, jeton, secret de l'application)` → `Option<Account>` ; `ConnectClient::new` (exécutant ouvert) ou `::lazy` (exécutant ouvert au premier appel, hôte) ; `ClientParts` |
 | `Catalog` | Profils d'exécution (`Profile` : débit `RateSpec`, `RateLevel`), `list` (recherche plein texte des connecteurs installés), `packages` (catalogue publié), `search` (opérations) |
 | `encoder` | `encode(nom, valeur)` → `Encoded { content_type, bytes }` : `mime_base64url`, `multipart_related`, `multipart_form_data`, `form_brackets` |
 | `lyxal-connect-check` | Binaire de la CI : verdict JSON de chaque paquet (répertoire) ; `--surql` (fichiers SurrealQL seuls, connecteur `essai`) ; `--core-allowlist` |

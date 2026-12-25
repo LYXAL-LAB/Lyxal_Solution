@@ -4989,6 +4989,55 @@ par ses règles. SurrealQL : fonctions pures, `COMMENT` à jour. Rust : aucun `p
 Zéro dette : versions `0.x` gardées, aucun ancien format conservé. Décisions : README,
 « Décisions prises au lot F6 ».
 
+### 17.43. Environnements de test de quatorze connecteurs (fait) — décisions hors plan à valider par le CTO
+
+**Besoin.** Quinze connecteurs ne parlaient qu'au vrai service, alors que les essais réels se font sur des
+comptes de test. Quatorze éditeurs documentent publiquement un environnement de test sur d'autres hôtes ;
+l'Urssaf (Tiers de prestation) n'en documente aucun : rien n'y change.
+
+**Contrat.** Étiquette d'adresse `environment` (choix fermé d'hôtes du lot M4), `production` par défaut :
+une connexion créée sans choix parle au vrai service. Hôtes et sources : README, « Environnements de
+test ». Versions des connecteurs gardées. Aucune table, aucun code d'erreur, aucune règle de `lyxal_core`.
+
+| Ajout au format | Pour | Contrôle | Exécution |
+| :--- | :--- | :--- | :--- |
+| Choix fermé après des étiquettes ordinaires | Lucca | `ConnectorPackage`, `fn::connect_address_sample` | `src/address.rs`, `fn::connect_address_place` |
+| `http.base_url` d'une opération prise dans le même choix | QuickBooks | `ConnectorPackage` (adresse écrite refusée) | `address::own_base`, `src/client.rs` |
+| `token_request` d'un en-tête joint d'`oauth2_code` | Qonto | `ConnectorPackage`, `fn::connect_definition_check` | `composite::token_headers`, `OAuthClient::headers` de `lyxal_outbound` |
+| `hosts` d'un en-tête de `composite_key`, partie alors facultative | Qonto | `ConnectorPackage`, `fn::connect_definition_check`, `fn::connect_catalog_auth_check` | `composite::key_for` |
+
+**Compte extérieur.** La clé unique d'un compte relié (`account_key`) porte aussi l'adresse de la connexion
+(`fn::connect_account_key`, interne) : le même compte se relie en test, puis en production.
+
+**Étanchéité.** Les hôtes admis d'un appel sont ceux de la connexion (`call_hosts`) : page suivante,
+adresse propre et abonnement de webhook compris. Le jeton de bac à sable de Qonto ne part que vers les
+hôtes qui l'exigent ; il manque : rien n'est envoyé.
+
+**Fonctions Core réutilisées.** `fn::validation_object_execute` et les règles `enum`, `boolean`, `regex`,
+`array_length`, `array_unique`, `each`. Aucune manquante.
+
+**Besoins crypto.** Aucun.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : le lot lit des déclarations par des fonctions pures, aucune donnée nouvelle |
+| Objet souple (`FLEXIBLE`) | Utilisé : la valeur choisie vit dans `connect_connection.address`, déjà souple et fixée à la création |
+| Index | Index unique `connect_connection_account` gardé, clé étendue à l'adresse ; aucun nouvel index |
+| Permissions, transactions | Inchangées |
+
+**Essais.** Deux cas enregistrés au moins par connecteur (environnement de test et défaut) avec l'hôte de
+l'appel, de la demande de jeton et de l'appel de connexion ; `tests/it/environments.rs` ;
+`src/package/tests.rs` ; `lyxal_outbound/tests/client.rs` ; tests SurrealQL des connecteurs ; essais du
+générateur.
+
+**Checklist.** Architecture : aucune responsabilité déplacée, aucune dépendance ajoutée. Core : contrôles
+par ses règles. SurrealQL : fonctions pures, `COMMENT` à jour. Rust : aucun `panic!`, HTTP par
+`lyxal_outbound` seulement, secrets en `SecretString`. Erreurs : codes existants. Zéro dette : versions
+`0.x` gardées, aucun ancien format conservé. Décisions : README, « Décisions prises pour les environnements
+de test ».
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique
