@@ -55,6 +55,7 @@ async fn endpoint(connector: &str, trigger: &str, signing: &str) -> (World, Hook
         .create(
             &user,
             WebhookRequest {
+                tenant: Some(TENANT.into()),
                 connection: Some("connect_connection:essai".into()),
                 trigger: trigger.into(),
                 signing_secret: Some(secret(signing)),

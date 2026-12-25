@@ -4895,6 +4895,46 @@ pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* �
 seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau. *Événements* — aucun. *Cryptographie* —
 inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
+### 17.41. Lot F5 : réponses, listes, jetons et webhooks corrigés (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
+
+**Besoin.** La comparaison de nos connecteurs avec des projets d'automatisation existants a montré des
+erreurs certaines : une page HTML en `200` prise pour un résultat, des listes tronquées sans le dire,
+des autorisations OAuth mal lues, des webhooks refusés ou absents. Chaque écart a été vérifié dans la
+documentation de l'éditeur ou par un appel anonyme avant d'être corrigé.
+
+**Contrat.** Format de paquet étendu, sans rupture des déclarations livrées autre que la règle « JSON
+par défaut » ; aucune table, aucun code d'erreur, aucune primitive de `lyxal_crypto` ni règle de
+`lyxal_core` nouvelle.
+
+| Ajout | Contrôle | Exécution |
+| :--- | :--- | :--- |
+| `output.format` (`text`, `binary`, `any`, `raw`) | `ConnectorPackage` | `src/response.rs` |
+| `pagination.size` facultatif, `max_rank` | `ConnectorPackage` | `fn::connect_declared_next`, `truncated` de `ExecuteOutput` |
+| `{ "double_encode": … }` d'un segment | `ConnectorPackage` | `fn::connect_declared_request` |
+| `rate_limit.wait` | `ConnectorPackage` | `lyxal_outbound` (`WaitHeader`) |
+| `token_params` : `value`, moyen `oauth2_code` | `fn::connect_definition_check`, `src/token_params.rs` | échange du code, demande d'une application |
+| Contenus `body+timestamp`, `timestamp:body`, unité `iso8601` | `fn::connect_trigger_problems` | `src/webhook/verify.rs` |
+| `items: ""`, `event_id_fields`, `head_ok`, `webhook_id_ping` | `fn::connect_definition_check`, `src/schemes.rs` | `src/webhook/mod.rs` |
+
+`lyxal_outbound` : `gzip` décodé et borné après décompression, encodage inconnu refusé
+(`Failure::Unreadable`, traduit par `lyxal_connect`, `lyxal_notification` et `lyxal_infra`),
+`Retry-After` en date, refus de jeton lu dans un `200` (`INVALID_GRANTS`), champs supplémentaires de
+l'échange du code. Dépendance `miniz_oxide`, Rust pur, déjà présente dans le dépôt.
+
+**Fonctions Core réutilisées.** Règles `enum`, `regex`, `integer`, `max_length`, `array_of_strings`,
+`array_length`, `array_unique` et `each` du moteur de validation. Aucune manquante.
+
+**Possibilités SurrealDB évaluées.** Aucune nouvelle table, recherche ni relation : changement de
+lecture de déclarations par des fonctions pures. Déduplication des lots par l'index unique existant
+de `connect_inbox` ; `LIVE`, `CHANGEFEED`, vues et séquences sans objet.
+
+**Non fait, avec sa raison** (ROADMAP, « Compléments du lot F5 ») : déclencheurs de SendGrid (ECDSA),
+de Sellsy (SHA-1 simple) et de BambooHR (forme de l'horodatage non documentée) ; signature secondaire
+de Box ; attentes propres de Brevo et de Pipedrive (unité non documentée) ; champs de jeton de Zoom,
+Box et Zendesk tirés de la connexion.
+
+**Décisions** : README, « Décisions prises au lot F5 ».
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

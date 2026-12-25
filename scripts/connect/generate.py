@@ -43,6 +43,12 @@ désignée, si l'opération est paginée d'après sa propre description, ou si l
 l'enveloppe de la liste (`[output] envelope`) ; sinon elle est rendue entière. Une pagination par
 rang sans liste désignée arrête la génération (CONNECTORS.md §11).
 
+Forme et bornes (lot F5) : une réponse de succès est du JSON, sauf forme décrite autre (texte,
+fichier) ou absente (`output.format`, `[output] undescribed`, `[output.formats]`) ; une liste par
+rang ne déclare sa taille de page que si son maximum est connu (`[pagination] size_max`,
+`short_pages`, `max_rank`) ; `[paths] double_encode` nomme les paramètres de chemin encodés deux
+fois au besoin.
+
 Régénération : la version lue de la spécification est notée ; un écart (opération ajoutée,
 retirée, modifiée) est affiché et noté dans le rapport, et la version du connecteur augmente :
 une opération retirée ou une entrée obligatoire ajoutée est une rupture (version majeure ; en

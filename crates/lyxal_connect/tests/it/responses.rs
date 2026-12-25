@@ -281,7 +281,7 @@ async fn a_zoom_uuid_is_encoded_twice_only_when_it_needs_it() {
             "%252FajXp112QmuoKj4854875%253D%253D",
         ),
         ("aB//cD+e==", "aB%252F%252FcD%252Be%253D%253D"),
-        ("aB/cD==", "aB%2FcD%3D%3D"),
+        ("aB/cD==", "aB%2FcD=="),
         ("93398114182", "93398114182"),
     ] {
         world

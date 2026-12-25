@@ -1941,6 +1941,105 @@ quels, seuls les libellés sont rendus sans espaces autour. Gardent une conditio
   état de la page précédente rendu par la fonction elle-même (`$p.page`), présence d'un en-tête
   `Link` ou d'une adresse de suite, clé de déduplication trop longue remplacée par son empreinte.
 
+## Corrections du lot F5 : réponses, listes, jetons et webhooks
+
+Comparaison de nos connecteurs avec les pratiques de projets d'automatisation existants, les
+documentations publiques et des appels anonymes en lecture. Aucune opération retirée, aucun
+connecteur nouveau, versions gardées (jamais livrés), **aucun code d'erreur nouveau**. Aucun essai
+avec un compte.
+
+**Une réponse `2xx` est du JSON** (`src/response.rs`). Une page HTML de maintenance ou de pare-feu
+rendue en `200` n'est plus un résultat : tout corps qui n'est pas du JSON échoue en
+`CONNECT_RESPONSE_INVALID` (issue inconnue pour une écriture, jamais rejouée), essai d'une connexion
+compris. Exceptions déclarées par opération (`output.format`, `CONNECTORS.md` §5) : `text` (exports
+CSV, réponses XML d'`insee_series`), `binary` (documents), `any` (contenu que la description ne dit
+pas ; jamais une page HTML) et `raw` (connecteur `http` seulement). Réponse vide (`204`, ou `200`
+sans corps) : succès sans corps.
+
+**Fin des listes.** Une page plus courte que demandé ne finit une liste que si la taille demandée a
+un maximum connu ; sinon la taille n'est plus déclarée et seule une page vide la finit (261 listes de
+23 connecteurs, dont `bdnb`, `scaleway`, `infomaniak`, `activecampaign`). `bdnb` rend 10 lignes au
+plus par page quelle que soit la demande (vérifié) : `limit` borné à 10. `github` borne `per_page` à
+100, maximum documenté.
+
+**Listes tronquées par le service** (`pagination.max_rank`, sortie `truncated`). `recherche_entreprises`,
+les portails Opendatasoft et Data Fair refusent de lire au-delà de 10 000 résultats : la page refusée
+n'est pas demandée et l'appel réussit avec `truncated: true`, jamais comme une liste complète.
+
+**Attente demandée.** `Retry-After` en date est lu ; un service qui dit son attente autrement la
+déclare (`rate_limit.wait`) : `clickup`, `intercom`, `sendgrid`, `bdnb`. Bornée comme `Retry-After`.
+
+**Réponses compressées.** `gzip` non demandé (Mailchimp) décodé par `lyxal_outbound`, la limite de
+taille portant sur le contenu décompressé ; autre encodage refusé (`CONNECT_RESPONSE_INVALID`).
+
+**Autorisations OAuth 2.0.** Portées accordées lues que le fournisseur les sépare par des virgules ou
+des espaces (GitHub, Pipedrive), sans élargir aucun droit. Un refus rendu dans un `200` (Slack, Zoho,
+GitHub) est un refus : `invalid_grant` et ses équivalents documentés passent la connexion à
+`reauth_required`. `token_params` accepte un texte fixe du connecteur, et le moyen `oauth2_code` :
+`shopify` envoie `expiring=1` à l'échange du code (exigé des applications créées depuis le
+1er décembre 2026) et renouvelle son jeton tous les 60 jours au plus tard. `github` offre
+`admin:org_hook`, exigée par `org_events`. `hubspot` emploie `/oauth/2026-09/token` et son adresse de
+révocation, la version 1 étant retirée le 16 février 2027.
+
+**Zoom.** Un identifiant de réunion ou de webinaire qui commence par `/` ou contient `//` est encodé
+deux fois (`double_encode`, 35 opérations) ; les autres ne changent pas.
+
+**Déclencheurs** (webhooks, secret saisi) :
+
+| Connecteur | Déclencheur | Vérification |
+| :--- | :--- | :--- |
+| `quickbooks` | `events`, `events_legacy` | `intuit-signature`, HMAC-SHA256 du corps en Base64 ; `events` lit le tableau CloudEvents, `events_legacy` l'ancien objet `eventNotifications` ; l'entreprise est dans chaque élément (`intuitaccountid`) |
+| `hubspot` | `events` (webhook d'application) | `X-HubSpot-Signature-v3` : méthode, adresse, corps et horodatage ; tableau à la racine ; chaque élément va à la connexion du portail `portalId` ; identifiant réuni de cinq champs, `eventId` seul n'étant pas unique |
+| `trello` | `events` | `x-trello-webhook`, HMAC-SHA1 du corps suivi de l'adresse, Base64 ; adresse éprouvée par `HEAD` |
+| `intercom` | `events` | `X-Hub-Signature`, HMAC-SHA1 du corps ; adresse éprouvée par `HEAD` |
+| `webflow` | `events` | `x-webflow-signature`, HMAC-SHA256 de `horodatage:corps` ; webhooks créés par une application seulement, ceux du tableau de bord n'étant pas signés |
+| `box` | `events` | `box-signature-primary`, HMAC-SHA256 du corps suivi de l'horodatage ISO 8601, Base64 ; clé primaire seule |
+| `zendesk` | `events` | `x-zendesk-webhook-signature`, HMAC-SHA256 de l'horodatage ISO 8601 suivi du corps, Base64 |
+
+`woocommerce` : la requête d'activation non signée (`webhook_id=<n>`) reçoit `200` et rien n'est
+rangé ; tout autre corps non signé reste refusé en `401`. Une requête `HEAD` n'est acceptée que des
+déclencheurs qui déclarent `head_ok` ; ailleurs, `404` comme une adresse inconnue.
+
+**Lot d'événements.** Un corps en tableau n'est accepté que d'un déclencheur qui le déclare
+(`items: ""`) : signature vérifiée sur le corps entier d'abord, 500 éléments au plus, chacun rangé
+et dédoublonné à part.
+
+**Points « à confirmer » réglés** sans compte, par la documentation ou un appel anonyme :
+
+| Connecteur | Constat |
+| :--- | :--- |
+| `sellsy`, `livestorm`, `factorial`, `monday`, `figma`, `front`, `procore`, `calendly`, `pennylane`, `inqom`, `helloasso`, `hubspot`, `qonto`, `swan` | Le point de jeton lit un formulaire |
+| `monday` | OAuth 2.1 avec PKCE S256 exigé ; complexité dépassée rendue en `429` |
+| `trello` | En-tête `Authorization: OAuth oauth_consumer_key=…` documenté |
+| `pipedrive` | Portées séparées par des virgules, lues ; hôte de l'entreprise rendu dans `api_domain` du jeton |
+| `mailchimp` | Signature `t=…,v1=…` documentée, HMAC de `horodatage.corps` |
+| `insee_melodi`, `rnb`, `data_ademe` | Adresse de la page suivante complète, absente ou nulle à la fin |
+| `linear` | Portées et débit documentés |
+
+Restent **à confirmer aux essais réels** : `figma`, renouvellement (la documentation et les
+métadonnées publiques se contredisent, les deux adresses répondent) ; `spendesk`, forme du jeton par
+clé d'API ; `axonaut`, `alma`, `ankorstore` et `weezevent`, qui répondent `403` et non `401` sans
+identifiant (un jeton expiré ne serait pas renouvelé) ; `zoho_crm`, centres du Japon et du Canada
+(non offerts) ; `webflow`, `box`, `zendesk`, `intercom`, `trello`, `hubspot` et `quickbooks`, une
+première livraison réelle de chaque déclencheur (dont l'horodatage d'une livraison répétée de
+Zendesk) ; `mailchimp`, compression des succès ; `hubspot`, réponse réelle du nouveau point de jeton ;
+`shopify`, durée du jeton de renouvellement.
+
+## Décisions prises au lot F5, absentes du plan (validées par le CTO le 2026-12-25, délégation)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Contenu non décrit | 321 opérations dont la description ne dit pas ce que porte le succès gardent `any` : texte et fichier admis, page HTML refusée ; exiger du JSON y ferait échouer des succès réels |
+| Connecteur `http` | `raw` : l'appelant connaît le service qu'il appelle ; refusé à tout connecteur à adresse déclarée |
+| Liste coupée | Réussite avec `truncated: true`, plutôt qu'un échec : les données lues sont justes et l'appelant sait qu'il en manque |
+| Texte fixe de `token_params` | Écrit dans le connecteur (lettres, chiffres, `_`, `.`, `-` ; 64 au plus), jamais saisi ; à l'échange du code et à la demande d'une application, pas au renouvellement |
+| Codes de refus d'autorisation | Liste fermée de cinq codes ; un autre code reste un échec ordinaire, la connexion n'est pas marquée |
+| HubSpot corrigé sans régénération | Ses 107 descriptions ne sont pas dans le dépôt : adresses écrites dans `generate.toml` et `connector.json` |
+| QuickBooks, webhook saisi | `webhook_manual` : le compte extérieur d'une connexion est la personne, pas l'entreprise ; une application Intuit reliée à plusieurs entreprises reçoit tout sur ce point |
+| Trois contenus signés | `body+timestamp`, `timestamp:body` et horodatage ISO 8601 : composés par `lyxal_connect`, HMAC de `lyxal_crypto` inchangé |
+| Box, une seule clé | La signature secondaire n'est pas lue : pendant une rotation chez Box, changer d'abord la clé primaire ici |
+| `HEAD` et `webhook_id=<n>` | Ils révèlent à qui connaît l'adresse secrète qu'elle existe, rien de plus ; débit limité comme `POST` |
+
 ## Secrets retirés des réponses (lot F4)
 
 Un secret ne passe jamais par une opération déclarée. Jusqu'à ce lot, la règle tenait à la
@@ -2007,7 +2106,7 @@ rejoué par `tests/it/execute.rs` (`recorded_cases_lot_c9_a`) ; données et opé
 
 | Connecteur | Description | Authentification | Opérations | Points propres |
 | :--- | :--- | :--- | :--- | :--- |
-| `zendesk` | OpenAPI 3.0 de l'API Support, sans licence : **non recopiée**, adresse et empreinte notées | Jeton d'API en `Basic` (`courriel/token`), jeton OAuth en `Bearer`, ou OAuth 2.0 par code avec PKCE (`users:read`) ; étiquette d'adresse `subdomain` | 203 dans 9 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 498 exclues | 122 lectures, 81 écritures ; 59 listes par l'adresse suivante, `search_export` par curseur ; 3 appels par seconde ; aucun déclencheur |
+| `zendesk` | OpenAPI 3.0 de l'API Support, sans licence : **non recopiée**, adresse et empreinte notées | Jeton d'API en `Basic` (`courriel/token`), jeton OAuth en `Bearer`, ou OAuth 2.0 par code avec PKCE (`users:read`) ; étiquette d'adresse `subdomain` | 203 dans 9 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 498 exclues | 122 lectures, 81 écritures ; 59 listes par l'adresse suivante, `search_export` par curseur ; 3 appels par seconde ; déclencheur `events` (lot F5) |
 | `twilio` | Quatre descriptions OpenAPI de `twilio-oai` (API principale, Messaging, Verify, Lookup), licence MIT recopiée | SID du compte et jeton d'accès, ou clé d'API et son secret, en `Basic` ; étiquette d'adresse `account_sid` | 150 dans 9 services, dont `account_whoami` écrit à la main (`GET /Balance.json`) ; 179 exclues | 88 lectures, 62 écritures ; quatre hôtes ; corps de formulaire ; 51 listes par adresse suivante ; 10 appels par seconde ; déclencheur `events` |
 | `mailerlite` | Aucune description publique : **écrite par Lyxal** d'après la documentation (`specs/mailerlite/`) | Jeton d'API en `Bearer` | 61 dans 5 services ; 9 exclues | 28 lectures, 33 écritures ; 13 listes par numéro de page, 4 par curseur ; 2 appels par seconde (120 par minute documentés) ; déclencheur `events` |
 | `woocommerce` | Aucune description publique : **écrite par Lyxal** d'après la documentation (`specs/woocommerce/`) | Clé client et clé secrète d'un accès REST en `Basic` ; adresse de la boutique saisie (`base_url`) | 106 dans 10 services ; 10 exclues | 54 lectures, 52 écritures ; 14 listes par l'en-tête `Link` ; 3 appels par seconde ; déclencheur `events` |
@@ -2089,8 +2188,7 @@ commande).
 * **Zoho** : Zoho CRM écrit au lot C10 b (ci-dessous) ; les autres services de la famille restent à écrire.
 
 Points **à confirmer aux essais réels** : Zendesk — portées fines (corrigées au lot C10 a) ; Twilio — corps des réponses de Verify et de Lookup ; MailerLite —
-bornes de page ; WooCommerce — requête de contrôle envoyée à la création d'un webhook (non
-signée, donc refusée), forme des réponses selon les extensions ; Freshdesk — champs selon le forfait,
+bornes de page ; WooCommerce — forme des réponses selon les extensions ; Freshdesk — champs selon le forfait,
 débit (50 appels par minute à l'essai).
 
 ## Décisions prises au lot C9 a, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
@@ -2398,7 +2496,7 @@ non composée par `hmac`).
 champs personnalisés de BambooHR ; instance de Baserow hébergée par le client (adresse libre).
 
 Points **à confirmer aux essais réels** : Hunter et Freshservice — toute la description, écrite d'après une
-documentation en prose et des exemples parfois mal formés ; `403` de Hunter pour un débit dépassé
+documentation en prose et des exemples parfois mal formés ; `403` de Hunter pour un débit dépassé, probable
 (`CONNECT_REMOTE_REJECTED`, code de l'éditeur rendu) ; Freshservice — `per_page` sur certaines listes, ajouts à un
 groupe qui attendent une approbation malgré un `200`, forme de `location_get` ; BambooHR — fin de la liste
 des candidatures (première page vide), clé refusée plusieurs fois (accès coupé en `403`),
@@ -2525,8 +2623,7 @@ fichiers. Klaviyo : envoi d'image, objets propres. Figma : jeton d'organisation,
 hébergée par le client** ; OAuth 2.0 (client public désigné par l'adresse d'un document, sans secret) ;
 requêtes HogQL.
 
-Points **à confirmer aux essais réels** : Pipedrive — forme de `scope` dans la réponse du point de jeton
-(séparateur « , »), nom du webhook dans `/meta/entity` ; Figma — renouvellement au point de jeton, comme
+Points **à confirmer aux essais réels** : Pipedrive — nom du webhook dans `/meta/entity` ; Figma — renouvellement au point de jeton, comme
 ses métadonnées publiques, alors que sa page de référence nomme encore `/v1/oauth/refresh` ; suite des
 listes de webhooks et de réactions ; `403` rendu au lieu de `401` pour un jeton refusé
 (`CONNECT_REMOTE_REJECTED`) ; Grist — `403` des opérations qu'un jeton OAuth ne peut pas appeler, tables
@@ -2657,9 +2754,9 @@ l'étape finale. Un cas enregistré par opération au moins, rejoué par `tests/
 | :--- | :--- | :--- | :--- | :--- |
 | `acuity` | OpenAPI par page de la référence, sans licence : **réécrite par Lyxal** d'après elle (`specs/acuity/`) | Identifiant et clé d'API en `Basic`, ou OAuth 2.0 par code (portée unique `api-v1`) | 30 dans 5 services, dont `user_whoami` écrit à la main (`GET /me`) ; 7 exclues | 20 lectures, 10 écritures ; aucune liste paginée chez Acuity ; erreurs sur `/error` ; déclencheur `events` |
 | `linear` | Schéma GraphQL public du dépôt `linear/linear`, licence MIT recopiée | Clé d'API posée telle quelle dans `Authorization`, ou OAuth 2.0 par code avec PKCE (`read`, `write`) | 199 dans 7 services, dont `user_whoami` écrit à la main ; 395 champs racines exclus | 69 lectures, 130 écritures ; 33 listes par curseur ; `success: false` lu comme un refus ; déclencheur `events` |
-| `intercom` | OpenAPI 2.19 de `intercom/Intercom-OpenAPI`, licence MIT recopiée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (droits choisis dans l'application chez Intercom, aucune portée demandée) | 213 dans 7 services, dont `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | 104 lectures, 109 écritures ; 30 listes ; en-tête `Intercom-Version` fixé ; région `us`, `eu` ou `au` choisie par connexion ; aucun déclencheur |
+| `intercom` | OpenAPI 2.19 de `intercom/Intercom-OpenAPI`, licence MIT recopiée | Jeton d'accès en `Bearer`, ou OAuth 2.0 par code (droits choisis dans l'application chez Intercom, aucune portée demandée) | 213 dans 7 services, dont `user_whoami` écrit à la main (`GET /me`) ; 79 exclues | 104 lectures, 109 écritures ; 30 listes ; en-tête `Intercom-Version` fixé ; région `us`, `eu` ou `au` choisie par connexion ; déclencheur `events` (lot F5) |
 | `sendgrid` | 27 descriptions de `twilio/sendgrid-oai`, licence MIT recopiée | Clé d'API en `Bearer` | 187 dans 11 services ; 26 exclues, et les fichiers non repris nommés ci-dessous | 100 lectures, 87 écritures ; 21 listes ; essai `scope_list` (droits de la clé) ; région `global` ou `eu` choisie par connexion ; aucun déclencheur |
-| `box` | Trois descriptions de `box/box-openapi` (versions 2.0, 2025.0, 2026.0), licence Apache 2.0 recopiée | OAuth 2.0 par code | 198 dans 11 services, dont `user_whoami` et trois modifications en JSON Patch écrites à la main ; 189 exclues | 89 lectures, 109 écritures ; 38 listes (curseur, rang, corps) ; aucun déclencheur |
+| `box` | Trois descriptions de `box/box-openapi` (versions 2.0, 2025.0, 2026.0), licence Apache 2.0 recopiée | OAuth 2.0 par code | 198 dans 11 services, dont `user_whoami` et trois modifications en JSON Patch écrites à la main ; 189 exclues | 89 lectures, 109 écritures ; 38 listes (curseur, rang, corps) ; déclencheur `events` (lot F5) |
 
 **Périmètre.** Acuity : tout sauf les webhooks, la création et le contrôle d'un code de forfait et le
 lien de visioconférence. Linear : tickets, projets, cycles, initiatives, documents, équipes, demandes
@@ -2730,14 +2827,9 @@ une écriture d'issue inconnue n'est jamais rejouée.
 
 **Déclencheurs.** `acuity` → `events` (`X-Acuity-Signature`, HMAC-SHA256 du corps en Base64, clé :
 clé d'API, corps de formulaire) ; `linear` → `events` (`Linear-Signature`, HMAC-SHA256 du corps en
-hexadécimal, identifiant `Linear-Delivery`). Webhooks créés chez le fournisseur, secret saisi. Les
-trois autres n'en ont **aucun** :
-
-* `intercom` : sa signature (HMAC-SHA1 du corps, `X-Hub-Signature`) est vérifiable, mais Intercom
-  éprouve l'adresse par une requête `HEAD`, que notre réception refuse ;
-* `sendgrid` : signature ECDSA P-256, que `lyxal_crypto` ne vérifie pas ;
-* `box` : deux signatures par deux clés (primaire et secondaire), sur le corps suivi d'un
-  horodatage ISO 8601 ; ni l'une ni l'autre forme n'est exprimable.
+hexadécimal, identifiant `Linear-Delivery`) ; `intercom` et `box` → `events` (lot F5, « Corrections du
+lot F5 »). Webhooks créés chez le fournisseur, secret saisi. `sendgrid` n'en a **aucun** : signature
+ECDSA P-256, que `lyxal_crypto` ne vérifie pas.
 
 **Évalués, non écrits** (documentation publique seulement) :
 
@@ -2834,7 +2926,7 @@ Aucune des quatre descriptions n'a de licence : **non recopiées**, adresse et e
 | `airtable` | OpenAPI 3.1 embarquée dans la page de référence | Jeton personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE (`schema.bases:read`) | 56 dans 7 services, dont `user_whoami` et `record_list` écrits à la main ; 55 exclues | 15 lectures, 41 écritures ; enregistrements par curseur dans le corps ; 5 appels par seconde (limite documentée) ; aucun déclencheur |
 | `jotform` | OpenAPI 3.0 de la référence (exemples sans schémas de réponse) | Clé d'API dans l'en-tête `APIKEY` ; étiquette d'adresse `region` (`api`, `eu-api`, `hipaa-api`) | 38 dans 6 services, dont 6 écrites à la main (`user_whoami`, réponses, modification d'une question) ; 22 exclues | 21 lectures, 17 écritures ; listes par décalage ; 5 appels par seconde (choix prudent, aucune limite publiée) ; aucun déclencheur |
 | `activecampaign` | Blocs OpenAPI des pages de la référence API v3, réunis | Clé d'API dans l'en-tête `Api-Token` ; étiquette d'adresse `account` (`https://{account}.api-us1.com/api/3`) | 197 dans 11 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 377 exclues | 97 lectures, 100 écritures ; 43 listes par décalage ; réponses entières (objets liés gardés) ; 5 appels par seconde (limite documentée) ; aucun déclencheur |
-| `quickbooks` | Aucune description publique : schémas XSD du SDK Java et ligne de commande officielle d'Intuit (Apache 2.0) | OAuth 2.0 par code sans PKCE (client en `Basic`), entreprise en étiquette d'adresse `realm_id` | 51 dans 8 services, dont 2 à fonctions propres (`user_whoami`, `record_list`) | 18 lectures, 33 écritures ; 8 appels par seconde (choix prudent, à confirmer) ; déclencheur `events` |
+| `quickbooks` | Aucune description publique : schémas XSD du SDK Java et ligne de commande officielle d'Intuit (Apache 2.0) | OAuth 2.0 par code sans PKCE (client en `Basic`), entreprise en étiquette d'adresse `realm_id` | 51 dans 8 services, dont 2 à fonctions propres (`user_whoami`, `record_list`) | 18 lectures, 33 écritures ; 8 appels par seconde (choix prudent, à confirmer) ; déclencheurs `events` et `events_legacy` (lot F5) |
 
 **QuickBooks, étendue.** Les noms des champs viennent des schémas XSD, les adresses, les formes
 d'appel, les erreurs et la signature des webhooks de la ligne de commande officielle. Clients, fournisseurs, articles,
@@ -2883,9 +2975,8 @@ références de paiement de QuickBooks.
 
 **Déclencheurs.** `typeform` → `events` : webhook créé chez Typeform avec un secret choisi par la
 personne, `Typeform-Signature` (`sha256=`, HMAC-SHA256 en Base64). `quickbooks` → `events` : webhook de
-l'application Intuit, `intuit-signature` (HMAC-SHA256 en Base64), liste CloudEvents ; une
-livraison peut porter plusieurs événements, dont seul le premier sert à la déduplication et au
-type : le consommateur lit toute la liste. Les trois autres n'en ont **aucun** : le secret MAC
+l'application Intuit, `intuit-signature` (HMAC-SHA256 en Base64), liste CloudEvents dont chaque
+élément est rangé à part (lot F5) ; `events_legacy` lit l'ancienne forme. Les trois autres n'en ont **aucun** : le secret MAC
 d'Airtable n'est rendu qu'à la création par l'API ; les webhooks de Jotform et d'ActiveCampaign ne
 sont pas signés.
 
@@ -2897,11 +2988,11 @@ convient : `X-Telegram-Bot-Api-Secret-Token` se vérifie par `shared_token`, les
 (`ok: false`) par `success_code` ou `slack_ok`. Besoin signalé, rien d'écrit.
 
 Points **à confirmer aux essais réels** : Typeform — comptes du second centre de données européen
-(`api.typeform.eu`, non offert) ; Airtable — débit et portée de `GET /v0/meta/whoami` ; Jotform — formes des réponses
+(`api.typeform.eu` existe et répond au point de jeton ; non offert) ; Airtable — débit (un `429` sans
+délai demande 30 s d'attente, que nos reprises n'attendent pas) et portée de `GET /v0/meta/whoami` ; Jotform — formes des réponses
 (la description n'a que des exemples), débit ; ActiveCampaign — comptes sur un autre hôte que
-`api-us1.com`, taille d'une page ; QuickBooks — réponses de création et de suppression, forme
-CloudEvents des webhooks selon les réglages de l'application, champs admis selon le pays de
-l'entreprise.
+`api-us1.com`, taille d'une page, refus rendu dans un `200` (`success: false`) ; QuickBooks — réponses
+de création et de suppression, champs admis selon le pays de l'entreprise.
 
 ## Décisions prises au lot C8 c, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
@@ -2937,7 +3028,7 @@ et de monday.com (aucune licence) sont **non recopiées**, adresse et empreinte 
 | :--- | :--- | :--- | :--- | :--- |
 | `discord` | OpenAPI 3.1 du dépôt `discord/discord-api-spec`, MIT, recopiée | Jeton de robot (`token_template = "Bot {token}"`), ou OAuth 2.0 par code avec PKCE (portée `identify` : identité d'une personne) | 181 dans 13 services, dont le « qui suis-je » `user_whoami` écrit à la main (`GET /users/@me`) ; 70 exclues | 89 lectures, 92 écritures ; 1 liste par identifiant (`guild_member_list`, `after`), les autres demandées page par page ; 50 appels par seconde ; aucun déclencheur |
 | `mailchimp` | Swagger 2.0 de la Marketing API 3.0 | Clé d'API en `Bearer`, ou OAuth 2.0 par code sans PKCE ; centre de données en étiquette d'adresse `dc` (`https://{dc}.api.mailchimp.com/3.0`) | 288 dans 10 services, dont `account_whoami` écrit à la main (`GET /3.0/`) ; 22 exclues | 144 lectures, 144 écritures ; 53 listes par décalage jusqu'au total, 3 par curseur ; contenu d'une campagne jusqu'à 1 000 000 de caractères ; 10 appels par seconde ; déclencheur `events` |
-| `webflow` | OpenAPI 3.1 de la Data API v2 (dépôt `webflow/openapi-spec`), MIT, recopiée | Jeton de site en `Bearer`, ou OAuth 2.0 par code sans PKCE | 116 dans 11 services, dont `user_whoami` écrit à la main (`GET /token/authorized_by`) ; 11 exclues | 56 lectures, 60 écritures ; 20 listes par décalage jusqu'au total ; portées exigées par opération, sauf celles où la description et la documentation se contredisent ; 1 appel par seconde ; aucun déclencheur |
+| `webflow` | OpenAPI 3.1 de la Data API v2 (dépôt `webflow/openapi-spec`), MIT, recopiée | Jeton de site en `Bearer`, ou OAuth 2.0 par code sans PKCE | 116 dans 11 services, dont `user_whoami` écrit à la main (`GET /token/authorized_by`) ; 11 exclues | 56 lectures, 60 écritures ; 20 listes par décalage jusqu'au total ; portées exigées par opération, sauf celles où la description et la documentation se contredisent ; 1 appel par seconde ; déclencheur `events` (lot F5) |
 | `zoom` | 3 descriptions OpenAPI de la documentation de Zoom (réunions, utilisateurs, téléphonie) | OAuth 2.0 par code seul (client en `Basic`, sans PKCE) | 189 dans 8 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 505 exclues, dont celles hors du périmètre | 105 lectures, 84 écritures ; 43 listes par `next_page_token` ; 10 appels par seconde ; aucun déclencheur |
 | `monday` | Schéma GraphQL (SDL) de l'API `2026-10`, chaîne G2 | Jeton d'API, ou OAuth 2.1 par code avec PKCE ; jeton posé tel quel dans `Authorization` pour les deux (`token_template = "{token}"`) | 93 dans 9 services, dont 4 écrites à la main (`user_whoami`, `board_item_list`, `item_search`, `item_next_page_list`) ; 246 champs racines exclus | 28 lectures, 65 écritures ; en-tête `API-Version` fixé ; éléments d'un tableau suivis par `next_items_page` ; `Idempotency-Key` sur chaque écriture ; 10 appels par seconde ; aucun déclencheur |
 
@@ -2989,10 +3080,9 @@ pas) et `[inputs.body_omitted]` étendu aux propriétés d'un objet (`settings/a
 facultatifs : aucun autre connecteur ne change.
 
 Points **à confirmer aux essais réels** : Discord — débit par route et délai de `retry_after` ;
-Mailchimp — signature des webhooks et réponse à `GET /3.0/` ; Webflow — portées des offres et des
-redirections ; Zoom — portées classiques et fines, identifiant de réunion commençant par `/` ou
-contenant `//` (double encodage que le transport ne fait pas) ; monday.com — forme de l'échange du
-code, budget de complexité des documents, listes à numéro de page (demandées page par page).
+Mailchimp — réponse à `GET /3.0/` (ses erreurs arrivent en `gzip` sans qu'on le demande, lues
+depuis le lot F5) ; Webflow — portées des offres et des redirections ; Zoom — portées classiques et
+fines ; monday.com — listes à numéro de page (demandées page par page).
 
 ## Décisions prises au lot C8 b, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
 
@@ -3025,7 +3115,7 @@ empreinte notées dans `coverage.md`.
 | `clickup` | OpenAPI de l'API v2 publiée par la documentation de ClickUp | Jeton d'API personnel posé tel quel dans `Authorization` (`token_template = "{token}"`), ou OAuth 2.0 par code sans PKCE | 130 dans 17 services, dont `user_whoami` écrit à la main (`GET /v2/user`) ; 9 exclues | 50 lectures, 80 écritures ; 3 listes de tâches par numéro de page ; erreurs sur `/ECODE` ; 1 appel par seconde ; déclencheur `events` |
 | `calendly` | OpenAPI de l'API v2 publiée par la documentation de Calendly | Jeton d'accès personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE (`auth.calendly.com`) | 84 dans 10 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 5 exclues | 51 lectures, 33 écritures ; 29 listes par `page_token` ; une portée exigée par opération ; 1 appel par seconde ; déclencheur `events` |
 | `todoist` | OpenAPI de l'API v1 unifiée publiée par la documentation de Todoist | Jeton d'API personnel en `Bearer`, ou OAuth 2.0 par code avec PKCE (portées séparées par des virgules) | 104 dans 9 services, dont `user_whoami` écrit à la main (`GET /api/v1/user`) ; 23 exclues | 49 lectures, 55 écritures ; 24 listes par `cursor` ; erreurs sur `/error_tag` ; 1 appel par seconde ; déclencheur `events` |
-| `trello` | OpenAPI 3.0 de l'API REST publiée par Atlassian (`swagger.v3.json`) | Clé d'API et jeton de la personne (`composite_key`) réunis dans l'en-tête `Authorization: OAuth oauth_consumer_key="…", oauth_token="…"`, jamais dans l'adresse | 203 dans 14 services, dont `member_whoami` écrit à la main (`GET /members/me`) ; 59 exclues | 104 lectures, 99 écritures ; entrées en paramètres de requête ; listes entières ou pages demandées par l'appelant (`limit`, `before`), sauf `member_notification_list`, paginée ; 10 appels par seconde ; aucun déclencheur |
+| `trello` | OpenAPI 3.0 de l'API REST publiée par Atlassian (`swagger.v3.json`) | Clé d'API et jeton de la personne (`composite_key`) réunis dans l'en-tête `Authorization: OAuth oauth_consumer_key="…", oauth_token="…"`, jamais dans l'adresse | 203 dans 14 services, dont `member_whoami` écrit à la main (`GET /members/me`) ; 59 exclues | 104 lectures, 99 écritures ; entrées en paramètres de requête ; listes entières ou pages demandées par l'appelant (`limit`, `before`), sauf `member_notification_list`, paginée ; 10 appels par seconde ; déclencheur `events` (lot F5) |
 
 **Secrets.** Retirés des réponses (`output.redact`) :
 
@@ -3062,8 +3152,8 @@ poignée de main `asana_hook_secret`, un élément par entrée de `/events`) ; `
 (HMAC-SHA256 du corps dans `x-signature`) ; `calendly` → `events` (`calendly-webhook-signature`,
 `t=…,v1=…` sur `timestamp.body`) ; `todoist` → `events` (webhook d'application,
 `x-todoist-hmac-sha256` en Base64, routé par `/user_id`, identifiant `x-todoist-delivery-id`).
-`trello` : **aucun** ; sa signature est un HMAC-SHA1 du corps suivi de l'adresse de rappel, que
-la vérification déclarée ne sait pas composer (besoin signalé).
+`trello` → `events` (lot F5) : HMAC-SHA1 du corps suivi de l'adresse de rappel (`body+url`), en
+Base64 dans `x-trello-webhook`, clé : secret de l'application.
 
 **Générateur.** Réglage `[inputs] numeric_texts` (Calendly décrit en textes des nombres que le
 service attend et rend en nombres) ; borne entière hors de 64 bits écartée (Todoist, `2^64 - 1`) ;
@@ -3080,11 +3170,10 @@ pas de sens, et le retrait d'étiquettes de Livestorm (`DELETE`) exige `title`. 
 `brand_contact_update`, `promo_code_update`) et `livestorm` (écritures sans relation, ajout groupé
 de participants) ; versions gardées ; opération `workshop_publish` ajoutée à `test_openapi`.
 
-Points **à confirmer aux essais réels** : en-tête `Authorization` de Trello avec une clé et un
-jeton créés à la main ; Calendly — identification du client dans l'échange du code (`Basic`, la
+Points **à confirmer aux essais réels** : Calendly — identification du client dans l'échange du code (`Basic`, la
 documentation cite aussi `client_id` dans le corps), forme du secret de signature ; Todoist —
 portées par opération, tirées du tableau de la documentation ; ClickUp — jeton OAuth accepté en
-`Bearer`, tailles de page, colonnes, filtres et tris d'une vue (décrits comme des listes de textes,
+`Bearer` (probable, la documentation ne tranche pas), tailles de page, colonnes, filtres et tris d'une vue (décrits comme des listes de textes,
 remis en objets libres comme dans les exemples), noms des couleurs d'une étiquette modifiée ; Asana — poignée de main et reprise des événements.
 
 ## Décisions prises au lot C8 a, absentes du plan (validées par le CTO le 2026-12-24 (délégation))
@@ -3093,7 +3182,7 @@ remis en objets libres comme dans les exemples), noms des couleurs d'une étique
 | :--- | :--- |
 | Périmètre | Cinq services du lot C8, nommés « C8 a » ; les autres suivent sans renuméroter l'inventaire |
 | Trello, authentification | Clé et jeton dans l'en-tête `Authorization`, moyen `composite_key` ; OAuth 1.0a non écrit (refus du CTO) |
-| Trello, déclencheur | Aucun, plutôt qu'un webhook non vérifié |
+| Trello, déclencheur | `events` depuis le lot F5 (HMAC-SHA1 du corps et de l'adresse) |
 | Trello, opérations d'un champ | Exclues : l'opération de l'objet entier les couvre |
 | Webhooks | Lecture et suppression gardées ; création et modification exclues ; secret saisi, ou reçu par la poignée de main d'Asana |
 | Calendly, liens | Liens d'annulation et de report d'un invité retirés ; lien de réservation rendu par les seules créations dont il est l'objet |
@@ -3166,7 +3255,8 @@ médias de la logistique (4, authentification par cookie du site).
 `signature`, secret affiché par Ankorstore et saisi, identifiant `/meta/event/id`, type
 `/meta/event/type`. `livestorm` : aucun, ses webhooks ne sont pas signés.
 
-Points **à confirmer aux essais réels** : Livestorm — échange du code (PKCE et corps en formulaire),
+Points **à confirmer aux essais réels** : Livestorm — échange du code avec PKCE (le point de jeton lit
+bien un formulaire),
 droits d'un jeton sans portée « identité » sur `GET /organization`, débit par palier, types de
 contenu réels ; Ankorstore — portée `*`, signature reçue (hexadécimal documenté), fin des listes,
 statut des opérations atomiques (`POST /api/v1/operations`), débit horaire.
@@ -3809,6 +3899,7 @@ page, comportement des opérations sans en-tête `Procore-Company-Id` dans une z
 le corps, portées accordées à un client, durée du jeton (la documentation montre `expires_in` de
 360 jours), débit (non publié), forme des dates (`yyyy-MM-dd` selon la description des
 paramètres, `date-time` selon leur schéma), réponses des `GET` qui écrivent, casse des champs.
+Les points de jeton de Procore et d'Inqom lisent un formulaire (vérifié sans identifiant au lot F5).
 
 Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »), avec leur raison :
 
@@ -4110,9 +4201,7 @@ ne se lit comme un nombre : « 1: Debit ») n'est plus reprise comme une énumé
 type seul est contrôlé et le rapport le note ; sortie des connecteurs existants inchangée. Aucun
 format déclaré nouveau.
 
-Points **à confirmer aux essais réels** : Sellsy — forme du corps de la demande de jeton (la
-documentation la montre en JSON ; `lyxal_outbound` l'envoie en formulaire, forme de la RFC 6749),
-fin d'une liste en recherche de position (curseur absent ou vide), `GET /staffs/me` pour une
+Points **à confirmer aux essais réels** : Sellsy — fin d'une liste en recherche de position (curseur absent ou vide), `GET /staffs/me` pour une
 connexion d'application ; Axonaut — débit ; Abby — `nextPage` sur la dernière page (la
 documentation dit de se fier à `hasNextPage`, ce que fait le connecteur), débit.
 
@@ -4477,8 +4566,8 @@ connecteurs, catégories `marketing` et `crm`.
 | HubSpot : périmètre | 107 API (version `LATEST` non bêta), 1 184 opérations lues au lieu des 1 454 du plan : API du groupe « Test », préversions sans version stable et bêtas écartées ; 136 opérations sans moyen OAuth exclues (clé de développeur `developer_hapikey`, OAuth lui-même, séquences et journal des webhooks déclarés `security: []`, à confirmer) ; opérations `multipart/form-data` (fichiers, imports, HubDB, code source, Data Studio) exclues automatiquement, reportées |
 | HubSpot : secrets dans une réponse | Création et réinitialisation d'un jeton SMTP exclues (la réponse rend le mot de passe SMTP) ; un jeton se lit sans mot de passe |
 | HubSpot : services | 56 services : un paquet en porte 64 au plus (`ConnectorPackage`) ; objets du commerce (produits, devis, commandes, paniers, factures, paiements, abonnements, taxes, liens de paiement, catalogues de prix), activités (appels, courriels, réunions, notes, tâches, communications, courrier), partenaires, site web et blog regroupés ; chemins génériques (`/crm/objects/2026-09/{objectType}`) dans `objects` et `associations` |
-| HubSpot : OAuth | Sans PKCE (non documenté par HubSpot), client en `client_secret_post` ; aucune adresse de révocation (`DELETE` non RFC 7009) ; portées par défaut : `oauth` et lecture des contacts, entreprises et transactions |
-| HubSpot : webhooks | Webhooks d'application (`X-HubSpot-Signature-v3`, routage par `portalId`) **non faits** : corps en liste à la racine, qu'une réception n'accepte pas (objet JSON exigé), et routage d'un webhook d'application vers la connexion de son portail absent ; à reprendre avec le routage par compte (comme GitHub en B1) ; l'interrogation `crm_objects` couvre la détection des changements |
+| HubSpot : OAuth | Sans PKCE (non documenté par HubSpot), client en `client_secret_post` ; point de jeton `/oauth/2026-09/token` et révocation `/oauth/2026-09/token/revoke` depuis le lot F5 (la version 1 est retirée le 16 février 2027) ; portées par défaut : `oauth` et lecture des contacts, entreprises et transactions |
+| HubSpot : webhooks | Webhook d'application `events` depuis le lot F5 (`X-HubSpot-Signature-v3`, tableau à la racine, routage par `portalId`) ; l'interrogation `crm_objects` couvre la détection des changements |
 | HubSpot : interrogation | Recherche filtrée sur la date de dernière modification (`GTE`, millisecondes) : un objet modifié pendant la passe peut être revu, écarté par la clé `id|updatedAt` ; la recherche de HubSpot rend 10 000 résultats au plus par requête (au-delà : 400) : la page qui dépasserait ce plafond n'est jamais demandée, la passe s'arrête avec le curseur au plus grand `updatedAt` vu et la suivante repart de cette date (`GTE` : objets de même date relus, déjà vus écartés par leur clé) ; plus de 10 000 objets modifiés à la même milliseconde ne font pas avancer le curseur (limite connue) ; un type d'objet par abonnement (objets standard ou `2-<n>`) |
 | HubSpot : libellés | Libellés français composés à partir d'un glossaire écrit à la main (objets du CRM, CMS, marketing) et de formules d'actions communes (≈ 630), les autres écrits un à un (≈ 400) |
 | Brevo : périmètre | 315 opérations lues au lieu des 292 du plan (spécification plus récente) ; partenaire (`partner-key`) non offert ; import d'entreprises et d'affaires en CSV reporté ; SSO et clé de sous-compte exclus (secrets dans la réponse) ; `GET /crm/pipeline/details` dépréciée exclue |

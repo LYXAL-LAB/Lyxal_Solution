@@ -1240,34 +1240,27 @@ async fn scopes_returned_with_commas_are_read_one_by_one() {
 
 #[tokio::test]
 async fn a_refresh_refused_in_a_200_asks_for_a_new_authorization() {
-    // Slack et Zoho rendent leur refus dans un 200, GitHub aussi : jamais un jeton
+    // Refus de Slack rendu dans un 200 : jamais un jeton (autres codes : essais de lyxal_outbound)
     let world = world().await;
     let user = marie(&world).await;
-    for body in [
-        r#"{"error":"invalid_grant"}"#,
+    let connection = authorize(&world, &user).await;
+    world.fake.reply(
+        "/oauth/token",
+        200,
         r#"{"ok":false,"error":"invalid_refresh_token"}"#,
-        r#"{"error":"bad_refresh_token","error_description":"expired"}"#,
-    ] {
-        let connection = authorize(&world, &user).await;
-        let renewals = world.refreshes().len();
-        world.fake.reply("/oauth/token", 200, body);
-        let refused = world
-            .tokens("n1")
-            .refresh(&connection)
-            .await
-            .expect_err("refus rendu en 200");
-        assert_eq!(refused.code(), "CONNECT_REAUTH_REQUIRED", "{body}");
-        assert_eq!(world.refreshes().len(), renewals + 1, "{body}");
-        assert!(!world
-            .refreshes()
-            .last()
-            .expect("renouvellement")
-            .form
-            .contains_key("expiring"));
-        assert_eq!(
-            world.view(&connection).await.state,
-            ConnectionState::ReauthRequired,
-            "{body}"
-        );
-    }
+    );
+    let refused = world
+        .tokens("n1")
+        .refresh(&connection)
+        .await
+        .expect_err("refus rendu en 200");
+    assert_eq!(refused.code(), "CONNECT_REAUTH_REQUIRED");
+    let renewals = world.refreshes();
+    assert_eq!(renewals.len(), 1);
+    // Champ propre à l'échange du code : absent d'un renouvellement
+    assert!(!renewals[0].form.contains_key("expiring"));
+    assert_eq!(
+        world.view(&connection).await.state,
+        ConnectionState::ReauthRequired
+    );
 }
