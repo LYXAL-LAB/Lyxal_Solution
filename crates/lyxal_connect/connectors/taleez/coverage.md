@@ -63,7 +63,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `0.84.1`).
+Version `0.1.1` (spécification `0.84.1`) : ajouts ou modifications compatibles.
+* Modifiées : `candidate_job_add`, `candidate_list`, `candidate_pool_add`, `candidate_property_list`, `candidate_property_value_update`, `candidate_update`, `event_list`, `job_candidate_add`, `job_list`, `job_property_list`, `job_template_list`, `office_list`, `pool_candidate_add`, `pool_candidate_list`, `pool_list`, `recruiter_list`, `unit_list`
 
 ## Points à relire
 
@@ -72,5 +73,7 @@ Première génération (version `0.1.0`, spécification `0.84.1`).
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : POST /0/candidates/{id}/documents, POST /0/documents, POST /0/documents/tmp
 - [x] `i18n` : clés lyxal_i18n connect.taleez.name, connect.taleez.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
+- [x] `output` : 6 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : candidate_job_add, candidate_pool_add, candidate_property_value_update, candidate_update, job_candidate_add, pool_candidate_add
+- [x] `pagination` : 11 listes sans maximum connu de taille de page, terminées sur une page vide : candidate_list, candidate_property_list, event_list, job_list, job_property_list, job_template_list, office_list, pool_candidate_list, pool_list, recruiter_list, unit_list
 - [x] `rate_limit` : débit déclaré : {"burst": 10, "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
 - [x] `secrets` : champs au nom secret acceptés avec leur raison ([secrets.exceptions]) : apiKey, token

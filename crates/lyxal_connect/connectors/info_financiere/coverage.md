@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Explore API, version `v2.1` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:8a69119995981614671be3af77cb3749b6d1597a16eec03d4b4cf6d5cc8c6b3c`
+* Empreinte de la spécification : `sha256:5689ee5a78cd844d6569ba89d21c8a1e1383365742d1a77f0a7ee4e4f6cb9c60`
 * Source : https://www.info-financiere.gouv.fr/api/explore/v2.1/swagger.json (version v2.1, téléchargée le 2026-12-21, non recopiée)
 * Licence de la spécification : Copyright Opendatasoft (conditions d'utilisation d'Opendatasoft) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
@@ -38,7 +38,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `v2.1`).
+Version `0.1.1` (spécification `v2.1`) : ajouts ou modifications compatibles.
+* Modifiées : `dataset_list`, `record_list`
 
 ## Points à relire
 

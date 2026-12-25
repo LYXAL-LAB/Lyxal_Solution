@@ -1175,10 +1175,10 @@ fn webhook_reply(reply: Reply) -> Response {
     response
 }
 
-/// `POST` et `GET /connect/webhooks/{clé}` (sans session) : webhook reçu d'un service. Débit
+/// `POST`, `GET` et `HEAD /connect/webhooks/{clé}` (sans session) : webhook reçu d'un service. Débit
 /// par adresse IP et par point d'arrivée, `404` identique pour une adresse inconnue, retirée ou
 /// expirée, corps borné à la taille réglée (`413`) avant d'être lu en entier, poignée de main
-/// (`GET` : poignée de main déclarée seulement), signature vérifiée (`401` sans détail), message
+/// (`GET` et `HEAD` : poignée de main déclarée seulement), signature vérifiée (`401` sans détail), message
 /// rangé une fois (`200`, doublon compris) ; aucun traitement métier pendant la requête. Le
 /// journal ne porte que le réseau masqué de l'expéditeur.
 #[allow(clippy::too_many_arguments)]

@@ -86,8 +86,8 @@ pub struct AuthEntry {
     /// `client_secret_basic` ou `client_secret_post`.
     pub client_auth: Option<String>,
     /// Champs de formulaire non secrets de la demande de jeton d'un moyen
-    /// `oauth2_client_credentials`, en plus de ceux de la RFC 6749 (lot CM3 : `app_id` de
-    /// Fintecture).
+    /// `oauth2_client_credentials` (lot CM3 : `app_id` de Fintecture) ou de l'échange du code
+    /// d'un moyen `oauth2_code` (lot F5 : `expiring` de Shopify), en plus de ceux de la RFC 6749.
     pub token_params: Option<Vec<TokenParamEntry>>,
     /// Paramètres propres de l'adresse d'autorisation (textes).
     pub authorize_params: Option<BTreeMap<String, String>>,
@@ -127,16 +127,19 @@ pub struct AuthEntry {
     pub whoami: Option<OperationRef>,
 }
 
-/// Champ supplémentaire de la demande de jeton d'une connexion d'application : nom du champ de
-/// formulaire et source de sa valeur (liste fermée de [`crate::token_params::SOURCES`] :
-/// `client_id`, l'identifiant du client de l'application ; jamais un secret ni une valeur libre).
+/// Champ supplémentaire d'une demande de jeton : nom du champ de formulaire et, au choix, source
+/// de sa valeur (liste fermée de [`crate::token_params::SOURCES`] : `client_id`, l'identifiant du
+/// client de l'application) ou texte fixe écrit dans le connecteur ; jamais un secret ni une
+/// valeur venue d'une personne.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TokenParamEntry {
     /// Nom du champ de formulaire.
     pub name: String,
     /// Source de la valeur.
-    pub source: String,
+    pub source: Option<String>,
+    /// Texte fixe ([`crate::token_params::literal`]).
+    pub value: Option<String>,
 }
 
 /// Signature de chaque requête d'un moyen (décision L50). Les composants signés sont fixés par
@@ -244,6 +247,19 @@ pub struct RateLimit {
     pub burst: Option<u32>,
     /// `connection`, `app` ou `provider`.
     pub level: Option<String>,
+    /// En-tête d'attente propre au service, lu sur un `429` sans `Retry-After` (lot F5).
+    pub wait: Option<WaitEntry>,
+}
+
+/// En-tête par lequel un service dit combien attendre après un `429`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WaitEntry {
+    /// Nom de l'en-tête, en minuscules.
+    pub header: String,
+    /// Unité de sa valeur ([`crate::catalog::WAIT_UNITS`]) : durée (`seconds`, `milliseconds`)
+    /// ou heure de reprise (`unix_seconds`, `unix_milliseconds`).
+    pub unit: String,
 }
 
 /// Opération désignée (essai, « qui suis-je »).
@@ -291,7 +307,7 @@ pub struct Signature {
     pub secret_encoding: Option<String>,
     /// Préfixe du secret saisi, retiré avant le décodage (`whsec_`).
     pub secret_prefix: Option<String>,
-    /// Unité de l'horodatage (`seconds`, `milliseconds`).
+    /// Unité de l'horodatage (`seconds`, `milliseconds`), ou `iso8601` (date RFC 3339).
     pub timestamp_unit: Option<String>,
     /// Tolérance de l'horodatage, en secondes.
     pub tolerance_seconds: Option<i64>,
@@ -334,12 +350,15 @@ pub struct Trigger {
     pub scopes: Option<Vec<String>>,
     /// Schéma de la configuration (format de règles de `lyxal_core`).
     pub config: Option<Value>,
-    /// Pointeur d'un lot d'éléments.
+    /// Pointeur d'un lot d'éléments (vide : le corps est lui-même un tableau).
     pub items: Option<String>,
     /// Forme du corps reçu (`json` par défaut, `form` : formulaire encodé, Twilio).
     pub body_format: Option<String>,
     /// Pointeur de l'identifiant de l'événement.
     pub event_id: Option<String>,
+    /// Pointeurs dont les valeurs réunies identifient l'événement, quand aucune ne suffit
+    /// (HubSpot).
+    pub event_id_fields: Option<Vec<String>>,
     /// En-têtes de l'identifiant de l'événement.
     pub event_id_headers: Option<Vec<String>>,
     /// Pointeur du type de l'événement.
@@ -504,7 +523,9 @@ pub struct Pagination {
     pub has_more: Option<String>,
     /// Pointeur JSON des éléments de la page (défaut : celui de la sortie).
     pub items: Option<String>,
-    /// Taille d'une page : liaison ou nombre (`offset_limit`, `page_number`).
+    /// Taille d'une page : liaison ou nombre (`offset_limit`, `page_number`) ; une page plus
+    /// courte est alors la dernière. Absente quand le service peut rendre moins d'éléments que
+    /// demandé (maximum non documenté) : seule une page vide termine la liste.
     pub size: Option<Value>,
     /// Première page (`page_number`, 1 par défaut) ou premier décalage (`offset_limit`, 0).
     pub start: Option<i64>,
@@ -517,6 +538,10 @@ pub struct Pagination {
     /// jeton (`cursor_param`, `page_token` ; HelloAsso).
     #[serde(default)]
     pub stop_on_empty: bool,
+    /// Rang au-delà duquel le service refuse de lire (`offset_limit`, `page_number` : décalage
+    /// plus taille, ou numéro de page fois taille) : la page qui le dépasserait n'est jamais
+    /// demandée et la liste est rendue `truncated` (lot F5).
+    pub max_rank: Option<u64>,
 }
 
 /// Lecture déclarée des erreurs (liste fermée de styles).
@@ -559,6 +584,9 @@ pub struct Output {
     /// Propriétés secrètes retirées de la réponse avant toute fonction SurrealQL : noms (à toute
     /// profondeur) ou pointeurs `/…` avec `*` et `/**/…` ([`crate::redact`], lot F4).
     pub redact: Option<Vec<String>>,
+    /// Forme du corps d'une réponse `2xx` ([`crate::response::FORMATS`]) ; absente : JSON, et
+    /// toute autre réponse est refusée (lot F5).
+    pub format: Option<String>,
 }
 
 /// Opération déclarée (décision L33).

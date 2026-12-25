@@ -60,7 +60,11 @@
   ],
   "rate_limit": {
     "per_second": 10,
-    "level": "connection"
+    "level": "connection",
+    "wait": {
+      "header": "x-ratelimit-reset",
+      "unit": "unix_seconds"
+    }
   },
   "test": {
     "operation": "user_whoami"
@@ -116,6 +120,26 @@
       "labels": {
         "fr": "Étiquettes, attributs, objets et messages",
         "en": "Tags, attributes, objects and messages"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature",
+        "prefix": "sha1=",
+        "algorithm": "sha1",
+        "content": "body"
+      },
+      "secret": "supplied",
+      "handshake": "head_ok",
+      "event_id": "/id",
+      "event_type": "/topic",
+      "labels": {
+        "name": "connect.intercom.events"
       }
     }
   ]

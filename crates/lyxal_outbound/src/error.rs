@@ -13,7 +13,7 @@ pub enum ErrorClass {
     RateLimited,
     /// Authentification refusée (`401`, `403`) ou identifiants inutilisables.
     Auth,
-    /// Refus définitif (autre `4xx`, redirection jamais suivie).
+    /// Refus définitif (autre `4xx`, redirection jamais suivie), ou réponse illisible.
     Permanent,
     /// Destination refusée (régime de destination, SSRF) : rien n'est parti.
     Forbidden,
@@ -62,6 +62,9 @@ pub enum Failure {
     Interrupted,
     /// Réponse plus grande que la limite.
     TooLarge,
+    /// Réponse reçue en entier mais illisible : encodage de contenu inconnu, flux compressé
+    /// abîmé.
+    Unreadable,
     /// Arrêt demandé par le jeton d'annulation.
     Cancelled,
 }
@@ -73,7 +76,7 @@ pub enum Failure {
 pub struct OutboundError {
     /// Étape en échec.
     pub failure: Failure,
-    /// Statut HTTP déjà reçu (réponse trop grande ou interrompue).
+    /// Statut HTTP déjà reçu (réponse trop grande, interrompue ou illisible).
     pub status: Option<u16>,
     /// Écriture partie dont l'issue est inconnue (délai, coupure, réponse illisible) : elle a pu
     /// être appliquée, elle n'est jamais rejouée.
@@ -134,6 +137,7 @@ impl OutboundError {
                 ErrorClass::Transient
             }
             Failure::TooLarge => ErrorClass::TooLarge,
+            Failure::Unreadable => ErrorClass::Permanent,
             Failure::Cancelled => ErrorClass::Cancelled,
         }
     }

@@ -16,7 +16,7 @@
         AND $pkg.header.test.operation = "user_whoami" AND $pkg.header.whoami.operation = "user_whoami"
         AND ($op("user_whoami")).functions == { request: true, response: true } AND ($op("user_whoami")).http IS NONE
         AND $pkg.header.auth.kind == ["oauth2_code"] AND $pkg.header.auth[0].default_scopes == ["root_readonly"] AND $pkg.header.auth[0].offered_scopes == []
-        AND $pkg.header.base_url = "https://api.box.com/2.0" AND !$pkg.header.triggers
+        AND $pkg.header.base_url = "https://api.box.com/2.0" AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "box-signature-primary", encoding: "base64", timestamp_header: "box-delivery-timestamp", timestamp_unit: "iso8601", content: "body+timestamp" }, secret: "supplied", event_id: "/id", event_type: "/trigger", labels: { name: "connect.box.events" } }] AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
         AND ($op("file_get")).scopes == ["root_readonly"] AND ($op("file_update")).scopes == ["root_readwrite"] AND ($op("user_list")).scopes == ["manage_managed_users"] AND ($op("group_create")).scopes == ["manage_groups"] AND ($op("sign_request_create")).scopes == ["sign_requests.readwrite"]
         -- Liens partagés, adresses signées et mots de passe, à toute profondeur
         AND array::all(["file_get", "file_update", "folder_get", "folder_item_list", "content_search", "event_list", "recent_item_list"], |$id| ($op($id)).output.redact CONTAINSALL ["shared_link", "download_url", "vanity_url", "expiring_embed_link"])

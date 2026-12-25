@@ -536,7 +536,9 @@
         "method": "PATCH",
         "path": [
           "live_meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "events"
         ],
         "body": {
@@ -545,6 +547,9 @@
             "params": "input.params"
           }
         }
+      },
+      "output": {
+        "format": "any"
       },
       "errors": {
         "style": "json_pointer",
@@ -2762,7 +2767,9 @@
         "method": "POST",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "batch_polls"
         ],
         "body": {
@@ -4042,7 +4049,9 @@
         "method": "GET",
         "path": [
           "past_meetings",
-          "input.meeting_id"
+          {
+            "double_encode": "input.meeting_id"
+          }
         ]
       },
       "errors": {
@@ -4154,7 +4163,9 @@
         "method": "GET",
         "path": [
           "past_meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "participants"
         ],
         "query": {
@@ -4204,7 +4215,9 @@
         "method": "GET",
         "path": [
           "past_meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "polls"
         ]
       },
@@ -4241,7 +4254,9 @@
         "method": "GET",
         "path": [
           "past_meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "qa"
         ]
       },

@@ -20,7 +20,7 @@
         AND ($op("collaborator_list")).effect = "read" AND ($op("absence_create")).effect = "write"
         AND ($op("collaborator_list")).pagination == { style: "page_token", param: "nextPageToken", next: "/meta/nextPageToken" }
         AND ($op("collaborator_list")).errors == { style: "http_status" }
-        AND ($op("payslip_get")).output IS NONE
+        AND ($op("payslip_get")).output == { format: "binary" }
         AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "svix-signature", id_header: "svix-id", timestamp_header: "svix-timestamp", content: "id.timestamp.body", encoding: "base64", secret_encoding: "base64", secret_prefix: "whsec_", list: { form: "versioned", signature: "v1" } }, secret: "supplied", event_id_headers: ["svix-id"], labels: { name: "connect.payfit.events" } }]
         AND fn::connect_trigger_problems($pkg.header.triggers[0]) == [];
 };

@@ -58,8 +58,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `public`) : ajouts ou modifications compatibles.
-* Modifiées : `directory_form_search`, `directory_organization_search`, `partner_organization_list`
+Version `0.1.2` (spécification `public`) : ajouts ou modifications compatibles.
+* Modifiées : `form_item_list`, `form_list`, `form_order_list`, `form_payment_list`, `form_state_update`, `item_list`, `order_cancel`, `order_list`, `partner_api_client_update`, `partner_notification_delete`, `partner_organization_notification_delete`, `payment_list`
 
 ## Points à relire
 
@@ -69,5 +69,7 @@ Version `0.1.1` (spécification `public`) : ajouts ou modifications compatibles.
 - [x] `i18n` : clés lyxal_i18n connect.helloasso.name, connect.helloasso.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : form_item_list.continuation_token : non repris, contraire au curseur de la pagination ; form_list.continuation_token : non repris, contraire au curseur de la pagination ; form_order_list.continuation_token : non repris, contraire au curseur de la pagination ; form_payment_list.continuation_token : non repris, contraire au curseur de la pagination ; item_list.continuation_token : non repris, contraire au curseur de la pagination ; order_list.continuation_token : non repris, contraire au curseur de la pagination ; payment_list.continuation_token : non repris, contraire au curseur de la pagination
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
+- [x] `output` : 5 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : form_state_update, order_cancel, partner_api_client_update, partner_notification_delete, partner_organization_notification_delete
+- [x] `pagination` : 7 listes sans maximum connu de taille de page, terminées sur une page vide : form_item_list, form_list, form_order_list, form_payment_list, item_list, order_list, payment_list
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)
 - [x] `sensitive` : écritures sensibles (portées distinctes, désactivables, idempotence) : order_cancel, partner_notification_delete, partner_organization_notification_delete

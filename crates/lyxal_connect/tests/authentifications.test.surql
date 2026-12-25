@@ -153,7 +153,7 @@
         AND !$many.valid AND !$twice.valid AND !$shape.valid;
 };
 
--- test: publication : champs supplémentaires de la demande de jeton (token_params, lot CM3) réservés à client_credentials à hôtes déclarés ; source de liste fermée (client_id), nom contrôlé, jamais un champ de la demande, 4 au plus, noms distincts, clé inconnue refusée
+-- test: publication : champs supplémentaires de la demande de jeton (token_params, lots CM3 et F5) réservés à client_credentials et au code d'autorisation à hôtes déclarés ; source de liste fermée (client_id) ou texte fixe du connecteur, nom contrôlé, jamais un champ de la demande, 4 au plus, noms distincts, clé inconnue refusée
 {
     LET $pkg = fn::test_connector_test_auth();
     LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
@@ -167,6 +167,11 @@
     LET $secret = $params([{ name: "app_secret", source: "client_secret" }]);
     LET $free = $params([{ name: "app_id", source: "client_id", value: "libre" }]);
     LET $config = $params([{ name: "app_id", source: "config.app_id" }]);
+    -- Texte fixe : lettres, chiffres, « _ », « . » et « - », 64 au plus ; ni source ni texte : refusé
+    LET $fixed = $params([{ name: "expiring", value: "1" }]);
+    LET $wild = $params([{ name: "expiring", value: "a b" }]);
+    LET $long = $params([{ name: "expiring", value: string::repeat("a", 65) }]);
+    LET $none = $params([{ name: "expiring" }]);
     LET $r0 = $params([$field("grant_type")]);
     LET $r1 = $params([$field("scope")]);
     LET $r2 = $params([$field("client_id")]);
@@ -188,10 +193,11 @@
     LET $chosen = $check(object::extend($pkg.header, { destination: "user_chosen", hosts: { exact: [], suffixes: [] }, base_url: NONE, address_labels: {}, auth: [{ kind: "oauth2_client_credentials", apply: "bearer", token_params: [$field("app_id")] }] }));
     RETURN $declared.valid AND $four.valid
         AND !$secret.valid AND !$free.valid AND !$config.valid
+        AND $fixed.valid AND !$wild.valid AND !$long.valid AND !$none.valid
         AND !array::any($reserved) AND !array::any($shape)
         AND !$empty.valid AND !$many.valid
         AND $twice.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
-        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $code.by_field["auth[0]"]
+        AND $code.valid
         AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $sessioned.by_field["auth[0]"]
         AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"];
 };

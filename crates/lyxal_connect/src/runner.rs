@@ -159,6 +159,8 @@ pub enum ResponseOutcome {
         output: Value,
         /// Page suivante, remise telle quelle à la fonction de requête.
         next: Option<Value>,
+        /// Liste arrêtée avant sa fin : le service refuse de lire plus loin (`max_rank`).
+        truncated: bool,
     },
     /// `fn::error_result(code, …)` avec un code de la liste fermée.
     Err {
@@ -180,12 +182,16 @@ impl ResponseOutcome {
                     .get("data")
                     .and_then(Value::as_object)
                     .ok_or_else(|| failed(function, "résultat sans données"))?;
-                if data.keys().any(|k| k != "output" && k != "next") {
+                if data
+                    .keys()
+                    .any(|k| !matches!(k.as_str(), "output" | "next" | "truncated"))
+                {
                     return Err(failed(function, "résultat hors contrat"));
                 }
                 Ok(Self::Ok {
                     output: data.get("output").cloned().unwrap_or(Value::Null),
                     next: data.get("next").filter(|n| !n.is_null()).cloned(),
+                    truncated: data.get("truncated") == Some(&Value::Bool(true)),
                 })
             }
             Some(false) => {
@@ -452,7 +458,8 @@ mod tests {
             ok,
             ResponseOutcome::Ok {
                 output: json!({ "id": 1 }),
-                next: Some(json!({ "cursor": "c" }))
+                next: Some(json!({ "cursor": "c" })),
+                truncated: false,
             }
         );
         let err = ResponseOutcome::parse(

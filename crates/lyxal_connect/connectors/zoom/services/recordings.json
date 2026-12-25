@@ -123,7 +123,9 @@
         "method": "GET",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "meeting_summary"
         ]
       },
@@ -160,7 +162,9 @@
         "method": "DELETE",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "meeting_summary"
         ]
       },
@@ -219,7 +223,9 @@
         "method": "GET",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings"
         ],
         "query": {
@@ -283,7 +289,9 @@
         "method": "DELETE",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings"
         ],
         "query": {
@@ -372,7 +380,9 @@
         "method": "GET",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings",
           "analytics_details"
         ],
@@ -440,7 +450,9 @@
         "method": "GET",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings",
           "analytics_summary"
         ],
@@ -894,7 +906,9 @@
         "method": "GET",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings",
           "registrants",
           "questions"
@@ -1087,7 +1101,9 @@
         "method": "PATCH",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings",
           "registrants",
           "questions"
@@ -1261,7 +1277,9 @@
         "method": "DELETE",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings",
           "input.recording_id"
         ],
@@ -1327,7 +1345,9 @@
         "method": "PUT",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "recordings",
           "input.recording_id",
           "status"
@@ -1371,7 +1391,9 @@
         "method": "DELETE",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "transcript"
         ]
       },
@@ -1421,7 +1443,9 @@
         "method": "PUT",
         "path": [
           "meetings",
-          "input.meeting_uuid",
+          {
+            "double_encode": "input.meeting_uuid"
+          },
           "recordings",
           "status"
         ],
@@ -1430,6 +1454,9 @@
             "action": "input.action"
           }
         }
+      },
+      "output": {
+        "format": "any"
       },
       "errors": {
         "style": "json_pointer",

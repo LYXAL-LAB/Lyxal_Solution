@@ -25,7 +25,8 @@ Aucune.
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `1.0.0`).
+Version `0.1.1` (spécification `1.0.0`) : ajouts ou modifications compatibles.
+* Modifiées : `company_near_point_search`, `company_search`
 
 ## Points à relire
 

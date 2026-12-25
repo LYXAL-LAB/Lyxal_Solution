@@ -857,6 +857,11 @@ plan_united_type = "1"
 about_me = "I'm a Zoom lover!"
 linkedin_url = "https://www.linkedin.com/example"
 
+# UUID de réunion ou de webinaire : encodé deux fois quand il commence par « / » ou contient « // »
+# (documentation de Zoom ; lot F5)
+[paths]
+double_encode = ["meetingId", "webinarId", "meetingUUID"]
+
 [test]
 operation = "user_whoami"
 

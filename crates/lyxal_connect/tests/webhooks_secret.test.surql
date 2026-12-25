@@ -413,13 +413,35 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
     LET $check = |$data: object, $verification: array| fn::connect_definition_check({ data: $data, connector: "test_echo", version: "0.2.0", major: 0, operations: fn::test_connector_test_echo().profiles, schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: $verification, handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] } });
     LET $one = |$trigger: object| object::extend($base, { triggers: [$trigger] });
     LET $sha512 = $check($one({ id: "x", kind: "webhook_manual", verification: "hmac", signature: { header: "x-s", algorithm: "sha512" } }), ["hmac", "shared_token"]);
-    LET $content = $check($one({ id: "x", kind: "webhook_manual", verification: "hmac", signature: { header: "x-s", content: "body+timestamp" } }), ["hmac", "shared_token"]);
+    LET $content = $check($one({ id: "x", kind: "webhook_manual", verification: "hmac", signature: { header: "x-s", content: "timestamp-body" } }), ["hmac", "shared_token"]);
     LET $old = $check($one({ id: "x", kind: "webhook_manual", verification: "hmac_sha256_hex", signature: { header: "x-s" } }), ["hmac", "shared_token"]);
     LET $form = $check($one({ id: "x", kind: "webhook_manual", verification: "hmac", signature: { header: "x-s" }, body_format: "xml" }), ["hmac", "shared_token"]);
     LET $poll = $check($one({ id: "x", kind: "polling", operation: "changes_list", dedup: "key", body_format: "form" }), ["hmac", "shared_token"]);
     LET $valid = $check($base, ["hmac", "ed25519", "rsa_sha256", "shared_token"]);
     RETURN !$sha512.valid AND !$content.valid AND !$old.valid AND !$form.valid
         AND $poll.by_field["triggers.x"] == ["CONNECT_POLL_WEBHOOK_FIELD"] AND $valid.valid;
+};
+
+-- test: déclarations du lot F5 : contenus « corps+horodatage » et « horodatage:corps », horodatage en date ISO 8601, lot à la racine, identifiant réuni de plusieurs champs
+{
+    LET $base = object::extend(fn::test_connector_test_echo().header, { version: "0.2.0" });
+    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "shared_token", "ed25519", "rsa_sha256"], handshake: ["slack_url_verification", "head_ok", "webhook_id_ping"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data", "form_brackets"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"], signature: ["http_signature_rsa_sha256"] };
+    LET $check = |$trigger: object| fn::connect_definition_check({ data: object::extend($base, { triggers: [object::extend({ id: "x", kind: "webhook_manual", verification: "hmac", secret: "supplied", signature: { header: "x-s" }, labels: { name: "connect.test_echo.event" } }, $trigger)] }), connector: "test_echo", version: "0.2.0", major: 0, operations: fn::test_connector_test_echo().profiles, schemes: $schemes });
+    LET $signed = |$signature: object| $check({ signature: object::extend({ header: "x-s" }, $signature) });
+    LET $box = $signed({ content: "body+timestamp", timestamp_header: "x-t", timestamp_unit: "iso8601" });
+    LET $webflow = $signed({ content: "timestamp:body", timestamp_header: "x-t", timestamp_unit: "milliseconds" });
+    LET $missing = $signed({ content: "body+timestamp" });
+    LET $unit = $signed({ content: "timestamp:body", timestamp_header: "x-t", timestamp_unit: "rfc2822" });
+    LET $root = $check({ items: "", event_id_fields: ["/a", "/b/0"] });
+    LET $number = $check({ items: 1 });
+    LET $single = $check({ event_id_fields: ["/a"] });
+    LET $twice = $check({ event_id_fields: ["/a", "/a"] });
+    LET $head = $check({ handshake: "head_ok" });
+    LET $ping = $check({ handshake: "webhook_id_ping" });
+    LET $unknown = $check({ handshake: "head" });
+    RETURN $box.valid AND $webflow.valid AND $root.valid AND $head.valid AND $ping.valid
+        AND $missing.by_field["triggers.x"] == ["CONNECT_SIGNATURE_REQUIRED"]
+        AND !$unit.valid AND !$number.valid AND !$single.valid AND !$twice.valid AND !$unknown.valid;
 };
 
 -- test: aides internes : chemin du premier secret, déclencheur en service, destruction d'une fiche, fin de rotation sans rien de dû

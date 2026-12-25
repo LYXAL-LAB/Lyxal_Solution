@@ -24,7 +24,7 @@
         -- Chaque opération appelle une des trois API ; aucune portée exigée
         AND array::all($pkg.operations, |$o| $o.http.path[0] INSIDE ["ticket", "access", "pay"] AND ($o.scopes IS NONE OR $o.scopes == []))
         AND ($op("pay_wallet_list")).pagination == { style: "link_header" }
-        AND ($op("ticket_discount_code_list")).pagination == { style: "offset_limit", param: "offset", size: "input.limit" }
+        AND ($op("ticket_discount_code_list")).pagination == { style: "offset_limit", param: "offset" }
         AND ($op("pay_price_list")).output IS NONE
         AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 57
         AND ($op("service_check")).input == { fields: {}, unknown_keys: "reject" }

@@ -23,102 +23,16 @@
           "select": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "id",
-                          "slug",
-                          "href",
-                          "page",
-                          "editPage",
-                          "title",
-                          "summary",
-                          "description",
-                          "image",
-                          "spatial",
-                          "temporal",
-                          "keywords",
-                          "searchTerms",
-                          "frequency",
-                          "creator",
-                          "modified",
-                          "visibility",
-                          "file",
-                          "originalFile",
-                          "attachments",
-                          "storage",
-                          "createdAt",
-                          "createdBy",
-                          "updatedAt",
-                          "updatedBy",
-                          "dataUpdatedAt",
-                          "dataUpdatedBy",
-                          "finalizedAt",
-                          "owner",
-                          "status",
-                          "errorStatus",
-                          "errorRetry",
-                          "integrity",
-                          "primaryKey",
-                          "schema",
-                          "count",
-                          "bbox",
-                          "timePeriod",
-                          "timeZone",
-                          "projection",
-                          "conformsTo",
-                          "license",
-                          "origin",
-                          "completeness",
-                          "constraints",
-                          "extensions",
-                          "masterData",
-                          "publications",
-                          "publicationSites",
-                          "requestedPublicationSites",
-                          "hasFiles",
-                          "attachmentsAsImage",
-                          "isVirtual",
-                          "virtual",
-                          "shelved",
-                          "partOf",
-                          "isRest",
-                          "rest",
-                          "isMetaOnly",
-                          "topics",
-                          "relatedDatasets",
-                          "thumbnails",
-                          "extras",
-                          "customMetadata",
-                          "analysis",
-                          "permissions",
-                          "previews",
-                          "readApiKey",
-                          "esWarning",
-                          "draftReason",
-                          "nonBlockingValidation",
-                          "draft"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft)(?:,(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft))*$"
                 }
               }
             ]
@@ -187,7 +101,8 @@
       "pagination": {
         "style": "page_number",
         "param": "page",
-        "size": "input.size"
+        "size": "input.size",
+        "max_rank": 10000
       },
       "max_pages": 50,
       "output": {
@@ -228,15 +143,10 @@
           "owner": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -251,102 +161,16 @@
           "select": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "id",
-                          "slug",
-                          "href",
-                          "page",
-                          "editPage",
-                          "title",
-                          "summary",
-                          "description",
-                          "image",
-                          "spatial",
-                          "temporal",
-                          "keywords",
-                          "searchTerms",
-                          "frequency",
-                          "creator",
-                          "modified",
-                          "visibility",
-                          "file",
-                          "originalFile",
-                          "attachments",
-                          "storage",
-                          "createdAt",
-                          "createdBy",
-                          "updatedAt",
-                          "updatedBy",
-                          "dataUpdatedAt",
-                          "dataUpdatedBy",
-                          "finalizedAt",
-                          "owner",
-                          "status",
-                          "errorStatus",
-                          "errorRetry",
-                          "integrity",
-                          "primaryKey",
-                          "schema",
-                          "count",
-                          "bbox",
-                          "timePeriod",
-                          "timeZone",
-                          "projection",
-                          "conformsTo",
-                          "license",
-                          "origin",
-                          "completeness",
-                          "constraints",
-                          "extensions",
-                          "masterData",
-                          "publications",
-                          "publicationSites",
-                          "requestedPublicationSites",
-                          "hasFiles",
-                          "attachmentsAsImage",
-                          "isVirtual",
-                          "virtual",
-                          "shelved",
-                          "partOf",
-                          "isRest",
-                          "rest",
-                          "isMetaOnly",
-                          "topics",
-                          "relatedDatasets",
-                          "thumbnails",
-                          "extras",
-                          "customMetadata",
-                          "analysis",
-                          "permissions",
-                          "previews",
-                          "readApiKey",
-                          "esWarning",
-                          "draftReason",
-                          "nonBlockingValidation",
-                          "draft"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft)(?:,(?:id|slug|href|page|editPage|title|summary|description|image|spatial|temporal|keywords|searchTerms|frequency|creator|modified|visibility|file|originalFile|attachments|storage|createdAt|createdBy|updatedAt|updatedBy|dataUpdatedAt|dataUpdatedBy|finalizedAt|owner|status|errorStatus|errorRetry|integrity|primaryKey|schema|count|bbox|timePeriod|timeZone|projection|conformsTo|license|origin|completeness|constraints|extensions|masterData|publications|publicationSites|requestedPublicationSites|hasFiles|attachmentsAsImage|isVirtual|virtual|shelved|partOf|isRest|rest|isMetaOnly|topics|relatedDatasets|thumbnails|extras|customMetadata|analysis|permissions|previews|readApiKey|esWarning|draftReason|nonBlockingValidation|draft))*$"
                 }
               }
             ]
@@ -354,15 +178,10 @@
           "ids": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -370,15 +189,10 @@
           "filename": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -386,15 +200,10 @@
           "concepts": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -402,15 +211,10 @@
           "topics": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -418,15 +222,10 @@
           "field_type": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -434,15 +233,10 @@
           "field_format": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -450,15 +244,10 @@
           "publication_sites": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -515,33 +304,16 @@
           "visibility": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "public",
-                          "private",
-                          "protected"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:public|private|protected)(?:,(?:public|private|protected))*$"
                 }
               }
             ]
@@ -579,7 +351,8 @@
       "pagination": {
         "style": "page_number",
         "param": "page",
-        "size": "input.size"
+        "size": "input.size",
+        "max_rank": 10000
       },
       "max_pages": 50,
       "output": {

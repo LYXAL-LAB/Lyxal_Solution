@@ -22,7 +22,7 @@
         -- Rend son secret : créé par Rust (qonto_webhook_subscription), lot F4
         AND $op("webhook_subscription_create") IS NONE
         AND ($op("sepa_transfer_create")).scopes == ["payment.write"]
-        AND ($op("transaction_list")).pagination == { style: "page_number", param: "page", size: "input.per_page" }
+        AND ($op("transaction_list")).pagination == { style: "page_number", param: "page" }
         AND ($op("transaction_list")).errors == { style: "json_pointer", code: "/errors/0/code" };
 };
 
@@ -33,9 +33,10 @@
     LET $refused = fn::connect_declared_response($list, { response: { status: 422, headers: {}, body: { errors: [{ code: "invalid_parameter", detail: "per_page" }] } }, input: {}, language: "fr" });
     LET $full = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: { labels: [{ id: "l1" }, { id: "l2" }], meta: { next_page: 2 } } }, input: { per_page: 2 }, page: NONE, language: "fr" });
     LET $short = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: { labels: [{ id: "l3" }], meta: { next_page: NONE } } }, input: { per_page: 2 }, page: { page: 2 }, language: "fr" });
+    LET $empty = fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: { labels: [], meta: { next_page: NONE } } }, input: { per_page: 2 }, page: { page: 3 }, language: "fr" });
     RETURN $refused.error.code = "CONNECT_REMOTE_REJECTED" AND $refused.error.details.provider_code = "invalid_parameter"
         AND $list.input.fields.per_page.pipeline[0].rule = "integer"
-        AND $full.data.next == { page: 2 } AND $short.data.next IS NONE;
+        AND $full.data.next == { page: 2 } AND $short.data.next == { page: 3 } AND $empty.data.next IS NONE;
 };
 
 -- test: organization_whoami : requête, compte (raison sociale, sinon identifiant court, sinon identifiant), erreurs

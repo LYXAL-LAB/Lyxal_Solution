@@ -4,12 +4,13 @@
 //! * `hmac` : HMAC paramétré par la déclaration (`signature`) — algorithme (`sha256`, ou `sha1`
 //!   en vérification seulement), encodage (`hex`, `base64`), contenu signé (liste fermée
 //!   [`Content`] : `body`, `timestamp.body`, `timestamp+body`, `v0:timestamp:body` (Slack, Zoom),
+//!   `body+timestamp` (BambooHR, Box), `timestamp:body` (Webflow),
 //!   `url+body`, `body+url` (Trello), `method+url+body+timestamp` (HubSpot v3),
 //!   `url+sorted_params` (Twilio), `id.timestamp.body` (Svix : identifiant du message lu dans
 //!   `id_header`)), en-tête et préfixe (`sha256=`, `v0=`) ou liste `t=…,v1=…` (Stripe) ou
 //!   `v1,<signature> v1,<signature>` (forme `versioned`, Svix) dont une des signatures suffit,
-//!   horodatage (en-tête ou liste, secondes ou millisecondes, tolérance déclarée, 5 minutes par
-//!   défaut), secret saisi encodé (`secret_encoding: "base64"` : la clé du HMAC est le secret
+//!   horodatage (en-tête ou liste, secondes, millisecondes ou date RFC 3339, tolérance déclarée,
+//!   5 minutes par défaut), secret saisi encodé (`secret_encoding: "base64"` : la clé du HMAC est le secret
 //!   décodé, son préfixe `secret_prefix` retiré d'abord ; Svix : `whsec_`) ;
 //! * `ed25519` (Discord) : signature de l'en-tête vérifiée par `Ed25519PublicKey::verify`, clé
 //!   publique saisie (hexadécimal ou Base64 de 32 octets) ;
@@ -93,6 +94,10 @@ pub enum Content {
     TimestampBody,
     /// `v0:<horodatage>:<corps>` (Slack, Zoom).
     V0,
+    /// `<corps><horodatage>` (BambooHR, Box).
+    BodyTimestamp,
+    /// `<horodatage>:<corps>` (Webflow).
+    TimestampColonBody,
     /// `<adresse><corps>`.
     UrlBody,
     /// `<corps><adresse>` (Trello).
@@ -112,6 +117,8 @@ impl Content {
             "timestamp.body" => Self::TimestampDotBody,
             "timestamp+body" => Self::TimestampBody,
             "v0:timestamp:body" => Self::V0,
+            "body+timestamp" => Self::BodyTimestamp,
+            "timestamp:body" => Self::TimestampColonBody,
             "url+body" => Self::UrlBody,
             "body+url" => Self::BodyUrl,
             "method+url+body+timestamp" => Self::MethodUrlBodyTimestamp,
@@ -128,10 +135,23 @@ impl Content {
             Self::TimestampDotBody
                 | Self::TimestampBody
                 | Self::V0
+                | Self::BodyTimestamp
+                | Self::TimestampColonBody
                 | Self::MethodUrlBodyTimestamp
                 | Self::IdTimestampBody
         )
     }
+}
+
+/// Unité d'un horodatage signé.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StampUnit {
+    /// Secondes Unix.
+    Seconds,
+    /// Millisecondes Unix (HubSpot v3).
+    Milliseconds,
+    /// Date RFC 3339 avec son fuseau (Zendesk, Box).
+    Iso8601,
 }
 
 /// Vérification attendue par un déclencheur.
@@ -164,8 +184,8 @@ pub struct Verification<'a> {
     pub secret_base64: bool,
     /// Préfixe du secret saisi, retiré avant le décodage (`whsec_`).
     pub secret_prefix: Option<&'a str>,
-    /// Horodatage en millisecondes (HubSpot v3).
-    pub millis: bool,
+    /// Unité de l'horodatage (`None` : valeur inconnue du binaire, jamais acceptée).
+    pub stamp_unit: Option<StampUnit>,
     /// Tolérance de l'horodatage, en secondes.
     pub tolerance: i64,
 }
@@ -215,7 +235,12 @@ impl<'a> Verification<'a> {
             id_header: field("id_header"),
             secret_base64: field("secret_encoding") == Some("base64"),
             secret_prefix: field("secret_prefix"),
-            millis: field("timestamp_unit") == Some("milliseconds"),
+            stamp_unit: match field("timestamp_unit") {
+                None | Some("seconds") => Some(StampUnit::Seconds),
+                Some("milliseconds") => Some(StampUnit::Milliseconds),
+                Some("iso8601") => Some(StampUnit::Iso8601),
+                Some(_) => None,
+            },
             tolerance: signature
                 .and_then(|s| s.get("tolerance_seconds"))
                 .and_then(Value::as_i64)
@@ -343,13 +368,16 @@ fn timestamp<'a>(
     now: i64,
 ) -> Result<&'a str, Refusal> {
     let text = text.map(str::trim).ok_or(Refusal::Timestamp)?;
-    let value = text.parse::<i64>().map_err(|_| Refusal::Timestamp)?;
-    let seconds = if verification.millis {
-        value / 1000
-    } else {
-        value
+    let unix = || text.parse::<i64>().map_err(|_| Refusal::Timestamp);
+    let seconds = match verification.stamp_unit.ok_or(Refusal::Timestamp)? {
+        StampUnit::Seconds => unix()?,
+        StampUnit::Milliseconds => unix()? / 1000,
+        StampUnit::Iso8601 => chrono::DateTime::parse_from_rfc3339(text)
+            .map_err(|_| Refusal::Timestamp)?
+            .timestamp(),
     };
-    if (now - seconds).abs() > verification.tolerance {
+    // Écart saturé : un nombre absurde est hors de la tolérance, il ne déborde pas
+    if now.abs_diff(seconds) > verification.tolerance.unsigned_abs() {
         return Err(Refusal::Timestamp);
     }
     Ok(text)
@@ -424,6 +452,8 @@ fn signed_content(
         Content::TimestampDotBody => join(&[stamp()?.as_bytes(), b".", message.body]),
         Content::TimestampBody => join(&[stamp()?.as_bytes(), message.body]),
         Content::V0 => join(&[b"v0:", stamp()?.as_bytes(), b":", message.body]),
+        Content::BodyTimestamp => join(&[message.body, stamp()?.as_bytes()]),
+        Content::TimestampColonBody => join(&[stamp()?.as_bytes(), b":", message.body]),
         Content::UrlBody => join(&[url()?.as_bytes(), message.body]),
         Content::BodyUrl => join(&[message.body, url()?.as_bytes()]),
         Content::MethodUrlBodyTimestamp => join(&[

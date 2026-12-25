@@ -48,6 +48,11 @@ code = "/type"
 # Vérification d'identité d'un destinataire (code d'accès, téléphone, questions) : à régler dans
 # PandaDoc ; formes au choix des destinataires (personne ou groupe) réunies
 [inputs]
+# Listes de requête écrites « a,b,c » dans un seul paramètre (description sans explode)
+comma_lists = true
+comma_enums = true
+# metadata : filtre à nom libre (metadata_<clé>=valeur), qu'une liste « metadata » ne sait pas écrire
+query_omitted = ["document_list:metadata"]
 merge_alternatives = "all"
 plain = ["phone", "country"]
 empty_strings = true

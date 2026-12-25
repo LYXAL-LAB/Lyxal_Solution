@@ -95,7 +95,10 @@
           "per_page": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "integer",
+                "options": {
+                  "max_value": 25
+                }
               }
             ]
           },
@@ -145,7 +148,8 @@
       "pagination": {
         "style": "page_number",
         "param": "page",
-        "size": "input.per_page"
+        "size": "input.per_page",
+        "max_rank": 10000
       },
       "max_pages": 50,
       "output": {
@@ -739,7 +743,10 @@
           "per_page": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "integer",
+                "options": {
+                  "max_value": 25
+                }
               }
             ]
           },
@@ -829,7 +836,8 @@
       "pagination": {
         "style": "page_number",
         "param": "page",
-        "size": "input.per_page"
+        "size": "input.per_page",
+        "max_rank": 10000
       },
       "max_pages": 50,
       "output": {

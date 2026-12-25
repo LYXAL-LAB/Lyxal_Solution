@@ -1,16 +1,18 @@
-//! Champs supplémentaires de la demande de jeton d'une connexion d'application (lot CM3), côté
-//! données du connecteur (`token_params` d'un moyen `oauth2_client_credentials` de
-//! `connector.json`) :
+//! Champs supplémentaires d'une demande de jeton (lots CM3 et F5), côté données du connecteur
+//! (`token_params` d'un moyen `oauth2_client_credentials` ou `oauth2_code` de `connector.json`) :
 //!
 //! ```json
 //! { "token_params": [{ "name": "app_id", "source": "client_id" }] }
+//! { "token_params": [{ "name": "expiring", "value": "1" }] }
 //! ```
 //!
-//! Un fournisseur peut exiger, dans le formulaire de la demande `client_credentials`, un champ
-//! de plus que ceux de la RFC 6749 (Fintecture : `app_id`, égal à l'identifiant du client déjà
-//! envoyé en `Basic`). La valeur vient d'une **liste fermée de sources** ([`SOURCES`] :
-//! `client_id`, l'identifiant du client de l'application) : jamais le secret, jamais une valeur
-//! libre ni une entrée d'une personne. Le nom est contrôlé par
+//! Un fournisseur peut exiger, dans le formulaire de la demande `client_credentials` ou de
+//! l'échange du code, un champ de plus que ceux de la RFC 6749 (Fintecture : `app_id`, égal à
+//! l'identifiant du client déjà envoyé en `Basic` ; Shopify : `expiring=1`). La valeur est soit
+//! prise dans une **liste fermée de sources** ([`SOURCES`] : `client_id`, l'identifiant du client
+//! de l'application), soit un **texte fixe** du connecteur ([`literal`]) : jamais le secret,
+//! jamais une valeur venue d'une personne. Un renouvellement n'envoie aucun champ de plus. Le nom
+//! est contrôlé par
 //! [`lyxal_outbound::auth::oauth2::token_param_name`] (minuscules, chiffres, `_` ; ni
 //! `grant_type`, `scope`, `client_id`, `client_secret`, `assertion` ni un autre champ de la
 //! demande). L'authentification du client (`client_auth`) est inchangée.
@@ -25,13 +27,22 @@ use crate::package::format::AuthEntry;
 
 /// Sources de la valeur d'un champ supplémentaire : l'identifiant du client de l'application.
 pub const SOURCES: &[&str] = &["client_id"];
-/// Moyen qui peut déclarer des champs supplémentaires.
-pub const KIND: &str = "oauth2_client_credentials";
+/// Moyens qui peuvent déclarer des champs supplémentaires.
+pub const KINDS: &[&str] = &["oauth2_client_credentials", "oauth2_code"];
+
+/// Vrai si `value` peut être le texte fixe d'un champ : 1 à 64 lettres ASCII, chiffres, `_`, `-`
+/// ou `.`.
+pub fn literal(value: &str) -> bool {
+    (1..=64).contains(&value.len())
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.'))
+}
 
 /// Problèmes des champs supplémentaires de la demande de jeton du moyen `auth` (position
 /// `index`) d'un connecteur de destination `destination` (`declared` par défaut) : moyen
-/// `oauth2_client_credentials` à hôtes déclarés, 1 à [`TOKEN_PARAMS_MAX`] champs, noms distincts
-/// acceptés par `lyxal_outbound`, source de la liste fermée.
+/// de [`KINDS`] à hôtes déclarés, 1 à [`TOKEN_PARAMS_MAX`] champs, noms distincts acceptés par
+/// `lyxal_outbound`, source de la liste fermée ou texte fixe.
 pub fn auth_problems(index: usize, auth: &AuthEntry, destination: Option<&str>) -> Vec<String> {
     let Some(params) = &auth.token_params else {
         return Vec::new();
@@ -39,8 +50,8 @@ pub fn auth_problems(index: usize, auth: &AuthEntry, destination: Option<&str>) 
     let mut problems = Vec::new();
     let mut refuse =
         |detail: String| problems.push(format!("auth[{index}] : token_params : {detail}"));
-    if auth.kind != KIND {
-        refuse("moyen oauth2_client_credentials seulement".to_string());
+    if !KINDS.contains(&auth.kind.as_str()) {
+        refuse("moyens oauth2_client_credentials et oauth2_code seulement".to_string());
     }
     if destination.is_some_and(|destination| destination != "declared") {
         refuse("connecteur à hôtes déclarés seulement".to_string());
@@ -58,8 +69,16 @@ pub fn auth_problems(index: usize, auth: &AuthEntry, destination: Option<&str>) 
         {
             refuse(format!("nom répété {}", param.name));
         }
-        if !SOURCES.contains(&param.source.as_str()) {
-            refuse(format!("{} : source client_id attendue", param.name));
+        let valued = match (&param.source, &param.value) {
+            (Some(source), None) => SOURCES.contains(&source.as_str()),
+            (None, Some(value)) => literal(value),
+            _ => false,
+        };
+        if !valued {
+            refuse(format!(
+                "{} : source client_id ou texte fixe attendu",
+                param.name
+            ));
         }
     }
     problems
@@ -78,10 +97,12 @@ pub fn fields(auth: &Value, client_id: &str) -> Option<Vec<(String, String)>> {
         .iter()
         .map(|param| {
             let name = param.get("name")?.as_str()?;
-            match param.get("source")?.as_str()? {
-                "client_id" => Some((name.to_string(), client_id.to_string())),
-                _ => None,
-            }
+            let value = match (param.get("source"), param.get("value")) {
+                (Some(source), None) if source.as_str() == Some("client_id") => client_id,
+                (None, Some(value)) => value.as_str().filter(|value| literal(value))?,
+                _ => return None,
+            };
+            Some((name.to_string(), value.to_string()))
         })
         .collect()
 }
@@ -106,7 +127,7 @@ mod tests {
         assert!(auth_problems(0, &auth, Some("declared")).is_empty());
         assert!(auth_problems(0, &entry(json!({ "kind": "bearer" })), None).is_empty());
         // Autre moyen, adresse choisie
-        for kind in ["oauth2_code", "session", "bearer", "oauth2_jwt_bearer"] {
+        for kind in ["session", "bearer", "oauth2_jwt_bearer"] {
             let auth = entry(json!({ "kind": kind, "token_params": app_id() }));
             assert_eq!(auth_problems(1, &auth, None).len(), 1, "{kind}");
         }
@@ -136,12 +157,30 @@ mod tests {
             assert_eq!(problems.len(), 1, "{params} : {problems:?}");
             assert!(problems[0].starts_with("auth[2] : token_params : "));
         }
-        // Clé inconnue d'un champ (valeur libre) : refusée à la lecture du paquet
+        // Clé inconnue d'un champ : refusée à la lecture du paquet
         assert!(serde_json::from_value::<AuthEntry>(json!({
             "kind": "oauth2_client_credentials",
-            "token_params": [{ "name": "app_id", "source": "client_id", "value": "x" }]
+            "token_params": [{ "name": "app_id", "source": "client_id", "from": "x" }]
         }))
         .is_err());
+        // Texte fixe, d'une connexion d'application ou d'un parcours ; jamais avec une source
+        for kind in KINDS {
+            let auth = entry(
+                json!({ "kind": kind, "token_params": [{ "name": "expiring", "value": "1" }] }),
+            );
+            assert!(auth_problems(0, &auth, None).is_empty(), "{kind}");
+        }
+        for param in [
+            json!({ "name": "expiring", "value": "" }),
+            json!({ "name": "expiring", "value": "{shop}" }),
+            json!({ "name": "expiring", "value": "a b" }),
+            json!({ "name": "expiring", "value": "x".repeat(65) }),
+            json!({ "name": "expiring", "value": "1", "source": "client_id" }),
+            json!({ "name": "expiring" }),
+        ] {
+            let auth = entry(json!({ "kind": "oauth2_code", "token_params": [param.clone()] }));
+            assert_eq!(auth_problems(0, &auth, None).len(), 1, "{param}");
+        }
     }
 
     #[test]
@@ -155,7 +194,16 @@ mod tests {
             fields(&json!({ "kind": "bearer" }), "app-1"),
             Some(Vec::new())
         );
+        assert_eq!(
+            fields(
+                &json!({ "token_params": [{ "name": "expiring", "value": "1" }] }),
+                "app-1"
+            ),
+            Some(vec![("expiring".to_string(), "1".to_string())])
+        );
         for refused in [
+            json!({ "token_params": [{ "name": "expiring", "value": "a b" }] }),
+            json!({ "token_params": [{ "name": "expiring", "value": "1", "source": "client_id" }] }),
             json!({ "token_params": [{ "name": "app_id", "source": "client_secret" }] }),
             json!({ "token_params": [{ "name": "app_id" }] }),
             json!({ "token_params": "app_id" }),

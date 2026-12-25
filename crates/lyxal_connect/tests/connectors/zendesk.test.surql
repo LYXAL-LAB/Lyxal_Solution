@@ -19,7 +19,7 @@
         AND ($op("user_whoami")).functions == { request: true, response: true } AND ($op("user_whoami")).http IS NONE
         AND $pkg.header.auth.kind == ["basic", "bearer", "oauth2_code"] AND $pkg.header.auth[2].pkce = "S256" AND $pkg.header.auth[2].default_scopes == ["users:read"] AND $pkg.header.auth[2].offered_scopes == []
         AND $pkg.header.base_url = "https://{subdomain}.zendesk.com" AND $pkg.header.address_labels.subdomain.source = "config"
-        AND $pkg.header.hosts == { exact: [], suffixes: ["zendesk.com"] } AND !$pkg.header.triggers
+        AND $pkg.header.hosts == { exact: [], suffixes: ["zendesk.com"] } AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "x-zendesk-webhook-signature", encoding: "base64", timestamp_header: "x-zendesk-webhook-signature-timestamp", timestamp_unit: "iso8601", content: "timestamp+body" }, secret: "supplied", event_id: "/id", event_type: "/type", labels: { name: "connect.zendesk.events" } }] AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
         -- Pièces jointes et enregistrements ouverts sans connexion, HTML qui en porte l'adresse
         AND array::all(["ticket_list", "ticket_get", "ticket_comment_list", "ticket_audit_list"], |$id| ($op($id)).output.redact CONTAINSALL ["content_url", "mapped_content_url", "html_body", "recording_url"])
         -- Mots de passe, sessions, jetons, clés, exports et webhooks

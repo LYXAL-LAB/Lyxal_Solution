@@ -120,7 +120,7 @@ pub(crate) fn transport_error(error: OutboundError, unreachable: &str) -> Provid
         Failure::Credentials => ProviderError::secret(error.detail),
         Failure::Timeout => ProviderError::unavailable("délai dépassé"),
         Failure::Connect | Failure::Interrupted => ProviderError::unavailable(unreachable),
-        Failure::Resolve | Failure::TooLarge | Failure::Cancelled => {
+        Failure::Resolve | Failure::TooLarge | Failure::Unreadable | Failure::Cancelled => {
             ProviderError::unavailable(error.detail)
         }
     }

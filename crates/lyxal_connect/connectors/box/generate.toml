@@ -6,8 +6,9 @@
 #
 # Le contenu d'un fichier n'est ni envoyé ni téléchargé : envoi en plusieurs parties sur un autre
 # hôte, téléchargement par une redirection vers une adresse signée (jamais suivie).
-# Aucun déclencheur : un webhook de Box porte deux signatures (clé primaire et secondaire) du
-# corps suivi d'une date ISO 8601, forme que la réception de Lyxal n'exprime pas (besoin signalé).
+# Déclencheur events (connector.json, lot F5) : webhook V2, signature de la clé primaire
+# (HMAC-SHA256 en Base64 du corps suivi de la date RFC 3339 de l'envoi) ; la signature de la clé
+# secondaire n'est pas lue.
 #
 # Opérations écrites à la main : user_whoami (essai et « qui suis-je », functions/box.surql) et
 # trois modifications en JSON Patch, déclarées (type de contenu posé par un en-tête)
@@ -102,11 +103,11 @@ code = "/code"
 "GET /users/{user_id}/avatar" = "photographie d'une personne sans taille annoncée"
 "POST /users/{user_id}/avatar" = "envoi en multipart/form-data"
 "POST /groups/terminate_sessions" = "fermeture de sessions par une tâche de fond dont l'issue ne se lit pas"
-"GET /webhooks" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
-"POST /webhooks" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
-"GET /webhooks/{webhook_id}" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
-"PUT /webhooks/{webhook_id}" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
-"DELETE /webhooks/{webhook_id}" = "webhook dont la signature à deux clés n'est pas vérifiable par la réception de Lyxal (besoin signalé), adresse de rappel pouvant porter des identifiants"
+"GET /webhooks" = "adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal"
+"POST /webhooks" = "adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal"
+"GET /webhooks/{webhook_id}" = "adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal"
+"PUT /webhooks/{webhook_id}" = "adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal"
+"DELETE /webhooks/{webhook_id}" = "adresse de rappel pouvant porter des identifiants : le webhook se crée dans l'application Box, hors de Lyxal"
 "PUT /skill_invocations/{skill_id}" = "cartes et jetons des Box Skills, extension propre à une application tierce"
 "OPTIONS /events" = "adresse d'un serveur d'attente longue"
 "GET /retention_policies" = "conservation et gel juridique : portées accordées sur demande seulement, liées au droit de lire tout le contenu de l'entreprise (enterprise_content)"

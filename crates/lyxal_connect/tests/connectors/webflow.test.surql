@@ -17,7 +17,7 @@
         AND $pkg.header.test.operation = "user_whoami" AND $pkg.header.whoami.operation = "user_whoami"
         AND ($op("user_whoami")).functions == { request: true, response: true } AND ($op("user_whoami")).http IS NONE
         AND $pkg.header.auth.kind == ["bearer", "oauth2_code"] AND $pkg.header.auth[1].pkce = "none" AND $pkg.header.auth[1].default_scopes == ["authorized_user:read"]
-        AND !$pkg.header.triggers
+        AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "x-webflow-signature", timestamp_header: "x-webflow-timestamp", timestamp_unit: "milliseconds", content: "timestamp:body" }, secret: "supplied", event_type: "/triggerType", labels: { name: "connect.webflow.events" } }] AND fn::connect_trigger_problems($pkg.header.triggers[0]) == []
         AND ($op("user_whoami")).scopes == ["authorized_user:read"] AND ($op("item_list")).scopes == ["cms:read"] AND ($op("item_create")).scopes == ["cms:write"]
         AND array::all(["webhook_list", "webhook_get"], |$id| ($op($id)).output.redact CONTAINS "url")
         AND ($op("order_list")).output.redact CONTAINS "/orders/*/downloadFiles/*/url"

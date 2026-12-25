@@ -40,7 +40,11 @@
   ],
   "rate_limit": {
     "per_second": 5,
-    "level": "connection"
+    "level": "connection",
+    "wait": {
+      "header": "x-ratelimit-reset",
+      "unit": "unix_seconds"
+    }
   },
   "test": {
     "operation": "scope_list"

@@ -26,6 +26,12 @@ url = "https://axonaut.com/api/v2/doc.json (version 2.0.0, téléchargée le 202
 download = "https://axonaut.com/api/v2/doc.json"
 license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
 
+# Fichiers que la description dit rendus en application/json (texte) : lus selon le type annoncé
+# (lot F5)
+[output.formats]
+document_download_get = "any"
+delivery_form_download_get = "any"
+
 # Essai : comptes Axonaut de l'utilisateur de la clé (aucune entrée). Pas de « qui suis-je » : la
 # réponse de /me est une liste de comptes sans la forme { account_id, account_label } (fonction
 # propre à écrire : ROADMAP)
@@ -34,9 +40,6 @@ operation = "me_get"
 
 # /me rend aussi la clé d'API de l'utilisateur (user_api_key) : seule la liste des comptes
 # (account) est rendue, la clé ne sort jamais de la réponse
-[output]
-binary = true
-
 [output.operations]
 me_get = { pointer = "/account", key = "accounts" }
 

@@ -138,7 +138,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 
 ## Lots P — suite ordonnée du catalogue
 
-[`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : lots de correction F5 et F6, bacs à sable, 24 lots de
+[`CONNECTEURS_PAR_SECTEUR.md`](CONNECTEURS_PAR_SECTEUR.md) (plan par secteur d'activité) et
+[`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : lot de correction F6, bacs à sable, 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
 lots C ci-dessous y sont repris.
@@ -450,6 +451,28 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot F5 :
+
+* **SendGrid, déclencheur** : signature ECDSA P-256 de l'horodatage suivi du corps, que
+  `lyxal_crypto` ne vérifie pas (signature ES256 seulement) ; le corps en tableau est prêt.
+* **Sellsy, déclencheur** : empreinte SHA-1 simple du secret et du corps, hors HMAC : besoin
+  `lyxal_crypto` à soumettre.
+* **BambooHR, déclencheur** : contenu `body+timestamp` prêt ; forme et unité de l'horodatage de
+  l'en-tête non documentées, à relever sur une livraison réelle.
+* **Box** : signature secondaire (rotation chez Box sans coupure) ; **QuickBooks** : webhook
+  d'application routé par entreprise, quand le compte extérieur d'une connexion est l'entreprise
+  (`realmId` lu au retour de l'autorisation) ; adresse d'essai `sandbox-quickbooks.api.intuit.com`.
+* **Attentes propres sans unité documentée** : Brevo (`x-sib-ratelimit-reset`) et Pipedrive ;
+  attente fixe après un `429` sans délai (Airtable, 30 s) ; débit secondaire de GitHub rendu en `403`.
+* **Champs de jeton tirés de la connexion** : Zoom (`account_credentials`, `account_id`), Box
+  (`box_subject_type`, `box_subject_id`), Zendesk (`expires_in`) ; connexion d'application de Shopify.
+* **Refus en `403` d'un jeton expiré** (Axonaut, Alma, Ankorstore, Weezevent) : à observer avec un
+  compte avant d'y déclencher un renouvellement.
+* **HubSpot** : recherche sans suite déclarée (200 éléments par page, 10 000 au plus) ; **Freshdesk** :
+  300 pages au plus. **Zoho CRM** : centres du Japon et du Canada. **Typeform** : second centre
+  européen. **Trello** : OAuth 2.0 d'Atlassian. **Stripe** : en-tête facultatif `Stripe-Account`.
+* **Opérations Google et Microsoft** : traitements avant et après l'appel non comparés un à un.
+
 Compléments du lot C11 a :
 
 * **Pipedrive** : champs personnalisés des pistes ; envoi de fichiers ; canaux de messagerie.
@@ -485,7 +508,7 @@ Compléments du lot C11 b :
   de pièces jointes ; OAuth 2.0 quand une lecture désigne le compte.
 * **Baserow** : instance hébergée par le client (adresse choisie, avec contrôle SSRF) ; envoi de fichiers.
 * **Fathom** : OAuth 2.0 quand une lecture désigne le compte.
-* **BambooHR** : déclencheur (signature du corps suivi de l'horodatage) ; OAuth 2.0 ; champs
+* **BambooHR** : déclencheur (lot F5 ci-dessous) ; OAuth 2.0 ; champs
   personnalisés choisis par l'administrateur ; fichiers.
 * À confirmer aux essais réels : points listés dans le README.
 
@@ -504,12 +527,10 @@ Compléments du lot C10 a :
 * **Régions** (choix fermé d'hôtes, lot M4) : Twilio (hôtes `api.<edge>.<région>.twilio.com`, produits
   offerts par région à relire) ; Typeform, second centre européen (`api.typeform.eu`, point de jeton non
   documenté).
-* **Intercom, webhooks** : réponse à la requête `HEAD` de contrôle de l'adresse ; vérification HMAC-SHA1
-  déjà exprimable ensuite. Images insérées dans le HTML d'un message : adresses signées à retirer du
-  texte.
+* **Intercom** : images insérées dans le HTML d'un message : adresses signées à retirer du texte.
 * **SendGrid, webhooks** : vérification ECDSA P-256 (`lyxal_crypto`).
 * **Box** : contenu des fichiers (téléchargement par redirection en Rust ; envoi en `multipart` par
-  `upload.box.com`, 4 Mio au plus ou en flux) ; webhooks à deux clés et horodatage ISO 8601 ; Doc Gen
+  `upload.box.com`, 4 Mio au plus ou en flux) ; Doc Gen
   quand le nom de sa portée est connu.
 * **Linear** : administration, intégrations, abonnements en direct ; portées partielles
   (`issues:create`, `comments:create`).
@@ -521,8 +542,7 @@ Compléments du lot C9 a :
 * **Zoho** : 24 services après Zoho CRM (lot C10 b), chacun par le même choix de centre de données.
 * **LinkedIn** : agrément du programme à obtenir ; identifiant rendu dans un en-tête de réponse ;
   version datée à suivre chaque année ; reconnexion tous les 60 jours sans jeton de renouvellement.
-* **Zendesk, webhooks** : horodatage ISO 8601 dans la vérification `hmac` (contenu signé
-  `timestamp` + corps) ; déclencheur ensuite. Exports incrémentaux rendus une page à la fois :
+* **Zendesk** : exports incrémentaux rendus une page à la fois :
   arrêt sur « fin de flux » (`end_of_stream: true`) absent des styles de pagination. Pièces jointes, centre d'aide,
   conversations, objets personnalisés.
 * **Twilio** : listes répétées dans un corps de formulaire (`MediaUrl`, `StatusCallbackEvent`) ;
@@ -560,24 +580,19 @@ Compléments du lot C8 b :
 
 * **Discord, événements** : réponse `204` ou `PONG` à un `PING` signé (Ed25519) : poignée de main
   à ajouter ; déclencheur ensuite.
-* **Webflow, webhooks** : contenu signé `timestamp:body` à ajouter à la vérification `hmac`.
 * **Zoom, événements** : vérification et poignée de main `zoom_url_validation` prêtes ; il manque
   le retrait de champs avant la boîte d'arrivée (liens d'entrée et mots de passe des réunions).
 * **monday.com, webhooks** : jeton JWT HS256 dans `Authorization` : vérification à étudier.
 * **Zoom, compte de service** (`grant_type=account_credentials`, `account_id`) : forme de demande
   de jeton absente du moyen `oauth2_client_credentials`.
 * **Révocation OAuth de Webflow** : le champ attendu s'appelle `access_token`.
-* Zoom : identifiant d'une occurrence commençant par `/` ou contenant `//` à encoder deux fois ;
-  chat, salles et administration du compte. monday.com : listes à numéro de page dans une variable
+* Zoom : chat, salles et administration du compte. monday.com : listes à numéro de page dans une variable
   GraphQL ; formulaires, tableaux de bord et refus rendus dans `success`. Mailchimp : opérations
   par lot. Webflow : filtres `deepObject` des articles.
 * À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C8 a :
 
-* **Trello, webhooks** : vérification d'un HMAC-SHA1 du corps suivi de l'adresse de rappel
-  (`x-trello-webhook`, Base64, secret de l'application) et réponse à la requête `HEAD` de
-  validation : contenu signé à ajouter à la vérification `hmac` ; déclencheur ensuite.
 * **Webhooks créés par l'API** (Asana, ClickUp, Calendly) : abonnements tenus en Rust, comme ceux
   du lot B ; aujourd'hui le webhook se crée chez le fournisseur et se saisit.
 * **Données reçues par webhook** : le corps d'un événement Calendly porte les liens d'annulation et
@@ -1060,31 +1075,27 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot F5, aucune implémentation) : vérification ECDSA P-256 et SHA-1 simple dans
+  `lyxal_crypto` (« Compléments du lot F5 »).
 * Besoins signalés (lot C12 a, aucune implémentation) : signature d'un webhook lue dans l'adresse
-  et corps en tableau à la racine (PandaDoc) ; `Retry-After` en date HTTP (Attio) et en-têtes de débit propres
-  (Cal.com, SurveyMonkey) lus par `lyxal_outbound` ; réponse à la requête `HEAD` de contrôle d'une adresse (SurveyMonkey, comme Intercom) ; champs
-  retirés du corps d'un webhook avant son rangement (Cal.com, comme Fathom) ; tailles de page non bornées de
-  connecteurs plus anciens, à relire.
-* Besoins signalés (lot C11 b, aucune implémentation) : contenu signé « corps suivi de l'horodatage » dans
-  la vérification `hmac` (BambooHR) ; champs d'une fiche choisis par l'administrateur de la connexion, à la
+  (PandaDoc) ; champs retirés du corps d'un webhook avant son rangement (Cal.com, comme Fathom).
+  Rendus possibles par le lot F5, à écrire : attente propre de Cal.com et de SurveyMonkey
+  (`rate_limit.wait`), déclencheur de SurveyMonkey (poignée de main `head_ok`).
+* Besoins signalés (lot C11 b, aucune implémentation) : champs d'une fiche choisis par l'administrateur de la connexion, à la
   place d'une liste fermée (BambooHR) ; champs retirés du corps d'un webhook avant son rangement (Fathom).
 * Besoins signalés (lot C11 a, aucune implémentation) : portées en alternatives (Pipedrive) ; adresse de
   renouvellement distincte du point de jeton (Figma) ; opération réservée à un moyen quand deux moyens se
-  posent de la même façon (Grist) ; horodatage en date HTTP dans la vérification `hmac` (Klaviyo) ; corps
-  d'un webhook en tableau à la racine (Grist) ; client OAuth public désigné par l'adresse d'un document,
+  posent de la même façon (Grist) ; horodatage en date HTTP dans la vérification `hmac` (Klaviyo) ; client OAuth public désigné par l'adresse d'un document,
   sans secret (PostHog) ; clés d'objet propres à chaque compte dans un corps déclaré (Pipedrive).
 * Besoins signalés (lot C10 b, aucune implémentation) : signature écrite dans le corps (Mailgun) ;
   adresse de base par opération portant une étiquette d'adresse (Chargebee) ; portée d'un seul module
   acceptée à la place de la portée générale (Zoho CRM) ; secret d'une application différent par région
   (Zoho).
 * Besoins signalés (lot C10 a, aucune implémentation) : portées équivalentes contrôlées localement
-  (Zendesk, Box, Linear) ; requête
-  `HEAD` à la réception des webhooks (Intercom) ; vérification ECDSA P-256 (SendGrid) ; signature à
-  deux clés et horodatage ISO 8601 (Box) ; téléchargement
+  (Zendesk, Box, Linear) ; vérification ECDSA P-256 (SendGrid) ; signature à deux clés (Box) ; téléchargement
   par redirection (Box) ; retrait d'adresses signées dans un texte HTML (Intercom) ; en-tête rempli
   par la configuration d'une connexion (Harvest) ; règle du Core pour un texte UUID.
-* Besoins signalés (lot C9 a, aucune implémentation) : horodatage ISO 8601 dans la vérification
-  `hmac` (Zendesk) ; listes répétées dans un
+* Besoins signalés (lot C9 a, aucune implémentation) : listes répétées dans un
   corps de formulaire (Twilio) ; arrêt de pagination sur un booléen de fin (Zendesk) ; résultat par
   élément d'un appel groupé (WooCommerce) ; retrait de champs dans les données reçues par webhook
   (WooCommerce : clé d'une commande).
@@ -1092,8 +1103,7 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   paramètre de l'adresse de retour OAuth gardé en configuration (`realmId` d'Intuit) ; abonnement
   de webhook d'Airtable écrit en Rust ; retrait de champs dans les données reçues par webhook (Typeform).
 * Besoins signalés (lot C8 b, aucune implémentation) : ceux des « Compléments du lot C8 b ».
-* Besoins signalés (lot C8 a, aucune implémentation) : vérification des webhooks de Trello
-  (HMAC-SHA1 du corps et de l'adresse) ; retrait de champs dans les données reçues par webhook ;
+* Besoins signalés (lot C8 a, aucune implémentation) : retrait de champs dans les données reçues par webhook ;
   révocation OAuth à corps JSON ou à client en `Basic`.
 * Décisions prises au lot C7 septies, absentes du plan, validées par le CTO le 2026-12-24
   (délégation) (README, « Décisions prises

@@ -96,7 +96,8 @@ async fn connector_functions_run_without_rights() {
         outcome,
         ResponseOutcome::Ok {
             output: json!({ "items": [1, 2] }),
-            next: Some(json!({ "cursor": "c2" }))
+            next: Some(json!({ "cursor": "c2" })),
+            truncated: false,
         }
     );
     let (refused, _) = runner

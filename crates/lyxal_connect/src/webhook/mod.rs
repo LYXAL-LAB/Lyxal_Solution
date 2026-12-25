@@ -238,6 +238,13 @@ fn field<'a>(trigger: &'a Value, name: &str) -> Option<&'a str> {
     trigger.get(name).and_then(Value::as_str)
 }
 
+/// Vrai si le corps est la requête de contrôle de WooCommerce : `webhook_id=<nombre>`, sans plus.
+fn webhook_id_ping(body: &[u8]) -> bool {
+    body.trim_ascii()
+        .strip_prefix(b"webhook_id=")
+        .is_some_and(|id| (1..=20).contains(&id.len()) && id.iter().all(u8::is_ascii_digit))
+}
+
 /// Défi d'une poignée de main renvoyable tel quel (non vide, borné, sans caractère de contrôle).
 fn challenge(text: &str) -> bool {
     !text.is_empty() && text.len() <= MAX_CHALLENGE && !text.chars().any(char::is_control)
@@ -424,6 +431,15 @@ impl WebhookReceiver {
             return self.too_large();
         }
         let handshake = field(trigger, "handshake");
+        // Adresse contrôlée par une requête `HEAD` à la création du webhook (Trello) : `200` pour
+        // le déclencheur qui le déclare, rien n'est lu ni rangé
+        if incoming.method.eq_ignore_ascii_case("HEAD") {
+            if handshake != Some("head_ok") {
+                return self.refuse(Outcome::NotFound, 404);
+            }
+            self.stats.record(Outcome::Handshake);
+            return Reply::status(200);
+        }
         if incoming.is_get() {
             return self.get_handshake(opened, incoming, handshake).await;
         }
@@ -437,6 +453,12 @@ impl WebhookReceiver {
                 self.stats.record(Outcome::Handshake);
                 return Reply::text(token);
             }
+        }
+        // WooCommerce contrôle l'adresse par un formulaire `webhook_id=<n>` sans signature ni
+        // sujet : `200` pour qu'il active le webhook, rien n'est rangé
+        if handshake == Some("webhook_id_ping") && webhook_id_ping(&incoming.body) {
+            self.stats.record(Outcome::Handshake);
+            return Reply::status(200);
         }
         if opened.resolved.awaiting_secret {
             return self.learn(opened, incoming, handshake).await;
@@ -757,8 +779,8 @@ impl WebhookReceiver {
         })
     }
 
-    /// Corps (objet JSON, ou formulaire en objet de textes ; vide : `{}`) et éléments du lot
-    /// (`items` du déclencheur, sinon le corps lui-même).
+    /// Corps (objet JSON, tableau JSON d'un déclencheur à `items` vide, ou formulaire en objet de
+    /// textes ; vide : `{}`) et éléments du lot (`items` du déclencheur, sinon le corps lui-même).
     fn items(
         &self,
         trigger: &Value,
@@ -770,8 +792,10 @@ impl WebhookReceiver {
         } else if bytes.iter().all(u8::is_ascii_whitespace) {
             Value::Object(Map::new())
         } else {
+            // Tableau à la racine : seulement si le déclencheur déclare qu'il est le lot
             match serde_json::from_slice::<Value>(bytes) {
                 Ok(value @ Value::Object(_)) => value,
+                Ok(value @ Value::Array(_)) if field(trigger, "items") == Some("") => value,
                 _ => return Err(self.refuse(Outcome::Invalid, 400)),
             }
         };
@@ -855,7 +879,18 @@ impl WebhookReceiver {
             .filter_map(|name| verify::header(headers, name))
             .collect();
         let declared = strings(trigger, "event_id_headers").len();
+        // Valeurs réunies : toutes présentes, sinon l'empreinte de l'élément
+        let fields = strings(trigger, "event_id_fields");
+        let joined: Option<Vec<String>> = fields
+            .iter()
+            .map(|pointer| text_at(item, Some(pointer)))
+            .collect();
         let provider_event_id = text_at(item, field(trigger, "event_id"))
+            .or_else(|| {
+                joined
+                    .filter(|values| !values.is_empty())
+                    .map(|values| values.join(":"))
+            })
             .or_else(|| (declared > 0 && named.len() == declared).then(|| named.join(":")))
             .filter(|id| id.len() <= MAX_EVENT_ID)
             .unwrap_or_else(|| body_hash.clone());

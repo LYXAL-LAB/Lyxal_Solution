@@ -75,10 +75,13 @@ pub(crate) fn datetime_from_unix(seconds: i64) -> Option<ConnectDatetime> {
     Datetime::from_timestamp(seconds, 0)
 }
 
-/// Portées d'une réponse de jeton, séparées par `separator` (et par les espaces).
-pub(crate) fn split_scopes(scope: &str, separator: &str) -> Vec<String> {
+/// Portées d'une réponse de jeton, séparées par des virgules ou des blancs, quel que soit le
+/// séparateur de la demande : un service peut rendre `repo,gist` à qui demandait `repo gist`
+/// (GitHub). Aucun nom de portée ne contient de virgule ni de blanc (RFC 6749 §3.3 pour le blanc) ;
+/// chaque portée est gardée telle que rendue.
+pub(crate) fn split_scopes(scope: &str) -> Vec<String> {
     let mut scopes: Vec<String> = Vec::new();
-    for part in scope.split(separator).flat_map(str::split_whitespace) {
+    for part in scope.split(|c: char| c == ',' || c.is_whitespace()) {
         if !part.is_empty() && !scopes.iter().any(|known| known == part) {
             scopes.push(part.to_string());
         }
@@ -650,14 +653,7 @@ impl TokenSource {
         };
         let renewed = self.hold(claim, exchange).await?;
         let rotated = renewed.refresh_token.is_some();
-        let separator = auth
-            .get("scope_separator")
-            .and_then(Value::as_str)
-            .unwrap_or(" ");
-        let scopes = renewed
-            .scope
-            .as_deref()
-            .map(|scope| split_scopes(scope, separator));
+        let scopes = renewed.scope.as_deref().map(split_scopes);
         let expires_at = renewed.expires_in.map(|seconds| now_unix() + seconds);
         let stored = OAuthTokens {
             access_token: renewed.access_token,
@@ -836,12 +832,17 @@ mod tests {
 
     #[test]
     fn scopes_are_split_and_deduplicated() {
-        assert_eq!(split_scopes("a b  a", " "), vec!["a", "b"]);
+        assert_eq!(split_scopes("a b  a"), vec!["a", "b"]);
         assert_eq!(
-            split_scopes("chat:write,channels:read", ","),
+            split_scopes("chat:write,channels:read"),
             vec!["chat:write", "channels:read"]
         );
-        assert!(split_scopes("", " ").is_empty());
+        // Séparateurs mêlés : chaque portée rendue, aucune autre
+        assert_eq!(
+            split_scopes("repo, read:org admin:org_hook"),
+            vec!["repo", "read:org", "admin:org_hook"]
+        );
+        assert!(split_scopes(" , ").is_empty());
         assert!(datetime_from_unix(1_700_000_000).is_some());
         assert!(now_unix() > 1_700_000_000);
     }

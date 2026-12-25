@@ -41,6 +41,7 @@ entries = [
 [rate_limit]
 per_second = 5
 level = "connection"
+wait = { header = "x-ratelimit-reset", unit = "unix_seconds" }
 
 # Erreurs : { errors: [{ message, field, help }] }, sans code : le statut HTTP seul
 [errors]

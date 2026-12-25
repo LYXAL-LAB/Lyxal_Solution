@@ -449,15 +449,10 @@
           "items": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -935,12 +930,10 @@
           "ids": {
             "pipeline": [
               {
-                "rule": "array_integers"
-              },
-              {
-                "rule": "array_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -983,34 +976,16 @@
           "status": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "open",
-                          "won",
-                          "lost",
-                          "deleted"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:open|won|lost|deleted)(?:,(?:open|won|lost|deleted))*$"
                 }
               }
             ]
@@ -1069,47 +1044,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "next_activity_id",
-                          "last_activity_id",
-                          "first_won_time",
-                          "products_count",
-                          "files_count",
-                          "notes_count",
-                          "followers_count",
-                          "email_messages_count",
-                          "activities_count",
-                          "done_activities_count",
-                          "undone_activities_count",
-                          "participants_count",
-                          "last_incoming_mail_time",
-                          "last_outgoing_mail_time",
-                          "smart_bcc_email",
-                          "next_activity_date",
-                          "source_lead_id"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:next_activity_id|last_activity_id|first_won_time|products_count|files_count|notes_count|followers_count|email_messages_count|activities_count|done_activities_count|undone_activities_count|participants_count|last_incoming_mail_time|last_outgoing_mail_time|smart_bcc_email|next_activity_date|source_lead_id)(?:,(?:next_activity_id|last_activity_id|first_won_time|products_count|files_count|notes_count|followers_count|email_messages_count|activities_count|done_activities_count|undone_activities_count|participants_count|last_incoming_mail_time|last_outgoing_mail_time|smart_bcc_email|next_activity_date|source_lead_id))*$"
                 }
               }
             ]
@@ -1117,15 +1061,10 @@
           "custom_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 15
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1532,12 +1471,10 @@
           "ids": {
             "pipeline": [
               {
-                "rule": "array_integers"
-              },
-              {
-                "rule": "array_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 100
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1580,34 +1517,16 @@
           "status": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "open",
-                          "won",
-                          "lost",
-                          "deleted"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:open|won|lost|deleted)(?:,(?:open|won|lost|deleted))*$"
                 }
               }
             ]
@@ -1666,47 +1585,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "next_activity_id",
-                          "last_activity_id",
-                          "first_won_time",
-                          "products_count",
-                          "files_count",
-                          "notes_count",
-                          "followers_count",
-                          "email_messages_count",
-                          "activities_count",
-                          "done_activities_count",
-                          "undone_activities_count",
-                          "participants_count",
-                          "last_incoming_mail_time",
-                          "last_outgoing_mail_time",
-                          "smart_bcc_email",
-                          "next_activity_date",
-                          "source_lead_id"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:next_activity_id|last_activity_id|first_won_time|products_count|files_count|notes_count|followers_count|email_messages_count|activities_count|done_activities_count|undone_activities_count|participants_count|last_incoming_mail_time|last_outgoing_mail_time|smart_bcc_email|next_activity_date|source_lead_id)(?:,(?:next_activity_id|last_activity_id|first_won_time|products_count|files_count|notes_count|followers_count|email_messages_count|activities_count|done_activities_count|undone_activities_count|participants_count|last_incoming_mail_time|last_outgoing_mail_time|smart_bcc_email|next_activity_date|source_lead_id))*$"
                 }
               }
             ]
@@ -1714,15 +1602,10 @@
           "custom_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 15
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1913,12 +1796,10 @@
           "deal_ids": {
             "pipeline": [
               {
-                "rule": "array_integers"
-              },
-              {
-                "rule": "array_length",
+                "rule": "required_string",
                 "options": {
-                  "max_length": 1000
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ],
@@ -1976,15 +1857,10 @@
           "custom_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 15
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2048,33 +1924,16 @@
           "fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "custom_fields",
-                          "notes",
-                          "title"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:custom_fields|notes|title)(?:,(?:custom_fields|notes|title))*$"
                 }
               }
             ]
@@ -2124,31 +1983,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "deal.cc_email"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:deal\\.cc_email)(?:,(?:deal\\.cc_email))*$"
                 }
               }
             ]
@@ -2234,47 +2078,16 @@
           "include_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               },
               {
-                "rule": "array_length",
+                "rule": "regex",
                 "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "next_activity_id",
-                          "last_activity_id",
-                          "first_won_time",
-                          "products_count",
-                          "files_count",
-                          "notes_count",
-                          "followers_count",
-                          "email_messages_count",
-                          "activities_count",
-                          "done_activities_count",
-                          "undone_activities_count",
-                          "participants_count",
-                          "last_incoming_mail_time",
-                          "last_outgoing_mail_time",
-                          "smart_bcc_email",
-                          "next_activity_date",
-                          "source_lead_id"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
+                  "pattern": "^(?:next_activity_id|last_activity_id|first_won_time|products_count|files_count|notes_count|followers_count|email_messages_count|activities_count|done_activities_count|undone_activities_count|participants_count|last_incoming_mail_time|last_outgoing_mail_time|smart_bcc_email|next_activity_date|source_lead_id)(?:,(?:next_activity_id|last_activity_id|first_won_time|products_count|files_count|notes_count|followers_count|email_messages_count|activities_count|done_activities_count|undone_activities_count|participants_count|last_incoming_mail_time|last_outgoing_mail_time|smart_bcc_email|next_activity_date|source_lead_id))*$"
                 }
               }
             ]
@@ -2282,15 +2095,10 @@
           "custom_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 15
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -3523,15 +3331,10 @@
           "custom_fields": {
             "pipeline": [
               {
-                "rule": "array_of_strings",
+                "rule": "required_string",
                 "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 15
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]

@@ -338,6 +338,112 @@ fn declaration_rules() {
 }
 
 #[test]
+fn response_format_list_bounds_double_encoding_and_wait_are_checked() {
+    type Edit = fn(&mut Value);
+    let service: [(Edit, Option<&str>); 17] = [
+        // Forme du corps : liste fermée ; ni secret retiré, ni pointeur d'un texte ou d'un fichier
+        (|o| o["output"] = json!({ "format": "text" }), None),
+        (|o| o["output"]["format"] = json!("any"), None),
+        (
+            |o| o["output"] = json!({ "format": "html" }),
+            Some("output.format hors liste"),
+        ),
+        (
+            |o| o["output"] = json!({ "format": "any", "redact": ["cle"] }),
+            Some("output.format"),
+        ),
+        (
+            |o| o["output"] = json!({ "format": "binary", "pointer": "/items" }),
+            Some("output.format"),
+        ),
+        (
+            |o| o["output"] = json!({ "format": "raw" }),
+            Some("adresse choisie seulement"),
+        ),
+        // Taille facultative ; rang : nombre positif d'une liste par rang à taille déclarée
+        (
+            |o| o["pagination"] = json!({ "style": "offset_limit", "param": "offset" }),
+            None,
+        ),
+        (
+            |o| {
+                o["pagination"] = json!({ "style": "page_number", "param": "page", "size": 20, "max_rank": 10_000 })
+            },
+            None,
+        ),
+        (
+            |o| o["pagination"] = json!({ "style": "page_number", "param": "page", "size": 0 }),
+            Some("pagination.size"),
+        ),
+        (
+            |o| o["pagination"]["size"] = json!(20),
+            Some("pagination.size"),
+        ),
+        (
+            |o| {
+                o["pagination"] =
+                    json!({ "style": "offset_limit", "param": "offset", "max_rank": 10_000 })
+            },
+            Some("pagination.max_rank"),
+        ),
+        (
+            |o| {
+                o["pagination"] =
+                    json!({ "style": "offset_limit", "param": "offset", "size": 20, "max_rank": 0 })
+            },
+            Some("pagination.max_rank"),
+        ),
+        (
+            |o| o["pagination"]["max_rank"] = json!(10_000),
+            Some("pagination.max_rank"),
+        ),
+        // Double encodage : une liaison, et elle seule
+        (
+            |o| o["http"]["path"] = json!(["items", { "double_encode": "input.limit" }]),
+            None,
+        ),
+        (
+            |o| o["http"]["path"] = json!([{ "double_encode": "items" }]),
+            Some("http.path"),
+        ),
+        (
+            |o| o["http"]["path"] = json!([{ "double_encode": "input.limit", "join": ["a", "b"] }]),
+            Some("http.path"),
+        ),
+        (
+            |o| o["http"]["path"] = json!([{ "double_encode": ["input.limit"] }]),
+            Some("http.path"),
+        ),
+    ];
+    for (index, (edit, detail)) in service.iter().enumerate() {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| edit(&mut s["operations"][2]));
+        let outcome = ConnectorPackage::check(files, Some("test_echo"));
+        match (outcome, detail) {
+            (Ok(_), None) => {}
+            (Err(violations), Some(detail)) => assert!(
+                has(&violations, "declaration", detail),
+                "{index} : {violations:?}"
+            ),
+            (outcome, _) => panic!("{index} : {:?}", outcome.err()),
+        }
+    }
+    for (wait, accepted) in [
+        (json!({ "header": "x-reset", "unit": "unix_seconds" }), true),
+        (json!({ "header": "X-Reset", "unit": "seconds" }), false),
+        (json!({ "header": "x-reset", "unit": "minutes" }), false),
+        (json!({ "header": "x-reset" }), false),
+    ] {
+        let mut files = echo_files();
+        let mut header: Value = serde_json::from_str(&files["connector.json"]).expect("en-tête");
+        header["rate_limit"]["wait"] = wait.clone();
+        files.insert("connector.json".into(), header.to_string());
+        let outcome = ConnectorPackage::check(files, Some("test_echo"));
+        assert_eq!(outcome.is_ok(), accepted, "{wait}");
+    }
+}
+
+#[test]
 fn header_references_and_limits() {
     let mut files = echo_files();
     let header = files["connector.json"].replacen(

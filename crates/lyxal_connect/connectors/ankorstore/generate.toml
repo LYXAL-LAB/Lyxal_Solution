@@ -120,10 +120,6 @@ webhook_event_list = { style = "none" }
 query_omitted = ["page[before]"]
 open_values = ["include"]
 
-# Rapport d'erreurs d'un import : classeur .xlsx rendu tel quel
-[output]
-binary = true
-
 [exclude]
 "POST /api/v1/email-verifications" = "envoi d'un code de vérification sous la protection d'un reCAPTCHA (jeton d'un navigateur) : parcours d'inscription, hors d'un connecteur"
 "PATCH /api/v1/email-verifications/{email_verification}" = "reçoit le code de vérification envoyé à une adresse (parcours d'inscription) : un secret ne passe jamais par une opération déclarée"

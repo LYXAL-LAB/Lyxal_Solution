@@ -5,6 +5,10 @@ CTO), avec l'aide de Claude de son côté. Il dit **quoi créer, dans quel ordre
 les accès**. Aucune connaissance technique n'est nécessaire. Les essais eux-mêmes seront faits
 ensuite par Claude, sur ordre du CTO.
 
+**Départ prévu : fin décembre 2026 ou début janvier 2027**, après un rendez-vous avec le CTO (§3.1). La fiche se suffit
+ensuite à elle-même : mots expliqués (§3.2), deux exemples complets (§3.3 et §3.4), données à copier
+(§3.5) et réponses aux blocages (§3.6).
+
 Une ligne faite est cochée dans le tableau de suivi (§9). Prix, durées et pages d'inscription
 relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a toujours raison.
 
@@ -17,10 +21,12 @@ vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 22 n'e
 
 **L'ordre.**
 
-1. Lire les règles de sécurité (§2) et donner à Claude la **phrase de départ** (§3).
+1. Lire les règles de sécurité (§2), faire le **rendez-vous de départ** avec le CTO (§3.1), puis donner
+   à Claude la **phrase de départ** (§3).
 2. **Vague 0** (§4) : coffre à mots de passe, adresse d'essai, domaine, serveur. Tout le reste en dépend.
-3. **Le même jour, demander au CTO** quelles demandes ✉️ de la vague F envoyer : les réponses
-   dépendent des éditeurs, donc on les lance tôt.
+3. **Les premiers jours, lancer les accès** : ceux de la vague F (§7.F), puis les demandes pour les prochains
+   connecteurs (§7.H, accord du CTO donné le 25 décembre 2026). Les réponses dépendent des éditeurs, donc
+   on les lance tôt ; on avance sur le reste en attendant.
 4. **Vague 1** (courrier) et **vague 2** (notifications).
 5. **Vagues B, C, puis D** (§7), dans l'ordre des lignes : les plus utiles sont en haut.
 6. **Vague E** ⏳ : ne rien ouvrir avant l'ordre du CTO, sinon l'essai expire trop tôt.
@@ -39,15 +45,16 @@ du portail Qonto environ 48 h, dossier Fintecture 48 h ouvrées. Les autres dél
 demande une carte bancaire, un justificatif ou un contrat : **s'arrêter**, noter la ligne
 « bloqué » avec la raison dans le suivi, et passer à la suivante.
 
-**Demander l'accord du CTO avant** : tout paiement ou carte bancaire (💶), tout essai limité dans
-le temps (⏳), toute demande à un éditeur (✉️), toute ligne 🛑, tout document officiel (Kbis, pièce
+**Demander l'accord du CTO avant** : tout paiement ou carte bancaire (💶, sauf le domaine 0.4, le
+serveur 0.5 et le stockage 0.8, déjà acceptés), tout essai limité dans le temps (⏳), tout branchement
+sur une ligne 🛑, tout document officiel (Kbis, pièce
 d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 
 | Signe | Sens |
 | :-: | :--- |
 | 💶 | coûte ou peut coûter de l'argent |
 | ⏳ | essai limité dans le temps : seulement sur ordre |
-| ✉️ | accès à demander à l'éditeur |
+| ✉️ | accès à demander à l'éditeur : **à envoyer**, sans rien signer ni payer |
 | 🛑 | notre connecteur ne parle qu'au **vrai** service : ne rien brancher sans accord du CTO |
 | ✔ date | la page a répondu ce jour-là |
 | ◐ date | la page refuse les robots ou n'a pas répondu : à ouvrir soi-même au navigateur |
@@ -62,8 +69,10 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | C — compte gratuit, application à déclarer | apprenti | 20 |
 | D — bac à sable ou compte développeur | apprenti | 15 |
 | E — essai limité ⏳ | apprenti, sur ordre | 20 |
-| F — payant ou accès à demander 💶 ✉️ | CTO d'abord | 16 |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 16 |
 | **Total** | | **121** |
+
+En plus : **86 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
 ---
 
@@ -98,7 +107,7 @@ Pour cela il faut des **comptes d'essai** chez chaque service. C'est l'objet de 
 5. **Double authentification (2FA) partout** où c'est proposé, avec l'application
    d'authentification du gestionnaire de mots de passe ou de son téléphone ; codes de secours
    rangés dans le gestionnaire.
-6. **Rien de payant sans accord du CTO.** Les lignes marquées 💶 coûtent de l'argent ou
+6. **Rien de payant sans accord du CTO** (domaine, serveur et stockage : déjà acceptés). Les lignes marquées 💶 coûtent de l'argent ou
    démarrent un essai gratuit limité dans le temps : demander d'abord.
 7. **Essais limités dans le temps** (marqués ⏳) : ne pas les démarrer maintenant, ils
    expireraient avant les essais. Les créer seulement quand le CTO le dit.
@@ -130,13 +139,136 @@ gestionnaire de mots de passe.
 > joins. Je ne suis pas spécialiste : guide-moi une ligne à la fois, avec des mots simples, en
 > commençant par la première ligne non cochée du suivi, et dis-moi exactement où cliquer. Ne me
 > demande jamais un mot de passe, une clé, un code reçu ou une capture qui en montre. Avant toute
-> ligne 💶, ⏳, ✉️ ou 🛑, arrête-moi et rappelle-moi de demander l'accord du CTO. Si l'écran ne
+> ligne 💶, ⏳ ou 🛑, arrête-moi et rappelle-moi de demander l'accord du CTO. Si l'écran ne
 > correspond pas à la fiche, dis-le au lieu de deviner. À la fin de chaque ligne, dis-moi quoi
 > ranger dans le coffre, sous quel nom, et quoi cocher dans le suivi. »*
 
 **Comment nommer dans le coffre** : `Lyxal essais — <service> — <nom affiché par le service>`, par
 exemple `Lyxal essais — Stripe — Clé secrète (test)`. Noter aussi la région, le sous-domaine ou le
 numéro de compte quand la ligne le demande : ce ne sont pas des secrets, mais il les faut.
+
+### 3.1 Le rendez-vous de départ avec le CTO
+
+À faire **ensemble, en une fois**, le premier jour. Après ce rendez-vous, tout le reste se fait seul.
+
+| ☐ | Ce que le CTO apporte ou fait | Pourquoi |
+| :-: | :--- | :--- |
+| ☐ | Ouvrir son propre compte Bitwarden, puis accepter l'invitation au coffre partagé (0.1) | le coffre est à deux |
+| ☐ | Choisir le **téléphone** qui recevra les codes par SMS | beaucoup de services envoient un code à l'inscription |
+| ☐ | Entrer **lui-même** le moyen de paiement chez Scaleway et y prouver son identité (0.3) | domaine et serveur, déjà acceptés |
+| ☐ | Choisir le nom du domaine d'essai (0.4) | il ne se change plus ensuite |
+| ☐ | Donner l'**adresse de courrier de l'entreprise** d'où partiront les demandes ✉️ | un éditeur répond mal à une adresse Gmail |
+| ☐ | Ranger dans le coffre la note « Identité de l'entreprise » : raison sociale, SIRET, adresse, site, nom et fonction du signataire | les formulaires la demandent ; ne jamais l'inventer |
+| ☐ | Dire quels appareils sont disponibles : Android, iPhone, Mac, PC | courrier (1.4) et notifications (2.13) |
+| ☐ | Lire les conditions de Spamhaus (1.6) et répondre pour Apple (2.12) | ces deux lignes attendent son accord |
+| ☐ | Convenir de la façon de se joindre et du compte rendu (§3.6) | éviter de rester bloqué |
+
+**Déjà décidé par le CTO le 25 décembre 2026** : le domaine et le serveur sont acceptés, et **les
+demandes d'accès des §7.F et §7.H sont à envoyer**, sauf les lignes marquées « décision du CTO ». Restent soumis à son accord, ligne par ligne : signer un contrat,
+payer autre chose, envoyer un document officiel, brancher un vrai compte 🛑.
+
+### 3.2 Les mots à connaître
+
+| Mot | En clair |
+| :--- | :--- |
+| **API** | la porte par laquelle un logiciel parle à un autre logiciel |
+| **Connecteur** | la pièce de Lyxal qui utilise cette porte pour un service précis |
+| **Clé d'API, jeton, token** | un long mot de passe réservé à un logiciel. Souvent affiché **une seule fois** |
+| **Application, app, intégration, client OAuth** | une fiche qui présente Lyxal au service. Elle donne un identifiant et un secret |
+| **Identifiant client (Client ID)** | le nom de cette fiche. Il n'est pas secret, mais on le range avec le reste |
+| **Secret client (Client Secret)** | son mot de passe |
+| **Adresse de retour (Redirect URI, Callback URL)** | l'adresse de Lyxal où le service renvoie après l'écran « Autoriser » |
+| **Droits, portées, scopes, permissions** | ce que la clé a le droit de faire |
+| **Webhook** | une alerte que le service envoie tout seul à Lyxal |
+| **Bac à sable, sandbox, mode test** | une copie du service avec de fausses données : c'est là qu'on travaille |
+| **Production, live** | le vrai service : on n'y va pas, sauf si la ligne le dit |
+| **2FA, double authentification** | un code demandé en plus du mot de passe |
+| **Codes de secours** | la liste qui permet d'entrer si le téléphone est perdu |
+| **Domaine, DNS, DNSSEC** | un nom sur Internet, l'annuaire qui dit où il mène, et la signature de cet annuaire |
+
+### 3.3 Exemple complet : une ligne avec une simple clé
+
+L'ordre est toujours le même. Exemple avec la ligne B16 (Tally) :
+
+1. **Lire toute la ligne** du tableau, de gauche à droite, avant de cliquer.
+2. **Chercher « Tally » dans le coffre.** S'il y est déjà, ne pas créer un deuxième compte.
+3. Dans Bitwarden, créer une fiche `Lyxal essais — Tally` : l'adresse d'essai comme identifiant, et un
+   mot de passe **généré par Bitwarden**. Enregistrer **avant** de s'inscrire.
+4. Cliquer sur le lien de la ligne et s'inscrire avec ces deux valeurs. Ouvrir le courrier de
+   confirmation dans la boîte d'essai et cliquer dessus.
+5. Refuser les offres payantes et les publicités. Choisir l'offre gratuite.
+6. Activer la double authentification si le service la propose ; ranger les codes de secours.
+7. Trouver la page des clés. Elle s'appelle souvent « API », « Développeurs », « Intégrations » ou
+   « Jetons », dans les réglages. Si elle ne se trouve pas, demander à Claude.
+8. Créer la clé, la nommer `lyxal-essais`, cocher **seulement** les droits de la colonne « Droits ».
+9. **Copier la clé directement dans le coffre**, sous le nom exact de la colonne « À ranger ». Relire
+   le début et la fin pour vérifier que la copie est entière. Alors seulement, fermer la page.
+10. Mettre les données fictives demandées (§3.5).
+11. Cocher la ligne dans le suivi (§9) et passer à la suivante.
+
+### 3.4 Exemple complet : une ligne avec une application
+
+Mêmes étapes 1 à 6, puis (exemple avec la ligne C5, Notion) :
+
+1. Ouvrir la page des applications indiquée dans la ligne et créer une application `Lyxal essais`.
+2. Type ou usage : **privée**, **interne** ou **brouillon**. Ne jamais cliquer sur « Publier » ni sur
+   « Soumettre à validation ».
+3. Adresse de retour : celle du §4, sans espace et sans barre oblique à la fin. Si le serveur n'est pas
+   prêt, mettre l'adresse `localhost` du §4 et noter « adresse de retour à changer » dans le suivi.
+4. Logo, site, politique de confidentialité : laisser vide. Si c'est **obligatoire**, s'arrêter, noter
+   « bloqué : page demandée » et passer à la suite.
+5. Cocher seulement les droits de la ligne.
+6. Copier **l'identifiant et le secret** dans la même fiche du coffre, chacun sous son nom.
+7. Ne pas chercher à « se connecter » à Lyxal : cette étape se fait plus tard, avec Claude côté projet.
+
+### 3.5 Les données fictives, prêtes à copier
+
+Toujours les mêmes partout : on les reconnaît, et on peut les effacer sans crainte.
+
+| Donnée | Valeur à utiliser |
+| :--- | :--- |
+| Personne 1 | Camille Exemple — `camille@example.com` — 06 39 98 00 01 |
+| Personne 2 | Noa Exemple — `noa@example.com` — 06 39 98 00 02 |
+| Personne 3 | Sacha Exemple — `sacha@example.com` — 06 39 98 00 03 |
+| Entreprise cliente | Atelier Exemple — `contact@example.com` — 01 99 00 00 01 |
+| Adresse | 1 rue de l'Essai, 75001 Paris |
+| Produits | Chaise Essai 10 € ; Table Essai 20 € ; Lampe Essai 30 € |
+| Rendez-vous | « Essai Lyxal 1 » et « Essai Lyxal 2 », la semaine suivante, 30 minutes |
+| Tâche, carte, note | « Essai Lyxal 1 », « Essai Lyxal 2 », « Essai Lyxal 3 » |
+| Personne qui doit **vraiment** recevoir un message | la boîte d'essai avec un ajout : `<nom de la boîte>+camille@gmail.com` arrive dans la même boîte |
+| Carte bancaire de test | seulement sur Stripe **en mode test** : `4242 4242 4242 4242`, date future, 3 chiffres au choix |
+
+* Les adresses en `example.com` n'appartiennent à personne : aucun courrier n'arrivera chez quelqu'un.
+* Les numéros en `06 39 98` et `01 99 00` sont réservés à la fiction par l'Arcep : personne ne décrochera.
+* **Ne jamais inventer** un SIRET, un IBAN, un numéro de TVA ou de sécurité sociale : un numéro au
+  hasard peut être celui de quelqu'un. Si un champ de ce type est obligatoire, s'arrêter et demander.
+
+### 3.6 Quand ça ne se passe pas comme prévu
+
+| Ce qui arrive | Quoi faire |
+| :--- | :--- |
+| Le service refuse une adresse Gmail | noter « bloqué : adresse professionnelle exigée » et passer à la suite ; le CTO dira quelle adresse prendre |
+| Une carte bancaire est demandée | s'arrêter, ne rien entrer, noter « bloqué : carte demandée » |
+| Un essai gratuit démarre tout seul | noter la date de fin dans le suivi, chercher « rester en gratuit » ; ne rien payer |
+| Le nom de l'entreprise est demandé | prendre la note « Identité de l'entreprise » du coffre, sans rien inventer |
+| Un Kbis, un RIB ou une pièce d'identité est demandé | s'arrêter et demander au CTO |
+| Un commercial appelle ou écrit | répondre : *« Merci, nous faisons des essais techniques. Je transmets à mon responsable. »* Ne prendre aucun engagement |
+| Le code par SMS n'arrive pas | attendre 5 minutes, redemander **une** fois, puis passer à la suite |
+| Le compte est bloqué ou « en vérification » | ne pas en créer un autre ; noter la date et attendre |
+| La clé a disparu avant d'être copiée | la supprimer chez le service et en créer une nouvelle |
+| La clé a été collée au mauvais endroit | même chose, et prévenir le CTO |
+| L'écran ne ressemble pas à la fiche | décrire l'écran à Claude avec des mots, **sans capture montrant une clé** ; l'écran a raison |
+| Le service n'existe qu'en anglais | utiliser la traduction du navigateur, **sauf** sur la page qui affiche une clé |
+| Le lien ne marche plus | chercher le nom du service, vérifier l'adresse du site officiel, noter le nouveau lien en remarque |
+| Une ligne prend plus de 30 minutes | la noter « à reprendre » et passer à la suivante |
+
+**Compte rendu à envoyer au CTO en fin de journée** (jamais de mot de passe ni de clé) :
+
+> *Lignes finies : … — Lignes bloquées et pourquoi : … — Demandes ✉️ envoyées : … — Réponses reçues : … —
+> J'ai besoin de ton accord pour : … — Demain je fais : …*
+
+**Une ligne est finie quand** le compte s'ouvre, la 2FA est active si elle existe, tout ce que demande la
+colonne « À ranger » est dans le coffre, les données fictives sont en place, et le suivi est coché.
 
 ---
 
@@ -287,7 +419,7 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B11 | **Mailjet** `mailjet` | Un compte [Mailjet](https://app.mailjet.com/signup) | `API Key` et `Secret Key`, région | clé principale du compte | 3 contacts, 1 liste, 1 modèle | non | gratuit : 200 courriels par jour | ✔ 25/12/2026 |
 | B12 | **MailerLite** `mailerlite` | Un compte [MailerLite](https://www.mailerlite.com/signup) ; après 14 jours d'essai complet il repasse en gratuit | `API token` | accès complet (compte vide) | 3 abonnés, 1 groupe, 1 brouillon de campagne | oui : adresse à coller chez le service | gratuit : 250 abonnés | ✔ 25/12/2026 |
 | B13 | **Sendcloud** `sendcloud` | Un compte [Sendcloud](https://app.sendcloud.com/v2/signup), puis des [clés d'API](https://sendcloud.dev/docs/getting-started/how-to-create-your-api-keys) | `Public Key`, `Secret Key` | aucun choix à faire | 1 adresse d'expédition et 2 commandes fictives ; **ne pas acheter d'étiquette** | oui : adresse à coller chez le service | 0 € par mois ; chaque étiquette est payante 💶 | ✔ 25/12/2026 ; à vérifier : API ouverte sur l'offre à 0 € |
-| B14 | **Boxtal** `boxtal` | Un compte [Boxtal](https://shipping.boxtal.com/fr/fr/app/signup), puis une application « API v3 » sur le [portail développeur](https://developer.boxtal.com/fr/fr/). Le compte de test de Boxtal **n'est pas utilisable** par notre connecteur : nous serons sur le vrai service, en lecture | `Clé d'accès`, `Clé secrète` | application de type **API v3** | 1 adresse fictive ; **aucune commande d'envoi** | non | compte sans abonnement à confirmer ; envois payants 💶 | ✔ 25/12/2026 ; à vérifier : gratuité du compte |
+| B14 | **Boxtal** `boxtal` | Un compte [Boxtal](https://shipping.boxtal.com/fr/fr/app/signup), puis une application « API v3 » sur le [portail développeur](https://developer.boxtal.com/fr/fr/). Le compte de test de Boxtal (site séparé, `shipping.boxtal.build`) **n'est pas utilisable** par notre connecteur : nous serons sur le vrai service, en lecture | `Clé d'accès`, `Clé secrète` | application de type **API v3** | 1 adresse fictive ; **aucune commande d'envoi** | non | compte sans abonnement à confirmer ; envois payants 💶 | ✔ 25/12/2026 ; à vérifier : gratuité du compte |
 | B15 | **Jotform** `jotform` | Un compte [Jotform](https://www.jotform.com/signup/), puis une [clé d'API](https://www.jotform.com/help/253-how-to-create-a-jotform-api-key/) | `API Key`, région du compte (EU ou US) | **Full Access** | 1 formulaire et 3 réponses fictives | non | gratuit | ✔ 25/12/2026 |
 | B16 | **Tally** `tally` | Un compte [Tally](https://tally.so/signup) | `API key` | aucun choix à faire | 1 formulaire et 3 réponses fictives | oui : adresse à coller chez le service | gratuit | ✔ 25/12/2026 |
 | B17 | **Typeform** `typeform` | Un compte [Typeform](https://admin.typeform.com/signup), puis un jeton personnel | `Personal token`, région (US ou EU) | lecture et écriture : comptes, formulaires, réponses | 1 formulaire, 3 réponses (l'offre gratuite s'arrête à 10 par mois) | oui, mais les webhooks demandent l'offre Basic 💶 | gratuit ; Basic pour les webhooks 💶 | ✔ 25/12/2026 ; à vérifier : prix de Basic au moment voulu |
@@ -339,8 +471,8 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | N° | Service | Quoi créer, et où | À ranger dans le gestionnaire | Droits à cocher | Données fictives | Webhook testé ? | Coût | Vérifié |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | D1 | **Stripe** `stripe` | Un compte [Stripe](https://dashboard.stripe.com/register), rester **en mode test / sandbox** ([aide](https://docs.stripe.com/sandboxes)) ; ne jamais activer les vrais paiements. Installer la Stripe CLI | `Clé secrète` commençant par **`sk_test_`** ; une clé restreinte de test | clé restreinte : tout en lecture, clients et produits en écriture | 2 clients, 2 produits, 1 paiement par carte de test | oui : créé tout seul par Lyxal | gratuit | ✔ 25/12/2026 |
-| D2 | **Microsoft 365** `microsoft` | Un locataire de développement : programme [Microsoft 365 Developer](https://learn.microsoft.com/en-us/office/developer-program/microsoft-365-developer-program-faq) (réservé à certains membres) ; sinon essai Microsoft 365 ⏳ 💶 sur ordre. Puis une « Inscription d'application » dans [Entra](https://entra.microsoft.com/). Sert aussi pour Teams (2.10) | `ID d'application (client)`, `ID de l'annuaire (locataire)`, `Valeur` du secret client | permissions **déléguées** (utilisateur, courrier, agenda, fichiers) et **d'application** (organisation, utilisateurs en lecture) ; adresse de retour | 2 utilisateurs fictifs, 3 courriels, 2 rendez-vous, 2 fichiers | oui : créé tout seul par Lyxal | gratuit si accepté ; sinon ⏳ 💶 | ✔ 25/12/2026 ; à vérifier : éligibilité au programme |
-| D3 | **Chorus Pro (qualification)** `chorus_pro` | Avec le **même compte PISTE que Légifrance** (vague C) : l'API « Factures » dans l'application **sandbox**, puis un **compte technique** créé dans l'espace de qualification de Chorus Pro ([fiche officielle](https://www.data.gouv.fr/dataservices/api-chorus-pro/)) | `Client ID` et `Client Secret` **sandbox** de PISTE ; identifiant et mot de passe du compte technique | API **Factures** ; raccordement en mode API | 1 structure de test, 1 facture d'essai | non | gratuit | ◐ 25/12/2026 ; à vérifier : étapes de l'espace de qualification (site injoignable depuis notre outil) |
+| D2 | **Microsoft 365** `microsoft` | Un locataire de développement : programme [Microsoft 365 Developer](https://learn.microsoft.com/en-us/office/developer-program/microsoft-365-developer-program-faq) (réservé à qui possède Visual Studio Professional ou Enterprise, un programme partenaire Microsoft ou un support Premier / Unified ; un abonnement Microsoft 365 ordinaire ne suffit pas : demander au CTO) ; sinon essai Microsoft 365 ⏳ 💶 sur ordre. Puis une « Inscription d'application » dans [Entra](https://entra.microsoft.com/). Sert aussi pour Teams (2.10) | `ID d'application (client)`, `ID de l'annuaire (locataire)`, `Valeur` du secret client | permissions **déléguées** (utilisateur, courrier, agenda, fichiers) et **d'application** (organisation, utilisateurs en lecture) ; adresse de retour | 2 utilisateurs fictifs, 3 courriels, 2 rendez-vous, 2 fichiers | oui : créé tout seul par Lyxal | gratuit si accepté ; sinon ⏳ 💶 | ✔ 25/12/2026 ; à vérifier : éligibilité au programme |
+| D3 | **Chorus Pro (qualification)** `chorus_pro` | Avec le **même compte PISTE que Légifrance** (vague C) : l'API « Factures » dans l'application **sandbox**, puis un **compte technique** créé dans l'[espace de qualification](https://qualif.chorus-pro.gouv.fr/) de Chorus Pro (fermé jusqu'au 28 décembre 2026, 8 h) : « Créer un compte » avec des données fictives, **jamais le vrai SIREN**, activer « Raccordements EDI et API » sur la structure de test, puis créer le compte technique ([fiche officielle](https://www.data.gouv.fr/dataservices/api-chorus-pro/)) | `Client ID` et `Client Secret` **sandbox** de PISTE ; identifiant et mot de passe du compte technique | API **Factures** ; raccordement en mode API | 1 structure de test, 1 facture d'essai | non | gratuit | ✔ 25/12/2026 ; à vérifier : étapes après l'accueil |
 | D4 | **Swan (banque)** `swan` | Un compte sur le [tableau de bord Swan](https://dashboard.swan.io/), projet resté en **Sandbox** | `Client ID`, `Client secret` **Sandbox** ; secret choisi pour le webhook | aucun choix à faire ; adresse de retour | 1 titulaire et 1 compte fictifs du simulateur | oui : adresse à coller chez le service | gratuit en Sandbox (à confirmer) | ✔ 25/12/2026 ; à vérifier : inscription libre et gratuité |
 | D5 | **Bridge (comptes bancaires)** `bridge` | Un compte sur le [tableau de bord Bridge](https://dashboard.bridgeapi.io/signup), puis une application **Sandbox** | `Client ID`, `Client secret` ; identifiant de l'utilisateur d'essai (créé avec Claude) | produit « agrégation » | la banque de démonstration de Bridge, jamais une vraie banque | non | gratuit en Sandbox | ✔ 25/12/2026 |
 | D6 | **SumUp** `sumup` | Un compte [SumUp](https://me.sumup.com/signup), puis dans les réglages développeur un **compte marchand Sandbox** ([aide](https://developer.sumup.com/online-payments/testing)) | `API key` du compte Sandbox ; `Client ID`, `Client secret` | paiements, clients et profil ; adresse de retour | 2 paiements de test | non | gratuit | ◐ 25/12/2026 |
@@ -362,7 +494,7 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 
 | N° | Service | Quoi créer, et où | À ranger dans le gestionnaire | Droits à cocher | Données fictives | Webhook testé ? | Coût | Vérifié |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| E1 | **Pennylane** `pennylane` | [Essai de 15 jours](https://www.pennylane.com/fr/) ; puis profil → « Test environment » → « Create my sandbox » et tout faire dans ce bac à sable ([aide](https://pennylane.readme.io/docs/getting-started)). L'application partenaire (OAuth) se demande à Pennylane ✉️ **: à lancer tôt** | `Company API Token` du bac à sable ; `Client ID`, `Client secret` si partenaire | lecture et écriture : clients, produits, factures ; lecture : banque | 2 clients, 2 produits, 1 facture brouillon | oui : créé tout seul par Lyxal | ⏳ 15 jours, puis dès 7 € HT par mois 💶 | ✔ 25/12/2026 ; à vérifier : API comprise dans l'essai |
+| E1 | **Pennylane** `pennylane` | [Essai de 15 jours](https://www.pennylane.com/fr/) ; puis profil → « Test environment » → « Create my sandbox » et tout faire dans ce bac à sable ([aide](https://pennylane.readme.io/docs/getting-started)). **Avant d'ouvrir l'essai**, écrire dès le premier jour à **partnerships@pennylane.com** ✉️, objet « Partenaire technologique : bac à sable et application OAuth », avec le nom complet et l'adresse à utiliser : s'ils acceptent, l'essai de 15 jours est inutile | `Company API Token` du bac à sable ; `Client ID`, `Client secret` si partenaire | lecture et écriture : clients, produits, factures ; lecture : banque | 2 clients, 2 produits, 1 facture brouillon | oui : créé tout seul par Lyxal | ⏳ 15 jours, puis dès 7 € HT par mois 💶 | ✔ 25/12/2026 ; à vérifier : API comprise dans l'essai |
 | E2 | **Yousign (devient Youtrust)** `yousign` | Un [compte](https://yousign.app/auth/signup), puis démarrer l'essai API de **40 jours**, bac à sable seulement ([aide](https://developers.youtrust.com/docs/set-up-your-account)) | `API key` **Sandbox** | portée `organization`, **Full-Access** | 1 PDF fictif, signataire = la boîte 0.2 | non | ⏳ 40 jours, puis payant 💶 | ✔ 25/12/2026 |
 | E3 | **Sellsy** `sellsy` | [Essai de 15 jours](https://go.sellsy.com/) sans carte ([offres](https://go.sellsy.com/offres)), puis une application dans le portail développeur du compte | `Client ID`, `Client secret` | tout en lecture et écriture, dont les collaborateurs (`staffs`) ; adresse de retour | 2 clients, 1 devis, 1 facture brouillon | non | ⏳ 15 jours, puis 2 utilisateurs minimum 💶 | ✔ 25/12/2026 |
 | E4 | **Axonaut** `axonaut` | [Essai de 15 jours](https://axonaut.com/), puis Paramètres → API → « API v2 » | `Clé API` | aucun choix : la clé donne tout | 2 clients, 1 devis, 1 facture | non | ⏳ 15 jours, puis 97 € HT par mois sans engagement 💶 | ✔ 25/12/2026 ; à vérifier : API active pendant l'essai |
@@ -385,7 +517,17 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 
 ### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (16)
 
-**Le CTO choisit d'abord.** Pour les lignes 🛑, l'éditeur a parfois un bac à sable, mais **notre
+**Le premier jour**, depuis l'adresse de l'entreprise (accord du CTO du 25 décembre 2026) :
+
+* **s'inscrire seul** : F2 Qonto, F7 HelloAsso, F8 QuickBooks, F9 Procore, F11 Fintecture, F12 Alma ;
+* **envoyer un message** ✉️ : F10 Inqom, F13 Ankorstore, F14 Weezevent, F15 Taleez, F16 iAdvize, et E1 Pennylane ;
+* **ne rien envoyer** : F1 PayFit (fermé), F3 Urssaf (dossier avec le CTO), F4 Lucca, F5 Factorial et
+  F6 Spendesk (décision du CTO).
+
+Noter la date puis la réponse dans le suivi, et transmettre toute proposition de prix ou de contrat au CTO
+**sans l'accepter**.
+
+Pour les lignes 🛑, l'éditeur a parfois un bac à sable, mais **notre
 connecteur ne sait aujourd'hui parler qu'au vrai service** : le brancher toucherait de vraies données,
 de vrais clients ou de l'argent. Deux chemins, au choix du CTO : attendre que Claude ajoute le bac à
 sable au connecteur (recommandé), ou autoriser un essai **en lecture seule** sur un compte réel.
@@ -393,27 +535,43 @@ Demander les accès de bac à sable reste utile dès maintenant.
 
 | N° | Service | Quoi créer, et où | À ranger dans le gestionnaire | Droits à cocher | Données fictives | Webhook testé ? | Coût | Vérifié |
 | :-: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| F1 | **PayFit** `payfit` | Demander à [PayFit](https://payfit.com/fr/) un compte de démonstration ; à défaut un vrai compte client ([aide clé d'API](https://developers.payfit.io/docs/authentication-via-api-key)) | `Clé d'API`, identifiant de l'entreprise (`company_id`), secret du webhook | collaborateurs, contrats, absences en lecture | 2 salariés fictifs | oui : adresse à coller chez le service | ✉️ ; abonnement affiché à 27 € par mois et par collaborateur 💶 | ✔ 25/12/2026 ; à vérifier : compte de démonstration |
-| F2 | **Qonto** `qonto` | 🛑 Notre connecteur ne parle qu'au **vrai** Qonto. Le [portail développeur](https://developers.qonto.com/) peut être ouvert (validation d'environ 48 h), mais son bac à sable ne servira qu'après une adaptation du connecteur | bac à sable : `Client ID`, `Client secret`. **Jamais** la clé du compte réel de l'entreprise | organisation, transactions, justificatifs en lecture ; adresse de retour | les données du bac à sable | oui : créé tout seul par Lyxal | portail gratuit ; vrai compte dès 9 € HT par mois, payé à l'année 💶 | ✔ 25/12/2026 |
-| F3 | **Urssaf — Tiers de prestation (avance immédiate)** `urssaf_tiers_prestation` | 🛑 Vrai service seulement, réservé aux organismes habilités de services à la personne. Écrire à l'adresse d'habilitation indiquée sur la [fiche officielle](https://www.data.gouv.fr/dataservices/api-tiers-de-prestation/) | `Client ID`, `Client secret` | droit « tiers de prestation » | aucune sans accord du CTO : ce sont de vrais particuliers | non | ✉️ gratuit, soumis à habilitation | ✔ 25/12/2026 ; à vérifier : portail Urssaf injoignable depuis notre outil |
-| F4 | **Lucca** `lucca` | 🛑 Client seulement ([Lucca](https://www.lucca.fr/)) ; le bac à sable est une option payante et notre connecteur ne l'accepte pas encore | `Client ID`, `Client secret`, nom du compte (`….ilucca.net`) | salariés, départements, établissements en lecture | 2 salariés fictifs | non | ✉️ 💶 [par collaborateur, sur devis](https://www.lucca.fr/tarifs/) | ✔ 25/12/2026 |
-| F5 | **Factorial** `factorial` | 🛑 L'environnement de démonstration se demande au commercial de [Factorial](https://factorial.fr/) ([aide](https://apidoc.factorialhr.com/docs/production-and-demo)), mais notre connecteur ne parle qu'au vrai service | `API key` ; `Client ID`, `Client secret` | salariés, congés en lecture et écriture ; adresse de retour | 2 salariés fictifs | non | ✉️ ; dès 5 € par mois et par utilisateur 💶 | ✔ 25/12/2026 |
-| F6 | **Spendesk** `spendesk` | 🛑 Le compte de démonstration s'obtient en demandant l'[accès à l'API](https://developer.spendesk.com/reference/getting-access), mais il a une autre adresse que notre connecteur n'accepte pas encore | `Client ID`, `Client secret`, date d'expiration de la clé | lecture : portefeuille, dépenses, fournisseurs | celles de la démonstration | non | ✉️ 💶 sur devis | ✔ 25/12/2026 |
-| F7 | **HelloAsso** `helloasso` | 🛑 Il faut une **vraie association** sur [HelloAsso](https://www.helloasso.com/) ; le [site de test](https://dev.helloasso.com/docs/environnements-production-et-sandbox-test) existe mais notre connecteur ne l'accepte pas encore | `Client ID`, `Client secret`, clé de signature des notifications | aucun choix à faire | 1 formulaire gratuit non publié | oui : adresse à coller chez le service | ✉️ gratuit | ◐ 25/12/2026 |
-| F8 | **QuickBooks** `quickbooks` | 🛑 Un compte [développeur Intuit](https://developer.intuit.com/) est gratuit, mais ses clés de développement ne servent qu'au bac à sable, que notre connecteur n'accepte pas. Les clés de production demandent un [questionnaire](https://developer.intuit.com/app/developer/qbo/docs/go-live/publish-app/platform-requirements) et une vraie entreprise QuickBooks | `Client ID`, `Client secret` **Production**, numéro de l'entreprise (`Realm ID`), jeton du webhook | **Accounting** ; adresse de retour | 2 clients, 1 facture | oui : adresse à coller chez le service | ✉️ 💶 | ✔ 25/12/2026 ; à vérifier : prix (site injoignable depuis notre outil) |
-| F9 | **Procore** `procore` | 🛑 Un compte [développeur Procore](https://developers.procore.com/signup) donne un bac à sable que notre connecteur n'accepte pas encore ; le vrai service est réservé aux clients | `Client ID`, `Client secret`, numéro de l'entreprise | projets, annuaire, documents ; adresse de retour | 1 chantier fictif | non | ✉️ 💶 [sur devis](https://www.procore.com/pricing) | ✔ 25/12/2026 ; à vérifier : conditions du compte développeur |
-| F10 | **Inqom** `inqom` | 🛑 Accès à demander à [Inqom](https://www.inqom.com/) : logiciel de cabinets comptables, vrai service seulement | `Client ID`, `Client secret` | données comptables (`apidata`) ; adresse de retour | 1 dossier comptable fictif | non | ✉️ prix à demander | ✔ 25/12/2026 ; à vérifier : conditions d'accès |
-| F11 | **Fintecture (paiement par virement)** `fintecture` | 🛑 L'[inscription](https://console.fintecture.com/auth/signup) donne un bac à sable que notre connecteur n'accepte pas ; la production demande un dossier d'entreprise (réponse sous 48 h ouvrées) et ferait de **vrais virements** | `app_id`, `app_secret`, clé privée de l'application | application **PIS** (paiement) | aucune avant accord | non | ✉️ prix à demander | ✔ 25/12/2026 |
-| F12 | **Alma (paiement en plusieurs fois)** `alma` | 🛑 Compte marchand réel ([Alma](https://almapay.com/)) ; le tableau de bord de test existe mais notre connecteur ne l'accepte pas encore | `Clé d'API` (`sk_live_…`), **à ne créer que sur accord** | aucun choix à faire | aucune avant accord : vrais paiements | non | ✉️ prix à demander | ✔ 25/12/2026 ; à vérifier : conditions du compte marchand |
-| F13 | **Ankorstore** `ankorstore` | 🛑 Compte de marque réel sur [Ankorstore](https://www.ankorstore.com/) ; application dans l'espace « Integrations » | `Client ID`, `Client secret`, secret du webhook | aucun choix à faire | 2 produits non publiés | oui : adresse à coller chez le service | ✉️ prix à demander | ✔ 25/12/2026 ; à vérifier : acceptation d'une marque d'essai |
-| F14 | **Weezevent (billetterie)** `weezevent` | Un compte gratuit [Weezevent](https://weezevent.com/fr/), puis demander au support un accès à l'API | `Client ID`, `Client secret`, numéro de l'organisation | billetterie en lecture | 1 événement gratuit non publié | non | ✉️ compte sans abonnement | ✔ 25/12/2026 ; à vérifier : délai du support |
-| F15 | **Taleez (recrutement)** `taleez` | Demander un accès d'essai à [Taleez](https://taleez.com/) | `Clé secrète` d'API | offres et candidats en lecture et écriture | 1 offre non publiée, 2 candidats fictifs | non | ✉️ prix non affiché | ✔ 25/12/2026 |
-| F16 | **iAdvize** `iadvize` | Demander un accès d'essai à [iAdvize](https://www.iadvize.com/fr/demo) | adresse et mot de passe d'un **utilisateur réservé aux essais** | utilisateur administrateur | 1 projet d'essai, 1 conversation | non | ✉️ 💶 sur contrat | ✔ 25/12/2026 ; à vérifier : existence d'un accès d'essai |
+| F1 | **PayFit** `payfit` | **Fermé pour l'instant : ne rien envoyer.** PayFit a suspendu les nouvelles demandes d'intégration, sans date de reprise ([page à rouvrir une fois par mois](https://developers.payfit.io/docs/how-to-become-a-partner)). Sinon, il faut être client | `Clé d'API`, identifiant de l'entreprise (`company_id`), secret du webhook | collaborateurs, contrats, absences en lecture | 2 salariés fictifs | oui : adresse à coller chez le service | abonnement affiché à 27 € par mois et par collaborateur 💶 | ✔ 25/12/2026 |
+| F2 | **Qonto** `qonto` | 🛑 S'inscrire seul sur le [portail développeur](https://developers.qonto.com/sign-up/) (examen d'environ 48 h si on n'est pas client). Cas d'usage, **impossible à changer ensuite** : « Connect your customers' Qonto accounts to your platform » ; ne pas choisir « Embed ». Dans le bac à sable, ne pas cliquer « Open an account ». Notre connecteur ne parle qu'au **vrai** Qonto : le bac à sable servira après son adaptation | bac à sable : `Client ID`, `Client secret`. **Jamais** la clé du compte réel de l'entreprise | organisation, transactions, justificatifs en lecture ; adresse de retour | les données du bac à sable | oui : créé tout seul par Lyxal | portail gratuit ; vrai compte dès 9 € HT par mois, payé à l'année 💶 | ✔ 25/12/2026 |
+| F3 | **Urssaf — Tiers de prestation (avance immédiate)** `urssaf_tiers_prestation` | 🛑 **Dossier à préparer avec le CTO, ne pas l'envoyer seul** : [démarche en ligne](https://demarche.numerique.gouv.fr/commencer/api-tiers-de-prestations), ouverte aux éditeurs (cocher « Je suis éditeur de logiciel »). Pièces : SIRET, attestation fiscale de moins d'un mois, RIB, pièce d'identité du dirigeant, justificatif de promotion. Questions : habilitation-api@urssaf.fr, 0806 80 60 28 | `Client ID`, `Client secret` | droit « tiers de prestation » | aucune sans accord du CTO : ce sont de vrais particuliers | non | non affiché, soumis à habilitation | ✔ 25/12/2026 |
+| F4 | **Lucca** `lucca` | 🛑 Client seulement ([Lucca](https://www.lucca.fr/)) ; le bac à sable est une option payante et notre connecteur ne l'accepte pas encore. **Décision du CTO avant tout message** ; objet : « Prix d'un bac à sable pour un éditeur » | `Client ID`, `Client secret`, nom du compte (`….ilucca.net`) | salariés, départements, établissements en lecture | 2 salariés fictifs | non | 💶 [par collaborateur, sur devis](https://www.lucca.fr/tarifs/) | ✔ 25/12/2026 |
+| F5 | **Factorial** `factorial` | 🛑 L'environnement de démonstration se demande au commercial de [Factorial](https://factorial.fr/) ([aide](https://apidoc.factorialhr.com/docs/production-and-demo)), mais notre connecteur ne parle qu'au vrai service. **Décision du CTO avant tout message** ; objet : « Accès à l'environnement de démonstration pour un éditeur » | `API key` ; `Client ID`, `Client secret` | salariés, congés en lecture et écriture ; adresse de retour | 2 salariés fictifs | non | dès 5 € par mois et par utilisateur 💶 | ✔ 25/12/2026 |
+| F6 | **Spendesk** `spendesk` | 🛑 Le compte de démonstration s'obtient en demandant l'[accès à l'API](https://developer.spendesk.com/reference/getting-access), mais il a une autre adresse que notre connecteur n'accepte pas encore. **Décision du CTO avant tout message** ; objet : « Partner OAuth application and demo credentials », à support-public-api@spendesk.com | `Client ID`, `Client secret`, date d'expiration de la clé | lecture : portefeuille, dépenses, fournisseurs | celles de la démonstration | non | 💶 sur devis | ✔ 25/12/2026 |
+| F7 | **HelloAsso** `helloasso` | 🛑 Sur le [site de test](https://www.helloasso-sandbox.com/) : « Créer mon asso de test », avec une **association fictive** et des documents fictifs ([règles](https://dev.helloasso.com/docs/environnements-production-et-sandbox-test)). Notre connecteur ne parle encore qu'au vrai service, qui demande une vraie association | `Client ID`, `Client secret`, clé de signature des notifications | aucun choix à faire | 1 formulaire gratuit non publié | oui : adresse à coller chez le service | bac à sable : prix non affiché | ◐ 25/12/2026 ; à vérifier : site de test |
+| F8 | **QuickBooks** `quickbooks` | 🛑 S'inscrire seul chez [Intuit](https://developer.intuit.com/) (« Sign Up ») : une société fictive se crée toute seule ([aide](https://developer.intuit.com/app/developer/qbo/docs/develop/sandboxes/manage-your-sandboxes)). Choisir la France si elle est proposée. Clés : « Keys and credentials » → « Development ». Notre connecteur n'accepte encore que les clés de production, réservées à une vraie entreprise | `Client ID`, `Client secret` **Development**, numéro de l'entreprise (`Realm ID`), jeton du webhook | **Accounting** ; adresse de retour | 2 clients, 1 facture | oui : adresse à coller chez le service | bac à sable : prix non affiché ; vrai service 💶 | ✔ 25/12/2026 ; à vérifier : pays proposés |
+| F9 | **Procore** `procore` | 🛑 S'inscrire seul sur le [portail développeur](https://developers.procore.com/signup), puis créer une application : le bac à sable vient avec. Ne pas demander la vérification pour la production. Notre connecteur ne parle encore qu'au vrai service, réservé aux clients | `Client ID`, `Client secret`, numéro de l'entreprise | projets, annuaire, documents ; adresse de retour | 1 chantier fictif | non | compte développeur gratuit ; vrai service 💶 [sur devis](https://www.procore.com/pricing) | ✔ 25/12/2026 ; à vérifier : écrans du bac à sable |
+| F10 | **Inqom** `inqom` | 🛑 Écrire à **hello@inqom.com** (le formulaire du site vise les cabinets comptables). Objet : « Éditeur : accès de test à l'API Inqom et application OAuth » | `Client ID`, `Client secret` | données comptables (`apidata`) ; adresse de retour | 1 dossier comptable fictif | non | ✉️ prix à demander | ✔ 25/12/2026 ; à vérifier : conditions d'accès |
+| F11 | **Fintecture (paiement par virement)** `fintecture` | 🛑 S'inscrire seul sur la [console](https://console.fintecture.com/auth/signup) : le bac à sable marche aussitôt. **S'arrêter là** : l'activation réelle demande Kbis, pièce d'identité et RIB (CTO) et ferait de **vrais virements**. Notre connecteur n'accepte pas encore le bac à sable | `app_id`, `app_secret`, clé privée de l'application | application **PIS** (paiement) | aucune avant accord | non | non affiché | ✔ 25/12/2026 |
+| F12 | **Alma (paiement en plusieurs fois)** `alma` | 🛑 S'inscrire seul sur le [tableau de bord de test](https://dashboard.sandbox.getalma.eu/new-register) ; vérifier que l'adresse contient bien « sandbox ». Clé : Paramètres → Configuration d'API ([aide](https://docs.almapay.com/reference/authentification)) ; blocage : support@getalma.eu. Notre connecteur ne parle encore qu'au vrai service | `Clé d'API` **de test**. **Jamais** de clé réelle (`sk_live_…`) sans accord | aucun choix à faire | aucune avant accord : vrais paiements | non | non affiché | ✔ 25/12/2026 ; à vérifier : formulaire (contrôle anti-robot) |
+| F13 | **Ankorstore** `ankorstore` | 🛑 Écrire à **api@ankorstore.com** : le compte de test est ouvert par Ankorstore ([aide, « Testing API »](https://ankorstore.github.io/api-docs/)). Objet : « Public sandbox account for a software integration ». Ajouter : « Nous ne sommes pas une marque vendue sur Ankorstore. » | `Client ID`, `Client secret`, secret du webhook | aucun choix à faire | 2 produits non publiés | oui : adresse à coller chez le service | ✉️ prix à demander | ✔ 25/12/2026 ; à vérifier : acceptation d'une marque d'essai |
+| F14 | **Weezevent (billetterie)** `weezevent` | Un compte gratuit [Weezevent](https://weezevent.com/fr/), puis écrire à **support@weezevent.com**. Objet : « Demande de client ID et client secret pour l'API ». Ajouter le nom et le numéro de l'organisation ([aide](https://docapi.weezevent.com/#/authentication)) | `Client ID`, `Client secret`, numéro de l'organisation | billetterie en lecture | 1 événement gratuit non publié | non | ✉️ compte sans abonnement | ✔ 25/12/2026 ; à vérifier : délai du support |
+| F15 | **Taleez (recrutement)** `taleez` | Le [formulaire de démonstration](https://taleez.com/contact/demo) ; questions d'API : **tech.support@taleez.com**. Objet : « Compte d'essai avec API & Webhooks ». Clés ensuite dans Paramètres → « API & Webhooks » | `Clé secrète` d'API | offres et candidats en lecture et écriture | 1 offre non publiée, 2 candidats fictifs | non | ✉️ prix non affiché | ✔ 25/12/2026 |
+| F16 | **iAdvize** `iadvize` | Le [formulaire de compte développeur](https://docs.google.com/forms/d/e/1FAIpQLSfKbBBwHtXU60D0bw6dPejF1_h2VBiPAf60LpQWtJ7h6dvXeg/viewform) (compte Google nécessaire ; réponse annoncée sous 48 h, [aide](https://docs.iadvize.dev/apps/build-your-app/getting-started)). Projet : « Relier les conversations iAdvize à un logiciel de gestion » | adresse et mot de passe d'un **utilisateur réservé aux essais** | utilisateur administrateur | 1 projet d'essai, 1 conversation | non | ✉️ 💶 sur contrat | ✔ 25/12/2026 |
 
-**Modèle de demande ✉️** (à relire par le CTO avant l'envoi, sans joindre de document) : *« Bonjour,
-nous développons un logiciel de gestion et souhaitons tester la connexion à votre API avec des
-données fictives. Proposez-vous un compte de démonstration ou un bac à sable, à quelles conditions et
-à quel prix ? Merci. »*
+**Modèle de demande ✉️** — à copier ; ce qui est entre crochets se remplace. Sans document joint ; une
+seule relance après 7 jours sans réponse.
+
+> **Objet :** *(celui de la ligne du tableau)*
+>
+> Bonjour,
+>
+> Nous sommes [NOM DE L'ENTREPRISE], SIRET [SIRET], éditeur d'un logiciel de gestion pour les entreprises : [SITE].
+> Nous souhaitons relier notre logiciel à [NOM DU SERVICE], pour que nos clients communs n'aient plus à ressaisir leurs données.
+>
+> Pourriez-vous nous indiquer :
+> 1. comment obtenir un compte de test ou un bac à sable, avec des données fictives ;
+> 2. comment obtenir la documentation de l'API et les identifiants de test ;
+> 3. les conditions : contrat, prix, délai, validation avant la mise en service ?
+>
+> [PHRASE EN PLUS, si la ligne du tableau en donne une]
+>
+> Contact : [NOM], [ADRESSE ÉLECTRONIQUE], [TÉLÉPHONE].
+> Merci d'avance,
+> [NOM]
 
 ### 7.G Ce que cela peut coûter
 
@@ -430,6 +588,157 @@ données fictives. Proposez-vous un compte de démonstration ou un bac à sable,
 
 Dépense nécessaire : **environ 130 à 255 € sur un an** (domaine et serveur), plus les SMS ; moins si le
 serveur est arrêté après les essais.
+
+### 7.H Demandes d'accès pour les prochains connecteurs (86)
+
+Ces services **n'ont pas encore de connecteur** dans Lyxal. On demande les accès maintenant parce que les
+réponses peuvent être longues ; Claude écrira le connecteur ensuite. **Rien à brancher, rien à tester ici** :
+on ouvre le compte ou on envoie le message, on range la réponse, on passe à la ligne suivante.
+
+**Les gestes, pour chaque ligne**
+
+1. Ouvrir l'adresse de la colonne « Où ».
+2. Remplir avec la note « Identité de l'entreprise » du coffre et l'adresse de courrier de l'entreprise.
+3. Pour un message : copier le texte du §7.F et mettre l'objet donné par la ligne.
+4. Écrire la date dans le suivi (§9). Relancer **une seule fois** après 7 jours sans réponse.
+5. À la réponse : identifiants dans le coffre ; prix, contrat ou rendez-vous proposé → au CTO.
+
+**Si le site propose un choix que la ligne ne prévoit pas**, demander à Claude avant de valider.
+« Non affiché » veut dire que la page ne donne ni prix ni délai : ce n'est pas une promesse de gratuité.
+« À vérifier à l'écran » : notre outil n'a pas pu lire cette page ou ce formulaire ; faire confiance à
+l'écran plutôt qu'à la fiche. **Ne jamais se dire client si on ne l'est pas, ne jamais inventer un numéro.**
+
+#### 7.H.1 Le compte s'ouvre seul, en ligne
+
+| N° | Service | Où | Ce qui est demandé | Ce qu'on obtient | Délai et prix affichés | Que faire précisément | Vérifié |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| H1 | **France Travail** | <https://francetravail.io/inscription> | Prénom, nom, adresse, mot de passe. **Pas de SIRET** | Compte développeur, essai en ligne | Non affichés ; certaines API demandent une convention | Ajouter d'abord les API en accès libre. Pour les autres : <https://francetravail.io/contact> | Oui |
+| H2 | **La Poste** | <https://developer.laposte.fr/> → bouton « S'inscrire » | À vérifier à l'écran (l'adresse directe `/signup` n'existe pas) | Clé « Okapi » de test, puis de production | « Self service » ; conditions propres à chaque API | Créer l'application, souscrire à l'API de suivi en **test**. Aide : support-okapi.bgpn@laposte.fr | Accueil et [aide](https://faq.developer.laposte.fr/kb/fr/souscrire-a-une-api-347839) : oui |
+| H3 | **Météo-France** | <https://portail-api.meteofrance.fr/web/fr/> | À vérifier à l'écran : page d'inscription non vue | Abonnement direct aux API de données publiques | Données publiques gratuites | S'abonner aux « données publiques ». Aide : <https://portail-api.meteofrance.fr/web/fr/contact> | Accueil et contact : oui |
+| H4 | **EBP** | <https://developpeurs.ebp.com/signup> | Adresse **professionnelle**, contrôle anti-robot | Compte développeur ; bac à sable à vérifier | « S'inscrire gratuitement » | Noter ce qui est proposé après connexion (test, licence) et l'envoyer au CTO | Inscription : oui. Suite : à vérifier, compte nécessaire |
+| H5 | **AFNOR** (facture électronique) | [XP Z12-012](https://www.boutique.afnor.org/fr-fr/norme/xp-z12012/formats-et-profils-des-messages-factures-et-statuts-de-cycle-de-vie-constit/fa302087/609107) · [XP Z12-013](https://www.boutique.afnor.org/fr-fr/norme/xp-z12013/api-pour-interfacer-les-systemes-dinformations-des-entreprises-avec-les-pla/fa302089/609109) · [XP Z12-014](https://www.boutique.afnor.org/fr-fr/norme/xp-z12014/cas-dusage-b2b-applicables-dans-le-cadre-la-reforme-facture-electronique-en/fa302088/609108) | Rien pour lire ; compte client pour les fichiers | Texte en « consultation libre ». Les **fichiers joints** viennent « après votre achat », dans l'espace client | Lecture gratuite ; prix de l'achat à vérifier à l'écran | Prendre l'édition de **décembre 2026** (celle de juin est annulée). Noter le prix de la **013** et demander l'accord avant tout achat | Oui, sauf le prix |
+| H6 | **Iopole** (facture électronique) | <https://labs.iopole.io/sandbox> → « Register » | À vérifier à l'écran après « Register » (Google et Microsoft aussi possibles) | Bac à sable ouvert à tous | « J'ouvre un compte gratuit » | Créer le bac à sable, ne pas passer en production | Oui |
+| H7 | **Isagri** (agriculture) | <https://developers.groupeisagri.com/signup> | Prénom, nom, adresse, mot de passe. L'éditeur conseille une adresse générique | Clé d'API personnelle | Non affichés | Créer le compte et la clé. Puis écrire à l'adresse donnée **dans la documentation de chaque logiciel** pour le jeton de test et le `DomainID` | Oui — [étapes](https://developers.groupeisagri.com/documentation) |
+| H8 | **RTE** (électricité) | <https://data.rte-france.com/create_account> | Nom, prénom, société, adresse, mot de passe | Compte, activé par courriel | Non affichés | S'inscrire comme visiteur, **pas** comme « partenaire RTE ». Aide : rte-hotline@rte-france.com | Oui |
+| H9 | **Annuaire Santé** | <https://portal.api.esante.gouv.fr/> → « Créez un compte » | À vérifier à l'écran | Clé pour l'[API en libre accès](https://portal.api.esante.gouv.fr/catalog/api/962f412b-e08e-4ee7-af41-2be08eeee7f6) | « Ouvert avec un compte » (data.gouv.fr) ; prix non affiché | Créer une application et l'abonner à « API FHIR Annuaire Santé » | Accueil et fiche : oui ; formulaire non vu |
+| H10 | **ORIAS** (courtiers) | <https://www.orias.fr/webService/inscription> | Dénomination, SIREN, n° ORIAS, nom, adresse, téléphone, adresse électronique | Accès au « Web Service » du registre | Non affichés | Remplir **sans inventer de n° ORIAS**. Si ce champ bloque, écrire à contact@orias.fr, objet « Accès au Web Service ORIAS pour un éditeur sans n° ORIAS » | Oui ; caractère obligatoire du n° ORIAS à vérifier |
+| H11 | **Hiboutik** (caisse) | <https://www.hiboutik.com/> → « Ouvrez un compte gratuit » | À vérifier à l'écran | Compte de caisse avec API à activer | « Compte gratuit » | Créer une boutique fictive, puis activer l'API | Oui — [portail](https://dev.hiboutik.com/fr/) |
+| H12 | **Pappers** | <https://moncompte.pappers.fr/api> → « Créer un compte » | Adresse électronique ; suite à vérifier | Compte ; crédits d'essai à vérifier | À vérifier : la page des prix refuse notre outil (403) | Créer le compte, **ne pas acheter de crédits** | Page de connexion : oui |
+| H13 | **TikTok** | <https://developers.tiktok.com/> | Adresse électronique, puis une application | Compte développeur et bac à sable | Application examinée avant ouverture ; délai non affiché | Créer l'application et le « Sandbox », ne pas envoyer en examen | Oui — [aide](https://developers.tiktok.com/docs/en/getting-started-create-an-app) |
+| H14 | **LinkedIn** | <https://www.linkedin.com/developers/apps> | Compte LinkedIn ; page d'entreprise à vérifier | Application ; droits étendus à demander ensuite | Non affichés | Créer l'application, puis lire les [accès à demander](https://learn.microsoft.com/en-us/linkedin/marketing/increasing-access) avec le CTO | Aide : oui ; création non vue |
+
+#### 7.H.2 Un message à envoyer
+
+Commencer par le premier tableau. La colonne « Objet » donne l'objet du message et, parfois, une phrase à ajouter.
+
+**À envoyer en premier**
+
+| N° | Service | Où | Ce qui est demandé | Délai et prix affichés | Objet, et phrase à ajouter | Vérifié |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| H15 | **Mobilic** (transport) | **interfacage@mobilic.beta.gouv.fr** | Expliquer l'usage, puis une visioconférence | Non affichés | « Interfaçage d'un logiciel de gestion avec Mobilic ». Ajouter : « Nous souhaitons un premier rendez-vous en visioconférence. » L'[habilitation](https://datapass.api.gouv.fr/demandes/api-mobilic/nouveau) vient **à la fin** | Oui — [étapes](https://developers.mobilic.beta.gouv.fr/processus-dinterfacage) |
+| H16 | **OPCO — API Convergence** (apprentissage) | [Contacts techniques de chaque OPCO](https://www.cfadock.fr/portail_developpeur/Contacts) : **un message par OPCO**. Question générale : contact@cfadock.fr | Non affiché ; en pratique, la clé est donnée à un CFA (à confirmer). Compte : Documentation libre ; clé non | Non affichés | « Raccordement d'un éditeur à l'API Convergence : accès de recette ». Commencer par AKTO, Atlas, Opco EP, OPCO 2i, dont les adresses sont sur la page | Oui — [portail](https://www.cfadock.fr/portail_developpeur) |
+| H17 | **Enedis — Data Connect** | <https://datahub-enedis.fr/services-api/data-connect/> → « Souscrire » (connexion obligatoire). Questions : [formulaire](https://datahub-enedis.fr/services-api/contacter-le-service-api/) | Un compte, puis un **contrat à signer** → CTO. Compte : oui. Service : non | Mise en production : réponse sous 10 jours ouvrés, selon le [modèle de contrat](https://www.enedis.fr/media/1924/download). Prix non trouvé | « Data Connect : bac à sable pour un éditeur ». Demander aussi les pièces à fournir | Pages publiques : oui. Souscription : à vérifier, connexion exigée |
+| H18 | **GRDF ADICT** (gaz) | Compte « Entreprise » sur grdf.fr → « Faire une demande de contrat ». Questions : **equipe-grdf-adict@grdf.fr** | Compte, formulaire, **contrat à signer** → CTO. Compte : oui. Service complet : après signature et validation | Délai non affiché ; « service non facturé » ; contrat d'un an renouvelable | « API GRDF ADICT : accès pour un éditeur de logiciel ». Le [kit bac à sable](https://sites.grdf.fr/web/portail-api-grdf-adict/documentation-bas-%C3%A0-sable) est une copie figée | Oui — [FAQ](https://sites.grdf.fr/web/portail-api-grdf-adict/faq) |
+| H19 | **RDV Service Public** | <https://rdv.numerique.gouv.fr/contact> | L'adresse de retour de notre application ; entreprise acceptée « sous condition » | Non affichés | « API RDV Service Public : application OAuth d'essai ». Ajouter : « Adresse de retour : [à demander à Claude]. » | Oui — [API](https://rdv.numerique.gouv.fr/api-docs/index.html). Rôle à choisir : à vérifier à l'écran |
+
+**Paie, comptabilité, facture électronique, banque**
+
+| N° | Service | Où | Ce qui est demandé | Délai et prix affichés | Objet, et phrase à ajouter | Vérifié |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| H20 | **Silae** | [Formulaire partenaires](https://www.silae.fr/contacter-silae/partenaires/) · 04 42 50 96 07 | Nom, adresse professionnelle, téléphone, fonction, société, **SIRET**, code postal | Non affichés | « Partenariat éditeur et environnement de test de l'API ». Profil le plus proche : intégrateur ; écrire « éditeur » dans le message | Oui — [API](https://www.silae.fr/api-silae/) |
+| H21 | **MyUnisoft** | [Devenir éditeur partenaire](https://myu.fr/cabinet-comptable/programme-editeurs-partenaires/) → « Devenez partenaire ». Sinon commercial@myunisoft.fr, 01 87 44 95 80 | Convention de partenariat → CTO ; champs à vérifier à l'écran | Non affichés | « Éditeur partenaire : clé d'API et environnement de test » | Page : oui |
+| H22 | **Sage 50 et 100** | <https://www.sage.com/fr-fr/partenaires/partenaires-technologiques/> | À vérifier à l'écran | Aucun prix français trouvé | « Éditeur : accès développeur Sage 50 et Sage 100 France ». Préciser **France** | **À vérifier à l'écran** : le site refuse notre outil (403) |
+| H23 | **Tiime** | <https://www.tiime.fr/partenaires> (« Partenariat technologique ») · contact@tiime.fr | Clientèle, programme, nombre de clients, téléphone | Non affichés | « Partenariat technologique : accès à l'API » | Oui |
+| H24 | **Docoon** | <https://docoon.com/partenaires/?get=Éditeurs> → « Devenir partenaire » · contact@docoon.com | À vérifier à l'écran | Non affichés | « Éditeur partenaire : bac à sable de l'API » | Oui |
+| H25 | **Esker** | **eskerfranceallianceteam@esker.com** | Non affiché | Non affichés | « Éditeur : partenariat technologique et accès à l'API » | Oui — [page](https://www.esker.com/fr/le-partenariat-avec-esker/devenir-partenaire/) |
+| H26 | **Generix** | <https://www.generixgroup.com/fr/contact> · info@generixgroup.com | À vérifier à l'écran | Non affichés | « Éditeur : API de la plateforme agréée et environnement de test » | Oui ; aucune page pour éditeurs trouvée |
+| H27 | **Libeo** | <https://libeo.io/contactez-nous> → « Nous écrire » | À vérifier à l'écran. Compte client : oui (« 4 minutes »). API : non trouvée | Non affichés | « Éditeur : existe-t-il une API ouverte ? » | Oui |
+| H28 | **iPaidThat** | <https://www.ipaidthat.io/> | À vérifier | À vérifier | « Éditeur : accès à l'API » | **À vérifier à l'écran** : connexion coupée |
+| H29 | **Agicap** | <https://agicap.com/fr/contactez-nous/> | À vérifier à l'écran | Non affichés | « Éditeur : intégration avec Agicap et accès à l'API » | Oui ; programme visible réservé aux revendeurs et intégrateurs |
+| H30 | **Mangopay** | <https://mangopay.com/contact> | À vérifier à l'écran | Non affichés | « Developer access: API reference and sandbox » | Oui |
+| H31 | **Lyra** | <https://docs.lyra.com/fr/> | À vérifier. Compte : Documentation libre ; compte de test à vérifier | À vérifier | « Boutique de test pour un éditeur » | Documentation : oui. Contact **à vérifier à l'écran** : lyra.com refuse notre outil (403) |
+| H32 | **Monext** | **partnership@monext.com** · [contact](https://www.monext.com/contact) | Non affiché | Non affichés | « Éditeur : identifiants du bac à sable Retail API » | Oui — [doc](https://api-docs.retail.monext.com/reference/getting-started-with-your-api) |
+| H33 | **Shine** | [Formulaire partenaires](https://www.shine.fr/devenir-partenaire/#Form-Demande-Partenariat) | Quelques questions, à vérifier à l'écran | « Retour sous quelques jours » ; prix non affiché | « Éditeur : intégration produit, API » | Oui |
+
+**Ressources humaines**
+
+| N° | Service | Où | Ce qui est demandé | Délai et prix affichés | Objet, et phrase à ajouter | Vérifié |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| H34 | **Skello** | <https://www.skello.io/landing/demo-partner> · hello@skello.io | À vérifier à l'écran | Non affichés | « Partenariat éditeur de logiciel : accès à l'API » | Page partenaires : oui ; formulaire non ouvert |
+| H35 | **Nibelis** | <https://nibelis.com/programme-partenaires-nibelis/> → « Je souhaite devenir partenaire » · contact@nibelis.com | À vérifier à l'écran | Non affichés | « Programme partenaires, éditeur : accès à l'API » | Oui |
+| H36 | **Eurécia** | <https://www.eurecia.com/contacts> · contact@eurecia.com | À vérifier à l'écran | Non affichés | « Éditeur : accès de test à l'API » | Page partenaires : oui ; page contact non ouverte |
+| H37 | **Kelio** | <https://www.kelio.com/fr/contact.html> | Nom, société, effectif… | Non affichés | « Éditeur : connexion avec Kelio, accès à l'API » | Oui ; aucune page pour éditeurs trouvée |
+| H38 | **Combo** | <https://www.combohr.com/fr/partenaires> | À vérifier | À vérifier | « Éditeur : accès à l'API » | **À vérifier à l'écran** : page refusée à notre outil (405) |
+| H39 | **Swile** | <https://www.swile.co/contact> | À vérifier à l'écran | Non affichés | « Éditeur de logiciel RH : connexion avec Swile » | Page ouverte, contenu non affiché |
+| H40 | **Edenred** | <https://www.edenred.fr/contactez-nous> | À vérifier à l'écran | Non affichés | « Éditeur de logiciel RH : connexion avec Edenred » | Page ouverte ; formulaire non vu |
+
+**Commerce, restauration, beauté**
+
+| N° | Service | Où | Ce qui est demandé | Délai et prix affichés | Objet, et phrase à ajouter | Vérifié |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| H41 | **Zelty** | [Become a Zelty Partner](https://zelty.notion.site/Become-a-Zelty-Partner-25c9c28d925180d6bfa4e24c03484930). Questions : tech@zelty.fr | Présentation de la solution, type d'intégration, contact technique | Non affichés | Cocher « Autonomous integration possible » | Oui — [étapes](https://zelty.notion.site/How-Partnerships-work-at-Zelty-3179c28d9251800291cdc4bf5f5bb930) |
+| H42 | **Zenchef** | <https://www.zenchef.com/fr/integrations#form-partner> | Nom, adresse, téléphone, entreprise, catégorie, message | Non affichés | « Éditeur : intégration des réservations, accès de test » | Oui |
+| H43 | **L'Addition** | <https://www.laddition.com/fr/devenir-partenaire-laddition> (bas de page) | Nom, entreprise, téléphone, adresse, ville, pays | Non affichés ; sélection sur critères | « Éditeur : accès à l'API de caisse » | Oui |
+| H44 | **Cashpad** | <https://www.cashpad.io/integrations> → « Demander une démo » | À vérifier à l'écran | Non affichés | « Éditeur : intégration par l'API » | Oui ; aucun contact éditeur trouvé |
+| H45 | **TheFork** | <https://docs.thefork.io/B2B-API/introduction> : contact à trouver sur la page | Contrat ; identifiants remis par TheFork | Non affichés | « B2B API access for a software editor » | Oui ; adresse de contact non trouvée |
+| H46 | **Mirakl** | <https://www.mirakl.com/fr-FR/contact> | Nom, adresse, poste, rôle, entreprise, chiffre d'affaires, besoin, pays | Non affichés | « Partenaire technologique : environnement de test ». Notion de [partenaire](https://www.mirakl.com/company/partners/technology/) | Oui |
+| H47 | **Cdiscount (Octopia)** | Ticket au **centre d'aide Octopia**, depuis <https://developer.octopia-io.net/aggregator-registration/> | Le nom voulu pour le `clientId` | **Formulaire suspendu après un incident de sécurité** | « Get credentials to build your own connection » | Oui ; lien du centre d'aide à relever à l'écran |
+| H48 | **leboncoin** | <https://leboncoinsolutionspro.fr/nous-contacter/> | À vérifier à l'écran | Non affichés | « Éditeur : passerelle de dépôt d'annonces » | Oui ; aucune page pour éditeurs trouvée |
+| H49 | **ManoMano** | <https://www.manomano.fr/> | À vérifier | À vérifier | « Éditeur : accès à l'API vendeurs » | **À vérifier à l'écran** : le site refuse notre outil (403) |
+| H50 | **Amazon** | <https://developer-docs.amazon/sp-api/docs/sp-api-registration-overview> | À lire avec le CTO : inscription développeur | Non relevés | Aucun message : inscription en ligne | Page ouverte, conditions non dépouillées |
+| H51 | **Planity** | <https://info.planity.com/devenez-partenaire> | Page prévue pour les **salons**, pas pour les éditeurs | Non affichés | « Éditeur, et non salon : avez-vous une API ? » | Oui ; aucun contact éditeur trouvé |
+
+**Immobilier, bâtiment, automobile, assurance**
+
+| N° | Service | Où | Ce qui est demandé | Délai et prix affichés | Objet, et phrase à ajouter | Vérifié |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| H52 | **Hektor (La Boîte Immo)** | **partenariats@la-boite-immo.com** · 0812 05 00 11 | Non affiché | « Sous 24 h » (demandes commerciales) ; prix non affiché | « Éditeur : passerelle et API Hektor, compte de test » | Oui — [contact](https://www.la-boite-immo.com/contact) |
+| H53 | **Modelo et Netty** | <https://www.modelo.fr/contact/> (netty.fr y renvoie) | À vérifier à l'écran | Non affichés | « Éditeur : accès à l'API Netty et Modelo » | Page ouverte, formulaire non affiché |
+| H54 | **Apimo** | **support@apiwork.com** · [documentation](https://apimo.com/api/webservice) | Non affiché. Compte : Documentation libre ; identifiants non | Non affichés | « Partenaire : identifiants de test pour l'API v3 » | Oui |
+| H55 | **Périclès** | <https://www.pericles.fr/> | À vérifier | À vérifier | « Éditeur : accès à la passerelle » | **À vérifier à l'écran** : connexion coupée |
+| H56 | **PlanRadar** | <https://www.planradar.com/fr/contact/> | À vérifier à l'écran. Compte : API annoncée « ouverte » ; compte d'essai à vérifier | Non affichés | « Éditeur : compte de test avec accès API » | Oui |
+| H57 | **Finalcad** (Orisha) | <https://www.orisha.com/fr/construction/contact> | À vérifier à l'écran | Non affichés | « Éditeur : accès à l'API Finalcad » | Contact : oui ; page API refusée (403) |
+| H58 | **Archireport** | <https://www.archireport.com/contact> · contact@archireport.com | Nom, adresse, téléphone, message | Non affichés | « Éditeur : existe-t-il une API ? » | Oui |
+| H59 | **Extrabat** | <https://www.extrabat.com/contact/> → « Nous écrire » · contact@extrabat.com | À vérifier à l'écran | Non affichés | « Projet d'intégration API » (motif prévu par la page) | Oui |
+| H60 | **Batappli** | <https://www.batappli.fr/contactez-nous> · client@systemlog.fr | Nom, société, téléphone, adresse, message | Non affichés | « Éditeur : existe-t-il une API ? » | Oui |
+| H61 | **Obat** | <https://www.obat.fr/partenariats/> → « Prendre rendez-vous » | À vérifier à l'écran. Compte : Essai gratuit du logiciel ⏳ : ne pas l'ouvrir | « Gratuit et sans engagement » pour l'échange | « Partenaire technologique : accès à l'API » | Oui |
+| H62 | **Tolteck** | <https://www.tolteck.com/fr-fr/devenez-partenaire-tolteck/> | Page d'affiliation commerciale | Non affichés | « Éditeur, pas affilié : existe-t-il une API ? » | Oui ; aucun contact éditeur trouvé |
+| H63 | **Graneet** | <https://www.graneet.com/fr/demo> | À vérifier à l'écran | Non affichés | « Éditeur : accès à l'API » | Pages partenaires et intégrations : oui ; formulaire non ouvert |
+| H64 | **Praxedo** | <https://www.praxedo.fr/> | À vérifier | À vérifier | « Éditeur : compte de test API » | **À vérifier à l'écran** : le site refuse notre outil (403) |
+| H65 | **DARVA** | <https://www.darva.com/fr/contact/> | Service, nom, adresse, message ; homologation possible | Non affichés | « Éditeur : raccordement et homologation, étapes et prix » | Oui |
+| H66 | **Fiducial** (garages) | <https://www.fiducial.fr/> | À vérifier | À vérifier | « Éditeur : connexion avec votre logiciel de garage » | **À vérifier à l'écran** : site en maintenance (503) |
+| H67 | **Solware Auto** | <https://www.solware.fr/contactez-nous/> · 04 72 52 70 70. Ne pas écrire à technique@ (réservée aux pannes) | À vérifier à l'écran | Non affichés | « Éditeur : échanges de données avec winmotor2, WM cloud et autogest » | Oui |
+| H68 | **Infopro Digital (GTA Pro)** | <https://www.infopro-digital-automotive.com/fr/contact/> → « Autre demande » · 01 46 99 24 76 | À vérifier à l'écran | Non affichés | « Éditeur : connexion avec GTA Pro » | Oui |
+| H69 | **Modulr** (courtiers) | <https://modulr.fr/contact/> · 09 72 39 40 00 | Nom, **cabinet, n° ORIAS**, adresse, effectif | Non affichés | Nous ne sommes pas un cabinet : **appeler** et demander le contact des éditeurs | Oui |
+| H70 | **Lya Protect** | **commerce@lyaprotect.com** | Non affiché | Non affichés | « Éditeur : intégration à votre marketplace, accès API » | Oui |
+
+**Santé, droit, collectivités, agriculture, relation client**
+
+| N° | Service | Où | Ce qui est demandé | Délai et prix affichés | Objet, et phrase à ajouter | Vérifié |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| H71 | **Doctolib** | <https://info.doctolib.fr/partenaires/> → « Devenir partenaire » | Entreprise, nom, adresse, code postal, portable | Non affichés | « Éditeur : demande d'accès à la Partner API ». Page surtout faite pour des prestataires : demander le bon service | Oui ; aucun contact propre aux éditeurs trouvé |
+| H72 | **Septeo** (Secib, Genapi, Ypareo, Hospitality) | <https://www.septeo.com/fr#contact> · **contact@septeo.com** | Nom, adresse, téléphone, métier, message | Non affichés | « Éditeur : accès API pour Secib, Genapi, Ypareo et Hospitality ». Demander **un interlocuteur pour les quatre** | Oui |
+| H73 | **Libriciel** | <https://www.libriciel.fr/nous-contacter/> · contact@libriciel.coop · 04 67 65 96 44 | Nom, fonction, structure, code postal, téléphone | Non affichés | « Éditeur : API et plateforme de test ». Objet du formulaire : « Demande d'information » | Oui |
+| H74 | **MesParcelles** | <https://mesparcelles.fr/contact> | Adresse, téléphone, nom, **département**, message | Non affichés | « Éditeur : échange de données avec MesParcelles ». Indiquer le département du siège | Oui ; aucune page sur l'API trouvée |
+| H75 | **Sarbacane** (devenu Positive User) | <https://www.user.com/fr/sarbacane> → « Nous contacter » | À vérifier à l'écran. Compte : Essai gratuit ⏳ : ne pas l'ouvrir | Durée non relevée | « Éditeur : compte de test avec API » | Oui |
+| H76 | **Plezi** | <https://www.plezi.co/fr/> | À vérifier | À vérifier | « Éditeur : accès à l'API » | **À vérifier à l'écran** : le site refuse notre outil (403) |
+| H77 | **Kaspr** | <https://www.kaspr.io/api> → « View API docs » | À vérifier à l'écran. Compte : « Get started for free » ; API à vérifier | Compte gratuit annoncé | « Developer: test access to the API » | Page : oui ; documentation injoignable |
+| H78 | **Axeptio** | <https://support.axeptio.eu/fr/> | À vérifier à l'écran | À vérifier | « Éditeur : accès développeur à l'API » | Aide ouverte ; portail développeur injoignable |
+
+#### 7.H.3 Ne rien ouvrir, ne rien envoyer : au CTO de décider
+
+Client obligatoire, contrat payant, données de santé ou plan séparé.
+
+| N° | Service | Où | Condition | Que demander, si le CTO est d'accord |
+| :-: | :--- | :--- | :--- | :--- |
+| H79 | **Cegid** (Loop, Quadra, Talentsoft) | <https://developers.cegid.com/> | Documentation libre. Clé : compte client Cegid et **référent Cegid** | Par un cabinet client ou le référent : « Clé d'abonnement à l'API Loop pour un éditeur » |
+| H80 | **SEKUR** (sécurité privée) | <https://sekur.fr/sekur-connect/api/> · [contact](https://sekur.fr/contact/) | Seul le **propriétaire d'une agence cliente** crée une clé | Trouver une agence cliente volontaire, ou demander : « Compte de démonstration pour un éditeur » |
+| H81 | **Leboncoin Auto (Argus)** | <https://developer.leboncoin.auto/> : service commercial | **Contrat annuel**, même pour le compte de test | « Prix du contrat annuel et du compte de test » |
+| H82 | **Diabolocom** | **sales@diabolocom.com** | API réservée aux clients ; documentation lisible | « Éditeur : compte de démonstration avec API » |
+| H83 | **Pharmagest** | <https://pharmagest.com/contactez-nous/> | Données de santé : décision à prendre avant tout contact | « Éditeur : connexion avec id. » |
+| H84 | **Vega** (CGM) | <https://www.vega-logiciel.fr/les-services-vega/contactez-nous/> · bienvenue@vega-logiciel.fr | Données de santé : décision à prendre avant tout contact | « Éditeur : échanges de données avec Vega ». Ne pas confondre avec vega-info.fr, un autre éditeur |
+| H85 | **net-entreprises** (DSN, DPAE) | <https://www.net-entreprises.fr/tableau-de-bord-editeurs/> · [API DSN](https://www.net-entreprises.fr/declaration/api-dsn/) | Plan séparé, à lancer par le CTO | **Ne rien envoyer** : plan séparé, à lancer par le CTO |
+| H86 | **Urssaf — Tierce déclaration** | habilitation-api@urssaf.fr | Plan séparé, à lancer par le CTO | **Ne rien envoyer** : plan séparé, à lancer par le CTO |
 
 ---
 
@@ -725,26 +1034,117 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E19 BambooHR `bamboohr` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 | E20 SurveyMonkey `surveymonkey` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 
-### Vague F — 💶 ✉️ accord du CTO
+### Vague F — 💶 ✉️ demandes à envoyer
 
 | N° | Fait | Date | Rangé dans le gestionnaire | 2FA activée | Données fictives | Remarque (sans secret) |
 | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| F1 PayFit `payfit` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F2 Qonto `qonto` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F3 Urssaf — Tiers de prestation (avance immédiate) `urssaf_tiers_prestation` | ☐ | | ☐ | ☐ | — | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F4 Lucca `lucca` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F5 Factorial `factorial` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F6 Spendesk `spendesk` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F7 HelloAsso `helloasso` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F8 QuickBooks `quickbooks` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F9 Procore `procore` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F10 Inqom `inqom` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F11 Fintecture (paiement par virement) `fintecture` | ☐ | | ☐ | ☐ | — | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F12 Alma (paiement en plusieurs fois) `alma` | ☐ | | ☐ | ☐ | — | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F13 Ankorstore `ankorstore` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F14 Weezevent (billetterie) `weezevent` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F15 Taleez (recrutement) `taleez` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F16 iAdvize `iadvize` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
+| F1 PayFit `payfit` | ☐ | | ☐ | ☐ | ☐ | fermé ; page revue le … ; accord du CTO pour payer ou brancher : ☐ |
+| F2 Qonto `qonto` | ☐ | | ☐ | ☐ | ☐ | compte ouvert le … ; accord du CTO pour payer ou brancher : ☐ |
+| F3 Urssaf — Tiers de prestation (avance immédiate) `urssaf_tiers_prestation` | ☐ | | ☐ | ☐ | — | dossier préparé avec le CTO le … ; accord du CTO pour payer ou brancher : ☐ |
+| F4 Lucca `lucca` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F5 Factorial `factorial` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F6 Spendesk `spendesk` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F7 HelloAsso `helloasso` | ☐ | | ☐ | ☐ | ☐ | compte ouvert le … ; accord du CTO pour payer ou brancher : ☐ |
+| F8 QuickBooks `quickbooks` | ☐ | | ☐ | ☐ | ☐ | compte ouvert le … ; accord du CTO pour payer ou brancher : ☐ |
+| F9 Procore `procore` | ☐ | | ☐ | ☐ | ☐ | compte ouvert le … ; accord du CTO pour payer ou brancher : ☐ |
+| F10 Inqom `inqom` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F11 Fintecture (paiement par virement) `fintecture` | ☐ | | ☐ | ☐ | — | compte ouvert le … ; accord du CTO pour payer ou brancher : ☐ |
+| F12 Alma (paiement en plusieurs fois) `alma` | ☐ | | ☐ | ☐ | — | compte ouvert le … ; accord du CTO pour payer ou brancher : ☐ |
+| F13 Ankorstore `ankorstore` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F14 Weezevent (billetterie) `weezevent` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F15 Taleez (recrutement) `taleez` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F16 iAdvize `iadvize` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+
+### Vague H — accès pour les prochains connecteurs
+
+| N° | Fait ou envoyé le | Relance le | Réponse le | Réponse en un mot (accepté, refusé, prix, rendez-vous) | Rangé dans le coffre |
+| :-: | :-: | :-: | :-: | :--- | :-: |
+| H1 France Travail |  | | | | ☐ |
+| H2 La Poste |  | | | | ☐ |
+| H3 Météo-France |  | | | | ☐ |
+| H4 EBP |  | | | | ☐ |
+| H5 AFNOR (facture électronique) |  | | | | ☐ |
+| H6 Iopole (facture électronique) |  | | | | ☐ |
+| H7 Isagri (agriculture) |  | | | | ☐ |
+| H8 RTE (électricité) |  | | | | ☐ |
+| H9 Annuaire Santé |  | | | | ☐ |
+| H10 ORIAS (courtiers) |  | | | | ☐ |
+| H11 Hiboutik (caisse) |  | | | | ☐ |
+| H12 Pappers |  | | | | ☐ |
+| H13 TikTok |  | | | | ☐ |
+| H14 LinkedIn |  | | | | ☐ |
+| H15 Mobilic (transport) |  | | | | ☐ |
+| H16 OPCO — API Convergence (apprentissage) |  | | | | ☐ |
+| H17 Enedis — Data Connect |  | | | | ☐ |
+| H18 GRDF ADICT (gaz) |  | | | | ☐ |
+| H19 RDV Service Public |  | | | | ☐ |
+| H20 Silae |  | | | | ☐ |
+| H21 MyUnisoft |  | | | | ☐ |
+| H22 Sage 50 et 100 |  | | | | ☐ |
+| H23 Tiime |  | | | | ☐ |
+| H24 Docoon |  | | | | ☐ |
+| H25 Esker |  | | | | ☐ |
+| H26 Generix |  | | | | ☐ |
+| H27 Libeo |  | | | | ☐ |
+| H28 iPaidThat |  | | | | ☐ |
+| H29 Agicap |  | | | | ☐ |
+| H30 Mangopay |  | | | | ☐ |
+| H31 Lyra |  | | | | ☐ |
+| H32 Monext |  | | | | ☐ |
+| H33 Shine |  | | | | ☐ |
+| H34 Skello |  | | | | ☐ |
+| H35 Nibelis |  | | | | ☐ |
+| H36 Eurécia |  | | | | ☐ |
+| H37 Kelio |  | | | | ☐ |
+| H38 Combo |  | | | | ☐ |
+| H39 Swile |  | | | | ☐ |
+| H40 Edenred |  | | | | ☐ |
+| H41 Zelty |  | | | | ☐ |
+| H42 Zenchef |  | | | | ☐ |
+| H43 L'Addition |  | | | | ☐ |
+| H44 Cashpad |  | | | | ☐ |
+| H45 TheFork |  | | | | ☐ |
+| H46 Mirakl |  | | | | ☐ |
+| H47 Cdiscount (Octopia) |  | | | | ☐ |
+| H48 leboncoin |  | | | | ☐ |
+| H49 ManoMano |  | | | | ☐ |
+| H50 Amazon |  | | | | ☐ |
+| H51 Planity |  | | | | ☐ |
+| H52 Hektor (La Boîte Immo) |  | | | | ☐ |
+| H53 Modelo et Netty |  | | | | ☐ |
+| H54 Apimo |  | | | | ☐ |
+| H55 Périclès |  | | | | ☐ |
+| H56 PlanRadar |  | | | | ☐ |
+| H57 Finalcad (Orisha) |  | | | | ☐ |
+| H58 Archireport |  | | | | ☐ |
+| H59 Extrabat |  | | | | ☐ |
+| H60 Batappli |  | | | | ☐ |
+| H61 Obat |  | | | | ☐ |
+| H62 Tolteck |  | | | | ☐ |
+| H63 Graneet |  | | | | ☐ |
+| H64 Praxedo |  | | | | ☐ |
+| H65 DARVA |  | | | | ☐ |
+| H66 Fiducial (garages) |  | | | | ☐ |
+| H67 Solware Auto |  | | | | ☐ |
+| H68 Infopro Digital (GTA Pro) |  | | | | ☐ |
+| H69 Modulr (courtiers) |  | | | | ☐ |
+| H70 Lya Protect |  | | | | ☐ |
+| H71 Doctolib |  | | | | ☐ |
+| H72 Septeo (Secib, Genapi, Ypareo, Hospitality) |  | | | | ☐ |
+| H73 Libriciel |  | | | | ☐ |
+| H74 MesParcelles |  | | | | ☐ |
+| H75 Sarbacane (devenu Positive User) |  | | | | ☐ |
+| H76 Plezi |  | | | | ☐ |
+| H77 Kaspr |  | | | | ☐ |
+| H78 Axeptio |  | | | | ☐ |
+| H79 Cegid (Loop, Quadra, Talentsoft) | décision du CTO : ☐ | | | | ☐ |
+| H80 SEKUR (sécurité privée) | décision du CTO : ☐ | | | | ☐ |
+| H81 Leboncoin Auto (Argus) | décision du CTO : ☐ | | | | ☐ |
+| H82 Diabolocom | décision du CTO : ☐ | | | | ☐ |
+| H83 Pharmagest | décision du CTO : ☐ | | | | ☐ |
+| H84 Vega (CGM) | décision du CTO : ☐ | | | | ☐ |
+| H85 net-entreprises (DSN, DPAE) | décision du CTO : ☐ | | | | ☐ |
+| H86 Urssaf — Tierce déclaration | décision du CTO : ☐ | | | | ☐ |
 
 ---
 

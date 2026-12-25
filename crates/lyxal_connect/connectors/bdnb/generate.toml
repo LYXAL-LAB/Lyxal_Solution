@@ -100,6 +100,13 @@ en = "Name autocompletion"
 [rate_limit]
 per_second = 2
 level = "installation"
+wait = { header = "x-rate-limit-reset", unit = "unix_milliseconds" }
+
+[pagination]
+# Accès sans compte : 10 lignes au plus par réponse, quelle que soit la taille demandée (mesuré le
+# 2026-12-24) ; la liste se termine sur une page vide (lot F5)
+size_max = 10
+short_pages = true
 
 # Essai : table des fournisseurs de données (courte, aucune entrée)
 [test]

@@ -43,6 +43,12 @@ désignée, si l'opération est paginée d'après sa propre description, ou si l
 l'enveloppe de la liste (`[output] envelope`) ; sinon elle est rendue entière. Une pagination par
 rang sans liste désignée arrête la génération (CONNECTORS.md §11).
 
+Forme et bornes (lot F5) : une réponse de succès est du JSON, sauf forme décrite autre (texte,
+fichier) ou absente (`output.format`, `[output] undescribed`, `[output.formats]`) ; une liste par
+rang ne déclare sa taille de page que si son maximum est connu (`[pagination] size_max`,
+`short_pages`, `max_rank`) ; `[paths] double_encode` nomme les paramètres de chemin encodés deux
+fois au besoin.
+
 Régénération : la version lue de la spécification est notée ; un écart (opération ajoutée,
 retirée, modifiée) est affiché et noté dans le rapport, et la version du connecteur augmente :
 une opération retirée ou une entrée obligatoire ajoutée est une rupture (version majeure ; en
@@ -3182,23 +3188,30 @@ def json_api_envelope(shape: dict, flat: dict, template: bool = False) -> dict:
     return {"data": data}
 
 
-def binary_media(operation: dict) -> str | None:
-    """« content » pour une opération dont la réponse de succès n'est décrite qu'en contenu binaire
-    (PDF, application/octet-stream, image, archive : bulletin de paie, export) : rendue
-    `{ size, content_type, content_base64 }` par Rust, cas enregistré servi en binaire
-    (`[output] binary = true`, lot C1)."""
+# Formes du corps d'une réponse 2xx (`output.format`, lot F5) ; `json` : aucune déclaration
+RESPONSE_FORMATS = ("json", "text", "binary", "any")
+
+
+def described_format(spec: "Spec", operation: dict) -> str:
+    """Forme du corps d'une réponse de succès d'après la description : `json` ; `text` (CSV, XML,
+    texte) ou `binary` (PDF, image, classeur, archive) si aucun contenu JSON n'est décrit ; `any` si
+    la description annonce un succès sans dire ce qu'il porte (jamais une page HTML). Une opération
+    lue dans un document Discovery, un schéma GraphQL ou une description Stone ne rend que du JSON
+    ou rien."""
+    if any(key in operation for key in ("x-lyxal-discovery-id", "x-lyxal-graphql", "x-lyxal-rpc")):
+        return "json"
     responses = operation.get("responses") or {}
-    for code in ("200", "201", "202", "203", "2XX", "2xx"):
-        response = responses.get(code)
-        if not isinstance(response, dict) or "$ref" in response:
-            continue
-        kinds = [k.split(";")[0].strip().lower() for k in (response.get("content") or {})]
-        if not kinds:
-            return None
-        textual = [k for k in kinds if k.endswith(("json", "xml")) or k.startswith("text/")
-                   or k in ("application/x-www-form-urlencoded", "*/*")]
-        return None if textual else "content"
-    return None
+    codes = [c for c in responses if re.fullmatch(r"2(\d\d|XX|xx)", str(c))]
+    if codes and {str(c) for c in codes} <= {"204", "205"}:
+        return "json"
+    kinds = set()
+    for code in codes:
+        kinds |= {k.split(";")[0].strip().lower() for k in (spec.resolve(responses[code]).get("content") or {})}
+    if not kinds:
+        return "any"
+    if any(k.endswith("json") or k == "*/*" for k in kinds):
+        return "json"
+    return "text" if all(k.startswith("text/") or k.endswith("xml") for k in kinds) else "binary"
 
 
 def success_response(spec: Spec, operation: dict) -> tuple[dict, dict]:
@@ -3375,6 +3388,13 @@ class Generator:
         # Listes trouvées par output() ({ opération : (propriété, propriétés de la réponse) }) et
         # opérations paginées sans liste désignée (lot F3)
         self.listed_properties: dict[str, tuple[str, dict]] = {}
+        # Paramètres de chemin encodés deux fois au besoin ([paths] double_encode, lot F5 : Zoom)
+        self.double_encoded = set((self.settings.get("paths") or {}).get("double_encode") or [])
+        self.double_encoded_used: set[str] = set()
+        # Succès dont la description ne dit pas le contenu (output.format any)
+        self.undescribed: list[str] = []
+        # Listes dont la taille de page n'a pas de maximum connu, ou n'est pas tenue par le service
+        self.unsized: list[str] = []
         self.unlisted: list[str] = []
         document, self.spec_kind = read_spec(spec_path, settings)
         self.spec = Spec(document)
@@ -3506,6 +3526,7 @@ class Generator:
         self.spec.list_lengths = list_lengths
         self.brackets_used: set[str] = set()
         self.commas_used: set[str] = set()
+        self.commas_unset: set[str] = set()
         merge_alternatives = (settings.get("inputs") or {}).get("merge_alternatives", False)
         if not isinstance(merge_alternatives, bool) and merge_alternatives != "all":
             raise GenerateError('[inputs] merge_alternatives : booléen ou "all" attendu')
@@ -3783,11 +3804,6 @@ class Generator:
                     excluded.append((key, str(raw["x-lyxal-exclude"]), "automatique"))
                     continue
                 operation = Operation(key, method, real_path, item, self.spec, self.operation_base_path(raw, base_path), self.fixed_path_params())
-                if operation.media is None and (self.settings.get("output") or {}).get("binary"):
-                    # Réponse décrite en contenu binaire seulement ([output] binary) : sortie binaire
-                    operation.media = binary_media(raw)
-                    if operation.media:
-                        self.ctx.note("output", f"{key} : réponse binaire, rendue {{ size, content_type, content_base64 }}")
                 effect = (self.settings.get("effects") or {}).get(key)
                 if effect is not None:
                     # Effet imposé par les réglages ([effects]) : requête POST qui ne fait que lire
@@ -4628,6 +4644,7 @@ class Generator:
     def declare(self, name: str, operation: Operation, service: str, oauth_schemes: set[str], secret_header: str | None) -> tuple[dict, dict]:
         """Déclaration d'une opération et son modèle (champs d'entrée, liaisons) pour les cas."""
         where_label = name
+        body_format = self.body_format(name, operation)
         inputs = self.input_names(operation)
         fields: dict = {}
         http: dict = {"method": operation.method.upper()}
@@ -4670,6 +4687,11 @@ class Generator:
         comma_lists = (self.settings.get("inputs") or {}).get("comma_lists") or []
         if comma_lists is not True and (not isinstance(comma_lists, list) or not all(isinstance(n, str) and n for n in comma_lists)):
             raise GenerateError("[inputs] comma_lists : true ou liste de noms de paramètres attendue")
+        # Valeurs admises gardées aussi avec comma_lists = true ([inputs] comma_enums) ; à part, car
+        # les listes de Microsoft Graph ($select) sont trop longues pour un motif
+        comma_enums = (self.settings.get("inputs") or {}).get("comma_enums", False)
+        if not isinstance(comma_enums, bool) or (comma_enums and comma_lists is not True):
+            raise GenerateError("[inputs] comma_enums : booléen, avec comma_lists = true")
         form_objects = bool((self.settings.get("inputs") or {}).get("form_objects"))
         model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed, "comma_lists": set()}
         for parameter in operation.parameters:
@@ -4722,7 +4744,7 @@ class Generator:
                 # Liste écrite « a,b,c » dans un seul paramètre ([inputs] comma_lists ; style form
                 # sans explode : $select, $orderby, $expand de Microsoft Graph) : entrée texte,
                 # jamais un paramètre répété
-                allowed = self.spec.flatten(resolved.get("items") or {})[0].get("enum") if named else None
+                allowed = self.spec.flatten(resolved.get("items") or {})[0].get("enum") if named or comma_enums else None
                 schema = resolved = {"type": "string", "minLength": 1, COMMA_LIST: True}
                 if named:
                     self.commas_used.add(original)
@@ -4732,6 +4754,10 @@ class Generator:
                     schema = resolved = {**schema, "pattern": f"^{one}(?:,{one})*$"}
                 model["comma_lists"].add((where, original))
                 self.ctx.note("inputs", f"{where_label}.{original} : liste sans explode lue comme un texte à virgules")
+            elif where == "query" and original not in bracket_lists and resolved.get("type") == "array" and parameter.get("explode") is False \
+                    and parameter.get("style", "form") == "form":
+                # Un paramètre répété serait mal lu (souvent sa dernière valeur seule), sans erreur
+                self.commas_unset.add(f"{name}:{original}")
             if where == "query" and original in bracket_lists and resolved.get("type") != "array":
                 # « Une valeur ou une liste » (lot C9 a, ActiveCampaign : filters[stage]) : la
                 # liste, que le service lit sous `nom[]`, couvre la valeur seule
@@ -4949,6 +4975,15 @@ class Generator:
         declaration["input"] = {"fields": fields, "unknown_keys": "reject"}
         declaration["http"] = http
         output, pagination = self.shape(name, operation, inputs)
+        self.bound_pages(name, pagination, fields)
+        for kind, text in operation.segments:
+            # Identifiant à encoder deux fois quand il porte un « / » gênant ([paths]
+            # double_encode) ; un entier n'en porte jamais
+            if kind == "param" and text in self.double_encoded and ("path", text) in inputs:
+                self.double_encoded_used.add(text)
+                bound = inputs[("path", text)]
+                if fields[bound]["pipeline"][0]["rule"] != "integer":
+                    http["path"] = [{"double_encode": s} if s == f"input.{bound}" else s for s in http["path"]]
         self.check_listed(name, operation, pagination, output)
         self.drop_contrary(name, pagination, fields, http, model)
         redact = self.redaction(name, operation)
@@ -4958,8 +4993,11 @@ class Generator:
             # Freshdesk, qui refusent la onzième page)
             declaration["max_pages"] = int(pagination.pop("max_pages", None) or self.settings.get("connector", {}).get("max_pages", 50))
         errors = self.errors(name, operation)
-        if output or redact:
-            declaration["output"] = {**(output or {}), **({"redact": redact} if redact else {})}
+        if redact and body_format == "any":
+            body_format = "json"  # secrets à retirer : lisible en JSON, sinon refusée
+        if output or redact or body_format != "json":
+            declaration["output"] = {**(output or {}), **({"redact": redact} if redact else {}),
+                                     **({"format": body_format} if body_format != "json" else {})}
         declaration["errors"] = errors
         if idempotency and operation.effect == "write":
             declaration["idempotency_header"] = idempotency
@@ -4968,6 +5006,55 @@ class Generator:
                       "errors": errors, "idempotency": declaration.get("idempotency_header"),
                       "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
         return declaration, model
+
+    def body_format(self, name: str, operation: Operation) -> str:
+        """Forme du corps d'une réponse de succès (`output.format`, lot F5) : celle des réglages
+        (`[output.formats]` par opération, `[output] undescribed` pour les succès dont la description
+        ne dit pas le contenu), sinon celle de la description."""
+        settings = self.settings.get("output", {})
+        if operation.media in ("download", "content"):
+            found = "binary"
+        else:
+            found = described_format(self.spec, operation.raw)
+            if found == "any":
+                found = settings.get("undescribed", "any")
+            found = (settings.get("formats") or {}).get(name, found)
+        if found not in RESPONSE_FORMATS:
+            raise GenerateError(f"[output] formats, undescribed : {found} inconnu ({', '.join(RESPONSE_FORMATS)})")
+        if found == "binary":
+            operation.media = operation.media or "content"
+            self.ctx.note("output", f"{name} : réponse binaire, rendue {{ size, content_type, content_base64 }}")
+        elif found == "text":
+            operation.media = "text"
+            self.ctx.note("output", f"{name} : réponse en texte (output.format)")
+        elif found == "any":
+            self.undescribed.append(name)
+        return found
+
+    def bound_pages(self, name: str, pagination: dict | None, fields: dict) -> None:
+        """Taille et plafond d'une liste par décalage ou par numéro de page (lot F5). Une page plus
+        courte que demandé n'est la dernière que si la taille demandée ne dépasse pas le maximum du
+        service : sans maximum déclaré par la description ni par les réglages (`[pagination]
+        size_max`), ou pour un service qui rend moins que demandé (`short_pages`), la taille n'est pas
+        déclarée et seule une page vide termine la liste. `max_rank` : rang au-delà duquel le
+        service refuse de lire."""
+        settings = self.settings.get("pagination", {})
+        if not pagination or pagination.get("style") not in ("offset_limit", "page_number"):
+            return
+        size = pagination.get("size")
+        if isinstance(size, str) and size.startswith("input."):
+            rule = next((r for r in fields.get(size[len("input."):], {}).get("pipeline", []) if r["rule"] in ("integer", "number")), None)
+            maximum = settings.get("size_max")
+            if maximum is not None and rule is not None and "max_value" not in rule.get("options", {}):
+                rule.setdefault("options", {})["max_value"] = int(maximum)
+            bounded = rule is not None and "max_value" in rule.get("options", {})
+            if not bounded and pagination["style"] == "page_number" and pagination.get("total"):
+                raise GenerateError(f"{name} : pagination par total sans maximum de taille de page (réglages [pagination] size_max)")
+            if (not bounded or settings.get("short_pages")) and not pagination.get("total"):
+                del pagination["size"]
+                self.unsized.append(name)
+        if settings.get("max_rank") and "size" in pagination:
+            pagination.setdefault("max_rank", int(settings["max_rank"]))
 
     def drop_contrary(self, name: str, pagination: dict | None, fields: dict, http: dict, model: dict) -> None:
         """Paramètres contraires au curseur de la page suivante (`paging_names`, lot C9 a) : jamais
@@ -4995,7 +5082,7 @@ class Generator:
         declared = list(self.secret_operations.get(name, []))
         if name in self.secret_operations:
             self.secret_operations_used.add(name)
-        if operation.media in ("download", "content"):  # octets d'un fichier, jamais lus comme des propriétés
+        if operation.media in ("download", "content", "text"):  # octets d'un fichier, jamais lus comme des propriétés
             return sorted(declared)
         fields = self.spec.response_fields(operation.response_media.get("schema") or {})
         found = {field for field, secret in fields.items() if secret}
@@ -5187,6 +5274,8 @@ class Generator:
     def expected_request(self, operation: Operation, model: dict, values: dict, auth: dict) -> dict:
         """Requête attendue, calculée depuis la spécification et les entrées (sans les fonctions
         déclarées du module)."""
+        # Valeurs par défaut des entrées non données : envoyées comme des valeurs données
+        values = {**{name: field["default"] for name, field in model["fields"].items() if "default" in field}, **values}
         base_path = urlparse(model.get("base") or self.base).path.rstrip("/")
         # Étiquette d'adresse dans le chemin de l'adresse de base (environnement de Swan) : la
         # valeur de la connexion du cas ([cases] config)
@@ -5198,7 +5287,10 @@ class Generator:
             if kind == "suffix":
                 segments[-1] += quote(text, safe="!$&'()*+,;=:@-._~")
                 continue
-            segments.append(quote(as_text(value), safe="!$&'()*+,;=:@-._~"))
+            value = as_text(value)
+            if kind == "param" and text in self.double_encoded and (value.startswith("/") or "//" in value):
+                value = quote(value, safe="-._~")
+            segments.append(quote(value, safe="!$&'()*+,;=:@-._~"))
         request: dict = {"method": operation.method.upper(), "path": base_path + "/" + "/".join(segments) if segments else base_path or "/"}
         if self.trailing_slash(operation):
             request["path"] += "/"
@@ -5248,8 +5340,7 @@ class Generator:
             headers["content-type"] = "application/json"
             request["body_json"] = {
                 "query": model["graphql"]["query"],
-                "variables": {k: values[f] if values.get(f) is not None else model["fields"][f]["default"]
-                              for k, f in model["body"].items() if values.get(f) is not None or "default" in model["fields"].get(f, {})},
+                "variables": {k: values[f] for k, f in model["body"].items() if values.get(f) is not None},
                 "operationName": model["graphql"]["operation_name"],
             }
         elif model["body_kind"] == "multipart_related":
@@ -5339,7 +5430,7 @@ class Generator:
         joints (`oauth2_client_credentials` avec `parts`) ou à champs supplémentaires de la demande
         de jeton (`token_params`) : `credentials.parts` fictives s'il y a des parties, demande
         attendue au point de jeton déclaré (champs supplémentaires cherchés dans son formulaire :
-        identifiant du client d'essai `client-essai`) et réponse servie (jeton `jeton-essai` d'une
+        identifiant du client d'essai `client-essai` ou texte fixe déclaré) et réponse servie (jeton `jeton-essai` d'une
         heure)."""
         config = (self.settings.get("cases") or {}).get("config") or {}
         path = urlparse(str(auth.get("token_url") or "")).path or "/"
@@ -5350,10 +5441,10 @@ class Generator:
         request: dict = {"method": "POST", "path": path}
         params = auth.get("token_params") or []
         if params:
-            unknown = sorted({str(p.get("source")) for p in params} - {"client_id"})
+            unknown = sorted({str(p.get("source")) for p in params if "value" not in p} - {"client_id"})
             if unknown:
-                raise GenerateError(f"[auth] token_params : source inconnue {', '.join(unknown)} (client_id attendu)")
-            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={TEST_CLIENT_ID}" for p in params]
+                raise GenerateError(f"[auth] token_params : source inconnue {', '.join(unknown)} (client_id ou texte fixe value attendu)")
+            request["body_contains"] = ["grant_type=client_credentials"] + [f"{p['name']}={p.get('value', TEST_CLIENT_ID)}" for p in params]
         token = {
             "token": {
                 "request": request,
@@ -5473,6 +5564,8 @@ class Generator:
                 # Contenu binaire : rendu { size, content_type, content_base64 } (le faux
                 # fournisseur sert le texte JSON du corps du cas)
                 body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "application/octet-stream"}
+            elif model.get("media") == "text":
+                body, headers = MEDIA_EXAMPLE_TEXT, {"content-type": "text/plain; charset=utf-8"}
             if (model["pagination"] or {}).get("style") == "link_header":
                 headers["link"] = f"<{self.case_base()}/page-2>; rel=\"next\""
             case: dict = {"connection": connection}
@@ -5500,7 +5593,9 @@ class Generator:
             if signature is not None:
                 case["signature"] = signature
             case["response"] = {"status": status, "headers": headers, "body": body}
-            if model.get("media") in ("download", "content"):
+            if model.get("media") == "text":
+                result, following = json.dumps(body, ensure_ascii=False), None
+            elif model.get("media") in ("download", "content"):
                 served = json.dumps(body).encode("utf-8")
                 result, following = {"size": len(served), "content_type": "application/octet-stream",
                                      "content_base64": base64.b64encode(served).decode("ascii")}, None
@@ -5620,6 +5715,16 @@ class Generator:
         unknown_lengths = sorted(set(self.spec.text_lengths) - self.spec.text_lengths_used)
         if unknown_lengths:
             raise GenerateError(f"[inputs.text_lengths] : champs de texte sans maxLength jamais rencontrés : {', '.join(unknown_lengths)}")
+        unknown_double = sorted(self.double_encoded - self.double_encoded_used)
+        if unknown_double:
+            raise GenerateError(f"[paths] double_encode : paramètres de chemin inconnus : {', '.join(unknown_double)}")
+        if self.unsized:
+            self.ctx.note("pagination", f"{len(self.unsized)} listes sans maximum connu de taille de page, terminées sur une page vide : {', '.join(sorted(self.unsized))}")
+        if self.undescribed:
+            self.ctx.note("output", f"{len(self.undescribed)} succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : {', '.join(sorted(self.undescribed))}")
+        unknown_formats = sorted(set((self.settings.get("output") or {}).get("formats") or {}) - set(models))
+        if unknown_formats:
+            raise GenerateError(f"[output.formats] : opérations inconnues : {', '.join(unknown_formats)}")
         declared_brackets = (self.settings.get("inputs") or {}).get("bracket_lists", [])
         unknown_brackets = sorted(set(declared_brackets) - self.brackets_used)
         if unknown_brackets:
@@ -5630,6 +5735,9 @@ class Generator:
         unknown_commas = sorted(set(named_commas) - self.commas_used) if isinstance(named_commas, list) else []
         if unknown_commas:
             raise GenerateError(f"[inputs] comma_lists : paramètres inconnus : {', '.join(unknown_commas)}")
+        if self.commas_unset:
+            raise GenerateError("listes de requête que la description écrit « a,b,c » (explode: false), à régler par [inputs] comma_lists = true : "
+                                + ", ".join(sorted(self.commas_unset)))
         unknown_free = sorted(self.ctx.free_objects - self.ctx.free_objects_used)
         if unknown_free:
             raise GenerateError(f"[inputs] free_objects : propriétés objets inconnues : {', '.join(unknown_free)}")

@@ -25,7 +25,11 @@
   ],
   "rate_limit": {
     "per_second": 2,
-    "level": "installation"
+    "level": "installation",
+    "wait": {
+      "header": "x-rate-limit-reset",
+      "unit": "unix_milliseconds"
+    }
   },
   "test": {
     "operation": "metadata_fournisseur_list"

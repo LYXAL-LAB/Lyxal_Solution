@@ -32,7 +32,7 @@
         -- POST qui ne font que lire
         AND ($op("domain_check")).http.method = "POST" AND ($op("domain_check")).effect = "read"
         AND ($op("account_product_assignment_search")).effect = "read"
-        AND ($op("mailbox_list")).pagination == { style: "page_number", param: "page", size: "input.per_page" }
+        AND ($op("mailbox_list")).pagination == { style: "page_number", param: "page" }
         AND ($op("mailbox_list")).output == { pointer: "/data", key: "mailboxes" }
         -- limit, skip, order_for et return : non repris
         AND array::len(array::filter($pkg.operations, |$o| object::keys($o.input.fields) CONTAINSANY ["limit", "skip", "order_for", "return"])) = 0;

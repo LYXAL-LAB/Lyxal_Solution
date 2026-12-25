@@ -30,7 +30,11 @@ l'arbre (`reqwest` 0.12 sans fournisseur TLS propre, `tokio`, `tokio-util`, `bas
 
 Pour tous : **aucune redirection suivie** (une redirection vers le même hôte, permise par une
 définition, viendra avec `lyxal_connect`), `User-Agent` du module, délais de connexion et de
-requête, réponse bornée (`max_response_bytes`, 4 Mio par défaut, 32 Mio au plus). Une adresse
+requête, réponse bornée (`max_response_bytes`, 4 Mio par défaut, 32 Mio au plus). Une réponse
+compressée en `gzip` (certains services le font sans qu'on l'ait demandé ; aucun `Accept-Encoding`
+n'est envoyé) est décodée dans la **même limite, comptée une fois décompressée**, CRC-32 et taille
+vérifiés ; tout autre `Content-Encoding` et un flux abîmé sont refusés (`Failure::Unreadable`),
+sauf hors `2xx` où le statut est rendu sans corps. Une adresse
 n'apparaît jamais dans une erreur ni un journal ; `Debug` de `FixedUrl` et de `Destination` ne
 montre que le schéma et l'hôte, ou le régime.
 
@@ -51,7 +55,7 @@ HTTP/1.1), `Auto` (`h2`, `http/1.1`), `Http2Only` (`h2` et connaissance préalab
 | :--- | :--- | :--- |
 | `connect_timeout` | 10 s | Délai de connexion |
 | `request_timeout` | 30 s | Délai de la requête entière (et de la résolution d'un nom) |
-| `max_response_bytes` | 4 Mio | Taille lue au plus (plafond 32 Mio) |
+| `max_response_bytes` | 4 Mio | Taille lue au plus, et taille décompressée (plafond 32 Mio) |
 | `retry` | 3 essais, recul 1 s → 30 s, `Retry-After` ≤ 60 s | `RetryPolicy::NONE` : aucune reprise |
 | `version` | `Http1` | Voir TLS |
 | `system_proxy` | `false` | Adresses fixes de production par le mandataire du système ; jamais pour la boucle locale ni une destination vérifiée |
@@ -72,8 +76,10 @@ réponse du dernier essai, **quel que soit son statut**, ou l'échec du dernier 
   rendue sans reprise (règle I17 de `lyxal_infra`).
 * **Écriture idempotente** (`Effect::IdempotentWrite`) : la même clé (`Idempotency-Key`) est
   envoyée à chaque essai ; reprise comme une lecture.
-* Attente : `Retry-After` (secondes) d'un `429`, borné par `max_retry_after`, sinon recul
-  exponentiel à gigue complète. Un `429` avec `Retry-After` met aussi le seau de débit en pause.
+* Attente d'un `429` : `Retry-After` (secondes ou date HTTP), à défaut l'en-tête propre au
+  service remis par `.wait_header(&WaitHeader { name, unit })` (`WaitUnit::Seconds`,
+  `Milliseconds`, `UnixSeconds`, `UnixMilliseconds`), borné par `max_retry_after` ; sinon recul
+  exponentiel à gigue complète. Un `429` avec une attente met aussi le seau de débit en pause.
 * **Débit** : `RateLimiter` (seau à jetons, rafale du double), un par compte, connexion,
   application ou fournisseur, gardé par l'appelant ; le débit d'un fournisseur pour toute
   l'installation est divisé par l'appelant entre les nœuds vivants.
@@ -82,14 +88,14 @@ réponse du dernier essai, **quel que soit son statut**, ou l'échec du dernier 
 * **Mesures** : `OutboundClient::with_observer` reçoit chaque essai (réponse ou échec, durée).
 
 `OutboundResponse` : `status`, `headers` (sans `Set-Cookie`), `body` (`None` en lecture tolérante
-d'une réponse trop grande ou interrompue), `retry_after`, `class` (`None` pour un `2xx`),
+d'une réponse trop grande, interrompue ou illisible ; déjà décompressé), `retry_after`, `class` (`None` pour un `2xx`),
 `outcome_unknown`, `attempts`. `Debug` ne montre ni en-têtes ni corps.
 
 ## Erreurs sans code (décision L4)
 
 `OutboundError { failure, status, outcome_unknown, detail }` ; `failure` : `Forbidden`,
 `Invalid`, `Credentials`, `Resolve`, `Connect`, `Timeout`, `Interrupted`, `TooLarge`,
-`Cancelled` ; `class()` rend l'`ErrorClass` (`Transient`, `RateLimited`, `Auth`, `Permanent`,
+`Unreadable` (classe `Permanent`), `Cancelled` ; `class()` rend l'`ErrorClass` (`Transient`, `RateLimited`, `Auth`, `Permanent`,
 `Forbidden`, `Invalid`, `TooLarge`, `Cancelled`). `ErrorClass::of_status` classe un statut. Chaque
 module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
 (`provider/scaleway/mod.rs`), `CONNECT_*` (`lyxal_connect`, `src/client.rs` et `src/endpoints.rs`).
@@ -106,8 +112,8 @@ module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
 | Jeton de session (lot M1 de `lyxal_connect`) | `auth::session::login` (`SessionLogin` : corps JSON `SecretBytes` ou formulaire, en-têtes sensibles, pointeurs JSON du jeton et de sa durée `expires_in` en secondes ou de son échéance `expires_at`, date RFC 3339 ou secondes Unix ; `POST` repris sur `429` seulement et jamais rejoué sur une issue inconnue, réponse bornée lue en `TokenResponse`, refus en `TokenError::Refused`, jeton absent en `InvalidResponse`) et `auth::session::logout` (`POST` ou `DELETE` avec le jeton appliqué par `Auth`) ; aucun état gardé |
 | `client_credentials` | `auth::oauth2::client_credentials` (`ClientAuth::Basic` ou `Post`) ; paramètre `extra` : champs de formulaire **non secrets** qu'un fournisseur exige en plus (Fintecture : `app_id`, égal à l'identifiant du client ; lot CM3 de `lyxal_connect`), `TOKEN_PARAMS_MAX` (4) au plus, noms distincts acceptés par `token_param_name` (minuscules, chiffres, `_` ; jamais `grant_type`, `scope`, `client_id`, `client_secret`, `assertion` ni un autre champ d'une demande de jeton), sinon demande refusée avant tout envoi (`Failure::Invalid`) ; l'authentification du client est inchangée |
 | Assertion JWT RS256 d'un compte de service (RFC 7523) | `jwt_bearer_assertion` (signée par `lyxal_crypto::RsaSigningKey::sign_rs256`) puis `jwt_bearer` ; jeton d'accès FCM de `lyxal_notification` |
-| Code d'autorisation avec PKCE S256 (RFC 7636) | `Pkce::generate` (32 octets de `OsRng`, 43 caractères), `Pkce::challenge` (SHA-256 de `lyxal_crypto`, Base64url), `random_state` (256 bits), `authorization_url` (séparateur des portées de l'appelant : une espace, ou la virgule de Slack), `exchange_code` ; `TokenResponse::extra` rend les autres champs de la réponse (compte extérieur), jetons retirés |
-| Renouvellement, révocation (RFC 7009) | `refresh_token`, `revoke` ; `TokenError::is_invalid_grant` |
+| Code d'autorisation avec PKCE S256 (RFC 7636) | `Pkce::generate` (32 octets de `OsRng`, 43 caractères), `Pkce::challenge` (SHA-256 de `lyxal_crypto`, Base64url), `random_state` (256 bits), `authorization_url` (séparateur des portées de l'appelant : une espace, ou la virgule de Slack), `exchange_code` (champs `extra` non secrets, comme `client_credentials` : `expiring=1` de Shopify) ; `TokenResponse::extra` rend les autres champs de la réponse (compte extérieur), jetons retirés |
+| Renouvellement, révocation (RFC 7009) | `refresh_token`, `revoke` ; `TokenError::is_invalid_grant` : `INVALID_GRANTS` (`invalid_grant` et ses équivalents documentés de GitHub, Slack et Zoho) ; un refus rendu dans un `200` (`error` sans jeton d'accès) est lu comme un refus |
 | Jetons gardés en mémoire | `TokenCache` (clé et horloge de l'appelant, en-tête sensible) |
 | Jeton compact JWS | `jws_compact` (signature remise par l'appelant : RS256 ici, ES256 de VAPID et APNs dans `lyxal_notification`) |
 
@@ -129,7 +135,7 @@ libération (`Zeroizing`) ; `Debug` de `Auth` (`Headers` et `AwsSigV4` compris),
 ## Essais
 
 `cargo test -p lyxal_outbound` : adresses interdites, règles d'hôte, contrôle des adresses dans
-l'ordre, `FixedUrl`, débit et pause, recul et `Retry-After`, en-têtes sensibles, JWS, PKCE
+l'ordre, `FixedUrl`, débit et pause, recul et `Retry-After` (secondes et date), en-tête d'attente propre, `gzip` (membres, bombe, flux abîmés, encodage inconnu), en-têtes sensibles, JWS, PKCE
 (vecteur RFC 7636 annexe B), lecture des jetons, signature SigV4 (vecteurs de la suite d'essais
 d'AWS, `s3` et jeton de session, portée mal formée refusée), JWT et réponse d'une application
 GitHub, jeton de session (pointeurs, durée, échéance, jeton absent), signature HTTP (vecteur `Digest` et chaîne signée du brouillon, cible et paramètres, identifiant de clé refusé, `Debug` masqué), horodatages (date HTTP) ; contre un faux serveur de la boucle locale :

@@ -47,13 +47,23 @@
         "account_id": "/account/id",
         "account_label": "/account/name"
       },
-      "keep_alive_days": 30
+      "keep_alive_days": 30,
+      "token_params": [
+        {
+          "name": "expiring",
+          "value": "1"
+        }
+      ]
     }
   ],
   "rate_limit": {
     "burst": 10,
     "level": "connection",
-    "per_second": 5
+    "per_second": 5,
+    "wait": {
+      "header": "x-echo-reset",
+      "unit": "seconds"
+    }
   },
   "test": {
     "operation": "ping"

@@ -19,7 +19,7 @@
         AND $pkg.header.hosts == { exact: ["api.clickup.com", "app.clickup.com"], suffixes: [] }
         AND $pkg.header.auth[0] == { kind: "bearer", apply: "bearer", token_template: "{token}" }
         AND $pkg.header.auth[1].kind = "oauth2_code" AND $pkg.header.auth[1].pkce = "none"
-        AND $pkg.header.rate_limit == { per_second: 1, level: "connection" }
+        AND $pkg.header.rate_limit == { per_second: 1, level: "connection", wait: { header: "x-ratelimit-reset", unit: "unix_seconds" } }
         AND $pkg.header.triggers[0].verification = "hmac" AND $pkg.header.triggers[0].signature.header = "x-signature"
         -- Création et modification d'un webhook : elles rendent son secret
         AND $pkg.operations.id CONTAINSNONE ["webhook_create", "webhook_update"]

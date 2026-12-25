@@ -3312,3 +3312,73 @@ IF !record::exists(i18n_translation:["connect.cal_com.events", "fr", "installati
 IF !record::exists(i18n_translation:["connect.cal_com.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.cal_com.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.cal_com.events⟩, locale: i18n_locale:⟨en⟩, text: "Cal.com event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Cal.com"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.quickbooks.events_legacy⟩) THEN (
+    CREATE i18n_key:⟨connect.quickbooks.events_legacy⟩ CONTENT { namespace: i18n_namespace:connect, name: "quickbooks.events_legacy", full_key: "connect.quickbooks.events_legacy", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.events_legacy", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.events_legacy", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.events_legacy⟩, locale: i18n_locale:⟨fr⟩, text: "Événement QuickBooks (ancien format)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement QuickBooks (ancien format)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.quickbooks.events_legacy", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.quickbooks.events_legacy", "en", "installation"] CONTENT { key: i18n_key:⟨connect.quickbooks.events_legacy⟩, locale: i18n_locale:⟨en⟩, text: "QuickBooks event (legacy format)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement QuickBooks (ancien format)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.trello.events⟩) THEN (
+    CREATE i18n_key:⟨connect.trello.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "trello.events", full_key: "connect.trello.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.trello.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.trello.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.trello.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Trello", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Trello"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.trello.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.trello.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.trello.events⟩, locale: i18n_locale:⟨en⟩, text: "Trello event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Trello"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.intercom.events⟩) THEN (
+    CREATE i18n_key:⟨connect.intercom.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "intercom.events", full_key: "connect.intercom.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.intercom.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.intercom.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.intercom.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Intercom", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Intercom"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.intercom.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.intercom.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.intercom.events⟩, locale: i18n_locale:⟨en⟩, text: "Intercom event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Intercom"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webflow.events⟩) THEN (
+    CREATE i18n_key:⟨connect.webflow.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "webflow.events", full_key: "connect.webflow.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webflow.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webflow.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webflow.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Webflow", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Webflow"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webflow.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webflow.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webflow.events⟩, locale: i18n_locale:⟨en⟩, text: "Webflow event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Webflow"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.box.events⟩) THEN (
+    CREATE i18n_key:⟨connect.box.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "box.events", full_key: "connect.box.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.box.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.box.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.box.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Box", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Box"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.box.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.box.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.box.events⟩, locale: i18n_locale:⟨en⟩, text: "Box event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Box"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.zendesk.events⟩) THEN (
+    CREATE i18n_key:⟨connect.zendesk.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "zendesk.events", full_key: "connect.zendesk.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zendesk.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zendesk.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.zendesk.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Zendesk", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Zendesk"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.zendesk.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.zendesk.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.zendesk.events⟩, locale: i18n_locale:⟨en⟩, text: "Zendesk event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Zendesk"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hubspot.events⟩) THEN (
+    CREATE i18n_key:⟨connect.hubspot.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "hubspot.events", full_key: "connect.hubspot.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement HubSpot", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement HubSpot"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.events⟩, locale: i18n_locale:⟨en⟩, text: "HubSpot event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement HubSpot"), created_at: time::now(), updated_at: time::now() }
+) END;

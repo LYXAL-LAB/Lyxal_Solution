@@ -121,7 +121,9 @@
         "method": "GET",
         "path": [
           "past_webinars",
-          "input.webinar_id",
+          {
+            "double_encode": "input.webinar_id"
+          },
           "absentees"
         ],
         "query": {
@@ -233,7 +235,9 @@
         "method": "GET",
         "path": [
           "past_webinars",
-          "input.webinar_id",
+          {
+            "double_encode": "input.webinar_id"
+          },
           "participants"
         ],
         "query": {
@@ -283,7 +287,9 @@
         "method": "GET",
         "path": [
           "past_webinars",
-          "input.webinar_id",
+          {
+            "double_encode": "input.webinar_id"
+          },
           "polls"
         ]
       },
@@ -320,7 +326,9 @@
         "method": "GET",
         "path": [
           "past_webinars",
-          "input.webinar_id",
+          {
+            "double_encode": "input.webinar_id"
+          },
           "qa"
         ]
       },
@@ -1759,7 +1767,9 @@
         "method": "GET",
         "path": [
           "webinars",
-          "input.webinar_id"
+          {
+            "double_encode": "input.webinar_id"
+          }
         ],
         "query": {
           "occurrence_id": "input.occurrence_id",
@@ -4097,6 +4107,9 @@
             "action": "input.action"
           }
         }
+      },
+      "output": {
+        "format": "any"
       },
       "errors": {
         "style": "json_pointer",

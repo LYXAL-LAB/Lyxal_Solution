@@ -28,7 +28,7 @@
         -- Instances, Elastic Metal, Serverless, Secret Manager : produits écartés
         AND array::len(array::filter($pkg.operations, |$o| $o.http.path[0] INSIDE ["instance", "baremetal", "containers", "functions", "secret-manager", "key-manager"])) = 0
         AND array::all($pkg.operations, |$o| $o.errors == { style: "http_status" })
-        AND ($op("dns_zone_record_list")).pagination == { style: "page_number", param: "page", size: "input.page_size" }
+        AND ($op("dns_zone_record_list")).pagination == { style: "page_number", param: "page" }
         AND ($op("dns_zone_record_list")).output == { pointer: "/records", key: "records" }
         AND ($op("block_volume_delete")).effect = "write" AND ($op("block_volume_delete")).http.method = "DELETE";
 };

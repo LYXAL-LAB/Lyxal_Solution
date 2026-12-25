@@ -15,7 +15,7 @@
     RETURN $pkg.header.id = "hubspot" AND $pkg.header.base_url = "https://api.hubapi.com"
         AND $pkg.header.auth.kind == ["oauth2_code", "bearer"] AND $pkg.header.auth[0].pkce = "none"
         AND $pkg.header.test.operation = "account_whoami" AND $pkg.header.whoami.operation = "account_whoami"
-        AND $pkg.header.triggers.id == ["crm_objects"] AND $pkg.header.triggers[0].operation = "crm_object_changes"
+        AND $pkg.header.triggers.id == ["events", "crm_objects"] AND $pkg.header.triggers[1].operation = "crm_object_changes"
         AND $pkg.operations.id CONTAINSALL ["account_whoami", "crm_object_changes", "contact_create", "contact_search", "deal_list", "object_get"]
         AND ($op("deal_list")).pagination == { style: "cursor_param", param: "after", next: "/paging/next/after" }
         AND ($op("contact_create")).errors == { style: "hubspot" };

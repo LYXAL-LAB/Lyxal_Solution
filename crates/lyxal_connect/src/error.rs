@@ -60,6 +60,8 @@ pub const REMOTE_AUTH_FAILED: &str = "CONNECT_REMOTE_AUTH_FAILED";
 pub const OUTCOME_UNKNOWN: &str = "CONNECT_OUTCOME_UNKNOWN";
 /// Réponse plus grande que la limite.
 pub const RESPONSE_TOO_LARGE: &str = "CONNECT_RESPONSE_TOO_LARGE";
+/// Réponse illisible, ou d'une autre forme que celle que l'opération déclare.
+pub const RESPONSE_INVALID: &str = "CONNECT_RESPONSE_INVALID";
 /// Appel arrêté par le jeton d'annulation.
 pub const CANCELLED: &str = "CONNECT_CANCELLED";
 /// Secret de la connexion illisible ou inutilisable.

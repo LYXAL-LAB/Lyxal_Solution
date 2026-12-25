@@ -3,16 +3,15 @@
 Liste ordonnée des services à connecter, établie le 2026-12-25 à la demande du CTO : les connecteurs que
 tout le monde utilise, et ceux du marché français dans tous les secteurs. Une ligne est retirée quand son
 connecteur est livré (décrit alors par le `README.md` et `CONNECTORS.md`). L'inventaire large reste
-[`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md).
+[`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md) ; le plan **par secteur d'activité** (22 sections de la NAF 2025, services manquants
+aux lots ci-dessous, ordre des secteurs) est dans [`CONNECTEURS_PAR_SECTEUR.md`](CONNECTEURS_PAR_SECTEUR.md).
 
 **Avant P1**, dans l'ordre :
 
-1. **F5** : corrections tirées de la comparaison avec cinq projets d'automatisation (forme des réponses,
-   listes tronquées, portées, jetons, webhooks en tableau, réponses compressées).
-2. **F6** : corrections de Google et de Microsoft (liste vide rendue comme une panne, partage Drive, Business
+1. **F6** : corrections de Google et de Microsoft (liste vide rendue comme une panne, partage Drive, Business
    Profile, colonnes SharePoint, téléchargements OneDrive, pièces jointes, `If-Match` de Planner, plages
    Excel, lectures delta).
-3. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
+2. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
    prestation, Lucca, Factorial, Spendesk, HelloAsso, QuickBooks, Procore, Inqom, Fintecture, Alma,
    Ankorstore, Boxtal, Légifrance et INPI, qui ne parlent aujourd'hui qu'au vrai service.
 
@@ -381,7 +380,8 @@ Ordre conseillé : A2 et A5 d'abord, car ils débloquent le plus. Chaque ajout r
 
 ## 5. Accès à demander par le CTO
 
-Par ordre d'intérêt. « Pourquoi » résume ce qui a été constaté.
+Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de chaque demande sont au §7.H de
+[`PLAN_ESSAIS_REELS.md`](../../docs/14-roadmap/PLAN_ESSAIS_REELS.md).
 
 | Éditeur | Demande, en une phrase | Constat |
 |---|---|---|
@@ -389,9 +389,9 @@ Par ordre d'intérêt. « Pourquoi » résume ce qui a été constaté.
 | EBP (groupe Cegid) | Compte sur le portail développeur | [V] `developpeurs.ebp.com` répond, liste des API vide sans connexion |
 | Sage France | Contrat partenaire pour Sage 100 et Sage 50 | Sage 100 passe par une bibliothèque Windows (« Objets Métiers ») selon Chift et le forum Sage ; aucune API web publique trouvée |
 | Silae | Convention partenaire et environnement d'essai | Documentation derrière connexion |
-| AFNOR | Fichiers associés à la norme XP Z12-013 | Un seul connecteur générique servirait toutes les plateformes agréées |
+| AFNOR | Fichiers associés à la norme XP Z12-013 | Le texte se lit gratuitement en ligne ; les fichiers associés s'achètent. Un seul connecteur générique servirait toutes les plateformes agréées |
 | Tiime | Inscription à la bêta | [V] réservée aux cabinets inscrits ; 10 pages publiques |
-| Iopole, Docoon, Esker, Generix, Libeo, iPaidThat | Accès partenaire facturation électronique | Pas de description lisible ; Iopole a une documentation courte |
+| Iopole (bac à sable en libre inscription), Docoon, Esker, Generix, Libeo, iPaidThat | Accès partenaire facturation électronique | Pas de description lisible ; Iopole a une documentation courte |
 | MyUnisoft | Clé de partenaire | [V] la description suffit pour écrire, pas pour essayer |
 | Doctolib | Agrément « Partner API » | [V] documentation `partner-api.doctolib.com`, réservée aux partenaires approuvés |
 | La Poste (portail développeurs), France Travail, Météo-France | Compte gratuit | Descriptions servies à un compte |

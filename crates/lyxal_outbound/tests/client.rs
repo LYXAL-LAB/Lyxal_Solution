@@ -5,7 +5,8 @@
 //! révocation ; points de jeton et de révocation saisis par une personne : réseaux internes
 //! refusés, adresse épinglée, aucune redirection), jeton de session (connexion en JSON ou en
 //! formulaire, refus, réponse trop grande, déconnexion), signature HTTP `rsa-sha256` de chaque
-//! essai vérifiée par la clé publique.
+//! essai vérifiée par la clé publique, réponses gzip décodées et bornées, encodage inconnu refusé,
+//! en-tête d'attente propre à un service, refus d'un point de jeton rendu en 200.
 
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine;
@@ -20,6 +21,7 @@ use lyxal_outbound::{
     AttemptObserver, Auth, Body, BodyRead, CancellationToken, Destination, Effect, ErrorClass,
     Failure, FixedUrl, HostRule, HttpSettings, HttpSignature, HttpVersion, Method, OutboundClient,
     OutboundError, OutboundRequest, OutboundResponse, RateLimiter, RetryPolicy, StaticResolver,
+    WaitHeader, WaitUnit,
 };
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -719,6 +721,7 @@ async fn oauth2_grants_send_the_expected_forms() {
         &secret("code-1"),
         "https://console.exemple.fr/retour",
         Some(&pkce),
+        &[("expiring", "1")],
     )
     .await
     .expect("jetons");
@@ -754,6 +757,7 @@ async fn oauth2_grants_send_the_expected_forms() {
     let form = seen[2].form();
     assert_eq!(form["grant_type"], "authorization_code");
     assert_eq!(form["code_verifier"], pkce.verifier().expose_secret());
+    assert_eq!(form["expiring"], "1");
     assert_eq!(form["client_secret"], "secret-client");
     assert!(!seen[2].headers.contains_key("authorization"));
     assert_eq!(seen[3].form()["grant_type"], "refresh_token");
@@ -1210,4 +1214,145 @@ async fn http_signatures_are_computed_at_each_attempt_and_verified_by_the_public
         .map(|(_, value)| value.to_str().expect("texte").to_string())
         .expect("identifiant");
     assert_ne!(drawn, seen[0].headers["x-request-id"]);
+}
+
+/// `{"id":1}`, deux cent mille espaces et une réponse de jeton, compressés en gzip.
+const GZIP_JSON: &str = "H4sIAAAAAAAC/6tWykxRsjKsBQDF+F1ECAAAAA==";
+const GZIP_BOMB: &str = "H4sIAAAAAAAC/+3BMQEAAADCoCrrn9IM/kABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK8BMWFiEEANAwA=";
+const GZIP_TOKEN: &str =
+    "H4sIAAAAAAAC/6tWSkxOTi0uji/Jz07NU7JSStQ1VNJRSq0oyCxKLY7PBAoZmxkY1AIAyOiYHCgAAAA=";
+
+fn encoded(status: u16, encoding: &str, body: &str) -> Reply {
+    Reply {
+        body: STANDARD.decode(body).expect("base64"),
+        ..Reply::status(status).header("content-encoding", encoding)
+    }
+}
+
+#[tokio::test]
+async fn gzip_responses_are_decoded_within_the_limit() {
+    let fake = Fake::start(vec![
+        encoded(200, "gzip", GZIP_JSON),
+        encoded(400, "gzip", GZIP_JSON),
+        encoded(200, "gzip", GZIP_BOMB),
+        encoded(200, "br", GZIP_JSON),
+        encoded(500, "br", GZIP_JSON),
+        encoded(200, "gzip", "e30="),
+        encoded(200, "gzip", ""),
+        encoded(200, "br", GZIP_JSON),
+        encoded(200, "gzip", GZIP_TOKEN),
+    ])
+    .await;
+    let http = client(fast(1));
+    let url = fake.url("/compresse");
+    let read = || OutboundRequest::new("compresse", Method::GET, Destination::Fixed(&url));
+    // Succès et refus : corps en clair, en-têtes du corps compressé retirés
+    for status in [200, 400] {
+        let response = http.send(read()).await.expect("réponse");
+        assert_eq!(response.status, status);
+        assert_eq!(response.body_bytes(), br#"{"id":1}"#);
+        assert!(!response.headers.contains_key("content-encoding"));
+        assert!(!response.headers.contains_key("content-length"));
+    }
+    // Bombe : la limite porte sur la taille décompressée
+    let error = http.send(read()).await.expect_err("bombe");
+    assert_eq!(
+        (error.failure, error.status),
+        (Failure::TooLarge, Some(200))
+    );
+    // Encodage inconnu d'une écriture acceptée : issue inconnue, jamais rejouée
+    let error = http
+        .send(read().effect(Effect::Write))
+        .await
+        .expect_err("encodage");
+    assert_eq!(
+        (error.failure, error.class(), error.outcome_unknown),
+        (Failure::Unreadable, ErrorClass::Permanent, true)
+    );
+    // Hors 2xx, le statut parle : corps absent
+    let response = http.send(read()).await.expect("réponse");
+    assert_eq!((response.status, response.body.is_none()), (500, true));
+    let error = http.send(read()).await.expect_err("gzip abîmé");
+    assert_eq!(error.failure, Failure::Unreadable);
+    let response = http.send(read()).await.expect("réponse vide");
+    assert!(response.body_bytes().is_empty());
+    let response = http
+        .send(read().read(BodyRead::Lenient))
+        .await
+        .expect("lecture tolérante");
+    assert_eq!((response.status, response.body.is_none()), (200, true));
+    // Point de jeton compressé (Mailchimp)
+    let secret_client = secret("secret-client");
+    let post = OAuthClient {
+        client_id: "id",
+        client_secret: Some(&secret_client),
+        auth: ClientAuth::Post,
+    };
+    let tokens = client_credentials(&http, Destination::Fixed(&url), &post, &[], &[])
+        .await
+        .expect("jeton");
+    assert_eq!(tokens.access_token.expose_secret(), "a-1");
+}
+
+#[tokio::test]
+async fn a_service_wait_header_is_honoured_on_a_rate_limit() {
+    let header = WaitHeader {
+        name: HeaderName::from_static("x-attente"),
+        unit: WaitUnit::Milliseconds,
+    };
+    let fake = Fake::start(vec![
+        Reply::status(429).header("x-attente", "30"),
+        Reply::json(200, "{}").header("x-attente", "9000"),
+        Reply::status(429)
+            .header("x-attente", "9000")
+            .header("retry-after", "0"),
+        Reply::json(200, "{}"),
+        // Attente demandée au-delà du plafond (50 ms) : bornée
+        Reply::status(429).header("x-attente", "9000000"),
+        Reply::json(200, "{}"),
+    ])
+    .await;
+    let http = client(fast(2));
+    let url = fake.url("/debit");
+    let mut waited = Vec::new();
+    for _ in 0..3 {
+        let started = Instant::now();
+        let response = http
+            .send(
+                OutboundRequest::new("debit", Method::GET, Destination::Fixed(&url))
+                    .wait_header(&header),
+            )
+            .await
+            .expect("réponse");
+        assert_eq!((response.status, response.attempts), (200, 2));
+        assert_eq!(response.retry_after, None, "lu sur un 429 seulement");
+        waited.push(started.elapsed());
+    }
+    assert!(waited[0] >= Duration::from_millis(30), "{waited:?}");
+    assert!(waited[2] >= Duration::from_millis(50), "{waited:?}");
+    assert!(waited[2] < Duration::from_secs(2), "{waited:?}");
+}
+
+#[tokio::test]
+async fn a_refresh_refused_in_a_success_status_asks_for_a_new_authorization() {
+    let fake = Fake::start(vec![
+        Reply::json(200, r#"{"ok":false,"error":"invalid_refresh_token"}"#),
+        Reply::json(200, r#"{"error":"invalid_client"}"#),
+    ])
+    .await;
+    let http = client(fast(1));
+    let token_url = fake.url("/token");
+    let public = OAuthClient {
+        client_id: "id",
+        client_secret: None,
+        auth: ClientAuth::Post,
+    };
+    let old = secret("ancien");
+    for reauth in [true, false] {
+        let error = refresh_token(&http, Destination::Fixed(&token_url), &public, &old, &[])
+            .await
+            .expect_err("refusé");
+        assert!(matches!(error, TokenError::Refused { status: 200, .. }));
+        assert_eq!(error.is_invalid_grant(), reauth);
+    }
 }

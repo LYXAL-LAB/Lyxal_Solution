@@ -25,7 +25,8 @@ Aucune.
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `V1`).
+Version `0.1.1` (spécification `V1`) : ajouts ou modifications compatibles.
+* Modifiées : `dataflow_series_get`, `dataflow_series_list`, `series_get`, `structure_get`
 
 ## Points à relire
 
@@ -35,4 +36,5 @@ Première génération (version `0.1.0`, spécification `V1`).
 - [x] `i18n` : clés lyxal_i18n connect.insee_series.name, connect.insee_series.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : dataflow_series_get.firstNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; dataflow_series_get.lastNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; dataflow_series_list.firstNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; dataflow_series_list.lastNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; series_get.firstNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; series_get.lastNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; structure_get.firstNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; structure_get.identifiant : valeur par défaut "CL_PERIODICITE" (réglages [inputs.defaults]) ; structure_get.lastNObservations : texte de la spécification lu comme un entier (réglages [inputs] integers) ; structure_get.ressource : valeur par défaut "codelist" (réglages [inputs.defaults])
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
+- [x] `output` : 1 succès dont la description ne dit pas le contenu, rendus tels quels sauf une page HTML (output.format any) : structure_get ; dataflow_series_get : réponse en texte (output.format) ; dataflow_series_list : réponse en texte (output.format) ; series_get : réponse en texte (output.format)
 - [x] `rate_limit` : débit déclaré : {"level": "installation", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)
