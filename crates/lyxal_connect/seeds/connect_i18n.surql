@@ -3422,3 +3422,23 @@ IF !record::exists(i18n_translation:["connect.data_fair.description", "fr", "ins
 IF !record::exists(i18n_translation:["connect.data_fair.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.data_fair.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.description⟩, locale: i18n_locale:⟨en⟩, text: "Data Fair (Koumoul) instance at the address entered: datasets, lines and aggregations, read only.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Instance Data Fair (Koumoul) à l'adresse saisie : jeux de données, lignes et agrégations, en lecture."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.odoo.name⟩) THEN (
+    CREATE i18n_key:⟨connect.odoo.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "odoo.name", full_key: "connect.odoo.name", description: "Nom du connecteur odoo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.name⟩, locale: i18n_locale:⟨fr⟩, text: "Odoo", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Odoo"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.name⟩, locale: i18n_locale:⟨en⟩, text: "Odoo", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Odoo"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.odoo.description⟩) THEN (
+    CREATE i18n_key:⟨connect.odoo.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "odoo.description", full_key: "connect.odoo.description", description: "Description du connecteur odoo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.description⟩, locale: i18n_locale:⟨fr⟩, text: "Contacts, devis, factures, stocks et fiches d'un serveur Odoo, à l'adresse de votre entreprise", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Contacts, devis, factures, stocks et fiches d'un serveur Odoo, à l'adresse de votre entreprise"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.description⟩, locale: i18n_locale:⟨en⟩, text: "Contacts, quotations, invoices, stock and records of an Odoo server, at your company's address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Contacts, devis, factures, stocks et fiches d'un serveur Odoo, à l'adresse de votre entreprise"), created_at: time::now(), updated_at: time::now() }
+) END;

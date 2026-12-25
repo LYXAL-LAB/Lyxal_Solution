@@ -425,6 +425,8 @@ pub const OPENDATASOFT: EmbeddedPackage = embedded!("opendatasoft");
 /// Connecteur Data Fair (toute instance de données, à l'adresse saisie : catalogue, lignes,
 /// agrégations ; sans clé ou par clé d'API).
 pub const DATA_FAIR: EmbeddedPackage = embedded!("data_fair");
+/// Connecteur Odoo (serveur Odoo 19 et suivants à l'adresse saisie, API JSON-2).
+pub const ODOO: EmbeddedPackage = embedded!("odoo");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -555,6 +557,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SURVEYMONKEY,
     OPENDATASOFT,
     DATA_FAIR,
+    ODOO,
 ];
 
 /// Module `lyxal_connect`.

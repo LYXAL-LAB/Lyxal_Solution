@@ -821,6 +821,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "mon_entreprise",
             "monday",
             "notion",
+            "odoo",
             "open_urssaf",
             "opendatasoft",
             "ovhcloud",

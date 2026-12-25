@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://erp.example",
+    "database": "atelier"
+  },
+  "input": {
+    "ids": [
+      4
+    ],
+    "company_ids": [
+      1
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/json/2/sale.order/action_cancel",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-odoo-database": "atelier",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "ids": [
+        4
+      ],
+      "context": {
+        "allowed_company_ids": [
+          1
+        ]
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": true
+  },
+  "output": true
+}

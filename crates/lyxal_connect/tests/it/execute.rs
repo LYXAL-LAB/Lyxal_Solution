@@ -31,12 +31,12 @@ use lyxal_connect::{
     INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JOTFORM, JOURNAL_OFFICIEL,
     JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM,
     LUCCA, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION,
-    OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PROCORE,
-    QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID,
-    SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH,
-    TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE,
-    TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT,
-    WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG,
+    PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD,
+    SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY,
+    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP,
+    TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT,
+    WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -260,6 +260,7 @@ const HOSTS: &[&str] = &[
     "atelier-essai.ilucca-test.net",
     "atelier-essai.ilucca-demo.net",
     "portail.example",
+    "erp.example",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1827,7 +1828,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "bamboohr",
     ],
     &["bitly", "attio", "pandadoc", "cal_com", "surveymonkey"],
-    &["opendatasoft", "data_fair"],
+    &["opendatasoft", "data_fair", "odoo"],
     &[
         "http",
         "test_shop",
@@ -1962,6 +1963,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "pandadoc" => PANDADOC,
         "cal_com" => CAL_COM,
         "surveymonkey" => SURVEYMONKEY,
+        "odoo" => ODOO,
         "data_fair" => DATA_FAIR,
         "opendatasoft" => OPENDATASOFT,
         "test_shop" => TEST_SHOP,
@@ -2190,7 +2192,7 @@ async fn replay_group(index: usize) {
     let user = marie(&world).await;
     run(
         &world.bench.client,
-        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example'], suffixes: [] } };",
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'portail.example', 'site.example'], suffixes: [] } };",
     )
     .await;
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");

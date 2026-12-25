@@ -1,0 +1,57 @@
+{
+  "id": "odoo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.odoo.name",
+    "description": "connect.odoo.description"
+  },
+  "categories": [
+    "accounting",
+    "crm"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "documentation": "https://www.odoo.com/documentation/19.0/developer/reference/external_api.html",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Personne connectée et serveur",
+        "en": "Connected user and server"
+      }
+    },
+    {
+      "id": "records",
+      "labels": {
+        "fr": "Fiches des modèles",
+        "en": "Model records"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Actions sur les devis, factures et opportunités",
+        "en": "Actions on quotations, invoices and opportunities"
+      }
+    }
+  ]
+}

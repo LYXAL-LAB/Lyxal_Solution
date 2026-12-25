@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://erp.example",
+    "database": "atelier"
+  },
+  "input": {
+    "model": "res.partner",
+    "ids": [
+      25
+    ],
+    "fields": [
+      "name"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/json/2/res.partner/read",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-odoo-database": "atelier",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "ids": [
+        25
+      ],
+      "fields": [
+        "name"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": [
+      {
+        "id": 25,
+        "name": "Atelier Exemple"
+      }
+    ]
+  },
+  "output": {
+    "records": [
+      {
+        "id": 25,
+        "name": "Atelier Exemple"
+      }
+    ]
+  }
+}

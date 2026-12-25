@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://erp.example",
+    "database": "atelier"
+  },
+  "input": {
+    "model": "sale.order",
+    "fields": [
+      "name"
+    ],
+    "limit": 2,
+    "include_archived": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/json/2/sale.order/search_read",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-odoo-database": "atelier",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "domain": [],
+      "fields": [
+        "name"
+      ],
+      "order": "id",
+      "limit": 2,
+      "offset": 0,
+      "context": {
+        "active_test": false
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": [
+      {
+        "id": 4,
+        "name": "S00004",
+        "access_token": "jeton-exemple"
+      }
+    ]
+  },
+  "output": {
+    "records": [
+      {
+        "id": 4,
+        "name": "S00004"
+      }
+    ]
+  }
+}
