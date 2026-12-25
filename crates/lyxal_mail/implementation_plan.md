@@ -3,8 +3,8 @@
 **État : validé par le CTO le 2026-12-21 (délégation)** (`.agents/AGENTS.md` §3) : décisions
 J1 à J16 au §15, toutes selon l'option recommandée ; décisions d'exécution J17 à J24 (sous-lot 11b), J25 à J30 (sous-lot
 11a) et J31 à J43 (sous-lot 11c, le 2026-12-22) au même paragraphe. Sous-lots 11a, 11b, 11c et 11d
-réalisés ; décisions J44 à J54 du sous-lot 11d **à valider par le CTO**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
-restera dans l'historique Git.
+réalisés ; décisions J44 à J55 du sous-lot 11d **à valider par le CTO**. Ce plan sera supprimé après
+l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail_proto` et `lyxal_mail` (`AGPL-3.0-only`), l'hôte
 `apps/lyxal-groupware` (AGPL). Aucune extension de `lyxal_crypto` ni de `lyxal_core` n'est
@@ -349,7 +349,7 @@ sans dépôt, lot 7a), copies et déplacements IMAP.
   (bucket du courrier, clé de fichier scellée comme un contenu) ; fiche `mail_spam_model` en
   SurrealDB : organisation, version, objet, compteurs, date d'entraînement, bail. Taille :
   2^20 × 4 octets = 4 Mio de poids pour la prédiction ; l'état complet de l'entraîneur (z, n)
-  mesuré au 11d (environ 12 à 20 Mio).
+  mesuré au 11d : 16 Mio en mémoire, 12 Mio au plus dans le fichier (0,6 Mo après 200 messages).
 * **Cache par nœud** : poids seuls, par `(organisation, version)` (version rendue par
   `fn::mail_spam_prepare`), retrait du moins récemment employé sous `[spam] model_cache_bytes`
   (256 Mio par défaut, soit 64 organisations à 2^20) ; un modèle absent du cache est lu en
@@ -519,7 +519,9 @@ dégradé, sans hypothèse sur le corps.
   stockage par compte. Un membre ne peut pas lire le modèle ; il pourrait au mieux sonder ses
   propres verdicts, et les traits rares appris d'un seul compte restent dans les traits de ce
   compte pour l'essentiel (mesure de ce point au 11d, sur corpus : l'influence d'un jeton vu
-  dans un seul compte sur le verdict des autres comptes).
+  dans un seul compte sur le verdict des autres comptes). Mesuré : un mot marqué 50 fois par un
+  compte porte un message sain ordinaire à 0,73 chez lui, 0,02 chez un compte qui a appris, 0,14
+  chez un compte neuf ; un message fait de ce seul mot bascule pour tous (0,95).
 * **Rien en clair** : jetons, identités de réputation et traits rangés hachés à clé (HMAC), clé
   scellée par `lyxal_secrets` ; modèle chiffré au repos ; échantillons effacés avec le message.
 * **Hors de la base** : ni événement, ni journal, ni mesure ne porte une adresse, un domaine,
@@ -833,6 +835,15 @@ payante.
 | Entraînement en ligne d'un lot de 200 échantillons de 10 Kio | ≤ 2 s (lecture et déchiffrement compris) ; réentraînement complet de 10 000 échantillons : ≤ 60 s, hors de la boucle asynchrone |
 | Mémoire : modèle 2^20 en cache ; état de l'entraîneur | 4 Mio ; mesuré (≤ 24 Mio) |
 
+**Mesuré au 11d** (`README.md`, « classifieur et apprentissage ») : mémoire, coût par compte
+supplémentaire et réentraînement complet (10,9 s) tenus. **Non tenu** : lot en ligne de 200
+échantillons, environ 8 s au lieu de 2 s, dont 7 s à ouvrir les contenus un par un par
+`lyxal_storage` (deux appels de fonction par fichier) ; sans effet sur la remise, le worker étant
+seul à attendre (un lot plein se traite en moins que son intervalle de 60 s). Une ouverture groupée
+des clés dans `lyxal_storage` le corrigerait : à décider par le CTO (J55). **Non établi** : 4 ms au
+p95 pour jetons, hachage et prédiction (moyennes seulement : 2 ms pour le hachage et la
+prédiction, 6 ms pour la lecture, l'analyse et les jetons réunis).
+
 ---
 
 ## 13. Possibilités SurrealDB évaluées
@@ -847,6 +858,8 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 | Index vectoriel `HNSW` (voisins proches de spams connus) | **non retenu** : demanderait des représentations du contenu (IA ou plongements) hors périmètre (P13) et un index par organisation ; le classifieur linéaire suffit |
 | Poids du modèle en base (champ `bytes`) | **non retenu, à mesurer en 11b** : 4 à 20 Mio par organisation, réécrits à chaque version ; fichier chiffré de `lyxal_storage` et fiche légère en base (même partage que les contenus) |
 | Requêtes en direct (`LIVE SELECT`) pour prévenir les nœuds d'une nouvelle version du modèle | **non retenues** : la version est rendue par `fn::mail_spam_prepare`, déjà appelée à chaque remise ; le cache se met à jour seul |
+| (11d) Pages du réentraînement | **utilisées** : index `(tenant, label, labeled_at)`, suite par date et identifiant (ordre total), sans `START` ; traits en `bytes` dans la fiche |
+| (11d) Fichier courant du modèle | **`REFERENCE` utilisé** : `lyxal_storage` refuse de le supprimer tant qu'il est courant ; les fichiers remplacés (`retired`) n'en ont pas, pour être supprimés |
 | `CHANGEFEED` / `SHOW CHANGES` comme file d'apprentissage | **non retenu** : il faut un bail par échantillon, une étiquette qui change et un effacement en cascade ; table `mail_spam_sample` avec index `(state, created_at)` (forme déjà employée par l'index plein texte) |
 | Séquences (`DEFINE SEQUENCE`) pour la version du modèle | **non retenues** : compteur propre à chaque organisation, incrémenté sous la garde de génération |
 | Index `COUNT` pour compter les échantillons d'une organisation | **non retenu** : compteurs `ham_samples` / `spam_samples` tenus par la garde (lus à chaque remise, un index `COUNT` ne compte pas par étiquette) ; à comparer en 11b |
@@ -904,7 +917,8 @@ Checklist §13 des standards. Points à vérifier sur le binaire `surreal` 3.3.4
 * **Corpus de 0.15.5** : écarts classés au 11a — 16 cas sur 235 (liste jetable figée plus
   récente, redirections non suivies, homographes guéris, listes d'empreintes écartées, pyzor),
   écrits un par un dans `src/spam/tests/corpus.rs`.
-* **Taille réelle** de l'état FTRL et coût du hachage HMAC de 5 000 jetons (mesurés au 11d).
+* **Taille réelle** de l'état FTRL et coût du hachage HMAC de 5 000 jetons : mesurés au 11d
+  (16 Mio à 2^20 ; environ 2 ms avec la prédiction, HMAC à clé gardé, sans le repli de J16).
 * **Thunderbird** pose-t-il `Junk` / `NonJunk` par `STORE` seulement, ou déplace-t-il aussi ;
   Outlook et Apple Mail : comportements à observer en essais réels.
 * **SurrealDB** : cascade `REFERENCE ON DELETE CASCADE` déclenchée par la purge d'un contenu
@@ -980,6 +994,7 @@ Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recomma
 | **J52** | (11d) **Verdict par compte et verdict de l'organisation (suite de J32).** | **À valider par le CTO** : Le classifieur est consulté pour chaque compte servi ; les transferts d'un alias suivent un verdict de l'organisation sans compte ; alias sans compte servi : règles seules. Une copie du message par résultat distinct. Mesure `verdict.*` par compte. |
 | **J53** | (11d) **Étiquettes `PROB_*` après les règles (J30).** | **À valider par le CTO** : Ajoutées après les règles composées : aucune du jeu embarqué ne les lit (vérifié par un essai). |
 | **J54** | (11d) **Fonctions SurrealQL ajoutées et clé maîtresse.** | **À valider par le CTO** : `fn::mail_spam_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, réservées au compte de service ; champ `relabeled_at` et index `(tenant, label, labeled_at)`. Sans clé maîtresse du coffre-fort : règles seules, aucun apprentissage. Octets d'un contenu absents du support : vus comme une panne (échantillon repris, sonde « dégradé » après une heure). |
+| **J55** | (11d) **Objectif du lot en ligne non tenu** (8 s au lieu de 2 s pour 200 messages de 10 Kio). | **À valider par le CTO** : Accepter au 11d (travail de fond, moins que l'intervalle de 60 s) ; ouverture groupée des clés de fichiers à ajouter à `lyxal_storage` si les essais réels le demandent. |
 
 Les décisions prises en cours d'exécution s'ajoutent à la suite (J31 et suivantes), avec leur
 date.
@@ -1016,4 +1031,4 @@ date.
   modèles de Mox), aucune partie `LicenseRef-SEL` (`analysis/ai`, extraits de `mod.rs`,
   `score.rs`, `data.rs` non repris).
 * [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation) ; décisions d'exécution J17 à J24 du sous-lot 11b et J25 à J30 du sous-lot 11a, même date ; J31 à J43 du sous-lot 11c le 2026-12-22 (délégation).
-* [ ] Validation des décisions d'exécution J44 à J54 du sous-lot 11d.
+* [ ] Validation des décisions d'exécution J44 à J55 du sous-lot 11d.

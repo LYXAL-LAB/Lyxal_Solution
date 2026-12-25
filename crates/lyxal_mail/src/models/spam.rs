@@ -347,8 +347,8 @@ pub(crate) struct SpamModelOpened {
 pub struct SpamSampleCursor {
     /// Date de l'étiquette.
     pub labeled_at: MailDatetime,
-    /// Échantillon.
-    pub sample: MailRecordId,
+    /// Échantillon (`mail_spam_sample:<clé>`).
+    pub sample: String,
 }
 
 /// Paramètres de `fn::mail_spam_sample_page`.

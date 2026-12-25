@@ -61,9 +61,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_page($params: object) {
     LET $end = array::last($rows);
     RETURN fn::result_ok({
         samples: array::map(array::filter($rows, |$r| $r.features IS NOT NONE AND (!$p.trained OR $r.state = "trained")), |$r| { sample: $r.id, account: $r.account, features: $r.features }),
-        cursor: IF array::len($rows) < $p.limit { NONE } ELSE { { labeled_at: $end.labeled_at, sample: $end.id } }
+        cursor: IF array::len($rows) < $p.limit { NONE } ELSE { { labeled_at: $end.labeled_at, sample: <string> $end.id } }
     });
-} COMMENT "Page d'échantillons d'une organisation sous une étiquette, du plus récemment étiqueté au plus ancien ({ tenant, label : ham ou spam, trained : seulement ceux déjà appris (faux), cursor : { labeled_at, sample } de la page précédente, limit (128 ; 500 au plus) }) : { samples : [{ sample, account, features }] (traits rangés seulement : une page peut en rendre moins que limit), cursor (NONE à la fin) } ; employée par l'entraîneur : équilibre des classes d'un lot, réentraînement complet. Droit : session système, compte de service";
+} COMMENT "Page d'échantillons d'une organisation sous une étiquette, du plus récemment étiqueté au plus ancien ({ tenant, label : ham ou spam, trained : seulement ceux déjà appris (faux), cursor : { labeled_at, sample } de la page précédente, limit (128 ; 500 au plus) }) : { samples : [{ sample, account, features }] (traits rangés seulement : une page peut en rendre moins que limit), cursor (à redonner tel quel ; NONE à la fin) } ; employée par l'entraîneur : équilibre des classes d'un lot, réentraînement complet. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_spam_retrain_due

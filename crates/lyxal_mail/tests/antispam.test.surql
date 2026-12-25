@@ -496,7 +496,7 @@ RETURN fn::mail_spam_model_status({}).error.code == "MAIL_SPAM_MODEL_NOT_FOUND"
         LET $size = count(SELECT VALUE id FROM mail_spam_sample WHERE tenant = auth_organization:alpha AND label = $label);
         RETURN array::fold(<array> (0..($size + 1)), { seen: [], cursor: NONE, open: true }, |$acc, $i| {
             IF !$acc.open { RETURN $acc; };
-            LET $page = fn::mail_spam_sample_page(object::extend({ tenant: "auth_organization:alpha", label: $label, limit: 1 }, IF $acc.cursor IS NONE { {} } ELSE { { cursor: { labeled_at: $acc.cursor.labeled_at, sample: <string> $acc.cursor.sample } } })).data;
+            LET $page = fn::mail_spam_sample_page(object::extend({ tenant: "auth_organization:alpha", label: $label, limit: 1 }, IF $acc.cursor IS NONE { {} } ELSE { { cursor: $acc.cursor } })).data;
             RETURN { seen: array::concat($acc.seen, $page.samples.sample), cursor: $page.cursor, open: $page.cursor IS NOT NONE };
         }).seen;
     };

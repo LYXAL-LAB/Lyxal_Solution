@@ -679,7 +679,7 @@ l'hôte.
 
 ## État actuel : anti-spam, socle SurrealQL (sous-lot 11b du lot 11)
 
-Lot 11 en cours ; plan et décisions (J1 à J54, dont J44 à J54 à valider) : [`implementation_plan.md`](implementation_plan.md).
+Lot 11 en cours ; plan et décisions (J1 à J55, dont J44 à J55 à valider) : [`implementation_plan.md`](implementation_plan.md).
 Le sous-lot 11b pose les données, les règles et les fonctions en SurrealQL ; l'analyse est dans
 `lyxal_mail_proto::spam` (11a), l'étape de la remise (11c) puis le classifieur et l'apprentissage
 (11d) aux sections suivantes ; la réputation et les listes à la réception (11e) et la quarantaine
@@ -863,7 +863,35 @@ permettent ; jamais un message que DMARC met en quarantaine.
 versions, réentraînements, échecs, fichiers supprimés). **Sonde** : « dégradé » quand un
 échantillon attend depuis plus d'une heure ou après trois réentraînements de suite en échec.
 
-MESURES_11D
+Mesures du 2026-12-25 (4 cœurs partagés, base embarquée ; code du dépôt compilé en `opt-level`
+3, dépendances en `opt-level` 1 ; essais ignorés `spam_learning_measures`, `classifier_measures`
+et `token_influence_measure`) :
+
+| Mesure | Résultat | Objectif |
+| :--- | :--- | :--- |
+| Hachage HMAC de 5 000 mots distincts et prédiction (moyenne) | 2,0 à 2,2 ms pour un compte ; 0,1 ms de plus au second | ≤ 0,5 ms par compte de plus : tenu |
+| Lecture MIME, analyse sans réseau et jetons du même message | 5,9 à 6,6 ms ; avec la ligne précédente, environ 8,5 ms | 4 ms au p95 pour jetons, hachage et prédiction : non établi (jetons non mesurés à part, p95 non relevé) |
+| État de l'entraîneur en mémoire | 1 Mio (2^16), 16 Mio (2^20), 64 Mio (2^22) | ≤ 24 Mio à 2^20 : tenu |
+| Poids en cache | 256 Kio, 4 Mio, 16 Mio | 4 Mio à 2^20 : tenu |
+| Fichier du modèle, 2^20 | 0,6 Mo après 200 messages ; 12 Mio au plus | — |
+| Lot en ligne de 200 échantillons de 10 Kio | 7,9 à 8,5 s, dont 7 s d'ouverture des contenus par `lyxal_storage` (environ 35 ms chacun, l'un après l'autre sur la base embarquée) ; calcul du modèle : 20 ms | ≤ 2 s : **non tenu** |
+| Réentraînement de 10 000 échantillons gardés | 10,9 s, dont 0,9 s de calcul | ≤ 60 s : tenu |
+| Traits rangés d'un échantillon de 1 460 mots | 17 Kio | — |
+
+Influence d'un mot que le compte 1 marque indésirable, sur la probabilité d'un message sain
+ordinaire qui le porte (150 messages de chaque sorte appris avant) :
+
+| Fois marqué | Compte 1 | Compte 2 (a déjà appris) | Compte neuf |
+| :--- | :--- | :--- | :--- |
+| 0 | 0,004 | 0,005 | 0,012 |
+| 5 | 0,13 | 0,010 | 0,049 |
+| 20 | 0,63 | 0,024 | 0,13 |
+| 50 | 0,73 | 0,023 | 0,14 |
+
+Un compte ne fait donc pas basculer le courrier ordinaire des autres. Un message fait du seul mot
+marqué bascule en revanche pour tous (0,75 au compte 2 après 5 marques, 0,95 après 50) : c'est
+l'effet voulu d'un modèle d'organisation.
+
 **Essais** : `tests/it/spam_learning.rs` (apprentissage par déplacements et changement de verdict,
 second nœud, organisations isolées, réponse, étiquette changée, contenus et fichiers perdus, nœud
 arrêté, remise à zéro), banc `tests/antispam.test.surql`.

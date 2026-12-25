@@ -9,13 +9,13 @@
 //! changée et réentraînement complet, fichier de modèle perdu, remise à zéro, nœud arrêté en
 //! plein lot, mesures sans donnée personnelle.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bytes::Bytes;
 use lyxal_mail::auth::{DkimResult, DmarcResult, IprevResult, SpfResult};
 use lyxal_mail::models::{
-    DeliveryTarget, MessageTarget, Reception, SpamModelRefParams, SpamSampleClaimParams,
-    SpecialUse, TransferParams,
+    DeliveryTarget, MessageTarget, Reception, SpamLabel, SpamModelRefParams, SpamSampleClaimParams,
+    SpamSamplePageParams, SpecialUse, TransferParams,
 };
 use lyxal_mail::{delivery_key, DeliveryOutcome, ReceivedDelivery, SpamSettings};
 use lyxal_surreal::{RecordId, ToSql};
@@ -443,6 +443,32 @@ async fn a_changed_label_retrains_the_model_and_replaced_files_are_deleted() {
         (state.version, state.ham_samples, state.spam_samples),
         (3, 15, 5)
     );
+    // Pages de l'entraîneur : la suite rendue se redonne telle quelle, sans doublon ni manque
+    let mut params = SpamSamplePageParams {
+        tenant: "auth_organization:alpha".to_string(),
+        label: SpamLabel::Ham,
+        trained: true,
+        cursor: None,
+        limit: 4,
+    };
+    let mut seen = BTreeSet::new();
+    let mut pages = 0;
+    loop {
+        let page = bench
+            .system
+            .spam_sample_page(params.clone())
+            .await
+            .expect("page");
+        pages += 1;
+        for sample in &page.samples {
+            assert!(seen.insert(sample.sample.to_sql()));
+        }
+        params.cursor = page.cursor;
+        if params.cursor.is_none() {
+            break;
+        }
+    }
+    assert_eq!((pages, seen.len()), (4, 15));
     let again = trainer.retrain_due(&cancel).await.expect("rien à refaire");
     assert_eq!(again.retrained, 0);
 
@@ -563,7 +589,7 @@ fn long_text(seed: u64, count: usize, size: u64) -> String {
             text.push(char::from(b'a' + (word % 26) as u8));
             word = word / 26 + word.wrapping_mul(31) % 7;
         }
-        text.push(if index % 12 == 11 { '\n' } else { ' ' });
+        text.push_str(if index % 12 == 11 { "\r\n" } else { " " });
     }
     text
 }
@@ -606,7 +632,7 @@ async fn spam_learning_measures() {
         ("deux", vec!["jean@alpha.test", "marie@alpha.test"]),
     ] {
         let before = metrics(&server);
-        for rank in 0..50 {
+        for rank in 0..25 {
             let raw = message(
                 &format!("{id}{rank}"),
                 &long_text(9_000 + rank, 5_000, 4_000_000_000),
@@ -614,7 +640,8 @@ async fn spam_learning_measures() {
             );
             let (mut client, _) = Client::connect(&server).await;
             client.cmd("EHLO client.ailleurs.test").await;
-            client.transaction("paul@ailleurs.test", &to, &raw).await;
+            let reply = client.transaction("paul@ailleurs.test", &to, &raw).await;
+            assert!(reply.starts_with("250 "), "{reply}");
         }
         let after = metrics(&server);
         let delta = |name: &str| {
@@ -629,9 +656,10 @@ async fn spam_learning_measures() {
         );
     }
 
-    // Réentraînement complet de 10 000 échantillons gardés (fiches recopiées)
+    // Réentraînement complet de 10 000 échantillons gardés (fiches recopiées, garde levée
+    // pour cette mesure : une vraie fiche a la clé de son compte et de son contenu)
     bench
-        .run("FOR $copy IN 1..50 { INSERT INTO mail_spam_sample (SELECT * OMIT id FROM mail_spam_sample WHERE trained_at IS NOT NONE AND features IS NOT NONE LIMIT 200); };")
+        .run("REMOVE EVENT mail_spam_sample_guard ON TABLE mail_spam_sample; LET $kept = (SELECT * OMIT id FROM mail_spam_sample WHERE state = 'trained'); FOR $copy IN 1..50 { INSERT INTO mail_spam_sample $kept; };")
         .await;
     bench
         .run("UPDATE mail_spam_model SET relabeled_at = time::now();")
@@ -649,7 +677,7 @@ async fn spam_learning_measures() {
         .values("SELECT VALUE object.size FROM mail_spam_model;")
         .await;
     let features: i64 = bench
-        .value("RETURN math::mean(SELECT VALUE bytes::len(features) FROM mail_spam_sample WHERE features IS NOT NONE).int();")
+        .value("RETURN math::max(SELECT VALUE bytes::len(features) FROM mail_spam_sample WHERE features IS NOT NONE);")
         .await;
-    println!("MESURE fichier du modèle (2^20 par défaut) : {sizes:?} octets ; traits d'un échantillon : {features} octets en moyenne");
+    println!("MESURE fichier du modèle (2^20 par défaut) : {sizes:?} octets ; traits d'un échantillon : {features} octets au plus");
 }
