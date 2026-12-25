@@ -4925,7 +4925,8 @@ l'échange du code. Dépendance `miniz_oxide`, Rust pur, déjà présente dans l
 régénérés, réglage `[inputs] comma_enums`, `metadata` de `pandadoc` retiré.
 
 **Fonctions Core réutilisées.** Règles `enum`, `regex`, `integer`, `max_length`, `array_of_strings`,
-`array_length`, `array_unique` et `each` du moteur de validation. Aucune manquante.
+`array_length`, `array_unique` et `each` du moteur de validation ; `fn::utils_encode_uri` pour le
+premier encodage d'un identifiant de Zoom. Aucune manquante.
 
 **Possibilités SurrealDB évaluées.** Aucune nouvelle table, recherche ni relation : changement de
 lecture de déclarations par des fonctions pures. Déduplication des lots par l'index unique existant

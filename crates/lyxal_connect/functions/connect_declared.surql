@@ -71,7 +71,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_segment($segment: any, $p: object
         -- « // » (UUID de réunion de Zoom) : premier encodage ici, second par le transport
         LET $text = fn::connect_declared_text(fn::connect_declared_bind($segment.double_encode, $p));
         IF !type::is_string($text) OR !(string::starts_with($text, "/") OR string::contains($text, "//")) { RETURN $text; };
-        RETURN string::replace(string::replace(string::replace(string::replace($text, "%", "%25"), "/", "%2F"), "+", "%2B"), "=", "%3D");
+        RETURN fn::utils_encode_uri($text);
     };
     RETURN fn::connect_declared_text(fn::connect_declared_bind($segment, $p));
 } COMMENT "Interne (opérations déclarées) : texte d'un segment de chemin : liaison ou littéral, valeur { double_encode: liaison } encodée une première fois si elle commence par « / » ou contient « // » (le transport encode la seconde), ou segment composé { join: [parties] } dont les textes sont mis bout à bout (NONE si une partie manque)";
