@@ -30,54 +30,6 @@
               }
             ]
           },
-          "publish_settings": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "publishState": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "isPublished": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  },
-                                  "isAcceptingResponses": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
           "info": {
             "pipeline": [
               {
@@ -88,17 +40,6 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "title": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "description": {
                         "pipeline": [
                           {
@@ -109,60 +50,14 @@
                             }
                           }
                         ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "settings": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "quizSettings": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "isQuiz": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
                       },
-                      "emailCollectionType": {
+                      "title": {
                         "pipeline": [
                           {
-                            "rule": "enum",
+                            "rule": "required_string",
                             "options": {
-                              "allowed": [
-                                "EMAIL_COLLECTION_TYPE_UNSPECIFIED",
-                                "DO_NOT_COLLECT",
-                                "VERIFIED",
-                                "RESPONDER_INPUT"
-                              ],
-                              "case_sensitive": true
+                              "min_length": 1,
+                              "max_length": 4096
                             }
                           }
                         ]
@@ -200,39 +95,13 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "textItem": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "title": {
+                            "description": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
                                   "options": {
                                     "min_length": 1,
                                     "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "questionGroupItem": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
                                   }
                                 }
                               ]
@@ -250,17 +119,6 @@
                                 }
                               ]
                             },
-                            "description": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
                             "itemId": {
                               "pipeline": [
                                 {
@@ -272,7 +130,7 @@
                                 }
                               ]
                             },
-                            "videoItem": {
+                            "pageBreakItem": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -285,7 +143,7 @@
                                 }
                               ]
                             },
-                            "pageBreakItem": {
+                            "questionGroupItem": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -310,6 +168,43 @@
                                   }
                                 }
                               ]
+                            },
+                            "textItem": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "videoItem": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -317,6 +212,111 @@
                       }
                     }
                   ]
+                }
+              }
+            ]
+          },
+          "publish_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "publishState": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "isAcceptingResponses": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "isPublished": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "emailCollectionType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "EMAIL_COLLECTION_TYPE_UNSPECIFIED",
+                                "DO_NOT_COLLECT",
+                                "VERIFIED",
+                                "RESPONDER_INPUT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "quizSettings": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "isQuiz": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ]
@@ -337,10 +337,10 @@
         },
         "body": {
           "json": {
-            "publishSettings": "input.publish_settings",
             "info": "input.info",
-            "settings": "input.settings",
-            "items": "input.items"
+            "items": "input.items",
+            "publishSettings": "input.publish_settings",
+            "settings": "input.settings"
           }
         }
       },
@@ -414,10 +414,14 @@
       },
       "input": {
         "fields": {
-          "page_size": {
+          "filter": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
@@ -433,14 +437,10 @@
             ],
             "required": true
           },
-          "filter": {
+          "page_size": {
             "pipeline": [
               {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
+                "rule": "integer"
               }
             ]
           },
@@ -479,8 +479,8 @@
           "responses"
         ],
         "query": {
-          "pageSize": "input.page_size",
           "filter": "input.filter",
+          "pageSize": "input.page_size",
           "pageToken": "input.page_token",
           "fields": "input.fields"
         }
@@ -511,7 +511,7 @@
       },
       "input": {
         "fields": {
-          "response_id": {
+          "form_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -523,7 +523,7 @@
             ],
             "required": true
           },
-          "form_id": {
+          "response_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -661,17 +661,6 @@
               }
             ]
           },
-          "watch_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "watch": {
             "pipeline": [
               {
@@ -682,6 +671,21 @@
                 "options": {
                   "schema": {
                     "fields": {
+                      "eventType": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "EVENT_TYPE_UNSPECIFIED",
+                                "SCHEMA",
+                                "RESPONSES"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
                       "target": {
                         "pipeline": [
                           {
@@ -711,25 +715,21 @@
                             }
                           }
                         ]
-                      },
-                      "eventType": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "EVENT_TYPE_UNSPECIFIED",
-                                "SCHEMA",
-                                "RESPONSES"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "watch_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -751,8 +751,8 @@
         },
         "body": {
           "json": {
-            "watchId": "input.watch_id",
-            "watch": "input.watch"
+            "watch": "input.watch",
+            "watchId": "input.watch_id"
           }
         }
       },
@@ -772,7 +772,7 @@
       },
       "input": {
         "fields": {
-          "watch_id": {
+          "form_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -784,7 +784,7 @@
             ],
             "required": true
           },
-          "form_id": {
+          "watch_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -840,7 +840,7 @@
       },
       "input": {
         "fields": {
-          "watch_id": {
+          "form_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -852,7 +852,7 @@
             ],
             "required": true
           },
-          "form_id": {
+          "watch_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -953,42 +953,10 @@
               }
             ]
           },
-          "write_control": {
+          "include_form_in_response": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "targetRevisionId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "requiredRevisionId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
+                "rule": "boolean"
               }
             ]
           },
@@ -1031,19 +999,6 @@
                                 }
                               ]
                             },
-                            "updateSettings": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "deleteItem": {
                               "pipeline": [
                                 {
@@ -1057,7 +1012,7 @@
                                 }
                               ]
                             },
-                            "updateItem": {
+                            "moveItem": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1083,7 +1038,20 @@
                                 }
                               ]
                             },
-                            "moveItem": {
+                            "updateItem": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateSettings": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1106,10 +1074,42 @@
               }
             ]
           },
-          "include_form_in_response": {
+          "write_control": {
             "pipeline": [
               {
-                "rule": "boolean"
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "requiredRevisionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "targetRevisionId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
               }
             ]
           }
@@ -1134,9 +1134,9 @@
         },
         "body": {
           "json": {
-            "writeControl": "input.write_control",
+            "includeFormInResponse": "input.include_form_in_response",
             "requests": "input.requests",
-            "includeFormInResponse": "input.include_form_in_response"
+            "writeControl": "input.write_control"
           }
         }
       },
@@ -1179,17 +1179,6 @@
               }
             ]
           },
-          "update_mask": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "publish_settings": {
             "pipeline": [
               {
@@ -1210,14 +1199,14 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "isPublished": {
+                                  "isAcceptingResponses": {
                                     "pipeline": [
                                       {
                                         "rule": "boolean"
                                       }
                                     ]
                                   },
-                                  "isAcceptingResponses": {
+                                  "isPublished": {
                                     "pipeline": [
                                       {
                                         "rule": "boolean"
@@ -1234,6 +1223,17 @@
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "update_mask": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1259,8 +1259,8 @@
         },
         "body": {
           "json": {
-            "updateMask": "input.update_mask",
-            "publishSettings": "input.publish_settings"
+            "publishSettings": "input.publish_settings",
+            "updateMask": "input.update_mask"
           }
         }
       },

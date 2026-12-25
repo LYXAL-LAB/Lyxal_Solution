@@ -116,34 +116,6 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "text": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "text": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
                       "list": {
                         "pipeline": [
                           {
@@ -182,6 +154,34 @@
                                               }
                                             }
                                           ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
                                         }
                                       }
                                     ]

@@ -12,17 +12,6 @@
       },
       "input": {
         "fields": {
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "filter": {
             "pipeline": [
               {
@@ -38,6 +27,17 @@
             "pipeline": [
               {
                 "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
@@ -63,9 +63,9 @@
           "conferenceRecords"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "filter": "input.filter",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -149,14 +149,7 @@
       },
       "input": {
         "fields": {
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -167,7 +160,14 @@
               }
             ]
           },
-          "filter": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -214,9 +214,9 @@
           "participants"
         ],
         "query": {
+          "filter": "input.filter",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "filter": "input.filter",
           "fields": "input.fields"
         }
       },
@@ -325,6 +325,13 @@
               }
             ]
           },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -333,13 +340,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -394,8 +394,8 @@
         ],
         "query": {
           "filter": "input.filter",
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -660,6 +660,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -668,13 +675,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -714,8 +714,8 @@
           "smartNotes"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -966,6 +966,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -974,13 +981,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1034,8 +1034,8 @@
           "entries"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1197,6 +1197,62 @@
                           }
                         ]
                       },
+                      "artifactConfig": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "recordingConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "smartNotesConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "transcriptionConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "attendanceReportGenerationType": {
                         "pipeline": [
                           {
@@ -1206,6 +1262,36 @@
                                 "ATTENDANCE_REPORT_GENERATION_TYPE_UNSPECIFIED",
                                 "GENERATE_REPORT",
                                 "DO_NOT_GENERATE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "entryPointAccess": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
+                                "ALL",
+                                "CREATOR_APP_ONLY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MODERATION_UNSPECIFIED",
+                                "OFF",
+                                "ON"
                               ],
                               "case_sensitive": true
                             }
@@ -1222,7 +1308,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "reactionRestriction": {
+                                  "chatRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1267,7 +1353,7 @@
                                       }
                                     ]
                                   },
-                                  "chatRestriction": {
+                                  "reactionRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1285,92 +1371,6 @@
                                 },
                                 "unknown_keys": "reject"
                               }
-                            }
-                          }
-                        ]
-                      },
-                      "artifactConfig": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "smartNotesConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "recordingConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "transcriptionConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "entryPointAccess": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
-                                "ALL",
-                                "CREATOR_APP_ONLY"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "moderation": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "MODERATION_UNSPECIFIED",
-                                "OFF",
-                                "ON"
-                              ],
-                              "case_sensitive": true
                             }
                           }
                         ]
@@ -1569,6 +1569,62 @@
                           }
                         ]
                       },
+                      "artifactConfig": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "recordingConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "smartNotesConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "transcriptionConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "attendanceReportGenerationType": {
                         "pipeline": [
                           {
@@ -1578,6 +1634,36 @@
                                 "ATTENDANCE_REPORT_GENERATION_TYPE_UNSPECIFIED",
                                 "GENERATE_REPORT",
                                 "DO_NOT_GENERATE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "entryPointAccess": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
+                                "ALL",
+                                "CREATOR_APP_ONLY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MODERATION_UNSPECIFIED",
+                                "OFF",
+                                "ON"
                               ],
                               "case_sensitive": true
                             }
@@ -1594,7 +1680,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "reactionRestriction": {
+                                  "chatRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1639,7 +1725,7 @@
                                       }
                                     ]
                                   },
-                                  "chatRestriction": {
+                                  "reactionRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1657,92 +1743,6 @@
                                 },
                                 "unknown_keys": "reject"
                               }
-                            }
-                          }
-                        ]
-                      },
-                      "artifactConfig": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "smartNotesConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "recordingConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "transcriptionConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "entryPointAccess": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
-                                "ALL",
-                                "CREATOR_APP_ONLY"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "moderation": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "MODERATION_UNSPECIFIED",
-                                "OFF",
-                                "ON"
-                              ],
-                              "case_sensitive": true
                             }
                           }
                         ]
@@ -1810,6 +1810,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1818,13 +1825,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1864,8 +1864,8 @@
           "members"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -2301,17 +2301,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "updateMask": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
                             "member": {
                               "pipeline": [
                                 {
@@ -2321,6 +2310,17 @@
                                   "rule": "max_serialized_length",
                                   "options": {
                                     "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateMask": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
                                   }
                                 }
                               ]

@@ -12,17 +12,6 @@
       },
       "input": {
         "fields": {
-          "filter": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "extra_location_types": {
             "pipeline": [
               {
@@ -39,7 +28,7 @@
               }
             ]
           },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -54,6 +43,17 @@
             "pipeline": [
               {
                 "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
@@ -93,10 +93,10 @@
           "locations"
         ],
         "query": {
-          "filter": "input.filter",
           "extraLocationTypes": "input.extra_location_types",
-          "pageToken": "input.page_token",
+          "filter": "input.filter",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -194,14 +194,7 @@
       },
       "input": {
         "fields": {
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -212,7 +205,14 @@
               }
             ]
           },
-          "filter": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -273,9 +273,9 @@
           "adaptiveMtDatasets"
         ],
         "query": {
+          "filter": "input.filter",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "filter": "input.filter",
           "fields": "input.fields"
         }
       },
@@ -340,7 +340,25 @@
               }
             ]
           },
-          "target_language_code": {
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "example_count": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -362,25 +380,7 @@
               }
             ]
           },
-          "example_count": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "display_name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "name": {
+          "target_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -410,11 +410,11 @@
         },
         "body": {
           "json": {
-            "targetLanguageCode": "input.target_language_code",
-            "sourceLanguageCode": "input.source_language_code",
-            "exampleCount": "input.example_count",
             "displayName": "input.display_name",
-            "name": "input.name"
+            "exampleCount": "input.example_count",
+            "name": "input.name",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCode": "input.target_language_code"
           }
         }
       },
@@ -903,6 +903,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -911,13 +918,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -999,8 +999,8 @@
           "adaptiveMtSentences"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1030,6 +1030,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1038,13 +1045,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1112,8 +1112,8 @@
           "adaptiveMtSentences"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1211,7 +1211,7 @@
                           }
                         ]
                       },
-                      "mimeType": {
+                      "displayName": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -1222,7 +1222,7 @@
                           }
                         ]
                       },
-                      "displayName": {
+                      "mimeType": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -1314,6 +1314,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1322,13 +1329,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1382,8 +1382,8 @@
           "datasets"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1448,17 +1448,6 @@
               }
             ]
           },
-          "source_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "display_name": {
             "pipeline": [
               {
@@ -1471,6 +1460,17 @@
             ]
           },
           "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "source_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1511,9 +1511,9 @@
         },
         "body": {
           "json": {
-            "sourceLanguageCode": "input.source_language_code",
             "displayName": "input.display_name",
             "name": "input.name",
+            "sourceLanguageCode": "input.source_language_code",
             "targetLanguageCode": "input.target_language_code"
           }
         }
@@ -2247,50 +2247,6 @@
               }
             ]
           },
-          "language_codes_set": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "languageCodes": {
-                        "pipeline": [
-                          {
-                            "rule": "array_of_strings",
-                            "options": {
-                              "allow_empty": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "display_name": {
             "pipeline": [
               {
@@ -2347,6 +2303,39 @@
               }
             ]
           },
+          "language_codes_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "languageCodes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
           "language_pair": {
             "pipeline": [
               {
@@ -2357,7 +2346,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "targetLanguageCode": {
+                      "sourceLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2368,7 +2357,7 @@
                           }
                         ]
                       },
-                      "sourceLanguageCode": {
+                      "targetLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2382,6 +2371,17 @@
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2405,11 +2405,11 @@
         },
         "body": {
           "json": {
-            "languageCodesSet": "input.language_codes_set",
-            "name": "input.name",
             "displayName": "input.display_name",
             "inputConfig": "input.input_config",
-            "languagePair": "input.language_pair"
+            "languageCodesSet": "input.language_codes_set",
+            "languagePair": "input.language_pair",
+            "name": "input.name"
           }
         }
       },
@@ -2569,50 +2569,6 @@
               }
             ]
           },
-          "language_codes_set": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "languageCodes": {
-                        "pipeline": [
-                          {
-                            "rule": "array_of_strings",
-                            "options": {
-                              "allow_empty": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "name": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "display_name": {
             "pipeline": [
               {
@@ -2669,6 +2625,39 @@
               }
             ]
           },
+          "language_codes_set": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "languageCodes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
           "language_pair": {
             "pipeline": [
               {
@@ -2679,7 +2668,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "targetLanguageCode": {
+                      "sourceLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2690,7 +2679,7 @@
                           }
                         ]
                       },
-                      "sourceLanguageCode": {
+                      "targetLanguageCode": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -2704,6 +2693,17 @@
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -2729,11 +2729,11 @@
         },
         "body": {
           "json": {
-            "languageCodesSet": "input.language_codes_set",
-            "name": "input.name",
             "displayName": "input.display_name",
             "inputConfig": "input.input_config",
-            "languagePair": "input.language_pair"
+            "languageCodesSet": "input.language_codes_set",
+            "languagePair": "input.language_pair",
+            "name": "input.name"
           }
         }
       },
@@ -2835,6 +2835,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -2843,13 +2850,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -2917,8 +2917,8 @@
           "glossaryEntries"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -2995,56 +2995,18 @@
               }
             ]
           },
-          "terms_set": {
+          "description": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
+                "rule": "required_string",
                 "options": {
-                  "schema": {
-                    "fields": {
-                      "terms": {
-                        "pipeline": [
-                          {
-                            "rule": "array_objects",
-                            "options": {
-                              "allow_empty_objects": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          },
-                          {
-                            "rule": "each",
-                            "options": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
           },
-          "description": {
+          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3150,13 +3112,51 @@
               }
             ]
           },
-          "name": {
+          "terms_set": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "schema": {
+                    "fields": {
+                      "terms": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ]
@@ -3182,10 +3182,10 @@
         },
         "body": {
           "json": {
-            "termsSet": "input.terms_set",
             "description": "input.description",
+            "name": "input.name",
             "termsPair": "input.terms_pair",
-            "name": "input.name"
+            "termsSet": "input.terms_set"
           }
         }
       },
@@ -3360,56 +3360,18 @@
               }
             ]
           },
-          "terms_set": {
+          "description": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
+                "rule": "required_string",
                 "options": {
-                  "schema": {
-                    "fields": {
-                      "terms": {
-                        "pipeline": [
-                          {
-                            "rule": "array_objects",
-                            "options": {
-                              "allow_empty_objects": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          },
-                          {
-                            "rule": "each",
-                            "options": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
           },
-          "description": {
+          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3515,13 +3477,51 @@
               }
             ]
           },
-          "name": {
+          "terms_set": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "schema": {
+                    "fields": {
+                      "terms": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ]
@@ -3548,10 +3548,10 @@
         },
         "body": {
           "json": {
-            "termsSet": "input.terms_set",
             "description": "input.description",
+            "name": "input.name",
             "termsPair": "input.terms_pair",
-            "name": "input.name"
+            "termsSet": "input.terms_set"
           }
         }
       },
@@ -3813,7 +3813,7 @@
               }
             ]
           },
-          "name": {
+          "dataset": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3835,7 +3835,7 @@
               }
             ]
           },
-          "dataset": {
+          "name": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -3865,9 +3865,9 @@
         },
         "body": {
           "json": {
-            "name": "input.name",
+            "dataset": "input.dataset",
             "displayName": "input.display_name",
-            "dataset": "input.dataset"
+            "name": "input.name"
           }
         }
       },
@@ -4051,14 +4051,7 @@
       },
       "input": {
         "fields": {
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4069,7 +4062,14 @@
               }
             ]
           },
-          "filter": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4137,9 +4137,9 @@
           "operations"
         ],
         "query": {
+          "filter": "input.filter",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "filter": "input.filter",
           "returnPartialSuccess": "input.return_partial_success",
           "fields": "input.fields"
         }
@@ -4675,7 +4675,23 @@
               }
             ]
           },
-          "mime_type": {
+          "content": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "dataset": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4696,6 +4712,13 @@
                 "options": {
                   "schema": {
                     "fields": {
+                      "contextualTranslationEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -4704,13 +4727,6 @@
                               "min_length": 1,
                               "max_length": 4096
                             }
-                          }
-                        ]
-                      },
-                      "contextualTranslationEnabled": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
                           }
                         ]
                       },
@@ -4728,7 +4744,7 @@
               }
             ]
           },
-          "dataset": {
+          "mime_type": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4749,17 +4765,6 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "targetLanguageCode": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
                       "referenceSentencePairLists": {
                         "pipeline": [
                           {
@@ -4802,26 +4807,21 @@
                             }
                           }
                         ]
+                      },
+                      "targetLanguageCode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "content": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
                 }
               }
             ]
@@ -4849,11 +4849,11 @@
         },
         "body": {
           "json": {
-            "mimeType": "input.mime_type",
-            "glossaryConfig": "input.glossary_config",
+            "content": "input.content",
             "dataset": "input.dataset",
-            "referenceSentenceConfig": "input.reference_sentence_config",
-            "content": "input.content"
+            "glossaryConfig": "input.glossary_config",
+            "mimeType": "input.mime_type",
+            "referenceSentenceConfig": "input.reference_sentence_config"
           }
         }
       },
@@ -4908,14 +4908,7 @@
               }
             ]
           },
-          "pdf_native_only": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "source_language_code": {
+          "customized_attribution": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -4933,7 +4926,27 @@
               }
             ]
           },
-          "models": {
+          "enable_shadow_removal_native_pdf": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "format_conversions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "glossaries": {
             "pipeline": [
               {
                 "rule": "is_object"
@@ -4995,6 +5008,19 @@
               }
             ]
           },
+          "models": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
           "output_config": {
             "pipeline": [
               {
@@ -5040,6 +5066,24 @@
               }
             ]
           },
+          "pdf_native_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "target_language_codes": {
             "pipeline": [
               {
@@ -5052,50 +5096,6 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
-                }
-              }
-            ]
-          },
-          "customized_attribution": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "enable_shadow_removal_native_pdf": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "format_conversions": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "glossaries": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
                 }
               }
             ]
@@ -5123,17 +5123,17 @@
         },
         "body": {
           "json": {
-            "pdfNativeOnly": "input.pdf_native_only",
-            "sourceLanguageCode": "input.source_language_code",
-            "enableRotationCorrection": "input.enable_rotation_correction",
-            "models": "input.models",
-            "inputConfigs": "input.input_configs",
-            "outputConfig": "input.output_config",
-            "targetLanguageCodes": "input.target_language_codes",
             "customizedAttribution": "input.customized_attribution",
+            "enableRotationCorrection": "input.enable_rotation_correction",
             "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf",
             "formatConversions": "input.format_conversions",
-            "glossaries": "input.glossaries"
+            "glossaries": "input.glossaries",
+            "inputConfigs": "input.input_configs",
+            "models": "input.models",
+            "outputConfig": "input.output_config",
+            "pdfNativeOnly": "input.pdf_native_only",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCodes": "input.target_language_codes"
           }
         }
       },
@@ -5184,6 +5184,19 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "glossaries": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
                 }
               }
             ]
@@ -5248,6 +5261,32 @@
               }
             ]
           },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "models": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
           "output_config": {
             "pipeline": [
               {
@@ -5293,19 +5332,6 @@
               }
             ]
           },
-          "glossaries": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
           "source_language_code": {
             "pipeline": [
               {
@@ -5329,32 +5355,6 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
-                }
-              }
-            ]
-          },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "models": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
                 }
               }
             ]
@@ -5382,13 +5382,13 @@
         },
         "body": {
           "json": {
-            "inputConfigs": "input.input_configs",
-            "outputConfig": "input.output_config",
             "glossaries": "input.glossaries",
-            "sourceLanguageCode": "input.source_language_code",
-            "targetLanguageCodes": "input.target_language_codes",
+            "inputConfigs": "input.input_configs",
             "labels": "input.labels",
-            "models": "input.models"
+            "models": "input.models",
+            "outputConfig": "input.output_config",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCodes": "input.target_language_codes"
           }
         }
       },
@@ -5454,41 +5454,6 @@
               }
             ]
           },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mime_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "document_input_config": {
             "pipeline": [
               {
@@ -5506,17 +5471,6 @@
                             "options": {
                               "url_safe": false,
                               "require_padding": true
-                            }
-                          }
-                        ]
-                      },
-                      "mimeType": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
                             }
                           }
                         ]
@@ -5548,10 +5502,56 @@
                             }
                           }
                         ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -5580,10 +5580,10 @@
         "body": {
           "json": {
             "content": "input.content",
+            "documentInputConfig": "input.document_input_config",
             "labels": "input.labels",
-            "model": "input.model",
             "mimeType": "input.mime_type",
-            "documentInputConfig": "input.document_input_config"
+            "model": "input.model"
           }
         }
       },
@@ -5664,7 +5664,7 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "sourceText": {
+                            "originalTranslation": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -5675,7 +5675,7 @@
                                 }
                               ]
                             },
-                            "originalTranslation": {
+                            "sourceText": {
                               "pipeline": [
                                 {
                                   "rule": "required_string",
@@ -5798,17 +5798,6 @@
               }
             ]
           },
-          "source_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "contents": {
             "pipeline": [
               {
@@ -5821,6 +5810,17 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -5848,8 +5848,8 @@
         },
         "body": {
           "json": {
-            "sourceLanguageCode": "input.source_language_code",
-            "contents": "input.contents"
+            "contents": "input.contents",
+            "sourceLanguageCode": "input.source_language_code"
           }
         }
       },
@@ -5904,7 +5904,7 @@
               }
             ]
           },
-          "model": {
+          "customized_attribution": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -5915,26 +5915,69 @@
               }
             ]
           },
-          "target_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "labels": {
+          "document_input_config": {
             "pipeline": [
               {
                 "rule": "is_object"
               },
               {
-                "rule": "max_serialized_length",
+                "rule": "object",
                 "options": {
-                  "max_length": 65536
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "base64",
+                            "options": {
+                              "url_safe": false,
+                              "require_padding": true
+                            }
+                          }
+                        ]
+                      },
+                      "gcsSource": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "inputUri": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ]
@@ -5995,25 +6038,14 @@
               }
             ]
           },
-          "customized_attribution": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "is_translate_native_pdf_only": {
+          "enable_rotation_correction": {
             "pipeline": [
               {
                 "rule": "boolean"
               }
             ]
           },
-          "enable_rotation_correction": {
+          "enable_shadow_removal_native_pdf": {
             "pipeline": [
               {
                 "rule": "boolean"
@@ -6037,13 +6069,6 @@
                           }
                         ]
                       },
-                      "ignoreCase": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -6054,6 +6079,13 @@
                             }
                           }
                         ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
@@ -6062,69 +6094,33 @@
               }
             ]
           },
-          "document_input_config": {
+          "is_translate_native_pdf_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "labels": {
             "pipeline": [
               {
                 "rule": "is_object"
               },
               {
-                "rule": "object",
+                "rule": "max_serialized_length",
                 "options": {
-                  "schema": {
-                    "fields": {
-                      "content": {
-                        "pipeline": [
-                          {
-                            "rule": "base64",
-                            "options": {
-                              "url_safe": false,
-                              "require_padding": true
-                            }
-                          }
-                        ]
-                      },
-                      "mimeType": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "gcsSource": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "inputUri": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -6140,10 +6136,14 @@
               }
             ]
           },
-          "enable_shadow_removal_native_pdf": {
+          "target_language_code": {
             "pipeline": [
               {
-                "rule": "boolean"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           }
@@ -6170,17 +6170,17 @@
         },
         "body": {
           "json": {
-            "model": "input.model",
-            "targetLanguageCode": "input.target_language_code",
-            "labels": "input.labels",
-            "documentOutputConfig": "input.document_output_config",
             "customizedAttribution": "input.customized_attribution",
-            "isTranslateNativePdfOnly": "input.is_translate_native_pdf_only",
-            "enableRotationCorrection": "input.enable_rotation_correction",
-            "glossaryConfig": "input.glossary_config",
             "documentInputConfig": "input.document_input_config",
+            "documentOutputConfig": "input.document_output_config",
+            "enableRotationCorrection": "input.enable_rotation_correction",
+            "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf",
+            "glossaryConfig": "input.glossary_config",
+            "isTranslateNativePdfOnly": "input.is_translate_native_pdf_only",
+            "labels": "input.labels",
+            "model": "input.model",
             "sourceLanguageCode": "input.source_language_code",
-            "enableShadowRemovalNativePdf": "input.enable_shadow_removal_native_pdf"
+            "targetLanguageCode": "input.target_language_code"
           }
         }
       },
@@ -6235,13 +6235,18 @@
               }
             ]
           },
-          "mime_type": {
+          "contents": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "array_of_strings",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
                 }
               }
             ]
@@ -6263,13 +6268,6 @@
                           }
                         ]
                       },
-                      "ignoreCase": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -6280,21 +6278,17 @@
                             }
                           }
                         ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "target_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -6312,7 +6306,40 @@
               }
             ]
           },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -6346,33 +6373,6 @@
                 }
               }
             ]
-          },
-          "contents": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -6397,14 +6397,14 @@
         },
         "body": {
           "json": {
-            "mimeType": "input.mime_type",
-            "glossaryConfig": "input.glossary_config",
-            "targetLanguageCode": "input.target_language_code",
-            "labels": "input.labels",
-            "sourceLanguageCode": "input.source_language_code",
-            "transliterationConfig": "input.transliteration_config",
             "contents": "input.contents",
-            "model": "input.model"
+            "glossaryConfig": "input.glossary_config",
+            "labels": "input.labels",
+            "mimeType": "input.mime_type",
+            "model": "input.model",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCode": "input.target_language_code",
+            "transliterationConfig": "input.transliteration_config"
           }
         }
       },
@@ -6424,7 +6424,7 @@
       },
       "input": {
         "fields": {
-          "model": {
+          "display_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -6435,7 +6435,7 @@
               }
             ]
           },
-          "display_language_code": {
+          "model": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -6482,8 +6482,8 @@
           "supportedLanguages"
         ],
         "query": {
-          "model": "input.model",
           "displayLanguageCode": "input.display_language_code",
+          "model": "input.model",
           "fields": "input.fields"
         }
       },
@@ -6541,41 +6541,6 @@
               }
             ]
           },
-          "labels": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "mime_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "document_input_config": {
             "pipeline": [
               {
@@ -6593,17 +6558,6 @@
                             "options": {
                               "url_safe": false,
                               "require_padding": true
-                            }
-                          }
-                        ]
-                      },
-                      "mimeType": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
                             }
                           }
                         ]
@@ -6635,10 +6589,56 @@
                             }
                           }
                         ]
+                      },
+                      "mimeType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -6665,10 +6665,10 @@
         "body": {
           "json": {
             "content": "input.content",
+            "documentInputConfig": "input.document_input_config",
             "labels": "input.labels",
-            "model": "input.model",
             "mimeType": "input.mime_type",
-            "documentInputConfig": "input.document_input_config"
+            "model": "input.model"
           }
         }
       },
@@ -6711,17 +6711,6 @@
               }
             ]
           },
-          "source_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "contents": {
             "pipeline": [
               {
@@ -6734,6 +6723,17 @@
                 "rule": "array_length",
                 "options": {
                   "max_length": 1000
+                }
+              }
+            ]
+          },
+          "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -6759,8 +6759,8 @@
         },
         "body": {
           "json": {
-            "sourceLanguageCode": "input.source_language_code",
-            "contents": "input.contents"
+            "contents": "input.contents",
+            "sourceLanguageCode": "input.source_language_code"
           }
         }
       },
@@ -6803,13 +6803,18 @@
               }
             ]
           },
-          "mime_type": {
+          "contents": {
             "pipeline": [
               {
-                "rule": "required_string",
+                "rule": "array_of_strings",
                 "options": {
-                  "min_length": 1,
-                  "max_length": 4096
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
                 }
               }
             ]
@@ -6831,13 +6836,6 @@
                           }
                         ]
                       },
-                      "ignoreCase": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
                       "glossary": {
                         "pipeline": [
                           {
@@ -6848,21 +6846,17 @@
                             }
                           }
                         ]
+                      },
+                      "ignoreCase": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
                   }
-                }
-              }
-            ]
-          },
-          "target_language_code": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -6880,7 +6874,40 @@
               }
             ]
           },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "source_language_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "target_language_code": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -6914,33 +6941,6 @@
                 }
               }
             ]
-          },
-          "contents": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "model": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -6963,14 +6963,14 @@
         },
         "body": {
           "json": {
-            "mimeType": "input.mime_type",
-            "glossaryConfig": "input.glossary_config",
-            "targetLanguageCode": "input.target_language_code",
-            "labels": "input.labels",
-            "sourceLanguageCode": "input.source_language_code",
-            "transliterationConfig": "input.transliteration_config",
             "contents": "input.contents",
-            "model": "input.model"
+            "glossaryConfig": "input.glossary_config",
+            "labels": "input.labels",
+            "mimeType": "input.mime_type",
+            "model": "input.model",
+            "sourceLanguageCode": "input.source_language_code",
+            "targetLanguageCode": "input.target_language_code",
+            "transliterationConfig": "input.transliteration_config"
           }
         }
       },

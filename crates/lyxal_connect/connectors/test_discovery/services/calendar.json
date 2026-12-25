@@ -177,48 +177,6 @@
             ],
             "required": true
           },
-          "max_results": {
-            "pipeline": [
-              {
-                "rule": "integer",
-                "options": {
-                  "min_value": 1,
-                  "max_value": 2500
-                }
-              }
-            ]
-          },
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "time_min": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              }
-            ]
-          },
-          "updated_min": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              }
-            ]
-          },
           "event_types": {
             "pipeline": [
               {
@@ -253,10 +211,52 @@
               }
             ]
           },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2500
+                }
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "show_deleted": {
             "pipeline": [
               {
                 "rule": "boolean"
+              }
+            ]
+          },
+          "time_min": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_min": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
               }
             ]
           }
@@ -271,12 +271,12 @@
           "events"
         ],
         "query": {
+          "eventTypes": "input.event_types",
           "maxResults": "input.max_results",
           "pageToken": "input.page_token",
+          "showDeleted": "input.show_deleted",
           "timeMin": "input.time_min",
-          "updatedMin": "input.updated_min",
-          "eventTypes": "input.event_types",
-          "showDeleted": "input.show_deleted"
+          "updatedMin": "input.updated_min"
         }
       },
       "pagination": {
@@ -336,129 +336,6 @@
             "pipeline": [
               {
                 "rule": "boolean"
-              }
-            ]
-          },
-          "summary": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "description": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "location": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "start": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "dateTime": {
-                        "pipeline": [
-                          {
-                            "rule": "iso8601",
-                            "options": {
-                              "allow_fractional_seconds": true
-                            }
-                          }
-                        ]
-                      },
-                      "date": {
-                        "pipeline": [
-                          {
-                            "rule": "date_string"
-                          }
-                        ]
-                      },
-                      "timeZone": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "end": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "dateTime": {
-                        "pipeline": [
-                          {
-                            "rule": "iso8601",
-                            "options": {
-                              "allow_fractional_seconds": true
-                            }
-                          }
-                        ]
-                      },
-                      "date": {
-                        "pipeline": [
-                          {
-                            "rule": "date_string"
-                          }
-                        ]
-                      },
-                      "timeZone": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
               }
             ]
           },
@@ -532,10 +409,59 @@
               }
             ]
           },
-          "sequence": {
+          "description": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
               }
             ]
           },
@@ -548,6 +474,80 @@
                 "rule": "max_serialized_length",
                 "options": {
                   "max_length": 65536
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sequence": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -568,14 +568,14 @@
         },
         "body": {
           "json": {
-            "summary": "input.summary",
-            "description": "input.description",
-            "location": "input.location",
-            "start": "input.start",
-            "end": "input.end",
             "attendees": "input.attendees",
+            "description": "input.description",
+            "end": "input.end",
+            "extendedProperties": "input.extended_properties",
+            "location": "input.location",
             "sequence": "input.sequence",
-            "extendedProperties": "input.extended_properties"
+            "start": "input.start",
+            "summary": "input.summary"
           }
         }
       },
@@ -684,129 +684,6 @@
             ],
             "required": true
           },
-          "summary": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "description": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "location": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "start": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "dateTime": {
-                        "pipeline": [
-                          {
-                            "rule": "iso8601",
-                            "options": {
-                              "allow_fractional_seconds": true
-                            }
-                          }
-                        ]
-                      },
-                      "date": {
-                        "pipeline": [
-                          {
-                            "rule": "date_string"
-                          }
-                        ]
-                      },
-                      "timeZone": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "end": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "dateTime": {
-                        "pipeline": [
-                          {
-                            "rule": "iso8601",
-                            "options": {
-                              "allow_fractional_seconds": true
-                            }
-                          }
-                        ]
-                      },
-                      "date": {
-                        "pipeline": [
-                          {
-                            "rule": "date_string"
-                          }
-                        ]
-                      },
-                      "timeZone": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
           "attendees": {
             "pipeline": [
               {
@@ -877,10 +754,59 @@
               }
             ]
           },
-          "sequence": {
+          "description": {
             "pipeline": [
               {
-                "rule": "integer"
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
               }
             ]
           },
@@ -893,6 +819,80 @@
                 "rule": "max_serialized_length",
                 "options": {
                   "max_length": 65536
+                }
+              }
+            ]
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sequence": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ]
+                      },
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -910,14 +910,14 @@
         ],
         "body": {
           "json": {
-            "summary": "input.summary",
-            "description": "input.description",
-            "location": "input.location",
-            "start": "input.start",
-            "end": "input.end",
             "attendees": "input.attendees",
+            "description": "input.description",
+            "end": "input.end",
+            "extendedProperties": "input.extended_properties",
+            "location": "input.location",
             "sequence": "input.sequence",
-            "extendedProperties": "input.extended_properties"
+            "start": "input.start",
+            "summary": "input.summary"
           }
         }
       },

@@ -126,76 +126,32 @@
                           }
                         ]
                       },
-                      "shareInfo": {
+                      "coverPhotoMediaItemId": {
                         "pipeline": [
                           {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
+                            "rule": "required_string",
                             "options": {
-                              "schema": {
-                                "fields": {
-                                  "isJoinable": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  },
-                                  "shareableUrl": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "isOwned": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  },
-                                  "shareToken": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "isJoined": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "boolean"
-                                      }
-                                    ]
-                                  },
-                                  "sharedAlbumOptions": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
+                              "min_length": 1,
+                              "max_length": 4096
                             }
+                          }
+                        ]
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "isWriteable": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
                           }
                         ]
                       },
@@ -227,36 +183,80 @@
                           }
                         ]
                       },
+                      "shareInfo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "isJoinable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "isJoined": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "isOwned": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "shareToken": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "shareableUrl": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "sharedAlbumOptions": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "title": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "isWriteable": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
-                      "id": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "coverPhotoMediaItemId": {
                         "pipeline": [
                           {
                             "rule": "required_string",
@@ -418,6 +418,63 @@
               }
             ]
           },
+          "cover_photo_media_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_writeable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "media_items_count": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-?[0-9]+$"
+                }
+              }
+            ]
+          },
+          "product_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "share_info": {
             "pipeline": [
               {
@@ -435,14 +492,10 @@
                           }
                         ]
                       },
-                      "shareableUrl": {
+                      "isJoined": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
+                            "rule": "boolean"
                           }
                         ]
                       },
@@ -464,10 +517,14 @@
                           }
                         ]
                       },
-                      "isJoined": {
+                      "shareableUrl": {
                         "pipeline": [
                           {
-                            "rule": "boolean"
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
                           }
                         ]
                       },
@@ -509,64 +566,7 @@
               }
             ]
           },
-          "media_items_count": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              },
-              {
-                "rule": "regex",
-                "options": {
-                  "pattern": "^-?[0-9]+$"
-                }
-              }
-            ]
-          },
-          "product_url": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "title": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "is_writeable": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "cover_photo_media_item_id": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -595,13 +595,13 @@
         "body": {
           "json": {
             "coverPhotoBaseUrl": "input.cover_photo_base_url",
-            "shareInfo": "input.share_info",
+            "coverPhotoMediaItemId": "input.cover_photo_media_item_id",
+            "id": "input.id",
+            "isWriteable": "input.is_writeable",
             "mediaItemsCount": "input.media_items_count",
             "productUrl": "input.product_url",
-            "title": "input.title",
-            "isWriteable": "input.is_writeable",
-            "id": "input.id",
-            "coverPhotoMediaItemId": "input.cover_photo_media_item_id"
+            "shareInfo": "input.share_info",
+            "title": "input.title"
           }
         }
       },
@@ -659,13 +659,19 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "relativeMediaItemId": {
+                      "position": {
                         "pipeline": [
                           {
-                            "rule": "required_string",
+                            "rule": "enum",
                             "options": {
-                              "min_length": 1,
-                              "max_length": 4096
+                              "allowed": [
+                                "POSITION_TYPE_UNSPECIFIED",
+                                "FIRST_IN_ALBUM",
+                                "LAST_IN_ALBUM",
+                                "AFTER_MEDIA_ITEM",
+                                "AFTER_ENRICHMENT_ITEM"
+                              ],
+                              "case_sensitive": true
                             }
                           }
                         ]
@@ -681,19 +687,13 @@
                           }
                         ]
                       },
-                      "position": {
+                      "relativeMediaItemId": {
                         "pipeline": [
                           {
-                            "rule": "enum",
+                            "rule": "required_string",
                             "options": {
-                              "allowed": [
-                                "POSITION_TYPE_UNSPECIFIED",
-                                "FIRST_IN_ALBUM",
-                                "LAST_IN_ALBUM",
-                                "AFTER_MEDIA_ITEM",
-                                "AFTER_ENRICHMENT_ITEM"
-                              ],
-                              "case_sensitive": true
+                              "min_length": 1,
+                              "max_length": 4096
                             }
                           }
                         ]
@@ -715,34 +715,6 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "textEnrichment": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "text": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
                       "locationEnrichment": {
                         "pipeline": [
                           {
@@ -783,7 +755,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "origin": {
+                                  "destination": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -796,7 +768,7 @@
                                       }
                                     ]
                                   },
-                                  "destination": {
+                                  "origin": {
                                     "pipeline": [
                                       {
                                         "rule": "is_object"
@@ -805,6 +777,34 @@
                                         "rule": "max_serialized_length",
                                         "options": {
                                           "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "textEnrichment": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "text": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
                                         }
                                       }
                                     ]
@@ -1201,6 +1201,13 @@
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1209,13 +1216,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1241,8 +1241,8 @@
           "mediaItems"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1360,251 +1360,7 @@
               }
             ]
           },
-          "media_metadata": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "width": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          },
-                          {
-                            "rule": "regex",
-                            "options": {
-                              "pattern": "^-?[0-9]+$"
-                            }
-                          }
-                        ]
-                      },
-                      "photo": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "exposureTime": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      },
-                                      {
-                                        "rule": "regex",
-                                        "options": {
-                                          "pattern": "^-?[0-9]+(\\.[0-9]{1,9})?s$"
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "focalLength": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  },
-                                  "isoEquivalent": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "integer"
-                                      }
-                                    ]
-                                  },
-                                  "cameraModel": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "apertureFNumber": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  },
-                                  "cameraMake": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "creationTime": {
-                        "pipeline": [
-                          {
-                            "rule": "iso8601",
-                            "options": {
-                              "allow_fractional_seconds": true
-                            }
-                          }
-                        ]
-                      },
-                      "video": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "cameraMake": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "status": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "UNSPECIFIED",
-                                            "PROCESSING",
-                                            "READY",
-                                            "FAILED"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "cameraModel": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "required_string",
-                                        "options": {
-                                          "min_length": 1,
-                                          "max_length": 4096
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "fps": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "height": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          },
-                          {
-                            "rule": "regex",
-                            "options": {
-                              "pattern": "^-?[0-9]+$"
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "mime_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "base_url": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "product_url": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "filename": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "description": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1654,7 +1410,251 @@
               }
             ]
           },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "media_metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "creationTime": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "height": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^-?[0-9]+$"
+                            }
+                          }
+                        ]
+                      },
+                      "photo": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "apertureFNumber": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "cameraMake": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "cameraModel": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "exposureTime": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^-?[0-9]+(\\.[0-9]{1,9})?s$"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "focalLength": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "isoEquivalent": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "video": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "cameraMake": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "cameraModel": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "fps": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "status": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNSPECIFIED",
+                                            "PROCESSING",
+                                            "READY",
+                                            "FAILED"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "width": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^-?[0-9]+$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product_url": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1682,14 +1682,14 @@
         },
         "body": {
           "json": {
+            "baseUrl": "input.base_url",
+            "contributorInfo": "input.contributor_info",
+            "description": "input.description",
+            "filename": "input.filename",
+            "id": "input.id",
             "mediaMetadata": "input.media_metadata",
             "mimeType": "input.mime_type",
-            "baseUrl": "input.base_url",
-            "productUrl": "input.product_url",
-            "filename": "input.filename",
-            "description": "input.description",
-            "contributorInfo": "input.contributor_info",
-            "id": "input.id"
+            "productUrl": "input.product_url"
           }
         }
       },
@@ -1720,6 +1720,73 @@
               }
             ]
           },
+          "album_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "album_position": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "POSITION_TYPE_UNSPECIFIED",
+                                "FIRST_IN_ALBUM",
+                                "LAST_IN_ALBUM",
+                                "AFTER_MEDIA_ITEM",
+                                "AFTER_ENRICHMENT_ITEM"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "relativeEnrichmentItemId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "relativeMediaItemId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
           "new_media_items": {
             "pipeline": [
               {
@@ -1746,6 +1813,17 @@
                       "options": {
                         "schema": {
                           "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
                             "simpleMediaItem": {
                               "pipeline": [
                                 {
@@ -1758,17 +1836,6 @@
                                   }
                                 }
                               ]
-                            },
-                            "description": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -1776,73 +1843,6 @@
                       }
                     }
                   ]
-                }
-              }
-            ]
-          },
-          "album_position": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "relativeMediaItemId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "relativeEnrichmentItemId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "position": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "POSITION_TYPE_UNSPECIFIED",
-                                "FIRST_IN_ALBUM",
-                                "LAST_IN_ALBUM",
-                                "AFTER_MEDIA_ITEM",
-                                "AFTER_ENRICHMENT_ITEM"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "album_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -1862,9 +1862,9 @@
         },
         "body": {
           "json": {
-            "newMediaItems": "input.new_media_items",
+            "albumId": "input.album_id",
             "albumPosition": "input.album_position",
-            "albumId": "input.album_id"
+            "newMediaItems": "input.new_media_items"
           }
         }
       },
@@ -1957,28 +1957,6 @@
               }
             ]
           },
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "order_by": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "album_id": {
             "pipeline": [
               {
@@ -2000,7 +1978,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "featureFilter": {
+                      "contentFilter": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -2010,7 +1988,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "includedFeatures": {
+                                  "excludedContentCategories": {
                                     "pipeline": [
                                       {
                                         "rule": "array_of_strings",
@@ -2033,7 +2011,32 @@
                                               "options": {
                                                 "allowed": [
                                                   "NONE",
-                                                  "FAVORITES"
+                                                  "LANDSCAPES",
+                                                  "RECEIPTS",
+                                                  "CITYSCAPES",
+                                                  "LANDMARKS",
+                                                  "SELFIES",
+                                                  "PEOPLE",
+                                                  "PETS",
+                                                  "WEDDINGS",
+                                                  "BIRTHDAYS",
+                                                  "DOCUMENTS",
+                                                  "TRAVEL",
+                                                  "ANIMALS",
+                                                  "FOOD",
+                                                  "SPORT",
+                                                  "NIGHT",
+                                                  "PERFORMANCES",
+                                                  "WHITEBOARDS",
+                                                  "SCREENSHOTS",
+                                                  "UTILITY",
+                                                  "ARTS",
+                                                  "CRAFTS",
+                                                  "FASHION",
+                                                  "HOUSES",
+                                                  "GARDENS",
+                                                  "FLOWERS",
+                                                  "HOLIDAYS"
                                                 ],
                                                 "case_sensitive": true
                                               }
@@ -2042,25 +2045,8 @@
                                         }
                                       }
                                     ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "mediaTypeFilter": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "mediaTypes": {
+                                  },
+                                  "includedContentCategories": {
                                     "pipeline": [
                                       {
                                         "rule": "array_of_strings",
@@ -2082,9 +2068,33 @@
                                               "rule": "enum",
                                               "options": {
                                                 "allowed": [
-                                                  "ALL_MEDIA",
-                                                  "VIDEO",
-                                                  "PHOTO"
+                                                  "NONE",
+                                                  "LANDSCAPES",
+                                                  "RECEIPTS",
+                                                  "CITYSCAPES",
+                                                  "LANDMARKS",
+                                                  "SELFIES",
+                                                  "PEOPLE",
+                                                  "PETS",
+                                                  "WEDDINGS",
+                                                  "BIRTHDAYS",
+                                                  "DOCUMENTS",
+                                                  "TRAVEL",
+                                                  "ANIMALS",
+                                                  "FOOD",
+                                                  "SPORT",
+                                                  "NIGHT",
+                                                  "PERFORMANCES",
+                                                  "WHITEBOARDS",
+                                                  "SCREENSHOTS",
+                                                  "UTILITY",
+                                                  "ARTS",
+                                                  "CRAFTS",
+                                                  "FASHION",
+                                                  "HOUSES",
+                                                  "GARDENS",
+                                                  "FLOWERS",
+                                                  "HOLIDAYS"
                                                 ],
                                                 "case_sensitive": true
                                               }
@@ -2098,13 +2108,6 @@
                                 "unknown_keys": "reject"
                               }
                             }
-                          }
-                        ]
-                      },
-                      "excludeNonAppCreatedData": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
                           }
                         ]
                       },
@@ -2189,7 +2192,14 @@
                           }
                         ]
                       },
-                      "contentFilter": {
+                      "excludeNonAppCreatedData": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "featureFilter": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -2199,7 +2209,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "includedContentCategories": {
+                                  "includedFeatures": {
                                     "pipeline": [
                                       {
                                         "rule": "array_of_strings",
@@ -2222,90 +2232,7 @@
                                               "options": {
                                                 "allowed": [
                                                   "NONE",
-                                                  "LANDSCAPES",
-                                                  "RECEIPTS",
-                                                  "CITYSCAPES",
-                                                  "LANDMARKS",
-                                                  "SELFIES",
-                                                  "PEOPLE",
-                                                  "PETS",
-                                                  "WEDDINGS",
-                                                  "BIRTHDAYS",
-                                                  "DOCUMENTS",
-                                                  "TRAVEL",
-                                                  "ANIMALS",
-                                                  "FOOD",
-                                                  "SPORT",
-                                                  "NIGHT",
-                                                  "PERFORMANCES",
-                                                  "WHITEBOARDS",
-                                                  "SCREENSHOTS",
-                                                  "UTILITY",
-                                                  "ARTS",
-                                                  "CRAFTS",
-                                                  "FASHION",
-                                                  "HOUSES",
-                                                  "GARDENS",
-                                                  "FLOWERS",
-                                                  "HOLIDAYS"
-                                                ],
-                                                "case_sensitive": true
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "excludedContentCategories": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "array_of_strings",
-                                        "options": {
-                                          "allow_empty": true
-                                        }
-                                      },
-                                      {
-                                        "rule": "array_length",
-                                        "options": {
-                                          "max_length": 1000
-                                        }
-                                      },
-                                      {
-                                        "rule": "each",
-                                        "options": {
-                                          "pipeline": [
-                                            {
-                                              "rule": "enum",
-                                              "options": {
-                                                "allowed": [
-                                                  "NONE",
-                                                  "LANDSCAPES",
-                                                  "RECEIPTS",
-                                                  "CITYSCAPES",
-                                                  "LANDMARKS",
-                                                  "SELFIES",
-                                                  "PEOPLE",
-                                                  "PETS",
-                                                  "WEDDINGS",
-                                                  "BIRTHDAYS",
-                                                  "DOCUMENTS",
-                                                  "TRAVEL",
-                                                  "ANIMALS",
-                                                  "FOOD",
-                                                  "SPORT",
-                                                  "NIGHT",
-                                                  "PERFORMANCES",
-                                                  "WHITEBOARDS",
-                                                  "SCREENSHOTS",
-                                                  "UTILITY",
-                                                  "ARTS",
-                                                  "CRAFTS",
-                                                  "FASHION",
-                                                  "HOUSES",
-                                                  "GARDENS",
-                                                  "FLOWERS",
-                                                  "HOLIDAYS"
+                                                  "FAVORITES"
                                                 ],
                                                 "case_sensitive": true
                                               }
@@ -2328,6 +2255,57 @@
                             "rule": "boolean"
                           }
                         ]
+                      },
+                      "mediaTypeFilter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mediaTypes": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "ALL_MEDIA",
+                                                  "VIDEO",
+                                                  "PHOTO"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
                       }
                     },
                     "unknown_keys": "reject"
@@ -2336,10 +2314,32 @@
               }
             ]
           },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "page_size": {
             "pipeline": [
               {
                 "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           }
@@ -2358,11 +2358,11 @@
         },
         "body": {
           "json": {
-            "pageToken": "input.page_token",
-            "orderBy": "input.order_by",
             "albumId": "input.album_id",
             "filters": "input.filters",
-            "pageSize": "input.page_size"
+            "orderBy": "input.order_by",
+            "pageSize": "input.page_size",
+            "pageToken": "input.page_token"
           }
         }
       },
@@ -2382,6 +2382,13 @@
       },
       "input": {
         "fields": {
+          "exclude_non_app_created_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
           "page_size": {
             "pipeline": [
               {
@@ -2397,13 +2404,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "exclude_non_app_created_data": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -2429,9 +2429,9 @@
           "sharedAlbums"
         ],
         "query": {
+          "excludeNonAppCreatedData": "input.exclude_non_app_created_data",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "excludeNonAppCreatedData": "input.exclude_non_app_created_data",
           "fields": "input.fields"
         }
       },

@@ -23,54 +23,51 @@
               }
             ]
           },
-          "positioned_objects": {
+          "body": {
             "pipeline": [
               {
                 "rule": "is_object"
               },
               {
-                "rule": "max_serialized_length",
+                "rule": "object",
                 "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "headers": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "lists": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "footers": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
+                  "schema": {
+                    "fields": {
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
                 }
               }
             ]
@@ -101,6 +98,52 @@
                       "options": {
                         "schema": {
                           "fields": {
+                            "anchorId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "commentId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "headPost": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "plainTextQuote": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
                             "replies": {
                               "pipeline": [
                                 {
@@ -133,28 +176,6 @@
                                 }
                               ]
                             },
-                            "plainTextQuote": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "commentId": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
                             "status": {
                               "pipeline": [
                                 {
@@ -169,30 +190,6 @@
                                   }
                                 }
                               ]
-                            },
-                            "anchorId": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "headPost": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -200,6 +197,562 @@
                       }
                     }
                   ]
+                }
+              }
+            ]
+          },
+          "comments_view_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "COMMENTS_VIEW_MODE_UNSPECIFIED",
+                    "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS",
+                    "COMMENTS_VIEW_MODE_OMITTED",
+                    "COMMENTS_VIEW_MODE_INCLUDED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "document_style": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "background": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "color": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "defaultFooterId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "defaultHeaderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "documentFormat": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "documentMode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DOCUMENT_MODE_UNSPECIFIED",
+                                            "PAGES",
+                                            "PAGELESS"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "evenPageFooterId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "evenPageHeaderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "firstPageFooterId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "firstPageHeaderId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "flipPageOrientation": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "marginBottom": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "magnitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNIT_UNSPECIFIED",
+                                            "PT"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "marginFooter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "magnitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNIT_UNSPECIFIED",
+                                            "PT"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "marginHeader": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "magnitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNIT_UNSPECIFIED",
+                                            "PT"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "marginLeft": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "magnitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNIT_UNSPECIFIED",
+                                            "PT"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "marginRight": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "magnitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNIT_UNSPECIFIED",
+                                            "PT"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "marginTop": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "magnitude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "number"
+                                      }
+                                    ]
+                                  },
+                                  "unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "UNIT_UNSPECIFIED",
+                                            "PT"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "pageNumberStart": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "pageSize": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "height": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "width": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "useCustomHeaderFooterMargins": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "useEvenPageHeaderFooter": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "useFirstPageHeaderFooter": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "footers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "footnotes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "headers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "inline_objects": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "lists": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "named_ranges": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
                 }
               }
             ]
@@ -253,6 +806,19 @@
               }
             ]
           },
+          "positioned_objects": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
           "revision_id": {
             "pipeline": [
               {
@@ -260,6 +826,32 @@
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "suggested_document_style_changes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "suggested_named_styles_changes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
                 }
               }
             ]
@@ -290,55 +882,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "summaryHtml": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "suggestionId": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
-                            "status": {
-                              "pipeline": [
-                                {
-                                  "rule": "enum",
-                                  "options": {
-                                    "allowed": [
-                                      "STATUS_UNSPECIFIED",
-                                      "OPEN",
-                                      "ACCEPTED",
-                                      "REJECTED"
-                                    ],
-                                    "case_sensitive": true
-                                  }
-                                }
-                              ]
-                            },
-                            "summaryText": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
                             "headPost": {
                               "pipeline": [
                                 {
@@ -383,6 +926,55 @@
                                   }
                                 }
                               ]
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "STATUS_UNSPECIFIED",
+                                      "OPEN",
+                                      "ACCEPTED",
+                                      "REJECTED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "suggestionId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "summaryHtml": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "summaryText": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -390,17 +982,6 @@
                       }
                     }
                   ]
-                }
-              }
-            ]
-          },
-          "title": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -417,512 +998,6 @@
                     "PREVIEW_WITHOUT_SUGGESTIONS"
                   ],
                   "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "document_style": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "evenPageHeaderId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "marginFooter": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "unit": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "UNIT_UNSPECIFIED",
-                                            "PT"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "magnitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "pageSize": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "width": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "height": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "pageNumberStart": {
-                        "pipeline": [
-                          {
-                            "rule": "integer"
-                          }
-                        ]
-                      },
-                      "defaultHeaderId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "marginBottom": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "unit": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "UNIT_UNSPECIFIED",
-                                            "PT"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "magnitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "useEvenPageHeaderFooter": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
-                      "marginRight": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "unit": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "UNIT_UNSPECIFIED",
-                                            "PT"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "magnitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "evenPageFooterId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "marginTop": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "unit": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "UNIT_UNSPECIFIED",
-                                            "PT"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "magnitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "flipPageOrientation": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
-                      "useFirstPageHeaderFooter": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
-                      "firstPageFooterId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "marginHeader": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "unit": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "UNIT_UNSPECIFIED",
-                                            "PT"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "magnitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "documentFormat": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "documentMode": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "DOCUMENT_MODE_UNSPECIFIED",
-                                            "PAGES",
-                                            "PAGELESS"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "defaultFooterId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      },
-                      "background": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "color": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "marginLeft": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "unit": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "enum",
-                                        "options": {
-                                          "allowed": [
-                                            "UNIT_UNSPECIFIED",
-                                            "PT"
-                                          ],
-                                          "case_sensitive": true
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "magnitude": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "number"
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "useCustomHeaderFooterMargins": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
-                      "firstPageHeaderId": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "suggested_document_style_changes": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "comments_view_mode": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "COMMENTS_VIEW_MODE_UNSPECIFIED",
-                    "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS",
-                    "COMMENTS_VIEW_MODE_OMITTED",
-                    "COMMENTS_VIEW_MODE_INCLUDED"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "suggested_named_styles_changes": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "footnotes": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
                 }
               }
             ]
@@ -953,32 +1028,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "documentTab": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "tabProperties": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "childTabs": {
                               "pipeline": [
                                 {
@@ -1010,81 +1059,21 @@
                                   }
                                 }
                               ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "inline_objects": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "named_ranges": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ]
-          },
-          "document_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "content": {
-                        "pipeline": [
-                          {
-                            "rule": "array_objects",
-                            "options": {
-                              "allow_empty_objects": true
-                            }
-                          },
-                          {
-                            "rule": "array_length",
-                            "options": {
-                              "max_length": 1000
-                            }
-                          },
-                          {
-                            "rule": "each",
-                            "options": {
+                            },
+                            "documentTab": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "tabProperties": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1097,12 +1086,23 @@
                                 }
                               ]
                             }
-                          }
-                        ]
+                          },
+                          "unknown_keys": "reject"
+                        }
                       }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -1122,26 +1122,26 @@
         },
         "body": {
           "json": {
-            "positionedObjects": "input.positioned_objects",
-            "headers": "input.headers",
-            "lists": "input.lists",
-            "footers": "input.footers",
+            "body": "input.body",
             "comments": "input.comments",
-            "namedStyles": "input.named_styles",
-            "revisionId": "input.revision_id",
-            "suggestions": "input.suggestions",
-            "title": "input.title",
-            "suggestionsViewMode": "input.suggestions_view_mode",
-            "documentStyle": "input.document_style",
-            "suggestedDocumentStyleChanges": "input.suggested_document_style_changes",
             "commentsViewMode": "input.comments_view_mode",
-            "suggestedNamedStylesChanges": "input.suggested_named_styles_changes",
-            "footnotes": "input.footnotes",
-            "tabs": "input.tabs",
-            "inlineObjects": "input.inline_objects",
-            "namedRanges": "input.named_ranges",
             "documentId": "input.document_id",
-            "body": "input.body"
+            "documentStyle": "input.document_style",
+            "footers": "input.footers",
+            "footnotes": "input.footnotes",
+            "headers": "input.headers",
+            "inlineObjects": "input.inline_objects",
+            "lists": "input.lists",
+            "namedRanges": "input.named_ranges",
+            "namedStyles": "input.named_styles",
+            "positionedObjects": "input.positioned_objects",
+            "revisionId": "input.revision_id",
+            "suggestedDocumentStyleChanges": "input.suggested_document_style_changes",
+            "suggestedNamedStylesChanges": "input.suggested_named_styles_changes",
+            "suggestions": "input.suggestions",
+            "suggestionsViewMode": "input.suggestions_view_mode",
+            "tabs": "input.tabs",
+            "title": "input.title"
           }
         }
       },
@@ -1161,23 +1161,16 @@
       },
       "input": {
         "fields": {
-          "include_tabs_content": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "suggestions_view_mode": {
+          "comments_view_mode": {
             "pipeline": [
               {
                 "rule": "enum",
                 "options": {
                   "allowed": [
-                    "DEFAULT_FOR_CURRENT_ACCESS",
-                    "SUGGESTIONS_INLINE",
-                    "PREVIEW_SUGGESTIONS_ACCEPTED",
-                    "PREVIEW_WITHOUT_SUGGESTIONS"
+                    "COMMENTS_VIEW_MODE_UNSPECIFIED",
+                    "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS",
+                    "COMMENTS_VIEW_MODE_OMITTED",
+                    "COMMENTS_VIEW_MODE_INCLUDED"
                   ],
                   "case_sensitive": true
                 }
@@ -1196,16 +1189,23 @@
             ],
             "required": true
           },
-          "comments_view_mode": {
+          "include_tabs_content": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "suggestions_view_mode": {
             "pipeline": [
               {
                 "rule": "enum",
                 "options": {
                   "allowed": [
-                    "COMMENTS_VIEW_MODE_UNSPECIFIED",
-                    "COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS",
-                    "COMMENTS_VIEW_MODE_OMITTED",
-                    "COMMENTS_VIEW_MODE_INCLUDED"
+                    "DEFAULT_FOR_CURRENT_ACCESS",
+                    "SUGGESTIONS_INLINE",
+                    "PREVIEW_SUGGESTIONS_ACCEPTED",
+                    "PREVIEW_WITHOUT_SUGGESTIONS"
                   ],
                   "case_sensitive": true
                 }
@@ -1235,9 +1235,9 @@
           "input.document_id"
         ],
         "query": {
+          "commentsViewMode": "input.comments_view_mode",
           "includeTabsContent": "input.include_tabs_content",
           "suggestionsViewMode": "input.suggestions_view_mode",
-          "commentsViewMode": "input.comments_view_mode",
           "fields": "input.fields"
         }
       },
@@ -1306,7 +1306,7 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "createDropdownDefinition": {
+                            "acceptSuggestion": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1319,124 +1319,7 @@
                                 }
                               ]
                             },
-                            "deleteParagraphBullets": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "insertPageBreak": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "deleteHeader": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateDropdownDefinitionProperties": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateTableCellStyle": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "createFooter": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "deleteDropdownDefinition": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateDocumentTabProperties": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "pinTableHeaderRows": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateNamedStyle": {
+                            "addCommentReply": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1462,7 +1345,7 @@
                                 }
                               ]
                             },
-                            "insertInlineImage": {
+                            "createDropdownDefinition": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1475,7 +1358,7 @@
                                 }
                               ]
                             },
-                            "updateDocumentStyle": {
+                            "createFooter": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1488,137 +1371,7 @@
                                 }
                               ]
                             },
-                            "replaceImage": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "insertPerson": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "deleteComment": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateSectionStyle": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateDropdownProperties": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "insertText": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateParagraphStyle": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "insertSectionBreak": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "unmergeTableCells": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "deleteCommentReply": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "deleteSuggestion": {
+                            "createFootnote": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1644,7 +1397,7 @@
                                 }
                               ]
                             },
-                            "updateTableColumnProperties": {
+                            "createNamedRange": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1657,7 +1410,7 @@
                                 }
                               ]
                             },
-                            "updateCommentPost": {
+                            "createParagraphBullets": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1670,7 +1423,7 @@
                                 }
                               ]
                             },
-                            "updateTableRowStyle": {
+                            "deleteComment": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1683,7 +1436,85 @@
                                 }
                               ]
                             },
-                            "acceptSuggestion": {
+                            "deleteCommentReply": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteContentRange": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteDropdownDefinition": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteFooter": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteHeader": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteNamedRange": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteParagraphBullets": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1709,7 +1540,33 @@
                                 }
                               ]
                             },
-                            "deleteFooter": {
+                            "deleteSuggestion": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteTab": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "deleteTableColumn": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1761,32 +1618,6 @@
                                 }
                               ]
                             },
-                            "insertTable": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "deleteTab": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
                             "insertDropdown": {
                               "pipeline": [
                                 {
@@ -1800,7 +1631,7 @@
                                 }
                               ]
                             },
-                            "replaceAllText": {
+                            "insertInlineImage": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1813,7 +1644,7 @@
                                 }
                               ]
                             },
-                            "rejectSuggestion": {
+                            "insertPageBreak": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1826,33 +1657,7 @@
                                 }
                               ]
                             },
-                            "mergeTableCells": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "replaceNamedRangeContent": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "addCommentReply": {
+                            "insertPerson": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1878,7 +1683,7 @@
                                 }
                               ]
                             },
-                            "createFootnote": {
+                            "insertSectionBreak": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1891,33 +1696,7 @@
                                 }
                               ]
                             },
-                            "deleteNamedRange": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "updateTextStyle": {
-                              "pipeline": [
-                                {
-                                  "rule": "is_object"
-                                },
-                                {
-                                  "rule": "max_serialized_length",
-                                  "options": {
-                                    "max_length": 65536
-                                  }
-                                }
-                              ]
-                            },
-                            "createNamedRange": {
+                            "insertTable": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1956,7 +1735,7 @@
                                 }
                               ]
                             },
-                            "deleteContentRange": {
+                            "insertText": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1969,7 +1748,7 @@
                                 }
                               ]
                             },
-                            "deleteTableColumn": {
+                            "mergeTableCells": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"
@@ -1982,7 +1761,228 @@
                                 }
                               ]
                             },
-                            "createParagraphBullets": {
+                            "pinTableHeaderRows": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "rejectSuggestion": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "replaceAllText": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "replaceImage": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "replaceNamedRangeContent": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "unmergeTableCells": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateCommentPost": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateDocumentStyle": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateDocumentTabProperties": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateDropdownDefinitionProperties": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateDropdownProperties": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateNamedStyle": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateParagraphStyle": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateSectionStyle": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateTableCellStyle": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateTableColumnProperties": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateTableRowStyle": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            },
+                            "updateTextStyle": {
                               "pipeline": [
                                 {
                                   "rule": "is_object"

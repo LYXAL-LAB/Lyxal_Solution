@@ -307,7 +307,16 @@ def load_document(path: Path) -> dict:
         document = json.loads(text)
     if not isinstance(document, dict):
         raise GenerateError("description : objet attendu")
-    return document
+    return discovery_canonical(document)
+
+
+def discovery_canonical(document: dict) -> dict:
+    """Document Google Discovery à clés triées : le service rend ses propriétés dans un ordre tiré à
+    chaque téléchargement (lot F6), la génération et l'empreinte n'en dépendent pas. Toute autre
+    description est rendue telle quelle."""
+    if document.get("kind") != "discovery#restDescription":
+        return document
+    return json.loads(json.dumps(document, ensure_ascii=False, sort_keys=True))
 
 
 def text_status_codes(node):
@@ -612,8 +621,14 @@ def spec_fingerprint(path: Path) -> str:
     """Empreinte de la spécification lue (PR G3), notée dans `coverage.md` et comparée par
     `scripts/connect/spec_watch.py` : SHA-256 du fichier, fins de ligne `CRLF` ramenées à `LF` (une
     extraction Windows ne change pas l'empreinte) ; répertoire Stone : SHA-256 de la liste triée des
-    lignes `<nom>:<SHA-256 du fichier>` jointes par `LF`."""
+    lignes `<nom>:<SHA-256 du fichier>` jointes par `LF` ; document Google Discovery : SHA-256 de
+    sa forme à clés triées, sans son `etag` (il change à chaque téléchargement)."""
     def digest(file: Path) -> str:
+        if spec_suffix(file) == ".json":
+            document = json.loads(spec_bytes(file))
+            if isinstance(document, dict) and document.get("kind") == "discovery#restDescription":
+                document.pop("etag", None)
+                return hashlib.sha256(json.dumps(document, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
         # Description compressée (`.gz`) : empreinte du contenu, égale à celle du fichier publié
         return hashlib.sha256(spec_bytes(file).replace(b"\r\n", b"\n")).hexdigest()
     if not path.is_dir():
