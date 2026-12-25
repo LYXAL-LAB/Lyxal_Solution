@@ -2286,7 +2286,7 @@ admises et les bornes sont maintenant réunies. Un connecteur livré était touc
 `separation.scope` d'une personne ne prenait qu'une valeur sur deux (`account`, `brand`) dans cinq
 écritures ; version gardée en `0.1.0`.
 
-## Décisions prises au lot C10 a, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C10 a, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |

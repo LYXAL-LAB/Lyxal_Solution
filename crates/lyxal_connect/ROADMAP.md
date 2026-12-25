@@ -987,8 +987,6 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* Décisions prises au lot C10 a, absentes du plan (README, « Décisions prises au lot C10 a », plan
-  §17.35) : **à valider par le CTO**.
 * Besoins signalés (lot C10 a, aucune implémentation) : portées équivalentes contrôlées localement
   (Zendesk, Box, Linear) ; choix fermé d'hôtes complets par connexion (Intercom, SendGrid) ; requête
   `HEAD` à la réception des webhooks (Intercom) ; vérification ECDSA P-256 (SendGrid) ; signature à

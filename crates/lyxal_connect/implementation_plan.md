@@ -2450,8 +2450,8 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 > (**L50**, validée par le CTO le 2026-12-23, points 5 et 6 du §17.13) est écrite et décrite par le
 > `README.md` (« Signature HTTP des requêtes (lot M3) »), sans primitive nouvelle dans
 > `lyxal_crypto`. Le connecteur `fintecture` (CM3) est écrit et décrit par le `README.md`
-> (« Connecteur Fintecture (lot CM3) ») ; ses décisions hors plan sont au §17.23, à valider par
-> le CTO. Les PR du groupe A sont toutes réalisées. Les deux besoins du groupe B
+> (« Connecteur Fintecture (lot CM3) ») ; ses décisions hors plan sont au §17.23, validées par
+> le CTO le 2026-12-23 (délégation). Les PR du groupe A sont toutes réalisées. Les deux besoins du groupe B
 > (§17.8), **besoins cryptographiques signalés** (`lyxal_standards_and_checklist.md` §11.3),
 > sont décidés par le CTO le 2026-12-23 : certificat client TLS « pas maintenant », OAuth 1.0a
 > « non » ; aucune implémentation.
@@ -3530,8 +3530,8 @@ brouillon « HTTP Signatures »), l'empreinte du corps `sha256`, l'import de la 
 une ligne d'usage est ajoutée à `API_CONTRACT.md`. Aucun besoin cryptographique nouveau n'a été
 rencontré. Le connecteur `fintecture` (CM3) n'est pas écrit.
 
-Décisions prises pendant l'exécution, absentes du plan ou qui s'en écartent, **à valider par
-le CTO** :
+Décisions prises pendant l'exécution, absentes du plan ou qui s'en écartent, validées par
+le CTO le 2026-12-23 (délégation) :
 
 1. **Moyens qui peuvent signer** : `request_signature` est admis pour `oauth2_code` et
    `oauth2_client_credentials` seulement (les moyens qui ont une application, puisque la clé
@@ -3675,8 +3675,8 @@ des points 2 et 3 du §17.22 sont closes sans changement. Trois écarts hors de 
 * les **webhooks** sont « signés » par un chiffrement RSA sous la clé publique de l'application,
   à déchiffrer par sa clé privée — décision 5.
 
-Décisions prises pendant l'exécution, absentes du plan ou qui s'en écartent, **à valider par
-le CTO** :
+Décisions prises pendant l'exécution, absentes du plan ou qui s'en écartent, validées par
+le CTO le 2026-12-23 (délégation) :
 
 1. **Champs supplémentaires de la demande de jeton** (`token_params`, ajout de format décidé
    par le coordinateur pendant l'exécution, validé par le CTO le 2026-12-23, délégation) : un moyen
@@ -4467,7 +4467,7 @@ Décisions hors plan, validées par le CTO le 2026-12-24 (délégation) :
 2. **WooCommerce en adresse choisie** (`user_chosen`), soumise à `http_allowed_hosts` de
    l'installation, `https` seulement.
 3. **Zendesk** : portées fines par opération, `users:read` par défaut ; `write`, offerte à
-   l'origine, ne l'est plus (§17.35, décision 6, à valider).
+   l'origine, ne l'est plus (§17.35, décision 6).
    **Twilio** : `Basic` seul, compte en étiquette d'adresse ; adresses de rappel ni rendues ni
    saisies ; contrôle d'un code reçu (`VerificationCheck`) exclu.
 4. **HTML des messages** de Zendesk et de Freshdesk retiré, texte gardé ; **`meta_data`** de
@@ -4501,7 +4501,7 @@ un `200`, exclus. *Événements* — aucun. *Cryptographie* — inchangée, vér
 *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — obtenue le
 2026-12-24 (délégation).
 
-### 17.35. Lot C10 a : Acuity Scheduling, Linear, Intercom, SendGrid et Box (fait) — décisions hors plan à valider par le CTO
+### 17.35. Lot C10 a : Acuity Scheduling, Linear, Intercom, SendGrid et Box (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C10 a », « Portées OAuth de
 Zendesk », « Décisions prises au lot C10 a »), `CONNECTORS.md` (§4, §11, §13) et `ROADMAP.md`
@@ -4515,7 +4515,7 @@ et les fichiers à secrets non repris) et `box` (198, 11 services, 189 exclues),
 par opération, rejoué (`recorded_cases_lot_c10_a`). Catalogue : 109 connecteurs dont 7 d'essai,
 18 165 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-25 (délégation) :
 
 1. **Acuity Scheduling** : description réécrite par Lyxal d'après la référence publique, sans
    licence ; page de confirmation, code de forfait et lieu retirés.
@@ -4553,8 +4553,8 @@ lus par ses primitives ; rien d'ajouté. *SurrealQL* — quatre « qui suis-je �
 la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués
 seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau ; appels groupés à résultat par élément
 exclus. *Événements* — aucun. *Cryptographie* — inchangée, vérification `hmac` existante. *Zéro
-dette* — versions `0.1.0`, aucun alias. *Validation CTO* — **à obtenir** pour les décisions
-ci-dessus.
+dette* — versions `0.1.0`, aucun alias. *Validation CTO* — obtenue le
+2026-12-25 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
