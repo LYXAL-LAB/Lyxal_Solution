@@ -109,3 +109,13 @@
         AND ($call(429, { "retry-after": "une attente trop longue" }, {})).error.details == { status: 429 }
         AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE";
 };
+
+-- test: erreurs : classe et détails lus dans le statut, corps jamais recopié
+-- en tant que: runner
+{
+    LET $err = |$status: int| fn::connect_op_spendesk_v0_error({ response: { status: $status, headers: {}, body: { message: "personne@exemple.test" } }, language: "fr" }).error;
+    RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429)).details == { status: 429 }
+        AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(422)).code = "CONNECT_REMOTE_REJECTED" AND ($err(422)).details == { status: 422 };
+};
