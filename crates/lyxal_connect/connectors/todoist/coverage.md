@@ -150,7 +150,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `1`).
+Version `0.1.1` (spécification `1`) : ajouts ou modifications compatibles.
+* Modifiées : `project_template_csv_export`
 
 ## Points à relire
 
@@ -161,7 +162,7 @@ Première génération (version `0.1.0`, spécification `1`).
 - [x] `i18n` : clés lyxal_i18n connect.todoist.name, connect.todoist.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `inputs` : activity_list.initiator_id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; activity_list.object_id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; activity_list.object_type : anyOf : première forme retenue ; activity_list.parent_item_id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; activity_list.parent_project_id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; activity_list.workspace_id : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; label_create.color : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; paramètre public_key non repris (réglages [inputs] query_omitted) ; project_create.color : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; template_user_create.color : anyOf : formes mêlées, types admis contrôlés (forme non contrôlée) ; workspace_create.properties.country : règle country_code_iso2 déduite du nom ; workspace_update.properties.country : règle country_code_iso2 déduite du nom
 - [x] `license` : licence de la spécification : aucune licence de la description : non recopiée, adresse et empreinte notées
-- [x] `output` : project_template_preview_get : réponse entière (notes, project_notes, project_view_options_defaults, projects, reminders, sections… à côté de items) ; usage_billing_state_get : réponse entière (available_amount, available_units, currency, depleted, is_settled_low_balance, low_balance… à côté de top_up_presets) ; usage_billing_summary_get : réponse entière (charged_amount, charged_units, currency, usage_count à côté de groups) ; workspace_plan_get : réponse entière (cancel_at_period_end, current_active_projects, current_member_count, current_plan, current_plan_status, downgrade_at… à côté de price_list)
+- [x] `output` : project_template_csv_export : réponse en texte (output.format) ; project_template_preview_get : réponse entière (notes, project_notes, project_view_options_defaults, projects, reminders, sections… à côté de items) ; usage_billing_state_get : réponse entière (available_amount, available_units, currency, depleted, is_settled_low_balance, low_balance… à côté de top_up_presets) ; usage_billing_summary_get : réponse entière (charged_amount, charged_units, currency, usage_count à côté de groups) ; workspace_plan_get : réponse entière (cancel_at_period_end, current_active_projects, current_member_count, current_plan, current_plan_status, downgrade_at… à côté de price_list)
 - [x] `pagination` : template_category_list : liste sans pagination reconnue (none)
 - [x] `polling` : déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : task_completed_list (since); task_completed_by_due_date_list (since)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 1} (documentation du service) et limites des réponses (4 Mio)

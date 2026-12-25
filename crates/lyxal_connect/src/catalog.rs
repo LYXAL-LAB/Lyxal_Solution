@@ -16,6 +16,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use lyxal_outbound::{header::HeaderName, WaitHeader, WaitUnit};
 use serde_json::Value;
 
 use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID};
@@ -57,6 +58,8 @@ pub struct Profile {
     pub fingerprint: String,
     /// Débit déclaré.
     pub rate: Option<RateSpec>,
+    /// En-tête d'attente propre au service (`rate_limit.wait`).
+    pub wait: Option<WaitHeader>,
 }
 
 impl Profile {
@@ -71,18 +74,48 @@ impl Profile {
                 ),
             ));
         }
-        let rate = prepared
+        let limit = prepared
             .rate_limit
             .clone()
-            .map(lyxal_surreal::Value::into_json_value)
-            .and_then(|rate| rate_spec(&rate));
+            .map(lyxal_surreal::Value::into_json_value);
+        let rate = limit.as_ref().and_then(rate_spec);
+        let wait = limit
+            .as_ref()
+            .and_then(|limit| limit.get("wait"))
+            .and_then(wait_header);
         Ok(Self {
             connector: prepared.connector.clone(),
             version: prepared.version.clone(),
             fingerprint: prepared.fingerprint.clone(),
             rate,
+            wait,
         })
     }
+}
+
+/// Unités d'un en-tête d'attente (`rate_limit.wait.unit`).
+pub const WAIT_UNITS: &[(&str, WaitUnit)] = &[
+    ("seconds", WaitUnit::Seconds),
+    ("milliseconds", WaitUnit::Milliseconds),
+    ("unix_seconds", WaitUnit::UnixSeconds),
+    ("unix_milliseconds", WaitUnit::UnixMilliseconds),
+];
+
+/// Unité de nom `name`.
+pub(crate) fn wait_unit(name: &str) -> Option<WaitUnit> {
+    WAIT_UNITS
+        .iter()
+        .find(|(known, _)| *known == name)
+        .map(|(_, unit)| *unit)
+}
+
+/// En-tête d'attente d'un objet `rate_limit.wait` : `{ header, unit }`.
+fn wait_header(value: &Value) -> Option<WaitHeader> {
+    let text = |name: &str| value.get(name).and_then(Value::as_str);
+    Some(WaitHeader {
+        name: HeaderName::from_bytes(text("header")?.as_bytes()).ok()?,
+        unit: wait_unit(text("unit")?)?,
+    })
 }
 
 /// Débit d'un objet `rate_limit` : `per_second` (nombre positif, arrondi au-dessus), `level`

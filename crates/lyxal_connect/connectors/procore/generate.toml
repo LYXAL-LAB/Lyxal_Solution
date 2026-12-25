@@ -245,9 +245,11 @@ open_values = ["uom", "unit_of_measure"]
 [effects]
 "POST /rest/v1.0/budget_views/{budget_view_id}/budget_details" = "read"
 
-# Modèle d'import du budget : classeur rendu en binaire ({ size, content_type, content_base64 })
-[output]
-binary = true
+# Fichiers dont la description ne dit pas qu'ils ne sont pas du JSON : lus selon le type annoncé
+# (lot F5) ; le modèle d'import du budget, décrit en classeur, est rendu en binaire
+[output.formats]
+local_file_get = "any"
+project_rfi_export_get = "any"
 
 [errors]
 style = "http_status"

@@ -56,6 +56,8 @@ pub const HANDSHAKE: &[&str] = &[
     "asana_hook_secret",
     "twitter_crc",
     "notion_verification_token",
+    "head_ok",
+    "webhook_id_ping",
 ];
 /// Poignées de main servies en `GET` (la réception accepte `GET` pour elles seulement).
 pub const GET_HANDSHAKE: &[&str] = &["meta_hub_challenge", "dropbox_challenge", "twitter_crc"];

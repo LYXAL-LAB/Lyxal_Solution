@@ -112,7 +112,9 @@
         "method": "POST",
         "path": [
           "meetings",
-          "input.meeting_id",
+          {
+            "double_encode": "input.meeting_id"
+          },
           "batch_registrants"
         ],
         "body": {
@@ -1165,7 +1167,9 @@
         "method": "POST",
         "path": [
           "webinars",
-          "input.webinar_id",
+          {
+            "double_encode": "input.webinar_id"
+          },
           "batch_registrants"
         ],
         "body": {

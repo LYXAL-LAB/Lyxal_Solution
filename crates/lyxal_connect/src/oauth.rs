@@ -394,6 +394,18 @@ impl OAuthFlow {
             client_secret: Some(&secret),
             auth: client_auth(&auth),
         };
+        // Champs que le fournisseur exige en plus dans l'échange (`token_params`) ; déclaration
+        // illisible : rien n'est envoyé
+        let extra = crate::token_params::fields(&auth, &consumed.app_client_id).ok_or_else(|| {
+            ConnectError::refused(
+                crate::error::DEFINITION_INVALID,
+                "champs de la demande de jeton refusés",
+            )
+        })?;
+        let extra: Vec<(&str, &str)> = extra
+            .iter()
+            .map(|(name, value)| (name.as_str(), value.as_str()))
+            .collect();
         let tokens = exchange_code(
             &self.http,
             token_url.destination(),
@@ -401,6 +413,7 @@ impl OAuthFlow {
             code,
             &self.redirect_uri,
             pkce.as_ref(),
+            &extra,
         )
         .await
         .map_err(|error| {
@@ -490,14 +503,10 @@ impl OAuthFlow {
             }
         }
 
-        let separator = auth
-            .get("scope_separator")
-            .and_then(Value::as_str)
-            .unwrap_or(" ");
         let granted = tokens
             .scope
             .as_deref()
-            .map(|scope| split_scopes(scope, separator))
+            .map(|scope| split_scopes(scope))
             .unwrap_or_else(|| consumed.scopes.clone());
         let expires_at = tokens.expires_in.map(|seconds| now_unix() + seconds);
         let stored = OAuthTokens {

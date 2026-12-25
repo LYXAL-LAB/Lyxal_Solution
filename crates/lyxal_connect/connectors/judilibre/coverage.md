@@ -30,8 +30,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `1.2.5`) : ajouts ou modifications compatibles.
-* Modifiées : `decision_get`, `decision_scan`, `decision_search`, `healthcheck_get`, `stats_get`, `taxonomy_get`, `transaction_history_list`
+Version `0.1.2` (spécification `1.2.5`) : ajouts ou modifications compatibles.
+* Modifiées : `decision_search`
 
 ## Points à relire
 
@@ -42,4 +42,5 @@ Version `0.1.1` (spécification `1.2.5`) : ajouts ou modifications compatibles.
 - [x] `inputs` : transaction_history_list.date : format date écarté (réglages [inputs] plain)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description ni par le dépôt (Licence Ouverte 2.0 pour les décisions, conditions générales d'utilisation de PISTE) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 - [x] `output` : decision_scan : réponse entière (batch, batch_size, next_batch, previous_batch, query, took à côté de results) ; transaction_history_list : réponse entière (query_date à côté de transactions)
+- [x] `pagination` : 1 listes sans maximum connu de taille de page, terminées sur une page vide : decision_search
 - [x] `rate_limit` : débit non déclaré (documentation du service) et limites des réponses (4 Mio)

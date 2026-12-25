@@ -79,6 +79,7 @@ pub mod package;
 pub mod polling;
 pub mod redact;
 pub mod request;
+pub mod response;
 pub mod runner;
 pub mod schemes;
 pub mod session;

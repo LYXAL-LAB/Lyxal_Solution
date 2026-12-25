@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Explore API, version `v2.1` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:48be7e927bf9f7f3cbf0c9749dcbbe1db76768795377eaccb6bab67b0432b263`
+* Empreinte de la spécification : `sha256:b19b609ddec264d68ed2593258ed045b4ab5ad0397e5c8c45eaf8dc312766fe2`
 * Source : https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/swagger.json (version v2.1, téléchargée le 2026-12-21, non recopiée)
 * Licence de la spécification : Copyright Opendatasoft (conditions d'utilisation d'Opendatasoft) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
 * Version du connecteur : `0.1.0`
@@ -38,7 +38,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `v2.1`).
+Version `0.1.1` (spécification `v2.1`) : ajouts ou modifications compatibles.
+* Modifiées : `dataset_list`, `record_list`
 
 ## Points à relire
 

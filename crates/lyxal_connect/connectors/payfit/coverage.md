@@ -56,7 +56,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Première génération (version `0.1.0`, spécification `1.0`).
+Version `0.1.2` (spécification `1.0`) : ajouts ou modifications compatibles.
+* Modifiées : `accounting_get`, `document_get`, `payment_file_get`, `payslip_get`
 
 ## Points à relire
 
@@ -67,7 +68,7 @@ Première génération (version `0.1.0`, spécification `1.0`).
 - [x] `excluded` : exclusions automatiques à confirmer (ou opérations à écrire à la main) : POST /companies-fr/{companyId}/health-insurance-setup-sheets
 - [x] `i18n` : clés lyxal_i18n connect.payfit.name, connect.payfit.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)
 - [x] `license` : licence de la spécification : aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas
-- [x] `output` : GET /companies/{companyId}/accounting : réponse binaire, rendue { size, content_type, content_base64 } ; GET /companies/{companyId}/collaborators/{collaboratorId}/contracts/{contractId}/payslips/{payslipId} : réponse binaire, rendue { size, content_type, content_base64 } ; GET /companies/{companyId}/documents/{documentId} : réponse binaire, rendue { size, content_type, content_base64 } ; GET /companies/{companyId}/payment-files : réponse binaire, rendue { size, content_type, content_base64 }
+- [x] `output` : accounting_get : réponse binaire, rendue { size, content_type, content_base64 } ; document_get : réponse binaire, rendue { size, content_type, content_base64 } ; payment_file_get : réponse binaire, rendue { size, content_type, content_base64 } ; payslip_get : réponse binaire, rendue { size, content_type, content_base64 }
 - [x] `pagination` : auto_enrolment_document_list : liste sans pagination reconnue (none) ; health_insurance_contract_list : liste sans pagination reconnue (none) ; income_tax_document_list : liste sans pagination reconnue (none) ; payslip_list : liste sans pagination reconnue (none) ; provident_fund_contract_list : liste sans pagination reconnue (none)
 - [x] `rate_limit` : débit déclaré : {"level": "connection", "per_second": 20} (documentation du service) et limites des réponses (4 Mio)
 - [x] `scopes` : GET /companies/{companyId}/documents/{documentId} : 2 exigences alternatives, portées communes seules exigées

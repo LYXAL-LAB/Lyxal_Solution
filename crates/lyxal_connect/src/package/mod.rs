@@ -452,6 +452,15 @@ impl ConnectorPackage {
                 violations.push(rule("declaration", "connector.json", detail));
             }
         }
+        if let Some(wait) = header.rate_limit.as_ref().and_then(|rate| rate.wait.as_ref()) {
+            if !header_name(&wait.header) || crate::catalog::wait_unit(&wait.unit).is_none() {
+                violations.push(rule(
+                    "declaration",
+                    "connector.json",
+                    "rate_limit.wait : en-tête en minuscules et unité de la liste".to_string(),
+                ));
+            }
+        }
         address_check(&header, &mut violations);
         if !violations.is_empty() {
             return Err(violations);
@@ -1002,15 +1011,15 @@ fn operation_check(
         (Some(http), false) => http_check(http, &op.effect, hosts, &mut refuse),
         (None, true) => {}
     }
-    // Une fonction de réponse propre lit elle-même la réponse : seul le retrait des secrets, fait
-    // par Rust avant elle, se déclare
-    let shaped = op
-        .output
-        .as_ref()
-        .is_some_and(|o| o.pointer.is_some() || o.key.is_some() || o.redact.is_none());
+    // Une fonction de réponse propre lit elle-même la réponse : seuls le retrait des secrets, fait
+    // par Rust avant elle,
+    // et la forme attendue du corps, contrôlée par lui aussi, se déclarent
+    let shaped = op.output.as_ref().is_some_and(|o| {
+        o.pointer.is_some() || o.key.is_some() || (o.redact.is_none() && o.format.is_none())
+    });
     if op.functions.response && (shaped || op.errors.is_some()) {
         refuse(
-            "output (hors output.redact) et errors inutiles avec une fonction de réponse propre"
+            "output (hors output.redact et output.format) et errors inutiles avec une fonction de réponse propre"
                 .into(),
         );
     }
@@ -1022,6 +1031,24 @@ fn operation_check(
             || output.key.as_deref().is_some_and(|k| !snake_case(k))
         {
             refuse("output : pointeur JSON et clé snake_case".into());
+        }
+        if let Some(format) = &output.format {
+            if !crate::response::FORMATS.contains(&format.as_str()) {
+                refuse(format!("output.format hors liste : {format}"));
+            }
+            // Texte et fichier : ni propriété à désigner, ni secret que l'on sache retirer
+            if output.redact.is_some()
+                || (output.pointer.is_some() && matches!(format.as_str(), "text" | "binary"))
+            {
+                refuse(
+                    "output.format : sans output.redact, ni output.pointer pour text et binary"
+                        .into(),
+                );
+            }
+            // Réponse brute : connecteur à adresse choisie (HTTP générique) seulement
+            if format == "raw" && hosts.is_some() {
+                refuse("output.format raw : connecteur à adresse choisie seulement".into());
+            }
         }
     }
     if let Some(errors) = &op.errors {
@@ -1125,14 +1152,21 @@ fn operation_check(
                 "pagination.next : pointeur exigé par {style} seulement"
             ));
         }
-        if needs_size
-            != pagination.size.as_ref().is_some_and(|s| {
-                s.as_u64().is_some_and(|n| n > 0) || s.as_str().is_some_and(is_binding)
-            })
+        if pagination.size.as_ref().is_some_and(|s| {
+            !needs_size || !(s.as_u64().is_some_and(|n| n > 0) || s.as_str().is_some_and(is_binding))
+        }) {
+            refuse(
+                "pagination.size : liaison ou nombre, offset_limit et page_number seulement".into(),
+            );
+        }
+        if pagination
+            .max_rank
+            .is_some_and(|rank| !needs_size || rank == 0 || pagination.size.is_none())
         {
-            refuse(format!(
-                "pagination.size : liaison ou nombre exigé par {style} seulement"
-            ));
+            refuse(
+                "pagination.max_rank : nombre positif, offset_limit et page_number à taille déclarée seulement"
+                    .into(),
+            );
         }
         if pagination.has_more.as_deref().is_some_and(|p| !pointer(p))
             || pagination.items.as_deref().is_some_and(|p| !pointer(p))
@@ -1234,6 +1268,11 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
         let ok = match segment {
             Value::String(text) => !text.is_empty() && text != "." && text != "..",
             Value::Object(object) => match object.get("join") {
+                // Valeur encodée deux fois quand un `/` l'exige (UUID de réunion de Zoom)
+                None if object.len() == 1 && object.contains_key("double_encode") => object
+                    .get("double_encode")
+                    .and_then(Value::as_str)
+                    .is_some_and(is_binding),
                 // Segment composé : 2 à 4 parties, liaisons ou textes (identifiant suivi d'une
                 // action, {name}:batchUpdate de Google)
                 Some(Value::Array(parts)) if object.len() == 1 => {
@@ -1250,7 +1289,7 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
         };
         if !ok {
             refuse(
-                "http.path : segments textes, liaisons, { \"$value\": texte } ou { \"join\": [parties] }"
+                "http.path : segments textes, liaisons, { \"$value\": texte }, { \"join\": [parties] } ou { \"double_encode\": liaison }"
                     .into(),
             );
         }

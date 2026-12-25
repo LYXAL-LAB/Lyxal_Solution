@@ -58,7 +58,7 @@ use lyxal_outbound::auth::session::{login, logout, SessionBody, SessionLogin};
 use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue};
 use lyxal_outbound::{
     Auth, Body, CancellationToken, Destination, Effect, Failure, HostRule, Method, OutboundClient,
-    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, SigV4Credentials, Url,
+    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, SigV4Credentials, Url, WaitHeader,
 };
 use lyxal_secrets::{ClientRead, SecretsClient};
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, SurrealValue, ToSql};
@@ -79,7 +79,7 @@ use crate::endpoints::Endpoints;
 use crate::error::{
     ConnectError, ConnectResult, CANCELLED, CONNECTOR_FAILED, DEFINITION_INVALID,
     DESTINATION_FORBIDDEN, OUTCOME_UNKNOWN, REMOTE_AUTH_FAILED, REMOTE_RATE_LIMITED,
-    REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_TOO_LARGE, SCOPE_MISSING, SECRET_UNAVAILABLE,
+    REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_INVALID, RESPONSE_TOO_LARGE, SCOPE_MISSING, SECRET_UNAVAILABLE,
     SIGNING_KEY_INVALID,
 };
 use crate::models::{
@@ -88,6 +88,7 @@ use crate::models::{
     OperationPrepared, UsageTouchParams,
 };
 use crate::redact::Redaction;
+use crate::response::{redaction_of, response_value, ResponseFormat};
 use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEADERS};
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
 use crate::session::{self, LoginBody};
@@ -111,8 +112,6 @@ const APP_TOKEN_MARGIN: i64 = 60;
 const SESSION_BACKOFF: Duration = Duration::from_secs(300);
 /// Recul après des refus répétés : plafond.
 const SESSION_BACKOFF_MAX: Duration = Duration::from_secs(3600);
-/// Réponse de connexion sans jeton au pointeur déclaré.
-const RESPONSE_INVALID: &str = "CONNECT_RESPONSE_INVALID";
 /// Déconnexion refusée par le fournisseur.
 const REMOTE_REJECTED: &str = "CONNECT_REMOTE_REJECTED";
 /// Durée de vie demandée pour l'assertion d'un compte de service (une heure au plus chez Google).
@@ -190,6 +189,9 @@ pub struct ExecuteOutput {
     pub pages: Vec<Value>,
     /// Page suivante non lue (plafond atteint) : à remettre dans [`ExecuteRequest::page`].
     pub next: Option<Value>,
+    /// Vrai si la liste s'arrête avant sa fin parce que le service refuse de lire plus loin
+    /// (plafond de rang) : la recherche est à resserrer pour lire le reste.
+    pub truncated: bool,
     /// Version et empreintes du code du connecteur.
     pub definition: DefinitionRef,
     /// Durées de l'appel.
@@ -825,6 +827,7 @@ impl ConnectClient {
         };
         let declaration = whoami.declaration.into_json_value();
         let redaction = redaction_of(Some(&declaration))?;
+        let format = ResponseFormat::of_declaration(Some(&declaration))?;
         let declared = |function: &str| {
             crate::runner::DECLARED_FUNCTIONS
                 .contains(&function)
@@ -858,6 +861,7 @@ impl ConnectClient {
                 Sending {
                     effect: Effect::Read,
                     attempts: u32::MAX,
+                    wait: None,
                 },
                 None,
                 None,
@@ -866,7 +870,10 @@ impl ConnectClient {
             .await
             .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?;
         let mut params = Map::new();
-        params.insert("response".into(), response_value(&response, &redaction)?);
+        params.insert(
+            "response".into(),
+            response_value(&response, &redaction, format)?,
+        );
         params.insert("input".into(), json!({}));
         params.insert("language".into(), json!("fr"));
         let (outcome, _) = runner
@@ -1071,6 +1078,7 @@ impl ConnectClient {
         let mut page = options.page.clone();
         let mut pages = Vec::new();
         let mut next_page = None;
+        let mut truncated = false;
         let mut status: u16;
         let mut refreshed = false;
         loop {
@@ -1118,6 +1126,7 @@ impl ConnectClient {
                         Sending {
                             effect: effect.clone(),
                             attempts: budget.saturating_sub(attempts),
+                            wait: profile.wait.as_ref(),
                         },
                         limiter.as_deref(),
                         options.cancellation.as_ref(),
@@ -1141,11 +1150,14 @@ impl ConnectClient {
                 })?;
                 attempts += response.attempts;
                 let mut params = Map::new();
-                let value = response_value(&response, &functions.redaction).map_err(|error| {
-                    let mut failure = remote(error, &definition);
-                    failure.details = json!({ "status": response.status });
-                    failure
-                })?;
+                let value = response_value(&response, &functions.redaction, functions.format)
+                    .map_err(|error| {
+                        let mut failure = remote(error, &definition);
+                        failure.details = json!({ "status": response.status });
+                        // Écriture reçue en 2xx mais réponse illisible : elle a pu être faite
+                        failure.outcome_unknown = matches!(effect, Effect::Write);
+                        failure
+                    })?;
                 params.insert("response".into(), value);
                 params.insert("input".into(), input.clone());
                 if let Some(page) = &page_param {
@@ -1166,7 +1178,14 @@ impl ConnectClient {
                 timings.round_trips += 1;
                 definition.response_fingerprint = fingerprint;
                 let (code, details) = match outcome {
-                    ResponseOutcome::Ok { output, next } => break (output, next, response.status),
+                    ResponseOutcome::Ok {
+                        output,
+                        next,
+                        truncated: cut,
+                    } => {
+                        truncated |= cut;
+                        break (output, next, response.status);
+                    }
                     ResponseOutcome::Err { code, details } => (code, details),
                 };
                 // Identifiants refusés : jeton oublié et renouvelé une fois au plus
@@ -1238,6 +1257,7 @@ impl ConnectClient {
                 output,
                 pages,
                 next: next_page,
+                truncated,
                 definition,
                 timings: *timings,
             },
@@ -1293,6 +1313,7 @@ impl ConnectClient {
                     Sending {
                         effect: effect.clone(),
                         attempts,
+                        wait: profile.wait.as_ref(),
                     },
                     limiter.as_deref(),
                     None,
@@ -1991,7 +2012,7 @@ impl ConnectClient {
         target: &Target<'_>,
         description: &RequestDescription,
         credentials: &CallCredentials,
-        sending: Sending,
+        sending: Sending<'_>,
         limiter: Option<&RateLimiter>,
         cancellation: Option<&CancellationToken>,
         bytes: &mut u64,
@@ -2110,6 +2131,9 @@ impl ConnectClient {
         }
         if let Some(limiter) = limiter {
             request = request.limiter(limiter);
+        }
+        if let Some(wait) = sending.wait {
+            request = request.wait_header(wait);
         }
         if let Some(cancellation) = cancellation {
             request = request.cancellation(cancellation);
@@ -2511,80 +2535,6 @@ fn body_of(body: &RequestBody, declared: Option<&str>) -> Result<Body, OutboundE
     })
 }
 
-/// Réponse remise à la fonction de réponse : `{ status, headers, body }` (en-têtes en
-/// minuscules, sans `set-cookie` ; corps JSON décodé, texte, ou contenu binaire `{ size,
-/// content_type, content_base64 }`, décision L45, borné par la taille des réponses).
-///
-/// Les secrets déclarés par l'opération (`output.redact`, lot F4) sont retirés ici, avant toute
-/// fonction SurrealQL. Un corps qui n'est pas du JSON lisible ne peut pas être nettoyé : il n'est
-/// jamais remis (succès : `CONNECT_RESPONSE_INVALID` ; refus du fournisseur : le statut suffit).
-fn response_value(response: &OutboundResponse, redaction: &Redaction) -> ConnectResult<Value> {
-    let mut headers = Map::new();
-    for name in response.headers.keys() {
-        let values: Vec<&str> = response
-            .headers
-            .get_all(name)
-            .iter()
-            .filter_map(|value| value.to_str().ok())
-            .collect();
-        headers.insert(name.as_str().to_string(), json!(values.join(", ")));
-    }
-    let content_type = response
-        .headers
-        .get("content-type")
-        .and_then(|value| value.to_str().ok())
-        .unwrap_or("")
-        .to_ascii_lowercase();
-    let mut value = Map::new();
-    value.insert("status".into(), json!(response.status));
-    value.insert("headers".into(), Value::Object(headers));
-    let bytes = response.body_bytes();
-    if !bytes.is_empty() {
-        let json_type = content_type.contains("json");
-        let text_type = content_type.starts_with("text/") || content_type.contains("xml");
-        let body = match serde_json::from_slice::<Value>(bytes) {
-            Ok(mut parsed) if json_type => {
-                redaction.apply(&mut parsed);
-                parsed
-            }
-            _ if !redaction.is_empty() => {
-                if (200..300).contains(&response.status) {
-                    return Err(ConnectError::refused(
-                        RESPONSE_INVALID,
-                        "réponse illisible en JSON alors que l'opération en retire des secrets",
-                    ));
-                }
-                return Ok(Value::Object(value));
-            }
-            _ if json_type || text_type || content_type.is_empty() => {
-                match std::str::from_utf8(bytes) {
-                    Ok(text) => json!(text),
-                    Err(_) => binary(bytes, &content_type),
-                }
-            }
-            _ => binary(bytes, &content_type),
-        };
-        value.insert("body".into(), body);
-    }
-    Ok(Value::Object(value))
-}
-
-/// Secrets que la déclaration d'une opération retire de sa réponse. Une déclaration illisible
-/// arrête l'appel : le secret ne passe pas faute d'avoir été compris.
-fn redaction_of(declaration: Option<&Value>) -> ConnectResult<Redaction> {
-    Redaction::of_declaration(declaration)
-        .map_err(|_| ConnectError::refused(DEFINITION_INVALID, "output.redact illisible"))
-}
-
-/// Contenu binaire d'une réponse : taille, type et octets en Base64.
-fn binary(bytes: &[u8], content_type: &str) -> Value {
-    json!({
-        "size": bytes.len(),
-        "content_type": content_type,
-        "content_base64": base64::engine::general_purpose::STANDARD.encode(bytes),
-    })
-}
-
 /// Fonctions d'une opération (déclarées du module ou propres) et sa déclaration.
 struct Functions {
     request: String,
@@ -2592,6 +2542,8 @@ struct Functions {
     declaration: Option<Value>,
     /// Secrets retirés de la réponse, quelle que soit la fonction de réponse.
     redaction: Redaction,
+    /// Forme attendue d'une réponse `2xx`, quelle que soit la fonction de réponse.
+    format: ResponseFormat,
 }
 
 impl Functions {
@@ -2605,6 +2557,7 @@ impl Functions {
             request: request.to_string(),
             response: response.to_string(),
             redaction: redaction_of(declaration.as_ref())?,
+            format: ResponseFormat::of_declaration(declaration.as_ref())?,
             declaration,
         })
     }
@@ -2636,6 +2589,7 @@ fn session_failure(error: &TokenError) -> (&'static str, bool) {
                 Failure::Invalid => DEFINITION_INVALID,
                 Failure::Credentials => SECRET_UNAVAILABLE,
                 Failure::Cancelled => CANCELLED,
+                Failure::Unreadable => RESPONSE_INVALID,
                 // Rien n'est su de l'issue d'une connexion interrompue : jamais rejouée ici
                 _ => REMOTE_UNAVAILABLE,
             },
@@ -2659,14 +2613,17 @@ fn outbound_code(error: &OutboundError) -> &'static str {
         Failure::Cancelled => CANCELLED,
         Failure::TooLarge => RESPONSE_TOO_LARGE,
         _ if error.outcome_unknown => OUTCOME_UNKNOWN,
+        Failure::Unreadable => RESPONSE_INVALID,
         _ => REMOTE_UNAVAILABLE,
     }
 }
 
 /// Effet d'un envoi et essais qui lui restent dans le budget de l'appel.
-struct Sending {
+struct Sending<'a> {
     effect: Effect,
     attempts: u32,
+    /// En-tête d'attente propre au service, lu sur un `429` sans `Retry-After`.
+    wait: Option<&'a WaitHeader>,
 }
 
 /// Code de la liste fermée des fonctions de réponse (déjà contrôlé par le runner), en

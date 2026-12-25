@@ -118,7 +118,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
     LET $sig = $t.signature ?? {};
     LET $content = $sig.content ?? "body";
     -- Contenus signés qui portent un horodatage : lu dans un en-tête ou dans la liste de l'en-tête
-    LET $timed = $content IN ["timestamp.body", "timestamp+body", "v0:timestamp:body", "method+url+body+timestamp", "id.timestamp.body"];
+    LET $timed = $content IN ["timestamp.body", "timestamp+body", "v0:timestamp:body", "body+timestamp", "timestamp:body", "method+url+body+timestamp", "id.timestamp.body"];
     LET $has_stamp = $sig.timestamp_header IS NOT NONE OR $sig.list.timestamp IS NOT NONE;
     -- Liste « version,signature » séparée par des espaces (Svix) : horodatage dans son en-tête
     LET $versioned = $sig.list.form = "versioned";
@@ -233,12 +233,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     -- déconnexion d'un moyen session (décision L48) : leur détail (corps,
                     -- parties, pointeurs) est contrôlé par ConnectorPackage
                     token_template: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }] },
-                    -- Champs de formulaire non secrets de la demande de jeton client_credentials,
-                    -- en plus de ceux de la RFC 6749 (lot CM3) : source de liste fermée
-                    -- (identifiant du client de l'application), jamais un secret ni une valeur libre
+                    -- Champs de formulaire non secrets de la demande de jeton client_credentials
+                    -- ou de l'échange du code, en plus de ceux de la RFC 6749 (lots CM3, F5) :
+                    -- source de liste fermée (identifiant du client de l'application) ou texte
+                    -- fixe du connecteur, jamais un secret ni une valeur venue d'une personne
                     token_params: { pipeline: [{ rule: "array_objects", options: { allow_empty_objects: false } }, { rule: "array_length", options: { min_length: 1, max_length: 4 } }, { rule: "each", options: { pipeline: [{ rule: "object", options: { schema: { fields: {
                         name: { pipeline: [{ rule: "regex", options: { pattern: "^[a-z][a-z0-9_]{0,63}$" } }, { rule: "forbidden_values", options: { forbidden_values: ["grant_type", "scope", "client_id", "client_secret", "assertion", "client_assertion", "client_assertion_type", "code", "code_verifier", "redirect_uri", "refresh_token", "token", "token_type_hint"], case_sensitive: true, trim_value: false } }], required: true },
-                        source: { pipeline: [{ rule: "enum", options: { allowed: ["client_id"], case_sensitive: true } }], required: true }
+                        source: { pipeline: [{ rule: "enum", options: { allowed: ["client_id"], case_sensitive: true } }] },
+                        value: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_.-]{1,64}$" } }] }
                     }, unknown_keys: "reject" } } }] } }] },
                     -- Signature HTTP de chaque requête, en plus du jeton (décision L50) : schéma
                     -- de la liste fermée du binaire ; composants signés fixés par le schéma
@@ -305,7 +307,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                         pointer: $text,
                         algorithm: { pipeline: [{ rule: "enum", options: { allowed: ["sha256", "sha1"], case_sensitive: true } }] },
                         encoding: { pipeline: [{ rule: "enum", options: { allowed: ["hex", "base64"], case_sensitive: true } }] },
-                        content: { pipeline: [{ rule: "enum", options: { allowed: ["body", "timestamp.body", "timestamp+body", "v0:timestamp:body", "url+body", "body+url", "method+url+body+timestamp", "url+sorted_params", "id.timestamp.body"], case_sensitive: true } }] },
+                        content: { pipeline: [{ rule: "enum", options: { allowed: ["body", "timestamp.body", "timestamp+body", "v0:timestamp:body", "body+timestamp", "timestamp:body", "url+body", "body+url", "method+url+body+timestamp", "url+sorted_params", "id.timestamp.body"], case_sensitive: true } }] },
                         id_header: $header,
                         secret_encoding: { pipeline: [{ rule: "enum", options: { allowed: ["base64"], case_sensitive: true } }] },
                         secret_prefix: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,16}$" } }] },
@@ -314,15 +316,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                             timestamp: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 16 } }] },
                             signature: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 16 } }], required: true }
                         }, unknown_keys: "reject" } } }] },
-                        timestamp_unit: { pipeline: [{ rule: "enum", options: { allowed: ["seconds", "milliseconds"], case_sensitive: true } }] },
+                        timestamp_unit: { pipeline: [{ rule: "enum", options: { allowed: ["seconds", "milliseconds", "iso8601"], case_sensitive: true } }] },
                         tolerance_seconds: { pipeline: [{ rule: "integer", options: { min_value: 30, max_value: 3600 } }] }
                     }, unknown_keys: "reject" } } }] },
                     secret: { pipeline: [{ rule: "enum", options: { allowed: ["generated", "supplied", "provider", "handshake"], case_sensitive: true } }], default: "generated" },
                     scopes: $names,
                     config: { pipeline: [{ rule: "is_object" }] },
-                    items: $text,
+                    -- Pointeur du lot ; vide : le corps est lui-même un tableau
+                    items: { pipeline: [{ rule: "regex", options: { pattern: "^(/[^/]{1,128}){0,16}$" } }] },
                     body_format: { pipeline: [{ rule: "enum", options: { allowed: ["json", "form"], case_sensitive: true } }] },
                     event_id: $text,
+                    event_id_fields: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: false } }, { rule: "array_length", options: { min_length: 2, max_length: 6 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "regex", options: { pattern: "^(/[^/]{1,128}){1,16}$" } }] } }] },
                     event_id_headers: $headers,
                     event_type: $text,
                     event_type_header: $header,
@@ -386,9 +390,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             -- client_credentials, à hôtes déclarés seulement (jamais le connecteur à adresse choisie)
             IF $a.kind NOT IN ["composite_key", "session", "oauth2_client_credentials"] AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             IF $a.kind = "oauth2_client_credentials" AND ($a.parts IS NOT NONE OR $a.headers IS NOT NONE) AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
-            -- Champs supplémentaires de la demande de jeton (lot CM3) : connexion d'application
-            -- à hôtes déclarés seulement, noms distincts
-            IF $a.token_params IS NOT NONE AND ($a.kind != "oauth2_client_credentials" OR $data.destination != "declared" OR array::len(array::distinct($a.token_params.name)) != array::len($a.token_params)) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            -- Champs supplémentaires de la demande de jeton (lots CM3, F5) : connexion
+            -- d'application ou parcours OAuth, à hôtes déclarés seulement, noms distincts,
+            -- source ou texte fixe
+            IF $a.token_params IS NOT NONE AND ($a.kind NOT IN ["oauth2_client_credentials", "oauth2_code"] OR array::any($a.token_params, |$f| ($f.source IS NONE) = ($f.value IS NONE)) OR $data.destination != "declared" OR array::len(array::distinct($a.token_params.name)) != array::len($a.token_params)) { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             -- Signature des requêtes (décision L50) : clé rangée avec l'application, donc moyens
             -- OAuth d'une application seulement, à hôtes déclarés (jamais l'adresse choisie)
             IF $a.request_signature IS NOT NONE AND ($a.kind NOT IN ["oauth2_code", "oauth2_client_credentials"] OR $data.destination != "declared") { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },

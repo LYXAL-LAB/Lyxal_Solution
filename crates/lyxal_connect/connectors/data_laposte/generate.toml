@@ -89,6 +89,14 @@ en = "Dataset lines and aggregations"
 [pagination.operations]
 line_list = { style = "next_url", next = "/next" }
 
+[pagination]
+# Data Fair : (page - 1) × size + size au-delà de 10 000 refusé ; liste signalée incomplète (lot F5)
+max_rank = 10000
+
+# Agrégation géographique : JSON, tableur ou tuile selon l'entrée format (lot F5)
+[output.formats]
+geo_aggregate = "any"
+
 # Essai : liste du catalogue public (aucune entrée, première page)
 [test]
 operation = "catalog_dataset_list"
