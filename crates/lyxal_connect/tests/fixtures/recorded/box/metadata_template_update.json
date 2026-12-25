@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "scope": "enterprise",
+    "template_key": "contrat",
+    "operations": [
+      {
+        "op": "editField",
+        "fieldKey": "statut",
+        "data": {
+          "displayName": "État"
+        }
+      },
+      {
+        "op": "addEnumOption",
+        "fieldKey": "statut",
+        "data": {
+          "key": "archivé"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/2.0/metadata_templates/enterprise/contrat/schema",
+    "query": {},
+    "body_json": [
+      {
+        "op": "editField",
+        "fieldKey": "statut",
+        "data": {
+          "displayName": "État"
+        }
+      },
+      {
+        "op": "addEnumOption",
+        "fieldKey": "statut",
+        "data": {
+          "key": "archivé"
+        }
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json-patch+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "01234500-12f1-1234-aa12-b1d234cb567e",
+      "type": "metadata_template",
+      "templateKey": "contrat",
+      "scope": "enterprise_27335",
+      "displayName": "Contrat",
+      "hidden": false
+    }
+  },
+  "output": {
+    "id": "01234500-12f1-1234-aa12-b1d234cb567e",
+    "type": "metadata_template",
+    "templateKey": "contrat",
+    "scope": "enterprise_27335",
+    "displayName": "Contrat",
+    "hidden": false
+  }
+}

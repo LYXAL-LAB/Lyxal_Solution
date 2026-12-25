@@ -1,0 +1,3095 @@
+{
+  "operations": [
+    {
+      "id": "cycle_archive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Archiver un cycle",
+        "en": "Archives a cycle and removes its current issues from it"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CycleArchive($id: String!) {\n  cycleArchive(id: $id) {\n    entity { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CycleArchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cycleArchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/cycleArchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "cycle_shift",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Décaler tous les cycles à venir",
+        "en": "Shifts an upcoming cycle and every later cycle in the team by the same number of days"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "daysToShift": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CycleShiftAll($input: CycleShiftAllInput!) {\n  cycleShiftAll(input: $input) {\n    cycle { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CycleShiftAll"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cycleShiftAll/cycle",
+        "key": "cycle"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/cycleShiftAll/success",
+        "success": true
+      }
+    },
+    {
+      "id": "cycle_next_start",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Commencer aujourd'hui le cycle suivant",
+        "en": "Starts the upcoming cycle as of midnight today"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CycleStartUpcomingCycleToday($id: String!) {\n  cycleStartUpcomingCycleToday(id: $id) {\n    cycle { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CycleStartUpcomingCycleToday"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cycleStartUpcomingCycleToday/cycle",
+        "key": "cycle"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/cycleStartUpcomingCycleToday/success",
+        "success": true
+      }
+    },
+    {
+      "id": "cycle_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un cycle",
+        "en": "Updates a cycle’s name, description, or schedule and returns the resulting cycle"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "completedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "endsAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "startsAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CycleUpdate($id: String!, $input: CycleUpdateInput!) {\n  cycleUpdate(id: $id, input: $input) {\n    cycle { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "CycleUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cycleUpdate/cycle",
+        "key": "cycle"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/cycleUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer une équipe",
+        "en": "Creates a team with workflow states, labels, and other initial resources"
+      },
+      "input": {
+        "fields": {
+          "copy_settings_from_team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "autoArchivePeriod": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoClosePeriod": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoCloseStateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleCooldownTime": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleDuration": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleIssueAutoAssignCompleted": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleIssueAutoAssignStarted": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleLockToActive": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleStartDay": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cyclesEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultIssueEstimate": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultProjectTemplateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultTemplateForMembersId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultTemplateForNonMembersId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groupIssueHistory": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "inheritIssueEstimation": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativesEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueEstimationAllowZero": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueEstimationExtended": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueEstimationType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueSharingEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "parentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "requirePriorityToLeaveTriage": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "setIssueSortOrderOnStateChange": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "timezone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "triageEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "upcomingCycleCount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TeamCreate($copySettingsFromTeamId: String, $input: TeamCreateInput!) {\n  teamCreate(copySettingsFromTeamId: $copySettingsFromTeamId, input: $input) {\n    lastSyncId\n    success\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n  }\n}",
+            "variables": {
+              "copySettingsFromTeamId": "input.copy_settings_from_team_id",
+              "input": "input.input"
+            },
+            "operation_name": "TeamCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamCreate/team",
+        "key": "team"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/teamCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer une équipe",
+        "en": "Archives a team and schedules permanent deletion after a 30-day grace period"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TeamDelete($id: String!) {\n  teamDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "TeamDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamDelete",
+        "key": "team_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/teamDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_membership_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Ajouter une personne à une équipe",
+        "en": "Adds a user to an active team after checking permission and membership limits"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "userId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TeamMembershipCreate($input: TeamMembershipCreateInput!) {\n  teamMembershipCreate(input: $input) {\n    lastSyncId\n    success\n    teamMembership { archivedAt createdAt id owner sortOrder team { id } updatedAt user { id } }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "TeamMembershipCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamMembershipCreate/teamMembership",
+        "key": "team_membership"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/teamMembershipCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_membership_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Retirer une personne d'une équipe",
+        "en": "Removes a user from a team after checking removal permissions and membership restrictions"
+      },
+      "input": {
+        "fields": {
+          "also_leave_parent_teams": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TeamMembershipDelete($alsoLeaveParentTeams: Boolean, $id: String!) {\n  teamMembershipDelete(alsoLeaveParentTeams: $alsoLeaveParentTeams, id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "alsoLeaveParentTeams": "input.also_leave_parent_teams",
+              "id": "input.id"
+            },
+            "operation_name": "TeamMembershipDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamMembershipDelete",
+        "key": "team_membership_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/teamMembershipDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_membership_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier une appartenance à une équipe",
+        "en": "Updates the team’s position in the member’s team list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TeamMembershipUpdate($id: String!, $input: TeamMembershipUpdateInput!) {\n  teamMembershipUpdate(id: $id, input: $input) {\n    lastSyncId\n    success\n    teamMembership { archivedAt createdAt id owner sortOrder team { id } updatedAt user { id } }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "TeamMembershipUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamMembershipUpdate/teamMembership",
+        "key": "team_membership"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/teamMembershipUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_unarchive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Désarchiver une équipe",
+        "en": "Restores an archived team and cancels its scheduled deletion while the grace period still permits cancellation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TeamUnarchive($id: String!) {\n  teamUnarchive(id: $id) {\n    entity { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "TeamUnarchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamUnarchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/teamUnarchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "team_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier une équipe",
+        "en": "Updates the supplied team fields"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "aiDiscussionSummariesEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "aiThreadSummariesEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "allMembersCanJoin": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoArchivePeriod": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoCloseChildIssues": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoCloseParentIssues": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoClosePeriod": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "autoCloseStateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleCooldownTime": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleDuration": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": -2147483648,
+                              "max_value": 2147483647
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleEnabledStartDate": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleIssueAutoAssignCompleted": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleIssueAutoAssignStarted": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleLockToActive": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleStartDay": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cyclesEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultIssueEstimate": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultIssueStateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultProjectTemplateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultTemplateForMembersId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "defaultTemplateForNonMembersId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groupIssueHistory": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "inheritIssueEstimation": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativesEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueEstimationAllowZero": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueEstimationExtended": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueEstimationType": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueSharingEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "joinByDefault": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "key": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "private": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "requirePriorityToLeaveTriage": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "retiredAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scimGroupName": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scimManaged": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "securitySettings": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "agentSkillsManagement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "automationManagement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "issueSharing": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "labelManagement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "memberManagement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "pinnedViewManagement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "teamManagement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "templateManagement": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "member",
+                                            "owner"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "setIssueSortOrderOnStateChange": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "slackIssueComments": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "slackIssueStatuses": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "slackNewIssue": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "timezone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "triageEnabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "upcomingCycleCount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "mapping": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "issueLabels": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectLabels": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "workflowStates": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TeamUpdate($id: String!, $input: TeamUpdateInput!, $mapping: InheritanceEntityMapping) {\n  teamUpdate(id: $id, input: $input, mapping: $mapping) {\n    lastSyncId\n    success\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input",
+              "mapping": "input.mapping"
+            },
+            "operation_name": "TeamUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamUpdate/team",
+        "key": "team"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/teamUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "workflow_state_archive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Archiver un état de ticket",
+        "en": "Archives an unused status so it is no longer available for new issues"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WorkflowStateArchive($id: String!) {\n  workflowStateArchive(id: $id) {\n    entity { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WorkflowStateArchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/workflowStateArchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/workflowStateArchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "workflow_state_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un état de ticket",
+        "en": "Add an issue status to a team"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WorkflowStateCreate($input: WorkflowStateCreateInput!) {\n  workflowStateCreate(input: $input) {\n    lastSyncId\n    success\n    workflowState { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "WorkflowStateCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/workflowStateCreate/workflowState",
+        "key": "workflow_state"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/workflowStateCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "workflow_state_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un état de ticket",
+        "en": "Update a status’s name, color, description, or position"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "position": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation WorkflowStateUpdate($id: String!, $input: WorkflowStateUpdateInput!) {\n  workflowStateUpdate(id: $id, input: $input) {\n    lastSyncId\n    success\n    workflowState { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "WorkflowStateUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/workflowStateUpdate/workflowState",
+        "key": "workflow_state"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/workflowStateUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "cycle_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un cycle",
+        "en": "Finds a cycle by its UUID or team-and-number identifier, such as ENG°12, including archived cycles"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Cycle($id: String!) {\n  cycle(id: $id) {\n    archivedAt\n    autoArchivedAt\n    completedAt\n    completedIssueCountHistory\n    completedScopeHistory\n    createdAt\n    description\n    endsAt\n    id\n    inProgressScopeHistory\n    inheritedFrom { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    isActive\n    isFuture\n    isNext\n    isPast\n    isPrevious\n    issueCountHistory\n    name\n    number\n    progress\n    scopeHistory\n    startsAt\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Cycle"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/cycle",
+        "key": "cycle"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "cycle_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les cycles",
+        "en": "All cycles accessible to the user"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Cycles($after: String, $filter: CycleFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  cycles(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "Cycles"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/cycles/pageInfo/endCursor",
+        "has_more": "/data/cycles/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/cycles/nodes",
+        "key": "cycles"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "external_user_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une personne extérieure",
+        "en": "Retrieves an external user by its Linear UUID, including archived records"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ExternalUser($id: String!) {\n  externalUser(id: $id) {\n    archivedAt\n    avatarUrl\n    createdAt\n    displayName\n    email\n    id\n    lastSeen\n    name\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ExternalUser"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/externalUser",
+        "key": "external_user"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "external_user_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les personnes extérieures",
+        "en": "External users and bots recorded by integrations in the workspace, with cursor-based pagination"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query ExternalUsers($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  externalUsers(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt avatarUrl createdAt displayName email id lastSeen name updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "ExternalUsers"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/externalUsers/pageInfo/endCursor",
+        "has_more": "/data/externalUsers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/externalUsers/nodes",
+        "key": "external_users"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "team_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une équipe",
+        "en": "Fetches a specific team by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Team($id: String!) {\n  team(id: $id) {\n    activeCycle { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    aiDiscussionSummariesEnabled\n    aiThreadSummariesEnabled\n    allMembersCanJoin\n    archivedAt\n    autoArchivePeriod\n    autoCloseChildIssues\n    autoCloseParentIssues\n    autoClosePeriod\n    autoCloseStateId\n    color\n    createdAt\n    cycleCooldownTime\n    cycleDuration\n    cycleIssueAutoAssignCompleted\n    cycleIssueAutoAssignStarted\n    cycleLockToActive\n    cycleStartDay\n    cyclesEnabled\n    defaultIssueEstimate\n    defaultIssueState { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n    defaultProjectTemplate { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    defaultTemplateForMembers { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    defaultTemplateForNonMembers { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    description\n    displayName\n    groupIssueHistory\n    icon\n    id\n    inheritIssueEstimation\n    inheritWorkflowStatuses\n    initiativesEnabled\n    issueCount\n    issueEstimationAllowZero\n    issueEstimationExtended\n    issueEstimationType\n    key\n    ledInitiativeCount\n    name\n    parent { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    requirePriorityToLeaveTriage\n    retiredAt\n    scimManaged\n    setIssueSortOrderOnStateChange\n    timezone\n    triageEnabled\n    triageIssueState { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n    triageResponsibility { action archivedAt createdAt currentUser { id } id team { id } timeSchedule { id } updatedAt }\n    upcomingCycleCount\n    updatedAt\n    viewerCanJoin\n    viewerCanLeave\n    viewerMembership { archivedAt createdAt id owner sortOrder team { id } updatedAt user { id } }\n    visibility\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Team"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/team",
+        "key": "team"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "team_membership_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une appartenance à une équipe",
+        "en": "Fetches a specific team membership by its ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TeamMembership($id: String!) {\n  teamMembership(id: $id) {\n    archivedAt\n    createdAt\n    id\n    owner\n    sortOrder\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    updatedAt\n    user { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "TeamMembership"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/teamMembership",
+        "key": "team_membership"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "team_membership_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les appartenances aux équipes",
+        "en": "All team memberships in the workspace"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TeamMemberships($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  teamMemberships(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt createdAt id owner sortOrder team { id } updatedAt user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "TeamMemberships"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/teamMemberships/pageInfo/endCursor",
+        "has_more": "/data/teamMemberships/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/teamMemberships/nodes",
+        "key": "team_memberships"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "team_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "All teams whose issues the user can access"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Teams($after: String, $filter: TeamFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  teams(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "Teams"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/teams/pageInfo/endCursor",
+        "has_more": "/data/teams/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/teams/nodes",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une personne",
+        "en": "Fetches a specific user by their ID"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query User($id: String!) {\n  user(id: $id) {\n    active\n    admin\n    app\n    archivedAt\n    avatarBackgroundColor\n    avatarUrl\n    canAccessAnyPublicTeam\n    createdAt\n    createdIssueCount\n    description\n    displayName\n    email\n    guest\n    id\n    initials\n    isAssignable\n    isMe\n    isMentionable\n    lastSeen\n    name\n    owner\n    statusEmoji\n    statusLabel\n    statusUntilAt\n    supportsAgentSessions\n    timezone\n    title\n    updatedAt\n    url\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "User"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/user",
+        "key": "user"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les personnes",
+        "en": "Users in the workspace, with filtering and pagination"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_disabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayName": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Users($after: String, $filter: UserFilter, $first: Int, $includeArchived: Boolean, $includeDisabled: Boolean, $orderBy: PaginationOrderBy, $sort: [UserSortInput!]) {\n  users(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, includeDisabled: $includeDisabled, orderBy: $orderBy, sort: $sort) {\n    nodes { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "includeDisabled": "input.include_disabled",
+              "orderBy": "input.order_by",
+              "sort": "input.sort"
+            },
+            "operation_name": "Users"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/users/pageInfo/endCursor",
+        "has_more": "/data/users/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/users/nodes",
+        "key": "users"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "workflow_state_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un état de ticket",
+        "en": "An issue status by UUID, including archived statuses"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WorkflowState($id: String!) {\n  workflowState(id: $id) {\n    archivedAt\n    color\n    createdAt\n    description\n    id\n    inheritedFrom { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n    name\n    position\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    type\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "WorkflowState"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/workflowState",
+        "key": "workflow_state"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "workflow_state_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les états de ticket",
+        "en": "Issue statuses from teams the caller can access, with cursor pagination and optional filters"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query WorkflowStates($after: String, $filter: WorkflowStateFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  workflowStates(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "WorkflowStates"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/workflowStates/pageInfo/endCursor",
+        "has_more": "/data/workflowStates/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/workflowStates/nodes",
+        "key": "workflow_states"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne Linear connectée (qui suis-je)",
+        "en": "Read the connected Linear user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "scopes": [
+        "read"
+      ]
+    }
+  ]
+}

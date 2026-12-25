@@ -1,0 +1,87 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "printemps",
+    "status": [
+      "draft",
+      "scheduled"
+    ],
+    "categories": [
+      "jardin",
+      "outils"
+    ],
+    "page_size": 25
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/marketing/singlesends/search",
+    "query": {
+      "page_size": "25"
+    },
+    "body_json": {
+      "name": "printemps",
+      "status": [
+        "draft",
+        "scheduled"
+      ],
+      "categories": [
+        "jardin",
+        "outils"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": [
+        {
+          "id": "df25ffdf-6a96-458a-9419-6d87d3094c6b",
+          "name": "single-send-1",
+          "status": "triggered",
+          "categories": [
+            "shoes"
+          ],
+          "is_abtest": true,
+          "abtest": null,
+          "updated_at": "3263-04-09T09:05:08.193Z",
+          "created_at": "4739-10-29T07:11:32.476Z",
+          "send_at": "2471-05-31T15:46:18.797Z"
+        }
+      ],
+      "_metadata": {
+        "self": "https://api.sendgrid.com/v3/exemple/nwNSrPSWt7d",
+        "prev": "https://api.sendgrid.com/v3/exemple/P0Enoayd",
+        "next": "https://api.sendgrid.com/v3/exemple/DYEsTUDww9-",
+        "count": 1
+      }
+    }
+  },
+  "output": {
+    "singlesends": [
+      {
+        "id": "df25ffdf-6a96-458a-9419-6d87d3094c6b",
+        "name": "single-send-1",
+        "status": "triggered",
+        "categories": [
+          "shoes"
+        ],
+        "is_abtest": true,
+        "abtest": null,
+        "updated_at": "3263-04-09T09:05:08.193Z",
+        "created_at": "4739-10-29T07:11:32.476Z",
+        "send_at": "2471-05-31T15:46:18.797Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.sendgrid.com/v3/exemple/DYEsTUDww9-"
+  }
+}

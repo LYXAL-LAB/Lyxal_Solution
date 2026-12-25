@@ -1,0 +1,1281 @@
+{
+  "operations": [
+    {
+      "id": "hub_collaboration_list",
+      "effect": "read",
+      "scopes": [
+        "root_readonly"
+      ],
+      "labels": {
+        "fr": "Lister les collaborations d'un Box Hub",
+        "en": "Get Box Hub collaborations"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hub_collaborations"
+        ],
+        "query": {
+          "hub_id": "input.hub_id",
+          "marker": "input.marker",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "collaborations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_collaboration_create",
+      "effect": "write",
+      "scopes": [
+        "root_readwrite"
+      ],
+      "labels": {
+        "fr": "Partager un Box Hub avec une personne ou un groupe",
+        "en": "Create Box Hub collaboration"
+      },
+      "input": {
+        "fields": {
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "hub": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "hubs"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "accessible_by": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "login": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hub_collaborations"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        },
+        "body": {
+          "json": {
+            "hub": "input.hub",
+            "accessible_by": "input.accessible_by",
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_collaboration_get",
+      "effect": "read",
+      "scopes": [
+        "root_readonly"
+      ],
+      "labels": {
+        "fr": "Lire une collaboration d'un Box Hub",
+        "en": "Get Box Hub collaboration by collaboration ID"
+      },
+      "input": {
+        "fields": {
+          "hub_collaboration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hub_collaborations",
+          "input.hub_collaboration_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_collaboration_update",
+      "effect": "write",
+      "scopes": [
+        "root_readwrite"
+      ],
+      "labels": {
+        "fr": "Modifier une collaboration d'un Box Hub",
+        "en": "Update Box Hub collaboration"
+      },
+      "input": {
+        "fields": {
+          "hub_collaboration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "hub_collaborations",
+          "input.hub_collaboration_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        },
+        "body": {
+          "json": {
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_collaboration_delete",
+      "effect": "write",
+      "scopes": [
+        "root_readwrite"
+      ],
+      "labels": {
+        "fr": "Retirer une collaboration d'un Box Hub",
+        "en": "Remove Box Hub collaboration"
+      },
+      "input": {
+        "fields": {
+          "hub_collaboration_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "hub_collaborations",
+          "input.hub_collaboration_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_document_block_list",
+      "effect": "read",
+      "scopes": [
+        "root_readonly"
+      ],
+      "labels": {
+        "fr": "Lister les blocs d'une page d'un Box Hub",
+        "en": "List Hub Document blocks for page"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hub_document_blocks"
+        ],
+        "query": {
+          "hub_id": "input.hub_id",
+          "page_id": "input.page_id",
+          "marker": "input.marker",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "blocks"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_document_page_list",
+      "effect": "read",
+      "scopes": [
+        "root_readonly"
+      ],
+      "labels": {
+        "fr": "Lister les pages d'un Box Hub",
+        "en": "List Hub Document Pages"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hub_document_pages"
+        ],
+        "query": {
+          "hub_id": "input.hub_id",
+          "marker": "input.marker",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "pages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_item_list",
+      "effect": "read",
+      "scopes": [
+        "root_readonly"
+      ],
+      "labels": {
+        "fr": "Lister les éléments d'un Box Hub",
+        "en": "Get Box Hub items"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hub_items"
+        ],
+        "query": {
+          "hub_id": "input.hub_id",
+          "parent_id": "input.parent_id",
+          "marker": "input.marker",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_list",
+      "effect": "read",
+      "scopes": [
+        "root_readonly"
+      ],
+      "labels": {
+        "fr": "Lister les Box Hubs",
+        "en": "List all Box Hubs"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hubs"
+        ],
+        "query": {
+          "query": "input.query",
+          "scope": "input.scope",
+          "sort": "input.sort",
+          "direction": "input.direction",
+          "marker": "input.marker",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "hubs"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_create",
+      "effect": "write",
+      "scopes": [
+        "root_readwrite"
+      ],
+      "labels": {
+        "fr": "Créer un Box Hub",
+        "en": "Create Box Hub"
+      },
+      "input": {
+        "fields": {
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hubs"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        },
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_get",
+      "effect": "read",
+      "scopes": [
+        "root_readonly"
+      ],
+      "labels": {
+        "fr": "Lire un Box Hub",
+        "en": "Get Box Hub information by ID"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "hubs",
+          "input.hub_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_update",
+      "effect": "write",
+      "scopes": [
+        "root_readwrite"
+      ],
+      "labels": {
+        "fr": "Modifier un Box Hub",
+        "en": "Update Box Hub information by ID"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_ai_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_collaboration_restricted_to_enterprise": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_non_owners_invite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_shared_link_be_created": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "can_public_shared_link_be_created": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "copy_hub_access": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "company",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "hubs",
+          "input.hub_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        },
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description",
+            "is_ai_enabled": "input.is_ai_enabled",
+            "is_collaboration_restricted_to_enterprise": "input.is_collaboration_restricted_to_enterprise",
+            "can_non_owners_invite": "input.can_non_owners_invite",
+            "can_shared_link_be_created": "input.can_shared_link_be_created",
+            "can_public_shared_link_be_created": "input.can_public_shared_link_be_created",
+            "copy_hub_access": "input.copy_hub_access"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_delete",
+      "effect": "write",
+      "scopes": [
+        "root_readwrite"
+      ],
+      "labels": {
+        "fr": "Supprimer un Box Hub",
+        "en": "Delete Box Hub"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "hubs",
+          "input.hub_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "hub_copy",
+      "effect": "write",
+      "scopes": [
+        "root_readwrite"
+      ],
+      "labels": {
+        "fr": "Copier un Box Hub",
+        "en": "Copy Box Hub"
+      },
+      "input": {
+        "fields": {
+          "hub_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_items": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "hubs",
+          "input.hub_id",
+          "copy"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        },
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description",
+            "include_items": "input.include_items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

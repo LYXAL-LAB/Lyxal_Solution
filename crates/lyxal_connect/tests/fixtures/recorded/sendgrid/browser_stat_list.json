@@ -1,0 +1,111 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start_date": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/browsers/stats",
+    "query": {
+      "start_date": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "date": "2014-10-01",
+        "stats": [
+          {
+            "metrics": {
+              "clicks": 0,
+              "unique_clicks": 0
+            },
+            "name": "Chrome",
+            "type": "browser"
+          },
+          {
+            "metrics": {
+              "clicks": 1,
+              "unique_clicks": 1
+            },
+            "name": "Firefox",
+            "type": "browser"
+          }
+        ]
+      },
+      {
+        "date": "2014-10-02",
+        "stats": [
+          {
+            "metrics": {
+              "clicks": 0,
+              "unique_clicks": 0
+            },
+            "name": "Chrome",
+            "type": "browser"
+          },
+          {
+            "metrics": {
+              "clicks": 1,
+              "unique_clicks": 1
+            },
+            "name": "Firefox",
+            "type": "browser"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "date": "2014-10-01",
+      "stats": [
+        {
+          "metrics": {
+            "clicks": 0,
+            "unique_clicks": 0
+          },
+          "name": "Chrome",
+          "type": "browser"
+        },
+        {
+          "metrics": {
+            "clicks": 1,
+            "unique_clicks": 1
+          },
+          "name": "Firefox",
+          "type": "browser"
+        }
+      ]
+    },
+    {
+      "date": "2014-10-02",
+      "stats": [
+        {
+          "metrics": {
+            "clicks": 0,
+            "unique_clicks": 0
+          },
+          "name": "Chrome",
+          "type": "browser"
+        },
+        {
+          "metrics": {
+            "clicks": 1,
+            "unique_clicks": 1
+          },
+          "name": "Firefox",
+          "type": "browser"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "teamId": "exemple",
+      "userId": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation TeamMembershipCreate($input: TeamMembershipCreateInput!) {\n  teamMembershipCreate(input: $input) {\n    lastSyncId\n    success\n    teamMembership { archivedAt createdAt id owner sortOrder team { id } updatedAt user { id } }\n  }\n}",
+      "variables": {
+        "input": {
+          "teamId": "exemple",
+          "userId": "exemple"
+        }
+      },
+      "operationName": "TeamMembershipCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "teamMembershipCreate": {
+          "lastSyncId": 1.5,
+          "success": true,
+          "teamMembership": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "owner": false,
+            "sortOrder": 1.5,
+            "team": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "user": {
+              "id": "id-1"
+            }
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "team_membership": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "owner": false,
+      "sortOrder": 1.5,
+      "team": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "user": {
+        "id": "id-1"
+      }
+    }
+  }
+}

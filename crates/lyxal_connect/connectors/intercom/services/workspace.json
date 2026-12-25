@@ -1,0 +1,2750 @@
+{
+  "operations": [
+    {
+      "id": "admin_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les coéquipiers",
+        "en": "List all admins"
+      },
+      "input": {
+        "fields": {
+          "display_avatar": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admins"
+        ],
+        "query": {
+          "display_avatar": "input.display_avatar"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "admin_get_by_email",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver un coéquipier par son adresse électronique",
+        "en": "Find an admin by email"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admins",
+          "find_by_email"
+        ],
+        "query": {
+          "email": "input.email"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "admin_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un coéquipier",
+        "en": "Retrieve an admin"
+      },
+      "input": {
+        "fields": {
+          "admin_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admins",
+          "input.admin_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "admin_away_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la présence d'un coéquipier",
+        "en": "Set an admin to away"
+      },
+      "input": {
+        "fields": {
+          "admin_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "away_mode_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "away_mode_reassign": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "away_status_reason_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "admins",
+          "input.admin_id",
+          "away"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "away_mode_enabled": "input.away_mode_enabled",
+            "away_mode_reassign": "input.away_mode_reassign",
+            "away_status_reason_id": "input.away_status_reason_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "audience_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les audiences",
+        "en": "List all audiences"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "audiences"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "audiences"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "audience_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une audience",
+        "en": "Create an audience"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "predicates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "attribute": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "comparison": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "predicates": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "comparison": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "bool",
+                                                        "decimal",
+                                                        "float",
+                                                        "int",
+                                                        "object",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "predicates": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "role_predicates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "attribute": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "comparison": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "predicates": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "comparison": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "bool",
+                                                        "decimal",
+                                                        "float",
+                                                        "int",
+                                                        "object",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "predicates": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "audiences"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "predicates": "input.predicates",
+            "role_predicates": "input.role_predicates"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "audience_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une audience",
+        "en": "Retrieve an audience"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "audiences",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "audience_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une audience",
+        "en": "Update an audience"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "predicates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "attribute": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "comparison": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "predicates": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "comparison": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "bool",
+                                                        "decimal",
+                                                        "float",
+                                                        "int",
+                                                        "object",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "predicates": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "role_predicates": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "attribute": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "comparison": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "predicates": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "comparison": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "bool",
+                                                        "decimal",
+                                                        "float",
+                                                        "int",
+                                                        "object",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "predicates": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "array_objects",
+                                                    "options": {
+                                                      "allow_empty_objects": true
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "array_length",
+                                                    "options": {
+                                                      "max_length": 1000
+                                                    }
+                                                  },
+                                                  {
+                                                    "rule": "each",
+                                                    "options": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "audiences",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "predicates": "input.predicates",
+            "role_predicates": "input.role_predicates"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "audience_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une audience",
+        "en": "Delete an audience"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "audiences",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "away_status_reason_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les motifs d'absence",
+        "en": "List all away status reasons"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "away_status_reasons"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "brand_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les marques",
+        "en": "List all brands"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "brand_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une marque",
+        "en": "Retrieve a brand"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "brands",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "call_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les appels",
+        "en": "List all calls"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 25
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "calls"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "calls",
+        "redact": [
+          "fin_recording_url",
+          "fin_transcription_url",
+          "recording_url",
+          "transcription_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "call_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les appels de conversations",
+        "en": "List calls with transcripts"
+      },
+      "input": {
+        "fields": {
+          "conversation_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "calls",
+          "search"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "conversation_ids": "input.conversation_ids"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "fin_recording_url",
+          "fin_transcription_url",
+          "recording_url",
+          "transcription_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "call_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un appel",
+        "en": "Get a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "calls",
+          "input.call_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "output": {
+        "redact": [
+          "fin_recording_url",
+          "fin_transcription_url",
+          "recording_url",
+          "transcription_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "call_recording_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer l'enregistrement d'un appel",
+        "en": "Delete a call recording"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_transcripts": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "calls",
+          "input.call_id",
+          "recording"
+        ],
+        "query": {
+          "include_transcripts": "input.include_transcripts"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "email_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses d'envoi de courriels",
+        "en": "List all email settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "emails"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "email_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse d'envoi de courriels",
+        "en": "Retrieve an email setting"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "emails",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "macro_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses types",
+        "en": "List all macros"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 150
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_since": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "macros"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "starting_after": "input.starting_after",
+          "updated_since": "input.updated_since"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/pages/next/starting_after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "macros"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "macro_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réponse type",
+        "en": "Retrieve a macro"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "macros",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les horaires d'ouverture",
+        "en": "List all office hours schedules"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "office_hours_schedules"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_schedule_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un horaire d'ouverture",
+        "en": "Create an office hours schedule"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_zone_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "start_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "end_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "office_hours_schedules"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "time_zone_name": "input.time_zone_name",
+            "time_intervals": "input.time_intervals"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_schedule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un horaire d'ouverture",
+        "en": "Retrieve an office hours schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "office_hours_schedules",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_schedule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un horaire d'ouverture",
+        "en": "Update an office hours schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_zone_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "start_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "end_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "office_hours_schedules",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "time_zone_name": "input.time_zone_name",
+            "time_intervals": "input.time_intervals"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_schedule_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un horaire d'ouverture",
+        "en": "Delete an office hours schedule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "office_hours_schedules",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_exception_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les exceptions à un horaire d'ouverture",
+        "en": "List all office hours exceptions"
+      },
+      "input": {
+        "fields": {
+          "office_hours_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "office_hours_schedules",
+          "input.office_hours_schedule_id",
+          "office_hours_exceptions"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_exception_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une exception à un horaire d'ouverture",
+        "en": "Create an office hours exception"
+      },
+      "input": {
+        "fields": {
+          "office_hours_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "exception_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "exception_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "closed",
+                    "custom_hours"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "start_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "end_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "recurring_annually": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "office_hours_schedules",
+          "input.office_hours_schedule_id",
+          "office_hours_exceptions"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "exception_date": "input.exception_date",
+            "exception_type": "input.exception_type",
+            "name": "input.name",
+            "time_intervals": "input.time_intervals",
+            "recurring_annually": "input.recurring_annually"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_exception_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une exception à un horaire d'ouverture",
+        "en": "Retrieve an office hours exception"
+      },
+      "input": {
+        "fields": {
+          "office_hours_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "office_hours_schedules",
+          "input.office_hours_schedule_id",
+          "office_hours_exceptions",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_exception_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une exception à un horaire d'ouverture",
+        "en": "Update an office hours exception"
+      },
+      "input": {
+        "fields": {
+          "office_hours_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "exception_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "exception_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "closed",
+                    "custom_hours"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_intervals": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "start_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "end_minute": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "recurring_annually": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "office_hours_schedules",
+          "input.office_hours_schedule_id",
+          "office_hours_exceptions",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "exception_date": "input.exception_date",
+            "exception_type": "input.exception_type",
+            "name": "input.name",
+            "time_intervals": "input.time_intervals",
+            "recurring_annually": "input.recurring_annually"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "office_hours_exception_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une exception à un horaire d'ouverture",
+        "en": "Delete an office hours exception"
+      },
+      "input": {
+        "fields": {
+          "office_hours_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "office_hours_schedules",
+          "input.office_hours_schedule_id",
+          "office_hours_exceptions",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles",
+        "en": "List all roles"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "roles"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "role_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un rôle",
+        "en": "Retrieve a role"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "roles",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "sla_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les engagements de service",
+        "en": "List all SLA rules"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sla_rules"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "sla_rule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un engagement de service",
+        "en": "Retrieve an SLA rule"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sla_rules",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "List all teams"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "team_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une équipe",
+        "en": "Retrieve a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "team_metrics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une équipe",
+        "en": "Retrieve team metrics"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "idle_threshold": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams",
+          "input.team_id",
+          "metrics"
+        ],
+        "query": {
+          "idle_threshold": "input.idle_threshold"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'espace Intercom connecté (qui suis-je)",
+        "en": "Read the connected Intercom workspace (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

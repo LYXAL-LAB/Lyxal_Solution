@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ProjectStatuses($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  projectStatuses(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt color createdAt description id indefinite name position type updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "ProjectStatuses"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectStatuses": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "color": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "description": "exemple",
+              "id": "id-1",
+              "indefinite": false,
+              "name": "exemple",
+              "position": 1.5,
+              "type": "backlog",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "project_statuses": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "id": "id-1",
+        "indefinite": false,
+        "name": "exemple",
+        "position": 1.5,
+        "type": "backlog",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

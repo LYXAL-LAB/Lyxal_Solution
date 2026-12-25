@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation TemplateUpdate($id: String!, $input: TemplateUpdateInput!) {\n  templateUpdate(id: $id, input: $input) {\n    lastSyncId\n    success\n    template { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "TemplateUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "templateUpdate": {
+          "lastSyncId": 1.5,
+          "success": true,
+          "template": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "content": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "hasFormFields": false,
+            "icon": "exemple",
+            "id": "id-1",
+            "inheritedFrom": {
+              "id": "id-1"
+            },
+            "lastAppliedAt": "2026-01-15T10:00:00Z",
+            "lastUpdatedBy": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "pipeline": {
+              "id": "id-1"
+            },
+            "sortOrder": 1.5,
+            "team": {
+              "id": "id-1"
+            },
+            "templateData": "exemple",
+            "type": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "template": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "content": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "id": "id-1"
+      },
+      "description": "exemple",
+      "hasFormFields": false,
+      "icon": "exemple",
+      "id": "id-1",
+      "inheritedFrom": {
+        "id": "id-1"
+      },
+      "lastAppliedAt": "2026-01-15T10:00:00Z",
+      "lastUpdatedBy": {
+        "id": "id-1"
+      },
+      "name": "exemple",
+      "pipeline": {
+        "id": "id-1"
+      },
+      "sortOrder": 1.5,
+      "team": {
+        "id": "id-1"
+      },
+      "templateData": "exemple",
+      "type": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation IssueRelationUpdate($id: String!, $input: IssueRelationUpdateInput!) {\n  issueRelationUpdate(id: $id, input: $input) {\n    issueRelation { archivedAt createdAt id issue { id } relatedIssue { id } type updatedAt }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "IssueRelationUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "issueRelationUpdate": {
+          "issueRelation": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "issue": {
+              "id": "id-1"
+            },
+            "relatedIssue": {
+              "id": "id-1"
+            },
+            "type": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "issue_relation": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "issue": {
+        "id": "id-1"
+      },
+      "relatedIssue": {
+        "id": "id-1"
+      },
+      "type": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

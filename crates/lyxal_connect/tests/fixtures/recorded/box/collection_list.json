@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "fields": "id,type,name",
+    "offset": 1000,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/collections",
+    "query": {
+      "fields": "id,type,name",
+      "offset": "1000",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 1000,
+      "limit": 1000,
+      "offset": 2000,
+      "order": [
+        {
+          "by": "type",
+          "direction": "ASC"
+        }
+      ],
+      "entries": [
+        {
+          "id": "11446498",
+          "type": "collection",
+          "name": "Favorites",
+          "collection_type": "favorites"
+        }
+      ]
+    }
+  },
+  "output": {
+    "collections": [
+      {
+        "id": "11446498",
+        "type": "collection",
+        "name": "Favorites",
+        "collection_type": "favorites"
+      }
+    ]
+  }
+}

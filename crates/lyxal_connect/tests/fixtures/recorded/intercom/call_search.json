@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "conversation_ids": [
+      "64619700005694",
+      "64619700005695"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/calls/search",
+    "query": {},
+    "body_json": {
+      "conversation_ids": [
+        "64619700005694",
+        "64619700005695"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "list",
+      "data": [
+        {
+          "type": "call",
+          "id": "123",
+          "conversation_id": "64619700005694",
+          "transcript": [
+            {
+              "start_time": "0.0",
+              "end_time": "3.00",
+              "speaker_label": "Teammate 1",
+              "speaker": "Teammate 1",
+              "content": "Hello, thanks for calling. How can I help today?",
+              "speaker_type": "admin",
+              "speaker_id": "789",
+              "speaker_name": "Jane Doe"
+            }
+          ],
+          "transcript_status": "completed"
+        }
+      ]
+    }
+  },
+  "output": {
+    "type": "list",
+    "data": [
+      {
+        "type": "call",
+        "id": "123",
+        "conversation_id": "64619700005694",
+        "transcript": [
+          {
+            "start_time": "0.0",
+            "end_time": "3.00",
+            "speaker_label": "Teammate 1",
+            "speaker": "Teammate 1",
+            "content": "Hello, thanks for calling. How can I help today?",
+            "speaker_type": "admin",
+            "speaker_id": "789",
+            "speaker_name": "Jane Doe"
+          }
+        ],
+        "transcript_status": "completed"
+      }
+    ]
+  }
+}

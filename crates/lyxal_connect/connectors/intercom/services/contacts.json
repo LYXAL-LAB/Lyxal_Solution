@@ -1,0 +1,3334 @@
+{
+  "operations": [
+    {
+      "id": "contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts",
+        "en": "List all contacts"
+      },
+      "input": {
+        "fields": {
+          "include_merge_history": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "escape_identity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 150
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts"
+        ],
+        "query": {
+          "include_merge_history": "input.include_merge_history",
+          "escape_identity": "input.escape_identity",
+          "per_page": "input.per_page",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/pages/next/starting_after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "contacts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact",
+        "en": "Create contact"
+      },
+      "input": {
+        "fields": {
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_verified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "avatar": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "signed_up_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "last_seen_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "unsubscribed_from_emails": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sms_consent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unsubscribed_from_sms": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "language_override": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "role": "input.role",
+            "external_id": "input.external_id",
+            "email_verified": "input.email_verified",
+            "email": "input.email",
+            "phone": "input.phone",
+            "name": "input.name",
+            "avatar": "input.avatar",
+            "signed_up_at": "input.signed_up_at",
+            "last_seen_at": "input.last_seen_at",
+            "owner_id": "input.owner_id",
+            "unsubscribed_from_emails": "input.unsubscribed_from_emails",
+            "sms_consent": "input.sms_consent",
+            "unsubscribed_from_sms": "input.unsubscribed_from_sms",
+            "language_override": "input.language_override",
+            "custom_attributes": "input.custom_attributes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les activités des contacts",
+        "en": "List all contact activities"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 150
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "activities"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "starting_after": "input.starting_after"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/pages/next/starting_after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "activities"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_deleted_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts supprimés",
+        "en": "List deleted contacts"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 150
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "escape_identity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "deleted"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page",
+          "escape_identity": "input.escape_identity"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "deleted"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_get_by_external_id",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver un contact par son identifiant externe",
+        "en": "Get a contact by External ID"
+      },
+      "input": {
+        "fields": {
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_merge_history": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "escape_identity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "find_by_external_id",
+          "input.external_id"
+        ],
+        "query": {
+          "include_merge_history": "input.include_merge_history",
+          "escape_identity": "input.escape_identity"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_merge",
+      "effect": "write",
+      "labels": {
+        "fr": "Fusionner un prospect dans un contact",
+        "en": "Merge two contacts"
+      },
+      "input": {
+        "fields": {
+          "include_merge_history": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "into": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_duplicate_validation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "merge"
+        ],
+        "query": {
+          "include_merge_history": "input.include_merge_history"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "from": "input.from",
+            "into": "input.into",
+            "skip_duplicate_validation": "input.skip_duplicate_validation"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des contacts",
+        "en": "Search contacts"
+      },
+      "input": {
+        "fields": {
+          "include_merge_history": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "escape_identity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "operator": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "=",
+                                "!=",
+                                "IN",
+                                "NIN",
+                                "<",
+                                "<=",
+                                ">",
+                                ">=",
+                                "~",
+                                "!~",
+                                "^",
+                                "$",
+                                "AND",
+                                "OR"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "decimal",
+                                "float",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "pagination": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "per_page": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "starting_after": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "field": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "order": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ascending",
+                                "descending"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "search"
+        ],
+        "query": {
+          "include_merge_history": "input.include_merge_history",
+          "escape_identity": "input.escape_identity"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "query": "input.query",
+            "pagination": "input.pagination",
+            "sort": "input.sort"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact",
+        "en": "Get a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_merge_history": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "escape_identity": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ],
+        "query": {
+          "include_merge_history": "input.include_merge_history",
+          "escape_identity": "input.escape_identity"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact",
+        "en": "Update a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_merge_history": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_verified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "avatar": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "signed_up_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "last_seen_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "unsubscribed_from_emails": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "sms_consent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "unsubscribed_from_sms": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "language_override": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ],
+        "query": {
+          "include_merge_history": "input.include_merge_history"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "role": "input.role",
+            "external_id": "input.external_id",
+            "email": "input.email",
+            "email_verified": "input.email_verified",
+            "phone": "input.phone",
+            "name": "input.name",
+            "avatar": "input.avatar",
+            "signed_up_at": "input.signed_up_at",
+            "last_seen_at": "input.last_seen_at",
+            "owner_id": "input.owner_id",
+            "unsubscribed_from_emails": "input.unsubscribed_from_emails",
+            "sms_consent": "input.sms_consent",
+            "unsubscribed_from_sms": "input.unsubscribed_from_sms",
+            "language_override": "input.language_override",
+            "custom_attributes": "input.custom_attributes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact",
+        "en": "Delete a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_archive",
+      "effect": "write",
+      "labels": {
+        "fr": "Archiver un contact",
+        "en": "Archive contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "archive"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_block",
+      "effect": "write",
+      "labels": {
+        "fr": "Bloquer un contact",
+        "en": "Block contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "block"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_company_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises d'un contact",
+        "en": "List attached companies for contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 60
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "companies"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order": "input.order"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_company_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Rattacher un contact à une entreprise",
+        "en": "Attach a Contact to a Company"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "companies"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_company_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher un contact d'une entreprise",
+        "en": "Detach a contact from a company"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "companies",
+          "input.company_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_granted_company_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises dont un contact voit les tickets",
+        "en": "List granted companies for a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "granted_companies"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order": "input.order"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/company_ids",
+        "key": "granted_companies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_granted_company_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer les entreprises dont un contact voit les tickets",
+        "en": "Replace granted companies for a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "granted_companies"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "company_ids": "input.company_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_granted_company_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une entreprise dont un contact voit les tickets",
+        "en": "Remove a granted company from a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "granted_companies",
+          "input.company_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes d'un contact",
+        "en": "List all notes"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "notes"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "order": "input.order"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "notes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une note sur un contact",
+        "en": "Create a note"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200000
+                }
+              }
+            ],
+            "required": true
+          },
+          "admin_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "notes"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "body": "input.body",
+            "admin_id": "input.admin_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_segment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les segments d'un contact",
+        "en": "List attached segments for contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "segments"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements d'un contact",
+        "en": "List subscriptions for a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "subscriptions"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_subscription_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Abonner un contact à un type de message",
+        "en": "Add subscription to a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "consent_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "subscriptions"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "consent_type": "input.consent_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_subscription_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Désabonner un contact d'un type de message",
+        "en": "Remove subscription from a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "subscriptions",
+          "input.subscription_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes d'un contact",
+        "en": "List tags attached to a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "tags"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_tag_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Étiqueter un contact",
+        "en": "Add tag to a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "tags"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_tag_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une étiquette d'un contact",
+        "en": "Remove tag from a contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "tags",
+          "input.tag_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_unarchive",
+      "effect": "write",
+      "labels": {
+        "fr": "Désarchiver un contact",
+        "en": "Unarchive contact"
+      },
+      "input": {
+        "fields": {
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.contact_id",
+          "unarchive"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_banner_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bannières d'un contact",
+        "en": "List banners for a contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.id",
+          "banners"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_banner_dismiss",
+      "effect": "write",
+      "labels": {
+        "fr": "Fermer une bannière pour un contact",
+        "en": "Dismiss a banner for a contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "input.id",
+          "banners",
+          "input.view_id",
+          "dismiss"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "contact_merge_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fusions d'un contact",
+        "en": "Get contact merge history"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 150
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "input.id",
+          "merge_histories"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "per_page": "input.per_page",
+          "order": "input.order"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "merge_histories"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements d'un contact",
+        "en": "List all data events"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "intercom_user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "anonymous_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "lead"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events"
+        ],
+        "query": {
+          "user_id": "input.user_id",
+          "intercom_user_id": "input.intercom_user_id",
+          "email": "input.email",
+          "anonymous_id": "input.anonymous_id",
+          "type": "input.type",
+          "per_page": "input.per_page",
+          "since": "input.since",
+          "before": "input.before",
+          "summary": "input.summary"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "event_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un événement d'un contact",
+        "en": "Submit a data event"
+      },
+      "input": {
+        "fields": {
+          "event_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "events"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "event_name": "input.event_name",
+            "created_at": "input.created_at",
+            "user_id": "input.user_id",
+            "id": "input.id",
+            "email": "input.email",
+            "metadata": "input.metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "event_summary_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer un cumul d'événements d'un contact",
+        "en": "Create event summaries"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_summaries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "event_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "count": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "first": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "last": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "events",
+          "summaries"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "user_id": "input.user_id",
+            "id": "input.id",
+            "email": "input.email",
+            "event_summaries": "input.event_summaries"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une note",
+        "en": "Retrieve a note"
+      },
+      "input": {
+        "fields": {
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "notes",
+          "input.note_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une note",
+        "en": "Delete a note"
+      },
+      "input": {
+        "fields": {
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "notes",
+          "input.note_id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les segments",
+        "en": "List all segments"
+      },
+      "input": {
+        "fields": {
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "segments"
+        ],
+        "query": {
+          "include_count": "input.include_count",
+          "type": "input.type"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "segment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un segment",
+        "en": "Retrieve a segment"
+      },
+      "input": {
+        "fields": {
+          "segment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_count": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "segments",
+          "input.segment_id"
+        ],
+        "query": {
+          "include_count": "input.include_count"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "subscription_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'abonnement",
+        "en": "List subscription types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscription_types"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "subscription_type_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un type d'abonnement",
+        "en": "Retrieve a subscription type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscription_types",
+          "input.id"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "visitor_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un visiteur",
+        "en": "Retrieve a visitor with User ID"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "visitors"
+        ],
+        "query": {
+          "user_id": "input.user_id"
+        },
+        "headers": {
+          "intercom-version": "2.19"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "visitor_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un visiteur",
+        "en": "Update a visitor"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "owner_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "last_request_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "last_seen_ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_seen_user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "unsubscribed_from_emails": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "language_override": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "avatar": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "companies": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "custom_attributes": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "visitors"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "id": "input.id",
+            "user_id": "input.user_id",
+            "name": "input.name",
+            "email": "input.email",
+            "phone": "input.phone",
+            "owner_id": "input.owner_id",
+            "last_request_at": "input.last_request_at",
+            "last_seen_ip": "input.last_seen_ip",
+            "last_seen_user_agent": "input.last_seen_user_agent",
+            "unsubscribed_from_emails": "input.unsubscribed_from_emails",
+            "language_override": "input.language_override",
+            "avatar": "input.avatar",
+            "companies": "input.companies",
+            "utm_campaign": "input.utm_campaign",
+            "utm_content": "input.utm_content",
+            "utm_medium": "input.utm_medium",
+            "utm_source": "input.utm_source",
+            "utm_term": "input.utm_term",
+            "custom_attributes": "input.custom_attributes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "visitor_convert",
+      "effect": "write",
+      "labels": {
+        "fr": "Convertir un visiteur en contact",
+        "en": "Convert a visitor"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "user_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "visitor": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "user_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "visitors",
+          "convert"
+        ],
+        "headers": {
+          "intercom-version": "2.19"
+        },
+        "body": {
+          "json": {
+            "type": "input.type",
+            "user": "input.user",
+            "visitor": "input.visitor"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

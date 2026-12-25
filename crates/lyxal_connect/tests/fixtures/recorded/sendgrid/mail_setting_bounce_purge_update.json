@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enabled": false,
+    "soft_bounces": 1234,
+    "hard_bounces": 1234
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/mail_settings/bounce_purge",
+    "query": {},
+    "body_json": {
+      "enabled": false,
+      "soft_bounces": 1234,
+      "hard_bounces": 1234
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "enabled": false,
+      "hard_bounces": 5,
+      "soft_bounces": 5
+    }
+  },
+  "output": {
+    "enabled": false,
+    "hard_bounces": 5,
+    "soft_bounces": 5
+  }
+}

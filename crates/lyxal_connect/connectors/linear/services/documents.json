@@ -1,0 +1,2654 @@
+{
+  "operations": [
+    {
+      "id": "custom_view_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer une vue personnalisée",
+        "en": "Creates a saved view owned by you"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "feedItemFilterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "filterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeFilterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "ownerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectFilterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "shared": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomViewCreate($input: CustomViewCreateInput!) {\n  customViewCreate(input: $input) {\n    customView { archivedAt color createdAt creator { id } description feedItemFilterData filterData filterTimezone icon id initiativeFilterData modelName name owner { id } projectFilterData shared slugId team { id } updatedAt updatedBy { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CustomViewCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customViewCreate/customView",
+        "key": "custom_view"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/customViewCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "custom_view_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer une vue personnalisée",
+        "en": "Deletes a saved view without deleting the items it displayed"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomViewDelete($id: String!) {\n  customViewDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CustomViewDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customViewDelete",
+        "key": "custom_view_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/customViewDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "custom_view_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier une vue personnalisée",
+        "en": "Updates a saved view’s metadata, scope, or filter configuration"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "feedItemFilterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "filterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeFilterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ownerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectFilterData": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "shared": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomViewUpdate($id: String!, $input: CustomViewUpdateInput!) {\n  customViewUpdate(id: $id, input: $input) {\n    customView { archivedAt color createdAt creator { id } description feedItemFilterData filterData filterTimezone icon id initiativeFilterData modelName name owner { id } projectFilterData shared slugId team { id } updatedAt updatedBy { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "CustomViewUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customViewUpdate/customView",
+        "key": "custom_view"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/customViewUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "document_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un document",
+        "en": "Creates a document in a project, team, issue, or release, as a page under another document with parentDocumentId, or in your private documents with personalUserId, with optional initial Markdown conte"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastAppliedTemplateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ownerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentDocumentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentOrganizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "personalUserId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "releaseId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subDocumentSortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "updatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DocumentCreate($input: DocumentCreateInput!) {\n  documentCreate(input: $input) {\n    document { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "DocumentCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/documentCreate/document",
+        "key": "document"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/documentCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "document_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer un document",
+        "en": "Moves a document to the trash and archives it, including the sub-documents covered by its archive cascade"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "if_parent_document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DocumentDelete($id: String!, $ifParentDocumentId: String) {\n  documentDelete(id: $id, ifParentDocumentId: $ifParentDocumentId) {\n    entity { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "ifParentDocumentId": "input.if_parent_document_id"
+            },
+            "operation_name": "DocumentDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/documentDelete/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/documentDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "document_unarchive",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Désarchiver un document",
+        "en": "Restores a trashed document and its eligible sub-documents"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DocumentUnarchive($id: String!) {\n  documentUnarchive(id: $id) {\n    entity { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "DocumentUnarchive"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/documentUnarchive/entity",
+        "key": "entity"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/documentUnarchive/success",
+        "success": true
+      }
+    },
+    {
+      "id": "document_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un document",
+        "en": "Updates a document’s metadata or replaces its Markdown body"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "content": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "cycleId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "hiddenAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "lastAppliedTemplateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "ownerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentDocumentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentOrganizationId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "personalUserId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "releaseId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subDocumentSortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "trashed": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation DocumentUpdate($id: String!, $input: DocumentUpdateInput!) {\n  documentUpdate(id: $id, input: $input) {\n    document { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "DocumentUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/documentUpdate/document",
+        "key": "document"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/documentUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "template_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un modèle",
+        "en": "Create a template"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "pipelineId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "templateData": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TemplateCreate($input: TemplateCreateInput!) {\n  templateCreate(input: $input) {\n    lastSyncId\n    success\n    template { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "TemplateCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/templateCreate/template",
+        "key": "template"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/templateCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "template_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer un modèle",
+        "en": "Deletes a template and its inherited copies"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TemplateDelete($id: String!) {\n  templateDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "TemplateDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/templateDelete",
+        "key": "template_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/templateDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "template_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un modèle",
+        "en": "Changes a template’s metadata, saved defaults, or team scope"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "icon": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sortOrder": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "teamId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "templateData": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation TemplateUpdate($id: String!, $input: TemplateUpdateInput!) {\n  templateUpdate(id: $id, input: $input) {\n    lastSyncId\n    success\n    template { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "TemplateUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/templateUpdate/template",
+        "key": "template"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/templateUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "custom_view_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une vue personnalisée",
+        "en": "One specific custom view, looked up by ID or slug"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CustomView($id: String!) {\n  customView(id: $id) {\n    archivedAt\n    color\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    feedItemFilterData\n    filterData\n    filterTimezone\n    icon\n    id\n    initiativeFilterData\n    modelName\n    name\n    owner { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    projectFilterData\n    shared\n    slugId\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    updatedAt\n    updatedBy { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CustomView"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customView",
+        "key": "custom_view"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "custom_view_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les vues personnalisées",
+        "en": "All custom views accessible to the user, including personal views and shared workspace views"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "createdAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "shared": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "updatedAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query CustomViews($after: String, $filter: CustomViewFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy, $sort: [CustomViewSortInput!]) {\n  customViews(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy, sort: $sort) {\n    nodes { archivedAt color createdAt creator { id } description feedItemFilterData filterData filterTimezone icon id initiativeFilterData modelName name owner { id } projectFilterData shared slugId team { id } updatedAt updatedBy { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by",
+              "sort": "input.sort"
+            },
+            "operation_name": "CustomViews"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/customViews/pageInfo/endCursor",
+        "has_more": "/data/customViews/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/customViews/nodes",
+        "key": "custom_views"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "document_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un document",
+        "en": "Finds a document by UUID or the short identifier used in its URL"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Document($id: String!) {\n  document(id: $id) {\n    archivedAt\n    color\n    content\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    cycle { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    documentContentId\n    generalAccess\n    hiddenAt\n    icon\n    id\n    initiative { archivedAt color completedAt content createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id labelIds lastUpdate { id } leadTeam { id } name owner { id } parentInitiative { id } priority prioritySortOrder slugId sortOrder startedAt status targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url visibility }\n    isWorkspaceLevel\n    issue { addedToCycleAt addedToProjectAt addedToTeamAt archivedAt asksExternalUserRequester { id } asksRequester { id } assignee { id } autoArchivedAt autoClosedAt botActor { id } branchName canceledAt completedAt createdAt creator { id } customerTicketCount cycle { id } delegate { id } description documentContent { id } dueDate estimate externalUserCreator { id } id identifier inheritsSharedAccess integrationSourceType labelIds lastAppliedTemplate { id } number parent { id } previousIdentifiers priority priorityLabel prioritySortOrder project { id } projectMilestone { id } reactionData reactions { id } recurringIssueTemplate { id } slaBreachesAt slaHighRiskAt slaMediumRiskAt slaStartedAt slaType snoozedBy { id } snoozedUntilAt sortOrder sourceComment { id } startedAt startedTriageAt state { id } subIssueSortOrder team { id } title trashed triagedAt updatedAt url }\n    lastAppliedTemplate { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    owner { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    parentDocument { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    personalUser { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    release { archivedAt autoArchivedAt canceledAt commitSha completedAt createdAt creator { id } currentProgress description id issueCount name pipeline { id } progressHistory releaseNotes { id } slugId stage { id } startDate startedAt targetDate trashed updatedAt url version }\n    slugId\n    sortOrder\n    subDocumentSortOrder\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    title\n    trashed\n    updatedAt\n    updatedBy { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    url\n    workspaceAccess\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Document"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/document",
+        "key": "document"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "document_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les documents",
+        "en": "Lists documents you can access, with filters and cursor pagination"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "createdAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "creator": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "project": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "updatedAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Documents($after: String, $filter: DocumentFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy, $sort: [DocumentSortInput!]) {\n  documents(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy, sort: $sort) {\n    nodes { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by",
+              "sort": "input.sort"
+            },
+            "operation_name": "Documents"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/documents/pageInfo/endCursor",
+        "has_more": "/data/documents/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/documents/nodes",
+        "key": "documents"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "document_search",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Chercher des documents",
+        "en": "Searches accessible documents using text matching and meaning"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "include_comments": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query SearchDocuments($after: String, $filter: DocumentFilter, $first: Int, $includeArchived: Boolean, $includeComments: Boolean, $orderBy: PaginationOrderBy, $teamId: String, $term: String!) {\n  searchDocuments(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, includeComments: $includeComments, orderBy: $orderBy, teamId: $teamId, term: $term) {\n    archivePayload { archive databaseVersion includesDependencies totalCount }\n    nodes { archivedAt color content createdAt creator { id } cycle { id } documentContentId generalAccess hiddenAt icon id initiative { id } isWorkspaceLevel issue { id } lastAppliedTemplate { id } owner { id } parentDocument { id } personalUser { id } project { id } release { id } slugId sortOrder subDocumentSortOrder team { id } title trashed updatedAt updatedBy { id } url workspaceAccess }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n    totalCount\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "includeComments": "input.include_comments",
+              "orderBy": "input.order_by",
+              "teamId": "input.team_id",
+              "term": "input.term"
+            },
+            "operation_name": "SearchDocuments"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/searchDocuments/pageInfo/endCursor",
+        "has_more": "/data/searchDocuments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/searchDocuments/nodes",
+        "key": "search_documents"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "template_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un modèle",
+        "en": "A template by UUID, including archived templates"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Template($id: String!) {\n  template(id: $id) {\n    archivedAt\n    color\n    content\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    hasFormFields\n    icon\n    id\n    inheritedFrom { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    lastAppliedAt\n    lastUpdatedBy { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    name\n    pipeline { approximateReleaseCount archivedAt autoGenerateReleaseNotesOnCompletion createdAt id includePathPatterns isProduction latestReleaseNote { id } name releaseNoteTemplate { id } rolloverIssuesOnCompletion slugId trashed type updatedAt url }\n    sortOrder\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    templateData\n    type\n    updatedAt\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Template"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/template",
+        "key": "template"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "template_search",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Chercher des modèles",
+        "en": "Finds templates matching a filter, ordered as they appear in Linear"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query TemplateSearch($filter: TemplateFilter, $first: Int, $includeArchived: Boolean) {\n  templateSearch(filter: $filter, first: $first, includeArchived: $includeArchived) {\n    archivedAt\n    color\n    content\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    hasFormFields\n    icon\n    id\n    inheritedFrom { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    lastAppliedAt\n    lastUpdatedBy { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    name\n    pipeline { approximateReleaseCount archivedAt autoGenerateReleaseNotesOnCompletion createdAt id includePathPatterns isProduction latestReleaseNote { id } name releaseNoteTemplate { id } rolloverIssuesOnCompletion slugId trashed type updatedAt url }\n    sortOrder\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    templateData\n    type\n    updatedAt\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived"
+            },
+            "operation_name": "TemplateSearch"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/templateSearch",
+        "key": "template_search"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "template_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les modèles",
+        "en": "All accessible workspace and team templates, including archived templates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Templates {\n  templates {\n    archivedAt\n    color\n    content\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    description\n    hasFormFields\n    icon\n    id\n    inheritedFrom { archivedAt color content createdAt creator { id } description hasFormFields icon id inheritedFrom { id } lastAppliedAt lastUpdatedBy { id } name pipeline { id } sortOrder team { id } templateData type updatedAt }\n    lastAppliedAt\n    lastUpdatedBy { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    name\n    pipeline { approximateReleaseCount archivedAt autoGenerateReleaseNotesOnCompletion createdAt id includePathPatterns isProduction latestReleaseNote { id } name releaseNoteTemplate { id } rolloverIssuesOnCompletion slugId trashed type updatedAt url }\n    sortOrder\n    team { activeCycle { id } aiDiscussionSummariesEnabled aiThreadSummariesEnabled allMembersCanJoin archivedAt autoArchivePeriod autoCloseChildIssues autoCloseParentIssues autoClosePeriod autoCloseStateId color createdAt cycleCooldownTime cycleDuration cycleIssueAutoAssignCompleted cycleIssueAutoAssignStarted cycleLockToActive cycleStartDay cyclesEnabled defaultIssueEstimate defaultIssueState { id } defaultProjectTemplate { id } defaultTemplateForMembers { id } defaultTemplateForNonMembers { id } description displayName groupIssueHistory icon id inheritIssueEstimation inheritWorkflowStatuses initiativesEnabled issueCount issueEstimationAllowZero issueEstimationExtended issueEstimationType key ledInitiativeCount name parent { id } requirePriorityToLeaveTriage retiredAt scimManaged setIssueSortOrderOnStateChange timezone triageEnabled triageIssueState { id } triageResponsibility { id } upcomingCycleCount updatedAt viewerCanJoin viewerCanLeave viewerMembership { id } visibility }\n    templateData\n    type\n    updatedAt\n  }\n}",
+            "operation_name": "Templates"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/templates",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

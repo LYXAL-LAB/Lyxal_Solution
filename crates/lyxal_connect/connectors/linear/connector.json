@@ -1,0 +1,125 @@
+{
+  "id": "linear",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.linear.name",
+    "description": "connect.linear.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://linear.app/developers",
+  "hosts": {
+    "exact": [
+      "api.linear.app",
+      "linear.app"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.linear.app",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "{token}"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://linear.app/oauth/authorize",
+      "token_url": "https://api.linear.app/oauth/token",
+      "revoke_url": "https://api.linear.app/oauth/revoke",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "scope_separator": ",",
+      "default_scopes": [
+        "read"
+      ],
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "burst": 20,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "issues",
+      "labels": {
+        "fr": "Tickets",
+        "en": "Issues"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires, réactions et pièces jointes",
+        "en": "Comments, reactions and attachments"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets, jalons et points d'avancement",
+        "en": "Projects, milestones and updates"
+      }
+    },
+    {
+      "id": "initiatives",
+      "labels": {
+        "fr": "Initiatives",
+        "en": "Initiatives"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents et modèles",
+        "en": "Documents and templates"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes, cycles, états et personnes",
+        "en": "Teams, cycles, states and people"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients et demandes de clients",
+        "en": "Customers and customer requests"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "linear-signature",
+        "algorithm": "sha256",
+        "encoding": "hex",
+        "content": "body"
+      },
+      "secret": "supplied",
+      "event_type": "/type",
+      "event_id_headers": [
+        "linear-delivery"
+      ],
+      "labels": {
+        "name": "connect.linear.events"
+      }
+    }
+  ]
+}

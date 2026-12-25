@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerStatusUpdate($id: String!, $input: CustomerStatusUpdateInput!) {\n  customerStatusUpdate(id: $id, input: $input) {\n    lastSyncId\n    status { archivedAt color createdAt description displayName id name position updatedAt }\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "CustomerStatusUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerStatusUpdate": {
+          "lastSyncId": 1.5,
+          "status": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "displayName": "exemple",
+            "id": "id-1",
+            "name": "exemple",
+            "position": 1.5,
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "status": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "displayName": "exemple",
+      "id": "id-1",
+      "name": "exemple",
+      "position": 1.5,
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

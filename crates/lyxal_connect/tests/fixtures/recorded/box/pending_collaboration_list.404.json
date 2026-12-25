@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "status": "pending",
+    "fields": "id,type,name",
+    "offset": 1000,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/collaborations",
+    "query": {
+      "status": "pending",
+      "fields": "id,type,name",
+      "offset": "1000",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

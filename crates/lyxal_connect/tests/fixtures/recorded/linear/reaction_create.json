@@ -1,0 +1,93 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "emoji": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ReactionCreate($input: ReactionCreateInput!) {\n  reactionCreate(input: $input) {\n    lastSyncId\n    reaction { archivedAt comment { id } createdAt emoji externalUser { id } id initiativeUpdate { id } issue { id } projectUpdate { id } updatedAt user { id } }\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "emoji": "exemple"
+        }
+      },
+      "operationName": "ReactionCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "reactionCreate": {
+          "lastSyncId": 1.5,
+          "reaction": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "comment": {
+              "id": "id-1"
+            },
+            "createdAt": "2026-01-15T10:00:00Z",
+            "emoji": "exemple",
+            "externalUser": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "initiativeUpdate": {
+              "id": "id-1"
+            },
+            "issue": {
+              "id": "id-1"
+            },
+            "projectUpdate": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "user": {
+              "id": "id-1"
+            }
+          },
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "reaction": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "comment": {
+        "id": "id-1"
+      },
+      "createdAt": "2026-01-15T10:00:00Z",
+      "emoji": "exemple",
+      "externalUser": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "initiativeUpdate": {
+        "id": "id-1"
+      },
+      "issue": {
+        "id": "id-1"
+      },
+      "projectUpdate": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "user": {
+        "id": "id-1"
+      }
+    }
+  }
+}

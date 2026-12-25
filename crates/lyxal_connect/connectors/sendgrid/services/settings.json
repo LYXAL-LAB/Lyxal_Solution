@@ -1,0 +1,1102 @@
+{
+  "operations": [
+    {
+      "id": "alert_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les alertes",
+        "en": "Retrieve all alerts"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "alerts"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "alert_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une alerte",
+        "en": "Create a new Alert"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "stats_notification",
+                    "usage_limit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_to": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true,
+            "nullable": true
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "percentage": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "alerts"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "email_to": "input.email_to",
+            "frequency": "input.frequency",
+            "percentage": "input.percentage"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "alert_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une alerte",
+        "en": "Retrieve a specific alert"
+      },
+      "input": {
+        "fields": {
+          "alert_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "alerts",
+          "input.alert_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "alert_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une alerte",
+        "en": "Update an alert"
+      },
+      "input": {
+        "fields": {
+          "alert_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "email_to": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "percentage": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "alerts",
+          "input.alert_id"
+        ],
+        "body": {
+          "json": {
+            "email_to": "input.email_to",
+            "frequency": "input.frequency",
+            "percentage": "input.percentage"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "alert_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une alerte",
+        "en": "Delete an alert"
+      },
+      "input": {
+        "fields": {
+          "alert_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "alerts",
+          "input.alert_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réglages d'envoi",
+        "en": "Retrieve all mail settings"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "mail_settings"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/result",
+        "key": "mail_settings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_address_allowlist_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les adresses jamais écartées",
+        "en": "Retrieve address whitelist mail settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "mail_settings",
+          "address_whitelist"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_address_allowlist_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les adresses jamais écartées",
+        "en": "Update address whitelist mail settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "list": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "mail_settings",
+          "address_whitelist"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "list": "input.list"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_bounce_purge_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la purge des rejets",
+        "en": "Retrieve Bounce Purge Mail Settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "mail_settings",
+          "bounce_purge"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_bounce_purge_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la purge des rejets",
+        "en": "Update Bounce Purge Mail Settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "soft_bounces": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "hard_bounces": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "mail_settings",
+          "bounce_purge"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "soft_bounces": "input.soft_bounces",
+            "hard_bounces": "input.hard_bounces"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_footer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le pied de page des courriels",
+        "en": "Retrieve footer mail settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "mail_settings",
+          "footer"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_footer_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le pied de page des courriels",
+        "en": "Update footer mail settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "html_content": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "plain_content": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "mail_settings",
+          "footer"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "html_content": "input.html_content",
+            "plain_content": "input.plain_content"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_forward_bounce_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le transfert des rejets",
+        "en": "Retrieve forward bounce mail settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "mail_settings",
+          "forward_bounce"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_forward_bounce_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le transfert des rejets",
+        "en": "Update forward bounce mail settings"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "mail_settings",
+          "forward_bounce"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_forward_spam_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le transfert des plaintes",
+        "en": "Retrieve forward spam mail settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "mail_settings",
+          "forward_spam"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_forward_spam_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le transfert des plaintes",
+        "en": "Update forward spam mail settings"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "mail_settings",
+          "forward_spam"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'ancien modèle général",
+        "en": "Retrieve legacy template mail settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "mail_settings",
+          "template"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "mail_setting_template_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'ancien modèle général",
+        "en": "Update template mail settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "html_content": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "mail_settings",
+          "template"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "html_content": "input.html_content"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réglages de suivi",
+        "en": "Retrieve Tracking Settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "tracking_settings"
+        ]
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "tracking_settings"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_click_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi des clics",
+        "en": "Retrieve Click Track Settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "click"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_click_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le suivi des clics",
+        "en": "Update Click Tracking Settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "click"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_google_analytics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi Google Analytics",
+        "en": "Retrieve Google Analytics Settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "google_analytics"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_google_analytics_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le suivi Google Analytics",
+        "en": "Update Google Analytics Settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "utm_campaign": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_content": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_medium": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_source": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "utm_term": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "google_analytics"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "utm_campaign": "input.utm_campaign",
+            "utm_content": "input.utm_content",
+            "utm_medium": "input.utm_medium",
+            "utm_source": "input.utm_source",
+            "utm_term": "input.utm_term"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_open_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi des ouvertures",
+        "en": "Get Open Tracking Settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "open"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_open_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le suivi des ouvertures",
+        "en": "Update Open Tracking Settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "open"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le suivi des désabonnements",
+        "en": "Retrieve Subscription Tracking Settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "subscription"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracking_setting_subscription_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier le suivi des désabonnements",
+        "en": "Update Subscription Tracking Settings"
+      },
+      "input": {
+        "fields": {
+          "enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "html_content": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "landing": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "plain_content": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "replace": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "tracking_settings",
+          "subscription"
+        ],
+        "body": {
+          "json": {
+            "enabled": "input.enabled",
+            "html_content": "input.html_content",
+            "landing": "input.landing",
+            "plain_content": "input.plain_content",
+            "replace": "input.replace",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

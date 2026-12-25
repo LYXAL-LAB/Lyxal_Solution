@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "limit": 1000
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/metadata_templates/enterprise",
+    "query": {
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "limit": 1000,
+      "next_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "prev_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVih",
+      "entries": [
+        {
+          "id": "58063d82-4128-7b43-bba9-92f706befcdf",
+          "type": "metadata_template",
+          "scope": "enterprise_123456",
+          "templateKey": "productInfo",
+          "displayName": "Product Info",
+          "hidden": true,
+          "fields": [
+            {
+              "type": "string",
+              "key": "category",
+              "displayName": "Category"
+            }
+          ],
+          "copyInstanceOnItemCopy": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "templates": [
+      {
+        "id": "58063d82-4128-7b43-bba9-92f706befcdf",
+        "type": "metadata_template",
+        "scope": "enterprise_123456",
+        "templateKey": "productInfo",
+        "displayName": "Product Info",
+        "hidden": true,
+        "fields": [
+          {
+            "type": "string",
+            "key": "category",
+            "displayName": "Category"
+          }
+        ],
+        "copyInstanceOnItemCopy": true
+      }
+    ]
+  },
+  "next": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+  }
+}

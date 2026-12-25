@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email": "email@example.com",
+    "enabled": false
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/mail_settings/forward_bounce",
+    "query": {},
+    "body_json": {
+      "email": "email@example.com",
+      "enabled": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "email": "bounces@example.com",
+      "enabled": true
+    }
+  },
+  "output": {
+    "email": "bounces@example.com",
+    "enabled": true
+  }
+}

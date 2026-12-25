@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Cycles($after: String, $filter: CycleFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  cycles(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt autoArchivedAt completedAt completedIssueCountHistory completedScopeHistory createdAt description endsAt id inProgressScopeHistory inheritedFrom { id } isActive isFuture isNext isPast isPrevious issueCountHistory name number progress scopeHistory startsAt team { id } updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "Cycles"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "cycles": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "autoArchivedAt": "2026-01-15T10:00:00Z",
+              "completedAt": "2026-01-15T10:00:00Z",
+              "completedIssueCountHistory": [
+                1.5
+              ],
+              "completedScopeHistory": [
+                1.5
+              ],
+              "createdAt": "2026-01-15T10:00:00Z",
+              "description": "exemple",
+              "endsAt": "2026-01-15T10:00:00Z",
+              "id": "id-1",
+              "inProgressScopeHistory": [
+                1.5
+              ],
+              "inheritedFrom": {
+                "id": "id-1"
+              },
+              "isActive": false,
+              "isFuture": false,
+              "isNext": false,
+              "isPast": false,
+              "isPrevious": false,
+              "issueCountHistory": [
+                1.5
+              ],
+              "name": "exemple",
+              "number": 1.5,
+              "progress": 1.5,
+              "scopeHistory": [
+                1.5
+              ],
+              "startsAt": "2026-01-15T10:00:00Z",
+              "team": {
+                "id": "id-1"
+              },
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "cycles": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "autoArchivedAt": "2026-01-15T10:00:00Z",
+        "completedAt": "2026-01-15T10:00:00Z",
+        "completedIssueCountHistory": [
+          1.5
+        ],
+        "completedScopeHistory": [
+          1.5
+        ],
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "endsAt": "2026-01-15T10:00:00Z",
+        "id": "id-1",
+        "inProgressScopeHistory": [
+          1.5
+        ],
+        "inheritedFrom": {
+          "id": "id-1"
+        },
+        "isActive": false,
+        "isFuture": false,
+        "isNext": false,
+        "isPast": false,
+        "isPrevious": false,
+        "issueCountHistory": [
+          1.5
+        ],
+        "name": "exemple",
+        "number": 1.5,
+        "progress": 1.5,
+        "scopeHistory": [
+          1.5
+        ],
+        "startsAt": "2026-01-15T10:00:00Z",
+        "team": {
+          "id": "id-1"
+        },
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

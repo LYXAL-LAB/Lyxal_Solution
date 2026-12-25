@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enabled": true,
+    "html_content": "<% body %>"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/mail_settings/template",
+    "query": {},
+    "body_json": {
+      "enabled": true,
+      "html_content": "<% body %>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "enabled": false,
+      "html_content": "<p><% body %>Example</p>\n"
+    }
+  },
+  "output": {
+    "enabled": false,
+    "html_content": "<p><% body %>Example</p>\n"
+  }
+}

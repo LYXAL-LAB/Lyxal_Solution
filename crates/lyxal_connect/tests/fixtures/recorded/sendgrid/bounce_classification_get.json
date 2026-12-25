@@ -1,0 +1,81 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "classification": "Content"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/suppression/bounces/classifications/Content",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "result": [
+        {
+          "date": "2022-01-01",
+          "stats": [
+            {
+              "domain": "example.com",
+              "count": 35
+            },
+            {
+              "domain": "one.example.com",
+              "count": 14
+            }
+          ]
+        },
+        {
+          "date": "2022-01-02",
+          "stats": [
+            {
+              "domain": "example.com",
+              "count": 23
+            },
+            {
+              "domain": "one.example.com",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "result": [
+      {
+        "date": "2022-01-01",
+        "stats": [
+          {
+            "domain": "example.com",
+            "count": 35
+          },
+          {
+            "domain": "one.example.com",
+            "count": 14
+          }
+        ]
+      },
+      {
+        "date": "2022-01-02",
+        "stats": [
+          {
+            "domain": "example.com",
+            "count": 23
+          },
+          {
+            "domain": "one.example.com",
+            "count": 4
+          }
+        ]
+      }
+    ]
+  }
+}

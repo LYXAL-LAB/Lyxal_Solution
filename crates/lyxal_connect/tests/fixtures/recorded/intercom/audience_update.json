@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "123",
+    "name": "Enterprise Accounts",
+    "predicates": [
+      {
+        "attribute": "custom_attributes.plan",
+        "type": "string",
+        "comparison": "eq",
+        "value": "enterprise"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/audiences/123",
+    "query": {},
+    "body_json": {
+      "name": "Enterprise Accounts",
+      "predicates": [
+        {
+          "attribute": "custom_attributes.plan",
+          "type": "string",
+          "comparison": "eq",
+          "value": "enterprise"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "audience",
+      "id": "123",
+      "name": "Enterprise Accounts",
+      "predicates": [
+        {
+          "attribute": "custom_attributes.plan",
+          "type": "string",
+          "comparison": "eq",
+          "value": "enterprise"
+        }
+      ],
+      "role_predicates": [
+        {
+          "attribute": "role",
+          "type": "role",
+          "comparison": "in",
+          "value": [
+            "user_role",
+            "contact_role",
+            "visitor_role"
+          ]
+        }
+      ],
+      "created_at": 1717200000,
+      "updated_at": 1717200100
+    }
+  },
+  "output": {
+    "type": "audience",
+    "id": "123",
+    "name": "Enterprise Accounts",
+    "predicates": [
+      {
+        "attribute": "custom_attributes.plan",
+        "type": "string",
+        "comparison": "eq",
+        "value": "enterprise"
+      }
+    ],
+    "role_predicates": [
+      {
+        "attribute": "role",
+        "type": "role",
+        "comparison": "in",
+        "value": [
+          "user_role",
+          "contact_role",
+          "visitor_role"
+        ]
+      }
+    ],
+    "created_at": 1717200000,
+    "updated_at": 1717200100
+  }
+}

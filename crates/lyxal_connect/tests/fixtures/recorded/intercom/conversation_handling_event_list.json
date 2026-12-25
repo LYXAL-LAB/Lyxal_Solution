@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/conversations/123/handling_events",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "handling_events": [
+        {
+          "teammate": {
+            "type": "admin",
+            "id": 123,
+            "name": "Jane Example",
+            "email": "jane@example.com"
+          },
+          "type": "paused",
+          "timestamp": "2026-01-09T09:00:00Z",
+          "reason": "Paused"
+        },
+        {
+          "teammate": {
+            "type": "admin",
+            "id": 123,
+            "name": "Jane Example",
+            "email": "jane@example.com"
+          },
+          "type": "resumed",
+          "timestamp": "2026-01-09T09:10:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "handling_events": [
+      {
+        "teammate": {
+          "type": "admin",
+          "id": 123,
+          "name": "Jane Example",
+          "email": "jane@example.com"
+        },
+        "type": "paused",
+        "timestamp": "2026-01-09T09:00:00Z",
+        "reason": "Paused"
+      },
+      {
+        "teammate": {
+          "type": "admin",
+          "id": 123,
+          "name": "Jane Example",
+          "email": "jane@example.com"
+        },
+        "type": "resumed",
+        "timestamp": "2026-01-09T09:10:00Z"
+      }
+    ]
+  }
+}

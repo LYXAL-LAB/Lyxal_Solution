@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "nickname": "Orders",
+    "from_email": "orders@example.com",
+    "from_name": "Example Orders",
+    "reply_to": "orders@example.com",
+    "reply_to_name": "Example Orders",
+    "address": "1234 Fake St",
+    "address2": "PO Box 1234",
+    "state": "CA",
+    "city": "San Francisco",
+    "zip": "94105",
+    "country": "USA"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/verified_senders/exemple",
+    "query": {},
+    "body_json": {
+      "nickname": "Orders",
+      "from_email": "orders@example.com",
+      "from_name": "Example Orders",
+      "reply_to": "orders@example.com",
+      "reply_to_name": "Example Orders",
+      "address": "1234 Fake St",
+      "address2": "PO Box 1234",
+      "state": "CA",
+      "city": "San Francisco",
+      "zip": "94105",
+      "country": "USA"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1234,
+      "nickname": "Example Orders",
+      "from_email": "orders@example.com",
+      "from_name": "Example Orders",
+      "reply_to": "orders@example.com",
+      "reply_to_name": "Example Orders",
+      "address": "1234 Fake St.",
+      "address2": "PO Box 1234",
+      "state": "CA",
+      "city": "San Francisco",
+      "country": "USA",
+      "zip": "94105",
+      "verified": true,
+      "locked": false
+    }
+  },
+  "output": {
+    "id": 1234,
+    "nickname": "Example Orders",
+    "from_email": "orders@example.com",
+    "from_name": "Example Orders",
+    "reply_to": "orders@example.com",
+    "reply_to_name": "Example Orders",
+    "address": "1234 Fake St.",
+    "address2": "PO Box 1234",
+    "state": "CA",
+    "city": "San Francisco",
+    "country": "USA",
+    "zip": "94105",
+    "verified": true,
+    "locked": false
+  }
+}

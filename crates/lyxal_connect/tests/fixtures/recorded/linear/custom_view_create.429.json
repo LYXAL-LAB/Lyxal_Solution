@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomViewCreate($input: CustomViewCreateInput!) {\n  customViewCreate(input: $input) {\n    customView { archivedAt color createdAt creator { id } description feedItemFilterData filterData filterTimezone icon id initiativeFilterData modelName name owner { id } projectFilterData shared slugId team { id } updatedAt updatedBy { id } }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple"
+        }
+      },
+      "operationName": "CustomViewCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

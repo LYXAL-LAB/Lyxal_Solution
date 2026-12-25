@@ -1,0 +1,3121 @@
+{
+  "operations": [
+    {
+      "id": "attachment_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer une pièce jointe",
+        "en": "Creates an attachment, or updates the existing attachment with the same URL on the same issue"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "commentBody": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "createAsUser": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "displayIconUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "groupBySource": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "iconUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subtitle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentCreate($input: AttachmentCreateInput!) {\n  attachmentCreate(input: $input) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "AttachmentCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentCreate/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer une pièce jointe",
+        "en": "Deletes the attachment record from its issue"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentDelete($id: String!) {\n  attachmentDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "AttachmentDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentDelete",
+        "key": "attachment_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_discord",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher un message Discord à un ticket",
+        "en": "Link a Discord message to an issue"
+      },
+      "input": {
+        "fields": {
+          "channel_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkDiscord($channelId: String!, $createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $messageId: String!, $title: String, $url: String!) {\n  attachmentLinkDiscord(channelId: $channelId, createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, messageId: $messageId, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "channelId": "input.channel_id",
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "messageId": "input.message_id",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkDiscord"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkDiscord/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkDiscord/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_front",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher une conversation Front à un ticket",
+        "en": "Link a Front conversation to an issue"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkFront($conversationId: String!, $createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $title: String) {\n  attachmentLinkFront(conversationId: $conversationId, createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, title: $title) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "conversationId": "input.conversation_id",
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "title": "input.title"
+            },
+            "operation_name": "AttachmentLinkFront"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkFront/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkFront/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_github_issue",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher un ticket GitHub à un ticket",
+        "en": "Link a GitHub issue to a Linear issue"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkGitHubIssue($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $title: String, $url: String!) {\n  attachmentLinkGitHubIssue(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkGitHubIssue"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkGitHubIssue/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkGitHubIssue/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_github_pull",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher une demande de fusion GitHub à un ticket",
+        "en": "Link a GitHub pull request to an issue"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "link_kind": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "closes",
+                    "contributes",
+                    "links"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "skip_linkback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkGitHubPR($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $linkKind: GitLinkKind, $skipLinkback: Boolean, $title: String, $url: String!) {\n  attachmentLinkGitHubPR(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, linkKind: $linkKind, skipLinkback: $skipLinkback, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "linkKind": "input.link_kind",
+              "skipLinkback": "input.skip_linkback",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkGitHubPR"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkGitHubPR/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkGitHubPR/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_gitlab_merge",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher une demande de fusion GitLab à un ticket",
+        "en": "Links a GitLab merge request to an issue"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "number": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "project_path_with_namespace": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_linkback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkGitLabMR($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $number: Float!, $projectPathWithNamespace: String!, $skipLinkback: Boolean, $title: String, $url: String!) {\n  attachmentLinkGitLabMR(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, number: $number, projectPathWithNamespace: $projectPathWithNamespace, skipLinkback: $skipLinkback, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "number": "input.number",
+              "projectPathWithNamespace": "input.project_path_with_namespace",
+              "skipLinkback": "input.skip_linkback",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkGitLabMR"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkGitLabMR/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkGitLabMR/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_intercom",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher une conversation Intercom à un ticket",
+        "en": "Link an Intercom conversation to an issue"
+      },
+      "input": {
+        "fields": {
+          "conversation_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "part_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkIntercom($conversationId: String!, $createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $partId: String, $title: String) {\n  attachmentLinkIntercom(conversationId: $conversationId, createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, partId: $partId, title: $title) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "conversationId": "input.conversation_id",
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "partId": "input.part_id",
+              "title": "input.title"
+            },
+            "operation_name": "AttachmentLinkIntercom"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkIntercom/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkIntercom/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_jira_issue",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher un ticket Jira à un ticket",
+        "en": "Links a Jira issue to a Linear issue"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "jira_issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkJiraIssue($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $jiraIssueId: String!, $title: String, $url: String) {\n  attachmentLinkJiraIssue(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, jiraIssueId: $jiraIssueId, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "jiraIssueId": "input.jira_issue_id",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkJiraIssue"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkJiraIssue/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkJiraIssue/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_salesforce",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher un dossier Salesforce à un ticket",
+        "en": "Link a Salesforce case to an issue"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkSalesforce($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $title: String, $url: String!) {\n  attachmentLinkSalesforce(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkSalesforce"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkSalesforce/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkSalesforce/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_slack",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher un message Slack à un ticket",
+        "en": "Link an existing Slack message to an issue"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_to_comment_thread": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkSlack($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $syncToCommentThread: Boolean, $title: String, $url: String!) {\n  attachmentLinkSlack(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, syncToCommentThread: $syncToCommentThread, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "syncToCommentThread": "input.sync_to_comment_thread",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkSlack"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkSlack/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkSlack/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_url",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher une adresse web à un ticket",
+        "en": "Links a URL to an issue and, when recognized, uses the workspace’s matching integration to fetch richer details"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_linkback": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkURL($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $skipLinkback: Boolean, $title: String, $url: String!) {\n  attachmentLinkURL(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, skipLinkback: $skipLinkback, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "skipLinkback": "input.skip_linkback",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkURL"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkURL/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkURL/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_link_zendesk",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rattacher un ticket Zendesk à un ticket",
+        "en": "Link a Zendesk ticket to an issue"
+      },
+      "input": {
+        "fields": {
+          "create_as_user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_icon_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "issue_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "ticket_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentLinkZendesk($createAsUser: String, $displayIconUrl: String, $id: String, $issueId: String!, $ticketId: String!, $title: String, $url: String) {\n  attachmentLinkZendesk(createAsUser: $createAsUser, displayIconUrl: $displayIconUrl, id: $id, issueId: $issueId, ticketId: $ticketId, title: $title, url: $url) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "createAsUser": "input.create_as_user",
+              "displayIconUrl": "input.display_icon_url",
+              "id": "input.id",
+              "issueId": "input.issue_id",
+              "ticketId": "input.ticket_id",
+              "title": "input.title",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentLinkZendesk"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentLinkZendesk/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentLinkZendesk/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier une pièce jointe",
+        "en": "Updates an existing attachment’s title, subtitle, metadata, or icon"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "iconUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "subtitle": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation AttachmentUpdate($id: String!, $input: AttachmentUpdateInput!) {\n  attachmentUpdate(id: $id, input: $input) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input"
+            },
+            "operation_name": "AttachmentUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachmentUpdate/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/attachmentUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "comment_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un commentaire",
+        "en": "Creates a comment on one resource, or a reply when parentId is supplied"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "createAsUser": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "createOnSyncedSlackThread": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "createdAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "displayIconUrl": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "doNotSubscribeToIssue": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "documentContentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeUpdateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "parentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "postId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectUpdateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "quotedText": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CommentCreate($input: CommentCreateInput!) {\n  commentCreate(input: $input) {\n    comment { archivedAt body botActor { id } createdAt documentContent { id } documentContentId editedAt externalUser { id } id initiative { id } initiativeId initiativeUpdate { id } initiativeUpdateId issue { id } issueId onBehalfOf { id } parent { id } parentId project { id } projectId projectUpdate { id } projectUpdateId quotedText reactionData reactions { id } resolvedAt resolvingComment { id } resolvingCommentId resolvingUser { id } updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CommentCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/commentCreate/comment",
+        "key": "comment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/commentCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "comment_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer un commentaire",
+        "en": "Deletes a comment and, for a root comment, its replies"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CommentDelete($id: String!) {\n  commentDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CommentDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/commentDelete",
+        "key": "comment_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/commentDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "comment_resolve",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Marquer un fil de commentaires comme résolu",
+        "en": "Marks a root comment’s thread as resolved by you"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "resolving_comment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CommentResolve($id: String!, $resolvingCommentId: String) {\n  commentResolve(id: $id, resolvingCommentId: $resolvingCommentId) {\n    comment { archivedAt body botActor { id } createdAt documentContent { id } documentContentId editedAt externalUser { id } id initiative { id } initiativeId initiativeUpdate { id } initiativeUpdateId issue { id } issueId onBehalfOf { id } parent { id } parentId project { id } projectId projectUpdate { id } projectUpdateId quotedText reactionData reactions { id } resolvedAt resolvingComment { id } resolvingCommentId resolvingUser { id } updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "resolvingCommentId": "input.resolving_comment_id"
+            },
+            "operation_name": "CommentResolve"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/commentResolve/comment",
+        "key": "comment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/commentResolve/success",
+        "success": true
+      }
+    },
+    {
+      "id": "comment_unresolve",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Rouvrir un fil de commentaires",
+        "en": "Reopens a resolved thread and clears its resolution time, resolving user, and selected resolving reply"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CommentUnresolve($id: String!) {\n  commentUnresolve(id: $id) {\n    comment { archivedAt body botActor { id } createdAt documentContent { id } documentContentId editedAt externalUser { id } id initiative { id } initiativeId initiativeUpdate { id } initiativeUpdateId issue { id } issueId onBehalfOf { id } parent { id } parentId project { id } projectId projectUpdate { id } projectUpdateId quotedText reactionData reactions { id } resolvedAt resolvingComment { id } resolvingCommentId resolvingUser { id } updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CommentUnresolve"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/commentUnresolve/comment",
+        "key": "comment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/commentUnresolve/success",
+        "success": true
+      }
+    },
+    {
+      "id": "comment_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Modifier un commentaire",
+        "en": "Replaces a comment’s Markdown body and records an edit time"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "quotedText": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "skip_edited_at": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CommentUpdate($id: String!, $input: CommentUpdateInput!, $skipEditedAt: Boolean) {\n  commentUpdate(id: $id, input: $input, skipEditedAt: $skipEditedAt) {\n    comment { archivedAt body botActor { id } createdAt documentContent { id } documentContentId editedAt externalUser { id } id initiative { id } initiativeId initiativeUpdate { id } initiativeUpdateId issue { id } issueId onBehalfOf { id } parent { id } parentId project { id } projectId projectUpdate { id } projectUpdateId quotedText reactionData reactions { id } resolvedAt resolvingComment { id } resolvingCommentId resolvingUser { id } updatedAt url user { id } }\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id",
+              "input": "input.input",
+              "skipEditedAt": "input.skip_edited_at"
+            },
+            "operation_name": "CommentUpdate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/commentUpdate/comment",
+        "key": "comment"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/commentUpdate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "reaction_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer une réaction",
+        "en": "Adds an emoji reaction as you to one issue, comment, or update"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "commentId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "emoji": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "initiativeUpdateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "issueId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "projectUpdateId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ReactionCreate($input: ReactionCreateInput!) {\n  reactionCreate(input: $input) {\n    lastSyncId\n    reaction { archivedAt comment { id } createdAt emoji externalUser { id } id initiativeUpdate { id } issue { id } projectUpdate { id } updatedAt user { id } }\n    success\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "ReactionCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/reactionCreate/reaction",
+        "key": "reaction"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/reactionCreate/success",
+        "success": true
+      }
+    },
+    {
+      "id": "reaction_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer une réaction",
+        "en": "Removes a reaction by its UUID and updates the target’s reaction summary"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ReactionDelete($id: String!) {\n  reactionDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "ReactionDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/reactionDelete",
+        "key": "reaction_delete"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/data/reactionDelete/success",
+        "success": true
+      }
+    },
+    {
+      "id": "attachment_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une pièce jointe",
+        "en": "An attachment by UUID or URL"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Attachment($id: String!) {\n  attachment(id: $id) {\n    archivedAt\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    externalUserCreator { archivedAt avatarUrl createdAt displayName email id lastSeen name updatedAt }\n    groupBySource\n    id\n    issue { addedToCycleAt addedToProjectAt addedToTeamAt archivedAt asksExternalUserRequester { id } asksRequester { id } assignee { id } autoArchivedAt autoClosedAt botActor { id } branchName canceledAt completedAt createdAt creator { id } customerTicketCount cycle { id } delegate { id } description documentContent { id } dueDate estimate externalUserCreator { id } id identifier inheritsSharedAccess integrationSourceType labelIds lastAppliedTemplate { id } number parent { id } previousIdentifiers priority priorityLabel prioritySortOrder project { id } projectMilestone { id } reactionData reactions { id } recurringIssueTemplate { id } slaBreachesAt slaHighRiskAt slaMediumRiskAt slaStartedAt slaType snoozedBy { id } snoozedUntilAt sortOrder sourceComment { id } startedAt startedTriageAt state { id } subIssueSortOrder team { id } title trashed triagedAt updatedAt url }\n    originalIssue { addedToCycleAt addedToProjectAt addedToTeamAt archivedAt asksExternalUserRequester { id } asksRequester { id } assignee { id } autoArchivedAt autoClosedAt botActor { id } branchName canceledAt completedAt createdAt creator { id } customerTicketCount cycle { id } delegate { id } description documentContent { id } dueDate estimate externalUserCreator { id } id identifier inheritsSharedAccess integrationSourceType labelIds lastAppliedTemplate { id } number parent { id } previousIdentifiers priority priorityLabel prioritySortOrder project { id } projectMilestone { id } reactionData reactions { id } recurringIssueTemplate { id } slaBreachesAt slaHighRiskAt slaMediumRiskAt slaStartedAt slaType snoozedBy { id } snoozedUntilAt sortOrder sourceComment { id } startedAt startedTriageAt state { id } subIssueSortOrder team { id } title trashed triagedAt updatedAt url }\n    sourceType\n    subtitle\n    title\n    updatedAt\n    url\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Attachment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/attachment",
+        "key": "attachment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "attachment_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes",
+        "en": "Issue attachments the caller can access, with cursor pagination"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Attachments($after: String, $filter: AttachmentFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  attachments(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "Attachments"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/attachments/pageInfo/endCursor",
+        "has_more": "/data/attachments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/attachments/nodes",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "attachment_url_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une adresse web",
+        "en": "Finds the attachments for a resource URL across issues you can access"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query AttachmentsForURL($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy, $url: String!) {\n  attachmentsForURL(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy, url: $url) {\n    nodes { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by",
+              "url": "input.url"
+            },
+            "operation_name": "AttachmentsForURL"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/attachmentsForURL/pageInfo/endCursor",
+        "has_more": "/data/attachmentsForURL/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/attachmentsForURL/nodes",
+        "key": "attachments_for_url"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "comment_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un commentaire",
+        "en": "A comment by UUID or URL hash"
+      },
+      "input": {
+        "fields": {
+          "hash": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Comment($hash: String, $id: String) {\n  comment(hash: $hash, id: $id) {\n    archivedAt\n    body\n    botActor { avatarUrl id name subType type userDisplayName }\n    createdAt\n    documentContent { aiPromptRules { id } archivedAt content contentState createdAt document { id } id initiative { id } issue { id } project { id } projectMilestone { id } restoredAt updatedAt welcomeMessage { id } }\n    documentContentId\n    editedAt\n    externalUser { archivedAt avatarUrl createdAt displayName email id lastSeen name updatedAt }\n    id\n    initiative { archivedAt color completedAt content createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id labelIds lastUpdate { id } leadTeam { id } name owner { id } parentInitiative { id } priority prioritySortOrder slugId sortOrder startedAt status targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url visibility }\n    initiativeId\n    initiativeUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id initiative { id } isDiffHidden isStale reactionData reactions { id } slugId updatedAt url user { id } }\n    initiativeUpdateId\n    issue { addedToCycleAt addedToProjectAt addedToTeamAt archivedAt asksExternalUserRequester { id } asksRequester { id } assignee { id } autoArchivedAt autoClosedAt botActor { id } branchName canceledAt completedAt createdAt creator { id } customerTicketCount cycle { id } delegate { id } description documentContent { id } dueDate estimate externalUserCreator { id } id identifier inheritsSharedAccess integrationSourceType labelIds lastAppliedTemplate { id } number parent { id } previousIdentifiers priority priorityLabel prioritySortOrder project { id } projectMilestone { id } reactionData reactions { id } recurringIssueTemplate { id } slaBreachesAt slaHighRiskAt slaMediumRiskAt slaStartedAt slaType snoozedBy { id } snoozedUntilAt sortOrder sourceComment { id } startedAt startedTriageAt state { id } subIssueSortOrder team { id } title trashed triagedAt updatedAt url }\n    issueId\n    onBehalfOf { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    parent { archivedAt body botActor { id } createdAt documentContent { id } documentContentId editedAt externalUser { id } id initiative { id } initiativeId initiativeUpdate { id } initiativeUpdateId issue { id } issueId onBehalfOf { id } parent { id } parentId project { id } projectId projectUpdate { id } projectUpdateId quotedText reactionData reactions { id } resolvedAt resolvingComment { id } resolvingCommentId resolvingUser { id } updatedAt url user { id } }\n    parentId\n    project { archivedAt autoArchivedAt canceledAt color completedAt completedIssueCountHistory completedScopeHistory content convertedFromIssue { id } createdAt creator { id } description documentContent { id } frequencyResolution health healthUpdatedAt icon id inProgressScopeHistory issueCountHistory labelIds lastAppliedTemplate { id } lastUpdate { id } lead { id } microsoftTeamsChannelId name priority priorityLabel prioritySortOrder progress projectUpdateRemindersPausedUntilAt resourceCount scope scopeHistory slackChannelId slugId sortOrder startDate startDateResolution startedAt status { id } targetDate targetDateResolution trashed updateReminderFrequency updateReminderFrequencyInWeeks updateRemindersDay updateRemindersHour updatedAt url }\n    projectId\n    projectUpdate { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id isDiffHidden isStale project { id } reactionData reactions { id } shortSummary slugId updatedAt url user { id } }\n    projectUpdateId\n    quotedText\n    reactionData\n    reactions { archivedAt comment { id } createdAt emoji externalUser { id } id initiativeUpdate { id } issue { id } projectUpdate { id } updatedAt user { id } }\n    resolvedAt\n    resolvingComment { archivedAt body botActor { id } createdAt documentContent { id } documentContentId editedAt externalUser { id } id initiative { id } initiativeId initiativeUpdate { id } initiativeUpdateId issue { id } issueId onBehalfOf { id } parent { id } parentId project { id } projectId projectUpdate { id } projectUpdateId quotedText reactionData reactions { id } resolvedAt resolvingComment { id } resolvingCommentId resolvingUser { id } updatedAt url user { id } }\n    resolvingCommentId\n    resolvingUser { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    updatedAt\n    url\n    user { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n  }\n}",
+            "variables": {
+              "hash": "input.hash",
+              "id": "input.id"
+            },
+            "operation_name": "Comment"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/comment",
+        "key": "comment"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "comment_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les commentaires",
+        "en": "All comments the user has access to in the workspace"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Comments($after: String, $filter: CommentFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  comments(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt body botActor { id } createdAt documentContent { id } documentContentId editedAt externalUser { id } id initiative { id } initiativeId initiativeUpdate { id } initiativeUpdateId issue { id } issueId onBehalfOf { id } parent { id } parentId project { id } projectId projectUpdate { id } projectUpdateId quotedText reactionData reactions { id } resolvedAt resolvingComment { id } resolvingCommentId resolvingUser { id } updatedAt url user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by"
+            },
+            "operation_name": "Comments"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/comments/pageInfo/endCursor",
+        "has_more": "/data/comments/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/comments/nodes",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "emoji_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un émoji de l'espace",
+        "en": "Finds a custom emoji by UUID or exact name"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Emoji($id: String!) {\n  emoji(id: $id) {\n    archivedAt\n    createdAt\n    creator { active admin app archivedAt avatarBackgroundColor avatarUrl canAccessAnyPublicTeam createdAt createdIssueCount description displayName email guest id initials isAssignable isMe isMentionable lastSeen name owner statusEmoji statusLabel statusUntilAt supportsAgentSessions timezone title updatedAt url }\n    id\n    name\n    source\n    updatedAt\n    url\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Emoji"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/emoji",
+        "key": "emoji"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "emoji_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les émojis de l'espace",
+        "en": "All custom emojis in the workspace"
+      },
+      "input": {
+        "fields": {
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true,
+            "default": 50
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "createdAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "nulls": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "first",
+                                                  "last"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "order": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Ascending",
+                                                  "Descending"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Emojis($after: String, $filter: EmojiFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy, $sort: [EmojiSortInput!]) {\n  emojis(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy, sort: $sort) {\n    nodes { archivedAt createdAt creator { id } id name source updatedAt url }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "filter": "input.filter",
+              "first": "input.first",
+              "includeArchived": "input.include_archived",
+              "orderBy": "input.order_by",
+              "sort": "input.sort"
+            },
+            "operation_name": "Emojis"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/emojis/pageInfo/endCursor",
+        "has_more": "/data/emojis/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/emojis/nodes",
+        "key": "emojis"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

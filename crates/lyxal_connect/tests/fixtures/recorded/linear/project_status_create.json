@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "color": "exemple",
+      "name": "exemple",
+      "position": 2,
+      "type": "backlog"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProjectStatusCreate($input: ProjectStatusCreateInput!) {\n  projectStatusCreate(input: $input) {\n    lastSyncId\n    status { archivedAt color createdAt description id indefinite name position type updatedAt }\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "color": "exemple",
+          "name": "exemple",
+          "position": 2,
+          "type": "backlog"
+        }
+      },
+      "operationName": "ProjectStatusCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectStatusCreate": {
+          "lastSyncId": 1.5,
+          "status": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "id": "id-1",
+            "indefinite": false,
+            "name": "exemple",
+            "position": 1.5,
+            "type": "backlog",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "status": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "id": "id-1",
+      "indefinite": false,
+      "name": "exemple",
+      "position": 1.5,
+      "type": "backlog",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

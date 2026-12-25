@@ -1,0 +1,178 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/conversations/123/hitl_events",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "list",
+      "data": [
+        {
+          "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+          "event_type": "fin_consultation_started",
+          "conversation_part_id": "4471002",
+          "rule_id": "88",
+          "rule_name": "Refunds over $100",
+          "created_at": 1767225600,
+          "data": {
+            "channel": "email",
+            "rule_threshold_percent": 60,
+            "confidence_percent": 42,
+            "sharp_ask": "How long do refunds take?",
+            "ask_rationale": "No article covers refund timelines.",
+            "issue_summary": "Customer chasing a refund.",
+            "customer_question": "Where is my refund?"
+          }
+        },
+        {
+          "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+          "event_type": "fin_draft_proposed",
+          "conversation_part_id": "4471008",
+          "rule_id": "88",
+          "rule_name": "Refunds over $100",
+          "created_at": 1767225600,
+          "data": {
+            "draft": "Refunds are processed within 30 days."
+          }
+        },
+        {
+          "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+          "event_type": "fin_teammate_input_received",
+          "conversation_part_id": null,
+          "rule_id": "88",
+          "rule_name": "Refunds over $100",
+          "created_at": 1767225701,
+          "data": {
+            "round_index": 1,
+            "teammate_input": "Tell them 5 business days.",
+            "reviewer_admin_id": "4001",
+            "regeneration_outcome": "answer"
+          }
+        },
+        {
+          "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+          "event_type": "fin_draft_revised",
+          "conversation_part_id": null,
+          "rule_id": "88",
+          "rule_name": "Refunds over $100",
+          "created_at": 1767225760,
+          "data": {
+            "round_index": 1,
+            "revised_draft": "Refunds take 5 business days.",
+            "regeneration_outcome": "answer"
+          }
+        },
+        {
+          "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+          "event_type": "fin_consultation_finished",
+          "conversation_part_id": "4471029",
+          "rule_id": "88",
+          "rule_name": "Refunds over $100",
+          "created_at": 1767225780,
+          "data": {
+            "outcome": "approved",
+            "approved_draft_type": "revised",
+            "final_draft": "Refunds take 5 business days.",
+            "sent_text": "Refunds take 5 business days.",
+            "reviewer_admin_id": "4001",
+            "duration_seconds": 180,
+            "rounds_count": 1,
+            "payload_truncated": false
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "type": "list",
+    "data": [
+      {
+        "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+        "event_type": "fin_consultation_started",
+        "conversation_part_id": "4471002",
+        "rule_id": "88",
+        "rule_name": "Refunds over $100",
+        "created_at": 1767225600,
+        "data": {
+          "channel": "email",
+          "rule_threshold_percent": 60,
+          "confidence_percent": 42,
+          "sharp_ask": "How long do refunds take?",
+          "ask_rationale": "No article covers refund timelines.",
+          "issue_summary": "Customer chasing a refund.",
+          "customer_question": "Where is my refund?"
+        }
+      },
+      {
+        "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+        "event_type": "fin_draft_proposed",
+        "conversation_part_id": "4471008",
+        "rule_id": "88",
+        "rule_name": "Refunds over $100",
+        "created_at": 1767225600,
+        "data": {
+          "draft": "Refunds are processed within 30 days."
+        }
+      },
+      {
+        "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+        "event_type": "fin_teammate_input_received",
+        "conversation_part_id": null,
+        "rule_id": "88",
+        "rule_name": "Refunds over $100",
+        "created_at": 1767225701,
+        "data": {
+          "round_index": 1,
+          "teammate_input": "Tell them 5 business days.",
+          "reviewer_admin_id": "4001",
+          "regeneration_outcome": "answer"
+        }
+      },
+      {
+        "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+        "event_type": "fin_draft_revised",
+        "conversation_part_id": null,
+        "rule_id": "88",
+        "rule_name": "Refunds over $100",
+        "created_at": 1767225760,
+        "data": {
+          "round_index": 1,
+          "revised_draft": "Refunds take 5 business days.",
+          "regeneration_outcome": "answer"
+        }
+      },
+      {
+        "hitl_cycle_id": "3f2a91c4-8e77-4d61-9a2b-0c5d7e1f4a80",
+        "event_type": "fin_consultation_finished",
+        "conversation_part_id": "4471029",
+        "rule_id": "88",
+        "rule_name": "Refunds over $100",
+        "created_at": 1767225780,
+        "data": {
+          "outcome": "approved",
+          "approved_draft_type": "revised",
+          "final_draft": "Refunds take 5 business days.",
+          "sent_text": "Refunds take 5 business days.",
+          "reviewer_admin_id": "4001",
+          "duration_seconds": 180,
+          "rounds_count": 1,
+          "payload_truncated": false
+        }
+      }
+    ]
+  }
+}

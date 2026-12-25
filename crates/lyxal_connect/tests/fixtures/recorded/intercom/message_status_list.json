@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "ruleset_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/messages/status",
+    "query": {
+      "ruleset_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "list",
+      "ruleset_id": 12345,
+      "pages": {
+        "type": "pages",
+        "per_page": 50,
+        "total_pages": 3,
+        "next": {
+          "starting_after": "abc123"
+        }
+      },
+      "total_count": 125,
+      "events": [
+        {
+          "id": "event_1",
+          "conversation_id": "conv_123",
+          "user_id": "user_123",
+          "status": "delivered",
+          "type": "broadcast_outbound",
+          "created_at": 1734537980,
+          "updated_at": 1734538000,
+          "whatsapp_message_id": "wamid_123",
+          "template_name": "appointment_reminder"
+        },
+        {
+          "id": "event_2",
+          "conversation_id": "conv_456",
+          "user_id": "user_456",
+          "status": "sent",
+          "type": "broadcast_outbound",
+          "created_at": 1734537970,
+          "updated_at": 1734538010,
+          "whatsapp_message_id": "wamid_456",
+          "template_name": "order_update"
+        }
+      ]
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "id": "event_1",
+        "conversation_id": "conv_123",
+        "user_id": "user_123",
+        "status": "delivered",
+        "type": "broadcast_outbound",
+        "created_at": 1734537980,
+        "updated_at": 1734538000,
+        "whatsapp_message_id": "wamid_123",
+        "template_name": "appointment_reminder"
+      },
+      {
+        "id": "event_2",
+        "conversation_id": "conv_456",
+        "user_id": "user_456",
+        "status": "sent",
+        "type": "broadcast_outbound",
+        "created_at": 1734537970,
+        "updated_at": 1734538010,
+        "whatsapp_message_id": "wamid_456",
+        "template_name": "order_update"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "abc123"
+  }
+}

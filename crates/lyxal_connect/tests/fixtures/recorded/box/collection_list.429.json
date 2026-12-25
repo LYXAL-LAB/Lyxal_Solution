@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "fields": "id,type,name",
+    "offset": 1000,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/collections",
+    "query": {
+      "fields": "id,type,name",
+      "offset": "1000",
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

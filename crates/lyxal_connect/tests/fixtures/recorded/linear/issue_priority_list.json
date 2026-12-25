@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query IssuePriorityValues {\n  issuePriorityValues {\n    label\n    priority\n  }\n}",
+      "variables": {},
+      "operationName": "IssuePriorityValues"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "issuePriorityValues": [
+          {
+            "label": "exemple",
+            "priority": 1
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "issue_priority_values": [
+      {
+        "label": "exemple",
+        "priority": 1
+      }
+    ]
+  }
+}

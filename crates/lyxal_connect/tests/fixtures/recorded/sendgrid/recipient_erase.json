@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email_addresses": [
+      "user1@example.com",
+      "user2@example.com"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/recipients/erasejob",
+    "query": {},
+    "body_json": {
+      "email_addresses": [
+        "user1@example.com",
+        "user2@example.com"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "job_id": "12a975bd-c742-4713-8f47-cb3ae4e56c74"
+    }
+  },
+  "output": {
+    "job_id": "12a975bd-c742-4713-8f47-cb3ae4e56c74"
+  }
+}

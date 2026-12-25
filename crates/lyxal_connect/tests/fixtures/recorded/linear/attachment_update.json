@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {
+      "title": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation AttachmentUpdate($id: String!, $input: AttachmentUpdateInput!) {\n  attachmentUpdate(id: $id, input: $input) {\n    attachment { archivedAt createdAt creator { id } externalUserCreator { id } groupBySource id issue { id } originalIssue { id } sourceType subtitle title updatedAt url }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {
+          "title": "exemple"
+        }
+      },
+      "operationName": "AttachmentUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "attachmentUpdate": {
+          "attachment": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "externalUserCreator": {
+              "id": "id-1"
+            },
+            "groupBySource": false,
+            "id": "id-1",
+            "issue": {
+              "id": "id-1"
+            },
+            "originalIssue": {
+              "id": "id-1"
+            },
+            "sourceType": "exemple",
+            "subtitle": "exemple",
+            "title": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "attachment": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "id": "id-1"
+      },
+      "externalUserCreator": {
+        "id": "id-1"
+      },
+      "groupBySource": false,
+      "id": "id-1",
+      "issue": {
+        "id": "id-1"
+      },
+      "originalIssue": {
+        "id": "id-1"
+      },
+      "sourceType": "exemple",
+      "subtitle": "exemple",
+      "title": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple"
+    }
+  }
+}

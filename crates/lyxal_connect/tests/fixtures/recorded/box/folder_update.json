@@ -1,0 +1,560 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "folder_id": "12345",
+    "fields": "id,type,name",
+    "if_match": "1",
+    "name": "New Folder",
+    "description": "Legal contracts for the new ACME deal",
+    "sync_state": "synced",
+    "can_non_owners_invite": true,
+    "tags": [
+      "approved"
+    ],
+    "is_collaboration_restricted_to_enterprise": true,
+    "can_non_owners_view_collaborators": true
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/2.0/folders/12345",
+    "query": {
+      "fields": "id,type,name"
+    },
+    "body_json": {
+      "name": "New Folder",
+      "description": "Legal contracts for the new ACME deal",
+      "sync_state": "synced",
+      "can_non_owners_invite": true,
+      "tags": [
+        "approved"
+      ],
+      "is_collaboration_restricted_to_enterprise": true,
+      "can_non_owners_view_collaborators": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "if-match": "1",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "12345",
+      "etag": "1",
+      "type": "folder",
+      "sequence_id": "3",
+      "name": "Contracts",
+      "created_at": "2012-12-12T10:53:43-08:00",
+      "modified_at": "2012-12-12T10:53:43-08:00",
+      "description": "Legal contracts for the new ACME deal",
+      "size": 629644,
+      "path_collection": {
+        "total_count": 1,
+        "entries": [
+          {
+            "id": "12345",
+            "etag": "1",
+            "type": "folder",
+            "sequence_id": "3",
+            "name": "Contracts"
+          }
+        ]
+      },
+      "created_by": {
+        "id": "11446498",
+        "type": "user",
+        "name": "Camille Exemple",
+        "login": "ceo@example.com"
+      },
+      "modified_by": {
+        "id": "11446498",
+        "type": "user",
+        "name": "Camille Exemple",
+        "login": "ceo@example.com"
+      },
+      "trashed_at": "2012-12-12T10:53:43-08:00",
+      "purged_at": "2012-12-12T10:53:43-08:00",
+      "content_created_at": "2012-12-12T10:53:43-08:00",
+      "content_modified_at": "2012-12-12T10:53:43-08:00",
+      "owned_by": {
+        "id": "11446498",
+        "type": "user",
+        "name": "Camille Exemple",
+        "login": "ceo@example.com"
+      },
+      "shared_link": {
+        "url": "https://www.box.com/s/vspke7y05sb214wjokpk",
+        "download_url": "https://www.box.com/shared/static/rh935iit6ewrmw0unyul.jpeg",
+        "vanity_url": "https://acme.app.box.com/v/my_url/",
+        "vanity_name": "my_url",
+        "access": "open",
+        "effective_access": "company",
+        "effective_permission": "can_download",
+        "unshared_at": "2018-04-13T13:53:23-07:00",
+        "is_password_enabled": false,
+        "permissions": {
+          "can_download": true,
+          "can_preview": true,
+          "can_edit": false
+        },
+        "download_count": 3,
+        "preview_count": 3,
+        "one_time_passcode": {
+          "mode": "allowlist",
+          "allowlist": [
+            {
+              "type": "email",
+              "value": "alice@example.com",
+              "created_at": "2026-05-19T12:00:00Z",
+              "created_by": {
+                "id": "11446498",
+                "type": "user"
+              }
+            },
+            {
+              "type": "domain",
+              "value": "example.com",
+              "created_at": "2026-05-19T12:00:00Z",
+              "created_by": {
+                "id": "11446498",
+                "type": "user"
+              }
+            }
+          ]
+        }
+      },
+      "folder_upload_email": {
+        "access": "open",
+        "email": "upload.Contracts.asd7asd@u.box.com"
+      },
+      "parent": {
+        "id": "12345",
+        "etag": "1",
+        "type": "folder",
+        "sequence_id": "3",
+        "name": "Contracts"
+      },
+      "item_status": "active",
+      "item_collection": {
+        "limit": 1000,
+        "next_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+        "prev_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVih",
+        "total_count": 5000,
+        "offset": 2000,
+        "order": [
+          {
+            "by": "type",
+            "direction": "ASC"
+          }
+        ],
+        "entries": [
+          {
+            "id": "12345",
+            "etag": "1",
+            "type": "file",
+            "sequence_id": "3",
+            "name": "Contract.pdf",
+            "sha1": "85136C79CBF9FE36BB9D05D0639C70C265C18D37",
+            "file_version": {
+              "id": "12345",
+              "type": "file_version"
+            },
+            "description": "Contract for Q1 renewal",
+            "size": 629644,
+            "path_collection": {
+              "total_count": 1,
+              "entries": []
+            },
+            "created_at": "2012-12-12T10:53:43-08:00",
+            "modified_at": "2012-12-12T10:53:43-08:00",
+            "trashed_at": "2012-12-12T10:53:43-08:00",
+            "purged_at": "2012-12-12T10:53:43-08:00",
+            "content_created_at": "2012-12-12T10:53:43-08:00",
+            "content_modified_at": "2012-12-12T10:53:43-08:00",
+            "created_by": {
+              "id": "11446498",
+              "type": "user"
+            },
+            "modified_by": {
+              "id": "11446498",
+              "type": "user"
+            },
+            "owned_by": {
+              "id": "11446498",
+              "type": "user"
+            },
+            "shared_link": {
+              "url": "https://www.box.com/s/vspke7y05sb214wjokpk",
+              "access": "open",
+              "effective_access": "company",
+              "effective_permission": "can_download",
+              "is_password_enabled": false,
+              "download_count": 3,
+              "preview_count": 3,
+              "one_time_passcode": {
+                "mode": "allowlist"
+              }
+            },
+            "parent": {
+              "id": "12345",
+              "type": "folder"
+            },
+            "item_status": "active",
+            "version_number": "1",
+            "comment_count": 10,
+            "permissions": {
+              "can_delete": true,
+              "can_download": true,
+              "can_invite_collaborator": true,
+              "can_rename": true,
+              "can_set_share_access": true,
+              "can_share": true,
+              "can_annotate": true,
+              "can_comment": true,
+              "can_preview": true,
+              "can_upload": true,
+              "can_view_annotations_all": true,
+              "can_view_annotations_self": true
+            },
+            "tags": [
+              "approved"
+            ],
+            "lock": {},
+            "extension": "pdf",
+            "is_package": true,
+            "expiring_embed_link": {},
+            "watermark_info": {},
+            "is_accessible_via_shared_link": true,
+            "allowed_invitee_roles": [
+              "editor"
+            ],
+            "is_externally_owned": true,
+            "has_collaborations": true,
+            "metadata": {
+              "enterprise_27335": {
+                "marketingCollateral": {
+                  "$canEdit": true,
+                  "$id": "01234500-12f1-1234-aa12-b1d234cb567e",
+                  "$parent": "folder_59449484661",
+                  "$scope": "enterprise_27335",
+                  "$template": "marketingCollateral",
+                  "$type": "properties-6bcba49f-ca6d-4d2a-a758-57fe6edf44d0",
+                  "$typeVersion": 2,
+                  "$version": 1
+                }
+              }
+            },
+            "expires_at": "2012-12-12T10:53:43-08:00",
+            "representations": {},
+            "classification": {},
+            "uploader_display_name": "Ellis Wiggins",
+            "disposition_at": "2012-12-12T10:53:43-08:00",
+            "shared_link_permission_options": [
+              "can_preview"
+            ],
+            "is_associated_with_app_item": true,
+            "collections": [],
+            "is_download_available": true,
+            "download_url": "https://dl.boxcloud.com/d/1/example_token/download",
+            "authenticated_download_url": "https://api.box.com/2.0/files/12345/content",
+            "allowed_shared_link_access_levels": [
+              "open"
+            ],
+            "url": "https://www.example.com/example/1234"
+          }
+        ]
+      },
+      "sync_state": "synced",
+      "has_collaborations": true,
+      "permissions": {
+        "can_delete": true,
+        "can_download": true,
+        "can_invite_collaborator": true,
+        "can_rename": true,
+        "can_set_share_access": true,
+        "can_share": true,
+        "can_upload": true,
+        "can_apply_watermark": true
+      },
+      "tags": [
+        "approved"
+      ],
+      "can_non_owners_invite": true,
+      "is_externally_owned": true,
+      "metadata": {
+        "enterprise_27335": {
+          "marketingCollateral": {
+            "$canEdit": true,
+            "$id": "01234500-12f1-1234-aa12-b1d234cb567e",
+            "$parent": "folder_59449484661",
+            "$scope": "enterprise_27335",
+            "$template": "marketingCollateral",
+            "$type": "properties-6bcba49f-ca6d-4d2a-a758-57fe6edf44d0",
+            "$typeVersion": 2,
+            "$version": 1
+          }
+        }
+      },
+      "is_collaboration_restricted_to_enterprise": true,
+      "allowed_shared_link_access_levels": [
+        "open"
+      ],
+      "allowed_invitee_roles": [
+        "editor"
+      ],
+      "watermark_info": {
+        "is_watermarked": true,
+        "is_watermark_inherited": false,
+        "is_watermarked_by_access_policy": false
+      },
+      "is_accessible_via_shared_link": true,
+      "can_non_owners_view_collaborators": true,
+      "classification": {
+        "name": "Top Secret",
+        "definition": "Content that should not be shared outside the company.",
+        "color": "#FF0000"
+      },
+      "is_associated_with_app_item": true,
+      "collections": [
+        {
+          "id": "11446498",
+          "type": "collection",
+          "name": "Favorites",
+          "collection_type": "favorites"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "12345",
+    "etag": "1",
+    "type": "folder",
+    "sequence_id": "3",
+    "name": "Contracts",
+    "created_at": "2012-12-12T10:53:43-08:00",
+    "modified_at": "2012-12-12T10:53:43-08:00",
+    "description": "Legal contracts for the new ACME deal",
+    "size": 629644,
+    "path_collection": {
+      "total_count": 1,
+      "entries": [
+        {
+          "id": "12345",
+          "etag": "1",
+          "type": "folder",
+          "sequence_id": "3",
+          "name": "Contracts"
+        }
+      ]
+    },
+    "created_by": {
+      "id": "11446498",
+      "type": "user",
+      "name": "Camille Exemple",
+      "login": "ceo@example.com"
+    },
+    "modified_by": {
+      "id": "11446498",
+      "type": "user",
+      "name": "Camille Exemple",
+      "login": "ceo@example.com"
+    },
+    "trashed_at": "2012-12-12T10:53:43-08:00",
+    "purged_at": "2012-12-12T10:53:43-08:00",
+    "content_created_at": "2012-12-12T10:53:43-08:00",
+    "content_modified_at": "2012-12-12T10:53:43-08:00",
+    "owned_by": {
+      "id": "11446498",
+      "type": "user",
+      "name": "Camille Exemple",
+      "login": "ceo@example.com"
+    },
+    "parent": {
+      "id": "12345",
+      "etag": "1",
+      "type": "folder",
+      "sequence_id": "3",
+      "name": "Contracts"
+    },
+    "item_status": "active",
+    "item_collection": {
+      "limit": 1000,
+      "next_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "prev_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVih",
+      "total_count": 5000,
+      "offset": 2000,
+      "order": [
+        {
+          "by": "type",
+          "direction": "ASC"
+        }
+      ],
+      "entries": [
+        {
+          "id": "12345",
+          "etag": "1",
+          "type": "file",
+          "sequence_id": "3",
+          "name": "Contract.pdf",
+          "sha1": "85136C79CBF9FE36BB9D05D0639C70C265C18D37",
+          "file_version": {
+            "id": "12345",
+            "type": "file_version"
+          },
+          "description": "Contract for Q1 renewal",
+          "size": 629644,
+          "path_collection": {
+            "total_count": 1,
+            "entries": []
+          },
+          "created_at": "2012-12-12T10:53:43-08:00",
+          "modified_at": "2012-12-12T10:53:43-08:00",
+          "trashed_at": "2012-12-12T10:53:43-08:00",
+          "purged_at": "2012-12-12T10:53:43-08:00",
+          "content_created_at": "2012-12-12T10:53:43-08:00",
+          "content_modified_at": "2012-12-12T10:53:43-08:00",
+          "created_by": {
+            "id": "11446498",
+            "type": "user"
+          },
+          "modified_by": {
+            "id": "11446498",
+            "type": "user"
+          },
+          "owned_by": {
+            "id": "11446498",
+            "type": "user"
+          },
+          "parent": {
+            "id": "12345",
+            "type": "folder"
+          },
+          "item_status": "active",
+          "version_number": "1",
+          "comment_count": 10,
+          "permissions": {
+            "can_delete": true,
+            "can_download": true,
+            "can_invite_collaborator": true,
+            "can_rename": true,
+            "can_set_share_access": true,
+            "can_share": true,
+            "can_annotate": true,
+            "can_comment": true,
+            "can_preview": true,
+            "can_upload": true,
+            "can_view_annotations_all": true,
+            "can_view_annotations_self": true
+          },
+          "tags": [
+            "approved"
+          ],
+          "lock": {},
+          "extension": "pdf",
+          "is_package": true,
+          "watermark_info": {},
+          "is_accessible_via_shared_link": true,
+          "allowed_invitee_roles": [
+            "editor"
+          ],
+          "is_externally_owned": true,
+          "has_collaborations": true,
+          "metadata": {
+            "enterprise_27335": {
+              "marketingCollateral": {
+                "$canEdit": true,
+                "$id": "01234500-12f1-1234-aa12-b1d234cb567e",
+                "$parent": "folder_59449484661",
+                "$scope": "enterprise_27335",
+                "$template": "marketingCollateral",
+                "$type": "properties-6bcba49f-ca6d-4d2a-a758-57fe6edf44d0",
+                "$typeVersion": 2,
+                "$version": 1
+              }
+            }
+          },
+          "expires_at": "2012-12-12T10:53:43-08:00",
+          "classification": {},
+          "uploader_display_name": "Ellis Wiggins",
+          "disposition_at": "2012-12-12T10:53:43-08:00",
+          "shared_link_permission_options": [
+            "can_preview"
+          ],
+          "is_associated_with_app_item": true,
+          "collections": [],
+          "is_download_available": true,
+          "allowed_shared_link_access_levels": [
+            "open"
+          ],
+          "url": "https://www.example.com/example/1234"
+        }
+      ]
+    },
+    "sync_state": "synced",
+    "has_collaborations": true,
+    "permissions": {
+      "can_delete": true,
+      "can_download": true,
+      "can_invite_collaborator": true,
+      "can_rename": true,
+      "can_set_share_access": true,
+      "can_share": true,
+      "can_upload": true,
+      "can_apply_watermark": true
+    },
+    "tags": [
+      "approved"
+    ],
+    "can_non_owners_invite": true,
+    "is_externally_owned": true,
+    "metadata": {
+      "enterprise_27335": {
+        "marketingCollateral": {
+          "$canEdit": true,
+          "$id": "01234500-12f1-1234-aa12-b1d234cb567e",
+          "$parent": "folder_59449484661",
+          "$scope": "enterprise_27335",
+          "$template": "marketingCollateral",
+          "$type": "properties-6bcba49f-ca6d-4d2a-a758-57fe6edf44d0",
+          "$typeVersion": 2,
+          "$version": 1
+        }
+      }
+    },
+    "is_collaboration_restricted_to_enterprise": true,
+    "allowed_shared_link_access_levels": [
+      "open"
+    ],
+    "allowed_invitee_roles": [
+      "editor"
+    ],
+    "watermark_info": {
+      "is_watermarked": true,
+      "is_watermark_inherited": false,
+      "is_watermarked_by_access_policy": false
+    },
+    "is_accessible_via_shared_link": true,
+    "can_non_owners_view_collaborators": true,
+    "classification": {
+      "name": "Top Secret",
+      "definition": "Content that should not be shared outside the company.",
+      "color": "#FF0000"
+    },
+    "is_associated_with_app_item": true,
+    "collections": [
+      {
+        "id": "11446498",
+        "type": "collection",
+        "name": "Favorites",
+        "collection_type": "favorites"
+      }
+    ]
+  }
+}

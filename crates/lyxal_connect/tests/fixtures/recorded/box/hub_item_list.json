@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "hub_id": "12345",
+    "parent_id": "721d97d7-ac8a-4e5e-adb6-ef11af4e6d9e",
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "limit": 1000,
+    "box_version": "2025.0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/hub_items",
+    "query": {
+      "hub_id": "12345",
+      "parent_id": "721d97d7-ac8a-4e5e-adb6-ef11af4e6d9e",
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2025.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "12345678",
+          "type": "file",
+          "name": "My File"
+        }
+      ],
+      "limit": 1000,
+      "next_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "12345678",
+        "type": "file",
+        "name": "My File"
+      }
+    ]
+  },
+  "next": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+  }
+}

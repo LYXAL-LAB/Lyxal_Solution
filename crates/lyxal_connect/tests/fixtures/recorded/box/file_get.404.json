@@ -1,0 +1,30 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "file_id": "12345",
+    "fields": "id,type,name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/files/12345",
+    "query": {
+      "fields": "id,type,name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

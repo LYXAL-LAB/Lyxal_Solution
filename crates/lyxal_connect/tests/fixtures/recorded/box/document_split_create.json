@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "box_version": "2026.0",
+    "source_file_id": "12345",
+    "destination_folder_id": "14047816008",
+    "input_source": "api",
+    "split_input": {
+      "split_type": "manual",
+      "split_definition": [
+        {
+          "start": 1,
+          "end": 5
+        },
+        {
+          "start": 6,
+          "end": 14
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/document_splits",
+    "query": {},
+    "body_json": {
+      "source_file_id": "12345",
+      "destination_folder_id": "14047816008",
+      "input_source": "api",
+      "split_input": {
+        "split_type": "manual",
+        "split_definition": [
+          {
+            "start": 1,
+            "end": 5
+          },
+          {
+            "start": 6,
+            "end": 14
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2026.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "document_split",
+      "id": "1748426"
+    }
+  },
+  "output": {
+    "type": "document_split",
+    "id": "1748426"
+  }
+}

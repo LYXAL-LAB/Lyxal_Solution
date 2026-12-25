@@ -1,0 +1,73 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "folder_id": "31232",
+    "owner_enterprise_id": "31232",
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "offset": 1000
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/metadata_cascade_policies",
+    "query": {
+      "folder_id": "31232",
+      "owner_enterprise_id": "31232",
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "offset": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "limit": 1000,
+      "next_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "prev_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVih",
+      "entries": [
+        {
+          "id": "6fd4ff89-8fc1-42cf-8b29-1890dedd26d7",
+          "type": "metadata_cascade_policy",
+          "owner_enterprise": {
+            "type": "enterprise",
+            "id": "690678"
+          },
+          "parent": {
+            "type": "folder",
+            "id": "1234567"
+          },
+          "scope": "enterprise_123456",
+          "templateKey": "productInfo"
+        }
+      ]
+    }
+  },
+  "output": {
+    "policies": [
+      {
+        "id": "6fd4ff89-8fc1-42cf-8b29-1890dedd26d7",
+        "type": "metadata_cascade_policy",
+        "owner_enterprise": {
+          "type": "enterprise",
+          "id": "690678"
+        },
+        "parent": {
+          "type": "folder",
+          "id": "1234567"
+        },
+        "scope": "enterprise_123456",
+        "templateKey": "productInfo"
+      }
+    ]
+  },
+  "next": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+  }
+}

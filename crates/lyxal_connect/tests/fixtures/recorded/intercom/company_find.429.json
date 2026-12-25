@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "name": "my company",
+    "company_id": "12345",
+    "tag_id": "678910",
+    "segment_id": "98765",
+    "type": "users",
+    "page": 1,
+    "per_page": 15
+  },
+  "request": {
+    "method": "GET",
+    "path": "/companies",
+    "query": {
+      "name": "my company",
+      "company_id": "12345",
+      "tag_id": "678910",
+      "segment_id": "98765",
+      "type": "users",
+      "page": "1",
+      "per_page": "15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "rate_limited"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

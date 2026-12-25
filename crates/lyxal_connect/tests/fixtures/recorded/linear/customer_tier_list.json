@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query CustomerTiers($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  customerTiers(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt color createdAt description displayName id name position updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "CustomerTiers"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerTiers": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "color": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "description": "exemple",
+              "displayName": "exemple",
+              "id": "id-1",
+              "name": "exemple",
+              "position": 1.5,
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_tiers": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "color": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "description": "exemple",
+        "displayName": "exemple",
+        "id": "id-1",
+        "name": "exemple",
+        "position": 1.5,
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

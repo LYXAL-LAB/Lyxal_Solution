@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "hub_id": "12345",
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "limit": 1000,
+    "box_version": "2025.0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/hub_collaborations",
+    "query": {
+      "hub_id": "12345",
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2025.0"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

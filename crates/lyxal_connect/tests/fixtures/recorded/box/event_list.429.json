@@ -1,0 +1,41 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "stream_type": "all",
+    "stream_position": "1348790499819",
+    "limit": 50,
+    "event_type": "ACCESS_GRANTED",
+    "created_after": "2012-12-12T10:53:43-08:00",
+    "created_before": "2013-12-12T10:53:43-08:00"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/events",
+    "query": {
+      "stream_type": "all",
+      "stream_position": "1348790499819",
+      "limit": "50",
+      "event_type": "ACCESS_GRANTED",
+      "created_after": "2012-12-12T10:53:43-08:00",
+      "created_before": "2013-12-12T10:53:43-08:00"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,744 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur intercom (lot C10 a ; plan
+# §17.35). API REST d'Intercom, version 2.19 : conversations, tickets, contacts, entreprises,
+# articles et centre d'aide, équipes, étiquettes, attributs. Description OpenAPI du dépôt public
+# intercom/Intercom-OpenAPI (licence MIT, recopiée avec son texte).
+#
+# Région des États-Unis seule (api.intercom.io) : les régions européenne et australienne ont un
+# autre hôte (api.eu, api.au), sans forme commune d'une seule étiquette (besoin signalé au plan).
+# Aucun déclencheur : Intercom valide l'adresse d'un webhook par une requête HEAD, que la
+# réception de Lyxal refuse ; sa signature X-Hub-Signature (HMAC-SHA1) serait vérifiable.
+#
+# Opération écrite à la main (functions/intercom.surql) : essai et « qui suis-je »
+keep = ["user_whoami"]
+
+[connector]
+id = "intercom"
+version = "0.1.0"
+stability = "beta"
+categories = ["support", "crm"]
+documentation = "https://developers.intercom.com/docs/references/2.19/rest-api/api.intercom.io"
+base_url = "https://api.intercom.io"
+
+[source]
+path = "../../specs/intercom/openapi.yaml"
+url = "https://github.com/intercom/Intercom-OpenAPI/blob/5b910908fe227659f32c6c986b3944c04043e3a8/descriptions/2.19/api.intercom.io.yaml"
+license = "MIT (texte recopié : specs/intercom/LICENSE)"
+
+# Version de l'API fixée (sinon : celle réglée dans l'application)
+[headers]
+intercom-version = "2.19"
+
+# Jeton d'accès d'une application, en Bearer ; OAuth 2.0 par code. Les permissions se choisissent
+# dans l'espace développeur d'Intercom, jamais dans l'adresse d'autorisation : aucune portée
+# demandée, offerte ni exigée ici (Intercom refuse lui-même : 403 action_forbidden). Jeton sans
+# échéance ni renouvellement
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.intercom.com/oauth", token_url = "https://api.intercom.io/auth/eagle/token", client_auth = "client_secret_post", pkce = "none", default_scopes = [], offered_scopes = [] },
+]
+
+# Limite par défaut documentée : 1 000 requêtes par minute et par application, comptées par
+# fenêtres de 10 secondes ; débit prudent choisi ici
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+[exclude]
+"GET /me" = "écrite à la main (user_whoami) : seuls l'espace de travail et son nom sont rendus"
+"GET /admins/activity_logs" = "journal d'audit des administrateurs (adresses IP, données libres par événement)"
+"POST /admins/activity_logs/search" = "journal d'audit des administrateurs (adresses IP, données libres par événement)"
+"GET /admins/activity_log_event_types" = "journal d'audit des administrateurs (adresses IP, données libres par événement)"
+"DELETE /admins/remove" = "administration des comptes de l'espace"
+"POST /ai/api_template_sources" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /ai/api_template_sources/{id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"PUT /ai/api_template_sources/{id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /ai/api_template_sources/{id}/sync" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /ai/content_import_sources" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /ai/content_import_sources" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"DELETE /ai/content_import_sources/{source_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /ai/content_import_sources/{source_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"PUT /ai/content_import_sources/{source_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /ai/external_pages" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /ai/external_pages" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"DELETE /ai/external_pages/{page_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /ai/external_pages/{page_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"PUT /ai/external_pages/{page_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /ai/external_pages/{external_page_id}/tags" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"DELETE /ai/external_pages/{external_page_id}/tags/{id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /export/reporting_data/enqueue" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"GET /export/reporting_data/{job_identifier}" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"GET /export/reporting_data/get_datasets" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"GET /download/reporting_data/{job_identifier}" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"POST /fin/start" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /procedures/{procedure_id}/proactive_trigger" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /fin/reply" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /fin/csat" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /fin/capabilities" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /fin/ask" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /fin/procedures/{procedure_id}/run" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /fin/escalate" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /ip_allowlist" = "réglage de sécurité de l'espace : une erreur ferme l'accès à l'API"
+"PUT /ip_allowlist" = "réglage de sécurité de l'espace : une erreur ferme l'accès à l'API"
+"GET /companies/scroll" = "parcours par paramètre de défilement d'une minute, un seul à la fois par application : company_list le remplace"
+"POST /companies/bulk" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"PUT /companies/bulk" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"POST /companies/bulk/delete" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"GET /companies/bulk/{id}" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"POST /contacts/merge/preview" = "aperçu de fusion propre à l'interface"
+"POST /contacts/bulk" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"PUT /contacts/bulk" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"POST /contacts/bulk/delete" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"GET /contacts/bulk/{id}" = "envoi groupé dont l'issue se lit élément par élément dans une tâche de fond"
+"POST /content/bulk_actions" = "action groupée dont l'issue se lit élément par élément"
+"POST /conversations/stream/token" = "jeton d'écoute des conversations d'un contact, tout l'objet de l'opération"
+"DELETE /conversations/stream/token" = "jeton d'écoute des conversations d'un contact, tout l'objet de l'opération"
+"GET /auth_tokens" = "identifiants d'autres services rangés dans Intercom : secret en entrée, ou réglage qui n'a de sens qu'avec lui"
+"POST /auth_tokens" = "identifiants d'autres services rangés dans Intercom : secret en entrée, ou réglage qui n'a de sens qu'avec lui"
+"GET /auth_tokens/{id}" = "identifiants d'autres services rangés dans Intercom : secret en entrée, ou réglage qui n'a de sens qu'avec lui"
+"PATCH /auth_tokens/{id}" = "identifiants d'autres services rangés dans Intercom : secret en entrée, ou réglage qui n'a de sens qu'avec lui"
+"GET /data_connectors" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"POST /data_connectors" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"GET /data_connectors/{id}" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"DELETE /data_connectors/{id}" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"PATCH /data_connectors/{id}" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"GET /data_connectors/{data_connector_id}/execution_results" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"GET /data_connectors/{data_connector_id}/execution_results/{id}" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"GET /data_connectors/{id}/versions" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"GET /data_connectors/{id}/versions/{version_id}" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"PATCH /data_connectors/{id}/versions/{version_id}" = "connecteurs sortants d'Intercom : en-têtes et corps de requêtes à d'autres services, secret client en entrée"
+"POST /ecommerce/connectors/{import_source_id}/catalog" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /ecommerce/connectors/{import_source_id}/events" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"POST /export/content/data" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"GET /export/content/data/{job_identifier}" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"POST /export/cancel/{job_identifier}" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"GET /download/content/data/{job_identifier}" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+"GET /jobs/status/{job_id}" = "création par une tâche de fond, dont l'issue se lit ailleurs : ticket_create rend le ticket"
+"POST /phone_call_redirects" = "rend un lien personnel de conversation"
+"GET /calls/{call_id}/recording" = "redirection vers une adresse de téléchargement signée, ou fichier de texte sans taille bornée"
+"GET /calls/{id}/transcript" = "redirection vers une adresse de téléchargement signée, ou fichier de texte sans taille bornée"
+"POST /tickets/enqueue" = "création par une tâche de fond, dont l'issue se lit ailleurs : ticket_create rend le ticket"
+"POST /fin_voice/register" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /fin_voice/collect/{id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /fin_voice/external_id/{external_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /fin_voice/phone_number/{phone_number}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /fin_voice/conversation/{conversation_id}" = "agent d'intelligence artificielle d'Intercom et ses sources, facturés : hors du périmètre"
+"GET /export/workflows/{id}" = "exports : résultat par une adresse de téléchargement ou un fichier compressé sans taille bornée"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /conversations(?:/.*)?$'
+service = "conversations"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(tickets|ticket_types|ticket_states)(?:/.*)?$'
+service = "tickets"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(contacts|visitors|notes|segments|subscription_types|events)(?:/.*)?$'
+service = "contacts"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /companies(?:/.*)?$'
+service = "companies"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(articles|help_center|internal_articles|folders|content|content_snippets|dynamic_contents|news)(?:/.*)?$'
+service = "articles"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(admins|teams|roles|away_status_reasons|office_hours_schedules|sla_rules|macros|brands|emails|calls|audiences)(?:/.*)?$'
+service = "workspace"
+
+[[services.pattern]]
+pattern = '^(?:GET|POST|PUT|PATCH|DELETE) /(tags|data_attributes|custom_object_instances|messages|jobs)(?:/.*)?$'
+service = "data"
+
+[services.labels.conversations]
+fr = "Conversations"
+en = "Conversations"
+
+[services.labels.tickets]
+fr = "Tickets, types et états"
+en = "Tickets, types and states"
+
+[services.labels.contacts]
+fr = "Contacts, visiteurs, notes et événements"
+en = "Contacts, visitors, notes and events"
+
+[services.labels.companies]
+fr = "Entreprises"
+en = "Companies"
+
+[services.labels.articles]
+fr = "Centre d'aide, articles et contenus"
+en = "Help center, articles and content"
+
+[services.labels.workspace]
+fr = "Espace, équipes, horaires et appels"
+en = "Workspace, teams, hours and calls"
+
+[services.labels.data]
+fr = "Étiquettes, attributs, objets et messages"
+en = "Tags, attributes, objects and messages"
+
+[effects]
+"POST /contacts/search" = "read"
+"POST /companies/search" = "read"
+"POST /companies/list" = "read"
+"POST /conversations/search" = "read"
+"POST /tickets/search" = "read"
+"POST /calls/search" = "read"
+
+[inputs]
+# Valeur sans type déclaré : texte, nombre, liste ou objet
+untyped_values = true
+# Téléphone gardé tel qu'Intercom l'enregistre
+plain = ["phone"]
+# Listes de requête lues par Intercom en texte à virgules (style form sans explode)
+comma_lists = true
+# Corps écrit comme un choix de formes (réponse d'un administrateur ou d'un contact, clôture,
+# report ou affectation d'une conversation) : propriétés de toutes les formes
+merge_alternatives = "all"
+# Filtre des événements d'un contact : objet de style form éclaté (user_id, intercom_user_id ou email)
+form_objects = true
+
+[inputs.text_lengths]
+body = 200000
+
+[secrets]
+# Adresses de téléchargement d'un appel, et image d'une actualité rendue par une adresse signée
+redact = ["recording_url", "transcription_url", "fin_recording_url", "fin_transcription_url", "cover_image_url"]
+
+# Pièces jointes d'une conversation et fichiers d'un ticket : adresses signées à échéance
+[secrets.undeclared]
+"/**/attachments/*/url" = "attachments"
+"/**/ticket_attributes/*/url" = "ticket_attributes"
+"/**/ticket_attributes/*/*/url" = "ticket_attributes"
+
+[secrets.exceptions]
+url = "adresse d'un article, d'une source de contenu ou d'une ressource d'Intercom, ou page où une conversation a commencé ; les adresses signées des pièces jointes et des fichiers de ticket sont retirées"
+
+[pagination.operations]
+company_find = { style = "none" }
+company_get = { style = "none" }
+conversation_get = { style = "none" }
+custom_object_instance_find = { style = "none" }
+article_search = { style = "none" }
+contact_list = { style = "cursor_param", param = "starting_after", next = "/pages/next/starting_after" }
+conversation_list = { style = "cursor_param", param = "starting_after", next = "/pages/next/starting_after" }
+company_contact_list = { style = "cursor_param", param = "starting_after", next = "/pages/next/starting_after" }
+contact_activity_list = { style = "cursor_param", param = "starting_after", next = "/pages/next/starting_after" }
+macro_list = { style = "cursor_param", param = "starting_after", next = "/pages/next/starting_after" }
+message_status_list = { style = "cursor_param", param = "starting_after", next = "/pages/next/starting_after" }
+
+[output.operations]
+contact_list = { pointer = "/data", key = "contacts" }
+conversation_list = { pointer = "/conversations", key = "conversations" }
+company_contact_list = { pointer = "/data", key = "contacts" }
+contact_activity_list = { pointer = "/data", key = "activities" }
+macro_list = { pointer = "/data", key = "macros" }
+message_status_list = { pointer = "/events", key = "events" }
+
+[cases]
+auth = "bearer"
+
+# Exemples du fournisseur en nombres alors que le schéma déclare des textes, ou incomplets
+[cases.input.contact_subscription_attach]
+id = "106"
+
+[cases.input.conversation_customer_attach]
+admin_id = "991267731"
+
+[cases.input.conversation_customer_detach]
+admin_id = "991267739"
+
+[cases.input.conversation_tag_attach]
+id = "86"
+admin_id = "991267618"
+
+[cases.input.conversation_tag_detach]
+admin_id = "991267622"
+
+[cases.input.ticket_tag_attach]
+id = "121"
+admin_id = "991267958"
+
+[cases.input.ticket_tag_detach]
+admin_id = "991267973"
+
+[cases.input.ticket_reply]
+admin_id = "991267940"
+
+[cases.input.message_create]
+message_type = "email"
+subject = "Avis de passage"
+body = "Bonjour"
+template = "plain"
+from = { type = "admin", id = 991267816 }
+to = [{ type = "user", id = "6762f2391bb69f9f2193bc19" }, { type = "lead", id = "6762f23c1bb69f9f2193bc1b" }]
+
+[cases.input.content_search]
+query = "facturation"
+content_types = "article,snippet"
+states = "published,draft"
+tag_ids = "12,34"
+tag_operator = "IN"
+locales = "fr,en"
+page = 1
+per_page = 5
+
+[cases.input.conversation_get]
+conversation_id = 608
+include_part_types = "comment,note"
+
+[cases.input.event_list]
+type = "user"
+intercom_user_id = "6762f22b1bb69f9f2193bc12"
+per_page = 20
+summary = false
+
+[cases.input.event_create]
+event_name = "devis-accepte"
+created_at = 1766577600
+user_id = "client-1042"
+metadata = { devis = "D-2026-118", montant = 4200 }
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+admin_away_update = "Modifier la présence d'un coéquipier"
+admin_get = "Lire un coéquipier"
+admin_get_by_email = "Trouver un coéquipier par son adresse électronique"
+admin_list = "Lister les coéquipiers"
+article_create = "Créer un article"
+article_delete = "Supprimer un article"
+article_draft_get = "Lire un brouillon d'article"
+article_draft_publish = "Publier le brouillon d'un article"
+article_draft_update = "Modifier un brouillon d'article"
+article_get = "Lire un article"
+article_list = "Lister les articles"
+article_search = "Chercher des articles"
+article_tag_attach = "Étiqueter un article"
+article_tag_detach = "Retirer une étiquette d'un article"
+article_update = "Modifier un article"
+article_version_get = "Lire une version d'article"
+article_version_list = "Lister les versions d'un article"
+audience_create = "Créer une audience"
+audience_delete = "Supprimer une audience"
+audience_get = "Lire une audience"
+audience_list = "Lister les audiences"
+audience_update = "Modifier une audience"
+away_status_reason_list = "Lister les motifs d'absence"
+brand_get = "Lire une marque"
+brand_list = "Lister les marques"
+call_get = "Lire un appel"
+call_list = "Lister les appels"
+call_recording_delete = "Supprimer l'enregistrement d'un appel"
+call_search = "Lire les appels de conversations"
+company_contact_list = "Lister les contacts d'une entreprise"
+company_delete = "Supprimer une entreprise"
+company_find = "Trouver une entreprise par son nom ou son identifiant"
+company_get = "Lire une entreprise"
+company_list = "Lister les entreprises"
+company_note_create = "Créer une note sur une entreprise"
+company_note_list = "Lister les notes d'une entreprise"
+company_search = "Chercher des entreprises"
+company_segment_list = "Lister les segments d'une entreprise"
+company_update = "Modifier une entreprise"
+company_upsert = "Créer ou modifier une entreprise"
+contact_activity_list = "Lister les activités des contacts"
+contact_archive = "Archiver un contact"
+contact_banner_dismiss = "Fermer une bannière pour un contact"
+contact_banner_list = "Lister les bannières d'un contact"
+contact_block = "Bloquer un contact"
+contact_company_attach = "Rattacher un contact à une entreprise"
+contact_company_detach = "Détacher un contact d'une entreprise"
+contact_company_list = "Lister les entreprises d'un contact"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_deleted_list = "Lister les contacts supprimés"
+contact_get = "Lire un contact"
+contact_get_by_external_id = "Trouver un contact par son identifiant externe"
+contact_granted_company_detach = "Retirer une entreprise dont un contact voit les tickets"
+contact_granted_company_list = "Lister les entreprises dont un contact voit les tickets"
+contact_granted_company_update = "Fixer les entreprises dont un contact voit les tickets"
+contact_list = "Lister les contacts"
+contact_merge = "Fusionner un prospect dans un contact"
+contact_merge_history_list = "Lister les fusions d'un contact"
+contact_note_create = "Créer une note sur un contact"
+contact_note_list = "Lister les notes d'un contact"
+contact_search = "Chercher des contacts"
+contact_segment_list = "Lister les segments d'un contact"
+contact_subscription_attach = "Abonner un contact à un type de message"
+contact_subscription_detach = "Désabonner un contact d'un type de message"
+contact_subscription_list = "Lister les abonnements d'un contact"
+contact_tag_attach = "Étiqueter un contact"
+contact_tag_detach = "Retirer une étiquette d'un contact"
+contact_tag_list = "Lister les étiquettes d'un contact"
+contact_unarchive = "Désarchiver un contact"
+contact_update = "Modifier un contact"
+content_search = "Chercher dans la base de connaissances"
+content_snippet_create = "Créer un extrait de contenu"
+content_snippet_delete = "Supprimer un extrait de contenu"
+content_snippet_get = "Lire un extrait de contenu"
+content_snippet_list = "Lister les extraits de contenu"
+content_snippet_tag_attach = "Étiqueter un extrait de contenu"
+content_snippet_tag_detach = "Retirer une étiquette d'un extrait de contenu"
+content_snippet_update = "Modifier un extrait de contenu"
+conversation_attribute_create = "Créer un attribut de conversation"
+conversation_attribute_delete = "Supprimer un attribut de conversation"
+conversation_attribute_get = "Lire un attribut de conversation"
+conversation_attribute_list = "Lister les attributs de conversation"
+conversation_attribute_option_create = "Créer une valeur d'un attribut de conversation"
+conversation_attribute_option_delete = "Supprimer une valeur d'un attribut de conversation"
+conversation_attribute_option_update = "Modifier une valeur d'un attribut de conversation"
+conversation_attribute_update = "Modifier un attribut de conversation"
+conversation_convert = "Convertir une conversation en ticket"
+conversation_create = "Créer une conversation"
+conversation_customer_attach = "Ajouter un contact à une conversation"
+conversation_customer_detach = "Retirer un contact d'une conversation"
+conversation_delete = "Supprimer une conversation"
+conversation_deleted_list = "Lister les conversations supprimées"
+conversation_get = "Lire une conversation"
+conversation_handling_event_list = "Lister les prises en charge d'une conversation"
+conversation_hitl_event_list = "Lister les reprises en main d'une conversation par une personne"
+conversation_list = "Lister les conversations"
+conversation_manage = "Clôturer, reporter, rouvrir ou affecter une conversation"
+conversation_merge = "Fusionner deux conversations"
+conversation_rate = "Noter une conversation au nom d'un contact"
+conversation_redact = "Masquer un message d'une conversation"
+conversation_reply = "Répondre dans une conversation"
+conversation_search = "Chercher des conversations"
+conversation_side_conversation_list = "Lister les conversations annexes d'une conversation"
+conversation_tag_attach = "Étiqueter une conversation"
+conversation_tag_detach = "Retirer une étiquette d'une conversation"
+conversation_team_handling_segment_list = "Lister les périodes de prise en charge par équipe d'une conversation"
+conversation_update = "Modifier une conversation"
+custom_object_instance_delete = "Supprimer un objet personnalisé"
+custom_object_instance_delete_by_external_id = "Supprimer un objet personnalisé par son identifiant externe"
+custom_object_instance_find = "Trouver des objets personnalisés"
+custom_object_instance_get = "Lire un objet personnalisé"
+custom_object_instance_upsert = "Créer ou modifier un objet personnalisé"
+data_attribute_create = "Créer un attribut de contact ou d'entreprise"
+data_attribute_list = "Lister les attributs de contact et d'entreprise"
+data_attribute_update = "Modifier un attribut de contact ou d'entreprise"
+dynamic_content_create = "Créer un contenu dynamique"
+dynamic_content_delete = "Supprimer un contenu dynamique"
+dynamic_content_get = "Lire un contenu dynamique"
+dynamic_content_list = "Lister les contenus dynamiques"
+dynamic_content_update = "Modifier un contenu dynamique"
+email_get = "Lire une adresse d'envoi de courriels"
+email_list = "Lister les adresses d'envoi de courriels"
+event_create = "Créer un événement d'un contact"
+event_list = "Lister les événements d'un contact"
+event_summary_create = "Enregistrer un cumul d'événements d'un contact"
+folder_create = "Créer un dossier de contenus"
+folder_delete = "Supprimer un dossier de contenus"
+folder_get = "Lire un dossier de contenus"
+folder_list = "Lister les dossiers de contenus"
+folder_update = "Modifier un dossier de contenus"
+help_center_collection_create = "Créer une collection du centre d'aide"
+help_center_collection_delete = "Supprimer une collection du centre d'aide"
+help_center_collection_get = "Lire une collection du centre d'aide"
+help_center_collection_list = "Lister les collections du centre d'aide"
+help_center_collection_update = "Modifier une collection du centre d'aide"
+help_center_get = "Lire un centre d'aide"
+help_center_list = "Lister les centres d'aide"
+help_center_redirect_create = "Créer une redirection du centre d'aide"
+help_center_redirect_delete = "Supprimer une redirection du centre d'aide"
+help_center_redirect_get = "Lire une redirection du centre d'aide"
+help_center_redirect_list = "Lister les redirections du centre d'aide"
+internal_article_create = "Créer un article interne"
+internal_article_delete = "Supprimer un article interne"
+internal_article_get = "Lire un article interne"
+internal_article_list = "Lister les articles internes"
+internal_article_search = "Chercher des articles internes"
+internal_article_tag_attach = "Étiqueter un article interne"
+internal_article_tag_detach = "Retirer une étiquette d'un article interne"
+internal_article_update = "Modifier un article interne"
+macro_get = "Lire une réponse type"
+macro_list = "Lister les réponses types"
+message_create = "Envoyer un message"
+message_status_list = "Lister les états d'envoi d'un message"
+message_whatsapp_status_get = "Lire l'état d'envoi d'un message WhatsApp"
+news_item_create = "Créer une actualité"
+news_item_delete = "Supprimer une actualité"
+news_item_get = "Lire une actualité"
+news_item_list = "Lister les actualités"
+news_item_update = "Modifier une actualité"
+newsfeed_get = "Lire un fil d'actualités"
+newsfeed_item_list = "Lister les actualités d'un fil"
+newsfeed_list = "Lister les fils d'actualités"
+note_delete = "Supprimer une note"
+note_get = "Lire une note"
+office_hours_exception_create = "Créer une exception à un horaire d'ouverture"
+office_hours_exception_delete = "Supprimer une exception à un horaire d'ouverture"
+office_hours_exception_get = "Lire une exception à un horaire d'ouverture"
+office_hours_exception_list = "Lister les exceptions à un horaire d'ouverture"
+office_hours_exception_update = "Modifier une exception à un horaire d'ouverture"
+office_hours_schedule_create = "Créer un horaire d'ouverture"
+office_hours_schedule_delete = "Supprimer un horaire d'ouverture"
+office_hours_schedule_get = "Lire un horaire d'ouverture"
+office_hours_schedule_list = "Lister les horaires d'ouverture"
+office_hours_schedule_update = "Modifier un horaire d'ouverture"
+role_get = "Lire un rôle"
+role_list = "Lister les rôles"
+segment_get = "Lire un segment"
+segment_list = "Lister les segments"
+sla_rule_get = "Lire un engagement de service"
+sla_rule_list = "Lister les engagements de service"
+subscription_type_get = "Lire un type d'abonnement"
+subscription_type_list = "Lister les types d'abonnement"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_update = "Archiver ou rétablir une étiquette"
+tag_upsert = "Créer une étiquette, ou étiqueter des contacts ou des entreprises"
+team_get = "Lire une équipe"
+team_list = "Lister les équipes"
+team_metrics_get = "Lire les mesures d'une équipe"
+ticket_change_type = "Changer le type d'un ticket"
+ticket_create = "Créer un ticket"
+ticket_delete = "Supprimer un ticket"
+ticket_get = "Lire un ticket"
+ticket_linked_conversation_attach = "Rattacher une conversation à un ticket"
+ticket_linked_conversation_detach = "Détacher une conversation d'un ticket"
+ticket_reply = "Répondre dans un ticket"
+ticket_search = "Chercher des tickets"
+ticket_state_list = "Lister les états de ticket"
+ticket_tag_attach = "Étiqueter un ticket"
+ticket_tag_detach = "Retirer une étiquette d'un ticket"
+ticket_type_attribute_create = "Créer un attribut d'un type de ticket"
+ticket_type_attribute_update = "Modifier un attribut d'un type de ticket"
+ticket_type_create = "Créer un type de ticket"
+ticket_type_get = "Lire un type de ticket"
+ticket_type_list = "Lister les types de ticket"
+ticket_type_update = "Modifier un type de ticket"
+ticket_update = "Modifier un ticket"
+visitor_convert = "Convertir un visiteur en contact"
+visitor_get = "Lire un visiteur"
+visitor_update = "Modifier un visiteur"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /articles/{article_id}" = "article_delete"
+"DELETE /articles/{article_id}/tags/{id}" = "article_tag_detach"
+"DELETE /audiences/{id}" = "audience_delete"
+"DELETE /calls/{call_id}/recording" = "call_recording_delete"
+"DELETE /companies/{company_id}" = "company_delete"
+"DELETE /contacts/{contact_id}" = "contact_delete"
+"DELETE /contacts/{contact_id}/companies/{company_id}" = "contact_company_detach"
+"DELETE /contacts/{contact_id}/granted_companies/{company_id}" = "contact_granted_company_detach"
+"DELETE /contacts/{contact_id}/subscriptions/{subscription_id}" = "contact_subscription_detach"
+"DELETE /contacts/{contact_id}/tags/{tag_id}" = "contact_tag_detach"
+"DELETE /content_snippets/{content_snippet_id}/tags/{id}" = "content_snippet_tag_detach"
+"DELETE /content_snippets/{id}" = "content_snippet_delete"
+"DELETE /conversations/attributes/{id}" = "conversation_attribute_delete"
+"DELETE /conversations/attributes/{id}/options/{option_id}" = "conversation_attribute_option_delete"
+"DELETE /conversations/{conversation_id}" = "conversation_delete"
+"DELETE /conversations/{conversation_id}/customers/{contact_id}" = "conversation_customer_detach"
+"DELETE /conversations/{conversation_id}/tags/{tag_id}" = "conversation_tag_detach"
+"DELETE /custom_object_instances/{custom_object_type_identifier}" = "custom_object_instance_delete_by_external_id"
+"DELETE /custom_object_instances/{custom_object_type_identifier}/{custom_object_instance_id}" = "custom_object_instance_delete"
+"DELETE /dynamic_contents/{id}" = "dynamic_content_delete"
+"DELETE /folders/{id}" = "folder_delete"
+"DELETE /help_center/collections/{collection_id}" = "help_center_collection_delete"
+"DELETE /help_center/help_centers/{help_center_id}/redirects/{id}" = "help_center_redirect_delete"
+"DELETE /internal_articles/{internal_article_id}" = "internal_article_delete"
+"DELETE /internal_articles/{internal_article_id}/tags/{id}" = "internal_article_tag_detach"
+"DELETE /news/news_items/{news_item_id}" = "news_item_delete"
+"DELETE /notes/{note_id}" = "note_delete"
+"DELETE /office_hours_schedules/{id}" = "office_hours_schedule_delete"
+"DELETE /office_hours_schedules/{office_hours_schedule_id}/office_hours_exceptions/{id}" = "office_hours_exception_delete"
+"DELETE /tags/{tag_id}" = "tag_delete"
+"DELETE /tickets/{ticket_id}" = "ticket_delete"
+"DELETE /tickets/{ticket_id}/linked_conversations/{id}" = "ticket_linked_conversation_detach"
+"DELETE /tickets/{ticket_id}/tags/{tag_id}" = "ticket_tag_detach"
+"GET /admins" = "admin_list"
+"GET /admins/find_by_email" = "admin_get_by_email"
+"GET /admins/{admin_id}" = "admin_get"
+"GET /articles" = "article_list"
+"GET /articles/search" = "article_search"
+"GET /articles/{article_id}" = "article_get"
+"GET /articles/{article_id}/versions" = "article_version_list"
+"GET /articles/{article_id}/versions/{id}" = "article_version_get"
+"GET /articles/{id}/draft" = "article_draft_get"
+"GET /audiences" = "audience_list"
+"GET /audiences/{id}" = "audience_get"
+"GET /away_status_reasons" = "away_status_reason_list"
+"GET /brands" = "brand_list"
+"GET /brands/{id}" = "brand_get"
+"GET /calls" = "call_list"
+"GET /calls/{call_id}" = "call_get"
+"GET /companies" = "company_find"
+"GET /companies/{company_id}" = "company_get"
+"GET /companies/{company_id}/contacts" = "company_contact_list"
+"GET /companies/{company_id}/notes" = "company_note_list"
+"GET /companies/{company_id}/segments" = "company_segment_list"
+"GET /contacts" = "contact_list"
+"GET /contacts/activities" = "contact_activity_list"
+"GET /contacts/deleted" = "contact_deleted_list"
+"GET /contacts/find_by_external_id/{external_id}" = "contact_get_by_external_id"
+"GET /contacts/{contact_id}" = "contact_get"
+"GET /contacts/{contact_id}/companies" = "contact_company_list"
+"GET /contacts/{contact_id}/granted_companies" = "contact_granted_company_list"
+"GET /contacts/{contact_id}/notes" = "contact_note_list"
+"GET /contacts/{contact_id}/segments" = "contact_segment_list"
+"GET /contacts/{contact_id}/subscriptions" = "contact_subscription_list"
+"GET /contacts/{contact_id}/tags" = "contact_tag_list"
+"GET /contacts/{id}/banners" = "contact_banner_list"
+"GET /contacts/{id}/merge_histories" = "contact_merge_history_list"
+"GET /content/search" = "content_search"
+"GET /content_snippets" = "content_snippet_list"
+"GET /content_snippets/{id}" = "content_snippet_get"
+"GET /conversations" = "conversation_list"
+"GET /conversations/attributes" = "conversation_attribute_list"
+"GET /conversations/attributes/{id}" = "conversation_attribute_get"
+"GET /conversations/deleted" = "conversation_deleted_list"
+"GET /conversations/{conversation_id}" = "conversation_get"
+"GET /conversations/{id}/handling_events" = "conversation_handling_event_list"
+"GET /conversations/{id}/hitl_events" = "conversation_hitl_event_list"
+"GET /conversations/{id}/side_conversations" = "conversation_side_conversation_list"
+"GET /conversations/{id}/team_handling_segments" = "conversation_team_handling_segment_list"
+"GET /custom_object_instances/{custom_object_type_identifier}" = "custom_object_instance_find"
+"GET /custom_object_instances/{custom_object_type_identifier}/{custom_object_instance_id}" = "custom_object_instance_get"
+"GET /data_attributes" = "data_attribute_list"
+"GET /dynamic_contents" = "dynamic_content_list"
+"GET /dynamic_contents/{id}" = "dynamic_content_get"
+"GET /emails" = "email_list"
+"GET /emails/{id}" = "email_get"
+"GET /events" = "event_list"
+"GET /folders" = "folder_list"
+"GET /folders/{id}" = "folder_get"
+"GET /help_center/collections" = "help_center_collection_list"
+"GET /help_center/collections/{collection_id}" = "help_center_collection_get"
+"GET /help_center/help_centers" = "help_center_list"
+"GET /help_center/help_centers/{help_center_id}" = "help_center_get"
+"GET /help_center/help_centers/{help_center_id}/redirects" = "help_center_redirect_list"
+"GET /help_center/help_centers/{help_center_id}/redirects/{id}" = "help_center_redirect_get"
+"GET /internal_articles" = "internal_article_list"
+"GET /internal_articles/search" = "internal_article_search"
+"GET /internal_articles/{internal_article_id}" = "internal_article_get"
+"GET /macros" = "macro_list"
+"GET /macros/{id}" = "macro_get"
+"GET /messages/status" = "message_status_list"
+"GET /messages/whatsapp/status" = "message_whatsapp_status_get"
+"GET /news/news_items" = "news_item_list"
+"GET /news/news_items/{news_item_id}" = "news_item_get"
+"GET /news/newsfeeds" = "newsfeed_list"
+"GET /news/newsfeeds/{newsfeed_id}" = "newsfeed_get"
+"GET /news/newsfeeds/{newsfeed_id}/items" = "newsfeed_item_list"
+"GET /notes/{note_id}" = "note_get"
+"GET /office_hours_schedules" = "office_hours_schedule_list"
+"GET /office_hours_schedules/{id}" = "office_hours_schedule_get"
+"GET /office_hours_schedules/{office_hours_schedule_id}/office_hours_exceptions" = "office_hours_exception_list"
+"GET /office_hours_schedules/{office_hours_schedule_id}/office_hours_exceptions/{id}" = "office_hours_exception_get"
+"GET /roles" = "role_list"
+"GET /roles/{id}" = "role_get"
+"GET /segments" = "segment_list"
+"GET /segments/{segment_id}" = "segment_get"
+"GET /sla_rules" = "sla_rule_list"
+"GET /sla_rules/{id}" = "sla_rule_get"
+"GET /subscription_types" = "subscription_type_list"
+"GET /subscription_types/{id}" = "subscription_type_get"
+"GET /tags" = "tag_list"
+"GET /tags/{tag_id}" = "tag_get"
+"GET /teams" = "team_list"
+"GET /teams/{team_id}" = "team_get"
+"GET /teams/{team_id}/metrics" = "team_metrics_get"
+"GET /ticket_states" = "ticket_state_list"
+"GET /ticket_types" = "ticket_type_list"
+"GET /ticket_types/{ticket_type_id}" = "ticket_type_get"
+"GET /tickets/{ticket_id}" = "ticket_get"
+"GET /visitors" = "visitor_get"
+"POST /articles" = "article_create"
+"POST /articles/{article_id}/tags" = "article_tag_attach"
+"POST /articles/{id}/draft/publish" = "article_draft_publish"
+"POST /audiences" = "audience_create"
+"POST /calls/search" = "call_search"
+"POST /companies" = "company_upsert"
+"POST /companies/list" = "company_list"
+"POST /companies/search" = "company_search"
+"POST /companies/{company_id}/notes" = "company_note_create"
+"POST /contacts" = "contact_create"
+"POST /contacts/merge" = "contact_merge"
+"POST /contacts/search" = "contact_search"
+"POST /contacts/{contact_id}/archive" = "contact_archive"
+"POST /contacts/{contact_id}/block" = "contact_block"
+"POST /contacts/{contact_id}/companies" = "contact_company_attach"
+"POST /contacts/{contact_id}/notes" = "contact_note_create"
+"POST /contacts/{contact_id}/subscriptions" = "contact_subscription_attach"
+"POST /contacts/{contact_id}/tags" = "contact_tag_attach"
+"POST /contacts/{contact_id}/unarchive" = "contact_unarchive"
+"POST /contacts/{id}/banners/{view_id}/dismiss" = "contact_banner_dismiss"
+"POST /content_snippets" = "content_snippet_create"
+"POST /content_snippets/{content_snippet_id}/tags" = "content_snippet_tag_attach"
+"POST /conversations" = "conversation_create"
+"POST /conversations/attributes" = "conversation_attribute_create"
+"POST /conversations/attributes/{id}/options" = "conversation_attribute_option_create"
+"POST /conversations/redact" = "conversation_redact"
+"POST /conversations/search" = "conversation_search"
+"POST /conversations/{conversation_id}/convert" = "conversation_convert"
+"POST /conversations/{conversation_id}/customers" = "conversation_customer_attach"
+"POST /conversations/{conversation_id}/parts" = "conversation_manage"
+"POST /conversations/{conversation_id}/rating" = "conversation_rate"
+"POST /conversations/{conversation_id}/reply" = "conversation_reply"
+"POST /conversations/{conversation_id}/tags" = "conversation_tag_attach"
+"POST /conversations/{id}/merge" = "conversation_merge"
+"POST /custom_object_instances/{custom_object_type_identifier}" = "custom_object_instance_upsert"
+"POST /data_attributes" = "data_attribute_create"
+"POST /dynamic_contents" = "dynamic_content_create"
+"POST /events" = "event_create"
+"POST /events/summaries" = "event_summary_create"
+"POST /folders" = "folder_create"
+"POST /help_center/collections" = "help_center_collection_create"
+"POST /help_center/help_centers/{help_center_id}/redirects" = "help_center_redirect_create"
+"POST /internal_articles" = "internal_article_create"
+"POST /internal_articles/{internal_article_id}/tags" = "internal_article_tag_attach"
+"POST /messages" = "message_create"
+"POST /news/news_items" = "news_item_create"
+"POST /office_hours_schedules" = "office_hours_schedule_create"
+"POST /office_hours_schedules/{office_hours_schedule_id}/office_hours_exceptions" = "office_hours_exception_create"
+"POST /tags" = "tag_upsert"
+"POST /ticket_types" = "ticket_type_create"
+"POST /ticket_types/{ticket_type_id}/attributes" = "ticket_type_attribute_create"
+"POST /tickets" = "ticket_create"
+"POST /tickets/search" = "ticket_search"
+"POST /tickets/{ticket_id}/change_type" = "ticket_change_type"
+"POST /tickets/{ticket_id}/linked_conversations" = "ticket_linked_conversation_attach"
+"POST /tickets/{ticket_id}/reply" = "ticket_reply"
+"POST /tickets/{ticket_id}/tags" = "ticket_tag_attach"
+"POST /visitors/convert" = "visitor_convert"
+"PUT /admins/{admin_id}/away" = "admin_away_update"
+"PUT /articles/{article_id}" = "article_update"
+"PUT /articles/{id}/draft" = "article_draft_update"
+"PUT /audiences/{id}" = "audience_update"
+"PUT /companies/{company_id}" = "company_update"
+"PUT /contacts/{contact_id}" = "contact_update"
+"PUT /contacts/{contact_id}/granted_companies" = "contact_granted_company_update"
+"PUT /content_snippets/{id}" = "content_snippet_update"
+"PUT /conversations/attributes/{id}" = "conversation_attribute_update"
+"PUT /conversations/attributes/{id}/options/{option_id}" = "conversation_attribute_option_update"
+"PUT /conversations/{conversation_id}" = "conversation_update"
+"PUT /data_attributes/{data_attribute_id}" = "data_attribute_update"
+"PUT /dynamic_contents/{id}" = "dynamic_content_update"
+"PUT /folders/{id}" = "folder_update"
+"PUT /help_center/collections/{collection_id}" = "help_center_collection_update"
+"PUT /internal_articles/{internal_article_id}" = "internal_article_update"
+"PUT /news/news_items/{news_item_id}" = "news_item_update"
+"PUT /office_hours_schedules/{id}" = "office_hours_schedule_update"
+"PUT /office_hours_schedules/{office_hours_schedule_id}/office_hours_exceptions/{id}" = "office_hours_exception_update"
+"PUT /tags/{tag_id}" = "tag_update"
+"PUT /ticket_types/{ticket_type_id}" = "ticket_type_update"
+"PUT /ticket_types/{ticket_type_id}/attributes/{attribute_id}" = "ticket_type_attribute_update"
+"PUT /tickets/{ticket_id}" = "ticket_update"
+"PUT /visitors" = "visitor_update"

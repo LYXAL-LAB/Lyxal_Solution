@@ -1,0 +1,130 @@
+{
+  "operations": [
+    {
+      "id": "appointment_addon_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les options des prestations",
+        "en": "List appointment add-ons"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "appointment-addons"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "appointment_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prestations",
+        "en": "List appointment types"
+      },
+      "input": {
+        "fields": {
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "appointment-types"
+        ],
+        "query": {
+          "includeDeleted": "input.include_deleted"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "calendar_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les agendas",
+        "en": "List calendars"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "calendars"
+        ]
+      },
+      "output": {
+        "redact": [
+          "location"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "form_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formulaires de réservation",
+        "en": "List intake forms"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "label_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes de rendez-vous",
+        "en": "List appointment labels"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "labels"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

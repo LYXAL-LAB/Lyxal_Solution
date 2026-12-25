@@ -1,0 +1,128 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "box_version": "2026.0",
+    "query": {
+      "predicate": "enterprise_12345678:book:purchasePrice >= :price AND box:item:name = :name",
+      "params": {
+        "price": 100,
+        "name": "The Hobbit"
+      },
+      "ancestors": [
+        {
+          "id": "789",
+          "type": "folder"
+        }
+      ]
+    },
+    "order_by": [
+      {
+        "field_key": "enterprise_12345678:book:purchasePrice",
+        "direction": "asc"
+      }
+    ],
+    "limit": 1,
+    "fields": [
+      "box:item:name",
+      "enterprise_12345678:book"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/query",
+    "query": {},
+    "body_json": {
+      "query": {
+        "predicate": "enterprise_12345678:book:purchasePrice >= :price AND box:item:name = :name",
+        "params": {
+          "price": 100,
+          "name": "The Hobbit"
+        },
+        "ancestors": [
+          {
+            "id": "789",
+            "type": "folder"
+          }
+        ]
+      },
+      "order_by": [
+        {
+          "field_key": "enterprise_12345678:book:purchasePrice",
+          "direction": "asc"
+        }
+      ],
+      "limit": 1,
+      "fields": [
+        "box:item:name",
+        "enterprise_12345678:book"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2026.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "12345",
+          "type": "file",
+          "box": {
+            "item": {
+              "name": "My Form"
+            }
+          },
+          "enterprise_12345678": {
+            "book": {
+              "$parent": "file_12345",
+              "$scope": "enterprise_12345678",
+              "$template": "book",
+              "$version": 4,
+              "isbn": "1871263670",
+              "purchasePrice": 234.57,
+              "publicationYear": "1937"
+            }
+          }
+        }
+      ],
+      "next_marker": "xppy0jjG1kBRSc7NBBSgQmBz1Gk6VaQdg5Vyb+Ob0iA=",
+      "limit": 1
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "12345",
+        "type": "file",
+        "box": {
+          "item": {
+            "name": "My Form"
+          }
+        },
+        "enterprise_12345678": {
+          "book": {
+            "$parent": "file_12345",
+            "$scope": "enterprise_12345678",
+            "$template": "book",
+            "$version": 4,
+            "isbn": "1871263670",
+            "purchasePrice": 234.57,
+            "publicationYear": "1937"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "marker": "xppy0jjG1kBRSc7NBBSgQmBz1Gk6VaQdg5Vyb+Ob0iA="
+  }
+}

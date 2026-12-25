@@ -1,0 +1,1777 @@
+{
+  "operations": [
+    {
+      "id": "unsubscribe_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de désabonnement",
+        "en": "Retrieve all suppression groups associated with the user."
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "asm",
+          "groups"
+        ],
+        "query": {
+          "id": "input.id"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe de désabonnement",
+        "en": "Create a new suppression group"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "asm",
+          "groups"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "is_default": "input.is_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe de désabonnement",
+        "en": "Get information on a single suppression group."
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "asm",
+          "groups",
+          "input.group_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un groupe de désabonnement",
+        "en": "Update a suppression group."
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 100
+                }
+              }
+            ]
+          },
+          "is_default": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v3",
+          "asm",
+          "groups",
+          "input.group_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "is_default": "input.is_default"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe de désabonnement",
+        "en": "Delete a Suppression Group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "asm",
+          "groups",
+          "input.group_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_address_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses d'un groupe de désabonnement",
+        "en": "Retrieve all suppressions for a suppression group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "asm",
+          "groups",
+          "input.group_id",
+          "suppressions"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_address_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des adresses à un groupe de désabonnement",
+        "en": "Add suppressions to a suppression group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipient_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "asm",
+          "groups",
+          "input.group_id",
+          "suppressions"
+        ],
+        "body": {
+          "json": {
+            "recipient_emails": "input.recipient_emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_address_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des adresses dans un groupe de désabonnement",
+        "en": "Search for suppressions within a group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "recipient_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "asm",
+          "groups",
+          "input.group_id",
+          "suppressions",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "recipient_emails": "input.recipient_emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_group_address_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une adresse d'un groupe de désabonnement",
+        "en": "Delete a suppression from a suppression group"
+      },
+      "input": {
+        "fields": {
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "asm",
+          "groups",
+          "input.group_id",
+          "suppressions",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les désabonnements de tous les groupes",
+        "en": "Retrieve all suppressions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "asm",
+          "suppressions"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "global_unsubscribe_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Désabonner des adresses de tous les courriels",
+        "en": "Add recipient addresses to the global suppression group."
+      },
+      "input": {
+        "fields": {
+          "recipient_emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "asm",
+          "suppressions",
+          "global"
+        ],
+        "body": {
+          "json": {
+            "recipient_emails": "input.recipient_emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "global_unsubscribe_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le désabonnement général d'une adresse",
+        "en": "Retrieve a Global Suppression"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "asm",
+          "suppressions",
+          "global",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "global_unsubscribe_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Lever le désabonnement général d'une adresse",
+        "en": "Delete a Global Suppression"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "asm",
+          "suppressions",
+          "global",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "unsubscribe_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les désabonnements d'une adresse",
+        "en": "Retrieve all suppression groups for an email address"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "asm",
+          "suppressions",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "recipient_erase",
+      "effect": "write",
+      "labels": {
+        "fr": "Effacer les données personnelles de destinataires",
+        "en": "Erase recipients' email data"
+      },
+      "input": {
+        "fields": {
+          "email_addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 5000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v3",
+          "recipients",
+          "erasejob"
+        ],
+        "body": {
+          "json": {
+            "email_addresses": "input.email_addresses"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les blocages",
+        "en": "Retrieve all blocks"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "blocks"
+        ],
+        "query": {
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "email": "input.email"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_bulk_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer plusieurs blocages",
+        "en": "Delete blocks"
+      },
+      "input": {
+        "fields": {
+          "delete_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "blocks"
+        ],
+        "body": {
+          "json": {
+            "delete_all": "input.delete_all",
+            "emails": "input.emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le blocage d'une adresse",
+        "en": "Retrieve a specific block"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "blocks",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "block_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le blocage d'une adresse",
+        "en": "Delete a specific block"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "blocks",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bounce_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rejets",
+        "en": "Retrieve all bounces"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "bounces"
+        ],
+        "query": {
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "email": "input.email"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bounce_bulk_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer plusieurs rejets",
+        "en": "Delete bounces"
+      },
+      "input": {
+        "fields": {
+          "delete_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "bounces"
+        ],
+        "body": {
+          "json": {
+            "delete_all": "input.delete_all",
+            "emails": "input.emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bounce_classification_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rejets par cause",
+        "en": "Retrieve bounce classification totals"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "bounces",
+          "classifications"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date"
+        }
+      },
+      "output": {
+        "pointer": "/result",
+        "key": "classifications"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bounce_classification_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les rejets d'une cause par domaine",
+        "en": "Retrieve bounce classification over time by domain stats"
+      },
+      "input": {
+        "fields": {
+          "classification": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Content",
+                    "Frequency or Volume Too High",
+                    "Invalid Address",
+                    "Mailbox Unavailable",
+                    "Reputation",
+                    "Technical Failure",
+                    "Unclassified"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "bounces",
+          "classifications",
+          "input.classification"
+        ],
+        "query": {
+          "start_date": "input.start_date",
+          "end_date": "input.end_date"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bounce_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rejet d'une adresse",
+        "en": "Retrieve a Bounce"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "bounces",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bounce_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le rejet d'une adresse",
+        "en": "Delete a bounce"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "bounces",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invalid_email_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses invalides",
+        "en": "Retrieve all invalid emails"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "invalid_emails"
+        ],
+        "query": {
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "email": "input.email"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invalid_email_bulk_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer plusieurs adresses invalides",
+        "en": "Delete invalid emails"
+      },
+      "input": {
+        "fields": {
+          "delete_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "invalid_emails"
+        ],
+        "body": {
+          "json": {
+            "delete_all": "input.delete_all",
+            "emails": "input.emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invalid_email_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse invalide",
+        "en": "Retrieve a specific invalid email"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "invalid_emails",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invalid_email_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse invalide",
+        "en": "Delete a specific invalid email"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "invalid_emails",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "spam_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les plaintes",
+        "en": "Retrieve all spam reports"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "spam_reports"
+        ],
+        "query": {
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "email": "input.email"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "spam_report_bulk_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer plusieurs plaintes",
+        "en": "Delete spam reports"
+      },
+      "input": {
+        "fields": {
+          "delete_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "spam_reports"
+        ],
+        "body": {
+          "json": {
+            "delete_all": "input.delete_all",
+            "emails": "input.emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "spam_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la plainte d'une adresse",
+        "en": "Retrieve a specific spam report"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "spam_reports",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "spam_report_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la plainte d'une adresse",
+        "en": "Delete a specific spam report"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v3",
+          "suppression",
+          "spam_reports",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "global_unsubscribe_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les désabonnements généraux",
+        "en": "Retrieve all global suppressions"
+      },
+      "input": {
+        "fields": {
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v3",
+          "suppression",
+          "unsubscribes"
+        ],
+        "query": {
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "email": "input.email"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "box_version": "2026.0",
+    "query": {
+      "predicate": "EXISTS(:templateArg) AND box:item:created_at >= :dateArg1 AND box:item:created_at < :dateArg2",
+      "params": {
+        "templateArg": "enterprise_12345678:sales",
+        "dateArg1": "2025-06-01T00:00:00-07:00",
+        "dateArg2": "2025-07-01T00:00:00-07:00"
+      },
+      "ancestors": [
+        {
+          "id": "123",
+          "type": "folder"
+        }
+      ],
+      "group_by": [
+        {
+          "field": "enterprise_12345678:sales:contractType",
+          "bucket_limit": 3
+        }
+      ]
+    },
+    "metrics": {
+      "totalContractValue": {
+        "type": "sum",
+        "field": "enterprise_12345678:sales:contractValue"
+      },
+      "countContractType": {
+        "type": "count",
+        "field": "enterprise_12345678:sales:contractType"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/query_insights",
+    "query": {},
+    "body_json": {
+      "query": {
+        "predicate": "EXISTS(:templateArg) AND box:item:created_at >= :dateArg1 AND box:item:created_at < :dateArg2",
+        "params": {
+          "templateArg": "enterprise_12345678:sales",
+          "dateArg1": "2025-06-01T00:00:00-07:00",
+          "dateArg2": "2025-07-01T00:00:00-07:00"
+        },
+        "ancestors": [
+          {
+            "id": "123",
+            "type": "folder"
+          }
+        ],
+        "group_by": [
+          {
+            "field": "enterprise_12345678:sales:contractType",
+            "bucket_limit": 3
+          }
+        ]
+      },
+      "metrics": {
+        "totalContractValue": {
+          "type": "sum",
+          "field": "enterprise_12345678:sales:contractValue"
+        },
+        "countContractType": {
+          "type": "count",
+          "field": "enterprise_12345678:sales:contractType"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2026.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "insights": [
+        {
+          "key": [
+            "ContractType1"
+          ],
+          "type": "group",
+          "metrics": {
+            "totalContractValue": {
+              "type": "sum",
+              "values": {
+                "sum": 180000
+              }
+            },
+            "countContractType": {
+              "type": "count",
+              "values": {
+                "count": 245
+              }
+            }
+          }
+        },
+        {
+          "key": [
+            "ContractType4"
+          ],
+          "type": "group",
+          "metrics": {
+            "totalContractValue": {
+              "type": "sum",
+              "values": {
+                "sum": 100000
+              }
+            },
+            "countContractType": {
+              "type": "count",
+              "values": {
+                "count": 185
+              }
+            }
+          }
+        },
+        {
+          "key": [
+            "ContractType2"
+          ],
+          "type": "group",
+          "metrics": {
+            "totalContractValue": {
+              "type": "sum",
+              "values": {
+                "sum": 200000
+              }
+            },
+            "countContractType": {
+              "type": "count",
+              "values": {
+                "count": 150
+              }
+            }
+          }
+        },
+        {
+          "key": [],
+          "type": "other",
+          "metrics": {
+            "totalCountBeyondTopGroups": {
+              "type": "count",
+              "values": {
+                "count": 165
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "query_insights": [
+      {
+        "key": [
+          "ContractType1"
+        ],
+        "type": "group",
+        "metrics": {
+          "totalContractValue": {
+            "type": "sum",
+            "values": {
+              "sum": 180000
+            }
+          },
+          "countContractType": {
+            "type": "count",
+            "values": {
+              "count": 245
+            }
+          }
+        }
+      },
+      {
+        "key": [
+          "ContractType4"
+        ],
+        "type": "group",
+        "metrics": {
+          "totalContractValue": {
+            "type": "sum",
+            "values": {
+              "sum": 100000
+            }
+          },
+          "countContractType": {
+            "type": "count",
+            "values": {
+              "count": 185
+            }
+          }
+        }
+      },
+      {
+        "key": [
+          "ContractType2"
+        ],
+        "type": "group",
+        "metrics": {
+          "totalContractValue": {
+            "type": "sum",
+            "values": {
+              "sum": 200000
+            }
+          },
+          "countContractType": {
+            "type": "count",
+            "values": {
+              "count": 150
+            }
+          }
+        }
+      },
+      {
+        "key": [],
+        "type": "other",
+        "metrics": {
+          "totalCountBeyondTopGroups": {
+            "type": "count",
+            "values": {
+              "count": 165
+            }
+          }
+        }
+      }
+    ]
+  }
+}

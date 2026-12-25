@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/asm/suppressions/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "suppressions": [
+        {
+          "description": "Optional description.",
+          "id": 1,
+          "is_default": true,
+          "name": "Weekly News",
+          "suppressed": true
+        },
+        {
+          "description": "Some daily news.",
+          "id": 2,
+          "is_default": true,
+          "name": "Daily News",
+          "suppressed": true
+        },
+        {
+          "description": "An old group.",
+          "id": 2,
+          "is_default": false,
+          "name": "Old News",
+          "suppressed": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "suppressions": [
+      {
+        "description": "Optional description.",
+        "id": 1,
+        "is_default": true,
+        "name": "Weekly News",
+        "suppressed": true
+      },
+      {
+        "description": "Some daily news.",
+        "id": 2,
+        "is_default": true,
+        "name": "Daily News",
+        "suppressed": true
+      },
+      {
+        "description": "An old group.",
+        "id": 2,
+        "is_default": false,
+        "name": "Old News",
+        "suppressed": false
+      }
+    ]
+  }
+}

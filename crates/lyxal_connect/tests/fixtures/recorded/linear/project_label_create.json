@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProjectLabelCreate($input: ProjectLabelCreateInput!, $replaceTeamLabels: Boolean) {\n  projectLabelCreate(input: $input, replaceTeamLabels: $replaceTeamLabels) {\n    lastSyncId\n    projectLabel { archivedAt color createdAt creator { id } description groupType id inheritedFrom { id } isGroup lastAppliedAt name parent { id } retiredBy { id } team { id } updatedAt }\n    success\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple"
+        }
+      },
+      "operationName": "ProjectLabelCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectLabelCreate": {
+          "lastSyncId": 1.5,
+          "projectLabel": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "description": "exemple",
+            "groupType": "multiSelect",
+            "id": "id-1",
+            "inheritedFrom": {
+              "id": "id-1"
+            },
+            "isGroup": false,
+            "lastAppliedAt": "2026-01-15T10:00:00Z",
+            "name": "exemple",
+            "parent": {
+              "id": "id-1"
+            },
+            "retiredBy": {
+              "id": "id-1"
+            },
+            "team": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "project_label": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "id": "id-1"
+      },
+      "description": "exemple",
+      "groupType": "multiSelect",
+      "id": "id-1",
+      "inheritedFrom": {
+        "id": "id-1"
+      },
+      "isGroup": false,
+      "lastAppliedAt": "2026-01-15T10:00:00Z",
+      "name": "exemple",
+      "parent": {
+        "id": "id-1"
+      },
+      "retiredBy": {
+        "id": "id-1"
+      },
+      "team": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

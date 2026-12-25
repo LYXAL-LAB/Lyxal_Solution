@@ -1,0 +1,256 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readonly"
+  ],
+  "input": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+    "limit": 1000,
+    "box_version": "2026.0"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/2.0/document_splits",
+    "query": {
+      "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii",
+      "limit": "1000"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2026.0"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "id": "1748426",
+          "type": "document_split",
+          "source_file": {
+            "type": "file",
+            "id": "42037322"
+          },
+          "status": "submitted",
+          "split_input": {
+            "split_type": "manual",
+            "version": "v_1",
+            "split_definition": [
+              {
+                "start": 1,
+                "end": 5
+              },
+              {
+                "start": 6,
+                "end": 14
+              }
+            ],
+            "page_selection": [
+              {
+                "name": "exhibits",
+                "segments": [
+                  {
+                    "type": "single_page",
+                    "page": 4
+                  },
+                  {
+                    "type": "single_page",
+                    "page": 8
+                  },
+                  {
+                    "type": "page_range",
+                    "start": 6,
+                    "end": 8
+                  }
+                ]
+              }
+            ],
+            "prompt": "Split this contract into one file per signed section."
+          },
+          "output": {
+            "generated_files": [],
+            "split_definition": [
+              {
+                "start": 1,
+                "end": 10
+              },
+              {
+                "start": 11,
+                "end": 25
+              }
+            ],
+            "page_selection": [
+              {
+                "name": "cover",
+                "segments": [
+                  {
+                    "type": "single_page",
+                    "page": 1
+                  }
+                ]
+              },
+              {
+                "name": "exhibits",
+                "segments": [
+                  {
+                    "type": "page_range",
+                    "start": 2,
+                    "end": 5
+                  },
+                  {
+                    "type": "single_page",
+                    "page": 7
+                  }
+                ]
+              }
+            ]
+          },
+          "destination_folder": {
+            "type": "folder",
+            "id": "42037322"
+          },
+          "input_source": "api",
+          "created_at": "2023-10-26T15:30:00Z",
+          "created_by": {
+            "id": "11446498",
+            "type": "user",
+            "name": "Camille Exemple",
+            "login": "ceo@example.com"
+          },
+          "enterprise": {
+            "id": "1910967",
+            "type": "enterprise"
+          },
+          "failures": {
+            "errors": [
+              "The source file could not be processed."
+            ],
+            "warnings": [
+              "Some pages were skipped because they were blank."
+            ]
+          },
+          "external_id": "invoice-48291"
+        }
+      ],
+      "limit": 1000,
+      "next_marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+    }
+  },
+  "output": {
+    "splits": [
+      {
+        "id": "1748426",
+        "type": "document_split",
+        "source_file": {
+          "type": "file",
+          "id": "42037322"
+        },
+        "status": "submitted",
+        "split_input": {
+          "split_type": "manual",
+          "version": "v_1",
+          "split_definition": [
+            {
+              "start": 1,
+              "end": 5
+            },
+            {
+              "start": 6,
+              "end": 14
+            }
+          ],
+          "page_selection": [
+            {
+              "name": "exhibits",
+              "segments": [
+                {
+                  "type": "single_page",
+                  "page": 4
+                },
+                {
+                  "type": "single_page",
+                  "page": 8
+                },
+                {
+                  "type": "page_range",
+                  "start": 6,
+                  "end": 8
+                }
+              ]
+            }
+          ],
+          "prompt": "Split this contract into one file per signed section."
+        },
+        "output": {
+          "generated_files": [],
+          "split_definition": [
+            {
+              "start": 1,
+              "end": 10
+            },
+            {
+              "start": 11,
+              "end": 25
+            }
+          ],
+          "page_selection": [
+            {
+              "name": "cover",
+              "segments": [
+                {
+                  "type": "single_page",
+                  "page": 1
+                }
+              ]
+            },
+            {
+              "name": "exhibits",
+              "segments": [
+                {
+                  "type": "page_range",
+                  "start": 2,
+                  "end": 5
+                },
+                {
+                  "type": "single_page",
+                  "page": 7
+                }
+              ]
+            }
+          ]
+        },
+        "destination_folder": {
+          "type": "folder",
+          "id": "42037322"
+        },
+        "input_source": "api",
+        "created_at": "2023-10-26T15:30:00Z",
+        "created_by": {
+          "id": "11446498",
+          "type": "user",
+          "name": "Camille Exemple",
+          "login": "ceo@example.com"
+        },
+        "enterprise": {
+          "id": "1910967",
+          "type": "enterprise"
+        },
+        "failures": {
+          "errors": [
+            "The source file could not be processed."
+          ],
+          "warnings": [
+            "Some pages were skipped because they were blank."
+          ]
+        },
+        "external_id": "invoice-48291"
+      }
+    ]
+  },
+  "next": {
+    "marker": "JV9IRGZmieiBasejOG9yDCRNgd2ymoZIbjsxbJMjIs3kioVii"
+  }
+}

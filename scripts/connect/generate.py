@@ -181,7 +181,9 @@ class YamlUnavailable(SpecUnavailable):
 
 def snake(text: str) -> str:
     """Nom `snake_case` du contrôle des paquets : segments `[a-z][a-z0-9]*` séparés par `_`."""
-    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(text))
+    # Sigle au pluriel (addonIDs d'Acuity Scheduling, lot C10 a) : un seul segment
+    text = re.sub(r"(?<=[a-z0-9])IDs(?![a-z])", "Ids", str(text))
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text)
     text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", text)
     text = re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_").lower()
     text = re.sub(r"_+", "_", text)
@@ -967,6 +969,11 @@ class GraphqlConverter:
                 raise GenerateError(f"[graphql.scalars] {name} : type string, integer, number ou boolean attendu")
             if self.types.get(name, {}).get("kind") != "SCALAR" or name in GRAPHQL_BUILTIN:
                 raise GenerateError(f"[graphql.scalars] {name} : scalaire propre au schéma attendu")
+        # Réglage du lot C10 a (Linear) : champ booléen de réussite du résultat d'une mutation
+        self.success_field = self.settings.get("success_field")
+        if self.success_field is not None and (not isinstance(self.success_field, str) or not self.success_field):
+            raise GenerateError("[graphql] success_field : nom de champ attendu")
+        self.success_read: list[str] = []
         self.excluded = set(settings.get("exclude") or {})
         self.rejected_results: list[str] = []
         self.open_results: list[str] = []
@@ -1273,6 +1280,13 @@ class GraphqlConverter:
         if accepted:
             # Résultat en union : tout membre rendu hors des succès est un rejet typé du service
             errors["rejection"] = {"pointer": f"/data/{name}", "success": accepted}
+        if self.success_flag(root, kind, target, selection) and list(errors) == ["style"]:
+            # Champ booléen de réussite (Linear : success) : toute autre valeur que vrai, rendue
+            # dans une réponse 200, est un refus. Une réponse à `errors` n'a pas de `data` lisible
+            # (résultat non nul) : la sortie manque, CONNECT_RESPONSE_INVALID, jamais un succès
+            errors = {"style": "success_code", "code": f"/data/{name}/{self.success_field}", "success": True}
+            if not field["deprecated"] and f"{root} {name}" not in self.excluded:
+                self.success_read.append(name)
         properties = {a["name"]: self.input_schema(a["type"]) for a in args}
         required = sorted(a["name"] for a in args if a["type"]["kind"] == "NON_NULL" and not a["default"])
         # Taille de page par défaut d'une connexion (`[graphql] page_size` : Shopify exige `first`
@@ -1297,6 +1311,13 @@ class GraphqlConverter:
             "responses": {"200": {"description": "ok", "content": {"application/json": {
                 "schema": response, "example": {"data": {name: self.example(field["type"], selection)}}}}}},
         }
+
+    def success_flag(self, root: str, kind: str, target: str, selection: list | None) -> bool:
+        """Mutation dont le résultat, non nul, porte le champ booléen `[graphql] success_field`."""
+        if not self.success_field or root != "mutation" or kind != "OBJECT" or not selection:
+            return False
+        flag = next((f for f in self.types[target]["fields"] if f["name"] == self.success_field), None)
+        return flag is not None and graphql_text(flag["type"]) == "Boolean!" and any(n == self.success_field for n, _, _ in selection)
 
     def mergeable(self, selection: list, owner: str, seen: dict | None = None) -> list:
         """Règle « Field Selection Merging » de la spécification GraphQL : dans un même ensemble
@@ -1421,6 +1442,8 @@ class GraphqlConverter:
         if self.shape_dropped:
             notes.append(["graphql", "champs écartés d'un fragment (même nom et autre forme que dans un fragment de la même sélection, que GraphQL refuse) : "
                           + ", ".join(sorted(self.shape_dropped))])
+        if self.success_read:
+            notes.append(["graphql", f"mutations dont la réussite est lue dans {self.success_field} ([graphql] success_field, style success_code) : {len(self.success_read)}"])
         if self.expand:
             notes.append(["graphql", "types toujours développés ([graphql] expand) : " + ", ".join(sorted(self.expand))])
         if self.omit_fields:
@@ -2339,9 +2362,40 @@ class Spec:
                     properties: dict = {}
                     for branch in branches:
                         for name, value in branch["properties"].items():
-                            properties.setdefault(name, value)
+                            properties[name] = self.either(properties[name], value) if name in properties else value
                     return properties
         return None
+
+    def either(self, first: dict, second: dict) -> dict:
+        """Même propriété décrite par deux formes au choix (lot C10 a, Intercom : `type` vaut `user`
+        ou `admin` selon la forme) : valeurs admises réunies, bornes les plus larges, objets et
+        listes réunis ; le reste, qui ne vaut que pour une forme, n'est pas gardé."""
+        words = ("title", "description", "example", "examples", "default", "deprecated")
+        bare = [{k: v for k, v in each.items() if k not in words} if isinstance(each, dict) else each for each in (first, second)]
+        if bare[0] == bare[1]:
+            return first
+        a, null_a, _ = self.flatten(first)
+        b, null_b, _ = self.flatten(second)
+        for form in (a, b):
+            # Liste de valeurs écrite sans type
+            if "type" not in form and form.get("enum") and all(isinstance(value, str) for value in form["enum"]):
+                form["type"] = "string"
+        kind = a.get("type")
+        if kind is None or kind != b.get("type"):
+            return {"oneOf": [first, second]}
+        if kind == "object":
+            return {"anyOf": [first, second]}
+        joined = {k: v for k, v in a.items() if k in words or (k in b and b[k] == v)}
+        if kind == "array":
+            joined["items"] = self.either(a.get("items") or {}, b.get("items") or {})
+        if isinstance(a.get("enum"), list) and isinstance(b.get("enum"), list):
+            joined["enum"] = a["enum"] + [value for value in b["enum"] if value not in a["enum"]]
+        for bound, widest in (("minLength", min), ("maxLength", max), ("minimum", min), ("maximum", max), ("minItems", min), ("maxItems", max)):
+            if bound in a and bound in b:
+                joined[bound] = widest(a[bound], b[bound])
+        if null_a or null_b:
+            joined["nullable"] = True
+        return joined
 
     def flatten(self, schema: dict) -> tuple[dict, bool, list[str]]:
         """Schéma ramené à une forme : `allOf` fusionné, `null` retiré (nullable), `oneOf` /
@@ -2394,16 +2448,23 @@ class Spec:
                 kinds = {b.get("type") for b in real}
                 rest = {k: v for k, v in schema.items() if k != key}
                 if self.merge_alternatives == "all" and rest.get("type") in (None, "object"):
+                    if rest.get("type") == "object" or rest.get("properties"):
+                        # Forme sans type qui ne fait qu'exiger ou décrire des propriétés de l'objet
+                        # (`anyOf: [{ required: [email] }]`, lot C10 a, Intercom) : un objet
+                        real = [{**b, "type": "object"} if "type" not in b and set(b) <= {"title", "description", "required", "properties", "additionalProperties"} else b for b in real]
+                        kinds = {b.get("type") for b in real}
                     # Schéma qui n'est qu'un choix d'objets ([inputs] merge_alternatives = "all", lot
                     # C9 a, Zendesk : personne créée ou fusionnée) : propriétés de toutes les formes
                     # et du schéma lui-même, exigées quand toutes les exigent. Une forme sans
                     # propriétés décrites (« body exigé », objet libre) ne fait que contraindre
                     described = [b for b in real if b.get("properties")]
                     if kinds == {"object"} and (rest.get("properties") or described) and (len(real) > 1 or not described):
-                        properties = dict(rest.get("properties") or {})
+                        properties = {}
                         for branch in described:
                             for name, value in branch["properties"].items():
-                                properties.setdefault(name, value)
+                                properties[name] = self.either(properties[name], value) if name in properties else value
+                        # Propriété du schéma lui-même : sa description vaut pour toutes les formes
+                        properties = {**(rest.get("properties") or {}), **{n: v for n, v in properties.items() if n not in (rest.get("properties") or {})}}
                         always = set.intersection(*(set(b.get("required") or []) for b in real))
                         schema = {**rest, "type": "object", "properties": properties,
                                   "required": sorted((set(rest.get("required") or []) | always) & set(properties))}

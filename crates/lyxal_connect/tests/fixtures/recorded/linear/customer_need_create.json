@@ -1,0 +1,107 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerNeedCreate($input: CustomerNeedCreateInput!) {\n  customerNeedCreate(input: $input) {\n    lastSyncId\n    need { archivedAt attachment { id } body comment { id } content createdAt creator { id } customer { id } id issue { id } originalIssue { id } priority project { id } projectAttachment { id } updatedAt url }\n    success\n  }\n}",
+      "variables": {
+        "input": {}
+      },
+      "operationName": "CustomerNeedCreate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerNeedCreate": {
+          "lastSyncId": 1.5,
+          "need": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "attachment": {
+              "id": "id-1"
+            },
+            "body": "exemple",
+            "comment": {
+              "id": "id-1"
+            },
+            "content": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "creator": {
+              "id": "id-1"
+            },
+            "customer": {
+              "id": "id-1"
+            },
+            "id": "id-1",
+            "issue": {
+              "id": "id-1"
+            },
+            "originalIssue": {
+              "id": "id-1"
+            },
+            "priority": 1.5,
+            "project": {
+              "id": "id-1"
+            },
+            "projectAttachment": {
+              "id": "id-1"
+            },
+            "updatedAt": "2026-01-15T10:00:00Z",
+            "url": "exemple"
+          },
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "need": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "attachment": {
+        "id": "id-1"
+      },
+      "body": "exemple",
+      "comment": {
+        "id": "id-1"
+      },
+      "content": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "creator": {
+        "id": "id-1"
+      },
+      "customer": {
+        "id": "id-1"
+      },
+      "id": "id-1",
+      "issue": {
+        "id": "id-1"
+      },
+      "originalIssue": {
+        "id": "id-1"
+      },
+      "priority": 1.5,
+      "project": {
+        "id": "id-1"
+      },
+      "projectAttachment": {
+        "id": "id-1"
+      },
+      "updatedAt": "2026-01-15T10:00:00Z",
+      "url": "exemple"
+    }
+  }
+}

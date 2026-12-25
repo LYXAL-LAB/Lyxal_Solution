@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation InitiativeToProjectUpdate($id: String!, $input: InitiativeToProjectUpdateInput!) {\n  initiativeToProjectUpdate(id: $id, input: $input) {\n    initiativeToProject { archivedAt createdAt id initiative { id } project { id } sortOrder updatedAt }\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "InitiativeToProjectUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiativeToProjectUpdate": {
+          "initiativeToProject": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "id": "id-1",
+            "initiative": {
+              "id": "id-1"
+            },
+            "project": {
+              "id": "id-1"
+            },
+            "sortOrder": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          },
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative_to_project": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "id": "id-1",
+      "initiative": {
+        "id": "id-1"
+      },
+      "project": {
+        "id": "id-1"
+      },
+      "sortOrder": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation ProjectRelationDelete($id: String!) {\n  projectRelationDelete(id: $id) {\n    entityId\n    lastSyncId\n    success\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "ProjectRelationDelete"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "projectRelationDelete": {
+          "entityId": "exemple",
+          "lastSyncId": 1.5,
+          "success": true
+        }
+      }
+    }
+  },
+  "output": {
+    "project_relation_delete": {
+      "entityId": "exemple",
+      "lastSyncId": 1.5,
+      "success": true
+    }
+  }
+}

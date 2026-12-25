@@ -1,0 +1,71 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "123",
+    "name": "Extended Support Hours",
+    "time_intervals": [
+      {
+        "start_minute": 480,
+        "end_minute": 1080
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/office_hours_schedules/123",
+    "query": {},
+    "body_json": {
+      "name": "Extended Support Hours",
+      "time_intervals": [
+        {
+          "start_minute": 480,
+          "end_minute": 1080
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "office_hours_schedule",
+      "id": "123",
+      "name": "Extended Support Hours",
+      "time_zone_name": "America/New_York",
+      "time_intervals": [
+        {
+          "start_minute": 480,
+          "end_minute": 1080,
+          "day_of_week": 0
+        }
+      ],
+      "twenty_four_seven": false,
+      "created_at": 1717200000,
+      "updated_at": 1717203600
+    }
+  },
+  "output": {
+    "type": "office_hours_schedule",
+    "id": "123",
+    "name": "Extended Support Hours",
+    "time_zone_name": "America/New_York",
+    "time_intervals": [
+      {
+        "start_minute": 480,
+        "end_minute": 1080,
+        "day_of_week": 0
+      }
+    ],
+    "twenty_four_seven": false,
+    "created_at": 1717200000,
+    "updated_at": 1717203600
+  }
+}

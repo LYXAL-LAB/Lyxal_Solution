@@ -154,7 +154,8 @@ lot C8 a (gestion du travail et prise de rendez-vous) réalisé (README, « Conn
 lot C8 b (communauté, marketing, site web, réunions et tableaux) réalisé (README, « Connecteurs du lot C8 b ») ;
 lot C8 c (formulaires, bases, marketing et comptabilité) réalisé, Telegram reporté (README, « Connecteurs du lot C8 c ») ;
 lot C9 a (support client, téléphonie, courriel et boutique) réalisé (README, « Connecteurs du lot C9 a ») ;
-C3 bis programme France ci-dessous ; Telegram (C8), reste de C9 et C10 à C29 intérêt fort ;
+lot C10 a (rendez-vous, projets, support client, courriel et fichiers) réalisé (README, « Connecteurs du lot C10 a ») ;
+C3 bis programme France ci-dessous ; Telegram (C8), reste de C9 et de C10, C11 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
 
@@ -436,9 +437,27 @@ Compléments du lot C7 :
   Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
   OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
 
+Compléments du lot C10 a :
+
+* **Intercom et SendGrid, régions** : choix fermé d'hôtes complets par connexion (`api.eu.intercom.io`,
+  `api.au.intercom.io`, `api.eu.sendgrid.com`), le même besoin que Zoho.
+* **Intercom, webhooks** : réponse à la requête `HEAD` de contrôle de l'adresse ; vérification HMAC-SHA1
+  déjà exprimable ensuite. Images insérées dans le HTML d'un message : adresses signées à retirer du
+  texte.
+* **SendGrid, webhooks** : vérification ECDSA P-256 (`lyxal_crypto`).
+* **Box** : contenu des fichiers (téléchargement par redirection en Rust ; envoi en `multipart` par
+  `upload.box.com`, 4 Mio au plus ou en flux) ; webhooks à deux clés et horodatage ISO 8601 ; Doc Gen
+  quand le nom de sa portée est connu.
+* **Linear** : administration, intégrations, abonnements en direct ; portées partielles
+  (`issues:create`, `comments:create`).
+* **Chargebee** : prêt à écrire (OpenAPI sous licence MIT). **BambooHR** et **Mailgun** : descriptions
+  publiques sans licence, à écrire après une relecture des secrets ; Mailgun signe ses webhooks dans
+  le corps. **SurveyMonkey** et **Harvest** : description à écrire par Lyxal ; Harvest demande un
+  en-tête rempli par la configuration.
+* À confirmer aux essais réels : points listés dans le README.
+
 Compléments du lot C9 a :
 
-* **Acuity Scheduling** : prêt à écrire (blocs OpenAPI par page, `Basic`, `GET /me`, webhooks signés).
 * **Zoho** (25 services) : choix fermé d'hôtes complets par connexion (centre de données), appliqué
   à l'API, à l'autorisation et au point de jeton ; lecture de `api_domain`.
 * **LinkedIn** : agrément du programme à obtenir ; identifiant rendu dans un en-tête de réponse ;
@@ -856,9 +875,13 @@ d'instruction non publiés sauf mention contraire).
     Telegram. À demander : un compte d'essai chez les cinq éditeurs, une application OAuth chez
     Typeform, Airtable et Intuit (clés de production, bac à sable non offert).
 15. **Lot C9 a — support client, téléphonie, courriel et boutique** : réalisé (README, « Connecteurs
-    du lot C9 a » : Zendesk, Twilio, MailerLite, WooCommerce, Freshdesk). Reste du lot C9 : Acuity
-    Scheduling, LinkedIn, Zoho. À demander : un compte d'essai chez Zendesk, Twilio, MailerLite et
+    du lot C9 a » : Zendesk, Twilio, MailerLite, WooCommerce, Freshdesk). Reste du lot C9 :
+    LinkedIn, Zoho. À demander : un compte d'essai chez Zendesk, Twilio, MailerLite et
     Freshdesk, une boutique WooCommerce d'essai en `https`, un client OAuth Zendesk.
+16. **Lot C10 a — rendez-vous, projets, support client, courriel et fichiers** : réalisé (README,
+    « Connecteurs du lot C10 a » : Acuity Scheduling, Linear, Intercom, SendGrid, Box). À demander :
+    un compte d'essai chez les cinq éditeurs, une application OAuth chez Acuity, Linear, Intercom et
+    Box.
 
 Hors programme :
 
@@ -964,6 +987,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot C10 a, aucune implémentation) : portées équivalentes contrôlées localement
+  (Zendesk, Box, Linear) ; choix fermé d'hôtes complets par connexion (Intercom, SendGrid) ; requête
+  `HEAD` à la réception des webhooks (Intercom) ; vérification ECDSA P-256 (SendGrid) ; signature à
+  deux clés et horodatage ISO 8601 (Box) ; signature écrite dans le corps (Mailgun) ; téléchargement
+  par redirection (Box) ; retrait d'adresses signées dans un texte HTML (Intercom) ; en-tête rempli
+  par la configuration d'une connexion (Harvest) ; règle du Core pour un texte UUID.
 * Besoins signalés (lot C9 a, aucune implémentation) : horodatage ISO 8601 dans la vérification
   `hmac` (Zendesk) ; choix fermé d'hôtes complets par connexion (Zoho) ; listes répétées dans un
   corps de formulaire (Twilio) ; arrêt de pagination sur un booléen de fin (Zendesk) ; résultat par

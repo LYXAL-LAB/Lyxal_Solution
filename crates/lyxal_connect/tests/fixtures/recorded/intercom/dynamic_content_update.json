@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "123",
+    "variations": [
+      {
+        "locale": "en",
+        "text_content": "+1-555-0199"
+      },
+      {
+        "locale": "fr",
+        "text_content": "+33 1 23 45 67 89"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/dynamic_contents/123",
+    "query": {},
+    "body_json": {
+      "variations": [
+        {
+          "locale": "en",
+          "text_content": "+1-555-0199"
+        },
+        {
+          "locale": "fr",
+          "text_content": "+33 1 23 45 67 89"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "dynamic_content",
+      "id": "123",
+      "name": "Support phone number",
+      "key": "support-phone-number",
+      "content_type": "inline",
+      "default_locale": "en",
+      "variations": [
+        {
+          "type": "dynamic_content_variation",
+          "id": "456",
+          "locale": "en",
+          "brand_id": null,
+          "text_content": "+1-555-0199",
+          "json_blocks": null,
+          "intentionally_empty": false,
+          "created_at": 1663597223,
+          "updated_at": 1663597300
+        },
+        {
+          "type": "dynamic_content_variation",
+          "id": "457",
+          "locale": "fr",
+          "brand_id": null,
+          "text_content": "+33 1 23 45 67 89",
+          "json_blocks": null,
+          "intentionally_empty": false,
+          "created_at": 1663597223,
+          "updated_at": 1663597223
+        }
+      ],
+      "created_at": 1663597223,
+      "updated_at": 1663597300
+    }
+  },
+  "output": {
+    "type": "dynamic_content",
+    "id": "123",
+    "name": "Support phone number",
+    "key": "support-phone-number",
+    "content_type": "inline",
+    "default_locale": "en",
+    "variations": [
+      {
+        "type": "dynamic_content_variation",
+        "id": "456",
+        "locale": "en",
+        "brand_id": null,
+        "text_content": "+1-555-0199",
+        "json_blocks": null,
+        "intentionally_empty": false,
+        "created_at": 1663597223,
+        "updated_at": 1663597300
+      },
+      {
+        "type": "dynamic_content_variation",
+        "id": "457",
+        "locale": "fr",
+        "brand_id": null,
+        "text_content": "+33 1 23 45 67 89",
+        "json_blocks": null,
+        "intentionally_empty": false,
+        "created_at": 1663597223,
+        "updated_at": 1663597223
+      }
+    ],
+    "created_at": 1663597223,
+    "updated_at": 1663597300
+  }
+}

@@ -144,6 +144,9 @@ class Names(unittest.TestCase):
         self.assertEqual(generate.snake("HTTPServer-Config"), "http_server_config")
         self.assertEqual(generate.snake("v2 items"), "v2_items")
         self.assertEqual(generate.snake("2fa"), "n2fa")
+        self.assertEqual(generate.snake("ignoreAppointmentIDs"), "ignore_appointment_ids")
+        self.assertEqual(generate.snake("addonID"), "addon_id")
+        self.assertEqual(generate.snake("IDsList"), "i_ds_list")
         self.assertTrue(generate.is_snake(generate.snake("Some Weird--Name!")))
 
     def test_derived_name(self):
@@ -2961,6 +2964,48 @@ class LotC9A(unittest.TestCase):
         fields = operations["widget_create"]["input"]["fields"]["person"]["pipeline"][-1]["options"]["schema"]["fields"]
         # Exigé seulement ce que toutes les formes exigent
         self.assertEqual({name: bool(field.get("required")) for name, field in fields.items()}, {"name": True, "phone": False, "ref": False})
+
+    def test_merge_alternatives_all_reads_untyped_constraints(self):
+        """Formes sans type qui n'exigent ou ne décrivent que des propriétés de l'objet (Intercom)."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["person"] = {
+            "type": "object", "properties": {"email": {"type": "string"}, "role": {"type": "string"}},
+            "anyOf": [{"title": "Par adresse", "required": ["email"]}, {"required": ["role", "kind"], "properties": {"kind": {"type": "string"}}}]}
+        settings = SETTINGS.replace("[test]", '[inputs]\nmerge_alternatives = "all"\n\n[test]')
+        _, operations, _ = self.generated(spec, settings)
+        fields = operations["widget_create"]["input"]["fields"]["person"]["pipeline"][-1]["options"]["schema"]["fields"]
+        self.assertEqual({name: bool(field.get("required")) for name, field in fields.items()}, {"email": False, "role": False, "kind": False})
+        # Forme sans type d'un choix à qui rien ne dit qu'il est un objet : gardée libre
+        del spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["person"]["type"]
+        del spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["person"]["properties"]
+        _, operations, _ = self.generated(spec, settings)
+        self.assertEqual(operations["widget_create"]["input"]["fields"]["person"]["pipeline"][0]["rule"], "max_serialized_length")
+
+    def test_merge_alternatives_joins_the_values_of_every_form(self):
+        """Propriété décrite autrement par deux formes : valeurs admises et bornes réunies (Intercom)."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["person"] = {
+            "oneOf": [
+                {"type": "object", "required": ["type"], "properties": {
+                    "type": {"type": "string", "enum": ["user"]}, "kind": {"type": "string", "enum": ["a"]},
+                    "note": {"type": "string", "maxLength": 10, "pattern": "^a$"}, "value": {"type": "string"},
+                    "tags": {"type": "array", "items": {"type": "string", "enum": ["x"]}},
+                    "place": {"type": "object", "properties": {"city": {"type": "string"}}}}},
+                {"type": "object", "required": ["type"], "properties": {
+                    "type": {"type": "string", "enum": ["admin", "user"]}, "kind": {"enum": ["b"]},
+                    "note": {"type": "string", "maxLength": 20}, "value": {"type": "integer"},
+                    "tags": {"type": "array", "items": {"type": "string", "enum": ["y"]}},
+                    "place": {"type": "object", "properties": {"zip": {"type": "string"}}}}}]}
+        settings = SETTINGS.replace("[test]", '[inputs]\nmerge_alternatives = "all"\n\n[test]')
+        _, operations, _ = self.generated(spec, settings)
+        fields = operations["widget_create"]["input"]["fields"]["person"]["pipeline"][-1]["options"]["schema"]["fields"]
+        self.assertTrue(fields["type"]["required"])
+        self.assertEqual(fields["type"]["pipeline"][0]["options"]["allowed"], ["user", "admin"])
+        self.assertEqual(fields["kind"]["pipeline"][0]["options"]["allowed"], ["a", "b"])
+        self.assertEqual(fields["note"]["pipeline"], [{"rule": "required_string", "options": {"min_length": 1, "max_length": 20}}])
+        self.assertEqual(fields["value"]["pipeline"][0], {"rule": "allowed_types", "options": {"allowed_types": ["int", "string"]}})
+        self.assertIn('["x", "y"]', json.dumps(fields["tags"]))
+        self.assertEqual(set(fields["place"]["pipeline"][-1]["options"]["schema"]["fields"]), {"city", "zip"})
 
     def test_fixed_path_parameter_may_be_a_label_of_the_address(self):
         """[paths.fixed] (Twilio) : `{AccountSid}` remplacé par l'étiquette de l'adresse de base."""

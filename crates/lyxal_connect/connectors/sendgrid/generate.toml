@@ -1,0 +1,629 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur sendgrid (lot C10 a ; plan
+# §17.35). API v3 de Twilio SendGrid : envoi de courriels, activité, modèles, contacts et listes,
+# campagnes, expéditeurs, adresses écartées, statistiques, domaines authentifiés et réglages.
+# Descriptions OpenAPI 3.1 du dépôt public twilio/sendgrid-oai (licence MIT) : les 27 fichiers du
+# périmètre, recopiés avec le texte de la licence et réunis par le générateur (même hôte).
+#
+# Fichiers du dépôt hors du périmètre, non recopiés : clés d'API, sous-utilisateurs, coéquipiers,
+# connexion unique (SSO), comptes partenaires, accès par adresse IP et TLS imposé (sécurité du
+# compte) ; adresses IP d'envoi, DNS inverse ; webhooks (clé de vérification et secret OAuth) ;
+# intégrations (clé d'écriture d'un autre service) ; anciennes campagnes, anciens contacts,
+# expéditeurs et segments, remplacés par Marketing Campaigns.
+#
+# Région des États-Unis seule : api.eu.sendgrid.com est un autre hôte entier, sans forme commune
+# d'une seule étiquette (besoin signalé au plan).
+# Aucun déclencheur : l'Event Webhook est signé en ECDSA P-256, vérification que lyxal_crypto
+# n'offre pas (besoin signalé au plan §17.35).
+
+[connector]
+id = "sendgrid"
+version = "0.1.0"
+stability = "beta"
+categories = ["email", "marketing"]
+documentation = "https://www.twilio.com/docs/sendgrid/api-reference"
+base_url = "https://api.sendgrid.com"
+
+[source]
+path = "../../specs/sendgrid"
+url = "https://github.com/twilio/sendgrid-oai/tree/51a0dee5a218634f0775cdc589e3d728136674de/spec/json (27 fichiers, JSON resserré)"
+license = "MIT (texte recopié : specs/sendgrid/LICENSE)"
+
+# Clé d'API, en Bearer ; ses permissions se règlent chez SendGrid (403 sinon)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Débit propre à chaque point d'accès, rendu par les en-têtes X-RateLimit-* : débit prudent choisi ici
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Erreurs : { errors: [{ message, field, help }] }, sans code : le statut HTTP seul
+[errors]
+style = "http_status"
+
+[exclude]
+"POST /v3/whitelabel/dns/email" = "envoie par courriel les enregistrements DNS à une adresse choisie : partage hors de Lyxal"
+"POST /v3/whitelabel/domains/{domain_id}/subuser" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"DELETE /v3/whitelabel/domains/{domain_id}/subuser" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"POST /v3/whitelabel/domains/{domain_id}/subuser:add" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"POST /v3/whitelabel/domains/{id}/ips" = "adresses IP d'envoi : infrastructure du compte, hors du périmètre"
+"DELETE /v3/whitelabel/domains/{id}/ips/{ip}" = "adresses IP d'envoi : infrastructure du compte, hors du périmètre"
+"GET /v3/whitelabel/domains/subuser" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"DELETE /v3/whitelabel/domains/subuser" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"GET /v3/whitelabel/domains/subuser/all" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"POST /v3/whitelabel/links/{link_id}/subuser" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"GET /v3/whitelabel/links/subuser" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"DELETE /v3/whitelabel/links/subuser" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"POST /v3/messages/download" = "export par une adresse de téléchargement signée"
+"GET /v3/messages/download/{download_uuid}" = "export par une adresse de téléchargement signée"
+"PUT /v3/validations/email/jobs" = "rend une adresse et des en-têtes de dépôt signés, tout l'objet de l'opération"
+"POST /v3/marketing/contacts/exports" = "export par des adresses de téléchargement signées"
+"GET /v3/marketing/contacts/exports" = "export par des adresses de téléchargement signées"
+"GET /v3/marketing/contacts/exports/{id}" = "export par des adresses de téléchargement signées"
+"PUT /v3/marketing/contacts/imports" = "dépôt d'un fichier par une adresse et des en-têtes signés"
+"GET /v3/marketing/stats/automations/export" = "export en texte CSV sans taille bornée : les statistiques se lisent par les autres opérations"
+"GET /v3/marketing/stats/singlesends/export" = "export en texte CSV sans taille bornée : les statistiques se lisent par les autres opérations"
+"GET /v3/engagementquality/subusers/scores" = "réglage des sous-utilisateurs du compte (autre compte SendGrid) : hors du périmètre"
+"PUT /v3/user/email" = "identifiants de connexion au compte SendGrid (mot de passe en entrée ou identifiant de connexion)"
+"PUT /v3/user/password" = "identifiants de connexion au compte SendGrid (mot de passe en entrée ou identifiant de connexion)"
+"PUT /v3/user/username" = "identifiants de connexion au compte SendGrid (mot de passe en entrée ou identifiant de connexion)"
+"GET /v3/verified_senders/verify/{token}" = "jeton de vérification reçu par courriel, en entrée"
+
+[[services.pattern]]
+pattern = '^(?:GET /v3/messages|GET /v3/messages/\{msg_id\}|POST /v3/validations/email|GET /v3/validations/email/jobs|GET /v3/validations/email/jobs/\{job_id\}|GET /v3/logs/\{sg_message_id\}|POST /v3/logs|POST /v3/mail/batch|GET /v3/mail/batch/\{batch_id\}|POST /v3/mail/send|POST /v3/user/scheduled_sends|GET /v3/user/scheduled_sends|GET /v3/user/scheduled_sends/\{batch_id\}|PATCH /v3/user/scheduled_sends/\{batch_id\}|DELETE /v3/user/scheduled_sends/\{batch_id\})$'
+service = "mail"
+
+[[services.pattern]]
+pattern = '^(?:POST /v3/templates|GET /v3/templates|POST /v3/templates/\{template_id\}|GET /v3/templates/\{template_id\}|PATCH /v3/templates/\{template_id\}|DELETE /v3/templates/\{template_id\}|POST /v3/templates/\{template_id\}/versions|GET /v3/templates/\{template_id\}/versions/\{version_id\}|PATCH /v3/templates/\{template_id\}/versions/\{version_id\}|DELETE /v3/templates/\{template_id\}/versions/\{version_id\}|POST /v3/templates/\{template_id\}/versions/\{version_id\}/activate)$'
+service = "templates"
+
+[[services.pattern]]
+pattern = '^(?:POST /v3/designs|GET /v3/designs|POST /v3/designs/\{id\}|GET /v3/designs/\{id\}|PATCH /v3/designs/\{id\}|DELETE /v3/designs/\{id\}|GET /v3/designs/pre-builts|POST /v3/designs/pre-builts/\{id\}|GET /v3/designs/pre-builts/\{id\})$'
+service = "designs"
+
+[[services.pattern]]
+pattern = '^(?:PUT /v3/marketing/contacts|DELETE /v3/marketing/contacts|GET /v3/marketing/contacts|GET /v3/marketing/contacts/\{id\}|POST /v3/marketing/contacts/batch|DELETE /v3/marketing/contacts/\{contact_id\}/identifiers|GET /v3/marketing/contacts/count|GET /v3/marketing/contacts/imports/\{id\}|POST /v3/marketing/contacts/search|POST /v3/marketing/contacts/search/emails|POST /v3/marketing/contacts/search/identifiers/\{identifier_type\}|POST /v3/marketing/field_definitions|GET /v3/marketing/field_definitions|PATCH /v3/marketing/field_definitions/\{custom_field_id\}|DELETE /v3/marketing/field_definitions/\{custom_field_id\}|POST /v3/marketing/lists|GET /v3/marketing/lists|GET /v3/marketing/lists/\{id\}|PATCH /v3/marketing/lists/\{id\}|DELETE /v3/marketing/lists/\{id\}|DELETE /v3/marketing/lists/\{id\}/contacts|GET /v3/marketing/lists/\{id\}/contacts/count|POST /v3/marketing/segments/2\.0|GET /v3/marketing/segments/2\.0|PATCH /v3/marketing/segments/2\.0/\{segment_id\}|GET /v3/marketing/segments/2\.0/\{segment_id\}|DELETE /v3/marketing/segments/2\.0/\{segment_id\}|POST /v3/marketing/segments/2\.0/refresh/\{segment_id\})$'
+service = "contacts"
+
+[[services.pattern]]
+pattern = '^(?:POST /v3/marketing/senders|GET /v3/marketing/senders|GET /v3/marketing/senders/\{id\}|PATCH /v3/marketing/senders/\{id\}|DELETE /v3/marketing/senders/\{id\}|POST /v3/marketing/senders/\{id\}/resend_verification|POST /v3/verified_senders|GET /v3/verified_senders|PATCH /v3/verified_senders/\{id\}|DELETE /v3/verified_senders/\{id\}|GET /v3/verified_senders/domains|POST /v3/verified_senders/resend/\{id\}|GET /v3/verified_senders/steps_completed)$'
+service = "senders"
+
+[[services.pattern]]
+pattern = '^(?:POST /v3/marketing/singlesends|GET /v3/marketing/singlesends|DELETE /v3/marketing/singlesends|POST /v3/marketing/singlesends/\{id\}|PATCH /v3/marketing/singlesends/\{id\}|GET /v3/marketing/singlesends/\{id\}|DELETE /v3/marketing/singlesends/\{id\}|PUT /v3/marketing/singlesends/\{id\}/schedule|DELETE /v3/marketing/singlesends/\{id\}/schedule|GET /v3/marketing/singlesends/categories|POST /v3/marketing/singlesends/search|GET /v3/marketing/stats/automations|GET /v3/marketing/stats/automations/\{id\}|GET /v3/marketing/stats/automations/\{id\}/links|GET /v3/marketing/stats/singlesends|GET /v3/marketing/stats/singlesends/\{id\}|GET /v3/marketing/stats/singlesends/\{id\}/links|POST /v3/marketing/test/send_email)$'
+service = "singlesends"
+
+[[services.pattern]]
+pattern = '^(?:POST /v3/recipients/erasejob|POST /v3/asm/groups|GET /v3/asm/groups|GET /v3/asm/groups/\{group_id\}|PATCH /v3/asm/groups/\{group_id\}|DELETE /v3/asm/groups/\{group_id\}|POST /v3/asm/groups/\{group_id\}/suppressions|GET /v3/asm/groups/\{group_id\}/suppressions|DELETE /v3/asm/groups/\{group_id\}/suppressions/\{email\}|POST /v3/asm/groups/\{group_id\}/suppressions/search|GET /v3/asm/suppressions|GET /v3/asm/suppressions/\{email\}|GET /v3/suppression/blocks|DELETE /v3/suppression/blocks|GET /v3/suppression/blocks/\{email\}|DELETE /v3/suppression/blocks/\{email\}|GET /v3/suppression/bounces|DELETE /v3/suppression/bounces|GET /v3/suppression/bounces/\{email\}|DELETE /v3/suppression/bounces/\{email\}|GET /v3/suppression/bounces/classifications|GET /v3/suppression/bounces/classifications/\{classification\}|POST /v3/asm/suppressions/global|GET /v3/asm/suppressions/global/\{email\}|DELETE /v3/asm/suppressions/global/\{email\}|GET /v3/suppression/invalid_emails|DELETE /v3/suppression/invalid_emails|GET /v3/suppression/invalid_emails/\{email\}|DELETE /v3/suppression/invalid_emails/\{email\}|GET /v3/suppression/spam_reports|DELETE /v3/suppression/spam_reports|GET /v3/suppression/spam_reports/\{email\}|DELETE /v3/suppression/spam_reports/\{email\}|GET /v3/suppression/unsubscribes)$'
+service = "suppressions"
+
+[[services.pattern]]
+pattern = '^(?:GET /v3/engagementquality/scores|GET /v3/browsers/stats|GET /v3/categories|GET /v3/categories/stats|GET /v3/categories/stats/sums|GET /v3/clients/stats|GET /v3/clients/\{client_type\}/stats|GET /v3/devices/stats|GET /v3/geo/stats|GET /v3/mailbox_providers/stats|GET /v3/stats)$'
+service = "stats"
+
+[[services.pattern]]
+pattern = '^(?:GET /v3/whitelabel/domains|POST /v3/whitelabel/domains|GET /v3/whitelabel/domains/\{domain_id\}|PATCH /v3/whitelabel/domains/\{domain_id\}|DELETE /v3/whitelabel/domains/\{domain_id\}|POST /v3/whitelabel/domains/\{id\}/validate|GET /v3/whitelabel/domains/default|POST /v3/whitelabel/links|GET /v3/whitelabel/links|GET /v3/whitelabel/links/\{id\}|PATCH /v3/whitelabel/links/\{id\}|DELETE /v3/whitelabel/links/\{id\}|POST /v3/whitelabel/links/\{id\}/validate|GET /v3/whitelabel/links/default)$'
+service = "domains"
+
+[[services.pattern]]
+pattern = '^(?:POST /v3/alerts|GET /v3/alerts|GET /v3/alerts/\{alert_id\}|DELETE /v3/alerts/\{alert_id\}|PATCH /v3/alerts/\{alert_id\}|GET /v3/mail_settings|PATCH /v3/mail_settings/address_whitelist|GET /v3/mail_settings/address_whitelist|PATCH /v3/mail_settings/bounce_purge|GET /v3/mail_settings/bounce_purge|PATCH /v3/mail_settings/footer|GET /v3/mail_settings/footer|PATCH /v3/mail_settings/forward_bounce|GET /v3/mail_settings/forward_bounce|PATCH /v3/mail_settings/forward_spam|GET /v3/mail_settings/forward_spam|PATCH /v3/mail_settings/template|GET /v3/mail_settings/template|GET /v3/tracking_settings|GET /v3/tracking_settings/click|PATCH /v3/tracking_settings/click|GET /v3/tracking_settings/google_analytics|PATCH /v3/tracking_settings/google_analytics|GET /v3/tracking_settings/open|PATCH /v3/tracking_settings/open|GET /v3/tracking_settings/subscription|PATCH /v3/tracking_settings/subscription)$'
+service = "settings"
+
+[[services.pattern]]
+pattern = '^(?:GET /v3/scopes|GET /v3/user/account|GET /v3/user/credits|GET /v3/user/email|GET /v3/user/profile|PATCH /v3/user/profile|GET /v3/user/username)$'
+service = "account"
+
+[services.labels.mail]
+fr = "Envoi, activité et vérification d'adresses"
+en = "Sending, activity and address validation"
+
+[services.labels.templates]
+fr = "Modèles de courriel"
+en = "Email templates"
+
+[services.labels.designs]
+fr = "Maquettes"
+en = "Designs"
+
+[services.labels.contacts]
+fr = "Contacts, listes et segments"
+en = "Contacts, lists and segments"
+
+[services.labels.senders]
+fr = "Expéditeurs"
+en = "Senders"
+
+[services.labels.singlesends]
+fr = "Campagnes et leurs statistiques"
+en = "Single sends and their statistics"
+
+[services.labels.suppressions]
+fr = "Désabonnements et adresses écartées"
+en = "Suppressions"
+
+[services.labels.stats]
+fr = "Statistiques"
+en = "Statistics"
+
+[services.labels.domains]
+fr = "Domaines et liens authentifiés"
+en = "Domain authentication and link branding"
+
+[services.labels.settings]
+fr = "Réglages d'envoi et de suivi, alertes"
+en = "Mail and tracking settings, alerts"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[effects]
+"POST /v3/logs" = "read"
+"POST /v3/marketing/contacts/batch" = "read"
+"POST /v3/marketing/contacts/search" = "read"
+"POST /v3/marketing/contacts/search/emails" = "read"
+"POST /v3/marketing/contacts/search/identifiers/{identifier_type}" = "read"
+"POST /v3/marketing/singlesends/search" = "read"
+"POST /v3/asm/groups/{group_id}/suppressions/search" = "read"
+
+[inputs]
+# Action au nom d'un sous-utilisateur, et compression du corps : jamais offertes
+headers_omitted = ["on-behalf-of", "Content-Encoding", "Accept"]
+comma_lists = true
+# Pays et téléphone libres : adresse postale d'un expéditeur en toutes lettres
+plain = ["country", "phone"]
+# Pièce jointe d'un courriel, en Base64
+base64_content = ["content"]
+# Texte vide admis : il efface une ligne d'adresse ou un paramètre de suivi
+empty_strings = true
+# Champs personnalisés d'un contact : clés propres au compte (w1, e2…)
+free_objects = ["custom_fields"]
+
+# Corps d'un courriel (HTML ou texte), d'un modèle, d'une maquette et d'un pied de page
+[inputs.text_lengths]
+html_content = 1000000
+plain_content = 1000000
+value = 1000000
+test_data = 65536
+query_dsl = 65536
+
+# Résumé d'un ajout de contacts : adresse signée du fichier des erreurs
+[secrets]
+redact = ["errors_url"]
+
+# Page suivante : adresse complète de _metadata.next
+[pagination.operations]
+design_list = { style = "next_url", next = "/_metadata/next" }
+prebuilt_design_list = { style = "next_url", next = "/_metadata/next" }
+list_list = { style = "next_url", next = "/_metadata/next" }
+singlesend_list = { style = "next_url", next = "/_metadata/next" }
+singlesend_search = { style = "next_url", next = "/_metadata/next" }
+template_list = { style = "next_url", next = "/_metadata/next" }
+automation_stat_list = { style = "next_url", next = "/_metadata/next" }
+automation_stat_get = { style = "next_url", next = "/_metadata/next" }
+automation_link_stat_list = { style = "next_url", next = "/_metadata/next" }
+singlesend_stat_list = { style = "next_url", next = "/_metadata/next" }
+singlesend_stat_get = { style = "next_url", next = "/_metadata/next" }
+singlesend_link_stat_list = { style = "next_url", next = "/_metadata/next" }
+
+[output.operations]
+design_list = { pointer = "/result", key = "designs" }
+prebuilt_design_list = { pointer = "/result", key = "designs" }
+list_list = { pointer = "/result", key = "lists" }
+singlesend_list = { pointer = "/result", key = "singlesends" }
+singlesend_search = { pointer = "/result", key = "singlesends" }
+template_list = { pointer = "/result", key = "templates" }
+automation_stat_list = { pointer = "/results", key = "stats" }
+automation_stat_get = { pointer = "/results", key = "stats" }
+automation_link_stat_list = { pointer = "/results", key = "links" }
+singlesend_stat_list = { pointer = "/results", key = "stats" }
+singlesend_stat_get = { pointer = "/results", key = "stats" }
+singlesend_link_stat_list = { pointer = "/results", key = "links" }
+
+# Données effacées, ou campagne programmée ou envoyée à ses destinataires
+[writes]
+sensitive = ["recipient_erase", "singlesend_schedule"]
+
+[cases]
+auth = "bearer"
+
+[cases.input.segment_list]
+ids = ["5a6d1f3c-6a3b-4b1e-9d2f-1f0f6f4f7a10", "5a6d1f3c-6a3b-4b1e-9d2f-1f0f6f4f7a11"]
+no_parent_list_id = false
+
+[cases.input.singlesend_search]
+name = "printemps"
+status = ["draft", "scheduled"]
+categories = ["jardin", "outils"]
+page_size = 25
+
+# Personne et adresses d'exemple remplacées ; page suivante sur l'hôte de l'API
+[cases.replace]
+"cedric@fogowl.com" = "camille@exemple.test"
+"fogowl.com" = "exemple.test"
+"https://a/" = "https://api.sendgrid.com/v3/exemple/"
+
+[test]
+operation = "scope_list"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_credit_get = "Lire le crédit d'envoi du compte"
+account_email_get = "Lire l'adresse du compte"
+account_get = "Lire le type et la réputation du compte"
+account_profile_get = "Lire le profil du compte"
+account_profile_update = "Modifier le profil du compte"
+account_username_get = "Lire l'identifiant du compte"
+alert_create = "Créer une alerte"
+alert_delete = "Supprimer une alerte"
+alert_get = "Lire une alerte"
+alert_list = "Lister les alertes"
+alert_update = "Modifier une alerte"
+automation_link_stat_list = "Lister les clics d'une automatisation"
+automation_stat_get = "Lire les statistiques d'une automatisation"
+automation_stat_list = "Lister les statistiques des automatisations"
+block_bulk_delete = "Supprimer plusieurs blocages"
+block_delete = "Supprimer le blocage d'une adresse"
+block_get = "Lire le blocage d'une adresse"
+block_list = "Lister les blocages"
+bounce_bulk_delete = "Supprimer plusieurs rejets"
+bounce_classification_get = "Lire les rejets d'une cause par domaine"
+bounce_classification_list = "Lister les rejets par cause"
+bounce_delete = "Supprimer le rejet d'une adresse"
+bounce_get = "Lire le rejet d'une adresse"
+bounce_list = "Lister les rejets"
+branded_link_create = "Demander un domaine de liens"
+branded_link_default_get = "Lire le domaine de liens par défaut"
+branded_link_delete = "Supprimer un domaine de liens"
+branded_link_get = "Lire un domaine de liens"
+branded_link_list = "Lister les domaines de liens"
+branded_link_update = "Modifier un domaine de liens"
+branded_link_validate = "Vérifier un domaine de liens"
+browser_stat_list = "Lister les statistiques par navigateur"
+category_list = "Lister les catégories"
+category_stat_list = "Lister les statistiques par catégorie"
+category_stat_sum_list = "Lister les totaux par catégorie"
+client_stat_get = "Lire les statistiques d'un type de logiciel de courriel"
+client_stat_list = "Lister les statistiques par logiciel de courriel"
+contact_batch_get = "Lire des contacts par leurs identifiants"
+contact_count = "Compter les contacts"
+contact_delete = "Supprimer des contacts"
+contact_get = "Lire un contact"
+contact_identifier_delete = "Supprimer un identifiant d'un contact"
+contact_import_get = "Lire l'état d'un ajout de contacts"
+contact_sample_list = "Lire les 50 derniers contacts"
+contact_search = "Chercher des contacts"
+contact_search_by_email = "Trouver des contacts par leurs adresses"
+contact_search_by_identifier = "Trouver des contacts par un identifiant"
+contact_upsert = "Ajouter ou modifier des contacts (tâche de fond)"
+custom_field_create = "Créer un champ personnalisé"
+custom_field_delete = "Supprimer un champ personnalisé"
+custom_field_list = "Lister les champs personnalisés"
+custom_field_update = "Modifier un champ personnalisé"
+design_create = "Créer une maquette"
+design_delete = "Supprimer une maquette"
+design_duplicate = "Dupliquer une maquette"
+design_get = "Lire une maquette"
+design_list = "Lister les maquettes"
+design_update = "Modifier une maquette"
+device_stat_list = "Lister les statistiques par appareil"
+domain_create = "Demander l'authentification d'un domaine"
+domain_default_get = "Lire le domaine authentifié par défaut"
+domain_delete = "Supprimer un domaine authentifié"
+domain_get = "Lire un domaine authentifié"
+domain_list = "Lister les domaines authentifiés"
+domain_update = "Modifier un domaine authentifié"
+domain_validate = "Vérifier l'authentification d'un domaine"
+email_send = "Envoyer un courriel"
+email_validate = "Vérifier une adresse électronique"
+email_validation_job_get = "Lire une vérification d'adresses en nombre"
+email_validation_job_list = "Lister les vérifications d'adresses en nombre"
+engagement_score_list = "Lister les notes de qualité d'engagement"
+geo_stat_list = "Lister les statistiques par pays"
+global_stat_list = "Lister les statistiques générales"
+global_unsubscribe_create = "Désabonner des adresses de tous les courriels"
+global_unsubscribe_delete = "Lever le désabonnement général d'une adresse"
+global_unsubscribe_get = "Lire le désabonnement général d'une adresse"
+global_unsubscribe_list = "Lister les désabonnements généraux"
+invalid_email_bulk_delete = "Supprimer plusieurs adresses invalides"
+invalid_email_delete = "Supprimer une adresse invalide"
+invalid_email_get = "Lire une adresse invalide"
+invalid_email_list = "Lister les adresses invalides"
+list_contact_count = "Compter les contacts d'une liste"
+list_contact_remove = "Retirer des contacts d'une liste"
+list_create = "Créer une liste de contacts"
+list_delete = "Supprimer une liste de contacts"
+list_get = "Lire une liste de contacts"
+list_list = "Lister les listes de contacts"
+list_update = "Modifier une liste de contacts"
+log_get = "Lire le journal d'un message"
+log_search = "Chercher dans le journal des messages"
+mail_batch_create = "Créer un identifiant de lot d'envoi"
+mail_batch_get = "Vérifier un identifiant de lot d'envoi"
+mail_setting_address_allowlist_get = "Lire les adresses jamais écartées"
+mail_setting_address_allowlist_update = "Modifier les adresses jamais écartées"
+mail_setting_bounce_purge_get = "Lire la purge des rejets"
+mail_setting_bounce_purge_update = "Modifier la purge des rejets"
+mail_setting_footer_get = "Lire le pied de page des courriels"
+mail_setting_footer_update = "Modifier le pied de page des courriels"
+mail_setting_forward_bounce_get = "Lire le transfert des rejets"
+mail_setting_forward_bounce_update = "Modifier le transfert des rejets"
+mail_setting_forward_spam_get = "Lire le transfert des plaintes"
+mail_setting_forward_spam_update = "Modifier le transfert des plaintes"
+mail_setting_list = "Lister les réglages d'envoi"
+mail_setting_template_get = "Lire l'ancien modèle général"
+mail_setting_template_update = "Modifier l'ancien modèle général"
+mailbox_provider_stat_list = "Lister les statistiques par messagerie"
+marketing_test_send = "Envoyer un courriel d'essai"
+message_get = "Lire l'activité d'un message"
+message_list = "Chercher les messages envoyés"
+prebuilt_design_duplicate = "Dupliquer une maquette de SendGrid"
+prebuilt_design_get = "Lire une maquette de SendGrid"
+prebuilt_design_list = "Lister les maquettes de SendGrid"
+recipient_erase = "Effacer les données personnelles de destinataires"
+scheduled_send_create = "Suspendre ou annuler un lot d'envoi programmé"
+scheduled_send_delete = "Lever la suspension d'un lot d'envoi"
+scheduled_send_get = "Lire l'état d'un lot suspendu ou annulé"
+scheduled_send_list = "Lister les lots suspendus ou annulés"
+scheduled_send_update = "Modifier la suspension d'un lot d'envoi"
+scope_list = "Lister les permissions de la clé d'API"
+segment_create = "Créer un segment"
+segment_delete = "Supprimer un segment"
+segment_get = "Lire un segment"
+segment_list = "Lister les segments"
+segment_refresh = "Recalculer un segment"
+segment_update = "Modifier un segment"
+sender_create = "Créer un expéditeur de campagnes"
+sender_delete = "Supprimer un expéditeur de campagnes"
+sender_get = "Lire un expéditeur de campagnes"
+sender_list = "Lister les expéditeurs de campagnes"
+sender_update = "Modifier un expéditeur de campagnes"
+sender_verification_resend = "Renvoyer la vérification d'un expéditeur de campagnes"
+singlesend_bulk_delete = "Supprimer plusieurs campagnes"
+singlesend_category_list = "Lister les catégories de campagnes"
+singlesend_create = "Créer une campagne"
+singlesend_delete = "Supprimer une campagne"
+singlesend_duplicate = "Dupliquer une campagne"
+singlesend_get = "Lire une campagne"
+singlesend_link_stat_list = "Lister les clics d'une campagne"
+singlesend_list = "Lister les campagnes"
+singlesend_schedule = "Programmer ou envoyer une campagne"
+singlesend_search = "Chercher des campagnes"
+singlesend_stat_get = "Lire les statistiques d'une campagne"
+singlesend_stat_list = "Lister les statistiques des campagnes"
+singlesend_unschedule = "Annuler la programmation d'une campagne"
+singlesend_update = "Modifier une campagne"
+spam_report_bulk_delete = "Supprimer plusieurs plaintes"
+spam_report_delete = "Supprimer la plainte d'une adresse"
+spam_report_get = "Lire la plainte d'une adresse"
+spam_report_list = "Lister les plaintes"
+template_create = "Créer un modèle de courriel"
+template_delete = "Supprimer un modèle de courriel"
+template_duplicate = "Dupliquer un modèle de courriel"
+template_get = "Lire un modèle de courriel"
+template_list = "Lister les modèles de courriel"
+template_update = "Modifier un modèle de courriel"
+template_version_activate = "Activer une version de modèle"
+template_version_create = "Créer une version de modèle"
+template_version_delete = "Supprimer une version de modèle"
+template_version_get = "Lire une version de modèle"
+template_version_update = "Modifier une version de modèle"
+tracking_setting_click_get = "Lire le suivi des clics"
+tracking_setting_click_update = "Modifier le suivi des clics"
+tracking_setting_google_analytics_get = "Lire le suivi Google Analytics"
+tracking_setting_google_analytics_update = "Modifier le suivi Google Analytics"
+tracking_setting_list = "Lister les réglages de suivi"
+tracking_setting_open_get = "Lire le suivi des ouvertures"
+tracking_setting_open_update = "Modifier le suivi des ouvertures"
+tracking_setting_subscription_get = "Lire le suivi des désabonnements"
+tracking_setting_subscription_update = "Modifier le suivi des désabonnements"
+unsubscribe_get = "Lire les désabonnements d'une adresse"
+unsubscribe_group_address_add = "Ajouter des adresses à un groupe de désabonnement"
+unsubscribe_group_address_delete = "Retirer une adresse d'un groupe de désabonnement"
+unsubscribe_group_address_list = "Lister les adresses d'un groupe de désabonnement"
+unsubscribe_group_address_search = "Chercher des adresses dans un groupe de désabonnement"
+unsubscribe_group_create = "Créer un groupe de désabonnement"
+unsubscribe_group_delete = "Supprimer un groupe de désabonnement"
+unsubscribe_group_get = "Lire un groupe de désabonnement"
+unsubscribe_group_list = "Lister les groupes de désabonnement"
+unsubscribe_group_update = "Modifier un groupe de désabonnement"
+unsubscribe_list = "Lister les désabonnements de tous les groupes"
+verified_sender_create = "Demander la vérification d'un expéditeur"
+verified_sender_delete = "Supprimer un expéditeur vérifié"
+verified_sender_domain_list = "Lister les domaines à politique DMARC stricte"
+verified_sender_list = "Lister les expéditeurs vérifiés"
+verified_sender_resend = "Renvoyer la demande de vérification d'un expéditeur"
+verified_sender_step_get = "Lire les vérifications d'expédition faites"
+verified_sender_update = "Modifier un expéditeur vérifié"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v3/alerts/{alert_id}" = "alert_delete"
+"DELETE /v3/asm/groups/{group_id}" = "unsubscribe_group_delete"
+"DELETE /v3/asm/groups/{group_id}/suppressions/{email}" = "unsubscribe_group_address_delete"
+"DELETE /v3/asm/suppressions/global/{email}" = "global_unsubscribe_delete"
+"DELETE /v3/designs/{id}" = "design_delete"
+"DELETE /v3/marketing/contacts" = "contact_delete"
+"DELETE /v3/marketing/contacts/{contact_id}/identifiers" = "contact_identifier_delete"
+"DELETE /v3/marketing/field_definitions/{custom_field_id}" = "custom_field_delete"
+"DELETE /v3/marketing/lists/{id}" = "list_delete"
+"DELETE /v3/marketing/lists/{id}/contacts" = "list_contact_remove"
+"DELETE /v3/marketing/segments/2.0/{segment_id}" = "segment_delete"
+"DELETE /v3/marketing/senders/{id}" = "sender_delete"
+"DELETE /v3/marketing/singlesends" = "singlesend_bulk_delete"
+"DELETE /v3/marketing/singlesends/{id}" = "singlesend_delete"
+"DELETE /v3/marketing/singlesends/{id}/schedule" = "singlesend_unschedule"
+"DELETE /v3/suppression/blocks" = "block_bulk_delete"
+"DELETE /v3/suppression/blocks/{email}" = "block_delete"
+"DELETE /v3/suppression/bounces" = "bounce_bulk_delete"
+"DELETE /v3/suppression/bounces/{email}" = "bounce_delete"
+"DELETE /v3/suppression/invalid_emails" = "invalid_email_bulk_delete"
+"DELETE /v3/suppression/invalid_emails/{email}" = "invalid_email_delete"
+"DELETE /v3/suppression/spam_reports" = "spam_report_bulk_delete"
+"DELETE /v3/suppression/spam_reports/{email}" = "spam_report_delete"
+"DELETE /v3/templates/{template_id}" = "template_delete"
+"DELETE /v3/templates/{template_id}/versions/{version_id}" = "template_version_delete"
+"DELETE /v3/user/scheduled_sends/{batch_id}" = "scheduled_send_delete"
+"DELETE /v3/verified_senders/{id}" = "verified_sender_delete"
+"DELETE /v3/whitelabel/domains/{domain_id}" = "domain_delete"
+"DELETE /v3/whitelabel/links/{id}" = "branded_link_delete"
+"GET /v3/alerts" = "alert_list"
+"GET /v3/alerts/{alert_id}" = "alert_get"
+"GET /v3/asm/groups" = "unsubscribe_group_list"
+"GET /v3/asm/groups/{group_id}" = "unsubscribe_group_get"
+"GET /v3/asm/groups/{group_id}/suppressions" = "unsubscribe_group_address_list"
+"GET /v3/asm/suppressions" = "unsubscribe_list"
+"GET /v3/asm/suppressions/global/{email}" = "global_unsubscribe_get"
+"GET /v3/asm/suppressions/{email}" = "unsubscribe_get"
+"GET /v3/browsers/stats" = "browser_stat_list"
+"GET /v3/categories" = "category_list"
+"GET /v3/categories/stats" = "category_stat_list"
+"GET /v3/categories/stats/sums" = "category_stat_sum_list"
+"GET /v3/clients/stats" = "client_stat_list"
+"GET /v3/clients/{client_type}/stats" = "client_stat_get"
+"GET /v3/designs" = "design_list"
+"GET /v3/designs/pre-builts" = "prebuilt_design_list"
+"GET /v3/designs/pre-builts/{id}" = "prebuilt_design_get"
+"GET /v3/designs/{id}" = "design_get"
+"GET /v3/devices/stats" = "device_stat_list"
+"GET /v3/engagementquality/scores" = "engagement_score_list"
+"GET /v3/geo/stats" = "geo_stat_list"
+"GET /v3/logs/{sg_message_id}" = "log_get"
+"GET /v3/mail/batch/{batch_id}" = "mail_batch_get"
+"GET /v3/mail_settings" = "mail_setting_list"
+"GET /v3/mail_settings/address_whitelist" = "mail_setting_address_allowlist_get"
+"GET /v3/mail_settings/bounce_purge" = "mail_setting_bounce_purge_get"
+"GET /v3/mail_settings/footer" = "mail_setting_footer_get"
+"GET /v3/mail_settings/forward_bounce" = "mail_setting_forward_bounce_get"
+"GET /v3/mail_settings/forward_spam" = "mail_setting_forward_spam_get"
+"GET /v3/mail_settings/template" = "mail_setting_template_get"
+"GET /v3/mailbox_providers/stats" = "mailbox_provider_stat_list"
+"GET /v3/marketing/contacts" = "contact_sample_list"
+"GET /v3/marketing/contacts/count" = "contact_count"
+"GET /v3/marketing/contacts/imports/{id}" = "contact_import_get"
+"GET /v3/marketing/contacts/{id}" = "contact_get"
+"GET /v3/marketing/field_definitions" = "custom_field_list"
+"GET /v3/marketing/lists" = "list_list"
+"GET /v3/marketing/lists/{id}" = "list_get"
+"GET /v3/marketing/lists/{id}/contacts/count" = "list_contact_count"
+"GET /v3/marketing/segments/2.0" = "segment_list"
+"GET /v3/marketing/segments/2.0/{segment_id}" = "segment_get"
+"GET /v3/marketing/senders" = "sender_list"
+"GET /v3/marketing/senders/{id}" = "sender_get"
+"GET /v3/marketing/singlesends" = "singlesend_list"
+"GET /v3/marketing/singlesends/categories" = "singlesend_category_list"
+"GET /v3/marketing/singlesends/{id}" = "singlesend_get"
+"GET /v3/marketing/stats/automations" = "automation_stat_list"
+"GET /v3/marketing/stats/automations/{id}" = "automation_stat_get"
+"GET /v3/marketing/stats/automations/{id}/links" = "automation_link_stat_list"
+"GET /v3/marketing/stats/singlesends" = "singlesend_stat_list"
+"GET /v3/marketing/stats/singlesends/{id}" = "singlesend_stat_get"
+"GET /v3/marketing/stats/singlesends/{id}/links" = "singlesend_link_stat_list"
+"GET /v3/messages" = "message_list"
+"GET /v3/messages/{msg_id}" = "message_get"
+"GET /v3/scopes" = "scope_list"
+"GET /v3/stats" = "global_stat_list"
+"GET /v3/suppression/blocks" = "block_list"
+"GET /v3/suppression/blocks/{email}" = "block_get"
+"GET /v3/suppression/bounces" = "bounce_list"
+"GET /v3/suppression/bounces/classifications" = "bounce_classification_list"
+"GET /v3/suppression/bounces/classifications/{classification}" = "bounce_classification_get"
+"GET /v3/suppression/bounces/{email}" = "bounce_get"
+"GET /v3/suppression/invalid_emails" = "invalid_email_list"
+"GET /v3/suppression/invalid_emails/{email}" = "invalid_email_get"
+"GET /v3/suppression/spam_reports" = "spam_report_list"
+"GET /v3/suppression/spam_reports/{email}" = "spam_report_get"
+"GET /v3/suppression/unsubscribes" = "global_unsubscribe_list"
+"GET /v3/templates" = "template_list"
+"GET /v3/templates/{template_id}" = "template_get"
+"GET /v3/templates/{template_id}/versions/{version_id}" = "template_version_get"
+"GET /v3/tracking_settings" = "tracking_setting_list"
+"GET /v3/tracking_settings/click" = "tracking_setting_click_get"
+"GET /v3/tracking_settings/google_analytics" = "tracking_setting_google_analytics_get"
+"GET /v3/tracking_settings/open" = "tracking_setting_open_get"
+"GET /v3/tracking_settings/subscription" = "tracking_setting_subscription_get"
+"GET /v3/user/account" = "account_get"
+"GET /v3/user/credits" = "account_credit_get"
+"GET /v3/user/email" = "account_email_get"
+"GET /v3/user/profile" = "account_profile_get"
+"GET /v3/user/scheduled_sends" = "scheduled_send_list"
+"GET /v3/user/scheduled_sends/{batch_id}" = "scheduled_send_get"
+"GET /v3/user/username" = "account_username_get"
+"GET /v3/validations/email/jobs" = "email_validation_job_list"
+"GET /v3/validations/email/jobs/{job_id}" = "email_validation_job_get"
+"GET /v3/verified_senders" = "verified_sender_list"
+"GET /v3/verified_senders/domains" = "verified_sender_domain_list"
+"GET /v3/verified_senders/steps_completed" = "verified_sender_step_get"
+"GET /v3/whitelabel/domains" = "domain_list"
+"GET /v3/whitelabel/domains/default" = "domain_default_get"
+"GET /v3/whitelabel/domains/{domain_id}" = "domain_get"
+"GET /v3/whitelabel/links" = "branded_link_list"
+"GET /v3/whitelabel/links/default" = "branded_link_default_get"
+"GET /v3/whitelabel/links/{id}" = "branded_link_get"
+"PATCH /v3/alerts/{alert_id}" = "alert_update"
+"PATCH /v3/asm/groups/{group_id}" = "unsubscribe_group_update"
+"PATCH /v3/designs/{id}" = "design_update"
+"PATCH /v3/mail_settings/address_whitelist" = "mail_setting_address_allowlist_update"
+"PATCH /v3/mail_settings/bounce_purge" = "mail_setting_bounce_purge_update"
+"PATCH /v3/mail_settings/footer" = "mail_setting_footer_update"
+"PATCH /v3/mail_settings/forward_bounce" = "mail_setting_forward_bounce_update"
+"PATCH /v3/mail_settings/forward_spam" = "mail_setting_forward_spam_update"
+"PATCH /v3/mail_settings/template" = "mail_setting_template_update"
+"PATCH /v3/marketing/field_definitions/{custom_field_id}" = "custom_field_update"
+"PATCH /v3/marketing/lists/{id}" = "list_update"
+"PATCH /v3/marketing/segments/2.0/{segment_id}" = "segment_update"
+"PATCH /v3/marketing/senders/{id}" = "sender_update"
+"PATCH /v3/marketing/singlesends/{id}" = "singlesend_update"
+"PATCH /v3/templates/{template_id}" = "template_update"
+"PATCH /v3/templates/{template_id}/versions/{version_id}" = "template_version_update"
+"PATCH /v3/tracking_settings/click" = "tracking_setting_click_update"
+"PATCH /v3/tracking_settings/google_analytics" = "tracking_setting_google_analytics_update"
+"PATCH /v3/tracking_settings/open" = "tracking_setting_open_update"
+"PATCH /v3/tracking_settings/subscription" = "tracking_setting_subscription_update"
+"PATCH /v3/user/profile" = "account_profile_update"
+"PATCH /v3/user/scheduled_sends/{batch_id}" = "scheduled_send_update"
+"PATCH /v3/verified_senders/{id}" = "verified_sender_update"
+"PATCH /v3/whitelabel/domains/{domain_id}" = "domain_update"
+"PATCH /v3/whitelabel/links/{id}" = "branded_link_update"
+"POST /v3/alerts" = "alert_create"
+"POST /v3/asm/groups" = "unsubscribe_group_create"
+"POST /v3/asm/groups/{group_id}/suppressions" = "unsubscribe_group_address_add"
+"POST /v3/asm/groups/{group_id}/suppressions/search" = "unsubscribe_group_address_search"
+"POST /v3/asm/suppressions/global" = "global_unsubscribe_create"
+"POST /v3/designs" = "design_create"
+"POST /v3/designs/pre-builts/{id}" = "prebuilt_design_duplicate"
+"POST /v3/designs/{id}" = "design_duplicate"
+"POST /v3/logs" = "log_search"
+"POST /v3/mail/batch" = "mail_batch_create"
+"POST /v3/mail/send" = "email_send"
+"POST /v3/marketing/contacts/batch" = "contact_batch_get"
+"POST /v3/marketing/contacts/search" = "contact_search"
+"POST /v3/marketing/contacts/search/emails" = "contact_search_by_email"
+"POST /v3/marketing/contacts/search/identifiers/{identifier_type}" = "contact_search_by_identifier"
+"POST /v3/marketing/field_definitions" = "custom_field_create"
+"POST /v3/marketing/lists" = "list_create"
+"POST /v3/marketing/segments/2.0" = "segment_create"
+"POST /v3/marketing/segments/2.0/refresh/{segment_id}" = "segment_refresh"
+"POST /v3/marketing/senders" = "sender_create"
+"POST /v3/marketing/senders/{id}/resend_verification" = "sender_verification_resend"
+"POST /v3/marketing/singlesends" = "singlesend_create"
+"POST /v3/marketing/singlesends/search" = "singlesend_search"
+"POST /v3/marketing/singlesends/{id}" = "singlesend_duplicate"
+"POST /v3/marketing/test/send_email" = "marketing_test_send"
+"POST /v3/recipients/erasejob" = "recipient_erase"
+"POST /v3/templates" = "template_create"
+"POST /v3/templates/{template_id}" = "template_duplicate"
+"POST /v3/templates/{template_id}/versions" = "template_version_create"
+"POST /v3/templates/{template_id}/versions/{version_id}/activate" = "template_version_activate"
+"POST /v3/user/scheduled_sends" = "scheduled_send_create"
+"POST /v3/validations/email" = "email_validate"
+"POST /v3/verified_senders" = "verified_sender_create"
+"POST /v3/verified_senders/resend/{id}" = "verified_sender_resend"
+"POST /v3/whitelabel/domains" = "domain_create"
+"POST /v3/whitelabel/domains/{id}/validate" = "domain_validate"
+"POST /v3/whitelabel/links" = "branded_link_create"
+"POST /v3/whitelabel/links/{id}/validate" = "branded_link_validate"
+"PUT /v3/marketing/contacts" = "contact_upsert"
+"PUT /v3/marketing/singlesends/{id}/schedule" = "singlesend_schedule"

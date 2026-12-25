@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query ExternalUsers($after: String, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  externalUsers(after: $after, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt avatarUrl createdAt displayName email id lastSeen name updatedAt }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "ExternalUsers"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "externalUsers": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "avatarUrl": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "displayName": "exemple",
+              "email": "exemple",
+              "id": "id-1",
+              "lastSeen": "2026-01-15T10:00:00Z",
+              "name": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "external_users": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "avatarUrl": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "displayName": "exemple",
+        "email": "exemple",
+        "id": "id-1",
+        "lastSeen": "2026-01-15T10:00:00Z",
+        "name": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

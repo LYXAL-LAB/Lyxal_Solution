@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "root_readwrite"
+  ],
+  "input": {
+    "box_version": "2026.0",
+    "content": "# My note\\n\\nHello from Markdown.",
+    "content_format": "markdown",
+    "parent": {
+      "type": "folder",
+      "id": "42037322"
+    },
+    "name": "Quarterly plan"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/notes/convert",
+    "query": {},
+    "body_json": {
+      "content": "# My note\\n\\nHello from Markdown.",
+      "content_format": "markdown",
+      "parent": {
+        "type": "folder",
+        "id": "42037322"
+      },
+      "name": "Quarterly plan"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "box-version": "2026.0",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "file",
+      "id": "1234567890"
+    }
+  },
+  "output": {
+    "type": "file",
+    "id": "1234567890"
+  }
+}

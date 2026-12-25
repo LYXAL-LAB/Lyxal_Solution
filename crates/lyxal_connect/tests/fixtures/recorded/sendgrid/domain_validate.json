@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/whitelabel/domains/1/validate",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "valid": true,
+      "validation_results": {
+        "mail_cname": {
+          "valid": false,
+          "reason": "Expected your MX record to be \"mx.sendgrid.net\" but found \"example.com\"."
+        },
+        "dkim1": {
+          "valid": true,
+          "reason": null
+        },
+        "dkim2": {
+          "valid": true,
+          "reason": null
+        },
+        "spf": {
+          "valid": true,
+          "reason": null
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 1,
+    "valid": true,
+    "validation_results": {
+      "mail_cname": {
+        "valid": false,
+        "reason": "Expected your MX record to be \"mx.sendgrid.net\" but found \"example.com\"."
+      },
+      "dkim1": {
+        "valid": true,
+        "reason": null
+      },
+      "dkim2": {
+        "valid": true,
+        "reason": null
+      },
+      "spf": {
+        "valid": true,
+        "reason": null
+      }
+    }
+  }
+}

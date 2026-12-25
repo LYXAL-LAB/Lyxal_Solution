@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/suppression/invalid_emails",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "created": 1449953655,
+        "email": "user1@example.com",
+        "reason": "Mail domain mentioned in email address is unknown"
+      },
+      {
+        "created": 1449939373,
+        "email": "user2@example.com",
+        "reason": "Mail domain mentioned in email address is unknown"
+      }
+    ]
+  },
+  "output": [
+    {
+      "created": 1449953655,
+      "email": "user1@example.com",
+      "reason": "Mail domain mentioned in email address is unknown"
+    },
+    {
+      "created": 1449939373,
+      "email": "user2@example.com",
+      "reason": "Mail domain mentioned in email address is unknown"
+    }
+  ],
+  "next": {
+    "offset": 2
+  }
+}

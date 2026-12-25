@@ -1,0 +1,104 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query InitiativeUpdates($after: String, $filter: InitiativeUpdateFilter, $first: Int, $includeArchived: Boolean, $orderBy: PaginationOrderBy) {\n  initiativeUpdates(after: $after, filter: $filter, first: $first, includeArchived: $includeArchived, orderBy: $orderBy) {\n    nodes { archivedAt body commentCount createdAt diff diffMarkdown editedAt health id initiative { id } isDiffHidden isStale reactionData reactions { id } slugId updatedAt url user { id } }\n    pageInfo { endCursor hasNextPage hasPreviousPage startCursor }\n  }\n}",
+      "variables": {
+        "first": 50
+      },
+      "operationName": "InitiativeUpdates"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "initiativeUpdates": {
+          "nodes": [
+            {
+              "archivedAt": "2026-01-15T10:00:00Z",
+              "body": "exemple",
+              "commentCount": 1,
+              "createdAt": "2026-01-15T10:00:00Z",
+              "diff": "exemple",
+              "diffMarkdown": "exemple",
+              "editedAt": "2026-01-15T10:00:00Z",
+              "health": "atRisk",
+              "id": "id-1",
+              "initiative": {
+                "id": "id-1"
+              },
+              "isDiffHidden": false,
+              "isStale": false,
+              "reactionData": "exemple",
+              "reactions": [
+                {
+                  "id": "id-1"
+                }
+              ],
+              "slugId": "exemple",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "url": "exemple",
+              "user": {
+                "id": "id-1"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "exemple",
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "initiative_updates": [
+      {
+        "archivedAt": "2026-01-15T10:00:00Z",
+        "body": "exemple",
+        "commentCount": 1,
+        "createdAt": "2026-01-15T10:00:00Z",
+        "diff": "exemple",
+        "diffMarkdown": "exemple",
+        "editedAt": "2026-01-15T10:00:00Z",
+        "health": "atRisk",
+        "id": "id-1",
+        "initiative": {
+          "id": "id-1"
+        },
+        "isDiffHidden": false,
+        "isStale": false,
+        "reactionData": "exemple",
+        "reactions": [
+          {
+            "id": "id-1"
+          }
+        ],
+        "slugId": "exemple",
+        "updatedAt": "2026-01-15T10:00:00Z",
+        "url": "exemple",
+        "user": {
+          "id": "id-1"
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

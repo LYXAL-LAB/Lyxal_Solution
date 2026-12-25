@@ -17,7 +17,7 @@
         AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 122
         AND $pkg.header.test.operation = "user_whoami" AND $pkg.header.whoami.operation = "user_whoami"
         AND ($op("user_whoami")).functions == { request: true, response: true } AND ($op("user_whoami")).http IS NONE
-        AND $pkg.header.auth.kind == ["basic", "bearer", "oauth2_code"] AND $pkg.header.auth[2].pkce = "S256" AND $pkg.header.auth[2].default_scopes == ["users:read"]
+        AND $pkg.header.auth.kind == ["basic", "bearer", "oauth2_code"] AND $pkg.header.auth[2].pkce = "S256" AND $pkg.header.auth[2].default_scopes == ["users:read"] AND $pkg.header.auth[2].offered_scopes == []
         AND $pkg.header.base_url = "https://{subdomain}.zendesk.com" AND $pkg.header.address_labels.subdomain.source = "config"
         AND $pkg.header.hosts == { exact: [], suffixes: ["zendesk.com"] } AND !$pkg.header.triggers
         -- Pièces jointes et enregistrements ouverts sans connexion, HTML qui en porte l'adresse

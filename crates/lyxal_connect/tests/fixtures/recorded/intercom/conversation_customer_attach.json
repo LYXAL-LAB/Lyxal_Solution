@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "conversation_id": "123",
+    "admin_id": "991267731",
+    "customer": {
+      "intercom_user_id": "6762f19b1bb69f9f2193bbd4"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/conversations/123/customers",
+    "query": {},
+    "body_json": {
+      "admin_id": "991267731",
+      "customer": {
+        "intercom_user_id": "6762f19b1bb69f9f2193bbd4"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "customers": [
+        {
+          "type": "user",
+          "id": "6762f19b1bb69f9f2193bbd4"
+        }
+      ]
+    }
+  },
+  "output": {
+    "customers": [
+      {
+        "type": "user",
+        "id": "6762f19b1bb69f9f2193bbd4"
+      }
+    ]
+  }
+}

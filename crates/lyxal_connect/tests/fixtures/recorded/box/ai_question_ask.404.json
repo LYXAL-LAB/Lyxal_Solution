@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "ai.readwrite"
+  ],
+  "input": {
+    "mode": "multiple_item_qa",
+    "prompt": "What is the value provided by public APIs based on this document?",
+    "items": [
+      {
+        "id": "123",
+        "type": "file",
+        "content": "This is file content."
+      }
+    ],
+    "include_citations": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2.0/ai/ask",
+    "query": {},
+    "body_json": {
+      "mode": "multiple_item_qa",
+      "prompt": "What is the value provided by public APIs based on this document?",
+      "items": [
+        {
+          "id": "123",
+          "type": "file",
+          "content": "This is file content."
+        }
+      ],
+      "include_citations": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

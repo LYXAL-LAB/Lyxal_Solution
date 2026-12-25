@@ -1,0 +1,1577 @@
+{
+  "operations": [
+    {
+      "id": "allowed_domain_list",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lister les domaines autorisés à collaborer",
+        "en": "List allowed collaboration domains"
+      },
+      "input": {
+        "fields": {
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "collaboration_whitelist_entries"
+        ],
+        "query": {
+          "marker": "input.marker",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "domains"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "allowed_domain_create",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Autoriser un domaine à collaborer",
+        "en": "Add domain to list of allowed collaboration domains"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbound",
+                    "outbound",
+                    "both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "collaboration_whitelist_entries"
+        ],
+        "body": {
+          "json": {
+            "domain": "input.domain",
+            "direction": "input.direction"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "allowed_domain_get",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lire un domaine autorisé à collaborer",
+        "en": "Get allowed collaboration domain"
+      },
+      "input": {
+        "fields": {
+          "collaboration_whitelist_entry_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "collaboration_whitelist_entries",
+          "input.collaboration_whitelist_entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "allowed_domain_delete",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Retirer un domaine autorisé à collaborer",
+        "en": "Remove domain from list of allowed collaboration domains"
+      },
+      "input": {
+        "fields": {
+          "collaboration_whitelist_entry_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "collaboration_whitelist_entries",
+          "input.collaboration_whitelist_entry_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "domain_exemption_list",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lister les personnes dispensées de la liste des domaines autorisés",
+        "en": "List users exempt from collaboration domain restrictions"
+      },
+      "input": {
+        "fields": {
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "collaboration_whitelist_exempt_targets"
+        ],
+        "query": {
+          "marker": "input.marker",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "exemptions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "domain_exemption_create",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Dispenser une personne de la liste des domaines autorisés",
+        "en": "Create user exemption from collaboration domain restrictions"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "collaboration_whitelist_exempt_targets"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "domain_exemption_get",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lire une dispense à la liste des domaines autorisés",
+        "en": "Get user exempt from collaboration domain restrictions"
+      },
+      "input": {
+        "fields": {
+          "collaboration_whitelist_exempt_target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "collaboration_whitelist_exempt_targets",
+          "input.collaboration_whitelist_exempt_target_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "domain_exemption_delete",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Retirer la dispense d'une personne à la liste des domaines autorisés",
+        "en": "Remove user from list of users exempt from domain restrictions"
+      },
+      "input": {
+        "fields": {
+          "collaboration_whitelist_exempt_target_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "collaboration_whitelist_exempt_targets",
+          "input.collaboration_whitelist_exempt_target_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "device_pinner_get",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lire un appareil enregistré",
+        "en": "Get device pin"
+      },
+      "input": {
+        "fields": {
+          "device_pinner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "device_pinners",
+          "input.device_pinner_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "device_pinner_delete",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Retirer un appareil enregistré",
+        "en": "Remove device pin"
+      },
+      "input": {
+        "fields": {
+          "device_pinner_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "device_pinners",
+          "input.device_pinner_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "enterprise_device_pinner_list",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lister les appareils enregistrés de l'entreprise",
+        "en": "List enterprise device pins"
+      },
+      "input": {
+        "fields": {
+          "enterprise_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "marker": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise_id",
+          "device_pinners"
+        ],
+        "query": {
+          "marker": "input.marker",
+          "limit": "input.limit",
+          "direction": "input.direction"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "marker",
+        "next": "/next_marker"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "pinners"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shield_list_list",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lister les listes Box Shield",
+        "en": "Get all shield lists in enterprise"
+      },
+      "input": {
+        "fields": {
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shield_lists"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "output": {
+        "pointer": "/entries",
+        "key": "shield_lists"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shield_list_create",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Créer une liste Box Shield",
+        "en": "Create shield list"
+      },
+      "input": {
+        "fields": {
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "country",
+                                "domain",
+                                "email",
+                                "ip"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "country_codes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "country_code_iso2"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "domains": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "email_addresses": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "ip_addresses": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "shield_lists"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shield_list_get",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lire une liste Box Shield",
+        "en": "Get single shield list by shield list id"
+      },
+      "input": {
+        "fields": {
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "shield_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "shield_lists",
+          "input.shield_list_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shield_list_update",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Modifier une liste Box Shield",
+        "en": "Update shield list"
+      },
+      "input": {
+        "fields": {
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "shield_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "country",
+                                "domain",
+                                "email",
+                                "ip"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "country_codes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "country_code_iso2"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "domains": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "email_addresses": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "ip_addresses": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "shield_lists",
+          "input.shield_list_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "shield_list_delete",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Supprimer une liste Box Shield",
+        "en": "Delete single shield list by shield list id"
+      },
+      "input": {
+        "fields": {
+          "box_version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "2025.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "2025.0"
+          },
+          "shield_list_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "shield_lists",
+          "input.shield_list_id"
+        ],
+        "headers": {
+          "box-version": "input.box_version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "terms_of_service_status_list",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lister les réponses aux conditions d'utilisation",
+        "en": "List terms of service user statuses"
+      },
+      "input": {
+        "fields": {
+          "tos_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "terms_of_service_user_statuses"
+        ],
+        "query": {
+          "tos_id": "input.tos_id",
+          "user_id": "input.user_id"
+        }
+      },
+      "output": {
+        "pointer": "/entries",
+        "key": "terms_of_service_user_statuses"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "terms_of_service_status_create",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Enregistrer la réponse d'une personne aux conditions d'utilisation",
+        "en": "Create terms of service status for new user"
+      },
+      "input": {
+        "fields": {
+          "tos": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "terms_of_service"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "user"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_accepted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "terms_of_service_user_statuses"
+        ],
+        "body": {
+          "json": {
+            "tos": "input.tos",
+            "user": "input.user",
+            "is_accepted": "input.is_accepted"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "terms_of_service_status_update",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Modifier la réponse d'une personne aux conditions d'utilisation",
+        "en": "Update terms of service status for existing user"
+      },
+      "input": {
+        "fields": {
+          "terms_of_service_user_status_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_accepted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "terms_of_service_user_statuses",
+          "input.terms_of_service_user_status_id"
+        ],
+        "body": {
+          "json": {
+            "is_accepted": "input.is_accepted"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "terms_of_service_list",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lister les conditions d'utilisation",
+        "en": "List terms of services"
+      },
+      "input": {
+        "fields": {
+          "tos_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "external",
+                    "managed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "terms_of_services"
+        ],
+        "query": {
+          "tos_type": "input.tos_type"
+        }
+      },
+      "output": {
+        "pointer": "/entries",
+        "key": "terms_of_services"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "terms_of_service_create",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Créer des conditions d'utilisation",
+        "en": "Create terms of service"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "tos_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "external",
+                    "managed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "terms_of_services"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status",
+            "tos_type": "input.tos_type",
+            "text": "input.text"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "terms_of_service_get",
+      "effect": "read",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Lire des conditions d'utilisation",
+        "en": "Get terms of service"
+      },
+      "input": {
+        "fields": {
+          "terms_of_service_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "terms_of_services",
+          "input.terms_of_service_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "terms_of_service_update",
+      "effect": "write",
+      "scopes": [
+        "manage_enterprise_properties"
+      ],
+      "labels": {
+        "fr": "Modifier des conditions d'utilisation",
+        "en": "Update terms of service"
+      },
+      "input": {
+        "fields": {
+          "terms_of_service_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "terms_of_services",
+          "input.terms_of_service_id"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status",
+            "text": "input.text"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

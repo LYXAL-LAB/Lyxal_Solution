@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/suppression/unsubscribes",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "created": 1443651141,
+        "email": "user1@example.com"
+      },
+      {
+        "created": 1443651154,
+        "email": "user2@example.com"
+      }
+    ]
+  },
+  "output": [
+    {
+      "created": 1443651141,
+      "email": "user1@example.com"
+    },
+    {
+      "created": 1443651154,
+      "email": "user2@example.com"
+    }
+  ],
+  "next": {
+    "offset": 2
+  }
+}

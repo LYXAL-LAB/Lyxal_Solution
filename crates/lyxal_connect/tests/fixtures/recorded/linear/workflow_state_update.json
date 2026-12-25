@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple",
+    "input": {}
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation WorkflowStateUpdate($id: String!, $input: WorkflowStateUpdateInput!) {\n  workflowStateUpdate(id: $id, input: $input) {\n    lastSyncId\n    success\n    workflowState { archivedAt color createdAt description id inheritedFrom { id } name position team { id } type updatedAt }\n  }\n}",
+      "variables": {
+        "id": "exemple",
+        "input": {}
+      },
+      "operationName": "WorkflowStateUpdate"
+    },
+    "headers": {
+      "authorization": "jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "workflowStateUpdate": {
+          "lastSyncId": 1.5,
+          "success": true,
+          "workflowState": {
+            "archivedAt": "2026-01-15T10:00:00Z",
+            "color": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "description": "exemple",
+            "id": "id-1",
+            "inheritedFrom": {
+              "id": "id-1"
+            },
+            "name": "exemple",
+            "position": 1.5,
+            "team": {
+              "id": "id-1"
+            },
+            "type": "exemple",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "workflow_state": {
+      "archivedAt": "2026-01-15T10:00:00Z",
+      "color": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "description": "exemple",
+      "id": "id-1",
+      "inheritedFrom": {
+        "id": "id-1"
+      },
+      "name": "exemple",
+      "position": 1.5,
+      "team": {
+        "id": "id-1"
+      },
+      "type": "exemple",
+      "updatedAt": "2026-01-15T10:00:00Z"
+    }
+  }
+}

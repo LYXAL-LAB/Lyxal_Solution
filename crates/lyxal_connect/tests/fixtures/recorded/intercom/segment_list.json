@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "include_count": true,
+    "type": "company"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/segments",
+    "query": {
+      "include_count": "true",
+      "type": "company"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "intercom-version": "2.19"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "segment.list",
+      "segments": [
+        {
+          "type": "segment",
+          "id": "6762f25c1bb69f9f2193bc22",
+          "name": "John segment",
+          "created_at": 1734537820,
+          "updated_at": 1734537820,
+          "person_type": "user"
+        },
+        {
+          "type": "segment",
+          "id": "6762f25c1bb69f9f2193bc23",
+          "name": "Jane segment",
+          "created_at": 1734537820,
+          "updated_at": 1734537820,
+          "person_type": "user"
+        }
+      ]
+    }
+  },
+  "output": {
+    "type": "segment.list",
+    "segments": [
+      {
+        "type": "segment",
+        "id": "6762f25c1bb69f9f2193bc22",
+        "name": "John segment",
+        "created_at": 1734537820,
+        "updated_at": 1734537820,
+        "person_type": "user"
+      },
+      {
+        "type": "segment",
+        "id": "6762f25c1bb69f9f2193bc23",
+        "name": "Jane segment",
+        "created_at": 1734537820,
+        "updated_at": 1734537820,
+        "person_type": "user"
+      }
+    ]
+  }
+}

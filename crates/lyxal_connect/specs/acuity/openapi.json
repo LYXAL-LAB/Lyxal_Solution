@@ -1,0 +1,3300 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Acuity Scheduling API (description minimale)",
+  "version": "2026-12-24",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://developers.acuityscheduling.com/reference"
+ },
+ "servers": [
+  {
+   "url": "https://acuityscheduling.com/api/v1"
+  }
+ ],
+ "tags": [
+  {
+   "name": "appointments"
+  },
+  {
+   "name": "availability"
+  },
+  {
+   "name": "clients"
+  },
+  {
+   "name": "excluded"
+  },
+  {
+   "name": "sales"
+  },
+  {
+   "name": "settings"
+  }
+ ],
+ "paths": {
+  "/appointments": {
+   "get": {
+    "operationId": "appointment list",
+    "summary": "List appointments",
+    "tags": [
+     "appointments"
+    ],
+    "parameters": [
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "minDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "maxDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "calendarID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "appointmentTypeID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "canceled",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "showall",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "firstName",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "lastName",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "phone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "excludeForms",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ASC",
+        "DESC"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "firstName": {
+            "type": "string",
+            "example": "Camille"
+           },
+           "lastName": {
+            "type": "string",
+            "example": "Exemple"
+           },
+           "phone": {
+            "type": "string",
+            "example": "+33 1 99 00 12 34"
+           },
+           "email": {
+            "type": "string",
+            "example": "camille@exemple.test"
+           },
+           "date": {
+            "type": "string"
+           },
+           "time": {
+            "type": "string"
+           },
+           "endTime": {
+            "type": "string"
+           },
+           "dateCreated": {
+            "type": "string"
+           },
+           "datetime": {
+            "type": "string",
+            "example": "2026-12-24T10:00:00+0100"
+           },
+           "price": {
+            "type": "string",
+            "example": "10.00"
+           },
+           "paid": {
+            "type": "string",
+            "example": "no"
+           },
+           "amountPaid": {
+            "type": "string",
+            "example": "0.00"
+           },
+           "type": {
+            "type": "string"
+           },
+           "appointmentTypeID": {
+            "type": "integer"
+           },
+           "classID": {
+            "type": "integer",
+            "nullable": true
+           },
+           "addonIDs": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            }
+           },
+           "category": {
+            "type": "string"
+           },
+           "duration": {
+            "type": "string",
+            "example": "60"
+           },
+           "calendar": {
+            "type": "string"
+           },
+           "calendarID": {
+            "type": "integer"
+           },
+           "canClientCancel": {
+            "type": "boolean"
+           },
+           "canClientReschedule": {
+            "type": "boolean"
+           },
+           "location": {
+            "type": "string"
+           },
+           "certificate": {
+            "type": "string",
+            "nullable": true
+           },
+           "confirmationPage": {
+            "type": "string",
+            "example": "https://exemple.test/rendez-vous"
+           },
+           "formsText": {
+            "type": "string"
+           },
+           "notes": {
+            "type": "string"
+           },
+           "timezone": {
+            "type": "string",
+            "example": "Europe/Paris"
+           },
+           "scheduledBy": {
+            "type": "string",
+            "nullable": true
+           },
+           "noShow": {
+            "type": "boolean"
+           },
+           "forms": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              },
+              "values": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "id": {
+                  "type": "integer"
+                 },
+                 "fieldID": {
+                  "type": "integer"
+                 },
+                 "name": {
+                  "type": "string"
+                 },
+                 "value": {
+                  "type": "string"
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "labels": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              },
+              "color": {
+               "type": "string"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "appointment create",
+    "summary": "Book an appointment",
+    "tags": [
+     "appointments"
+    ],
+    "parameters": [
+     {
+      "name": "admin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "noEmail",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "datetime": {
+          "type": "string",
+          "example": "2026-12-24T10:00:00+0100"
+         },
+         "appointmentTypeID": {
+          "type": "integer"
+         },
+         "calendarID": {
+          "type": "integer"
+         },
+         "firstName": {
+          "type": "string",
+          "example": "Camille"
+         },
+         "lastName": {
+          "type": "string",
+          "example": "Exemple"
+         },
+         "phone": {
+          "type": "string",
+          "example": "+33 1 99 00 12 34"
+         },
+         "email": {
+          "type": "string",
+          "example": "camille@exemple.test"
+         },
+         "timezone": {
+          "type": "string",
+          "example": "Europe/Paris"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "id",
+            "value"
+           ]
+          }
+         },
+         "notes": {
+          "type": "string"
+         },
+         "addonIDs": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "labels": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "id"
+           ]
+          },
+          "maxItems": 1
+         },
+         "smsOptIn": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "datetime",
+         "appointmentTypeID",
+         "firstName",
+         "lastName"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "date": {
+           "type": "string"
+          },
+          "time": {
+           "type": "string"
+          },
+          "endTime": {
+           "type": "string"
+          },
+          "dateCreated": {
+           "type": "string"
+          },
+          "datetime": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "price": {
+           "type": "string",
+           "example": "10.00"
+          },
+          "paid": {
+           "type": "string",
+           "example": "no"
+          },
+          "amountPaid": {
+           "type": "string",
+           "example": "0.00"
+          },
+          "type": {
+           "type": "string"
+          },
+          "appointmentTypeID": {
+           "type": "integer"
+          },
+          "classID": {
+           "type": "integer",
+           "nullable": true
+          },
+          "addonIDs": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          "category": {
+           "type": "string"
+          },
+          "duration": {
+           "type": "string",
+           "example": "60"
+          },
+          "calendar": {
+           "type": "string"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "canClientCancel": {
+           "type": "boolean"
+          },
+          "canClientReschedule": {
+           "type": "boolean"
+          },
+          "location": {
+           "type": "string"
+          },
+          "certificate": {
+           "type": "string",
+           "nullable": true
+          },
+          "confirmationPage": {
+           "type": "string",
+           "example": "https://exemple.test/rendez-vous"
+          },
+          "formsText": {
+           "type": "string"
+          },
+          "notes": {
+           "type": "string"
+          },
+          "timezone": {
+           "type": "string",
+           "example": "Europe/Paris"
+          },
+          "scheduledBy": {
+           "type": "string",
+           "nullable": true
+          },
+          "noShow": {
+           "type": "boolean"
+          },
+          "forms": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "values": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "integer"
+                },
+                "fieldID": {
+                 "type": "integer"
+                },
+                "name": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "labels": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "color": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appointments/{appointment_id}": {
+   "get": {
+    "operationId": "appointment get",
+    "summary": "Get an appointment",
+    "tags": [
+     "appointments"
+    ],
+    "parameters": [
+     {
+      "name": "appointment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "pastFormAnswers",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "date": {
+           "type": "string"
+          },
+          "time": {
+           "type": "string"
+          },
+          "endTime": {
+           "type": "string"
+          },
+          "dateCreated": {
+           "type": "string"
+          },
+          "datetime": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "price": {
+           "type": "string",
+           "example": "10.00"
+          },
+          "paid": {
+           "type": "string",
+           "example": "no"
+          },
+          "amountPaid": {
+           "type": "string",
+           "example": "0.00"
+          },
+          "type": {
+           "type": "string"
+          },
+          "appointmentTypeID": {
+           "type": "integer"
+          },
+          "classID": {
+           "type": "integer",
+           "nullable": true
+          },
+          "addonIDs": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          "category": {
+           "type": "string"
+          },
+          "duration": {
+           "type": "string",
+           "example": "60"
+          },
+          "calendar": {
+           "type": "string"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "canClientCancel": {
+           "type": "boolean"
+          },
+          "canClientReschedule": {
+           "type": "boolean"
+          },
+          "location": {
+           "type": "string"
+          },
+          "certificate": {
+           "type": "string",
+           "nullable": true
+          },
+          "confirmationPage": {
+           "type": "string",
+           "example": "https://exemple.test/rendez-vous"
+          },
+          "formsText": {
+           "type": "string"
+          },
+          "notes": {
+           "type": "string"
+          },
+          "timezone": {
+           "type": "string",
+           "example": "Europe/Paris"
+          },
+          "scheduledBy": {
+           "type": "string",
+           "nullable": true
+          },
+          "noShow": {
+           "type": "boolean"
+          },
+          "forms": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "values": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "integer"
+                },
+                "fieldID": {
+                 "type": "integer"
+                },
+                "name": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "labels": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "color": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "appointment update",
+    "summary": "Update an appointment",
+    "tags": [
+     "appointments"
+    ],
+    "parameters": [
+     {
+      "name": "appointment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "admin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "noEmail",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "firstName": {
+          "type": "string",
+          "example": "Camille"
+         },
+         "lastName": {
+          "type": "string",
+          "example": "Exemple"
+         },
+         "phone": {
+          "type": "string",
+          "example": "+33 1 99 00 12 34"
+         },
+         "email": {
+          "type": "string",
+          "example": "camille@exemple.test"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "value": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "id",
+            "value"
+           ]
+          }
+         },
+         "notes": {
+          "type": "string"
+         },
+         "labels": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            }
+           },
+           "required": [
+            "id"
+           ]
+          },
+          "maxItems": 1
+         },
+         "smsOptIn": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "date": {
+           "type": "string"
+          },
+          "time": {
+           "type": "string"
+          },
+          "endTime": {
+           "type": "string"
+          },
+          "dateCreated": {
+           "type": "string"
+          },
+          "datetime": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "price": {
+           "type": "string",
+           "example": "10.00"
+          },
+          "paid": {
+           "type": "string",
+           "example": "no"
+          },
+          "amountPaid": {
+           "type": "string",
+           "example": "0.00"
+          },
+          "type": {
+           "type": "string"
+          },
+          "appointmentTypeID": {
+           "type": "integer"
+          },
+          "classID": {
+           "type": "integer",
+           "nullable": true
+          },
+          "addonIDs": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          "category": {
+           "type": "string"
+          },
+          "duration": {
+           "type": "string",
+           "example": "60"
+          },
+          "calendar": {
+           "type": "string"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "canClientCancel": {
+           "type": "boolean"
+          },
+          "canClientReschedule": {
+           "type": "boolean"
+          },
+          "location": {
+           "type": "string"
+          },
+          "certificate": {
+           "type": "string",
+           "nullable": true
+          },
+          "confirmationPage": {
+           "type": "string",
+           "example": "https://exemple.test/rendez-vous"
+          },
+          "formsText": {
+           "type": "string"
+          },
+          "notes": {
+           "type": "string"
+          },
+          "timezone": {
+           "type": "string",
+           "example": "Europe/Paris"
+          },
+          "scheduledBy": {
+           "type": "string",
+           "nullable": true
+          },
+          "noShow": {
+           "type": "boolean"
+          },
+          "forms": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "values": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "integer"
+                },
+                "fieldID": {
+                 "type": "integer"
+                },
+                "name": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "labels": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "color": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appointments/{appointment_id}/cancel": {
+   "put": {
+    "operationId": "appointment cancel",
+    "summary": "Cancel an appointment",
+    "tags": [
+     "appointments"
+    ],
+    "parameters": [
+     {
+      "name": "appointment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "admin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "noEmail",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "cancelNote": {
+          "type": "string"
+         },
+         "noShow": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "date": {
+           "type": "string"
+          },
+          "time": {
+           "type": "string"
+          },
+          "endTime": {
+           "type": "string"
+          },
+          "dateCreated": {
+           "type": "string"
+          },
+          "datetime": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "price": {
+           "type": "string",
+           "example": "10.00"
+          },
+          "paid": {
+           "type": "string",
+           "example": "no"
+          },
+          "amountPaid": {
+           "type": "string",
+           "example": "0.00"
+          },
+          "type": {
+           "type": "string"
+          },
+          "appointmentTypeID": {
+           "type": "integer"
+          },
+          "classID": {
+           "type": "integer",
+           "nullable": true
+          },
+          "addonIDs": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          "category": {
+           "type": "string"
+          },
+          "duration": {
+           "type": "string",
+           "example": "60"
+          },
+          "calendar": {
+           "type": "string"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "canClientCancel": {
+           "type": "boolean"
+          },
+          "canClientReschedule": {
+           "type": "boolean"
+          },
+          "location": {
+           "type": "string"
+          },
+          "certificate": {
+           "type": "string",
+           "nullable": true
+          },
+          "confirmationPage": {
+           "type": "string",
+           "example": "https://exemple.test/rendez-vous"
+          },
+          "formsText": {
+           "type": "string"
+          },
+          "notes": {
+           "type": "string"
+          },
+          "timezone": {
+           "type": "string",
+           "example": "Europe/Paris"
+          },
+          "scheduledBy": {
+           "type": "string",
+           "nullable": true
+          },
+          "noShow": {
+           "type": "boolean"
+          },
+          "forms": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "values": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "integer"
+                },
+                "fieldID": {
+                 "type": "integer"
+                },
+                "name": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "labels": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "color": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appointments/{appointment_id}/reschedule": {
+   "put": {
+    "operationId": "appointment reschedule",
+    "summary": "Reschedule an appointment",
+    "tags": [
+     "appointments"
+    ],
+    "parameters": [
+     {
+      "name": "appointment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "admin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "noEmail",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "datetime": {
+          "type": "string",
+          "example": "2026-12-24T10:00:00+0100"
+         },
+         "calendarID": {
+          "type": "integer",
+          "nullable": true
+         },
+         "timezone": {
+          "type": "string",
+          "example": "Europe/Paris"
+         }
+        },
+        "required": [
+         "datetime"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "date": {
+           "type": "string"
+          },
+          "time": {
+           "type": "string"
+          },
+          "endTime": {
+           "type": "string"
+          },
+          "dateCreated": {
+           "type": "string"
+          },
+          "datetime": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "price": {
+           "type": "string",
+           "example": "10.00"
+          },
+          "paid": {
+           "type": "string",
+           "example": "no"
+          },
+          "amountPaid": {
+           "type": "string",
+           "example": "0.00"
+          },
+          "type": {
+           "type": "string"
+          },
+          "appointmentTypeID": {
+           "type": "integer"
+          },
+          "classID": {
+           "type": "integer",
+           "nullable": true
+          },
+          "addonIDs": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          "category": {
+           "type": "string"
+          },
+          "duration": {
+           "type": "string",
+           "example": "60"
+          },
+          "calendar": {
+           "type": "string"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "canClientCancel": {
+           "type": "boolean"
+          },
+          "canClientReschedule": {
+           "type": "boolean"
+          },
+          "location": {
+           "type": "string"
+          },
+          "certificate": {
+           "type": "string",
+           "nullable": true
+          },
+          "confirmationPage": {
+           "type": "string",
+           "example": "https://exemple.test/rendez-vous"
+          },
+          "formsText": {
+           "type": "string"
+          },
+          "notes": {
+           "type": "string"
+          },
+          "timezone": {
+           "type": "string",
+           "example": "Europe/Paris"
+          },
+          "scheduledBy": {
+           "type": "string",
+           "nullable": true
+          },
+          "noShow": {
+           "type": "boolean"
+          },
+          "forms": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "values": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "integer"
+                },
+                "fieldID": {
+                 "type": "integer"
+                },
+                "name": {
+                 "type": "string"
+                },
+                "value": {
+                 "type": "string"
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          "labels": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "color": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appointments/{appointment_id}/payments": {
+   "get": {
+    "operationId": "appointment payment list",
+    "summary": "List the payments of an appointment",
+    "tags": [
+     "appointments"
+    ],
+    "parameters": [
+     {
+      "name": "appointment_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "transactionID": {
+            "type": "string"
+           },
+           "created": {
+            "type": "string",
+            "example": "2026-12-24T10:00:00+0100"
+           },
+           "processor": {
+            "type": "string"
+           },
+           "amount": {
+            "type": "string",
+            "example": "300.00"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appointment-types": {
+   "get": {
+    "operationId": "appointment type list",
+    "summary": "List appointment types",
+    "tags": [
+     "settings"
+    ],
+    "parameters": [
+     {
+      "name": "includeDeleted",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "active": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           },
+           "description": {
+            "type": "string"
+           },
+           "duration": {
+            "type": "integer"
+           },
+           "price": {
+            "type": "string",
+            "example": "30.00"
+           },
+           "category": {
+            "type": "string"
+           },
+           "color": {
+            "type": "string"
+           },
+           "private": {
+            "type": "boolean"
+           },
+           "type": {
+            "type": "string"
+           },
+           "classSize": {
+            "type": "integer",
+            "nullable": true
+           },
+           "paddingAfter": {
+            "type": "integer"
+           },
+           "paddingBefore": {
+            "type": "integer"
+           },
+           "calendarIDs": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/appointment-addons": {
+   "get": {
+    "operationId": "appointment addon list",
+    "summary": "List appointment add-ons",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "duration": {
+            "type": "integer"
+           },
+           "price": {
+            "type": "string",
+            "example": "15.00"
+           },
+           "private": {
+            "type": "boolean"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calendars": {
+   "get": {
+    "operationId": "calendar list",
+    "summary": "List calendars",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "replyTo": {
+            "type": "string"
+           },
+           "description": {
+            "type": "string"
+           },
+           "location": {
+            "type": "string"
+           },
+           "timezone": {
+            "type": "string",
+            "example": "Europe/Paris"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/forms": {
+   "get": {
+    "operationId": "form list",
+    "summary": "List intake forms",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "description": {
+            "type": "string"
+           },
+           "hidden": {
+            "type": "boolean"
+           },
+           "appointmentTypeIDs": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            }
+           },
+           "fields": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer"
+              },
+              "name": {
+               "type": "string"
+              },
+              "type": {
+               "type": "string"
+              },
+              "required": {
+               "type": "boolean"
+              },
+              "options": {
+               "type": "array",
+               "items": {
+                "type": "string"
+               },
+               "nullable": true
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/labels": {
+   "get": {
+    "operationId": "label list",
+    "summary": "List appointment labels",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "color": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/availability/dates": {
+   "get": {
+    "operationId": "available date list",
+    "summary": "List the dates open for an appointment type",
+    "tags": [
+     "availability"
+    ],
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "2026-12"
+      }
+     },
+     {
+      "name": "appointmentTypeID",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "calendarID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "addonIDs[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     },
+     {
+      "name": "timezone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "Europe/Paris"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "date": {
+            "type": "string",
+            "format": "date"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/availability/times": {
+   "get": {
+    "operationId": "available time list",
+    "summary": "List the times open on a date",
+    "tags": [
+     "availability"
+    ],
+    "parameters": [
+     {
+      "name": "date",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "appointmentTypeID",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "calendarID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "addonIDs[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     },
+     {
+      "name": "ignoreAppointmentIDs[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     },
+     {
+      "name": "timezone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "Europe/Paris"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "time": {
+            "type": "string",
+            "example": "2026-12-24T10:00:00+0100"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/availability/classes": {
+   "get": {
+    "operationId": "available class list",
+    "summary": "List available classes",
+    "tags": [
+     "availability"
+    ],
+    "parameters": [
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-12"
+      }
+     },
+     {
+      "name": "appointmentTypeID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "calendarID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "timezone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "Europe/Paris"
+      }
+     },
+     {
+      "name": "minDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "maxDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "includeUnavailable",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "includePrivate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "appointmentTypeID": {
+            "type": "integer"
+           },
+           "calendarID": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "time": {
+            "type": "string",
+            "example": "2026-12-24T10:00:00+0100"
+           },
+           "calendar": {
+            "type": "string"
+           },
+           "duration": {
+            "type": "integer"
+           },
+           "isSeries": {
+            "type": "boolean"
+           },
+           "slots": {
+            "type": "integer"
+           },
+           "slotsAvailable": {
+            "type": "integer"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/availability/check-times": {
+   "post": {
+    "operationId": "available time check",
+    "summary": "Check whether one time is open",
+    "tags": [
+     "availability"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "datetime": {
+          "type": "string",
+          "example": "2026-12-24T10:00:00+0100"
+         },
+         "appointmentTypeID": {
+          "type": "integer"
+         },
+         "calendarID": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "datetime",
+         "appointmentTypeID"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "datetime": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "appointmentTypeID": {
+           "type": "integer"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "valid": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blocks": {
+   "get": {
+    "operationId": "block list",
+    "summary": "List blocked times",
+    "tags": [
+     "availability"
+    ],
+    "parameters": [
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "minDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "maxDate",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      }
+     },
+     {
+      "name": "calendarID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "calendarID": {
+            "type": "integer"
+           },
+           "start": {
+            "type": "string",
+            "example": "2026-12-24T10:00:00+0100"
+           },
+           "end": {
+            "type": "string",
+            "example": "2026-12-24T10:00:00+0100"
+           },
+           "notes": {
+            "type": "string"
+           },
+           "description": {
+            "type": "string"
+           },
+           "recurring": {
+            "type": "string",
+            "nullable": true
+           },
+           "until": {
+            "type": "string",
+            "nullable": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "block create",
+    "summary": "Block a time",
+    "tags": [
+     "availability"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "start": {
+          "type": "string",
+          "example": "2026-12-24T10:00:00+0100"
+         },
+         "end": {
+          "type": "string",
+          "example": "2026-12-24T10:00:00+0100"
+         },
+         "calendarID": {
+          "type": "integer"
+         },
+         "notes": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "start",
+         "end",
+         "calendarID"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "start": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "end": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "notes": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "recurring": {
+           "type": "string",
+           "nullable": true
+          },
+          "until": {
+           "type": "string",
+           "nullable": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blocks/{block_id}": {
+   "get": {
+    "operationId": "block get",
+    "summary": "Get a blocked time",
+    "tags": [
+     "availability"
+    ],
+    "parameters": [
+     {
+      "name": "block_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "calendarID": {
+           "type": "integer"
+          },
+          "start": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "end": {
+           "type": "string",
+           "example": "2026-12-24T10:00:00+0100"
+          },
+          "notes": {
+           "type": "string"
+          },
+          "description": {
+           "type": "string"
+          },
+          "recurring": {
+           "type": "string",
+           "nullable": true
+          },
+          "until": {
+           "type": "string",
+           "nullable": true
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "block delete",
+    "summary": "Delete a blocked time",
+    "tags": [
+     "availability"
+    ],
+    "parameters": [
+     {
+      "name": "block_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/clients": {
+   "get": {
+    "operationId": "client list",
+    "summary": "List clients",
+    "tags": [
+     "clients"
+    ],
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "firstName": {
+            "type": "string",
+            "example": "Camille"
+           },
+           "lastName": {
+            "type": "string",
+            "example": "Exemple"
+           },
+           "phone": {
+            "type": "string",
+            "example": "+33 1 99 00 12 34"
+           },
+           "email": {
+            "type": "string",
+            "example": "camille@exemple.test"
+           },
+           "notes": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "client create",
+    "summary": "Create a client",
+    "tags": [
+     "clients"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "firstName": {
+          "type": "string",
+          "example": "Camille"
+         },
+         "lastName": {
+          "type": "string",
+          "example": "Exemple"
+         },
+         "phone": {
+          "type": "string",
+          "example": "+33 1 99 00 12 34"
+         },
+         "email": {
+          "type": "string",
+          "example": "camille@exemple.test"
+         },
+         "notes": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "firstName",
+         "lastName"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "notes": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "client update",
+    "summary": "Update a client",
+    "tags": [
+     "clients"
+    ],
+    "parameters": [
+     {
+      "name": "firstName",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "Camille"
+      }
+     },
+     {
+      "name": "lastName",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "Exemple"
+      }
+     },
+     {
+      "name": "phone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "firstName": {
+          "type": "string",
+          "example": "Camille"
+         },
+         "lastName": {
+          "type": "string",
+          "example": "Exemple"
+         },
+         "phone": {
+          "type": "string",
+          "example": "+33 1 99 00 12 34"
+         },
+         "email": {
+          "type": "string",
+          "example": "camille@exemple.test"
+         },
+         "notes": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "firstName",
+         "lastName"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "notes": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "client delete",
+    "summary": "Delete a client",
+    "tags": [
+     "clients"
+    ],
+    "parameters": [
+     {
+      "name": "firstName",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "Camille"
+      }
+     },
+     {
+      "name": "lastName",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "Exemple"
+      }
+     },
+     {
+      "name": "phone",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/certificates": {
+   "get": {
+    "operationId": "certificate list",
+    "summary": "List package and coupon certificates",
+    "tags": [
+     "sales"
+    ],
+    "parameters": [
+     {
+      "name": "productID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "orderID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "appointmentTypeID",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "certificate": {
+            "type": "string",
+            "example": "code-exemple"
+           },
+           "productID": {
+            "type": "integer",
+            "nullable": true
+           },
+           "orderID": {
+            "type": "integer",
+            "nullable": true
+           },
+           "appointmentTypeIDs": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            }
+           },
+           "name": {
+            "type": "string"
+           },
+           "email": {
+            "type": "string"
+           },
+           "type": {
+            "type": "string"
+           },
+           "remainingMinutes": {
+            "type": "integer",
+            "nullable": true
+           },
+           "expiration": {
+            "type": "string",
+            "nullable": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "certificates post",
+    "summary": "post /certificates",
+    "tags": [
+     "excluded"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/certificates/{certificate_id}": {
+   "delete": {
+    "operationId": "certificate delete",
+    "summary": "Delete a certificate",
+    "tags": [
+     "sales"
+    ],
+    "parameters": [
+     {
+      "name": "certificate_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "OK"
+     }
+    }
+   }
+  },
+  "/orders": {
+   "get": {
+    "operationId": "order list",
+    "summary": "List store orders",
+    "tags": [
+     "sales"
+    ],
+    "parameters": [
+     {
+      "name": "max",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "total": {
+            "type": "string",
+            "example": "55"
+           },
+           "status": {
+            "type": "string"
+           },
+           "time": {
+            "type": "string"
+           },
+           "firstName": {
+            "type": "string",
+            "example": "Camille"
+           },
+           "lastName": {
+            "type": "string",
+            "example": "Exemple"
+           },
+           "phone": {
+            "type": "string",
+            "example": "+33 1 99 00 12 34"
+           },
+           "email": {
+            "type": "string",
+            "example": "camille@exemple.test"
+           },
+           "title": {
+            "type": "string"
+           },
+           "notes": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/orders/{order_id}": {
+   "get": {
+    "operationId": "order get",
+    "summary": "Get a store order",
+    "tags": [
+     "sales"
+    ],
+    "parameters": [
+     {
+      "name": "order_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "string",
+           "example": "55"
+          },
+          "status": {
+           "type": "string"
+          },
+          "time": {
+           "type": "string"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "Camille"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "Exemple"
+          },
+          "phone": {
+           "type": "string",
+           "example": "+33 1 99 00 12 34"
+          },
+          "email": {
+           "type": "string",
+           "example": "camille@exemple.test"
+          },
+          "title": {
+           "type": "string"
+          },
+          "notes": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/products": {
+   "get": {
+    "operationId": "product list",
+    "summary": "List packages and products",
+    "tags": [
+     "sales"
+    ],
+    "parameters": [
+     {
+      "name": "deleted",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "description": {
+            "type": "string"
+           },
+           "price": {
+            "type": "string",
+            "example": "100.00"
+           },
+           "type": {
+            "type": "string"
+           },
+           "hidden": {
+            "type": "boolean"
+           },
+           "expires": {
+            "type": "integer",
+            "nullable": true
+           },
+           "appointmentTypeIDs": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            },
+            "nullable": true
+           },
+           "minutes": {
+            "type": "integer",
+            "nullable": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me": {
+   "get": {
+    "operationId": "me get",
+    "summary": "get /me",
+    "tags": [
+     "excluded"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/meta": {
+   "get": {
+    "operationId": "meta get",
+    "summary": "get /meta",
+    "tags": [
+     "excluded"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/certificates/check": {
+   "get": {
+    "operationId": "certificates check get",
+    "summary": "get /certificates/check",
+    "tags": [
+     "excluded"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/webhooks": {
+   "get": {
+    "operationId": "webhooks get",
+    "summary": "get /webhooks",
+    "tags": [
+     "excluded"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "webhooks post",
+    "summary": "post /webhooks",
+    "tags": [
+     "excluded"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/webhooks/{webhook_id}": {
+   "delete": {
+    "operationId": "webhooks webhook id delete",
+    "summary": "delete /webhooks/{webhook_id}",
+    "tags": [
+     "excluded"
+    ],
+    "parameters": [
+     {
+      "name": "webhook_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
