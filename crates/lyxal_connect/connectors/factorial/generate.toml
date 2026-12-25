@@ -9,10 +9,9 @@
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/factorial --spec <fichier>
 # (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
 #
-# Adresse : production seule (api.factorialhr.com, jetons par id.factorialhr.com : description
-# et documentation, « Environments: production and demo »). L'environnement de démonstration
-# (api.eu2.demo.factorial.dev, id.eu2.demo.factorial.dev : autre hôte de l'API et autre hôte des
-# jetons, comptes ouverts par Factorial) est reporté (ROADMAP). La version datée de l'API est
+# Adresse : production, ou environnement de démonstration (étiquette environment de
+# connector.json : hôte de l'API et hôte des jetons de chacun ; documentation, « Environments:
+# production and demo » ; comptes de démonstration ouverts par Factorial). La version datée de l'API est
 # dans l'adresse de base : une version nouvelle (une par trimestre, servie un an) est une
 # régénération.
 #
@@ -28,7 +27,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["hr"]
 documentation = "https://apidoc.factorialhr.com/"
-base_url = "https://api.factorialhr.com/api/2026-10-01/resources"
+base_url = "https://{environment.api}/api/2026-10-01/resources"
 
 [source]
 url = "https://api.factorialhr.com/oas (version 2026-10-01, téléchargée le 2026-12-22, non recopiée)"
@@ -50,7 +49,7 @@ license = "aucune licence déclarée par la description : non recopiée dans le 
 # interne à l'entreprise (documentation, « Authentication methods »).
 [auth]
 entries = [
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://id.factorialhr.com/oauth/authorize", token_url = "https://id.factorialhr.com/api/oauth/token", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [], authorize_params = { resource_owner_type = "company" } },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.oauth}/oauth/authorize", token_url = "https://{environment.oauth}/api/oauth/token", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = [], authorize_params = { resource_owner_type = "company" } },
     { kind = "api_key_header", apply = "api_key_header", header = "x-api-key" },
 ]
 

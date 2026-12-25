@@ -12,11 +12,13 @@
 {
     LET $pkg = fn::test_connector_spendesk();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "spendesk" AND $pkg.header.base_url = "https://public-api.spendesk.com"
-        AND $pkg.header.hosts == { exact: ["public-api.spendesk.com"], suffixes: [] }
+    RETURN $pkg.header.id = "spendesk" AND $pkg.header.base_url = "https://{environment.api}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "public-api.spendesk.com" }, sandbox: { api: "public-api.demo.spendesk.com" } } }
+        AND $pkg.header.hosts == { exact: ["public-api.demo.spendesk.com", "public-api.spendesk.com"], suffixes: [] }
         AND $pkg.header.auth.kind == ["oauth2_client_credentials", "oauth2_code"]
-        AND $pkg.header.auth[0].token_url = "https://public-api.spendesk.com/v1/auth/token" AND $pkg.header.auth[0].client_auth = "client_secret_basic"
-        AND $pkg.header.auth[1].token_url = "https://public-api.spendesk.com/v1/oauth2/token/create" AND $pkg.header.auth[1].pkce = "S256"
+        AND $pkg.header.auth[0].token_url = "https://{environment.api}/v1/auth/token" AND $pkg.header.auth[0].client_auth = "client_secret_basic"
+        AND $pkg.header.auth[1].token_url = "https://{environment.api}/v1/oauth2/token/create" AND $pkg.header.auth[1].pkce = "S256"
         AND $pkg.header.auth[1].default_scopes == ["wallet-summary:read"]
         AND $pkg.header.rate_limit == { per_second: 15, burst: 50, level: "connection" }
         AND $pkg.header.test.operation = "wallet_summary_get" AND $pkg.header.whoami IS NONE

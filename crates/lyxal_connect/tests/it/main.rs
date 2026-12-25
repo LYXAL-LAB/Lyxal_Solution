@@ -4,6 +4,7 @@ mod addresses;
 mod app_close;
 mod catalog_auth;
 mod cleanup;
+mod environments;
 mod execute;
 mod formats;
 mod installer;

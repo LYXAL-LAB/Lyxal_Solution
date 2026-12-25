@@ -12,9 +12,11 @@
 {
     LET $pkg = fn::test_connector_lucca();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "lucca" AND $pkg.header.base_url = "https://{account}.ilucca.net"
-        AND $pkg.header.hosts == { exact: ["accounts.world.luccasoftware.com"], suffixes: ["ilucca.net"] }
-        AND $pkg.header.address_labels.account.source = "config" AND $pkg.header.address_labels.environment IS NONE
+    RETURN $pkg.header.id = "lucca" AND $pkg.header.base_url = "https://{account}.{environment.domain}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { demo: { domain: "ilucca-demo.net" }, production: { domain: "ilucca.net" }, test: { domain: "ilucca-test.net" } } }
+        AND $pkg.header.hosts == { exact: ["accounts.world.luccasoftware.com"], suffixes: ["ilucca-demo.net", "ilucca-test.net", "ilucca.net"] }
+        AND $pkg.header.address_labels.account.source = "config"
         AND $pkg.header.auth.kind == ["oauth2_client_credentials"]
         AND $pkg.header.auth[0].token_url = "https://accounts.world.luccasoftware.com/connect/token"
         AND $pkg.header.test.operation = "account_whoami" AND $pkg.header.whoami.operation = "account_whoami"
@@ -63,6 +65,8 @@
             == { method: "GET", path: ["lucca-api", "legal-entities"], query: { limit: "1" }, headers: { "api-version": "2024-11-01" }, auth: "default" }
         AND ($call(200, {}, { url: "https://atelier-essai.ilucca.net/lucca-api/legal-entities?limit=1", items: [] })).data
             == { output: { account_id: "atelier-essai.ilucca.net", account_label: "atelier-essai.ilucca.net" } }
+        AND ($call(200, {}, { url: "https://atelier-essai.ilucca-test.net/lucca-api/legal-entities", items: [] })).data.output.account_id = "atelier-essai.ilucca-test.net"
+        AND ($call(200, {}, { url: "https://atelier-essai.ilucca-demo.net/lucca-api/legal-entities", items: [] })).data.output.account_id = "atelier-essai.ilucca-demo.net"
         AND ($call(200, {}, { url: "https://atelier.exemple.test/lucca-api/legal-entities" })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($call(200, {}, { url: "http://atelier.ilucca.net/lucca-api/legal-entities" })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($call(200, {}, { items: [] })).error.code = "CONNECT_RESPONSE_INVALID"

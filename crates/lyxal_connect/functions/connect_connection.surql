@@ -221,8 +221,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_service_account_check($p: object, $mode: a
 DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any, $manage: bool, $params: object) -> object {
     -- Parties saisies : clé composée, jeton de session, et tout moyen à jeton qui déclare des
     -- parties jointes à son jeton (décision L49 : oauth2_client_credentials). Compte de service
-    -- (lot F6) : facultatives, l'en-tête joint ne servant qu'à certains hôtes du connecteur
+    -- (lot F6) : facultatives, l'en-tête joint ne servant qu'à certains hôtes du connecteur ;
+    -- clé composée : une partie que nomment les seuls en-têtes réservés à certains hôtes (jeton
+    -- d'un environnement de test) est facultative aussi
     LET $declared = $mode.parts ?? [];
+    LET $general = array::filter($mode.headers ?? [], |$h| $h.hosts IS NONE).template;
+    LET $needed = IF $p.auth_mode = "composite_key" { array::filter($declared, |$part| array::any($general, |$template| string::contains($template, "{" + $part + "}"))) } ELSE { $declared };
     LET $accepts_parts = $p.auth_mode IN ["composite_key", "session"] OR array::len($declared) > 0;
     LET $with_parts = $accepts_parts AND ($p.auth_mode != "oauth2_jwt_bearer" OR $p.credential_parts IS NOT NONE);
     LET $extra = array::filter([
@@ -233,11 +237,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any,
     IF $with_parts {
         LET $report = fn::validation_object_execute({ credential_parts: $p.credential_parts }, {
             fields: {
-                credential_parts: { pipeline: [{ rule: "array_length", options: { min_length: array::len($declared), max_length: array::len($declared) } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: $declared, case_sensitive: true } }] } }], required: true }
+                credential_parts: { pipeline: [{ rule: "array_length", options: { min_length: array::len($needed), max_length: array::len($declared) } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: $declared, case_sensitive: true } }] } }], required: true }
             },
             unknown_keys: "reject"
         }, 10);
         IF !$report.valid { RETURN { error: fn::connect_invalid($params, $report.by_field) }; };
+        IF array::len(array::complement($needed, $report.value.credential_parts)) > 0 { RETURN { error: fn::connect_invalid($params, { credential_parts: ["CORE_VALIDATION_REQUIRED"] }) }; };
         RETURN { app_installation: NONE };
     };
     IF $p.auth_mode != "github_app_installation" { RETURN { app_installation: NONE }; };
@@ -252,7 +257,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any,
     }, 10);
     IF !$report.valid { RETURN { error: fn::error_result("CONNECT_APP_KEY_INVALID", $p.language, { fields: $report.by_field }) }; };
     RETURN { app_installation: { app_id: $report.value.app_id } };
-} COMMENT "Interne : authentifications du catalogue d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). github_app_installation : droit connect.connection.manage exigé, app_installation ({ app_id } : numéro de l'application ou identifiant client Iv…, regex du Core ; CONNECT_APP_KEY_INVALID) ; composite_key, session et tout moyen qui déclare des parties jointes à son jeton (parts d'un moyen oauth2_client_credentials, décision L49 ; facultatives d'un compte de service oauth2_jwt_bearer, lot F6 : toutes ou aucune) : credential_parts exactement les parties déclarées par le moyen (Core : longueur, liste fermée ; doublons refusés par array_unique) ; autre moyen : app_installation et credential_parts refusés. { app_installation } ou { error }";
+} COMMENT "Interne : authentifications du catalogue d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). github_app_installation : droit connect.connection.manage exigé, app_installation ({ app_id } : numéro de l'application ou identifiant client Iv…, regex du Core ; CONNECT_APP_KEY_INVALID) ; composite_key, session et tout moyen qui déclare des parties jointes à son jeton (parts d'un moyen oauth2_client_credentials, décision L49 ; facultatives d'un compte de service oauth2_jwt_bearer, lot F6 : toutes ou aucune) : credential_parts exactement les parties déclarées par le moyen, sauf celles d'une clé composée que nomment les seuls en-têtes réservés à certains hôtes, facultatives (Core : longueur, liste fermée ; doublons refusés par array_unique) ; autre moyen : app_installation et credential_parts refusés. { app_installation } ou { error }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_activate
@@ -274,7 +279,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_activate($params: object) {
     IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
     LET $row = $loaded.row;
     IF $row.state NOT IN ["pending", "error", "reauth_required"] { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
-    LET $account_key = IF $p.account_id IS NONE { NONE } ELSE { <string> record::id($row.tenant) + "|" + $row.connector + "|" + $p.account_id };
+    LET $account_key = IF $p.account_id IS NONE { NONE } ELSE { fn::connect_account_key($row.tenant, $row.connector, $p.account_id, $row.address) };
     IF $account_key IS NOT NONE AND array::len(SELECT VALUE id FROM connect_connection WHERE account_key = $account_key AND id != $row.id) > 0 {
         RETURN fn::error_result("CONNECT_CONNECTION_EXISTS", $p.language, {});
     };
@@ -290,7 +295,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_activate($params: object) {
         RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     RETURN fn::result_ok(fn::connect_connection_view($updated));
-} COMMENT "Session système, après une opération d'essai réussie : active une connexion pending, error ou reauth_required ({ connection, account_id, account_label (compte extérieur, jamais dans un événement) }) ; un compte extérieur déjà relié à une autre connexion de l'organisation : CONNECT_CONNECTION_EXISTS";
+} COMMENT "Session système, après une opération d'essai réussie : active une connexion pending, error ou reauth_required ({ connection, account_id, account_label (compte extérieur, jamais dans un événement) }) ; un compte extérieur déjà relié, à la même adresse, à une autre connexion de l'organisation : CONNECT_CONNECTION_EXISTS";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_get

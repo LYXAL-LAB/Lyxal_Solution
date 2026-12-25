@@ -756,11 +756,14 @@ impl Connections {
         };
         // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé ; ou
         // adresse saisie de l'application propre (HTTP générique), destination choisie
+        let declared = revoke_url;
+        let address = crate::address::values_of(mode.address.as_ref());
+        let hosts = crate::address::host_list(&mode.hosts.into_json_value());
         let revoke_url = self.endpoints.oauth_point(
-            revoke_url,
+            declared,
             mode.destination == "user_chosen",
-            &crate::address::values_of(mode.address.as_ref()),
-            &crate::address::host_list(&mode.hosts.into_json_value()),
+            &address,
+            &hosts,
         )?;
         let app = self
             .system
@@ -778,6 +781,9 @@ impl Connections {
             })
             .await
             .map_err(|error| ConnectError::refused(SECRET_UNAVAILABLE, error.code()))?;
+        // En-têtes secrets exigés par le point de révocation de cet hôte (`token_request`)
+        let headers =
+            crate::composite::token_headers(&auth, declared, &address, &hosts, &secret.value)?;
         let secret = client_secret(&secret.value)?;
         let read = self
             .secrets
@@ -795,6 +801,7 @@ impl Connections {
                 Some("client_secret_post") => ClientAuth::Post,
                 _ => ClientAuth::Basic,
             },
+            headers: &headers,
         };
         // Le jeton de renouvellement d'abord : sa révocation emporte les jetons d'accès (RFC 7009)
         let (token, hint) = match tokens.refresh_token.as_ref() {

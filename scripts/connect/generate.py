@@ -4261,17 +4261,21 @@ class Generator:
         # serait ignorée
         template = re.escape(urlparse(self.base).netloc).replace(r"\{", "{").replace(r"\}", "}")
         # Choix fermé d'hôtes ({region.api}, lot M4) : les hôtes écrits dans l'étiquette
-        choice = re.fullmatch(CHOICE_HOST, urlparse(self.base).netloc)
+        # (à la place de tout l'hôte ; après une étiquette ordinaire, `{account}.{environment.domain}`
+        # de Lucca, un serveur est reconnu par la fin de son hôte)
+        choice = re.fullmatch(LABELS_HOST + CHOICE_HOST, urlparse(self.base).netloc)
         if choice:
             texts = [hosts.get(choice[2]) for hosts in self.host_choices.get(choice[1], {}).values()]
-            return None if parsed.netloc in texts else server
+            before = re.escape(urlparse(self.base).netloc[:choice.start(1) - 1]).replace(r"\{", "{").replace(r"\}", "}")
+            before = re.sub(r"\{[a-z0-9_]+\}", "[A-Za-z0-9-]+", before)
+            return None if any(text and re.fullmatch(before + re.escape(text), parsed.netloc) for text in texts) else server
         same = re.fullmatch(re.sub(r"\{[a-z0-9_]+\}", "[A-Za-z0-9-]+", template), parsed.netloc)
         return None if same else server
 
     def case_base(self) -> str:
         """Adresse de base des cas enregistrés : un choix fermé d'hôtes ({region.api}, lot M4) y
         devient l'hôte de la valeur du cas ([cases] config), sinon de la valeur par défaut."""
-        choice = re.match("https://" + CHOICE_HOST, self.base)
+        choice = re.match("https://" + LABELS_HOST + CHOICE_HOST, self.base)
         if not choice:
             return self.base
         config = (self.settings.get("cases") or {}).get("config") or {}
@@ -4280,7 +4284,12 @@ class Generator:
         if host is None:
             raise GenerateError(f"[cases] config : valeur du choix d'hôtes {choice[1]} attendue, parmi "
                                 f"{', '.join(sorted(self.host_choices.get(choice[1], {}))) or 'address_labels de connector.json'}")
-        return "https://" + host + self.base[choice.end():]
+        return self.base[:choice.start(1) - 1] + host + self.base[choice.end():]
+
+    def case_host(self, model: dict) -> str | None:
+        """Hôte appelé par le cas d'une opération, étiquettes ordinaires non remplies : les en-têtes
+        réservés à certains hôtes (`hosts`) n'y sont attendus que s'il est l'un d'eux."""
+        return urlparse(model.get("base") or self.case_base()).hostname
 
     def operation_base_path(self, raw: dict, base_path: str) -> str:
         own = self.operation_base(raw)
@@ -5775,7 +5784,7 @@ class Generator:
         elif auth["apply"] == "basic":
             headers["authorization"] = "Basic " + base64.b64encode(":".join(TEST_BASIC).encode()).decode()
         if auth["apply"] != "none":
-            headers.update(self.joined_headers(auth, urlparse(model.get("base") or self.base).hostname))
+            headers.update(self.joined_headers(auth, self.case_host(model)))
         for name, field_name in model["headers"].items():
             if values.get(field_name) is not None:
                 headers[name] = as_text(values[field_name])
@@ -6080,7 +6089,7 @@ class Generator:
                 case.update(copy.deepcopy(session))
             if application is not None:
                 case.update(copy.deepcopy(application))
-            if auth["kind"] == "oauth2_code" and self.joined_headers(auth, urlparse(model.get("base") or self.base).hostname):
+            if auth["kind"] == "oauth2_code" and self.joined_headers(auth, self.case_host(model)):
                 # En-tête secret joint au jeton délégué (developer-token de Google Ads) : parties
                 # rangées avec le secret client de l'application du cas
                 case["credentials"] = {"parts": self.case_parts(auth)}
@@ -6678,6 +6687,7 @@ class Changes:
 
 
 # Choix fermé d'hôtes d'une étiquette d'adresse, à la place de tout l'hôte ({region.api}, lot M4)
+LABELS_HOST = r"(?:\{[a-z][a-z0-9_]*\}\.)*"
 CHOICE_HOST = r"\{([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\}"
 
 

@@ -1,0 +1,46 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "config": {
+    "environment": "sandbox"
+  },
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/api/oauth/token",
+      "host": "sandbox-oauth.piste.gouv.fr",
+      "body_contains": [
+        "grant_type=client_credentials"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/dila/legifrance/lf-engine-app/consult/ping",
+    "host": "sandbox-api.piste.gouv.fr",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "exemple"
+  },
+  "output": "exemple"
+}

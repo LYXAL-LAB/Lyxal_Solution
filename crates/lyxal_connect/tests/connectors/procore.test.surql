@@ -12,13 +12,15 @@
 {
     LET $pkg = fn::test_connector_procore();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "procore" AND $pkg.header.base_url = "https://api.procore.com/rest"
-        AND $pkg.header.hosts == { exact: ["api.procore.com", "login.procore.com"], suffixes: [] }
+    RETURN $pkg.header.id = "procore" AND $pkg.header.base_url = "https://{environment.api}/rest"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.procore.com", login: "login.procore.com" }, sandbox: { api: "sandbox.procore.com", login: "login-sandbox.procore.com" } } }
+        AND $pkg.header.hosts == { exact: ["api.procore.com", "login-sandbox.procore.com", "login.procore.com", "sandbox.procore.com"], suffixes: [] }
         AND $pkg.header.categories == ["construction"]
         AND $pkg.header.auth.kind == ["oauth2_code", "oauth2_client_credentials"]
-        AND $pkg.header.auth[0].authorize_url = "https://login.procore.com/oauth/authorize" AND $pkg.header.auth[0].token_url = "https://login.procore.com/oauth/token"
-        AND $pkg.header.auth[0].revoke_url = "https://login.procore.com/oauth/revoke" AND $pkg.header.auth[0].pkce = "none" AND $pkg.header.auth[0].client_auth = "client_secret_post"
-        AND $pkg.header.auth[1].token_url = "https://login.procore.com/oauth/token" AND $pkg.header.auth[1].client_auth = "client_secret_post"
+        AND $pkg.header.auth[0].authorize_url = "https://{environment.login}/oauth/authorize" AND $pkg.header.auth[0].token_url = "https://{environment.login}/oauth/token"
+        AND $pkg.header.auth[0].revoke_url = "https://{environment.login}/oauth/revoke" AND $pkg.header.auth[0].pkce = "none" AND $pkg.header.auth[0].client_auth = "client_secret_post"
+        AND $pkg.header.auth[1].token_url = "https://{environment.login}/oauth/token" AND $pkg.header.auth[1].client_auth = "client_secret_post"
         AND $pkg.header.rate_limit == { per_second: 1, burst: 10, level: "app" }
         AND $pkg.header.test.operation = "me_get" AND $pkg.header.whoami IS NONE
         AND array::sort($pkg.header.services.id) == ["account", "budget", "company", "company_directory", "daily_logs", "documents", "drawings", "observations", "photos", "project_directory", "projects", "punch_list", "rfis", "tasks"]

@@ -278,7 +278,16 @@ async fn a_region_is_called_at_its_own_host_and_never_leaves_it() {
 #[tokio::test]
 async fn oauth_follows_the_accounts_host_of_the_chosen_region() {
     let world = world(&[TEST_REGION]).await;
-    app(&world, "test_region", "lyxal-region", json!({})).await;
+    // Partie de l'en-tête que la région `au` exige de chaque requête, demande de jeton comprise
+    let credentials = json!({ "client_secret": "secret-client", "acces_essai": "acces-exemple" });
+    app_with_secret(
+        &world,
+        "test_region",
+        "lyxal-region",
+        json!({}),
+        &credentials,
+    )
+    .await;
     let user = ConnectStore::new(
         person(
             &world.bench.client,
@@ -361,7 +370,7 @@ async fn oauth_follows_the_accounts_host_of_the_chosen_region() {
         Some(json!({ "region": "au" }))
     );
     // Point de jeton : faux service local à la place de l'hôte (celui de la région est contrôlé
-    // par les essais de src/endpoints.rs)
+    // par tests/it/environments.rs)
     assert_eq!(world.provider.received("/oauth/token").len(), 1);
     assert_eq!(
         world.provider.received("/v1/me")[0].header("host"),

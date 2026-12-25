@@ -14,10 +14,12 @@
     LET $pkg = fn::test_connector_fintecture();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
     LET $means = $pkg.header.auth[0];
-    RETURN $pkg.header.id = "fintecture" AND $pkg.header.base_url = "https://api.fintecture.com"
-        AND $pkg.header.hosts == { exact: ["api.fintecture.com"], suffixes: [] }
+    RETURN $pkg.header.id = "fintecture" AND $pkg.header.base_url = "https://{environment.api}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.fintecture.com" }, sandbox: { api: "api.sandbox.fintecture.com" } } }
+        AND $pkg.header.hosts == { exact: ["api.fintecture.com", "api.sandbox.fintecture.com"], suffixes: [] }
         AND $pkg.header.auth.kind == ["oauth2_client_credentials"] AND $means.apply = "bearer"
-        AND $means.token_url = "https://api.fintecture.com/oauth/accesstoken" AND $means.client_auth = "client_secret_basic"
+        AND $means.token_url = "https://{environment.api}/oauth/accesstoken" AND $means.client_auth = "client_secret_basic"
         AND $means.default_scopes == ["pis"]
         AND $means.token_params == [{ name: "app_id", source: "client_id" }]
         AND $means.request_signature == { scheme: "http_signature_rsa_sha256", key_id: "app.client_id", digest: "sha-256", request_id_header: "x-request-id" }

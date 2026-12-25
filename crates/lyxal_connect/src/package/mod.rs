@@ -336,12 +336,10 @@ impl ConnectorPackage {
         let chosen_base = header
             .base_url
             .as_deref()
-            .and_then(|url| crate::address::template_labels(url).ok())
-            .is_some_and(|labels| {
-                labels
-                    .iter()
-                    .any(|(_, position)| matches!(position, crate::address::Position::Choice(_)))
-            });
+            .and_then(crate::address::chosen)
+            .map(|(name, _)| name);
+        // Textes d'hôte pris par l'adresse propre d'une opération
+        let mut own_texts = BTreeSet::new();
         for (path, _, operation) in &parsed {
             operation_check(
                 operation,
@@ -353,21 +351,36 @@ impl ConnectorPackage {
                 &mut used,
                 &mut violations,
             );
-            // Hôte de base pris dans un choix fermé : les appels d'une connexion restent sur lui
-            if chosen_base
-                && operation
-                    .http
-                    .as_ref()
-                    .is_some_and(|http| http.base_url.is_some())
-            {
-                violations.push(rule(
-                    "declaration",
-                    path,
-                    format!(
-                        "{} : http.base_url refusée quand l'adresse de base prend un choix fermé d'hôtes",
-                        operation.id
-                    ),
-                ));
+            // Hôte de base pris dans un choix fermé : les appels d'une connexion restent sur les
+            // hôtes de sa valeur, une adresse propre à l'opération en prend donc un autre texte
+            let own_base = operation.http.as_ref().and_then(|h| h.base_url.as_deref());
+            if let Some(url) = own_base {
+                let choice = crate::address::chosen(url);
+                let declared = match (&chosen_base, &choice) {
+                    (None, None) => true,
+                    (Some(base), Some((name, text))) => {
+                        base == name
+                            && header
+                                .address_labels
+                                .get(name)
+                                .and_then(|label| label.hosts.as_ref())
+                                .is_some_and(|values| {
+                                    values.values().all(|texts| texts.contains_key(text))
+                                })
+                    }
+                    _ => false,
+                };
+                if !declared {
+                    violations.push(rule(
+                        "declaration",
+                        path,
+                        format!(
+                            "{} : http.base_url : un texte du choix fermé d'hôtes de l'adresse de base ({{nom.texte}}), ou une adresse écrite quand elle n'en prend pas",
+                            operation.id
+                        ),
+                    ));
+                }
+                own_texts.extend(choice);
             }
         }
         // Fonctions propres d'opération non déclarées : refusées (code mort)
@@ -466,7 +479,7 @@ impl ConnectorPackage {
                 ));
             }
         }
-        address_check(&header, &mut violations);
+        address_check(&header, own_texts, &mut violations);
         if !violations.is_empty() {
             return Err(violations);
         }
@@ -667,8 +680,13 @@ fn choice_problems(
 /// ([`crate::address::template_labels`]), étiquettes déclarées et toutes utilisées, source
 /// connue, pointeur pour la seule source `token`, règles du Core présentes ; une étiquette
 /// `token` n'est connue qu'après l'échange du code, donc jamais dans les adresses
-/// d'autorisation ni de jeton.
-fn address_check(header: &Header, violations: &mut Vec<Violation>) {
+/// d'autorisation ni de jeton. `used_texts` : textes d'hôte déjà pris par l'adresse propre d'une
+/// opération.
+fn address_check(
+    header: &Header,
+    mut used_texts: BTreeSet<(String, String)>,
+    violations: &mut Vec<Violation>,
+) {
     let mut refuse = |detail: String| {
         violations.push(rule("declaration", "connector.json", detail));
     };
@@ -733,7 +751,6 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
         }
     }
     let mut used = BTreeSet::new();
-    let mut used_texts = BTreeSet::new();
     // Région d'une signature AWS prise dans une étiquette (`{region}`)
     for auth in &header.auth {
         if let Some(name) = auth
@@ -769,7 +786,7 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
                 }
                 (_, Some(_)) if !matches!(position, crate::address::Position::Choice(_)) => {
                     refuse(format!(
-                        "{field} : choix fermé d'hôtes {name} : {{{name}.<texte>}} attendu, à la place de tout l'hôte"
+                        "{field} : choix fermé d'hôtes {name} : {{{name}.<texte>}} attendu, à la place de l'hôte"
                     ));
                 }
                 _ => {}
@@ -1419,7 +1436,7 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
     if let Some(base_url) = &http.base_url {
         if !base_url_declared(base_url, hosts) {
             refuse(
-                "http.base_url : adresse HTTPS sans étiquette, paramètre ni identifiants, d'un hôte déclaré"
+                "http.base_url : adresse HTTPS sans étiquette, paramètre ni identifiants, d'un hôte déclaré (ou {nom.texte} d'un choix fermé d'hôtes)"
                     .into(),
             );
         }
@@ -1542,13 +1559,20 @@ fn http_check(http: &Http, effect: &str, hosts: Option<&Hosts>, refuse: &mut imp
 
 /// Adresse de base propre à une opération : HTTPS, sans étiquette (`{…}`), paramètre, fragment,
 /// port ni identifiants, dont l'hôte est un nom exact ou sous un suffixe déclaré par l'en-tête
-/// (même règle que `fn::connect_host_declared` et le transport).
+/// (même règle que `fn::connect_host_declared` et le transport) ; ou hôte pris dans un choix
+/// fermé (`https://{environment.compte}/v1`), sans autre étiquette : le choix est contrôlé avec
+/// celui de l'adresse de base.
 fn base_url_declared(url: &str, hosts: Option<&Hosts>) -> bool {
     let Some(hosts) = hosts else {
         return false;
     };
-    if url.contains(['{', '}']) || url.len() > crate::request::MAX_URL_BYTES {
+    if url.len() > crate::request::MAX_URL_BYTES {
         return false;
+    }
+    if url.contains(['{', '}']) {
+        return !url.contains(['?', '#'])
+            && crate::address::chosen(url).is_some()
+            && crate::address::template_labels(url).is_ok_and(|labels| labels.len() == 1);
     }
     let Ok(parsed) = lyxal_outbound::Url::parse(url) else {
         return false;

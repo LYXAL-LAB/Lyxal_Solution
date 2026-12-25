@@ -12,11 +12,26 @@
   "documentation": "https://docs.almapay.com/reference",
   "hosts": {
     "exact": [
-      "api.getalma.eu"
+      "api.getalma.eu",
+      "api.sandbox.getalma.eu"
     ],
     "suffixes": []
   },
-  "base_url": "https://api.getalma.eu",
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.getalma.eu"
+        },
+        "sandbox": {
+          "api": "api.sandbox.getalma.eu"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "bearer",

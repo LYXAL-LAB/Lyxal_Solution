@@ -174,9 +174,14 @@ pub struct ComposedHeader {
     /// `base64`) ; absent : valeur telle quelle.
     pub encoding: Option<String>,
     /// Hôtes déclarés du connecteur auxquels l'en-tête est joint (en-tête joint à un jeton,
-    /// lot F6 : `developer-token` de Google Ads) ; absent : tous. Un appel vers un autre hôte ne
+    /// lot F6 : `developer-token` de Google Ads ; en-tête d'une clé composée réservé à un
+    /// environnement : `x-qonto-staging-token`) ; absent : tous. Un appel vers un autre hôte ne
     /// lit pas les parties et ne le pose pas.
     pub hosts: Option<Vec<String>>,
+    /// Vrai : en-tête posé aussi sur les demandes au point de jeton (échange du code,
+    /// renouvellement) et au point de révocation, vers un hôte de `hosts` (bac à sable de
+    /// Qonto) ; moyen `oauth2_code` seulement.
+    pub token_request: Option<bool>,
 }
 
 /// Appel de connexion d'un moyen `session` (décision L48) : `POST` à `url`, jeton lu au pointeur
@@ -487,7 +492,9 @@ pub struct Http {
     pub method: String,
     /// Adresse de base propre à l'opération (HTTPS, hôte déclaré par l'en-tête, sans étiquette
     /// ni paramètre) à la place de celle du connecteur : API servie par un autre hôte du
-    /// connecteur (API Google, PR V1-3).
+    /// connecteur (API Google, PR V1-3). Connecteur dont l'adresse de base prend un choix fermé
+    /// d'hôtes : un texte du même choix à la place de tout l'hôte (`https://{environment.compte}`,
+    /// QuickBooks), jamais une adresse écrite.
     pub base_url: Option<String>,
     /// Segments du chemin (liaison ou littéral chacun).
     #[serde(default)]

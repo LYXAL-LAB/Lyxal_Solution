@@ -258,7 +258,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
         RETURN fn::error_result("CONNECT_ADDRESS_LABEL_INVALID", $p.language, { fields: $from_token.by_field });
     };
     LET $address = object::extend($flow.address ?? {}, $from_token.value);
-    LET $account_key = <string> record::id($flow.tenant) + "|" + $flow.connector + "|" + $p.account_id;
+    LET $account_key = fn::connect_account_key($flow.tenant, $flow.connector, $p.account_id, $address);
     LET $key = $flow.connection_key;
     LET $existing = IF $flow.connection IS NONE { NONE } ELSE { (SELECT * FROM ONLY $flow.connection) };
     IF $flow.connection IS NOT NONE AND ($existing == NONE OR $existing.state IN ["revoked", "deleted"]) {
@@ -324,7 +324,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     UPDATE $flow.id SET outcome = "completed";
     RETURN fn::result_ok({ connection: fn::connect_connection_view($row), return_to: $flow.return_to });
-} COMMENT "Session système, après l'échange du code et l'écriture du secret : conclut un parcours ({ session, account_id, account_label (compte extérieur), scopes (portées réellement accordées), token_expires_at, address (valeurs des étiquettes token lues dans la réponse du point de jeton, vérifiées par les règles du connecteur : CONNECT_ADDRESS_LABEL_INVALID) }) : nouvelle connexion active (propriétaire : l'identité du parcours, visibilité private, configuration saisie au début) ou connexion réautorisée (même compte exigé : CONNECT_OAUTH_ACCOUNT_MISMATCH ; configuration gardée) ; un compte déjà relié à une autre connexion : CONNECT_CONNECTION_EXISTS ; application propre déjà servie par une autre connexion (autorisation concurrente) : CONNECT_APP_IN_USE, application désactivée ou fermée depuis le retour (suppression en cours) : CONNECT_APP_DISABLED, issue notée, et l'hôte détruit les jetons rangés pour la connexion refusée. { connection, return_to }";
+} COMMENT "Session système, après l'échange du code et l'écriture du secret : conclut un parcours ({ session, account_id, account_label (compte extérieur), scopes (portées réellement accordées), token_expires_at, address (valeurs des étiquettes token lues dans la réponse du point de jeton, vérifiées par les règles du connecteur : CONNECT_ADDRESS_LABEL_INVALID) }) : nouvelle connexion active (propriétaire : l'identité du parcours, visibilité private, configuration saisie au début) ou connexion réautorisée (même compte exigé : CONNECT_OAUTH_ACCOUNT_MISMATCH ; configuration gardée) ; un compte déjà relié, à la même adresse, à une autre connexion : CONNECT_CONNECTION_EXISTS ; application propre déjà servie par une autre connexion (autorisation concurrente) : CONNECT_APP_IN_USE, application désactivée ou fermée depuis le retour (suppression en cours) : CONNECT_APP_DISABLED, issue notée, et l'hôte détruit les jetons rangés pour la connexion refusée. { connection, return_to }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_oauth_fail

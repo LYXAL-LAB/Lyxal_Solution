@@ -12,11 +12,13 @@
 {
     LET $pkg = fn::test_connector_inqom();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "inqom" AND $pkg.header.base_url = "https://api.inqom.com"
-        AND $pkg.header.hosts == { exact: ["api.inqom.com", "auth.inqom.com"], suffixes: [] }
+    RETURN $pkg.header.id = "inqom" AND $pkg.header.base_url = "https://{environment.api}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.inqom.com", auth: "auth.inqom.com" }, sandbox: { api: "api-staging.inqom.com", auth: "auth-staging.inqom.com" } } }
+        AND $pkg.header.hosts == { exact: ["api-staging.inqom.com", "api.inqom.com", "auth-staging.inqom.com", "auth.inqom.com"], suffixes: [] }
         AND $pkg.header.categories == ["accounting"]
         AND $pkg.header.auth.kind == ["oauth2_code"]
-        AND $pkg.header.auth[0].authorize_url = "https://auth.inqom.com/identity/connect/authorize" AND $pkg.header.auth[0].token_url = "https://auth.inqom.com/identity/connect/token"
+        AND $pkg.header.auth[0].authorize_url = "https://{environment.auth}/identity/connect/authorize" AND $pkg.header.auth[0].token_url = "https://{environment.auth}/identity/connect/token"
         AND $pkg.header.auth[0].pkce = "none" AND $pkg.header.auth[0].client_auth = "client_secret_post" AND $pkg.header.auth[0].revoke_url IS NONE
         AND $pkg.header.auth[0].default_scopes == ["openid", "email", "offline_access", "apidata", "accountingdocumentsapi"]
         AND $pkg.header.rate_limit == { per_second: 2, burst: 5, level: "app" }

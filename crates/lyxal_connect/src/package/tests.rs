@@ -589,17 +589,48 @@ fn a_closed_choice_of_hosts_is_complete_declared_and_whole() {
             "{expected} : {violations:?}"
         );
     }
-    // Hôte propre à une opération : la région choisie serait ignorée
-    assert!(has(
-        &refused(
-            "services/items.json",
-            Box::new(
-                |s| s["operations"][1]["http"]["base_url"] = json!("https://api.region.lyxal.test")
-            )
-        ),
-        "declaration",
-        "http.base_url refusée"
-    ));
+    // Hôte propre à une opération : écrit, la région choisie serait ignorée ; texte inconnu ou
+    // autre étiquette refusés, texte du même choix accepté (et compté comme utilisé)
+    for url in [
+        "https://api.region.lyxal.test",
+        "https://{region.web}",
+        "https://{autre.comptes}",
+        "https://{region.comptes}.lyxal.test",
+    ] {
+        let edit = move |s: &mut Value| s["operations"][1]["http"]["base_url"] = json!(url);
+        assert!(
+            has(
+                &refused("services/items.json", Box::new(edit)),
+                "declaration",
+                "http.base_url"
+            ),
+            "{url}"
+        );
+    }
+    let mut own = files();
+    edit_json(&mut own, "connector.json", |h| {
+        h["auth"] = json!([{ "kind": "bearer", "apply": "bearer" }]);
+    });
+    edit_json(&mut own, "services/items.json", |s| {
+        s["operations"][1]["http"]["base_url"] = json!("https://{region.comptes}/v2");
+    });
+    ConnectorPackage::check(own, Some("test_region")).expect("adresse propre du même choix");
+    // En-tête exigé des demandes de jeton : moyen oauth2_code seulement
+    let headers = |edit: Edit| refused("connector.json", edit);
+    let violations = headers(Box::new(|h| {
+        let mut auth = h["auth"][1].clone();
+        auth["kind"] = json!("oauth2_client_credentials");
+        for key in ["authorize_url", "revoke_url", "pkce"] {
+            auth.as_object_mut().expect("moyen").remove(key);
+        }
+        h["auth"][1] = auth;
+    }));
+    assert!(
+        violations
+            .iter()
+            .any(|v| v.detail.contains("token_request")),
+        "{violations:?}"
+    );
     // Étiquette ordinaire : ni valeur par défaut, ni forme {nom.texte}
     for (edit, expected) in [
         (

@@ -12,11 +12,26 @@
   "documentation": "https://developer.boxtal.com/fr/fr/api-v3",
   "hosts": {
     "exact": [
+      "api.boxtal.build",
       "api.boxtal.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://api.boxtal.com",
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.boxtal.com"
+        },
+        "sandbox": {
+          "api": "api.boxtal.build"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "basic",

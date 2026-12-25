@@ -12,9 +12,13 @@
 {
     LET $pkg = fn::test_connector_qonto();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "qonto" AND $pkg.header.base_url = "https://thirdparty.qonto.com"
+    RETURN $pkg.header.id = "qonto" AND $pkg.header.base_url = "https://{environment.api}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "thirdparty.qonto.com", oauth: "oauth.qonto.com" }, sandbox: { api: "thirdparty-sandbox.staging.qonto.co", oauth: "oauth-sandbox.staging.qonto.co" } } }
         AND $pkg.header.auth.kind == ["oauth2_code", "composite_key"]
-        AND $pkg.header.auth[1].headers == [{ name: "authorization", template: "{login}:{secret_key}" }]
+        -- Jeton du bac à sable : réservé à ses hôtes, demandes de jeton comprises
+        AND $pkg.header.auth[0].headers == [{ name: "x-qonto-staging-token", template: "{staging_token}", hosts: ["thirdparty-sandbox.staging.qonto.co", "oauth-sandbox.staging.qonto.co"], token_request: true }]
+        AND $pkg.header.auth[1].headers == [{ name: "authorization", template: "{login}:{secret_key}" }, { name: "x-qonto-staging-token", template: "{staging_token}", hosts: ["thirdparty-sandbox.staging.qonto.co"] }]
         AND $pkg.header.test.operation = "organization_whoami" AND $pkg.header.whoami.operation = "organization_whoami"
         AND $pkg.header.triggers.id == ["events", "transactions"]
         AND $pkg.header.triggers[0].subscription = "qonto_webhook_subscription" AND $pkg.header.triggers[1].operation = "transaction_changes"
@@ -92,4 +96,15 @@
         AND ($e(422, {}, { errors: [{ code: "invalid_parameter" }] })).details == { status: 422, provider_code: "invalid_parameter" }
         AND ($e(400, {}, { errors: [{ code: string::repeat("x", 65) }] })).details == { status: 400 }
         AND ($e(400, {}, { errors: "texte" })).details == { status: 400 };
+};
+
+-- test: clé composée : jeton du bac à sable facultatif, identifiant et clé toujours exigés, partie inconnue refusée
+{
+    LET $means = array::find(fn::test_connector_qonto().header.auth, |$a| $a.kind = "composite_key");
+    LET $check = |$parts: array| fn::connect_catalog_auth_check({ auth_mode: "composite_key", language: "fr", credential_parts: $parts }, $means, false, {});
+    RETURN $check(["login", "secret_key"]) == { app_installation: NONE }
+        AND $check(["staging_token", "secret_key", "login"]) == { app_installation: NONE }
+        AND ($check(["login", "staging_token"])).error.error.details.fields == { credential_parts: ["CORE_VALIDATION_REQUIRED"] }
+        AND ($check(["login"])).error.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND ($check(["login", "autre"])).error.error.code = "CONNECT_INVALID_PARAMETERS";
 };

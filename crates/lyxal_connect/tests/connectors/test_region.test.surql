@@ -36,6 +36,12 @@
     RETURN fn::connect_address_sample("https://{region.api}/v1/{compte}") = "https://x.example.com/v1/x"
         AND array::sort(fn::connect_address_urls("https://{region.api}/v1", $labels)) == ["https://api.eu.region.lyxal.test/v1", "https://api.region.lyxal.com.test/v1", "https://api.region.lyxal.test/v1"]
         AND fn::connect_address_urls("https://{autre.api}/v1", $labels) == [NONE]
+        -- Choix qui suit une étiquette ordinaire ({compte}.{environment.domaine})
+        AND fn::connect_address_place("https://{compte}.{region.api}/v1/{compte}") = "region.api"
+        AND fn::connect_address_place("https://{compte}.region.lyxal.test/v1") IS NONE
+        AND fn::connect_address_place("https://{region.api}.lyxal.test/v1") IS NONE
+        AND fn::connect_address_sample("https://{compte}.{region.api}/v1") = "https://x.x.example.com/v1"
+        AND array::sort(fn::connect_address_urls("https://{compte}.{region.api}/v1", $labels)) == ["https://x.api.eu.region.lyxal.test/v1", "https://x.api.region.lyxal.com.test/v1", "https://x.api.region.lyxal.test/v1"]
         AND fn::connect_address_urls("https://{shop}.shop.lyxal.test/a", {}) == ["https://x.shop.lyxal.test/a"]
         AND fn::connect_address_rule($labels.region) == { pipeline: [{ rule: "enum", options: { allowed: ["au", "eu", "us"], case_sensitive: true } }], required: false, default: "eu" }
         AND fn::connect_address_rule({ source: "config", pipeline: [{ rule: "slug" }] }) == { pipeline: [{ rule: "slug" }], required: true }
@@ -67,7 +73,13 @@
     LET $elsewhere = $check(object::extend($pkg.header, { hosts: { exact: array::filter($pkg.header.hosts.exact, |$h| $h != "api.region.lyxal.com.test"), suffixes: [] } }));
     LET $oauth = array::find($pkg.header.auth, |$a| $a.kind = "oauth2_code");
     LET $text = $check(object::extend($pkg.header, { auth: [object::extend($oauth, { token_url: "https://{region.jetons}/oauth/token" })] }));
-    RETURN ($check($pkg.header)).valid
+    -- En-tête exigé des demandes de jeton (token_request) : parcours OAuth seulement, hôtes déclarés
+    LET $header = $oauth.headers[0];
+    LET $kind = $check(object::extend($pkg.header, { auth: [{ kind: "composite_key", apply: "composite_key", parts: ["acces_essai"], headers: [$header] }] }));
+    LET $reserved = $check(object::extend($pkg.header, { auth: [object::extend($oauth, { headers: [object::extend($header, { hosts: ["pirate.test"] })] })] }));
+    RETURN ($check($pkg.header)).valid AND $header.token_request
+        AND !$kind.valid AND string::contains(<string> $kind.by_field, "CONNECT_AUTH_MODE_UNSUPPORTED")
+        AND !$reserved.valid AND string::contains(<string> $reserved.by_field, "CONNECT_HOST_NOT_DECLARED")
         AND !$elsewhere.valid AND string::contains(<string> $elsewhere.by_field, "CONNECT_ADDRESS_LABEL_INVALID") AND string::contains(<string> $elsewhere.by_field, "CONNECT_HOST_NOT_DECLARED")
         AND !$text.valid AND string::contains(<string> $text.by_field, "CONNECT_HOST_NOT_DECLARED");
 };

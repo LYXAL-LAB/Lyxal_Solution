@@ -12,16 +12,31 @@
   "documentation": "https://ankorstore.github.io/api-docs/",
   "hosts": {
     "exact": [
-      "www.ankorstore.com"
+      "www.ankorstore.com",
+      "www.public.ankorstore-sandbox.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://www.ankorstore.com",
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "www.ankorstore.com"
+        },
+        "sandbox": {
+          "api": "www.public.ankorstore-sandbox.com"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "oauth2_client_credentials",
       "apply": "bearer",
-      "token_url": "https://www.ankorstore.com/oauth/token",
+      "token_url": "https://{environment.api}/oauth/token",
       "client_auth": "client_secret_post",
       "default_scopes": [
         "*"

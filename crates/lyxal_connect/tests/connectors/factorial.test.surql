@@ -11,8 +11,10 @@
 {
     LET $pkg = fn::test_connector_factorial();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "factorial" AND $pkg.header.base_url = "https://api.factorialhr.com/api/2026-10-01/resources"
-        AND $pkg.header.hosts == { exact: ["api.factorialhr.com", "id.factorialhr.com"], suffixes: [] }
+    RETURN $pkg.header.id = "factorial" AND $pkg.header.base_url = "https://{environment.api}/api/2026-10-01/resources"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.factorialhr.com", oauth: "id.factorialhr.com" }, sandbox: { api: "api.eu2.demo.factorial.dev", oauth: "id.eu2.demo.factorial.dev" } } }
+        AND $pkg.header.hosts == { exact: ["api.eu2.demo.factorial.dev", "api.factorialhr.com", "id.eu2.demo.factorial.dev", "id.factorialhr.com"], suffixes: [] }
         AND $pkg.header.auth.kind == ["oauth2_code", "api_key_header"]
         AND $pkg.header.auth[0].pkce = "S256" AND $pkg.header.auth[0].authorize_params == { resource_owner_type: "company" }
         AND $pkg.header.auth[1].header = "x-api-key"

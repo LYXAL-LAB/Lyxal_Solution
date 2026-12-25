@@ -357,8 +357,9 @@ impl OAuthFlow {
             .code
             .as_ref()
             .ok_or_else(|| ConnectError::refused(OAUTH_EXCHANGE_FAILED, "code absent"))?;
+        let declared = auth.get("token_url").and_then(Value::as_str).unwrap_or("");
         let token_url = self.endpoints.oauth_point(
-            auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            declared,
             mode.destination == "user_chosen",
             &address,
             &consumed.hosts,
@@ -375,7 +376,16 @@ impl OAuthFlow {
                 tracing::warn!(code = %error.code(), "secret client de l'application illisible");
                 ConnectError::refused(crate::credentials::SECRET_UNAVAILABLE, "secret client")
             })?;
-        let secret = client_secret(&secret.value)?;
+        // En-têtes secrets exigés par le point de jeton de cet hôte (`token_request`)
+        let headers = crate::composite::token_headers(
+            &auth,
+            declared,
+            &address,
+            &consumed.hosts,
+            &secret.value,
+        )?;
+        let app_secret = secret.value;
+        let secret = client_secret(&app_secret)?;
         let pkce = consumed
             .code_verifier
             .as_ref()
@@ -393,6 +403,7 @@ impl OAuthFlow {
             client_id: &consumed.app_client_id,
             client_secret: Some(&secret),
             auth: client_auth(&auth),
+            headers: &headers,
         };
         // Champs que le fournisseur exige en plus dans l'échange (`token_params`) ; déclaration
         // illisible : rien n'est envoyé
@@ -465,6 +476,7 @@ impl OAuthFlow {
                             &tokens.access_token,
                             &address,
                             &consumed.app.to_sql(),
+                            &app_secret,
                         )
                         .await
                         .map_err(|error| {

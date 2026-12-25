@@ -38,7 +38,7 @@ Hors du périmètre retenu (`[scope]` des réglages), par raison :
 | ressources (banques, application, comptes de test) : authentifiées par l'en-tête app_id seul, sans jeton — autre moyen, non signé (ROADMAP.md) | 5 |
 | mandats électroniques : portée e-mandates, absente du jeton de portée pis du moyen (ROADMAP.md) | 4 |
 | demande et renouvellement de jeton : reçoit le secret de l'application et rend un jeton (un secret ne passe jamais par une opération déclarée ; la demande de jeton est faite par le moyen) | 2 |
-| simulation d'événements du bac à sable (le connecteur appelle la production) | 2 |
+| simulation d'événements du bac à sable (sans objet en production) | 2 |
 | virement sortant : portée payout d'une application de paiement sortant inscrite à part ; le moyen demande la seule portée pis (ROADMAP.md) | 1 |
 
 ## Écarts depuis la génération précédente

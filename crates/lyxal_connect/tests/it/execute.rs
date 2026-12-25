@@ -257,6 +257,8 @@ const HOSTS: &[&str] = &[
     "api.pandadoc.eu",
     "api.cal.com",
     "api.eu.surveymonkey.com",
+    "atelier-essai.ilucca-test.net",
+    "atelier-essai.ilucca-demo.net",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -268,6 +270,7 @@ pub struct World {
     pub vault: SecretsStore,
     pub http: Arc<OutboundClient>,
     pub client: Arc<ConnectClient>,
+    pub endpoints: Endpoints,
 }
 
 impl World {
@@ -277,7 +280,7 @@ impl World {
             self.vault.clone(),
             self.secrets.clone(),
             self.http.clone(),
-            Endpoints::local(self.provider.base.clone()),
+            self.endpoints.clone(),
         )
     }
 
@@ -413,6 +416,40 @@ pub async fn world(connectors: &[EmbeddedPackage]) -> World {
 
 /// Banc `bench` (base embarquée ou serveur) avec les connecteurs `connectors` installés.
 pub async fn world_on(bench: Bench, connectors: &[EmbeddedPackage]) -> World {
+    world_at(bench, connectors, false).await
+}
+
+/// Banc embarqué dont les points de jeton, de révocation et de connexion gardent leur hôte
+/// déclaré (`Endpoints::named`) : le faux fournisseur reçoit l'hôte appelé.
+pub async fn world_named(connectors: &[EmbeddedPackage]) -> World {
+    world_at(bench().await, connectors, true).await
+}
+
+/// En-tête `connector.json` du connecteur `id`.
+fn declared_header(id: &str) -> Value {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("connectors")
+        .join(id)
+        .join("connector.json");
+    serde_json::from_str(&std::fs::read_to_string(path).expect("connector.json")).expect("JSON")
+}
+
+/// Adresse d'une connexion écrite directement en base : valeurs `given`, et valeur par défaut des
+/// choix fermés d'hôtes que le connecteur `id` déclare (ce que garde `fn::connect_address_check`).
+fn default_address(id: &str, given: &Value) -> Value {
+    let mut address = given.as_object().cloned().unwrap_or_default();
+    let header = declared_header(id);
+    for (name, label) in header["address_labels"].as_object().into_iter().flatten() {
+        if label.get("hosts").is_some() && !address.contains_key(name) {
+            if let Some(value) = label.get("default") {
+                address.insert(name.clone(), value.clone());
+            }
+        }
+    }
+    Value::Object(address)
+}
+
+async fn world_at(bench: Bench, connectors: &[EmbeddedPackage], named: bool) -> World {
     let installer = DefinitionInstaller::new(bench.client.clone());
     for connector in connectors {
         installer
@@ -435,6 +472,17 @@ pub async fn world_on(bench: Bench, connectors: &[EmbeddedPackage]) -> World {
     for host in HOSTS {
         resolver = resolver.with(host, provider.address);
     }
+    if named {
+        for connector in connectors {
+            for host in declared_header(connector.id)["hosts"]["exact"]
+                .as_array()
+                .into_iter()
+                .flatten()
+            {
+                resolver = resolver.with(host.as_str().expect("hôte"), provider.address);
+            }
+        }
+    }
     // Adresse privée : refusée par le contrôle des adresses résolues
     resolver = resolver.with(
         "interne.exemple.test",
@@ -452,11 +500,16 @@ pub async fn world_on(bench: Bench, connectors: &[EmbeddedPackage]) -> World {
     let http = Arc::new(
         OutboundClient::for_local_tests("lyxal-connect", settings, resolver).expect("client"),
     );
+    let endpoints = if named {
+        Endpoints::named()
+    } else {
+        Endpoints::local(provider.base.clone())
+    };
     let tokens = TokenSource::new(
         bench.store.clone(),
         secrets.clone(),
         http.clone(),
-        Endpoints::local(provider.base.clone()),
+        endpoints.clone(),
         "n1",
         TokenSettings {
             wait: Duration::from_secs(5),
@@ -478,7 +531,7 @@ pub async fn world_on(bench: Bench, connectors: &[EmbeddedPackage]) -> World {
             tokens,
             secrets: secrets.clone(),
             http: http.clone(),
-            endpoints: Endpoints::local(provider.base.clone()),
+            endpoints: endpoints.clone(),
         },
         Arc::new(runner),
     ));
@@ -489,6 +542,7 @@ pub async fn world_on(bench: Bench, connectors: &[EmbeddedPackage]) -> World {
         vault,
         http,
         client,
+        endpoints,
     }
 }
 
@@ -1612,7 +1666,8 @@ fn check_recorded(world_name: &str, case: &Value, seen: &crate::provider::Receiv
     let expected = &case["request"];
     assert_eq!(seen.method, expected["method"], "{world_name} : méthode");
     assert_eq!(seen.path, expected["path"], "{world_name} : chemin");
-    // Hôte propre à l'opération (adresse de base de l'opération, API Google) : en-tête Host reçu
+    // Hôte propre à l'opération (adresse de base de l'opération, API Google) ou à l'environnement
+    // de la connexion, point de jeton et appel de connexion compris : en-tête Host reçu
     if let Some(host) = expected.get("host").and_then(Value::as_str) {
         assert_eq!(
             seen.header("host")
@@ -2122,7 +2177,7 @@ async fn recorded_cases_v1_and_test_connectors() {
 async fn replay_group(index: usize) {
     let group = REPLAY_GROUPS[index];
     let packages: Vec<EmbeddedPackage> = group.iter().map(|id| package(id)).collect();
-    let world = world(&packages).await;
+    let world = world_named(&packages).await;
     let user = marie(&world).await;
     run(
         &world.bench.client,
@@ -2186,7 +2241,8 @@ async fn replay_group(index: usize) {
             let refused = matches!(case["response"]["status"].as_u64(), Some(401 | 403));
             // Jeton de session : connexion propre à chaque cas, qui rejoue son appel de connexion
             let session = case["auth_mode"].as_str() == Some("session");
-            let fresh = refused || session;
+            // Hôte du point de jeton contrôlé : connexion neuve, dont le jeton est demandé
+            let fresh = refused || session || case["token"]["request"]["host"].is_string();
             // Demande de jeton d'une connexion d'application neuve (`token` : requête attendue,
             // réponse servie) : faite une fois par connexion, le jeton étant gardé ensuite
             let mut token = None;
@@ -2267,7 +2323,10 @@ async fn replay_group(index: usize) {
                                 &connector,
                                 &scopes,
                                 "jeton-essai",
-                                case.get("config").unwrap_or(&json!({})),
+                                &default_address(
+                                    &connector,
+                                    case.get("config").unwrap_or(&json!({})),
+                                ),
                             )
                             .await;
                         // En-têtes secrets joints au jeton délégué (`credentials.parts`) :

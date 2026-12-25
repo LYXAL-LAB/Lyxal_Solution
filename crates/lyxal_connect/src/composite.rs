@@ -18,6 +18,11 @@
 //!   `cpro-account` ; Bridge : identifiants du client et jeton d'utilisateur). Le nom
 //!   `authorization` (ou l'en-tête du jeton) y est refusé. `hosts` borne un en-tête aux
 //!   requêtes vers certains hôtes du connecteur (`developer-token` de Google Ads) ;
+//!   `token_request` le pose aussi sur les demandes au point de jeton et de révocation d'un moyen
+//!   `oauth2_code` ([`token_headers`], bac à sable de Qonto) ;
+//! * **en-tête d'une clé composée réservé à certains hôtes** (`hosts` d'un en-tête de
+//!   `composite_key`) : posé, et ses parties exigées, vers ces hôtes seulement ; un en-tête au
+//!   moins vaut pour tous les hôtes ;
 //! * **encodage d'un en-tête composé** (lot M2) : `"encoding": "base64"` encode la valeur
 //!   composée en Base64 standard avec remplissage (un encodage, pas une primitive
 //!   cryptographique), pour tout en-tête composé (clé composée, en-têtes joints, en-têtes d'un
@@ -30,6 +35,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use lyxal_crypto::SecretString;
+use lyxal_outbound::header::HeaderName;
 use serde_json::{Map, Value};
 
 use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID, SECRET_UNAVAILABLE};
@@ -83,11 +89,64 @@ pub fn joined_for(auth: &Value, host: &str) -> Option<Value> {
     if !joined(auth) {
         return None;
     }
+    headers_for(auth, |header| header_for(header, host))
+}
+
+/// Moyen `composite_key` réduit aux en-têtes de sa clé posés vers `host` ; `None` : aucun, aucune
+/// requête ne part sans clé.
+pub fn key_for(auth: &Value, host: &str) -> Option<Value> {
+    headers_for(auth, |header| header_for(header, host))
+}
+
+/// Moyen `auth` (`oauth2_code`) réduit aux en-têtes joints posés sur une demande au point de
+/// jeton ou de révocation servi par `host` (`token_request`) ; `None` : aucun.
+fn token_request_for(auth: &Value, host: &str) -> Option<Value> {
+    if auth.get("kind").and_then(Value::as_str) != Some("oauth2_code") {
+        return None;
+    }
+    headers_for(auth, |header| {
+        header.get("token_request").and_then(Value::as_bool) == Some(true)
+            && header_for(header, host)
+    })
+}
+
+/// En-têtes secrets d'une demande au point de jeton ou de révocation `point` (gabarit déclaré,
+/// rempli par les étiquettes `values`, hôte contrôlé contre `hosts`) d'un moyen `oauth2_code`,
+/// composés des parties rangées avec le secret client de l'application (`app_secret`) ; aucun
+/// pour cet hôte : liste vide, les parties ne sont pas lues. Partie jamais saisie :
+/// `CONNECT_SECRET_UNAVAILABLE`, rien n'est envoyé.
+pub(crate) fn token_headers(
+    auth: &Value,
+    point: &str,
+    values: &Map<String, Value>,
+    hosts: &crate::models::HostList,
+    app_secret: &lyxal_crypto::SecretBytes,
+) -> ConnectResult<Vec<(HeaderName, SecretString)>> {
+    if !joined(auth) {
+        return Ok(Vec::new());
+    }
+    let url = crate::address::resolve(point, values, hosts)?;
+    let Some(reduced) = token_request_for(auth, &crate::address::host_of(&url)) else {
+        return Ok(Vec::new());
+    };
+    let parts = crate::credentials::joined_parts(app_secret, auth)?;
+    compose_headers(&reduced, &parts)?
+        .into_iter()
+        .map(|(name, value)| {
+            HeaderName::from_bytes(name.as_bytes())
+                .map(|name| (name, value))
+                .map_err(|_| ConnectError::refused(DEFINITION_INVALID, "en-tête joint"))
+        })
+        .collect()
+}
+
+/// Moyen `auth` réduit aux en-têtes composés que retient `keep` ; `None` : aucun.
+fn headers_for(auth: &Value, keep: impl Fn(&Value) -> bool) -> Option<Value> {
     let headers: Vec<Value> = auth
         .get("headers")
         .and_then(Value::as_array)?
         .iter()
-        .filter(|header| header_for(header, host))
+        .filter(|header| keep(header))
         .cloned()
         .collect();
     if headers.is_empty() {
@@ -236,6 +295,9 @@ pub fn auth_problems(
             if !(HEADERS.0..=HEADERS.1).contains(&headers.len()) {
                 refuse("headers : 1 à 4 en-têtes".to_string());
             }
+            if !headers.is_empty() && headers.iter().all(|header| header.hosts.is_some()) {
+                refuse("headers : un en-tête au moins sans hosts".to_string());
+            }
             let used = headers_problems(&headers, &parts, None, &mut refuse);
             for part in &parts {
                 if !used.contains(part) {
@@ -270,6 +332,9 @@ pub fn auth_problems(
             };
             if !(HEADERS.0..=HEADERS.1).contains(&headers.len()) {
                 refuse("headers : 1 à 4 en-têtes".to_string());
+            }
+            if kind != "oauth2_code" && headers.iter().any(|h| h.token_request.is_some()) {
+                refuse("headers : token_request réservé au moyen oauth2_code".to_string());
             }
             let used = headers_problems(&headers, &parts, Some(token_header), &mut refuse);
             // Parties d'un moyen `session` : forme et usage contrôlés avec son appel de
@@ -340,12 +405,18 @@ fn headers_problems(
         if let Some(hosts) = &header.hosts {
             let valid = (1..=8).contains(&hosts.len())
                 && hosts.iter().all(|host| crate::redirect::host_name(host));
-            if token_header.is_none() || !valid {
+            if !valid {
                 refuse(format!(
-                    "headers.{} : hosts, 1 à 8 noms d'hôtes en minuscules d'un en-tête joint à un jeton",
+                    "headers.{} : hosts, 1 à 8 noms d'hôtes en minuscules",
                     header.name
                 ));
             }
+        }
+        if token_header.is_none() && header.token_request.is_some() {
+            refuse(format!(
+                "headers.{} : token_request réservé au moyen oauth2_code",
+                header.name
+            ));
         }
         match template_parts(&header.template) {
             Ok(found) => {

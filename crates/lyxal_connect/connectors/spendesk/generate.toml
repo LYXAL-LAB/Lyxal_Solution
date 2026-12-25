@@ -9,8 +9,8 @@
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/spendesk --spec <fichier>
 # (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
 #
-# Périmètre : production (public-api.spendesk.com). L'environnement de démonstration est un autre
-# hôte (public-api.demo.spendesk.com) : reporté (ROADMAP). L'API ne déplace pas d'argent : elle
+# Adresse : production, ou environnement de démonstration (étiquette environment de
+# connector.json). L'API ne déplace pas d'argent : elle
 # lit les dépenses et tient leur comptabilité.
 #
 # Noms : la table [names] a été écrite à la première génération, puis relue (préfixe
@@ -23,7 +23,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["accounting", "payment"]
 documentation = "https://developer.spendesk.com/reference"
-base_url = "https://public-api.spendesk.com"
+base_url = "https://{environment.api}"
 
 [source]
 url = "https://developer.spendesk.com/openapi/spendesk-public-api.json (téléchargée le 2026-12-22, non recopiée)"
@@ -135,8 +135,8 @@ en = "Webhooks"
 # portefeuille, que lit l'essai, est demandée par défaut
 [auth]
 entries = [
-    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://public-api.spendesk.com/v1/auth/token", client_auth = "client_secret_basic" },
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://public-api.spendesk.com/v1/oauth2/authorize", token_url = "https://public-api.spendesk.com/v1/oauth2/token/create", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["wallet-summary:read"], keep_alive_days = 15 },
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{environment.api}/v1/auth/token", client_auth = "client_secret_basic" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.api}/v1/oauth2/authorize", token_url = "https://{environment.api}/v1/oauth2/token/create", pkce = "S256", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["wallet-summary:read"], keep_alive_days = 15 },
 ]
 
 # Erreurs : codes HTTP (corps { errors: [{ code, detail, source }] } sans style déclaré)
