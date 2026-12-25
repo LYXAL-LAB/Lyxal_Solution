@@ -138,7 +138,8 @@ fr = "Sites, espaces de travail et réglages"
 en = "Locations, workspaces and settings"
 
 # Pages annoncées par l'en-tête Link ; recherches par numéro de page et total ; historique d'un
-# ticket par l'adresse de la page suivante
+# ticket par l'adresse de la page suivante. La recherche du catalogue sert 30 éléments par page quelle
+# que soit la valeur de per_page, celle des articles 30 au plus : une taille plus grande arrêterait la suite
 [pagination.operations]
 agent_group_list = { style = "link_header" }
 agent_list = { style = "link_header" }
@@ -177,7 +178,7 @@ requester_list = { style = "link_header" }
 role_list = { style = "link_header" }
 service_category_list = { style = "link_header" }
 service_item_list = { style = "link_header" }
-service_item_search = { style = "page_number", param = "page", size = "input.per_page", total = "/meta/total_items" }
+service_item_search = { style = "page_number", param = "page", size = 30, total = "/meta/total_items" }
 sla_policy_list = { style = "link_header" }
 solution_article_list = { style = "link_header" }
 solution_article_search = { style = "page_number", param = "page", size = "input.per_page", total = "/meta/total_items" }
@@ -206,9 +207,6 @@ comma_lists = true
 [inputs.text_lengths]
 description = 1000000
 body = 1000000
-
-[inputs.defaults.service_item_search]
-per_page = 30
 
 [inputs.defaults.solution_article_search]
 per_page = 30

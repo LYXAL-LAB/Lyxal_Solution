@@ -40,3 +40,28 @@
         AND !fn::connect_input_check({ query: string::repeat("x", 513) }, $filter.input).valid
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND $refused.error.details.provider_code = "missing_field" AND !string::contains(<string> $refused.error.details, "personne@exemple.test");
 };
+
+-- test: recherches à 30 éléments par page : la suite est demandée au-delà de 30 résultats
+-- en tant que: runner
+{
+    LET $op = |$id: string| array::find(fn::test_connector_freshservice().operations, |$o| $o.id = $id);
+    LET $page = |$id: string, $list: string, $asked: object, $read: int, $at: any| fn::connect_declared_response($op($id), {
+        response: { status: 200, headers: {}, body: object::from_entries([[$list, array::map(array::range(0, $read), |$n| { id: $n })], ["meta", { total_items: 65 }]]) },
+        input: fn::connect_input_check($asked, ($op($id)).input).value, page: $at, language: "fr"
+    }).data.next;
+    LET $items = $op("service_item_search");
+    LET $articles = $op("solution_article_search");
+    LET $asked = { search_term: "écran" };
+    LET $sent = fn::connect_declared_request($items, { input: $asked, config: {}, account: {}, page: { page: 2 }, language: "fr" });
+    RETURN $page("service_item_search", "service_items", $asked, 30, NONE) == { page: 2 }
+        AND $page("service_item_search", "service_items", $asked, 30, { page: 2 }) == { page: 3 }
+        AND $page("service_item_search", "service_items", $asked, 5, { page: 3 }) IS NONE
+        AND $sent.query == { search_term: "écran", page: "2" }
+        AND !fn::connect_input_check({ search_term: "écran", per_page: 100 }, $items.input).valid
+        AND $page("solution_article_search", "articles", $asked, 30, NONE) == { page: 2 }
+        AND $page("solution_article_search", "articles", $asked, 30, { page: 2 }) == { page: 3 }
+        AND $page("solution_article_search", "articles", $asked, 5, { page: 3 }) IS NONE
+        AND fn::connect_input_check({ search_term: "écran", per_page: 30 }, $articles.input).valid
+        AND !fn::connect_input_check({ search_term: "écran", per_page: 31 }, $articles.input).valid
+        AND fn::connect_input_check({ query: "status:2", per_page: 100 }, ($op("ticket_filter")).input).valid;
+};

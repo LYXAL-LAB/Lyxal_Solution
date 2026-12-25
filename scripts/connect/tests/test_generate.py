@@ -792,6 +792,28 @@ class SeveralFiles(unittest.TestCase):
             finally:
                 workspace.close()
 
+    def test_documented_maximum_bounds_an_integer(self):
+        # Lot C12 a (BambooHR) : « max 200 » écrit dans le texte seul
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["get"]["parameters"] += [
+            {"name": "pageSize", "in": "query", "schema": {"type": "integer"}, "description": "Records per page (max 200)."},
+            {"name": "limite", "in": "query", "schema": {"type": "integer", "maximum": 50}},
+        ]
+        workspace = Workspace(spec, SETTINGS.replace("[test]", '[inputs.maximums]\n"widget_list.page_size" = 200\n\n[test]'))
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_list"]["input"]["fields"]
+            self.assertEqual(fields["page_size"]["pipeline"], [{"rule": "integer", "options": {"min_value": 1, "max_value": 200}}])
+            self.assertIn("page_size : 200 au plus (réglages [inputs.maximums])", (workspace.directory / "coverage.md").read_text(encoding="utf-8"))
+        finally:
+            workspace.close()
+        for bad in ('"widget_list.page_size" = 0', '"widget_list.page_size" = "200"', '"widget_list.limite" = 60', '"widget_list.inconnue" = 10', '"page_size" = 10'):
+            workspace = Workspace(spec, SETTINGS.replace("[test]", f"[inputs.maximums]\n{bad}\n\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, bad)
+            finally:
+                workspace.close()
+
     def test_named_comma_lists_keep_their_values(self):
         # Lot C9 a (Typeform) : listes que la description déclare éclatées et que le service lit
         # « a,b,c » ; valeurs admises gardées par un motif

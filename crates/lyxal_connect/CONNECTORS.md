@@ -1057,6 +1057,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   voie de l'Urssaf, écrit avec une anticipation), `[paths]
   trailing_slash` (`true` : barre oblique finale d'un chemin de la description gardée,
   `http.trailing_slash`, et attendue dans les cas ; Django REST Framework, RNB),
+  `[inputs.maximums]` (lot C12 a, BambooHR : `"<opération>.<entrée>" = 200`, plus grande valeur d'un
+  entier de requête que la description n'écrit que dans son texte ; une taille de page au-delà du
+  maximum du service couperait la suite d'une pagination par rang ; une entrée inconnue, qui n'est
+  pas un entier ou déjà bornée plus bas est refusée),
   `[inputs.list_lengths]` (lot C11 a, Klaviyo : `"<opération>.<champ>.<champ>" = 1`, nombre
   d'éléments admis d'une liste d'un corps, 1 au moins, pour un travail à plusieurs éléments dont la
   réponse ne rend aucun résultat par élément ; une liste jamais rencontrée arrête la génération), `[paths]

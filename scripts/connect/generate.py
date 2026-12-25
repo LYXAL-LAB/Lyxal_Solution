@@ -3439,6 +3439,15 @@ class Generator:
                 for v in self.input_defaults.values()):
             raise GenerateError("[inputs.defaults] : { <opération> = { <entrée> = <texte, nombre ou booléen> } } attendu")
         self.defaults_used: set[tuple[str, str]] = set()
+        # Plus grande valeur admise d'un entier de requête que la spécification n'écrit que dans son
+        # texte ([inputs.maximums] : { "<opération>.<entrée>" = entier }, lot C12 a : taille de page
+        # au-delà de laquelle le service sert moins d'éléments, ce qui couperait la suite)
+        self.input_maximums: dict[str, int] = inputs_settings.get("maximums", {})
+        if not isinstance(self.input_maximums, dict) or not all(
+                re.fullmatch(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", key) and isinstance(v, int) and not isinstance(v, bool) and v >= 1
+                for key, v in self.input_maximums.items()):
+            raise GenerateError('[inputs.maximums] : { "<opération>.<entrée>" = entier de 1 ou plus } attendu')
+        self.maximums_used: set[str] = set()
         self.keep_used: set[str] = set()
         self.bind_used: set[str] = set()
         self.ctx = Context(self.spec)
@@ -4729,6 +4738,15 @@ class Generator:
                 self.patterns_used.add(original)
                 self.ctx.note("inputs", f"{where_label}.{original} : motif remplacé par les réglages ([inputs.patterns])")
             field_name = inputs[(where, original)]
+            capped = f"{name}.{field_name}"
+            if where == "query" and capped in self.input_maximums:
+                flat = self.spec.flatten(schema)[0]
+                most = self.input_maximums[capped]
+                if flat.get("type") != "integer" or (flat.get("maximum") or most + 1) <= most or (flat.get("minimum") or 1) > most:
+                    raise GenerateError(f"[inputs.maximums] {capped} : entier sans plus grande valeur plus petite attendu")
+                schema = resolved = {**flat, "minimum": flat.get("minimum", 1), "maximum": most}
+                self.maximums_used.add(capped)
+                self.ctx.note("inputs", f"{where_label}.{field_name} : {most} au plus (réglages [inputs.maximums])")
             steps, nullable = pipeline(self.ctx, schema, field_name, f"{where_label}.{field_name}")
             entry = {"pipeline": steps}
             if parameter.get("required") or where == "path":
@@ -5542,6 +5560,9 @@ class Generator:
         unknown_defaults = sorted(f"{o}.{f}" for o, given in self.input_defaults.items() for f in given if (o, f) not in self.defaults_used)
         if unknown_defaults:
             raise GenerateError(f"[inputs.defaults] : entrées inconnues : {', '.join(unknown_defaults)}")
+        unknown_maximums = sorted(set(self.input_maximums) - self.maximums_used)
+        if unknown_maximums:
+            raise GenerateError(f"[inputs.maximums] : entrées inconnues : {', '.join(unknown_maximums)}")
         unknown_patterns = sorted(set(self.input_patterns) - self.patterns_used)
         if unknown_patterns:
             raise GenerateError(f"[inputs.patterns] : paramètres inconnus : {', '.join(unknown_patterns)}")
