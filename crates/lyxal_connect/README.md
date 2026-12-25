@@ -1949,7 +1949,7 @@ Aucune opération retirée, cinq ajoutées (plages d'Excel), versions gardées (
 code d'erreur nouveau**. Aucun essai avec un compte. Les ajouts au format de paquet sont génériques
 (`CONNECTORS.md` §4, §5 et §8.2).
 
-**Google** (1 350 opérations modifiées sur 1 762)
+**Google** (1 354 opérations modifiées sur 1 762)
 
 | Avant | Maintenant |
 | :--- | :--- |
@@ -1959,6 +1959,7 @@ code d'erreur nouveau**. Aucun essai avec un compte. Les ajouts au format de paq
 | Business Profile : portée qui n'existe pas dans ses API | `business.manage` |
 | Champs que Google exige laissés facultatifs, refus après l'envoi | Exigés avant l'envoi (485 opérations) |
 | Textes bornés trop court | Bornes de la documentation |
+| Cellules de Sheets en texte ou en nombre refusées par le schéma d'entrée (ajout et mise à jour impossibles) ; même refus pour toute valeur sans type déclaré (attributs d'un compte, instances de Vertex AI) | Tout type JSON admis (`untyped_values`, 36 opérations) |
 | Google Ads refusait tout appel (en-tête absent) | `developer-token` joint au jeton vers `googleads.googleapis.com` seulement, `login-customer-id` en entrée (162 opérations) |
 | Lot refusé en partie dans un `200` rendu comme un succès | `errors.partial` : `CONNECT_REMOTE_REJECTED`, jamais rejoué (71 écritures) |
 | Une portée plus large que celle exigée était refusée | `scopes_any` : l'une des portées que Google accepte suffit (852 opérations) |
@@ -1979,6 +1980,10 @@ code d'erreur nouveau**. Aucun essai avec un compte. Les ajouts au format de paq
 | Champs de types dérivés refusés (clients d'un rendez-vous, plages d'adresses, messages d'une discussion) | Offerts ; un type de base sans champ est borné par sa taille |
 | Adresse de suivi d'une opération longue perdue | En-tête rendu (`output.headers` : `team_create`, `drive_item_copy`) |
 | Une permission plus large était refusée | `scopes_any` (1 088 opérations) |
+
+**Autres connecteurs.** Le refus des valeurs sans type déclaré touchait aussi les étiquettes de
+`scaleway` (26 opérations) et de `posthog` (28), et les ressources liées demandées à `sellsy` (`embed`, 89) :
+même correction, un cas enregistré chacun.
 
 **`developer-token` de Google Ads.** Il se range avec le secret de l'application OAuth
 (`{ "client_secret": …, "developer_token": … }` dans `lyxal_secrets`), ou dans `parts` à la création
