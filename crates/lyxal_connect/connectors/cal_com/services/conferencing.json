@@ -1,0 +1,115 @@
+{
+  "operations": [
+    {
+      "id": "conferencing_app_list",
+      "effect": "read",
+      "scopes": [
+        "APPS_READ"
+      ],
+      "labels": {
+        "fr": "Lister les applications de visioconférence",
+        "en": "List conferencing apps"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "conferencing"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "conferencing"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "conferencing_default_get",
+      "effect": "read",
+      "scopes": [
+        "APPS_READ"
+      ],
+      "labels": {
+        "fr": "Lire l'application de visioconférence par défaut",
+        "en": "Get the default conferencing app"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "conferencing",
+          "default"
+        ]
+      },
+      "output": {
+        "redact": [
+          "appLink"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "conferencing_default_set",
+      "effect": "write",
+      "scopes": [
+        "APPS_WRITE"
+      ],
+      "labels": {
+        "fr": "Choisir l'application de visioconférence par défaut",
+        "en": "Set the default conferencing app"
+      },
+      "input": {
+        "fields": {
+          "app": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "google-meet",
+                    "zoom",
+                    "msteams",
+                    "daily-video"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "conferencing",
+          "input.app",
+          "default"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

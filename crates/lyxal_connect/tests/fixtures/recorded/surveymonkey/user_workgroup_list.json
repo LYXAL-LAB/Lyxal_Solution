@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "user_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/users/exemple/workgroups",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "per_page": 50,
+      "page": 1,
+      "total": 1,
+      "links": {
+        "self": "exemple",
+        "next": "https://api.eu.surveymonkey.com/v3/page-2"
+      },
+      "data": [
+        {
+          "id": "1234",
+          "name": "Marque",
+          "description": "exemple",
+          "is_visible": false,
+          "metadata": {},
+          "created_at": "exemple",
+          "updated_at": "exemple",
+          "members": [
+            {}
+          ],
+          "members_count": 1,
+          "membership": {
+            "is_owner": false,
+            "status": "exemple"
+          },
+          "default_role": {
+            "id": "exemple",
+            "name": "exemple",
+            "description": "exemple",
+            "is_enabled": false,
+            "metadata": {}
+          },
+          "organization_id": "exemple",
+          "shares_count": 1
+        }
+      ]
+    }
+  },
+  "output": {
+    "workgroups": [
+      {
+        "id": "1234",
+        "name": "Marque",
+        "description": "exemple",
+        "is_visible": false,
+        "metadata": {},
+        "created_at": "exemple",
+        "updated_at": "exemple",
+        "members": [
+          {}
+        ],
+        "members_count": 1,
+        "membership": {
+          "is_owner": false,
+          "status": "exemple"
+        },
+        "default_role": {
+          "id": "exemple",
+          "name": "exemple",
+          "description": "exemple",
+          "is_enabled": false,
+          "metadata": {}
+        },
+        "organization_id": "exemple",
+        "shares_count": 1
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.eu.surveymonkey.com/v3/page-2"
+  }
+}

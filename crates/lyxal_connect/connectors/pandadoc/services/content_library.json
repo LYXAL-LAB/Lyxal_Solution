@@ -1,0 +1,270 @@
+{
+  "operations": [
+    {
+      "id": "content_item_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les contenus de la bibliothèque",
+        "en": "List content library items"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "folder_uuid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 1
+          },
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "content-library-items"
+        ],
+        "query": {
+          "q": "input.q",
+          "id": "input.id",
+          "deleted": "input.deleted",
+          "folder_uuid": "input.folder_uuid",
+          "count": "input.count",
+          "page": "input.page",
+          "tag": "input.tag"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "content_library_items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "content_item_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un contenu de la bibliothèque depuis un PDF à une adresse",
+        "en": "Create a content library item from a PDF URL"
+      },
+      "input": {
+        "fields": {
+          "url": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "editable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "public",
+          "v1",
+          "content-library-items"
+        ],
+        "body": {
+          "json": {
+            "url": "input.url",
+            "editable": "input.editable",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "content_item_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un contenu de la bibliothèque",
+        "en": "Get the status of a content library item"
+      },
+      "input": {
+        "fields": {
+          "content_library_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "content-library-items",
+          "input.content_library_item_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "content_item_detail_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire le détail d'un contenu de la bibliothèque",
+        "en": "Get Content Library Item Details"
+      },
+      "input": {
+        "fields": {
+          "content_library_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "content-library-items",
+          "input.content_library_item_id",
+          "details"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1960 @@
+{
+  "operations": [
+    {
+      "id": "list_view_list",
+      "effect": "read",
+      "scopes": [
+        "list_configuration:read"
+      ],
+      "labels": {
+        "fr": "Lister les vues d'une liste",
+        "en": "List views for list"
+      },
+      "input": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "show_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "lists",
+          "input.list",
+          "views"
+        ],
+        "query": {
+          "show_archived": "input.show_archived",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/pagination/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "views"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "list_view_create",
+      "effect": "write",
+      "scopes": [
+        "view:read-write",
+        "list_configuration:read"
+      ],
+      "labels": {
+        "fr": "Créer une vue de liste",
+        "en": "Create a list view"
+      },
+      "input": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "table",
+                                "kanban"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sorts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "direction": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "asc",
+                                                  "desc"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "attributes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "title": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "aggregation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "count_empty",
+                                                  "count_not_empty",
+                                                  "percent_empty",
+                                                  "percent_not_empty",
+                                                  "sum",
+                                                  "mean",
+                                                  "max",
+                                                  "min"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "kanban": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status_attribute": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "array",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "show_no_status_column": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "attribute_label_display": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "icon",
+                                            "text"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "aggregation": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "field": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "count_empty",
+                                                        "count_not_empty",
+                                                        "percent_empty",
+                                                        "percent_not_empty",
+                                                        "sum",
+                                                        "mean",
+                                                        "max",
+                                                        "min"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "lists",
+          "input.list",
+          "views"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "list_view_get",
+      "effect": "read",
+      "scopes": [
+        "view:read",
+        "list_configuration:read"
+      ],
+      "labels": {
+        "fr": "Lire une vue de liste",
+        "en": "Get a list view"
+      },
+      "input": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "lists",
+          "input.list",
+          "views",
+          "input.view_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "list_view_update",
+      "effect": "write",
+      "scopes": [
+        "view:read-write",
+        "list_configuration:read"
+      ],
+      "labels": {
+        "fr": "Modifier une vue de liste",
+        "en": "Update a list view"
+      },
+      "input": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "table",
+                                "kanban"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sorts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "direction": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "asc",
+                                                  "desc"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "attributes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "title": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "aggregation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "count_empty",
+                                                  "count_not_empty",
+                                                  "percent_empty",
+                                                  "percent_not_empty",
+                                                  "sum",
+                                                  "mean",
+                                                  "max",
+                                                  "min"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "kanban": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status_attribute": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "array",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "show_no_status_column": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "attribute_label_display": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "icon",
+                                            "text"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "aggregation": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "field": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "count_empty",
+                                                        "count_not_empty",
+                                                        "percent_empty",
+                                                        "percent_not_empty",
+                                                        "sum",
+                                                        "mean",
+                                                        "max",
+                                                        "min"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "lists",
+          "input.list",
+          "views",
+          "input.view_id"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "list_view_delete",
+      "effect": "write",
+      "scopes": [
+        "view:read-write",
+        "list_configuration:read"
+      ],
+      "labels": {
+        "fr": "Supprimer une vue de liste",
+        "en": "Delete a list view"
+      },
+      "input": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "lists",
+          "input.list",
+          "views",
+          "input.view_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "object_view_list",
+      "effect": "read",
+      "scopes": [
+        "object_configuration:read"
+      ],
+      "labels": {
+        "fr": "Lister les vues d'un objet",
+        "en": "List views for object"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "show_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "objects",
+          "input.object",
+          "views"
+        ],
+        "query": {
+          "show_archived": "input.show_archived",
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/pagination/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "views"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "object_view_create",
+      "effect": "write",
+      "scopes": [
+        "view:read-write",
+        "object_configuration:read"
+      ],
+      "labels": {
+        "fr": "Créer une vue d'objet",
+        "en": "Create an object view"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "table",
+                                "kanban"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sorts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "direction": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "asc",
+                                                  "desc"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "attributes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "title": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "aggregation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "count_empty",
+                                                  "count_not_empty",
+                                                  "percent_empty",
+                                                  "percent_not_empty",
+                                                  "sum",
+                                                  "mean",
+                                                  "max",
+                                                  "min"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "kanban": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status_attribute": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "array",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "show_no_status_column": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "attribute_label_display": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "icon",
+                                            "text"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "aggregation": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "field": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "count_empty",
+                                                        "count_not_empty",
+                                                        "percent_empty",
+                                                        "percent_not_empty",
+                                                        "sum",
+                                                        "mean",
+                                                        "max",
+                                                        "min"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "objects",
+          "input.object",
+          "views"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "object_view_get",
+      "effect": "read",
+      "scopes": [
+        "view:read",
+        "object_configuration:read"
+      ],
+      "labels": {
+        "fr": "Lire une vue d'objet",
+        "en": "Get an object view"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "objects",
+          "input.object",
+          "views",
+          "input.view_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "object_view_update",
+      "effect": "write",
+      "scopes": [
+        "view:read-write",
+        "object_configuration:read"
+      ],
+      "labels": {
+        "fr": "Modifier une vue d'objet",
+        "en": "Update an object view"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "table",
+                                "kanban"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sorts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 5
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "direction": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "asc",
+                                                  "desc"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "attributes": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "attribute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "allowed_types",
+                                              "options": {
+                                                "allowed_types": [
+                                                  "array",
+                                                  "string"
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "field": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "title": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "aggregation": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "count_empty",
+                                                  "count_not_empty",
+                                                  "percent_empty",
+                                                  "percent_not_empty",
+                                                  "sum",
+                                                  "mean",
+                                                  "max",
+                                                  "min"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "kanban": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "status_attribute": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "allowed_types",
+                                        "options": {
+                                          "allowed_types": [
+                                            "array",
+                                            "string"
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "show_no_status_column": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "attribute_label_display": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "icon",
+                                            "text"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "aggregation": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "attribute": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "allowed_types",
+                                                    "options": {
+                                                      "allowed_types": [
+                                                        "array",
+                                                        "string"
+                                                      ]
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "field": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "type": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "enum",
+                                                    "options": {
+                                                      "allowed": [
+                                                        "count_empty",
+                                                        "count_not_empty",
+                                                        "percent_empty",
+                                                        "percent_not_empty",
+                                                        "sum",
+                                                        "mean",
+                                                        "max",
+                                                        "min"
+                                                      ],
+                                                      "case_sensitive": true
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "objects",
+          "input.object",
+          "views",
+          "input.view_id"
+        ],
+        "body": {
+          "json": {
+            "data": "input.data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "object_view_delete",
+      "effect": "write",
+      "scopes": [
+        "view:read-write",
+        "object_configuration:read"
+      ],
+      "labels": {
+        "fr": "Supprimer une vue d'objet",
+        "en": "Delete an object view"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "objects",
+          "input.object",
+          "views",
+          "input.view_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

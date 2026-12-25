@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "count": 10,
+    "page": 1,
+    "since": "2022-06-01T00:00:00Z",
+    "to": "2022-06-30T23:59:59Z",
+    "type": [
+      "recipient_completed"
+    ],
+    "http_status_code": [
+      400
+    ],
+    "error": [
+      "INTERNAL_ERROR",
+      "NOT_VALID_URL"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/webhook-events",
+    "query": {
+      "count": "10",
+      "page": "1",
+      "since": "2022-06-01T00:00:00Z",
+      "to": "2022-06-30T23:59:59Z",
+      "type": [
+        "recipient_completed"
+      ],
+      "http_status_code": [
+        "400"
+      ],
+      "error": [
+        "INTERNAL_ERROR",
+        "NOT_VALID_URL"
+      ]
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "uuid": "6680b700-cbb8-4ab9-bf99-15d1cb4ab9f2",
+          "name": "TEST",
+          "type": "document_state_changed",
+          "http_status_code": 200,
+          "delivery_time": "2022-03-31T10:59:14.234658Z"
+        },
+        {
+          "uuid": "2b97b5ee-01e2-4cd9-9ff8-f28c4376bcb2",
+          "name": "TEST",
+          "type": "document_state_changed",
+          "error": "TIMEOUT_ERROR",
+          "delivery_time": "2022-03-31T10:59:05.265944Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "webhook_events": [
+      {
+        "uuid": "6680b700-cbb8-4ab9-bf99-15d1cb4ab9f2",
+        "name": "TEST",
+        "type": "document_state_changed",
+        "http_status_code": 200,
+        "delivery_time": "2022-03-31T10:59:14.234658Z"
+      },
+      {
+        "uuid": "2b97b5ee-01e2-4cd9-9ff8-f28c4376bcb2",
+        "name": "TEST",
+        "type": "document_state_changed",
+        "error": "TIMEOUT_ERROR",
+        "delivery_time": "2022-03-31T10:59:05.265944Z"
+      }
+    ]
+  }
+}

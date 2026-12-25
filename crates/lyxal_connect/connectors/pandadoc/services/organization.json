@@ -1,0 +1,883 @@
+{
+  "operations": [
+    {
+      "id": "workspace_privacy_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire les réglages de confidentialité d'un espace (bêta)",
+        "en": "Get workspace privacy settings (beta)"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 22,
+                  "max_length": 22
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{22}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "beta",
+          "privacy-settings",
+          "workspaces",
+          "input.workspace_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "member_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les membres de l'espace de travail",
+        "en": "List Members"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "members"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "member_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un membre",
+        "en": "Get Member Details"
+      },
+      "input": {
+        "fields": {
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "members",
+          "input.member_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "organization_user_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les utilisateurs de l'organisation",
+        "en": "List Users"
+      },
+      "input": {
+        "fields": {
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 50
+                }
+              }
+            ],
+            "default": 50
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "default": 1
+          },
+          "show_removed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "users"
+        ],
+        "query": {
+          "count": "input.count",
+          "page": "input.page",
+          "show_removed": "input.show_removed"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "organization_user_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un utilisateur de l'organisation",
+        "en": "Create User"
+      },
+      "input": {
+        "fields": {
+          "notify_user": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "notify_ws_admins": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "first_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "last_name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "phone_number": {
+                        "pipeline": [
+                          {
+                            "rule": "phone"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "workspaces": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "workspace_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "role": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "Admin",
+                                      "Manager",
+                                      "Member",
+                                      "Collaborator"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "license": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Full",
+                    "eSign",
+                    "Read-only",
+                    "Creator",
+                    "Guest"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "public",
+          "v1",
+          "users"
+        ],
+        "query": {
+          "notify_user": "input.notify_user",
+          "notify_ws_admins": "input.notify_ws_admins"
+        },
+        "body": {
+          "json": {
+            "user": "input.user",
+            "workspaces": "input.workspaces",
+            "license": "input.license"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "organization_user_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un utilisateur de l'organisation",
+        "en": "Get User Details"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de travail",
+        "en": "List Workspaces"
+      },
+      "input": {
+        "fields": {
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "workspaces"
+        ],
+        "query": {
+          "q": "input.q",
+          "count": "input.count",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "workspaces"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Créer un espace de travail",
+        "en": "Create Workspace"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "icon_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allow_join_by_domain": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "allow_request_access": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "public",
+          "v1",
+          "workspaces"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "icon_url": "input.icon_url",
+            "settings": "input.settings"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_deactivate",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Désactiver un espace de travail",
+        "en": "Deactivate Workspace"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "public",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "deactivate"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_member_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Ajouter un utilisateur à un espace",
+        "en": "Create Workspace Member"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "notify_user": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "notify_ws_admins": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Admin",
+                    "Manager",
+                    "Member",
+                    "Collaborator"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "public",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "members"
+        ],
+        "query": {
+          "notify_user": "input.notify_user",
+          "notify_ws_admins": "input.notify_ws_admins"
+        },
+        "body": {
+          "json": {
+            "user_id": "input.user_id",
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_member_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un espace",
+        "en": "Delete Workspace Member"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "public",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "members",
+          "input.member_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "workspace_member_role_update",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Changer le rôle d'un membre",
+        "en": "Update Workspace Member Role"
+      },
+      "input": {
+        "fields": {
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Admin",
+                    "Manager",
+                    "Member",
+                    "Collaborator"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "public",
+          "v1",
+          "workspaces",
+          "input.workspace_id",
+          "members",
+          "input.member_id",
+          "role"
+        ],
+        "body": {
+          "json": {
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

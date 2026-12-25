@@ -1,0 +1,133 @@
+{
+  "id": "pandadoc",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.pandadoc.name",
+    "description": "connect.pandadoc.description"
+  },
+  "categories": [
+    "signature"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.pandadoc.com/reference/about",
+  "hosts": {
+    "exact": [
+      "api.pandadoc.com",
+      "app.pandadoc.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.pandadoc.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer",
+      "token_template": "API-Key {token}"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.pandadoc.com/oauth2/authorize",
+      "token_url": "https://api.pandadoc.com/oauth2/access_token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "document_parts",
+      "labels": {
+        "fr": "Contenu et destinataires",
+        "en": "Content and recipients"
+      }
+    },
+    {
+      "id": "folders",
+      "labels": {
+        "fr": "Dossiers",
+        "en": "Folders"
+      }
+    },
+    {
+      "id": "templates",
+      "labels": {
+        "fr": "Modèles",
+        "en": "Templates"
+      }
+    },
+    {
+      "id": "content_library",
+      "labels": {
+        "fr": "Bibliothèque de contenus",
+        "en": "Content library"
+      }
+    },
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Formulaires",
+        "en": "Forms"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Espaces de travail et membres",
+        "en": "Workspaces and members"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    },
+    {
+      "id": "notary",
+      "labels": {
+        "fr": "Notaires",
+        "en": "Notary"
+      }
+    },
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Catalogue de produits",
+        "en": "Product catalog"
+      }
+    }
+  ]
+}

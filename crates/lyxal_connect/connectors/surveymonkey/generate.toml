@@ -1,0 +1,611 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur surveymonkey (lot C12 a ; plan
+# §17.40). API v3 de SurveyMonkey : enquêtes, pages, questions, traductions, collecteurs, messages
+# d'invitation, contacts, réponses, résultats, équipes et groupes de travail.
+#
+# SurveyMonkey ne publie aucune description lisible par machine : la description
+# specs/surveymonkey/openapi.json a été écrite pour ce connecteur à partir de la documentation
+# publique (chemins, noms, types, portées et valeurs admises ; aucun texte ni exemple recopié).
+#
+# Centre de données choisi à la connexion (lot M4, étiquette region de connector.json : us, eu, ca),
+# sans valeur par défaut : le jeton d'un compte n'est reçu que par son centre de données. Aucun
+# déclencheur : l'adresse d'un webhook doit répondre 200 à une requête HEAD, que la réception de Lyxal
+# n'accepte pas (la signature, HMAC-SHA1 en Base64, serait exprimable).
+
+[connector]
+id = "surveymonkey"
+version = "0.1.0"
+stability = "beta"
+categories = ["forms"]
+documentation = "https://api.surveymonkey.com/v3/docs"
+base_url = "https://{region.api}/v3"
+
+[source]
+path = "../../specs/surveymonkey/openapi.json"
+url = "https://api.surveymonkey.com/v3/docs (documentation publique lue le 2026-12-25 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Jeton d'accès d'une application privée, ou OAuth 2.0 par code (PKCE non documenté, jeton de longue
+# durée). La portée exigée de chaque opération est celle que la documentation lui attache.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://api.surveymonkey.com/oauth/authorize", token_url = "https://api.surveymonkey.com/oauth/token", pkce = "none", client_auth = "client_secret_post", default_scopes = ["users_read"], offered_scopes = [] },
+]
+
+# 120 appels par minute (et une limite par jour propre à l'application)
+[rate_limit]
+per_second = 2
+level = "connection"
+
+# Erreurs : { error: { id, name, message, http_status_code } }
+[errors]
+style = "json_pointer"
+code = "/error/id"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[exclude]
+"GET /users/me" = "écrite à la main (user_whoami) : utilisateur du jeton, sans son adresse électronique"
+"PATCH /groups/{group_id}/members/{member_id}" = "corps non décrit par la documentation"
+"POST /workgroups/{workgroup_id}/shares/bulk" = "lot dont la réponse ne dit pas le sort de chaque partage ; le partage à l'unité est offert"
+"POST /workgroups/{workgroup_id}/members/bulk" = "lot dont la réponse ne dit pas le sort de chaque membre ; l'ajout à l'unité est offert"
+"POST /surveys/{survey_id}/share" = "crée une page de résultats publique, avec mot de passe : l'adresse et sa clé seraient rendues"
+"PUT /surveys/{survey_id}/share" = "modifie une page de résultats publique, mot de passe compris"
+"PUT /contact_lists/{contact_list_id}" = "même effet que PATCH (le nom seul)"
+"POST /contact_lists/{contact_list_id}/contacts/bulk" = "résultat par contact dans une réponse de succès (invalids, existing) ; la création à l'unité est offerte"
+"POST /contacts/bulk" = "résultat par contact dans une réponse de succès (invalids, existing) ; la création à l'unité est offerte"
+"POST /collectors/{collector_id}/messages/{message_id}/recipients/bulk" = "résultat par destinataire dans une réponse de succès (invalids, bounced, opted_out) ; l'ajout à l'unité est offert"
+"PUT /collectors/{collector_id}" = "remplace tout le collecteur : sans mot de passe, jamais repris ici, la protection en place serait perdue ; PATCH est offert"
+"DELETE /collectors/{collector_id}/responses" = "efface d'un coup toutes les réponses d'un collecteur ; la suppression à l'unité est offerte"
+"POST /webhooks" = "reçoit et rend l'en-tête d'autorisation du destinataire"
+"PATCH /webhooks/{webhook_id}" = "reçoit et rend l'en-tête d'autorisation du destinataire"
+"PUT /webhooks/{webhook_id}" = "reçoit et rend l'en-tête d'autorisation du destinataire"
+"GET /errors" = "catalogue des codes d'erreur, sans usage métier"
+"GET /errors/{error_id}" = "catalogue des codes d'erreur, sans usage métier"
+
+[services.map]
+users = "users"
+groups = "groups"
+workgroups = "workgroups"
+surveys = "surveys"
+library = "library"
+questions = "questions"
+translations = "translations"
+contacts = "contacts"
+collectors = "collectors"
+messages = "messages"
+responses = "responses"
+results = "results"
+webhooks = "webhooks"
+
+[services.labels.users]
+fr = "Partages des utilisateurs"
+en = "User shares"
+
+[services.labels.groups]
+fr = "Équipes et activités"
+en = "Teams and activities"
+
+[services.labels.workgroups]
+fr = "Groupes de travail, organisations et rôles"
+en = "Workgroups, organizations and roles"
+
+[services.labels.surveys]
+fr = "Enquêtes et dossiers"
+en = "Surveys and folders"
+
+[services.labels.library]
+fr = "Modèles, langues et banque de questions"
+en = "Templates, languages and question bank"
+
+[services.labels.questions]
+fr = "Pages et questions"
+en = "Pages and questions"
+
+[services.labels.translations]
+fr = "Traductions"
+en = "Translations"
+
+[services.labels.contacts]
+fr = "Contacts et listes"
+en = "Contacts and lists"
+
+[services.labels.collectors]
+fr = "Collecteurs"
+en = "Collectors"
+
+[services.labels.messages]
+fr = "Messages d'invitation et destinataires"
+en = "Invite messages and recipients"
+
+[services.labels.responses]
+fr = "Réponses"
+en = "Responses"
+
+[services.labels.results]
+fr = "Résultats, tendances et références"
+en = "Results, trends and benchmarks"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Page suivante par son adresse entière (links.next, hôte déclaré) ; 1 000 éléments par page au plus, 100
+# pour les réponses détaillées (documentation « Request and Response Limits »)
+[pagination.operations]
+benchmark_bundle_list = { style = "next_url", next = "/links/next" }
+collector_list = { style = "next_url", next = "/links/next" }
+collector_response_details_list = { style = "next_url", next = "/links/next" }
+collector_response_list = { style = "next_url", next = "/links/next" }
+contact_details_list = { style = "next_url", next = "/links/next" }
+contact_field_list = { style = "next_url", next = "/links/next" }
+contact_list = { style = "next_url", next = "/links/next" }
+contact_list_contact_details_list = { style = "next_url", next = "/links/next" }
+contact_list_contact_list = { style = "next_url", next = "/links/next" }
+contact_list_list = { style = "next_url", next = "/links/next" }
+group_list = { style = "next_url", next = "/links/next" }
+group_member_list = { style = "next_url", next = "/links/next" }
+message_list = { style = "next_url", next = "/links/next" }
+message_recipient_list = { style = "next_url", next = "/links/next" }
+organization_list = { style = "next_url", next = "/links/next" }
+page_list = { style = "next_url", next = "/links/next" }
+page_trend_list = { style = "next_url", next = "/links/next" }
+question_bank_question_list = { style = "next_url", next = "/links/next" }
+question_list = { style = "next_url", next = "/links/next" }
+recipient_list = { style = "next_url", next = "/links/next" }
+role_list = { style = "next_url", next = "/links/next" }
+survey_category_list = { style = "next_url", next = "/links/next" }
+survey_folder_list = { style = "next_url", next = "/links/next" }
+survey_language_list = { style = "next_url", next = "/links/next" }
+survey_list = { style = "next_url", next = "/links/next" }
+survey_response_details_list = { style = "next_url", next = "/links/next" }
+survey_response_list = { style = "next_url", next = "/links/next" }
+survey_search = { style = "next_url", next = "/links/next" }
+survey_template_list = { style = "next_url", next = "/links/next" }
+survey_trend_list = { style = "next_url", next = "/links/next" }
+team_survey_template_list = { style = "next_url", next = "/links/next" }
+translation_list = { style = "next_url", next = "/links/next" }
+user_shared_resource_list = { style = "next_url", next = "/links/next" }
+user_workgroup_list = { style = "next_url", next = "/links/next" }
+webhook_list = { style = "next_url", next = "/links/next" }
+workgroup_list = { style = "next_url", next = "/links/next" }
+workgroup_member_list = { style = "next_url", next = "/links/next" }
+workgroup_share_list = { style = "next_url", next = "/links/next" }
+group_activity_list = { style = "none" }
+survey_result_link_list = { style = "none" }
+survey_rollup_list = { style = "none" }
+page_rollup_list = { style = "none" }
+
+# Nom du résultat (le chemin finit par « bulk », « search » ou « shared »)
+[output.operations]
+contact_details_list = { pointer = "/data", key = "contacts" }
+contact_list_contact_details_list = { pointer = "/data", key = "contacts" }
+survey_search = { pointer = "/data", key = "surveys" }
+survey_response_details_list = { pointer = "/data", key = "responses" }
+collector_response_details_list = { pointer = "/data", key = "responses" }
+user_shared_resource_list = { pointer = "/data", key = "resources" }
+
+[inputs]
+# Numéro de téléphone tel que SurveyMonkey le garde
+plain = ["phone_number"]
+comma_lists = true
+# Objets à clés libres : variables et champs personnalisés, réponses attendues d'une question selon son type
+free_objects = ["custom_variables", "custom_fields", "extra_fields", "metadata", "answers", "display_options", "modifier_options"]
+
+# Corps des messages d'invitation
+[inputs.text_lengths]
+body_html = 1000000
+body_text = 200000
+
+# Mot de passe d'un collecteur : à poser dans SurveyMonkey
+[inputs.body_omitted]
+"POST /surveys/{survey_id}/collectors" = ["password"]
+"PATCH /collectors/{collector_id}" = ["password"]
+
+# Mot de passe et clé d'une page de résultats, liens personnels d'un destinataire (réponse,
+# désinscription), lien de reprise d'une réponse, adresses des fichiers remis, aperçu d'une enquête (jeton
+# dans l'adresse), adresse et en-tête d'autorisation d'un webhook
+[secrets]
+redact = ["password", "key", "survey_link", "remove_link", "edit_url", "download_url", "human_download_url", "preview", "subscription_url", "authorization"]
+
+[secrets.exceptions]
+download_url_error = "texte d'erreur, jamais une adresse"
+
+[writes]
+sensitive = ["message_send", "survey_replace", "workgroup_member_add", "workgroup_member_update", "workgroup_share_create", "organization_update"]
+
+[cases]
+auth = "bearer"
+config = { region = "eu" }
+
+[labels_fr]
+benchmark_bundle_analyze = "Lire les valeurs d'un ensemble de référence"
+benchmark_bundle_get = "Lire un ensemble de référence"
+benchmark_bundle_list = "Lister les ensembles de référence"
+collector_create = "Créer un collecteur"
+collector_delete = "Supprimer un collecteur"
+collector_get = "Lire un collecteur"
+collector_list = "Lister les collecteurs d'une enquête"
+collector_response_create = "Enregistrer une réponse"
+collector_response_delete = "Supprimer une réponse d'un collecteur"
+collector_response_details_get = "Lire une réponse détaillée d'un collecteur"
+collector_response_details_list = "Lister les réponses détaillées d'un collecteur"
+collector_response_get = "Lire une réponse d'un collecteur"
+collector_response_list = "Lister les réponses d'un collecteur"
+collector_response_replace = "Remplacer une réponse d'un collecteur"
+collector_response_update = "Modifier une réponse d'un collecteur"
+collector_stats_get = "Lire les statistiques d'un collecteur"
+collector_update = "Modifier un collecteur"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_details_list = "Lister les contacts avec tous leurs champs"
+contact_field_get = "Lire un champ personnalisé des contacts"
+contact_field_list = "Lister les champs personnalisés des contacts"
+contact_field_update = "Renommer un champ personnalisé des contacts"
+contact_get = "Lire un contact"
+contact_list = "Lister les contacts"
+contact_list_contact_create = "Créer un contact dans une liste"
+contact_list_contact_details_list = "Lister les contacts d'une liste avec tous leurs champs"
+contact_list_contact_list = "Lister les contacts d'une liste"
+contact_list_copy = "Copier une liste de contacts"
+contact_list_create = "Créer une liste de contacts"
+contact_list_delete = "Supprimer une liste de contacts"
+contact_list_get = "Lire une liste de contacts"
+contact_list_list = "Lister les listes de contacts"
+contact_list_merge = "Ajouter les contacts d'une autre liste"
+contact_list_update = "Renommer une liste de contacts"
+contact_replace = "Remplacer un contact"
+contact_update = "Modifier un contact"
+group_activity_count = "Compter les activités d'une équipe par période"
+group_activity_list = "Lister les activités d'une équipe"
+group_get = "Lire une équipe"
+group_list = "Lister les équipes"
+group_member_get = "Lire un membre d'une équipe"
+group_member_list = "Lister les membres d'une équipe"
+message_create = "Créer un message d'invitation"
+message_delete = "Supprimer un message"
+message_get = "Lire un message"
+message_list = "Lister les messages d'un collecteur"
+message_recipient_create = "Ajouter un destinataire à un message"
+message_recipient_list = "Lister les destinataires d'un message"
+message_replace = "Remplacer un message"
+message_send = "Envoyer ou programmer un message"
+message_stats_get = "Lire les statistiques d'un message"
+message_update = "Modifier un message"
+organization_create = "Activer les groupes de travail de l'organisation"
+organization_get = "Lire une organisation"
+organization_list = "Lister les organisations"
+organization_update = "Modifier les réglages des groupes de travail d'une organisation"
+page_create = "Créer une page d'enquête"
+page_delete = "Supprimer une page d'enquête"
+page_get = "Lire une page d'enquête"
+page_list = "Lister les pages d'une enquête"
+page_replace = "Remplacer une page d'enquête"
+page_rollup_list = "Lire les résultats par question d'une page"
+page_trend_list = "Lire les tendances d'une page"
+page_update = "Modifier une page d'enquête"
+question_bank_question_list = "Lister les questions de la banque de questions"
+question_benchmark_get = "Comparer une question aux valeurs de référence"
+question_create = "Créer une question"
+question_delete = "Supprimer une question"
+question_get = "Lire une question"
+question_list = "Lister les questions d'une page"
+question_replace = "Remplacer une question"
+question_rollup_get = "Lire les résultats d'une question"
+question_trend_get = "Lire les tendances d'une question"
+question_update = "Modifier une question"
+recipient_delete = "Supprimer un destinataire"
+recipient_get = "Lire un destinataire"
+recipient_list = "Lister les destinataires d'un collecteur"
+role_list = "Lister les rôles"
+survey_category_list = "Lister les catégories de modèles d'enquête"
+survey_create = "Créer une enquête"
+survey_delete = "Supprimer une enquête"
+survey_details_get = "Lire une enquête avec ses pages et ses questions"
+survey_folder_create = "Créer un dossier d'enquêtes"
+survey_folder_list = "Lister les dossiers d'enquêtes"
+survey_get = "Lire une enquête"
+survey_language_list = "Lister les langues d'enquête"
+survey_list = "Lister les enquêtes"
+survey_replace = "Remplacer une enquête"
+survey_response_delete = "Supprimer une réponse d'une enquête"
+survey_response_details_get = "Lire une réponse détaillée d'une enquête"
+survey_response_details_list = "Lister les réponses détaillées d'une enquête"
+survey_response_get = "Lire une réponse d'une enquête"
+survey_response_list = "Lister les réponses d'une enquête"
+survey_response_replace = "Remplacer une réponse d'une enquête"
+survey_response_update = "Modifier une réponse d'une enquête"
+survey_result_link_list = "Lister les pages de résultats partagées d'une enquête"
+survey_rollup_list = "Lire les résultats par question d'une enquête"
+survey_search = "Rechercher des enquêtes"
+survey_template_list = "Lister les modèles d'enquête"
+survey_trend_list = "Lire les tendances d'une enquête"
+survey_update = "Modifier une enquête"
+team_survey_template_list = "Lister les modèles d'enquête de l'équipe"
+translation_create = "Créer une traduction d'une enquête"
+translation_delete = "Supprimer une traduction d'une enquête"
+translation_get = "Lire une traduction d'une enquête"
+translation_list = "Lister les traductions d'une enquête"
+translation_update = "Modifier une traduction d'une enquête"
+user_shared_resource_list = "Lister les ressources partagées avec un utilisateur"
+user_workgroup_list = "Lister les groupes de travail d'un utilisateur"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+workgroup_create = "Créer un groupe de travail"
+workgroup_delete = "Supprimer un groupe de travail"
+workgroup_get = "Lire un groupe de travail"
+workgroup_list = "Lister les groupes de travail"
+workgroup_member_add = "Ajouter un membre à un groupe de travail"
+workgroup_member_get = "Lire un membre d'un groupe de travail"
+workgroup_member_list = "Lister les membres d'un groupe de travail"
+workgroup_member_remove = "Retirer un membre d'un groupe de travail"
+workgroup_member_update = "Modifier un membre d'un groupe de travail"
+workgroup_share_create = "Partager une enquête avec un groupe de travail"
+workgroup_share_delete = "Retirer un partage d'un groupe de travail"
+workgroup_share_get = "Lire un partage d'un groupe de travail"
+workgroup_share_list = "Lister les ressources partagées avec un groupe de travail"
+workgroup_update = "Modifier un groupe de travail"
+
+[labels_en]
+benchmark_bundle_analyze = "Get a benchmark bundle's values"
+benchmark_bundle_get = "Get a benchmark bundle"
+benchmark_bundle_list = "List benchmark bundles"
+collector_create = "Create a collector"
+collector_delete = "Delete a collector"
+collector_get = "Get a collector"
+collector_list = "List a survey's collectors"
+collector_response_create = "Create a response"
+collector_response_delete = "Delete a collector response"
+collector_response_details_get = "Get a detailed collector response"
+collector_response_details_list = "List a collector's detailed responses"
+collector_response_get = "Get a collector response"
+collector_response_list = "List a collector's responses"
+collector_response_replace = "Replace a collector response"
+collector_response_update = "Update a collector response"
+collector_stats_get = "Get a collector's statistics"
+collector_update = "Update a collector"
+contact_create = "Create a contact"
+contact_delete = "Delete a contact"
+contact_details_list = "List contacts with all fields"
+contact_field_get = "Get a custom contact field"
+contact_field_list = "List custom contact fields"
+contact_field_update = "Rename a custom contact field"
+contact_get = "Get a contact"
+contact_list = "List contacts"
+contact_list_contact_create = "Create a contact in a list"
+contact_list_contact_details_list = "List a contact list's contacts with all fields"
+contact_list_contact_list = "List a contact list's contacts"
+contact_list_copy = "Copy a contact list"
+contact_list_create = "Create a contact list"
+contact_list_delete = "Delete a contact list"
+contact_list_get = "Get a contact list"
+contact_list_list = "List contact lists"
+contact_list_merge = "Merge another list's contacts"
+contact_list_update = "Rename a contact list"
+contact_replace = "Replace a contact"
+contact_update = "Update a contact"
+group_activity_count = "Count a team's activities by period"
+group_activity_list = "List a team's activities"
+group_get = "Get a team"
+group_list = "List teams"
+group_member_get = "Get a team member"
+group_member_list = "List a team's members"
+message_create = "Create an invite message"
+message_delete = "Delete a message"
+message_get = "Get a message"
+message_list = "List a collector's messages"
+message_recipient_create = "Add a recipient to a message"
+message_recipient_list = "List a message's recipients"
+message_replace = "Replace a message"
+message_send = "Send or schedule a message"
+message_stats_get = "Get a message's statistics"
+message_update = "Update a message"
+organization_create = "Enable workgroups for the organization"
+organization_get = "Get an organization"
+organization_list = "List organizations"
+organization_update = "Update an organization's workgroup settings"
+page_create = "Create a survey page"
+page_delete = "Delete a survey page"
+page_get = "Get a survey page"
+page_list = "List a survey's pages"
+page_replace = "Replace a survey page"
+page_rollup_list = "Get a page's results by question"
+page_trend_list = "Get a page's trends"
+page_update = "Update a survey page"
+question_bank_question_list = "List question bank questions"
+question_benchmark_get = "Compare a question with benchmarks"
+question_create = "Create a question"
+question_delete = "Delete a question"
+question_get = "Get a question"
+question_list = "List a page's questions"
+question_replace = "Replace a question"
+question_rollup_get = "Get a question's results"
+question_trend_get = "Get a question's trends"
+question_update = "Update a question"
+recipient_delete = "Delete a recipient"
+recipient_get = "Get a recipient"
+recipient_list = "List a collector's recipients"
+role_list = "List roles"
+survey_category_list = "List survey template categories"
+survey_create = "Create a survey"
+survey_delete = "Delete a survey"
+survey_details_get = "Get a survey with its pages and questions"
+survey_folder_create = "Create a survey folder"
+survey_folder_list = "List survey folders"
+survey_get = "Get a survey"
+survey_language_list = "List survey languages"
+survey_list = "List surveys"
+survey_replace = "Replace a survey"
+survey_response_delete = "Delete a survey response"
+survey_response_details_get = "Get a detailed survey response"
+survey_response_details_list = "List a survey's detailed responses"
+survey_response_get = "Get a survey response"
+survey_response_list = "List a survey's responses"
+survey_response_replace = "Replace a survey response"
+survey_response_update = "Update a survey response"
+survey_result_link_list = "List a survey's shared result pages"
+survey_rollup_list = "Get a survey's results by question"
+survey_search = "Search surveys"
+survey_template_list = "List survey templates"
+survey_trend_list = "Get a survey's trends"
+survey_update = "Update a survey"
+team_survey_template_list = "List team survey templates"
+translation_create = "Create a survey translation"
+translation_delete = "Delete a survey translation"
+translation_get = "Get a survey translation"
+translation_list = "List a survey's translations"
+translation_update = "Update a survey translation"
+user_shared_resource_list = "List resources shared with a user"
+user_workgroup_list = "List a user's workgroups"
+webhook_delete = "Delete a webhook"
+webhook_get = "Get a webhook"
+webhook_list = "List webhooks"
+workgroup_create = "Create a workgroup"
+workgroup_delete = "Delete a workgroup"
+workgroup_get = "Get a workgroup"
+workgroup_list = "List workgroups"
+workgroup_member_add = "Add a member to a workgroup"
+workgroup_member_get = "Get a workgroup member"
+workgroup_member_list = "List a workgroup's members"
+workgroup_member_remove = "Remove a workgroup member"
+workgroup_member_update = "Update a workgroup member"
+workgroup_share_create = "Share a survey with a workgroup"
+workgroup_share_delete = "Remove a workgroup share"
+workgroup_share_get = "Get a workgroup share"
+workgroup_share_list = "List a workgroup's shared resources"
+workgroup_update = "Update a workgroup"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /collectors/{collector_id}" = "collector_delete"
+"DELETE /collectors/{collector_id}/messages/{message_id}" = "message_delete"
+"DELETE /collectors/{collector_id}/recipients/{recipient_id}" = "recipient_delete"
+"DELETE /collectors/{collector_id}/responses/{response_id}" = "collector_response_delete"
+"DELETE /contact_lists/{contact_list_id}" = "contact_list_delete"
+"DELETE /contacts/{contact_id}" = "contact_delete"
+"DELETE /surveys/{survey_id}" = "survey_delete"
+"DELETE /surveys/{survey_id}/languages/{language_code}" = "translation_delete"
+"DELETE /surveys/{survey_id}/pages/{page_id}" = "page_delete"
+"DELETE /surveys/{survey_id}/pages/{page_id}/questions/{question_id}" = "question_delete"
+"DELETE /surveys/{survey_id}/responses/{response_id}" = "survey_response_delete"
+"DELETE /webhooks/{webhook_id}" = "webhook_delete"
+"DELETE /workgroups/{workgroup_id}" = "workgroup_delete"
+"DELETE /workgroups/{workgroup_id}/members/{member_id}" = "workgroup_member_remove"
+"DELETE /workgroups/{workgroup_id}/shares/{share_id}" = "workgroup_share_delete"
+"GET /benchmark_bundles" = "benchmark_bundle_list"
+"GET /benchmark_bundles/{bundle_id}" = "benchmark_bundle_get"
+"GET /benchmark_bundles/{bundle_id}/analyze" = "benchmark_bundle_analyze"
+"GET /collectors/{collector_id}" = "collector_get"
+"GET /collectors/{collector_id}/messages" = "message_list"
+"GET /collectors/{collector_id}/messages/{message_id}" = "message_get"
+"GET /collectors/{collector_id}/messages/{message_id}/recipients" = "message_recipient_list"
+"GET /collectors/{collector_id}/recipients" = "recipient_list"
+"GET /collectors/{collector_id}/recipients/{recipient_id}" = "recipient_get"
+"GET /collectors/{collector_id}/responses" = "collector_response_list"
+"GET /collectors/{collector_id}/responses/bulk" = "collector_response_details_list"
+"GET /collectors/{collector_id}/responses/{response_id}" = "collector_response_get"
+"GET /collectors/{collector_id}/responses/{response_id}/details" = "collector_response_details_get"
+"GET /collectors/{collector_id}/stats" = "collector_stats_get"
+"GET /contact_fields" = "contact_field_list"
+"GET /contact_fields/{contact_field_id}" = "contact_field_get"
+"GET /contact_lists" = "contact_list_list"
+"GET /contact_lists/{contact_list_id}" = "contact_list_get"
+"GET /contact_lists/{contact_list_id}/contacts" = "contact_list_contact_list"
+"GET /contact_lists/{contact_list_id}/contacts/bulk" = "contact_list_contact_details_list"
+"GET /contacts" = "contact_list"
+"GET /contacts/bulk" = "contact_details_list"
+"GET /contacts/{contact_id}" = "contact_get"
+"GET /groups" = "group_list"
+"GET /groups/{group_id}" = "group_get"
+"GET /groups/{group_id}/activities" = "group_activity_list"
+"GET /groups/{group_id}/activities/{action_type}" = "group_activity_count"
+"GET /groups/{group_id}/members" = "group_member_list"
+"GET /groups/{group_id}/members/{member_id}" = "group_member_get"
+"GET /organizations" = "organization_list"
+"GET /organizations/{organization_id}" = "organization_get"
+"GET /question_bank/questions" = "question_bank_question_list"
+"GET /roles" = "role_list"
+"GET /survey_categories" = "survey_category_list"
+"GET /survey_folders" = "survey_folder_list"
+"GET /survey_languages" = "survey_language_list"
+"GET /survey_templates" = "survey_template_list"
+"GET /surveys" = "survey_list"
+"GET /surveys/search" = "survey_search"
+"GET /surveys/{survey_id}" = "survey_get"
+"GET /surveys/{survey_id}/collectors" = "collector_list"
+"GET /surveys/{survey_id}/collectors/{collector_id}/messages/{message_id}/stats" = "message_stats_get"
+"GET /surveys/{survey_id}/details" = "survey_details_get"
+"GET /surveys/{survey_id}/languages" = "translation_list"
+"GET /surveys/{survey_id}/languages/{language_code}" = "translation_get"
+"GET /surveys/{survey_id}/pages" = "page_list"
+"GET /surveys/{survey_id}/pages/{page_id}" = "page_get"
+"GET /surveys/{survey_id}/pages/{page_id}/questions" = "question_list"
+"GET /surveys/{survey_id}/pages/{page_id}/questions/{question_id}" = "question_get"
+"GET /surveys/{survey_id}/pages/{page_id}/questions/{question_id}/benchmark" = "question_benchmark_get"
+"GET /surveys/{survey_id}/pages/{page_id}/questions/{question_id}/rollups" = "question_rollup_get"
+"GET /surveys/{survey_id}/pages/{page_id}/questions/{question_id}/trends" = "question_trend_get"
+"GET /surveys/{survey_id}/pages/{page_id}/rollups" = "page_rollup_list"
+"GET /surveys/{survey_id}/pages/{page_id}/trends" = "page_trend_list"
+"GET /surveys/{survey_id}/responses" = "survey_response_list"
+"GET /surveys/{survey_id}/responses/bulk" = "survey_response_details_list"
+"GET /surveys/{survey_id}/responses/{response_id}" = "survey_response_get"
+"GET /surveys/{survey_id}/responses/{response_id}/details" = "survey_response_details_get"
+"GET /surveys/{survey_id}/rollups" = "survey_rollup_list"
+"GET /surveys/{survey_id}/share_list" = "survey_result_link_list"
+"GET /surveys/{survey_id}/trends" = "survey_trend_list"
+"GET /team_survey_templates" = "team_survey_template_list"
+"GET /users/{user_id}/shared" = "user_shared_resource_list"
+"GET /users/{user_id}/workgroups" = "user_workgroup_list"
+"GET /webhooks" = "webhook_list"
+"GET /webhooks/{webhook_id}" = "webhook_get"
+"GET /workgroups" = "workgroup_list"
+"GET /workgroups/{workgroup_id}" = "workgroup_get"
+"GET /workgroups/{workgroup_id}/members" = "workgroup_member_list"
+"GET /workgroups/{workgroup_id}/members/{member_id}" = "workgroup_member_get"
+"GET /workgroups/{workgroup_id}/shares" = "workgroup_share_list"
+"GET /workgroups/{workgroup_id}/shares/{share_id}" = "workgroup_share_get"
+"PATCH /collectors/{collector_id}" = "collector_update"
+"PATCH /collectors/{collector_id}/messages/{message_id}" = "message_update"
+"PATCH /collectors/{collector_id}/responses/{response_id}" = "collector_response_update"
+"PATCH /contact_fields/{contact_field_id}" = "contact_field_update"
+"PATCH /contact_lists/{contact_list_id}" = "contact_list_update"
+"PATCH /contacts/{contact_id}" = "contact_update"
+"PATCH /organizations/{organization_id}" = "organization_update"
+"PATCH /surveys/{survey_id}" = "survey_update"
+"PATCH /surveys/{survey_id}/languages/{language_code}" = "translation_update"
+"PATCH /surveys/{survey_id}/pages/{page_id}" = "page_update"
+"PATCH /surveys/{survey_id}/pages/{page_id}/questions/{question_id}" = "question_update"
+"PATCH /surveys/{survey_id}/responses/{response_id}" = "survey_response_update"
+"PATCH /workgroups/{workgroup_id}" = "workgroup_update"
+"PATCH /workgroups/{workgroup_id}/members/{member_id}" = "workgroup_member_update"
+"POST /collectors/{collector_id}/messages" = "message_create"
+"POST /collectors/{collector_id}/messages/{message_id}/recipients" = "message_recipient_create"
+"POST /collectors/{collector_id}/messages/{message_id}/send" = "message_send"
+"POST /collectors/{collector_id}/responses" = "collector_response_create"
+"POST /contact_lists" = "contact_list_create"
+"POST /contact_lists/{contact_list_id}/contacts" = "contact_list_contact_create"
+"POST /contact_lists/{contact_list_id}/copy" = "contact_list_copy"
+"POST /contact_lists/{contact_list_id}/merge" = "contact_list_merge"
+"POST /contacts" = "contact_create"
+"POST /organizations" = "organization_create"
+"POST /survey_folders" = "survey_folder_create"
+"POST /surveys" = "survey_create"
+"POST /surveys/{survey_id}/collectors" = "collector_create"
+"POST /surveys/{survey_id}/languages/{language_code}" = "translation_create"
+"POST /surveys/{survey_id}/pages" = "page_create"
+"POST /surveys/{survey_id}/pages/{page_id}/questions" = "question_create"
+"POST /workgroups" = "workgroup_create"
+"POST /workgroups/{workgroup_id}/members" = "workgroup_member_add"
+"POST /workgroups/{workgroup_id}/shares" = "workgroup_share_create"
+"PUT /collectors/{collector_id}/messages/{message_id}" = "message_replace"
+"PUT /collectors/{collector_id}/responses/{response_id}" = "collector_response_replace"
+"PUT /contacts/{contact_id}" = "contact_replace"
+"PUT /surveys/{survey_id}" = "survey_replace"
+"PUT /surveys/{survey_id}/pages/{page_id}" = "page_replace"
+"PUT /surveys/{survey_id}/pages/{page_id}/questions/{question_id}" = "question_replace"
+"PUT /surveys/{survey_id}/responses/{response_id}" = "survey_response_replace"

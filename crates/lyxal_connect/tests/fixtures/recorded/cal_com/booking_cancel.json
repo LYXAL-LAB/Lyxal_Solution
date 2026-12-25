@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple",
+    "cancellation_reason": "User requested cancellation",
+    "seat_uid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings/exemple/cancel",
+    "query": {},
+    "body_json": {
+      "cancellationReason": "User requested cancellation",
+      "seatUid": "3be561a9-31f1-4b8e-aefc-9d9a085f0dd1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-02-25",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {}
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {}
+  }
+}

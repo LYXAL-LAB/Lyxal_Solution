@@ -1,0 +1,609 @@
+{
+  "operations": [
+    {
+      "id": "notary_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les notaires",
+        "en": "List Notaries"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "INVITED",
+                          "UNDER_REVIEW",
+                          "ACTIVE",
+                          "REJECTED",
+                          "INACTIVE"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "commission_state": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 50
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "email",
+                    "-email",
+                    "status",
+                    "-status",
+                    "name",
+                    "-name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v2",
+          "notary",
+          "notaries"
+        ],
+        "query": {
+          "status": "input.status",
+          "commission_state": "input.commission_state",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "order_by": "input.order_by"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "notaries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "notarization_request_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes de séance",
+        "en": "List Notarization Requests"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "DRAFT",
+                          "SENT",
+                          "WAITING_FOR_NOTARY",
+                          "ACCEPTED",
+                          "LIVE",
+                          "COMPLETED",
+                          "INCOMPLETE",
+                          "CANCELLED"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "created_by_user_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 30
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "status",
+                    "-status",
+                    "date_created",
+                    "-date_created",
+                    "date_completed",
+                    "-date_completed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v2",
+          "notary",
+          "notarization-requests"
+        ],
+        "query": {
+          "status": "input.status",
+          "created_by_user_id": "input.created_by_user_id",
+          "document_id": "input.document_id",
+          "offset": "input.offset",
+          "limit": "input.limit",
+          "order_by": "input.order_by"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "notarization_requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "notarization_request_create",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Demander une séance avec un notaire",
+        "en": "Create Notarization Request"
+      },
+      "input": {
+        "fields": {
+          "document_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ],
+            "required": true
+          },
+          "disable_invitees_notifications": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "nullable": true
+          },
+          "invitation": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "invitees": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "email": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "email",
+                                              "options": {
+                                                "max_length": 254
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "first_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 50
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "last_name": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 50
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "notary": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "scheduled_at": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "max_length",
+                            "options": {
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "public",
+          "v2",
+          "notary",
+          "notarization-requests"
+        ],
+        "body": {
+          "json": {
+            "document_id": "input.document_id",
+            "disable_invitees_notifications": "input.disable_invitees_notifications",
+            "invitation": "input.invitation",
+            "notary": "input.notary"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "notarization_link"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "notarization_request_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire une demande de séance",
+        "en": "Get Notarization Request Details"
+      },
+      "input": {
+        "fields": {
+          "session_request_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v2",
+          "notary",
+          "notarization-requests",
+          "input.session_request_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/recording/url",
+          "/signed_documents/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "notarization_request_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer une demande de séance",
+        "en": "Delete Notarization Request"
+      },
+      "input": {
+        "fields": {
+          "session_request_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "public",
+          "v2",
+          "notary",
+          "notarization-requests",
+          "input.session_request_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

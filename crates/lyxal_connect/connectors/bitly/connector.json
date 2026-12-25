@@ -1,0 +1,121 @@
+{
+  "id": "bitly",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.bitly.name",
+    "description": "connect.bitly.description"
+  },
+  "categories": [
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://dev.bitly.com/api-reference",
+  "hosts": {
+    "exact": [
+      "api-ssl.bitly.com",
+      "bitly.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api-ssl.bitly.com/v4",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://bitly.com/oauth/authorize",
+      "token_url": "https://api-ssl.bitly.com/oauth/access_token",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "token_fields": {
+        "account_id": "/login",
+        "account_label": "/login"
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "links",
+      "labels": {
+        "fr": "Liens courts",
+        "en": "Bitlinks"
+      }
+    },
+    {
+      "id": "custom_links",
+      "labels": {
+        "fr": "Liens personnalisés",
+        "en": "Custom Bitlinks"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes et mesures",
+        "en": "Groups and metrics"
+      }
+    },
+    {
+      "id": "organizations",
+      "labels": {
+        "fr": "Organisations",
+        "en": "Organizations"
+      }
+    },
+    {
+      "id": "domains",
+      "labels": {
+        "fr": "Domaines personnalisés",
+        "en": "Custom domains"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes et canaux",
+        "en": "Campaigns and channels"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    },
+    {
+      "id": "sites",
+      "labels": {
+        "fr": "Pages Bitly",
+        "en": "Bitly Pages"
+      }
+    },
+    {
+      "id": "qr_codes",
+      "labels": {
+        "fr": "Codes QR",
+        "en": "QR Codes"
+      }
+    }
+  ]
+}

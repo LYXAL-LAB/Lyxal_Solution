@@ -1,0 +1,1176 @@
+{
+  "operations": [
+    {
+      "id": "collector_get",
+      "effect": "read",
+      "scopes": [
+        "collectors_read"
+      ],
+      "labels": {
+        "fr": "Lire un collecteur",
+        "en": "Get a collector"
+      },
+      "input": {
+        "fields": {
+          "collector_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "collectors",
+          "input.collector_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    },
+    {
+      "id": "collector_update",
+      "effect": "write",
+      "scopes": [
+        "collectors_write"
+      ],
+      "labels": {
+        "fr": "Modifier un collecteur",
+        "en": "Update a collector"
+      },
+      "input": {
+        "fields": {
+          "collector_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "closed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "thank_you_page": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "is_enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "disqualification_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "disqualification_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "close_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "closed_page_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "redirect_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_survey_results": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "edit_response_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "until_complete",
+                    "never",
+                    "always"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "anonymous_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_anonymous",
+                    "partially_anonymous",
+                    "fully_anonymous"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "allow_multiple_responses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sender_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "response_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "redirect_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "url",
+                    "close",
+                    "loop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 300,
+                  "max_value": 700
+                }
+              }
+            ]
+          },
+          "height": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 300,
+                  "max_value": 700
+                }
+              }
+            ]
+          },
+          "border_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_branding_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "headline": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sample_rate": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "primary_button": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bg_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "secondary_button": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bg_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "respondent_authentication": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "collectors",
+          "input.collector_id"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status",
+            "name": "input.name",
+            "thank_you_page": "input.thank_you_page",
+            "disqualification_message": "input.disqualification_message",
+            "disqualification_url": "input.disqualification_url",
+            "close_date": "input.close_date",
+            "closed_page_message": "input.closed_page_message",
+            "redirect_url": "input.redirect_url",
+            "display_survey_results": "input.display_survey_results",
+            "edit_response_type": "input.edit_response_type",
+            "anonymous_type": "input.anonymous_type",
+            "allow_multiple_responses": "input.allow_multiple_responses",
+            "sender_email": "input.sender_email",
+            "response_limit": "input.response_limit",
+            "redirect_type": "input.redirect_type",
+            "width": "input.width",
+            "height": "input.height",
+            "border_color": "input.border_color",
+            "is_branding_enabled": "input.is_branding_enabled",
+            "headline": "input.headline",
+            "message": "input.message",
+            "sample_rate": "input.sample_rate",
+            "primary_button": "input.primary_button",
+            "secondary_button": "input.secondary_button",
+            "respondent_authentication": "input.respondent_authentication"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    },
+    {
+      "id": "collector_delete",
+      "effect": "write",
+      "scopes": [
+        "collectors_write"
+      ],
+      "labels": {
+        "fr": "Supprimer un collecteur",
+        "en": "Delete a collector"
+      },
+      "input": {
+        "fields": {
+          "collector_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "collectors",
+          "input.collector_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    },
+    {
+      "id": "collector_stats_get",
+      "effect": "read",
+      "scopes": [
+        "collectors_read"
+      ],
+      "labels": {
+        "fr": "Lire les statistiques d'un collecteur",
+        "en": "Get a collector's statistics"
+      },
+      "input": {
+        "fields": {
+          "collector_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "collectors",
+          "input.collector_id",
+          "stats"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    },
+    {
+      "id": "collector_list",
+      "effect": "read",
+      "scopes": [
+        "collectors_read"
+      ],
+      "labels": {
+        "fr": "Lister les collecteurs d'une enquête",
+        "en": "List a survey's collectors"
+      },
+      "input": {
+        "fields": {
+          "survey_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "sort_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "date_modified",
+                    "type",
+                    "status",
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "surveys",
+          "input.survey_id",
+          "collectors"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "sort_by": "input.sort_by",
+          "sort_order": "input.sort_order",
+          "name": "input.name",
+          "start_date": "input.start_date",
+          "end_date": "input.end_date",
+          "include": "input.include"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "collectors"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    },
+    {
+      "id": "collector_create",
+      "effect": "write",
+      "scopes": [
+        "collectors_write"
+      ],
+      "labels": {
+        "fr": "Créer un collecteur",
+        "en": "Create a collector"
+      },
+      "input": {
+        "fields": {
+          "survey_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sms",
+                    "weblink",
+                    "email",
+                    "popup_invitation",
+                    "embedded_survey",
+                    "popup_survey"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from_collector_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "thank_you_page": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "is_enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "message": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "disqualification_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "disqualification_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "close_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "closed_page_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "redirect_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_survey_results": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "edit_response_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "until_complete",
+                    "never",
+                    "always"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "anonymous_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "not_anonymous",
+                    "partially_anonymous",
+                    "fully_anonymous"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "allow_multiple_responses": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "sender_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "response_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "redirect_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "url",
+                    "close",
+                    "loop"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 300,
+                  "max_value": 700
+                }
+              }
+            ]
+          },
+          "height": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 300,
+                  "max_value": 700
+                }
+              }
+            ]
+          },
+          "border_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_branding_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "headline": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sample_rate": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "primary_button": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bg_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "secondary_button": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bg_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "respondent_authentication": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "surveys",
+          "input.survey_id",
+          "collectors"
+        ],
+        "body": {
+          "json": {
+            "type": "input.type",
+            "from_collector_id": "input.from_collector_id",
+            "name": "input.name",
+            "thank_you_page": "input.thank_you_page",
+            "disqualification_message": "input.disqualification_message",
+            "disqualification_url": "input.disqualification_url",
+            "close_date": "input.close_date",
+            "closed_page_message": "input.closed_page_message",
+            "redirect_url": "input.redirect_url",
+            "display_survey_results": "input.display_survey_results",
+            "edit_response_type": "input.edit_response_type",
+            "anonymous_type": "input.anonymous_type",
+            "allow_multiple_responses": "input.allow_multiple_responses",
+            "sender_email": "input.sender_email",
+            "response_limit": "input.response_limit",
+            "redirect_type": "input.redirect_type",
+            "width": "input.width",
+            "height": "input.height",
+            "border_color": "input.border_color",
+            "is_branding_enabled": "input.is_branding_enabled",
+            "headline": "input.headline",
+            "message": "input.message",
+            "sample_rate": "input.sample_rate",
+            "primary_button": "input.primary_button",
+            "secondary_button": "input.secondary_button",
+            "respondent_authentication": "input.respondent_authentication"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    }
+  ]
+}

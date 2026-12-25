@@ -1,0 +1,3858 @@
+{
+  "operations": [
+    {
+      "id": "aggregate_site_click_city_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics sur les pages par ville",
+        "en": "Get Site Button Clicks by City"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "clicks",
+          "cities"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_click_country_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics sur les pages par pays",
+        "en": "Get Site Button Clicks by Country"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "clicks",
+          "countries"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_click_device_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics sur les pages par type d'appareil",
+        "en": "Get Site Button Clicks by Device"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "clicks",
+          "devices"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_click_over_time_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics sur les pages dans le temps",
+        "en": "Get Site Button Clicks Over Time"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "clicks",
+          "over_time"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_click_top_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les boutons de page les plus cliqués",
+        "en": "Get Top Performing Site Buttons by Clicks"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "brand_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "clicks",
+          "top"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "brand_guid": "input.brand_guid",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_business_card_download_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les téléchargements des cartes de visite dans le temps",
+        "en": "Get Site Digital Business Card Downloads Over Time"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "digital_business_card_downloads",
+          "over_time"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_overview_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la synthèse des vues et clics des pages",
+        "en": "Get Overview Metrics for Sites"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "overview"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_view_city_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les vues des pages par ville",
+        "en": "Get Site Views by City"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "views",
+          "cities"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_view_country_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les vues des pages par pays",
+        "en": "Get Site Views by Country"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "views",
+          "countries"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_view_device_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les vues des pages par type d'appareil",
+        "en": "Get Site Views by Device"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "views",
+          "devices"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_view_over_time_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les vues des pages dans le temps",
+        "en": "Get Site Views Over Time"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "views",
+          "over_time"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "aggregate_site_view_referrer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les vues des pages par provenance",
+        "en": "Get Site Views by Referrer"
+      },
+      "input": {
+        "fields": {
+          "site": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "report_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "aggregate",
+          "sites",
+          "views",
+          "referrers"
+        ],
+        "query": {
+          "site": "input.site",
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference",
+          "report_guid": "input.report_guid"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "group_site_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pages d'un groupe",
+        "en": "Get Bitly Sites for Group"
+      },
+      "input": {
+        "fields": {
+          "group_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "search_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sites_url_param": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "groups",
+          "input.group_guid",
+          "sites"
+        ],
+        "query": {
+          "search_after": "input.search_after",
+          "size": "input.size",
+          "sites_url_param": "input.sites_url_param"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "search_after",
+        "next": "/pagination/search_after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/sites",
+        "key": "sites"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de page",
+        "en": "Retrieve site templates"
+      },
+      "input": {
+        "fields": {
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Link-in-bio",
+                    "Products and services",
+                    "Promotions",
+                    "Digital business card",
+                    "Image gallery",
+                    "Recommended"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "site_templates"
+        ],
+        "query": {
+          "category": "input.category"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une page",
+        "en": "Creates a New Bitly Site for a Group"
+      },
+      "input": {
+        "fields": {
+          "group_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "keyword": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "group_guid": "input.group_guid",
+            "domain": "input.domain",
+            "keyword": "input.keyword",
+            "uri": "input.uri"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_youtube_button_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier une vidéo YouTube avant de l'ajouter à une page",
+        "en": "Prevalidate a youtube video button"
+      },
+      "input": {
+        "fields": {
+          "launchpad_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "video_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.launchpad_id",
+          "buttons",
+          "youtubeVideo",
+          "prevalidate"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "video_id": "input.video_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une page",
+        "en": "Retrieve All Data Necessary To Render a Bitly Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_blocks": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id"
+        ],
+        "query": {
+          "include_blocks": "input.include_blocks"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une page",
+        "en": "Updates an existing Bitly Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "display_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "qr_code_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sites",
+          "input.site_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "uri": "input.uri",
+            "display_name": "input.display_name",
+            "description": "input.description",
+            "qr_code_id": "input.qr_code_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une page",
+        "en": "Deletes an existing Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sites",
+          "input.site_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_appearance_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'apparence d'une page",
+        "en": "Update the appearance of a Bitly Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "layout_v2": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "header_appearance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "banner_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "none",
+                                "hero",
+                                "rounded_up",
+                                "gradient",
+                                "square",
+                                "frame"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "profile_image_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "xs",
+                                "sm",
+                                "med",
+                                "lg",
+                                "xl"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "profile_image_shape": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "round",
+                                "rounded_square",
+                                "square"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "profile_image_border_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "none",
+                                "xs",
+                                "sm",
+                                "med",
+                                "lg"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "profile_image_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "single",
+                                "repeating"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "profile_image_location": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "left",
+                                "center",
+                                "right"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "profile_image_overflow": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "text_location": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "top",
+                                "contain",
+                                "bottom"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "title_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "xs",
+                                "sm",
+                                "med",
+                                "lg"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "title_alignment": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "start",
+                                "center"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "title_weight": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "regular",
+                                "bold",
+                                "semi_bold"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "title_border_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "none",
+                                "below",
+                                "above_and_below"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "description_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "xs",
+                                "sm",
+                                "med",
+                                "lg"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "description_alignment": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "start",
+                                "center"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "description_weight": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "regular",
+                                "bold",
+                                "semi_bold"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "description_border_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "none",
+                                "below",
+                                "above_and_below"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "header_background_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "banner_image_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "header_style_preference": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "custom",
+                                "theme",
+                                "image"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "banner_image_alignment": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "stretch",
+                                "fit",
+                                "repeat"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "theme_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "hide_bitly_logo": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "layout": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "font": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "style_preference": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "custom",
+                    "theme",
+                    "image"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "background_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bottom_background_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "text_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "background_preference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "background_image_alignment": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "stretch",
+                    "fit",
+                    "repeat"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "background_image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "background_image_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "avatar_image_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "avatar_image_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_button_background_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_button_text_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_button_shape": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_button_shadow": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_social_icon_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_social_icon_layout": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "default_social_icon_position": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "sites",
+          "input.site_id",
+          "appearance"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "layout_v2": "input.layout_v2",
+            "header_appearance": "input.header_appearance",
+            "theme_id": "input.theme_id",
+            "hide_bitly_logo": "input.hide_bitly_logo",
+            "layout": "input.layout",
+            "font": "input.font",
+            "style_preference": "input.style_preference",
+            "background_color": "input.background_color",
+            "bottom_background_color": "input.bottom_background_color",
+            "text_color": "input.text_color",
+            "description_color": "input.description_color",
+            "background_preference": "input.background_preference",
+            "background_image_alignment": "input.background_image_alignment",
+            "background_image_url": "input.background_image_url",
+            "background_image_guid": "input.background_image_guid",
+            "avatar_image_url": "input.avatar_image_url",
+            "avatar_image_guid": "input.avatar_image_guid",
+            "default_button_background_color": "input.default_button_background_color",
+            "default_button_text_color": "input.default_button_text_color",
+            "default_button_shape": "input.default_button_shape",
+            "default_button_shadow": "input.default_button_shadow",
+            "default_social_icon_color": "input.default_social_icon_color",
+            "default_social_icon_layout": "input.default_social_icon_layout",
+            "default_social_icon_position": "input.default_social_icon_position"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_block_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un bloc à une page",
+        "en": "Create a block on the provided Site ID"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "appearance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "background_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "alignment": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "left",
+                                "center",
+                                "right",
+                                "justified"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "font_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "small",
+                                "medium",
+                                "large",
+                                "extra_large"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "text_block_style": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "bold": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "italic": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "underline": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "schedule_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "schedule_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_pinned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bitlink",
+                    "social",
+                    "youtubeVideo",
+                    "image",
+                    "digital_business_card",
+                    "text_block"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "blocks"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "content": "input.content",
+            "appearance": "input.appearance",
+            "schedule_start": "input.schedule_start",
+            "schedule_end": "input.schedule_end",
+            "is_active": "input.is_active",
+            "is_pinned": "input.is_pinned",
+            "parent": "input.parent",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_block_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un bloc d'une page",
+        "en": "Update a block on the provided Site ID"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "appearance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "background_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "text_color": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "alignment": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "left",
+                                "center",
+                                "right",
+                                "justified"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "font_size": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "small",
+                                "medium",
+                                "large",
+                                "extra_large"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "text_block_style": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "bold": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "italic": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  },
+                                  "underline": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "schedule_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "schedule_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_pinned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "parent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "sites",
+          "input.site_id",
+          "blocks",
+          "input.block_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "content": "input.content",
+            "appearance": "input.appearance",
+            "schedule_start": "input.schedule_start",
+            "schedule_end": "input.schedule_end",
+            "is_active": "input.is_active",
+            "is_pinned": "input.is_pinned",
+            "parent": "input.parent"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_block_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un bloc d'une page",
+        "en": "Delete Site Block"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sites",
+          "input.site_id",
+          "blocks",
+          "input.block_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_city_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une page par ville",
+        "en": "Get Metrics for a Site by City"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "cities"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "size": "input.size",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_clone",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier une page",
+        "en": "Clone a Bitly Site from an existing one"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "uri": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "clone"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "uri": "input.uri"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_container_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un groupe de blocs à une page",
+        "en": "Creates a container"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "carousel",
+                    "grid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "containers"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_country_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une page par pays",
+        "en": "Get Metrics for a Site by Country"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "countries"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "size": "input.size",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_device_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une page par type d'appareil",
+        "en": "Get Metrics for a Site by Device Type"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "devices"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "size": "input.size",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_draft_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Abandonner le brouillon d'une page",
+        "en": "Discard a Site Draft"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sites",
+          "input.site_id",
+          "draft"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_image_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une image à une page",
+        "en": "Create a microsite image for a site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "image_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image_use": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "profile",
+                    "background",
+                    "banner",
+                    "profile_life",
+                    "background_live",
+                    "banner_live"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "crop": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "images"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "image_guid": "input.image_guid",
+            "url": "input.url",
+            "image_use": "input.image_use",
+            "crop": "input.crop"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_link_performance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les clics sur les liens d'une page",
+        "en": "Get Link Performance counts for a Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "link_performance"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "size": "input.size",
+          "unit_reference": "input.unit_reference",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier une page",
+        "en": "Publishes a Draft Site to become Production Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "publish"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_redirect_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une redirection d'une page",
+        "en": "Delete a redirect for a site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "keyword": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "sites",
+          "input.site_id",
+          "redirects",
+          "input.domain",
+          "input.keyword"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_referrer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'une page par provenance",
+        "en": "Get Metrics for a Site by Referrers"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "referrers"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "size": "input.size",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_template_apply",
+      "effect": "write",
+      "labels": {
+        "fr": "Appliquer un modèle à une page",
+        "en": "Apply a template to a site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sites",
+          "input.site_id",
+          "template"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "template_guid": "input.template_guid"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_view_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les vues d'une page dans le temps",
+        "en": "Get Views for a Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "views"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "size": "input.size",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "site_view_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le total des vues d'une page",
+        "en": "Get a Views Summary for a Site"
+      },
+      "input": {
+        "fields": {
+          "site_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "sites",
+          "input.site_id",
+          "views",
+          "summary"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "size": "input.size",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    }
+  ]
+}

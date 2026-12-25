@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "search": "PDT",
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/timezones",
+    "query": {
+      "search": "PDT",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": [
+        {
+          "city": "San Francisco",
+          "timezone": "America/Los_Angeles",
+          "country": "United States of America",
+          "region": "California",
+          "pop": 2091036
+        }
+      ]
+    }
+  },
+  "output": {
+    "timezones": [
+      {
+        "city": "San Francisco",
+        "timezone": "America/Los_Angeles",
+        "country": "United States of America",
+        "region": "California",
+        "pop": 2091036
+      }
+    ]
+  }
+}

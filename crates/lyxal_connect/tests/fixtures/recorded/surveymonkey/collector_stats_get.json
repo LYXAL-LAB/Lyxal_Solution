@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "collector_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/collectors/exemple/stats",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "survey_response_status": {
+        "completely_responded": 1,
+        "not_responded": 1,
+        "partially_responded": 1
+      },
+      "mail_status": {
+        "opened": 1,
+        "opted_out": 1,
+        "not_sent": 1,
+        "sent": 1,
+        "bounced": 1,
+        "link_clicked": 1
+      },
+      "recipients": 1
+    }
+  },
+  "output": {
+    "survey_response_status": {
+      "completely_responded": 1,
+      "not_responded": 1,
+      "partially_responded": 1
+    },
+    "mail_status": {
+      "opened": 1,
+      "opted_out": 1,
+      "not_sent": 1,
+      "sent": 1,
+      "bounced": 1,
+      "link_clicked": 1
+    },
+    "recipients": 1
+  }
+}

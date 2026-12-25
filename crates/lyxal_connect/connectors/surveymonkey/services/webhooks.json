@@ -1,0 +1,175 @@
+{
+  "operations": [
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "webhooks_read"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "response_completed",
+                    "response_updated",
+                    "response_disqualified",
+                    "response_created",
+                    "response_deleted",
+                    "response_overquota",
+                    "collector_created",
+                    "collector_updated",
+                    "collector_deleted",
+                    "survey_created",
+                    "survey_updated",
+                    "survey_deleted",
+                    "app_installed",
+                    "app_uninstalled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhooks"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "event_type": "input.event_type"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/links/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "webhooks"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "scopes": [
+        "webhooks_read"
+      ],
+      "labels": {
+        "fr": "Lire un webhook",
+        "en": "Get a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "authorization",
+          "subscription_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "webhooks_write"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/id"
+      }
+    }
+  ]
+}

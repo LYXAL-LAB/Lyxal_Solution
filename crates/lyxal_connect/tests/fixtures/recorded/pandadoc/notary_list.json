@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "status": [
+      "ACTIVE",
+      "UNDER_REVIEW"
+    ],
+    "commission_state": [
+      "California",
+      "Arizona"
+    ],
+    "offset": 0,
+    "limit": 1,
+    "order_by": "email"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v2/notary/notaries",
+    "query": {
+      "status": [
+        "ACTIVE",
+        "UNDER_REVIEW"
+      ],
+      "commission_state": [
+        "California",
+        "Arizona"
+      ],
+      "offset": "0",
+      "limit": "1",
+      "order_by": "email"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "nyAnVpY7pZ23FBve8s9xgk",
+          "email": "notary1@example.com",
+          "name": "John Doe",
+          "status": "ACTIVE",
+          "commission_state": "California"
+        },
+        {
+          "id": "def456ghi789",
+          "email": "notary2@example.com",
+          "name": "Jane Smith",
+          "status": "UNDER_REVIEW",
+          "commission_state": "Arizona"
+        }
+      ],
+      "count": 2
+    }
+  },
+  "output": {
+    "notaries": [
+      {
+        "id": "nyAnVpY7pZ23FBve8s9xgk",
+        "email": "notary1@example.com",
+        "name": "John Doe",
+        "status": "ACTIVE",
+        "commission_state": "California"
+      },
+      {
+        "id": "def456ghi789",
+        "email": "notary2@example.com",
+        "name": "Jane Smith",
+        "status": "UNDER_REVIEW",
+        "commission_state": "Arizona"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "entity_id": "12345",
+    "entity_type": "deal",
+    "provider": "hubspot",
+    "order_by": "-date_created",
+    "owner_ids": [
+      "owner1",
+      "owner2"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/documents/linked-objects",
+    "query": {
+      "entity_id": "12345",
+      "entity_type": "deal",
+      "provider": "hubspot",
+      "order_by": "-date_created",
+      "owner_ids": [
+        "owner1",
+        "owner2"
+      ]
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "PG4YBFvSp9zW8nQf7zfmqb",
+        "status": "document.draft",
+        "date_created": "2023-11-27T14:11:13.198496Z",
+        "template_id": "5bAoesA6MDF97BG6wfhfZE"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "PG4YBFvSp9zW8nQf7zfmqb",
+      "status": "document.draft",
+      "date_created": "2023-11-27T14:11:13.198496Z",
+      "template_id": "5bAoesA6MDF97BG6wfhfZE"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/contacts/suggestions",
+    "query": {
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": [
+        {
+          "email": "jamie.rivera@example.com",
+          "name": "Jamie Rivera",
+          "meetingCount": 6,
+          "lastMetAt": "2026-10-02T09:30:00.000Z",
+          "fromDiscover": true
+        }
+      ],
+      "pagination": {
+        "nextCursor": "exemple",
+        "hasMore": false
+      }
+    }
+  },
+  "output": {
+    "suggestions": [
+      {
+        "email": "jamie.rivera@example.com",
+        "name": "Jamie Rivera",
+        "meetingCount": 6,
+        "lastMetAt": "2026-10-02T09:30:00.000Z",
+        "fromDiscover": true
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

@@ -1,0 +1,1573 @@
+{
+  "operations": [
+    {
+      "id": "team_list",
+      "effect": "read",
+      "scopes": [
+        "TEAM_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "List teams"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_get",
+      "effect": "read",
+      "scopes": [
+        "TEAM_PROFILE_READ"
+      ],
+      "labels": {
+        "fr": "Lire une équipe",
+        "en": "Get a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_update",
+      "effect": "write",
+      "scopes": [
+        "TEAM_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier une équipe",
+        "en": "Update a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 155
+                }
+              }
+            ]
+          },
+          "slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "logo_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "cal_video_logo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "app_logo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "app_icon_logo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "bio": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hide_branding": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_private": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "hide_book_a_team_member": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "theme": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "brand_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "dark_brand_color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "banner_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "time_format": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "week_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "booking_limits": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_managed_events_in_limits": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "slug": "input.slug",
+            "logoUrl": "input.logo_url",
+            "calVideoLogo": "input.cal_video_logo",
+            "appLogo": "input.app_logo",
+            "appIconLogo": "input.app_icon_logo",
+            "bio": "input.bio",
+            "hideBranding": "input.hide_branding",
+            "isPrivate": "input.is_private",
+            "hideBookATeamMember": "input.hide_book_a_team_member",
+            "metadata": "input.metadata",
+            "theme": "input.theme",
+            "brandColor": "input.brand_color",
+            "darkBrandColor": "input.dark_brand_color",
+            "bannerUrl": "input.banner_url",
+            "timeFormat": "input.time_format",
+            "timeZone": "input.time_zone",
+            "weekStart": "input.week_start",
+            "bookingLimits": "input.booking_limits",
+            "includeManagedEventsInLimits": "input.include_managed_events_in_limits"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_delete",
+      "effect": "write",
+      "scopes": [
+        "TEAM_PROFILE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer une équipe",
+        "en": "Delete a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_booking_list",
+      "effect": "read",
+      "scopes": [
+        "TEAM_BOOKING_READ"
+      ],
+      "labels": {
+        "fr": "Lister les réservations d'une équipe",
+        "en": "List team bookings"
+      },
+      "input": {
+        "fields": {
+          "status": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "upcoming",
+                          "recurring",
+                          "past",
+                          "cancelled",
+                          "unconfirmed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "attendee_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "attendee_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "booking_uid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after_created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_created_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before_updated_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_start": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_end": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_created": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_updated_at": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 100
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "bookings"
+        ],
+        "query": {
+          "status": "input.status",
+          "attendeeEmail": "input.attendee_email",
+          "attendeeName": "input.attendee_name",
+          "bookingUid": "input.booking_uid",
+          "eventTypeIds": "input.event_type_ids",
+          "eventTypeId": "input.event_type_id",
+          "afterStart": "input.after_start",
+          "beforeEnd": "input.before_end",
+          "afterCreatedAt": "input.after_created_at",
+          "beforeCreatedAt": "input.before_created_at",
+          "afterUpdatedAt": "input.after_updated_at",
+          "beforeUpdatedAt": "input.before_updated_at",
+          "sortStart": "input.sort_start",
+          "sortEnd": "input.sort_end",
+          "sortCreated": "input.sort_created",
+          "sortUpdatedAt": "input.sort_updated_at",
+          "take": "input.take",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "bookings",
+        "redact": [
+          "/**/metadata/videoCallUrl",
+          "location",
+          "meetingUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_member_list",
+      "effect": "read",
+      "scopes": [
+        "TEAM_MEMBERSHIP_READ"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'une équipe",
+        "en": "List team members"
+      },
+      "input": {
+        "fields": {
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 250
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "memberships"
+        ],
+        "query": {
+          "take": "input.take",
+          "skip": "input.skip",
+          "emails": "input.emails"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_member_add",
+      "effect": "write",
+      "scopes": [
+        "TEAM_MEMBERSHIP_WRITE"
+      ],
+      "labels": {
+        "fr": "Ajouter un membre à une équipe",
+        "en": "Add a member to a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "accepted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "MEMBER",
+                    "OWNER",
+                    "ADMIN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "disable_impersonation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "memberships"
+        ],
+        "body": {
+          "json": {
+            "userId": "input.user_id",
+            "accepted": "input.accepted",
+            "role": "input.role",
+            "disableImpersonation": "input.disable_impersonation"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_member_get",
+      "effect": "read",
+      "scopes": [
+        "TEAM_MEMBERSHIP_READ"
+      ],
+      "labels": {
+        "fr": "Lire un membre d'une équipe",
+        "en": "Get a team member"
+      },
+      "input": {
+        "fields": {
+          "membership_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "memberships",
+          "input.membership_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_member_update",
+      "effect": "write",
+      "scopes": [
+        "TEAM_MEMBERSHIP_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier le rôle d'un membre d'une équipe",
+        "en": "Update a team member"
+      },
+      "input": {
+        "fields": {
+          "membership_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "accepted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "MEMBER",
+                    "OWNER",
+                    "ADMIN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "disable_impersonation": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "memberships",
+          "input.membership_id"
+        ],
+        "body": {
+          "json": {
+            "accepted": "input.accepted",
+            "role": "input.role",
+            "disableImpersonation": "input.disable_impersonation"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_member_remove",
+      "effect": "write",
+      "scopes": [
+        "TEAM_MEMBERSHIP_WRITE"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'une équipe",
+        "en": "Remove a team member"
+      },
+      "input": {
+        "fields": {
+          "membership_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "memberships",
+          "input.membership_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_schedule_list",
+      "effect": "read",
+      "scopes": [
+        "TEAM_SCHEDULE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les disponibilités des membres d'une équipe",
+        "en": "List team member schedules"
+      },
+      "input": {
+        "fields": {
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 250
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "schedules"
+        ],
+        "query": {
+          "take": "input.take",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "schedules"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_absence_list",
+      "effect": "read",
+      "scopes": [
+        "TEAM_SCHEDULE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les absences d'un membre d'une équipe",
+        "en": "List the out-of-office entries of a team member"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 250
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort_start": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_end": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "users",
+          "input.user_id",
+          "ooo"
+        ],
+        "query": {
+          "take": "input.take",
+          "skip": "input.skip",
+          "sortStart": "input.sort_start",
+          "sortEnd": "input.sort_end"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "ooo"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_absence_create",
+      "effect": "write",
+      "scopes": [
+        "TEAM_SCHEDULE_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer une absence d'un membre d'une équipe",
+        "en": "Create an out-of-office entry for a team member"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unspecified",
+                    "vacation",
+                    "travel",
+                    "sick",
+                    "public_holiday"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "users",
+          "input.user_id",
+          "ooo"
+        ],
+        "body": {
+          "json": {
+            "start": "input.start",
+            "end": "input.end",
+            "notes": "input.notes",
+            "toUserId": "input.to_user_id",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_absence_update",
+      "effect": "write",
+      "scopes": [
+        "TEAM_SCHEDULE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier une absence d'un membre d'une équipe",
+        "en": "Update an out-of-office entry of a team member"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "ooo_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unspecified",
+                    "vacation",
+                    "travel",
+                    "sick",
+                    "public_holiday"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "users",
+          "input.user_id",
+          "ooo",
+          "input.ooo_id"
+        ],
+        "body": {
+          "json": {
+            "start": "input.start",
+            "end": "input.end",
+            "notes": "input.notes",
+            "toUserId": "input.to_user_id",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

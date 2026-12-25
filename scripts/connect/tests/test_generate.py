@@ -3057,6 +3057,38 @@ class LotC9A(unittest.TestCase):
         # Exigé seulement ce que toutes les formes exigent
         self.assertEqual({name: bool(field.get("required")) for name, field in fields.items()}, {"name": True, "phone": False, "ref": False})
 
+    def test_headers_fixed_writes_the_version_of_each_operation(self):
+        """[inputs] headers_fixed (Cal.com, lot C12 a) : version de l'API propre à chaque opération."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["parameters"] = [
+            {"name": "Api-Version", "in": "header", "required": True, "schema": {"type": "string", "default": "2026-06-12"}}]
+        settings = SETTINGS.replace("[test]", '[inputs]\nheaders_fixed = ["api-version"]\n\n[test]')
+        _, operations, _ = self.generated(spec, settings)
+        self.assertEqual(operations["widget_create"]["http"]["headers"]["api-version"], "2026-06-12")
+        self.assertNotIn("api_version", operations["widget_create"]["input"]["fields"])
+        self.assertNotIn("api-version", operations["widget_get"]["http"].get("headers", {}))
+        # Valeur absente de la description, en-tête jamais rencontré : génération refusée
+        del spec["paths"]["/v1/widgets"]["post"]["parameters"][0]["schema"]["default"]
+        for refused, given in ((spec, settings), (MINIMAL, settings)):
+            workspace = Workspace(refused, given)
+            try:
+                self.assertEqual(workspace.run(), 2)
+            finally:
+                workspace.close()
+
+    def test_mixed_items_admits_every_kind_of_element(self):
+        """[inputs] mixed_items (Attio, lot C12 a) : liste d'adresses ou liste d'objets."""
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]["links"] = {"type": "array", "anyOf": [
+            {"type": "array", "items": {"type": "string"}},
+            {"type": "array", "items": {"anyOf": [{"type": "object", "properties": {"id": {"type": "string"}}}, {"type": "object", "properties": {"ref": {"type": "string"}}}]}}]}
+        _, operations, _ = self.generated(spec, SETTINGS)
+        self.assertEqual(operations["widget_create"]["input"]["fields"]["links"]["pipeline"][0]["rule"], "array_of_strings")
+        _, operations, _ = self.generated(spec, SETTINGS.replace("[test]", "[inputs]\nmixed_items = true\n\n[test]"))
+        steps = operations["widget_create"]["input"]["fields"]["links"]["pipeline"]
+        self.assertEqual(steps[0]["rule"], "array")
+        self.assertEqual(steps[2]["options"]["pipeline"], [{"rule": "allowed_types", "options": {"allowed_types": ["object", "string"]}}])
+
     def test_merge_alternatives_all_reads_untyped_constraints(self):
         """Formes sans type qui n'exigent ou ne décrivent que des propriétés de l'objet (Intercom)."""
         spec = copy.deepcopy(MINIMAL)

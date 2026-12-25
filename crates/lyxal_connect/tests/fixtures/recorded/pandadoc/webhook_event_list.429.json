@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "count": 10,
+    "page": 1,
+    "since": "2022-06-01T00:00:00Z",
+    "to": "2022-06-30T23:59:59Z",
+    "type": [
+      "recipient_completed"
+    ],
+    "http_status_code": [
+      400
+    ],
+    "error": [
+      "INTERNAL_ERROR",
+      "NOT_VALID_URL"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/webhook-events",
+    "query": {
+      "count": "10",
+      "page": "1",
+      "since": "2022-06-01T00:00:00Z",
+      "to": "2022-06-30T23:59:59Z",
+      "type": [
+        "recipient_completed"
+      ],
+      "http_status_code": [
+        "400"
+      ],
+      "error": [
+        "INTERNAL_ERROR",
+        "NOT_VALID_URL"
+      ]
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

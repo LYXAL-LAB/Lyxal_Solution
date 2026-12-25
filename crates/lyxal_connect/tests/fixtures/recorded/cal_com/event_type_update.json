@@ -1,0 +1,510 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": 2,
+    "calendar_invites": {
+      "guest": {
+        "mode": "custom",
+        "template": "Meeting with {ATTENDEE}"
+      }
+    },
+    "default_guests": [
+      "notetaker@bots.example.com"
+    ],
+    "length_in_minutes": 60,
+    "length_in_minutes_options": [
+      15,
+      30,
+      60
+    ],
+    "title": "Learn the secrets of masterchief!",
+    "slug": "learn-the-secrets-of-masterchief",
+    "description": "Discover the culinary wonders of the Argentina by making the best flan ever!",
+    "custom_name": "{Link title} between {Organiser} and {Scheduler}",
+    "success_redirect_url": "https://exemple.test/a",
+    "disable_cancelling": {
+      "disabled": true
+    },
+    "disable_rescheduling": {
+      "disabled": false,
+      "minutesBefore": 60
+    },
+    "week_start": "Monday",
+    "private_note_mode": "duplicate_event",
+    "private_note_template": "Meeting with {Attendee name} for {Link title}"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/event-types/2",
+    "query": {},
+    "body_json": {
+      "calendarInvites": {
+        "guest": {
+          "mode": "custom",
+          "template": "Meeting with {ATTENDEE}"
+        }
+      },
+      "defaultGuests": [
+        "notetaker@bots.example.com"
+      ],
+      "lengthInMinutes": 60,
+      "lengthInMinutesOptions": [
+        15,
+        30,
+        60
+      ],
+      "title": "Learn the secrets of masterchief!",
+      "slug": "learn-the-secrets-of-masterchief",
+      "description": "Discover the culinary wonders of the Argentina by making the best flan ever!",
+      "customName": "{Link title} between {Organiser} and {Scheduler}",
+      "successRedirectUrl": "https://exemple.test/a",
+      "disableCancelling": {
+        "disabled": true
+      },
+      "disableRescheduling": {
+        "disabled": false,
+        "minutesBefore": 60
+      },
+      "weekStart": "Monday",
+      "privateNoteMode": "duplicate_event",
+      "privateNoteTemplate": "Meeting with {Attendee name} for {Link title}"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-06-12",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "id": 1,
+        "lengthInMinutes": 60,
+        "lengthInMinutesOptions": [
+          15,
+          30,
+          60
+        ],
+        "title": "Learn the secrets of masterchief!",
+        "slug": "learn-the-secrets-of-masterchief",
+        "description": "Discover the culinary wonders of Argentina by making the best flan ever!",
+        "locations": [
+          {
+            "type": "address",
+            "address": "123 Example St, City, Country",
+            "public": false,
+            "link": "https://customvideo.com/join/123456",
+            "integration": "cal-video",
+            "credentialId": 2,
+            "phone": "+33100000000",
+            "location": "exemple"
+          }
+        ],
+        "disableGuests": false,
+        "slotInterval": 60,
+        "minimumBookingNotice": 0,
+        "beforeEventBuffer": 0,
+        "afterEventBuffer": 0,
+        "recurrence": {
+          "interval": 1,
+          "occurrences": 10,
+          "frequency": "yearly",
+          "disabled": false
+        },
+        "metadata": {},
+        "price": 2,
+        "currency": "EUR",
+        "lockTimeZoneToggleOnBookingPage": false,
+        "seatsPerTimeSlot": 2,
+        "forwardParamsSuccessRedirect": false,
+        "successRedirectUrl": "exemple",
+        "isInstantEvent": false,
+        "seatsShowAvailabilityCount": false,
+        "scheduleId": 2,
+        "bookingLimitsCount": {
+          "day": 1,
+          "week": 2,
+          "month": 3,
+          "year": 4,
+          "disabled": true
+        },
+        "bookerActiveBookingsLimit": {
+          "maximumActiveBookings": 3,
+          "offerReschedule": false
+        },
+        "onlyShowFirstAvailableSlot": false,
+        "bookingLimitsDuration": {
+          "day": 60,
+          "week": 120,
+          "month": 180,
+          "year": 240,
+          "disabled": false
+        },
+        "bookingWindow": [
+          {
+            "type": "businessDays",
+            "value": [],
+            "rolling": true,
+            "disabled": false
+          }
+        ],
+        "bookerLayouts": {
+          "defaultLayout": "month",
+          "enabledLayouts": [
+            "month"
+          ]
+        },
+        "confirmationPolicy": {
+          "type": "always",
+          "noticeThreshold": {
+            "unit": "minutes",
+            "count": 30
+          },
+          "blockUnconfirmedBookingsInBooker": false,
+          "allowHostCalendarConfirmation": false,
+          "disabled": false
+        },
+        "bookingProposalCount": 2,
+        "requiresBookerEmailVerification": false,
+        "skipAttendeeEmailDeliverabilityCheck": false,
+        "emailSettings": {
+          "disableEmailsToAttendees": false,
+          "disableEmailsToHosts": false,
+          "disableProposalEmailsToHosts": false
+        },
+        "hideCalendarNotes": false,
+        "color": {
+          "lightThemeHex": "#292929",
+          "darkThemeHex": "#fafafa"
+        },
+        "seats": {
+          "seatsPerTimeSlot": 4,
+          "showAttendeeInfo": true,
+          "showAvailabilityCount": true,
+          "disabled": false
+        },
+        "offsetStart": 2,
+        "customName": "exemple",
+        "destinationCalendar": {
+          "integration": "exemple",
+          "externalId": "exemple"
+        },
+        "useDestinationCalendarEmail": false,
+        "hideCalendarEventDetails": false,
+        "hideOrganizerEmail": false,
+        "calVideoSettings": {
+          "disableRecordingForOrganizer": false,
+          "disableRecordingForGuests": false,
+          "redirectUrlOnExit": "https://exemple.test/a",
+          "enableAutomaticRecordingForOrganizer": false,
+          "enableAutomaticTranscription": false,
+          "disableTranscriptionForGuests": false,
+          "disableTranscriptionForOrganizer": false,
+          "hideTranscriptionForGuests": false,
+          "hideTranscriptionForOrganizer": false,
+          "sendTranscriptionEmails": false,
+          "disableAttendeeRecordingDownloadEmail": false,
+          "transcriptionLanguage": "multi"
+        },
+        "hidden": false,
+        "bookingRequiresAuthentication": false,
+        "disableCancelling": {
+          "disabled": true
+        },
+        "disableRescheduling": {
+          "disabled": true,
+          "minutesBefore": 60
+        },
+        "interfaceLanguage": "exemple",
+        "weekStart": "exemple",
+        "allowReschedulingPastBookings": false,
+        "allowReschedulingCancelledBookings": false,
+        "showOptimizedSlots": false,
+        "useIsolatedAvailability": false,
+        "privateNoteEnabled": false,
+        "privateNoteMode": "duplicate_event",
+        "privateNoteTemplate": "exemple",
+        "defaultGuests": [
+          "notetaker@bots.example.com"
+        ],
+        "ownerId": 10,
+        "users": [
+          {
+            "id": 2,
+            "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+            "name": "exemple",
+            "username": "exemple",
+            "avatarUrl": "exemple",
+            "weekStart": "exemple",
+            "brandColor": "exemple",
+            "darkBrandColor": "exemple",
+            "metadata": {}
+          }
+        ],
+        "bookingUrl": "https://cal.com/john-doe/30min",
+        "bookingFields": [
+          {
+            "field": "name",
+            "slug": "name",
+            "variant": "fullName",
+            "label": "exemple",
+            "placeholder": "exemple",
+            "disableOnPrefill": false,
+            "firstNameLabel": "exemple",
+            "firstNamePlaceholder": "exemple",
+            "lastNameLabel": "exemple",
+            "lastNamePlaceholder": "exemple",
+            "lastNameRequired": false,
+            "required": false,
+            "hidden": false,
+            "excludeEmails": [],
+            "requireEmails": [],
+            "showWhen": {
+              "fieldSlug": "hear-about",
+              "anyOf": [
+                "web"
+              ]
+            },
+            "type": "email",
+            "minLength": 2,
+            "maxLength": 2,
+            "options": [
+              "Option 1",
+              "Option 2"
+            ],
+            "bookingField": "exemple"
+          }
+        ],
+        "crm": {
+          "hubspot": {
+            "enabled": false,
+            "ignoreGuests": false,
+            "skipContactCreation": false
+          },
+          "salesforce": {
+            "enabled": false,
+            "ignoreGuests": false,
+            "skipContactCreation": false
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "id": 1,
+      "lengthInMinutes": 60,
+      "lengthInMinutesOptions": [
+        15,
+        30,
+        60
+      ],
+      "title": "Learn the secrets of masterchief!",
+      "slug": "learn-the-secrets-of-masterchief",
+      "description": "Discover the culinary wonders of Argentina by making the best flan ever!",
+      "locations": [
+        {
+          "type": "address",
+          "address": "123 Example St, City, Country",
+          "public": false,
+          "integration": "cal-video",
+          "credentialId": 2,
+          "phone": "+33100000000"
+        }
+      ],
+      "disableGuests": false,
+      "slotInterval": 60,
+      "minimumBookingNotice": 0,
+      "beforeEventBuffer": 0,
+      "afterEventBuffer": 0,
+      "recurrence": {
+        "interval": 1,
+        "occurrences": 10,
+        "frequency": "yearly",
+        "disabled": false
+      },
+      "metadata": {},
+      "price": 2,
+      "currency": "EUR",
+      "lockTimeZoneToggleOnBookingPage": false,
+      "seatsPerTimeSlot": 2,
+      "forwardParamsSuccessRedirect": false,
+      "successRedirectUrl": "exemple",
+      "isInstantEvent": false,
+      "seatsShowAvailabilityCount": false,
+      "scheduleId": 2,
+      "bookingLimitsCount": {
+        "day": 1,
+        "week": 2,
+        "month": 3,
+        "year": 4,
+        "disabled": true
+      },
+      "bookerActiveBookingsLimit": {
+        "maximumActiveBookings": 3,
+        "offerReschedule": false
+      },
+      "onlyShowFirstAvailableSlot": false,
+      "bookingLimitsDuration": {
+        "day": 60,
+        "week": 120,
+        "month": 180,
+        "year": 240,
+        "disabled": false
+      },
+      "bookingWindow": [
+        {
+          "type": "businessDays",
+          "value": [],
+          "rolling": true,
+          "disabled": false
+        }
+      ],
+      "bookerLayouts": {
+        "defaultLayout": "month",
+        "enabledLayouts": [
+          "month"
+        ]
+      },
+      "confirmationPolicy": {
+        "type": "always",
+        "noticeThreshold": {
+          "unit": "minutes",
+          "count": 30
+        },
+        "blockUnconfirmedBookingsInBooker": false,
+        "allowHostCalendarConfirmation": false,
+        "disabled": false
+      },
+      "bookingProposalCount": 2,
+      "requiresBookerEmailVerification": false,
+      "skipAttendeeEmailDeliverabilityCheck": false,
+      "emailSettings": {
+        "disableEmailsToAttendees": false,
+        "disableEmailsToHosts": false,
+        "disableProposalEmailsToHosts": false
+      },
+      "hideCalendarNotes": false,
+      "color": {
+        "lightThemeHex": "#292929",
+        "darkThemeHex": "#fafafa"
+      },
+      "seats": {
+        "seatsPerTimeSlot": 4,
+        "showAttendeeInfo": true,
+        "showAvailabilityCount": true,
+        "disabled": false
+      },
+      "offsetStart": 2,
+      "customName": "exemple",
+      "destinationCalendar": {
+        "integration": "exemple"
+      },
+      "useDestinationCalendarEmail": false,
+      "hideCalendarEventDetails": false,
+      "hideOrganizerEmail": false,
+      "calVideoSettings": {
+        "disableRecordingForOrganizer": false,
+        "disableRecordingForGuests": false,
+        "redirectUrlOnExit": "https://exemple.test/a",
+        "enableAutomaticRecordingForOrganizer": false,
+        "enableAutomaticTranscription": false,
+        "disableTranscriptionForGuests": false,
+        "disableTranscriptionForOrganizer": false,
+        "hideTranscriptionForGuests": false,
+        "hideTranscriptionForOrganizer": false,
+        "sendTranscriptionEmails": false,
+        "disableAttendeeRecordingDownloadEmail": false,
+        "transcriptionLanguage": "multi"
+      },
+      "hidden": false,
+      "bookingRequiresAuthentication": false,
+      "disableCancelling": {
+        "disabled": true
+      },
+      "disableRescheduling": {
+        "disabled": true,
+        "minutesBefore": 60
+      },
+      "interfaceLanguage": "exemple",
+      "weekStart": "exemple",
+      "allowReschedulingPastBookings": false,
+      "allowReschedulingCancelledBookings": false,
+      "showOptimizedSlots": false,
+      "useIsolatedAvailability": false,
+      "privateNoteEnabled": false,
+      "privateNoteMode": "duplicate_event",
+      "privateNoteTemplate": "exemple",
+      "defaultGuests": [
+        "notetaker@bots.example.com"
+      ],
+      "ownerId": 10,
+      "users": [
+        {
+          "id": 2,
+          "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+          "name": "exemple",
+          "username": "exemple",
+          "avatarUrl": "exemple",
+          "weekStart": "exemple",
+          "brandColor": "exemple",
+          "darkBrandColor": "exemple",
+          "metadata": {}
+        }
+      ],
+      "bookingUrl": "https://cal.com/john-doe/30min",
+      "bookingFields": [
+        {
+          "field": "name",
+          "slug": "name",
+          "variant": "fullName",
+          "label": "exemple",
+          "placeholder": "exemple",
+          "disableOnPrefill": false,
+          "firstNameLabel": "exemple",
+          "firstNamePlaceholder": "exemple",
+          "lastNameLabel": "exemple",
+          "lastNamePlaceholder": "exemple",
+          "lastNameRequired": false,
+          "required": false,
+          "hidden": false,
+          "excludeEmails": [],
+          "requireEmails": [],
+          "showWhen": {
+            "fieldSlug": "hear-about",
+            "anyOf": [
+              "web"
+            ]
+          },
+          "type": "email",
+          "minLength": 2,
+          "maxLength": 2,
+          "options": [
+            "Option 1",
+            "Option 2"
+          ],
+          "bookingField": "exemple"
+        }
+      ],
+      "crm": {
+        "hubspot": {
+          "enabled": false,
+          "ignoreGuests": false,
+          "skipContactCreation": false
+        },
+        "salesforce": {
+          "enabled": false,
+          "ignoreGuests": false,
+          "skipContactCreation": false
+        }
+      }
+    }
+  }
+}

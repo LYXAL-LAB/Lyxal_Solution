@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": "exemple",
+    "team_id": "exemple",
+    "host": {
+      "mode": "custom",
+      "template": "Meeting with {ATTENDEE}"
+    },
+    "guest": {
+      "mode": "inherit"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/teams/exemple/event-types/exemple/calendar-invites",
+    "query": {},
+    "body_json": {
+      "host": {
+        "mode": "custom",
+        "template": "Meeting with {ATTENDEE}"
+      },
+      "guest": {
+        "mode": "inherit"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-06-12",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "host": {
+          "mode": "custom",
+          "template": "Meeting with {ATTENDEE}",
+          "organizationTemplate": "Organization default: {LINK_TITLE}"
+        },
+        "guest": {
+          "mode": "custom",
+          "template": "Meeting with {ATTENDEE}",
+          "organizationTemplate": "Organization default: {LINK_TITLE}"
+        },
+        "readOnly": false,
+        "hasOrganization": true
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "host": {
+        "mode": "custom",
+        "template": "Meeting with {ATTENDEE}",
+        "organizationTemplate": "Organization default: {LINK_TITLE}"
+      },
+      "guest": {
+        "mode": "custom",
+        "template": "Meeting with {ATTENDEE}",
+        "organizationTemplate": "Organization default: {LINK_TITLE}"
+      },
+      "readOnly": false,
+      "hasOrganization": true
+    }
+  }
+}

@@ -4824,6 +4824,69 @@ constantes des paquets embarqués seulement ; aucun `panic!`. *Erreurs* — aucu
 aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* —
 obtenue le 2026-12-25 (délégation).
 
+### 17.40. Lot C12 a : Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C12 a », « Décisions prises au lot
+C12 a »), `CONNECTORS.md` (§11, §13) et `ROADMAP.md` (« Compléments du lot C12 a »). Ni `lyxal_crypto`,
+`lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne changent ; ni le format déclaré, ni les fonctions
+SurrealQL, ni le code Rust d'exécution, hors registre des paquets embarqués ; aucune dépendance, aucun moyen
+d'authentification, aucun code d'erreur, aucune catégorie nouveaux ; aucun compte créé, aucune API appelée
+avec des identifiants.
+
+Bilan : `cal_com` (106 opérations, 14 services, 386 exclues), `attio` (98, 14 services, 11 exclues), `pandadoc` (100, 12
+services, 37 exclues), `bitly` (135, 10 services, 11 exclues) et `surveymonkey` (128, 14 services, 17 exclues), un cas
+enregistré par opération, rejoué (`recorded_cases_lot_c12_a`). Catalogue : 129 connecteurs dont 8 d'essai,
+20 425 opérations déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Description écrite** : SurveyMonkey ne publie pas de description lisible par machine ; une description
+   est écrite depuis sa documentation publique (faits seulement) et rangée dans `specs/`.
+2. **Cal.com** : description non recopiée (dépôt sous AGPL-3.0) ; `api.cal.com` seul, l'hôte européen
+   `api.cal.eu` n'étant pas nommé par la documentation de l'API ; liens de réunion et identifiants d'agendas
+   externes retirés ; organisations, utilisateurs gérés et raccordements exclus.
+3. **Attio** : requête SQL libre, courriels et fichiers exclus ; transcriptions offertes ; dix opérations sur les
+   attributs sans portée documentée.
+4. **PandaDoc** : lien de signature et code d'accès d'un destinataire ni lus ni saisis ; téléchargements et
+   sessions exclus ; aucun déclencheur.
+5. **Bitly** : modifications par lot exclues (résultat par élément) ; PKCE demandé.
+6. **SurveyMonkey** : centre de données en choix fermé sans défaut ; mot de passe d'un collecteur ni lu ni
+   saisi, remplacement complet d'un collecteur exclu, car il l'effacerait ; ajouts par lot exclus ; aucun
+   déclencheur, l'adresse devant répondre à une requête `HEAD`.
+7. **Générateur** : `[inputs.maximums]` (borne d'un entier que la description ne déclare pas),
+   `[inputs] mixed_items` (liste dont les éléments n'ont pas tous le même type) et `[inputs] headers_fixed`
+   (en-tête à valeur imposée opération par opération), avec leurs essais.
+
+**Tailles de page** (constat de revue de la PR 344). Une pagination par rang ou par décalage s'arrête à la
+première page plus courte que la taille demandée : une taille que le service réduit coupe la liste sans erreur.
+Freshservice : `service_item_search` rend toujours 30 éléments, son entrée `per_page` est retirée et `size = 30`
+déclaré ; `solution_article_search` est bornée à 30 ; `ticket_filter` reste à 100, son maximum documenté ; un
+essai de `tests/connectors/freshservice.test.surql` prouve qu'une suite est demandée au-delà de 30
+résultats. Relus : les cinq autres connecteurs du lot C11 b (BambooHR `timesheet_list` bornée à 200, les autres
+conformes) et les cinq de ce lot (tailles bornées au maximum documenté ; SurveyMonkey et ses listes par
+adresse suivante ne sont pas exposés à ce défaut). Versions gardées en `0.1.0`.
+
+**Fonctions du Core réutilisées** : règles des catalogues du Core pour toutes les entrées,
+`fn::validation_required_string` et `fn::validation_integer` dans les fonctions propres. **Manquantes** : aucune.
+
+**Signalé, rien d'écrit** : signature d'un webhook lue dans l'adresse (PandaDoc) ; réponse à une requête `HEAD`
+(SurveyMonkey, comme Intercom) ; retrait de champs du corps d'un webhook (Cal.com, comme Fathom) ; tailles de
+page de connecteurs plus anciens, sans maximum déclaré.
+
+**Risques** : la description de SurveyMonkey peut s'écarter de l'API, sans empreinte de l'éditeur pour le voir ;
+données personnelles nombreuses (participants, destinataires, répondants) ; un jeton de Bitly a tous les droits de
+son propriétaire.
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation, vue,
+séquence, recherche plein texte, similarité, requête en direct ni historique ajoutés ou modifiés : les
+paquets sont lus par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans `lyxal_connect`.
+*Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — cinq « qui suis-je » et leurs erreurs en fonctions
+pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* — constantes des paquets embarqués
+seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau. *Événements* — aucun. *Cryptographie* —
+inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — **à obtenir**.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

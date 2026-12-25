@@ -1,0 +1,72 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "notify_user": false,
+    "notify_ws_admins": false,
+    "user": {
+      "email": "jane@example.com",
+      "first_name": "Jane",
+      "last_name": "Doe"
+    },
+    "workspaces": [
+      {
+        "workspace_id": "Ab123",
+        "role": "Collaborator"
+      }
+    ],
+    "license": "Guest"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/public/v1/users",
+    "query": {
+      "notify_user": "false",
+      "notify_ws_admins": "false"
+    },
+    "body_json": {
+      "user": {
+        "email": "jane@example.com",
+        "first_name": "Jane",
+        "last_name": "Doe"
+      },
+      "workspaces": [
+        {
+          "workspace_id": "Ab123",
+          "role": "Collaborator"
+        }
+      ],
+      "license": "Guest"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "workspaces": [
+        {
+          "workspace_id": "MwZbjUVD5C3srSSxkpF4Aj",
+          "role": "Member",
+          "member_id": "VQDH2hdAPJBhSWmMrYa3zu"
+        }
+      ],
+      "user_id": "KwahvjapLm4RDf6pfyYdjA"
+    }
+  },
+  "output": {
+    "workspaces": [
+      {
+        "workspace_id": "MwZbjUVD5C3srSSxkpF4Aj",
+        "role": "Member",
+        "member_id": "VQDH2hdAPJBhSWmMrYa3zu"
+      }
+    ],
+    "user_id": "KwahvjapLm4RDf6pfyYdjA"
+  }
+}

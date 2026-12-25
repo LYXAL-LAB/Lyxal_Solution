@@ -1,0 +1,405 @@
+{
+  "operations": [
+    {
+      "id": "organization_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les organisations",
+        "en": "Retrieve Organizations"
+      },
+      "input": {
+        "fields": {
+          "include_all": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations"
+        ],
+        "query": {
+          "include_all": "input.include_all"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/organizations",
+        "key": "organizations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une organisation",
+        "en": "Retrieve an Organization"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_guid"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "organization_bulk_upload_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les envois groupés d'une organisation",
+        "en": "Retrieve bulk uploads"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "upload_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "link",
+                    "qr_code",
+                    "coupled_link"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_guid",
+          "bulk_uploads"
+        ],
+        "query": {
+          "upload_type": "input.upload_type",
+          "size": "input.size",
+          "search_after": "input.search_after"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "search_after",
+        "next": "/pagination/search_after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/bulk_uploads",
+        "key": "bulk_uploads",
+        "redact": [
+          "headers",
+          "report_url",
+          "upload_url",
+          "upload_url_expires_at"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "organization_bulk_upload_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un envoi groupé",
+        "en": "Retrieve a bulk upload"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bulk_upload_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_guid",
+          "bulk_uploads",
+          "input.bulk_upload_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "redact": [
+          "headers",
+          "report_url",
+          "upload_url",
+          "upload_url_expires_at"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "organization_plan_limit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites de l'offre d'une organisation",
+        "en": "Get Plan Limits"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_guid",
+          "plan_limits"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "organization_shorten_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le nombre de liens raccourcis d'une organisation",
+        "en": "Get Shorten Counts for an Organization"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "minute",
+                    "hour",
+                    "day",
+                    "week",
+                    "month"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "units": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "unit_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_guid",
+          "shorten_counts"
+        ],
+        "query": {
+          "unit": "input.unit",
+          "units": "input.units",
+          "unit_reference": "input.unit_reference"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    },
+    {
+      "id": "organization_shorten_count_by_group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le nombre de liens raccourcis d'une organisation par groupe",
+        "en": "Get Shorten Counts for an Organization by Group"
+      },
+      "input": {
+        "fields": {
+          "organization_guid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.organization_guid",
+          "shorten_counts_by_group"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/message"
+      }
+    }
+  ]
+}

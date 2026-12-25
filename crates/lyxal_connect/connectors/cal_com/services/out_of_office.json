@@ -1,0 +1,339 @@
+{
+  "operations": [
+    {
+      "id": "absence_list",
+      "effect": "read",
+      "scopes": [
+        "SCHEDULE_READ"
+      ],
+      "labels": {
+        "fr": "Lister mes absences",
+        "en": "List my out-of-office entries"
+      },
+      "input": {
+        "fields": {
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 250
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort_start": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_end": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "me",
+          "ooo"
+        ],
+        "query": {
+          "take": "input.take",
+          "skip": "input.skip",
+          "sortStart": "input.sort_start",
+          "sortEnd": "input.sort_end"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "ooo"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "absence_create",
+      "effect": "write",
+      "scopes": [
+        "SCHEDULE_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer une de mes absences",
+        "en": "Create one of my out-of-office entries"
+      },
+      "input": {
+        "fields": {
+          "start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unspecified",
+                    "vacation",
+                    "travel",
+                    "sick",
+                    "public_holiday"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "to_user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "me",
+          "ooo"
+        ],
+        "body": {
+          "json": {
+            "start": "input.start",
+            "end": "input.end",
+            "reason": "input.reason",
+            "notes": "input.notes",
+            "toUserId": "input.to_user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "absence_update",
+      "effect": "write",
+      "scopes": [
+        "SCHEDULE_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier une de mes absences",
+        "en": "Update one of my out-of-office entries"
+      },
+      "input": {
+        "fields": {
+          "ooo_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unspecified",
+                    "vacation",
+                    "travel",
+                    "sick",
+                    "public_holiday"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "to_user_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "me",
+          "ooo",
+          "input.ooo_id"
+        ],
+        "body": {
+          "json": {
+            "start": "input.start",
+            "end": "input.end",
+            "reason": "input.reason",
+            "notes": "input.notes",
+            "toUserId": "input.to_user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "absence_delete",
+      "effect": "write",
+      "scopes": [
+        "SCHEDULE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer une de mes absences",
+        "en": "Delete one of my out-of-office entries"
+      },
+      "input": {
+        "fields": {
+          "ooo_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "me",
+          "ooo",
+          "input.ooo_id"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

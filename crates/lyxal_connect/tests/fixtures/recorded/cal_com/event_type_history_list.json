@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": 2,
+    "limit": 25,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/event-types/2/history",
+    "query": {
+      "limit": "25",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-06-12"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "eventTypeId": 123,
+        "auditLogs": [
+          {
+            "id": "018f4c2e-3f1a-7abc-9def-0123456789ab",
+            "action": "EVENT_TYPE_MODIFIED",
+            "type": "RECORD_MODIFIED",
+            "timestamp": "2026-01-01T00:00:00.000Z",
+            "source": "WEBAPP",
+            "actor": {
+              "type": "USER",
+              "displayName": "Ada Lovelace",
+              "displayEmail": "ada@example.com",
+              "displayAvatar": "https://example.com/avatar.png"
+            },
+            "impersonatedBy": {
+              "displayName": "Grace Hopper",
+              "displayEmail": "grace@example.com",
+              "displayAvatar": "https://example.com/avatar.png"
+            },
+            "actionDisplayTitle": "Ada Lovelace modified the event type",
+            "displayFields": [],
+            "displayJson": {},
+            "hasError": false
+          }
+        ]
+      },
+      "pagination": {
+        "nextCursor": "jeton-exemple",
+        "hasMore": false
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "eventTypeId": 123,
+      "auditLogs": [
+        {
+          "id": "018f4c2e-3f1a-7abc-9def-0123456789ab",
+          "action": "EVENT_TYPE_MODIFIED",
+          "type": "RECORD_MODIFIED",
+          "timestamp": "2026-01-01T00:00:00.000Z",
+          "source": "WEBAPP",
+          "actor": {
+            "type": "USER",
+            "displayName": "Ada Lovelace",
+            "displayEmail": "ada@example.com",
+            "displayAvatar": "https://example.com/avatar.png"
+          },
+          "impersonatedBy": {
+            "displayName": "Grace Hopper",
+            "displayEmail": "grace@example.com",
+            "displayAvatar": "https://example.com/avatar.png"
+          },
+          "actionDisplayTitle": "Ada Lovelace modified the event type",
+          "displayFields": [],
+          "displayJson": {},
+          "hasError": false
+        }
+      ]
+    },
+    "pagination": {
+      "nextCursor": "jeton-exemple",
+      "hasMore": false
+    }
+  },
+  "next": {
+    "cursor": "jeton-exemple"
+  }
+}

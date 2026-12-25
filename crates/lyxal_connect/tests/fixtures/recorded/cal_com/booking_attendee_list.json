@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/bookings/exemple/attendees",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2024-08-13"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": [
+        {
+          "name": "John Doe",
+          "email": "john@example.com",
+          "displayEmail": "john@example.com",
+          "timeZone": "America/New_York",
+          "language": "en",
+          "absent": false,
+          "phoneNumber": "+1234567890",
+          "id": 251
+        }
+      ]
+    }
+  },
+  "output": {
+    "attendees": [
+      {
+        "name": "John Doe",
+        "email": "john@example.com",
+        "displayEmail": "john@example.com",
+        "timeZone": "America/New_York",
+        "language": "en",
+        "absent": false,
+        "phoneNumber": "+1234567890",
+        "id": 251
+      }
+    ]
+  }
+}

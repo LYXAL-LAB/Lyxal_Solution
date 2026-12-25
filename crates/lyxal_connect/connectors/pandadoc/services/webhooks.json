@@ -1,0 +1,321 @@
+{
+  "operations": [
+    {
+      "id": "webhook_event_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les livraisons des webhooks",
+        "en": "List Webhook Events"
+      },
+      "input": {
+        "fields": {
+          "count": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "recipient_completed",
+                          "document_updated",
+                          "document_deleted",
+                          "document_state_changed",
+                          "document_creation_failed",
+                          "document_completed_pdf_ready",
+                          "document_section_added",
+                          "quote_updated",
+                          "template_created",
+                          "template_updated",
+                          "template_deleted",
+                          "content_library_item_created",
+                          "content_library_item_creation_failed",
+                          "recipient_qes_verified",
+                          "recipient_viewed"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "http_status_code": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum_any",
+                      "options": {
+                        "allowed_values": [
+                          100,
+                          200,
+                          300,
+                          400,
+                          500
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "error": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "INTERNAL_ERROR",
+                          "NOT_VALID_URL",
+                          "CONNECT_ERROR",
+                          "TIMEOUT_ERROR"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "webhook-events"
+        ],
+        "query": {
+          "count": "input.count",
+          "page": "input.page",
+          "since": "input.since",
+          "to": "input.to",
+          "type": "input.type",
+          "http_status_code": "input.http_status_code",
+          "error": "input.error"
+        }
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "webhook_events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "List Webhook Subscriptions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "webhook-subscriptions"
+        ]
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "webhook_subscriptions",
+        "redact": [
+          "/items/*/url",
+          "shared_key"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "scopes": [
+        "read"
+      ],
+      "labels": {
+        "fr": "Lire un webhook",
+        "en": "Get Webhook Subscription Details"
+      },
+      "input": {
+        "fields": {
+          "webhook_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "public",
+          "v1",
+          "webhook-subscriptions",
+          "input.webhook_subscription_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/url",
+          "shared_key"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "write"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete Webhook Subscription"
+      },
+      "input": {
+        "fields": {
+          "webhook_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "public",
+          "v1",
+          "webhook-subscriptions",
+          "input.webhook_subscription_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

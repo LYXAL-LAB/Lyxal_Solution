@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "event_type_id": 2,
+    "take": 1,
+    "skip": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/event-types/2/webhooks",
+    "query": {
+      "take": "1",
+      "skip": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

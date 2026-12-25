@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 500
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/workspace_blocklist_addresses",
+    "query": {
+      "limit": "500"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "address": "jeanne@exemple.test",
+          "address_type": "email_address",
+          "enforcement_level": "blocked",
+          "created_at": "2026-10-28T09:12:44.210Z"
+        }
+      ],
+      "pagination": {
+        "next_cursor": "exemple"
+      }
+    }
+  },
+  "output": {
+    "workspace_blocklist_addresses": [
+      {
+        "address": "jeanne@exemple.test",
+        "address_type": "email_address",
+        "enforcement_level": "blocked",
+        "created_at": "2026-10-28T09:12:44.210Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "time_format": 12,
+    "week_start": "Monday",
+    "locale": "en",
+    "avatar_url": "https://exemple.test/a",
+    "bio": "I am a bio",
+    "metadata": {
+      "key": "value"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/me",
+    "query": {},
+    "body_json": {
+      "timeFormat": 12,
+      "weekStart": "Monday",
+      "locale": "en",
+      "avatarUrl": "https://exemple.test/a",
+      "bio": "I am a bio",
+      "metadata": {
+        "key": "value"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,29 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email": "jane@example.com"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/contacts",
+    "query": {
+      "email": "jane@example.com"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

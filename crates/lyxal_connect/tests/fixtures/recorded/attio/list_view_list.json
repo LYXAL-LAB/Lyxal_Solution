@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "list": "33ebdbe9-e529-47c9-b894-0ba25e9c15c0",
+    "show_archived": false,
+    "limit": 500,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/lists/33ebdbe9-e529-47c9-b894-0ba25e9c15c0/views",
+    "query": {
+      "show_archived": "false",
+      "limit": "500",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": {
+            "workspace_id": "14beef7a-99f7-4534-a87e-70b564330a4c",
+            "list_id": "33ebdbe9-e529-47c9-b894-0ba25e9c15c0",
+            "view_id": "cf7aaeb5-7507-4a84-9c26-9d36e34d7b70"
+          },
+          "title": "All people",
+          "created_at": "2022-11-21T13:22:49.061281000Z"
+        }
+      ],
+      "pagination": {
+        "next_cursor": "exemple"
+      }
+    }
+  },
+  "output": {
+    "views": [
+      {
+        "id": {
+          "workspace_id": "14beef7a-99f7-4534-a87e-70b564330a4c",
+          "list_id": "33ebdbe9-e529-47c9-b894-0ba25e9c15c0",
+          "view_id": "cf7aaeb5-7507-4a84-9c26-9d36e34d7b70"
+        },
+        "title": "All people",
+        "created_at": "2022-11-21T13:22:49.061281000Z"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

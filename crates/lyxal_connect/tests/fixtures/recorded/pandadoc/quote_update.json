@@ -1,0 +1,239 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "document_id": "D3okRfgHRX7NEhavcACReB",
+    "quote_id": "99aaa4f9-3250-4f5b-a953-6d7bfc5d8c9e",
+    "currency": "USD",
+    "summary": {
+      "discounts": {
+        "discount_1": {
+          "type": "percent",
+          "value": 10
+        }
+      }
+    },
+    "sections": [
+      {
+        "id": "3f9a6b1e-2c4d-4a3e-9f0b-7e6d5c4b3a29",
+        "name": "Coffee equipment",
+        "items": [
+          {
+            "id": "61a7e2ab-aaa7-4001-9a9d-1f4f3de28441",
+            "sku": "coffee_maker",
+            "name": "Siphon vacuum coffee maker",
+            "qty": 2,
+            "price": 250,
+            "billing_frequency": "monthly"
+          }
+        ]
+      }
+    ],
+    "settings": {
+      "selection_type": "single"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/public/v1/documents/D3okRfgHRX7NEhavcACReB/quotes/99aaa4f9-3250-4f5b-a953-6d7bfc5d8c9e",
+    "query": {},
+    "body_json": {
+      "currency": "USD",
+      "summary": {
+        "discounts": {
+          "discount_1": {
+            "type": "percent",
+            "value": 10
+          }
+        }
+      },
+      "sections": [
+        {
+          "id": "3f9a6b1e-2c4d-4a3e-9f0b-7e6d5c4b3a29",
+          "name": "Coffee equipment",
+          "items": [
+            {
+              "id": "61a7e2ab-aaa7-4001-9a9d-1f4f3de28441",
+              "sku": "coffee_maker",
+              "name": "Siphon vacuum coffee maker",
+              "qty": 2,
+              "price": 250,
+              "billing_frequency": "monthly"
+            }
+          ]
+        }
+      ],
+      "settings": {
+        "selection_type": "single"
+      }
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "4b011d86-286b-4f86-b697-90a6ad3f1489",
+      "currency": "USD",
+      "total": "900",
+      "summary": {
+        "total": "900",
+        "subtotal": "1000",
+        "one_time_subtotal": "1000",
+        "recurring_subtotal": [
+          {
+            "billing_cycle": "monthly",
+            "value": "500"
+          }
+        ],
+        "total_qty": "3",
+        "discounts": {
+          "discount_1": {
+            "type": "percent",
+            "value": "10"
+          }
+        },
+        "total_discount": "100",
+        "total_tax": "0",
+        "total_fee": "0",
+        "total_contract_value": "1900"
+      },
+      "sections": [
+        {
+          "id": "3f9a6b1e-2c4d-4a3e-9f0b-7e6d5c4b3a29",
+          "name": "Coffee equipment",
+          "summary": {
+            "total": "500",
+            "subtotal": "500",
+            "one_time_subtotal": "500",
+            "total_section_value": "500"
+          },
+          "columns": [
+            {
+              "name": "sku",
+              "header": "SKU",
+              "hidden": false
+            }
+          ],
+          "items": [
+            {
+              "id": "61a7e2ab-aaa7-4001-9a9d-1f4f3de28441",
+              "sku": "coffee_maker",
+              "name": "Siphon vacuum coffee maker",
+              "description": "<p>Siphon vacuum coffee maker</p>",
+              "qty": "2",
+              "price": "250",
+              "cost": "100",
+              "billing_frequency": "monthly",
+              "contract_term": "12",
+              "pricing_method": "flat",
+              "type": "regular",
+              "options": {
+                "selected": true,
+                "qty_editable": true
+              },
+              "external_columns": {},
+              "total": "500",
+              "overall_total": "500"
+            }
+          ],
+          "total": "500",
+          "settings": {
+            "optional": false,
+            "selected": true,
+            "selection_type": "single",
+            "data_merge_enabled": false
+          }
+        }
+      ],
+      "merge_rules": [],
+      "settings": {
+        "selection_type": "single"
+      }
+    }
+  },
+  "output": {
+    "id": "4b011d86-286b-4f86-b697-90a6ad3f1489",
+    "currency": "USD",
+    "total": "900",
+    "summary": {
+      "total": "900",
+      "subtotal": "1000",
+      "one_time_subtotal": "1000",
+      "recurring_subtotal": [
+        {
+          "billing_cycle": "monthly",
+          "value": "500"
+        }
+      ],
+      "total_qty": "3",
+      "discounts": {
+        "discount_1": {
+          "type": "percent",
+          "value": "10"
+        }
+      },
+      "total_discount": "100",
+      "total_tax": "0",
+      "total_fee": "0",
+      "total_contract_value": "1900"
+    },
+    "sections": [
+      {
+        "id": "3f9a6b1e-2c4d-4a3e-9f0b-7e6d5c4b3a29",
+        "name": "Coffee equipment",
+        "summary": {
+          "total": "500",
+          "subtotal": "500",
+          "one_time_subtotal": "500",
+          "total_section_value": "500"
+        },
+        "columns": [
+          {
+            "name": "sku",
+            "header": "SKU",
+            "hidden": false
+          }
+        ],
+        "items": [
+          {
+            "id": "61a7e2ab-aaa7-4001-9a9d-1f4f3de28441",
+            "sku": "coffee_maker",
+            "name": "Siphon vacuum coffee maker",
+            "description": "<p>Siphon vacuum coffee maker</p>",
+            "qty": "2",
+            "price": "250",
+            "cost": "100",
+            "billing_frequency": "monthly",
+            "contract_term": "12",
+            "pricing_method": "flat",
+            "type": "regular",
+            "options": {
+              "selected": true,
+              "qty_editable": true
+            },
+            "external_columns": {},
+            "total": "500",
+            "overall_total": "500"
+          }
+        ],
+        "total": "500",
+        "settings": {
+          "optional": false,
+          "selected": true,
+          "selection_type": "single",
+          "data_merge_enabled": false
+        }
+      }
+    ],
+    "merge_rules": [],
+    "settings": {
+      "selection_type": "single"
+    }
+  }
+}

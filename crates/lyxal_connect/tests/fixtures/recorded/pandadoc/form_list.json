@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "count": 1,
+    "page": 1,
+    "status": [
+      "draft",
+      "active"
+    ],
+    "order_by": "name",
+    "asc": true,
+    "name": "New Form"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/public/v1/forms",
+    "query": {
+      "count": "1",
+      "page": "1",
+      "status": [
+        "draft",
+        "active"
+      ],
+      "order_by": "name",
+      "asc": "true",
+      "name": "New Form"
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          "id": "04643b0c-729f-4ca9-96dc-a7f2a00dfd9f",
+          "name": "New form",
+          "date_created": "2024-07-15T22:14:42.172168Z",
+          "date_modified": "2024-07-15T22:14:42.172168Z",
+          "status": "DRAFT"
+        }
+      ],
+      "has_next_page": true
+    }
+  },
+  "output": {
+    "forms": [
+      {
+        "id": "04643b0c-729f-4ca9-96dc-a7f2a00dfd9f",
+        "name": "New form",
+        "date_created": "2024-07-15T22:14:42.172168Z",
+        "date_modified": "2024-07-15T22:14:42.172168Z",
+        "status": "DRAFT"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

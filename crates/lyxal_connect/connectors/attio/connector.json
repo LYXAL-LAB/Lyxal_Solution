@@ -1,0 +1,166 @@
+{
+  "id": "attio",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.attio.name",
+    "description": "connect.attio.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.attio.com/rest-api/overview",
+  "hosts": {
+    "exact": [
+      "api.attio.com",
+      "app.attio.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.attio.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.attio.com/authorize",
+      "token_url": "https://app.attio.com/oauth/token",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 20,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "objects",
+      "labels": {
+        "fr": "Objets",
+        "en": "Objects"
+      }
+    },
+    {
+      "id": "views",
+      "labels": {
+        "fr": "Vues",
+        "en": "Views"
+      }
+    },
+    {
+      "id": "activities",
+      "labels": {
+        "fr": "Activités",
+        "en": "Activities"
+      }
+    },
+    {
+      "id": "attributes",
+      "labels": {
+        "fr": "Attributs, options et statuts",
+        "en": "Attributes, options and statuses"
+      }
+    },
+    {
+      "id": "records",
+      "labels": {
+        "fr": "Fiches",
+        "en": "Records"
+      }
+    },
+    {
+      "id": "lists",
+      "labels": {
+        "fr": "Listes et entrées",
+        "en": "Lists and entries"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Membres et adresses écartées",
+        "en": "Members and blocked addresses"
+      }
+    },
+    {
+      "id": "notes",
+      "labels": {
+        "fr": "Notes",
+        "en": "Notes"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Fils et commentaires",
+        "en": "Threads and comments"
+      }
+    },
+    {
+      "id": "meetings",
+      "labels": {
+        "fr": "Réunions et enregistrements",
+        "en": "Meetings and recordings"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers d'une fiche",
+        "en": "Record files"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "attio-signature",
+        "content": "body",
+        "encoding": "hex"
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "idempotency-key"
+      ],
+      "event_type": "/events/0/event_type",
+      "labels": {
+        "name": "connect.attio.events"
+      }
+    }
+  ]
+}

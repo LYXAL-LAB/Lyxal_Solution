@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "object": "exemple",
+    "record_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/files",
+    "query": {
+      "object": "exemple",
+      "record_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

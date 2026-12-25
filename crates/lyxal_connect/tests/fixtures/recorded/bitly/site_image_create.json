@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "site_id": "M0000guid01",
+    "image_guid": "Ia1bcd234eF",
+    "url": "https://example.com/image.png",
+    "image_use": "profile",
+    "crop": "{\"Min\": {\"X\": 0, \"Y\": 0}, \"Max\": {\"X\": 1, \"Y\": 1}}"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v4/sites/M0000guid01/images",
+    "query": {},
+    "body_json": {
+      "image_guid": "Ia1bcd234eF",
+      "url": "https://example.com/image.png",
+      "image_use": "profile",
+      "crop": "{\"Min\": {\"X\": 0, \"Y\": 0}, \"Max\": {\"X\": 1, \"Y\": 1}}"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "image_url": "exemple",
+      "image_guid": "exemple"
+    }
+  },
+  "output": {
+    "image_url": "exemple",
+    "image_guid": "exemple"
+  }
+}

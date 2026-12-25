@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid_to_reschedule": "abc123def456",
+    "start": "2033-09-05",
+    "end": "2033-09-06",
+    "organization_slug": "org-slug",
+    "team_slug": "team-slug",
+    "username": "bob",
+    "event_type_slug": "event-type-slug",
+    "usernames": "alice,bob",
+    "format": "range",
+    "time_zone": "Europe/Rome"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/slots",
+    "query": {
+      "bookingUidToReschedule": "abc123def456",
+      "start": "2033-09-05",
+      "end": "2033-09-06",
+      "organizationSlug": "org-slug",
+      "teamSlug": "team-slug",
+      "username": "bob",
+      "eventTypeSlug": "event-type-slug",
+      "usernames": "alice,bob",
+      "format": "range",
+      "timeZone": "Europe/Rome"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2024-09-04"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

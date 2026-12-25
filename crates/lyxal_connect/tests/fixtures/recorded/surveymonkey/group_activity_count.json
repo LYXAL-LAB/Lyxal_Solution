@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {
+    "group_id": "exemple",
+    "action_type": "authentication_succeeded",
+    "interval": "daily"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/groups/exemple/activities/authentication_succeeded",
+    "query": {
+      "interval": "daily"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "interval": "exemple",
+      "series": [
+        1
+      ],
+      "times": [
+        "exemple"
+      ]
+    }
+  },
+  "output": {
+    "interval": "exemple",
+    "series": [
+      1
+    ],
+    "times": [
+      "exemple"
+    ]
+  }
+}

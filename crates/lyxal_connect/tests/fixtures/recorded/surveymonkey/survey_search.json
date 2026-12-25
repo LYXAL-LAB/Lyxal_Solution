@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "region": "eu"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v3/surveys/search",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "per_page": 50,
+      "page": 1,
+      "total": 1,
+      "links": {
+        "self": "exemple",
+        "next": "https://api.eu.surveymonkey.com/v3/page-2"
+      },
+      "data": [
+        {
+          "id": "exemple",
+          "title": "exemple",
+          "nickname": "exemple",
+          "href": "exemple",
+          "date_modified": "exemple",
+          "response_count": 1,
+          "folder_id": 1,
+          "survey_state": "OPEN"
+        }
+      ]
+    }
+  },
+  "output": {
+    "surveys": [
+      {
+        "id": "exemple",
+        "title": "exemple",
+        "nickname": "exemple",
+        "href": "exemple",
+        "date_modified": "exemple",
+        "response_count": 1,
+        "folder_id": 1,
+        "survey_state": "OPEN"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.eu.surveymonkey.com/v3/page-2"
+  }
+}

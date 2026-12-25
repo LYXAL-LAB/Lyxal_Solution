@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "long_url": "https://dev.bitly.com",
+    "domain": "yourdomain.co",
+    "group_guid": "Ba1bc23dE4F",
+    "keyword": "new-link"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v4/bitlinks",
+    "query": {},
+    "body_json": {
+      "long_url": "https://dev.bitly.com",
+      "domain": "yourdomain.co",
+      "group_guid": "Ba1bc23dE4F",
+      "keyword": "new-link"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/json",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

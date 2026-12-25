@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "search": "dentist",
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/contacts/recently-met",
+    "query": {
+      "search": "dentist",
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": [
+        {
+          "email": "jamie.rivera@example.com",
+          "name": "Jamie Rivera",
+          "meetingCount": 2,
+          "lastMetAt": "2026-10-02T09:30:00.000Z",
+          "contactId": null,
+          "lastMeetingTitle": "Dental cleaning",
+          "username": "jamie-rivera",
+          "eventTypeId": 1234,
+          "eventTypeTeamName": "Smile Clinic",
+          "category": "MEDICAL"
+        }
+      ],
+      "pagination": {
+        "nextCursor": "exemple",
+        "hasMore": false
+      }
+    }
+  },
+  "output": {
+    "recently_met": [
+      {
+        "email": "jamie.rivera@example.com",
+        "name": "Jamie Rivera",
+        "meetingCount": 2,
+        "lastMetAt": "2026-10-02T09:30:00.000Z",
+        "contactId": null,
+        "lastMeetingTitle": "Dental cleaning",
+        "username": "jamie-rivera",
+        "eventTypeId": 1234,
+        "eventTypeTeamName": "Smile Clinic",
+        "category": "MEDICAL"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple",
+    "search": "jane",
+    "cursor": "0199b5d2-7c1e-7f3a-9b4d-2e6f8a1c3d5e",
+    "limit": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/bookings/exemple/reassignment-options",
+    "query": {
+      "search": "jane",
+      "cursor": "0199b5d2-7c1e-7f3a-9b4d-2e6f8a1c3d5e",
+      "limit": "20"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-02-25"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {
+        "nextCursor": "0199b5d2-7c1e-7f3a-9b4d-2e6f8a1c3d5e",
+        "hasMore": true,
+        "options": [
+          {
+            "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+            "name": "Jane Doe",
+            "avatarUrl": "https://cal.com/avatar/42.png",
+            "username": "janedoe",
+            "status": "available"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {
+      "nextCursor": "0199b5d2-7c1e-7f3a-9b4d-2e6f8a1c3d5e",
+      "hasMore": true,
+      "options": [
+        {
+          "uuid": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+          "name": "Jane Doe",
+          "avatarUrl": "https://cal.com/avatar/42.png",
+          "username": "janedoe",
+          "status": "available"
+        }
+      ]
+    }
+  },
+  "next": {
+    "cursor": "0199b5d2-7c1e-7f3a-9b4d-2e6f8a1c3d5e"
+  }
+}

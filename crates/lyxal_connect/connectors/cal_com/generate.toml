@@ -1,0 +1,857 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur cal_com (lot C12 a ; plan §17.40).
+# API v2 de Cal.com (réservations, types de rendez-vous, disponibilités, créneaux, équipes),
+# générée depuis la description OpenAPI publiée par Cal.com, puis relue (plan §6.3).
+#
+# Description non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/cal_com --spec <fichier>
+#
+# Service hébergé à l'adresse https://api.cal.com seulement : les instances hébergées par le client
+# ne sont pas offertes, ni l'ancien hôte européen api.cal.eu, absent de la documentation de l'API.
+
+# Opération écrite à la main (functions/cal_com.surql) : essai et « qui suis-je » (GET /v2/me)
+keep = ["user_whoami"]
+
+[connector]
+id = "cal_com"
+version = "0.1.0"
+stability = "beta"
+categories = ["calendar"]
+documentation = "https://cal.com/docs/api-reference/v2/introduction"
+base_url = "https://api.cal.com"
+
+[source]
+download = "https://cal.com/docs/api-reference/v2/openapi.json"
+license = "dépôt de Cal.com sous AGPL-3.0, aucune licence propre à la description : non recopiée dans le dépôt (sha256 42df64bf7ea6ba26b459665e9df6a9b814b8a6e5bbee6b11760ee90f25dcf52f, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Moyens : clé d'API d'une personne (Bearer), ou OAuth 2.0 par code d'un client confidentiel
+# (jeton de 30 minutes, renouvelable). PKCE n'est documenté que pour les clients publics, sans
+# secret : non offert. Le compte vient de GET /v2/me.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.cal.com/auth/oauth2/authorize", token_url = "https://api.cal.com/v2/auth/oauth2/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["PROFILE_READ"], offered_scopes = [] },
+]
+
+# 120 requêtes par minute par clé ou par jeton
+[rate_limit]
+per_second = 2
+level = "connection"
+
+# Toute réponse porte `status` (`success` ou `error`) : un refus rendu dans un 2xx est un refus
+[errors]
+style = "success_code"
+code = "/status"
+success = "success"
+
+[scope]
+reason = "hors du périmètre de ce lot"
+
+[[scope.rules]]
+path = "/v2/me"
+methods = ["GET"]
+keep = false
+reason = "écrite à la main (user_whoami) : l'adresse électronique n'est pas rendue"
+
+[[scope.rules]]
+path = "/v2/me/onboarding"
+keep = false
+reason = "état du parcours d'accueil de l'interface de Cal.com"
+
+[[scope.rules]]
+path = "/v2/me(/booking-limits)?"
+service = "account"
+
+[[scope.rules]]
+path = "/v2/timezones"
+service = "account"
+
+[[scope.rules]]
+path = "/v2/me/ooo.*"
+service = "out_of_office"
+
+[[scope.rules]]
+path = "/v2/bookings/(with-host|force)/.*"
+keep = false
+reason = "réservation au nom d'un hôte choisi ou au-delà de ses contraintes : réservée aux administrateurs, reportée"
+
+[[scope.rules]]
+path = "/v2/bookings/verification/.*"
+keep = false
+reason = "code de vérification envoyé à une personne ou reçu d'elle : code d'accès"
+
+[[scope.rules]]
+path = "/v2/bookings/\\{bookingUid\\}/(video-tokens|recordings|transcripts|conferencing-sessions|calendar-links)"
+keep = false
+reason = "rend un jeton de réunion, une adresse signée de téléchargement ou un lien de réunion"
+
+[[scope.rules]]
+path = "/v2/bookings/\\{bookingUid\\}/seats/(confirm|decline)"
+keep = false
+reason = "résultat par place rendu dans un 200 : une place ignorée passerait pour un succès"
+
+[[scope.rules]]
+path = "/v2/bookings/\\{bookingUid\\}/reassign/\\{userId\\}"
+keep = false
+reason = "doublon : `booking_reassign` choisit l'hôte par `user_uuid`"
+
+[[scope.rules]]
+path = "/v2/bookings/\\{bookingUid\\}/(routing-trace|availability-overrides)"
+keep = false
+reason = "journal interne d'une réservation, réservé aux administrateurs"
+
+[[scope.rules]]
+path = "/v2/bookings/\\{bookingUid\\}/references"
+keep = false
+reason = "rend l'identifiant externe de l'agenda et de l'événement d'une réservation"
+
+[[scope.rules]]
+path = "/v2/bookings/\\{bookingUid\\}/(attendees.*|guests)"
+service = "attendees"
+
+[[scope.rules]]
+path = "/v2/bookings.*"
+service = "bookings"
+
+[[scope.rules]]
+path = "/v2/event-types/\\{eventTypeId\\}/private-links.*"
+keep = false
+reason = "lien privé d'un type de rendez-vous : le lien est l'accès"
+
+[[scope.rules]]
+path = "/v2/(teams/\\{teamId\\}/)?event-types/\\{eventTypeId\\}/webhooks"
+methods = ["POST", "DELETE"]
+keep = false
+reason = "création qui reçoit et rend le secret de signature du webhook (à faire dans Cal.com), ou suppression de tous les webhooks à la fois"
+
+[[scope.rules]]
+path = "/v2/webhooks"
+methods = ["POST"]
+keep = false
+reason = "création qui reçoit et rend le secret de signature du webhook : à faire dans Cal.com"
+
+[[scope.rules]]
+path = "/v2/((teams/\\{teamId\\}/)?event-types/\\{eventTypeId\\}/)?webhooks/\\{webhookId\\}"
+methods = ["PATCH"]
+keep = false
+reason = "change l'adresse de rappel, les en-têtes ou le secret de signature d'un webhook"
+
+[[scope.rules]]
+path = "/v2/webhooks/\\{webhookId\\}/deliveries.*"
+keep = false
+reason = "journal des livraisons d'un webhook : son usage est dans l'interface de Cal.com"
+
+[[scope.rules]]
+path = "/v2/((teams/\\{teamId\\}/)?event-types/\\{eventTypeId\\}/)?webhooks.*"
+service = "webhooks"
+
+[[scope.rules]]
+path = "/v2/event-types/\\{eventTypeId\\}/crm-sync-errors"
+keep = false
+reason = "journal d'erreurs des intégrations de Cal.com avec un CRM"
+
+[[scope.rules]]
+path = "/v2/teams/\\{teamId\\}/event-types/\\{eventTypeId\\}/create-phone-call"
+keep = false
+reason = "reçoit la clé d'API d'un service d'appels"
+
+[[scope.rules]]
+path = "/v2/event-types.*"
+service = "event_types"
+
+[[scope.rules]]
+path = "/v2/teams/\\{teamId\\}/event-types.*"
+service = "team_event_types"
+
+[[scope.rules]]
+path = "/v2/schedules.*"
+service = "schedules"
+
+[[scope.rules]]
+path = "/v2/slots/(with-host|host-overrides|host-override-options)/.*"
+keep = false
+reason = "créneaux d'un hôte choisi, avec la réservation au nom d'un hôte, reportée"
+
+[[scope.rules]]
+path = "/v2/slots.*"
+service = "slots"
+
+[[scope.rules]]
+path = "/v2/routing-forms/\\{routingFormId\\}/calculate-(slots/with-host|host-override-slots)/.*"
+keep = false
+reason = "créneaux d'un hôte choisi, avec la réservation au nom d'un hôte, reportée"
+
+[[scope.rules]]
+path = "/v2/routing-forms/.*"
+service = "routing_forms"
+
+[[scope.rules]]
+path = "/v2/teams/\\{teamId\\}/routing-forms/.*"
+keep = false
+reason = "réponses au formulaire dans un corps que la description ne dit pas"
+
+[[scope.rules]]
+path = "/v2/calendars/(ics-feed/save|ics-feed/check|\\{calendar\\}/(connect|save|credentials|disconnect))"
+keep = false
+reason = "raccordement d'un agenda : identifiants, adresse d'un flux privé ou parcours OAuth de Cal.com, à faire dans Cal.com"
+
+[[scope.rules]]
+path = "/v2/calendars/\\{calendar\\}/events?/\\{eventUid\\}"
+keep = false
+reason = "rend le lien, le code et le mot de passe d'une réunion"
+
+[[scope.rules]]
+path = "/v2/(calendars/busy-times|selected-calendars|destination-calendars)"
+keep = false
+reason = "désigne un agenda par son identifiant externe, qui peut être l'adresse privée d'un flux"
+
+[[scope.rules]]
+path = "/v2/calendars.*"
+service = "calendars"
+
+[[scope.rules]]
+path = "/v2/conferencing/\\{app\\}/(connect|disconnect|oauth/.*)"
+keep = false
+reason = "raccordement d'une application de visioconférence, à faire dans Cal.com"
+
+[[scope.rules]]
+path = "/v2/conferencing.*"
+service = "conferencing"
+
+[[scope.rules]]
+path = "/v2/contacts.*"
+service = "contacts"
+
+[[scope.rules]]
+path = "/v2/teams/\\{teamId\\}/invite"
+keep = false
+reason = "rend le lien et le jeton d'invitation d'une équipe"
+
+[[scope.rules]]
+path = "/v2/teams/\\{teamId\\}/(events|booking-limit-pools|verified-resources).*"
+keep = false
+reason = "évènements publics, réserves de limites et adresses vérifiées d'une équipe : hors du périmètre de ce lot"
+
+[[scope.rules]]
+path = "/v2/teams/\\{teamId\\}/users/\\{userId\\}/ooo/\\{oooId\\}"
+methods = ["DELETE"]
+keep = false
+reason = "suppression d'une absence d'un membre : la description ne déclare pas l'identifiant du membre du chemin"
+
+[[scope.rules]]
+path = "/v2/teams.*"
+service = "teams"
+
+[[scope.rules]]
+path = "/v2/organizations.*"
+keep = false
+reason = "administration d'une organisation (offre Entreprise) : hors du périmètre de ce lot"
+
+[[scope.rules]]
+path = "/v2/(oauth-clients|oauth)/.*|/v2/oauth-clients"
+keep = false
+reason = "clients OAuth et utilisateurs gérés de l'ancienne plateforme : rendent des secrets et des jetons"
+
+[[scope.rules]]
+path = "/v2/auth/oauth2/.*"
+keep = false
+reason = "parcours OAuth tenu par lyxal_connect, jamais une opération"
+
+[[scope.rules]]
+path = "/v2/api-keys/.*"
+keep = false
+reason = "rend une clé d'API"
+
+[[scope.rules]]
+path = "/v2/stripe/.*"
+keep = false
+reason = "raccordement d'un compte de paiement, à faire dans Cal.com"
+
+[[scope.rules]]
+path = "/v2/(verified-resources|workflows).*"
+keep = false
+reason = "automatisations de Cal.com, leurs adresses vérifiées et leurs codes : hors du périmètre de ce lot"
+
+[[scope.rules]]
+path = "/v2/events.*"
+keep = false
+reason = "évènements publics et leurs inscrits, fonction récente : hors du périmètre de ce lot"
+
+[[scope.rules]]
+path = "/v2/links/.*"
+keep = false
+reason = "lien d'accès d'un type de rendez-vous"
+
+[[scope.rules]]
+path = "/v2/notifications/.*"
+keep = false
+reason = "abonnements de l'application mobile, jetons à usage unique"
+
+[[scope.rules]]
+path = "/v2/.*"
+keep = false
+reason = "usage propre à l'interface de Cal.com (vues, statistiques, crédits, annuaire, retours) : hors du périmètre de ce lot"
+
+# Version de chaque point de l'API : valeur imposée par la description. `x-cal-*` : identifiants
+# d'un client de l'ancienne plateforme
+[inputs]
+headers_fixed = ["cal-api-version"]
+headers_omitted = ["authorization", "x-cal-client-id", "x-cal-secret-key"]
+merge_alternatives = "all"
+plain = ["phone"]
+
+# Code reçu par une personne, lien de réunion déprécié, changement de l'adresse du compte
+[inputs.body_omitted]
+"POST /v2/bookings" = ["emailVerificationCode", "meetingUrl"]
+"POST /v2/bookings/{bookingUid}/reschedule" = ["emailVerificationCode"]
+"PATCH /v2/me" = ["email"]
+# Agenda désigné par son identifiant externe
+"POST /v2/event-types" = ["destinationCalendar"]
+"PATCH /v2/event-types/{eventTypeId}" = ["destinationCalendar"]
+"POST /v2/teams/{teamId}/event-types" = ["destinationCalendar"]
+"PATCH /v2/teams/{teamId}/event-types/{eventTypeId}" = ["destinationCalendar"]
+
+# Listes par rang sans total : page pleine, donc page suivante ; 250 au plus, taille par défaut écrite
+[inputs.defaults.absence_list]
+take = 250
+
+[inputs.defaults.team_absence_list]
+take = 250
+
+[inputs.defaults.team_member_list]
+take = 250
+
+[inputs.defaults.team_schedule_list]
+take = 250
+
+[inputs.defaults.team_booking_list]
+take = 100
+
+[inputs.defaults.event_type_webhook_list]
+take = 250
+
+[inputs.defaults.team_event_type_webhook_list]
+take = 250
+
+[inputs.defaults.webhook_list]
+take = 250
+
+
+[services.labels.account]
+fr = "Compte et fuseaux"
+en = "Account and time zones"
+
+[services.labels.attendees]
+fr = "Participants"
+en = "Attendees"
+
+[services.labels.bookings]
+fr = "Réservations"
+en = "Bookings"
+
+[services.labels.calendars]
+fr = "Agendas raccordés"
+en = "Connected calendars"
+
+[services.labels.conferencing]
+fr = "Visioconférence"
+en = "Conferencing"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.event_types]
+fr = "Types de rendez-vous"
+en = "Event types"
+
+[services.labels.out_of_office]
+fr = "Absences"
+en = "Out of office"
+
+[services.labels.routing_forms]
+fr = "Formulaires d'orientation"
+en = "Routing forms"
+
+[services.labels.schedules]
+fr = "Disponibilités"
+en = "Schedules"
+
+[services.labels.slots]
+fr = "Créneaux"
+en = "Slots"
+
+[services.labels.team_event_types]
+fr = "Types de rendez-vous d'équipe"
+en = "Team event types"
+
+[services.labels.teams]
+fr = "Équipes"
+en = "Teams"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[pagination.operations]
+absence_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+team_absence_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+team_member_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+team_schedule_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+team_booking_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+event_type_webhook_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+team_event_type_webhook_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+webhook_list = { style = "offset_limit", param = "skip", size = "input.take", items = "/data" }
+booking_host_option_list = { style = "cursor_param", param = "cursor", next = "/data/nextCursor" }
+
+# Calcul des créneaux d'un formulaire : rien n'est enregistré
+[effects]
+"POST /v2/routing-forms/{routingFormId}/calculate-slots" = "read"
+
+# Portées lues dans le texte de chaque opération et dans la table de la documentation OAuth
+[scopes]
+"GET /v2/teams/{teamId}/users/{userId}/ooo" = ["TEAM_SCHEDULE_READ"]
+"POST /v2/teams/{teamId}/users/{userId}/ooo" = ["TEAM_SCHEDULE_WRITE"]
+"PATCH /v2/teams/{teamId}/users/{userId}/ooo/{oooId}" = ["TEAM_SCHEDULE_WRITE"]
+"GET /v2/bookings" = ["BOOKING_READ"]
+"POST /v2/bookings/{bookingUid}/mark-absent" = ["BOOKING_WRITE"]
+"POST /v2/bookings/{bookingUid}/reassign" = ["BOOKING_WRITE"]
+"POST /v2/bookings/{bookingUid}/confirm" = ["BOOKING_WRITE"]
+"POST /v2/bookings/{bookingUid}/decline" = ["BOOKING_WRITE"]
+"POST /v2/bookings/{bookingUid}/request-reschedule" = ["BOOKING_WRITE"]
+"PATCH /v2/bookings/{bookingUid}/location" = ["BOOKING_WRITE"]
+"GET /v2/bookings/{bookingUid}/reassignment-options" = ["BOOKING_READ"]
+"GET /v2/bookings/{bookingUid}/attendees" = ["BOOKING_READ"]
+"POST /v2/bookings/{bookingUid}/attendees" = ["BOOKING_WRITE"]
+"GET /v2/bookings/{bookingUid}/attendees/{attendeeId}" = ["BOOKING_READ"]
+"POST /v2/bookings/{bookingUid}/guests" = ["BOOKING_WRITE"]
+"GET /v2/calendars" = ["APPS_READ"]
+"GET /v2/calendars/{calendar}/check" = ["APPS_READ"]
+"GET /v2/conferencing" = ["APPS_READ"]
+"POST /v2/conferencing/{app}/default" = ["APPS_WRITE"]
+"GET /v2/conferencing/default" = ["APPS_READ"]
+"GET /v2/contacts" = ["CONTACT_READ"]
+"POST /v2/contacts" = ["CONTACT_WRITE"]
+"GET /v2/contacts/{id}/history" = ["CONTACT_READ", "BOOKING_READ"]
+"GET /v2/contacts/{id}/note" = ["CONTACT_READ"]
+"GET /v2/contacts/tags" = ["CONTACT_READ"]
+"POST /v2/contacts/tags" = ["CONTACT_WRITE"]
+"PATCH /v2/contacts/{id}" = ["CONTACT_WRITE"]
+"DELETE /v2/contacts/{id}" = ["CONTACT_WRITE"]
+"POST /v2/contacts/{id}/tags" = ["CONTACT_WRITE"]
+"DELETE /v2/contacts/{id}/tags/{tagId}" = ["CONTACT_WRITE"]
+"GET /v2/contacts/suggestions" = ["CONTACT_READ"]
+"POST /v2/contacts/suggestions/dismissals" = ["CONTACT_WRITE"]
+"GET /v2/contacts/recently-met" = ["CONTACT_READ", "BOOKING_READ"]
+"GET /v2/event-types/{eventTypeId}/calendar-invites" = ["EVENT_TYPE_READ"]
+"PATCH /v2/event-types/{eventTypeId}/calendar-invites" = ["EVENT_TYPE_WRITE"]
+"POST /v2/event-types" = ["EVENT_TYPE_WRITE"]
+"GET /v2/event-types/{eventTypeId}/history" = ["EVENT_TYPE_READ"]
+"GET /v2/event-types/{eventTypeId}/scheduling-config" = ["EVENT_TYPE_READ"]
+"GET /v2/event-types" = ["EVENT_TYPE_READ"]
+"GET /v2/teams/{teamId}/event-types" = ["TEAM_EVENT_TYPE_READ"]
+"GET /v2/event-types/{eventTypeId}" = ["EVENT_TYPE_READ"]
+"PATCH /v2/event-types/{eventTypeId}" = ["EVENT_TYPE_WRITE"]
+"DELETE /v2/event-types/{eventTypeId}" = ["EVENT_TYPE_WRITE"]
+"GET /v2/event-types/{eventTypeId}/booking-fields" = ["EVENT_TYPE_READ"]
+"PUT /v2/event-types/{eventTypeId}/booking-fields" = ["EVENT_TYPE_WRITE"]
+"POST /v2/event-types/{eventTypeId}/booking-fields" = ["EVENT_TYPE_WRITE"]
+"PATCH /v2/event-types/{eventTypeId}/booking-fields" = ["EVENT_TYPE_WRITE"]
+"DELETE /v2/event-types/{eventTypeId}/booking-fields/{slug}" = ["EVENT_TYPE_WRITE"]
+"GET /v2/event-types/{eventTypeId}/webhooks" = ["EVENT_TYPE_READ"]
+"GET /v2/event-types/{eventTypeId}/webhooks/{webhookId}" = ["EVENT_TYPE_READ"]
+"DELETE /v2/event-types/{eventTypeId}/webhooks/{webhookId}" = ["EVENT_TYPE_WRITE"]
+"PATCH /v2/me" = ["PROFILE_WRITE"]
+"GET /v2/me/booking-limits" = ["PROFILE_READ"]
+"PATCH /v2/me/booking-limits" = ["PROFILE_WRITE"]
+"DELETE /v2/me/booking-limits" = ["PROFILE_WRITE"]
+"GET /v2/me/ooo" = ["SCHEDULE_READ"]
+"POST /v2/me/ooo" = ["SCHEDULE_WRITE"]
+"PATCH /v2/me/ooo/{oooId}" = ["SCHEDULE_WRITE"]
+"DELETE /v2/me/ooo/{oooId}" = ["SCHEDULE_WRITE"]
+"POST /v2/schedules" = ["SCHEDULE_WRITE"]
+"GET /v2/schedules" = ["SCHEDULE_READ"]
+"GET /v2/schedules/default" = ["SCHEDULE_READ"]
+"GET /v2/schedules/{scheduleId}" = ["SCHEDULE_READ"]
+"PATCH /v2/schedules/{scheduleId}" = ["SCHEDULE_WRITE"]
+"DELETE /v2/schedules/{scheduleId}" = ["SCHEDULE_WRITE"]
+"POST /v2/teams/{teamId}/event-types" = ["TEAM_EVENT_TYPE_WRITE"]
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}" = ["TEAM_EVENT_TYPE_READ"]
+"PATCH /v2/teams/{teamId}/event-types/{eventTypeId}" = ["TEAM_EVENT_TYPE_WRITE"]
+"DELETE /v2/teams/{teamId}/event-types/{eventTypeId}" = ["TEAM_EVENT_TYPE_WRITE"]
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/calendar-invites" = ["TEAM_EVENT_TYPE_READ"]
+"PATCH /v2/teams/{teamId}/event-types/{eventTypeId}/calendar-invites" = ["TEAM_EVENT_TYPE_WRITE"]
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = ["TEAM_EVENT_TYPE_READ"]
+"PUT /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = ["TEAM_EVENT_TYPE_WRITE"]
+"POST /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = ["TEAM_EVENT_TYPE_WRITE"]
+"PATCH /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = ["TEAM_EVENT_TYPE_WRITE"]
+"DELETE /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields/{slug}" = ["TEAM_EVENT_TYPE_WRITE"]
+"GET /v2/teams/{teamId}" = ["TEAM_PROFILE_READ"]
+"PATCH /v2/teams/{teamId}" = ["TEAM_PROFILE_WRITE"]
+"DELETE /v2/teams/{teamId}" = ["TEAM_PROFILE_WRITE"]
+"GET /v2/teams" = ["TEAM_PROFILE_READ"]
+"GET /v2/teams/{teamId}/bookings" = ["TEAM_BOOKING_READ"]
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/webhooks" = ["TEAM_EVENT_TYPE_READ"]
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/webhooks/{webhookId}" = ["TEAM_EVENT_TYPE_READ"]
+"DELETE /v2/teams/{teamId}/event-types/{eventTypeId}/webhooks/{webhookId}" = ["TEAM_EVENT_TYPE_WRITE"]
+"POST /v2/teams/{teamId}/memberships" = ["TEAM_MEMBERSHIP_WRITE"]
+"GET /v2/teams/{teamId}/memberships" = ["TEAM_MEMBERSHIP_READ"]
+"GET /v2/teams/{teamId}/memberships/{membershipId}" = ["TEAM_MEMBERSHIP_READ"]
+"PATCH /v2/teams/{teamId}/memberships/{membershipId}" = ["TEAM_MEMBERSHIP_WRITE"]
+"DELETE /v2/teams/{teamId}/memberships/{membershipId}" = ["TEAM_MEMBERSHIP_WRITE"]
+"GET /v2/teams/{teamId}/schedules" = ["TEAM_SCHEDULE_READ"]
+"GET /v2/webhooks" = ["WEBHOOK_READ"]
+"GET /v2/webhooks/{webhookId}" = ["WEBHOOK_READ"]
+"DELETE /v2/webhooks/{webhookId}" = ["WEBHOOK_WRITE"]
+
+[secrets]
+redact = ["secret", "subscriberUrl", "customHeaders", "meetingUrl", "location", "link", "appLink", "externalId"]
+
+# Adresse de la réunion que Cal.com range dans les données libres d'une réservation
+[secrets.undeclared]
+"/**/metadata/videoCallUrl" = "meetingUrl"
+
+# Rendez-vous annulé auprès des participants ; droits dans une équipe
+[writes]
+sensitive = ["booking_cancel", "booking_reschedule_request", "team_member_add", "team_member_update"]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[cases]
+auth = "bearer"
+
+# Numéros, adresses et images des exemples de la description
+[cases.replace]
+"+919876543210" = "+33100000000"
+"+37120993151" = "+33100000000"
+"example@domain.com" = "exemple@example.com"
+"https://masterchief.com/argentina/flan/video/9129412" = "https://exemple.test/a"
+"https://cal.com/api/avatar/2b735186-b01b-46d3-87da-019b8f61776b.png" = "https://exemple.test/a"
+"https://cal.com/api/avatar/d95949bc-ccb1-400f-acf6-045c51a16856.png" = "https://exemple.test/a"
+"https://i.cal.com/api/avatar/949be534-7a88-4185-967c-c020b0c0bef3.png" = "https://exemple.test/a"
+"https://i.cal.com/api/avatar/b0b58752-68ad-4c0d-8024-4fa382a77752.png" = "https://exemple.test/a"
+
+[labels_fr]
+absence_create = "Créer une de mes absences"
+absence_delete = "Supprimer une de mes absences"
+absence_list = "Lister mes absences"
+absence_update = "Modifier une de mes absences"
+booking_absence_mark = "Noter une absence à une réservation"
+booking_attendee_add = "Ajouter un participant à une réservation"
+booking_attendee_get = "Lire un participant d'une réservation"
+booking_attendee_list = "Lister les participants d'une réservation"
+booking_cancel = "Annuler une réservation"
+booking_confirm = "Confirmer une réservation"
+booking_create = "Créer une réservation"
+booking_decline = "Refuser une réservation"
+booking_get = "Lire une réservation"
+booking_guest_add = "Ajouter des invités à une réservation"
+booking_host_option_list = "Lister les hôtes qui peuvent reprendre une réservation"
+booking_list = "Lister les réservations"
+booking_location_update = "Modifier le lieu d'une réservation"
+booking_reassign = "Confier une réservation à un autre hôte"
+booking_reschedule = "Reporter une réservation"
+booking_reschedule_request = "Demander le report d'une réservation"
+booking_seat_get = "Lire une réservation par l'une de ses places"
+calendar_check = "Contrôler le raccordement d'un agenda"
+calendar_list = "Lister les agendas raccordés"
+conferencing_app_list = "Lister les applications de visioconférence"
+conferencing_default_get = "Lire l'application de visioconférence par défaut"
+conferencing_default_set = "Choisir l'application de visioconférence par défaut"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_list = "Lister les contacts"
+contact_meeting_list = "Lister les rendez-vous passés avec un contact"
+contact_note_get = "Lire la note d'un contact"
+contact_recent_list = "Lister les personnes rencontrées récemment"
+contact_suggestion_dismiss = "Écarter un contact proposé"
+contact_suggestion_list = "Lister les contacts proposés"
+contact_tag_add = "Ajouter une étiquette à un contact"
+contact_tag_create = "Créer une étiquette de contact"
+contact_tag_list = "Lister les étiquettes des contacts"
+contact_tag_remove = "Retirer une étiquette d'un contact"
+contact_update = "Modifier un contact"
+event_type_create = "Créer un type de rendez-vous"
+event_type_delete = "Supprimer un type de rendez-vous"
+event_type_field_add = "Ajouter des questions à un type de rendez-vous"
+event_type_field_delete = "Supprimer une question d'un type de rendez-vous"
+event_type_field_list = "Lister les questions d'un type de rendez-vous"
+event_type_field_replace = "Remplacer les questions d'un type de rendez-vous"
+event_type_field_update = "Modifier des questions d'un type de rendez-vous"
+event_type_get = "Lire un type de rendez-vous"
+event_type_history_list = "Lister les modifications d'un type de rendez-vous"
+event_type_invite_get = "Lire les modèles d'invitation d'un type de rendez-vous"
+event_type_invite_update = "Modifier les modèles d'invitation d'un type de rendez-vous"
+event_type_list = "Lister les types de rendez-vous"
+event_type_scheduling_get = "Lire la répartition des hôtes d'un type de rendez-vous"
+event_type_update = "Modifier un type de rendez-vous"
+event_type_webhook_delete = "Supprimer un webhook d'un type de rendez-vous"
+event_type_webhook_get = "Lire un webhook d'un type de rendez-vous"
+event_type_webhook_list = "Lister les webhooks d'un type de rendez-vous"
+routing_form_slot_list = "Lister les créneaux selon les réponses d'un formulaire d'orientation"
+schedule_create = "Créer des disponibilités"
+schedule_default_get = "Lire les disponibilités par défaut"
+schedule_delete = "Supprimer des disponibilités"
+schedule_get = "Lire des disponibilités"
+schedule_list = "Lister les disponibilités"
+schedule_update = "Modifier des disponibilités"
+slot_list = "Lister les créneaux libres d'un type de rendez-vous"
+slot_reservation_create = "Retenir un créneau"
+slot_reservation_delete = "Libérer un créneau retenu"
+slot_reservation_get = "Lire un créneau retenu"
+slot_reservation_update = "Modifier un créneau retenu"
+team_absence_create = "Créer une absence d'un membre d'une équipe"
+team_absence_list = "Lister les absences d'un membre d'une équipe"
+team_absence_update = "Modifier une absence d'un membre d'une équipe"
+team_booking_list = "Lister les réservations d'une équipe"
+team_delete = "Supprimer une équipe"
+team_event_type_create = "Créer un type de rendez-vous d'équipe"
+team_event_type_delete = "Supprimer un type de rendez-vous d'équipe"
+team_event_type_field_add = "Ajouter des questions à un type de rendez-vous d'équipe"
+team_event_type_field_delete = "Supprimer une question d'un type de rendez-vous d'équipe"
+team_event_type_field_list = "Lister les questions d'un type de rendez-vous d'équipe"
+team_event_type_field_replace = "Remplacer les questions d'un type de rendez-vous d'équipe"
+team_event_type_field_update = "Modifier des questions d'un type de rendez-vous d'équipe"
+team_event_type_get = "Lire un type de rendez-vous d'équipe"
+team_event_type_invite_get = "Lire les modèles d'invitation d'un type de rendez-vous d'équipe"
+team_event_type_invite_update = "Modifier les modèles d'invitation d'un type de rendez-vous d'équipe"
+team_event_type_list = "Lister les types de rendez-vous d'une équipe"
+team_event_type_update = "Modifier un type de rendez-vous d'équipe"
+team_event_type_webhook_delete = "Supprimer un webhook d'un type de rendez-vous d'équipe"
+team_event_type_webhook_get = "Lire un webhook d'un type de rendez-vous d'équipe"
+team_event_type_webhook_list = "Lister les webhooks d'un type de rendez-vous d'équipe"
+team_get = "Lire une équipe"
+team_list = "Lister les équipes"
+team_member_add = "Ajouter un membre à une équipe"
+team_member_get = "Lire un membre d'une équipe"
+team_member_list = "Lister les membres d'une équipe"
+team_member_remove = "Retirer un membre d'une équipe"
+team_member_update = "Modifier le rôle d'un membre d'une équipe"
+team_schedule_list = "Lister les disponibilités des membres d'une équipe"
+team_update = "Modifier une équipe"
+timezone_list = "Lister les fuseaux horaires"
+user_booking_limit_clear = "Retirer mes limites de réservation"
+user_booking_limit_get = "Lire mes limites de réservation"
+user_booking_limit_update = "Modifier mes limites de réservation"
+user_update = "Modifier mon profil"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+
+[labels_en]
+absence_create = "Create one of my out-of-office entries"
+absence_delete = "Delete one of my out-of-office entries"
+absence_list = "List my out-of-office entries"
+absence_update = "Update one of my out-of-office entries"
+booking_absence_mark = "Mark an absence on a booking"
+booking_attendee_add = "Add an attendee to a booking"
+booking_attendee_get = "Get an attendee of a booking"
+booking_attendee_list = "List the attendees of a booking"
+booking_cancel = "Cancel a booking"
+booking_confirm = "Confirm a booking"
+booking_create = "Create a booking"
+booking_decline = "Decline a booking"
+booking_get = "Get a booking"
+booking_guest_add = "Add guests to a booking"
+booking_host_option_list = "List the hosts who can take over a booking"
+booking_list = "List bookings"
+booking_location_update = "Update the location of a booking"
+booking_reassign = "Reassign a booking to another host"
+booking_reschedule = "Reschedule a booking"
+booking_reschedule_request = "Request to reschedule a booking"
+booking_seat_get = "Get a booking by one of its seats"
+calendar_check = "Check a calendar connection"
+calendar_list = "List connected calendars"
+conferencing_app_list = "List conferencing apps"
+conferencing_default_get = "Get the default conferencing app"
+conferencing_default_set = "Set the default conferencing app"
+contact_create = "Create a contact"
+contact_delete = "Delete a contact"
+contact_list = "List contacts"
+contact_meeting_list = "List the meetings with a contact"
+contact_note_get = "Get the note of a contact"
+contact_recent_list = "List recently met people"
+contact_suggestion_dismiss = "Dismiss a suggested contact"
+contact_suggestion_list = "List suggested contacts"
+contact_tag_add = "Add a tag to a contact"
+contact_tag_create = "Create a contact tag"
+contact_tag_list = "List contact tags"
+contact_tag_remove = "Remove a tag from a contact"
+contact_update = "Update a contact"
+event_type_create = "Create an event type"
+event_type_delete = "Delete an event type"
+event_type_field_add = "Add booking fields to an event type"
+event_type_field_delete = "Delete a booking field of an event type"
+event_type_field_list = "List the booking fields of an event type"
+event_type_field_replace = "Replace the booking fields of an event type"
+event_type_field_update = "Update booking fields of an event type"
+event_type_get = "Get an event type"
+event_type_history_list = "List the changes of an event type"
+event_type_invite_get = "Get the calendar invite templates of an event type"
+event_type_invite_update = "Update the calendar invite templates of an event type"
+event_type_list = "List event types"
+event_type_scheduling_get = "Get the scheduling configuration of an event type"
+event_type_update = "Update an event type"
+event_type_webhook_delete = "Delete a webhook of an event type"
+event_type_webhook_get = "Get a webhook of an event type"
+event_type_webhook_list = "List the webhooks of an event type"
+routing_form_slot_list = "List slots from routing form answers"
+schedule_create = "Create a schedule"
+schedule_default_get = "Get the default schedule"
+schedule_delete = "Delete a schedule"
+schedule_get = "Get a schedule"
+schedule_list = "List schedules"
+schedule_update = "Update a schedule"
+slot_list = "List the available slots of an event type"
+slot_reservation_create = "Reserve a slot"
+slot_reservation_delete = "Release a reserved slot"
+slot_reservation_get = "Get a reserved slot"
+slot_reservation_update = "Update a reserved slot"
+team_absence_create = "Create an out-of-office entry for a team member"
+team_absence_list = "List the out-of-office entries of a team member"
+team_absence_update = "Update an out-of-office entry of a team member"
+team_booking_list = "List team bookings"
+team_delete = "Delete a team"
+team_event_type_create = "Create a team event type"
+team_event_type_delete = "Delete a team event type"
+team_event_type_field_add = "Add booking fields to a team event type"
+team_event_type_field_delete = "Delete a booking field of a team event type"
+team_event_type_field_list = "List the booking fields of a team event type"
+team_event_type_field_replace = "Replace the booking fields of a team event type"
+team_event_type_field_update = "Update booking fields of a team event type"
+team_event_type_get = "Get a team event type"
+team_event_type_invite_get = "Get the calendar invite templates of a team event type"
+team_event_type_invite_update = "Update the calendar invite templates of a team event type"
+team_event_type_list = "List team event types"
+team_event_type_update = "Update a team event type"
+team_event_type_webhook_delete = "Delete a webhook of a team event type"
+team_event_type_webhook_get = "Get a webhook of a team event type"
+team_event_type_webhook_list = "List the webhooks of a team event type"
+team_get = "Get a team"
+team_list = "List teams"
+team_member_add = "Add a member to a team"
+team_member_get = "Get a team member"
+team_member_list = "List team members"
+team_member_remove = "Remove a team member"
+team_member_update = "Update a team member"
+team_schedule_list = "List team member schedules"
+team_update = "Update a team"
+timezone_list = "List time zones"
+user_booking_limit_clear = "Clear my booking limits"
+user_booking_limit_get = "Get my booking limits"
+user_booking_limit_update = "Update my booking limits"
+user_update = "Update my profile"
+webhook_delete = "Delete a webhook"
+webhook_get = "Get a webhook"
+webhook_list = "List webhooks"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/contacts/{id}" = "contact_delete"
+"DELETE /v2/contacts/{id}/tags/{tagId}" = "contact_tag_remove"
+"DELETE /v2/event-types/{eventTypeId}" = "event_type_delete"
+"DELETE /v2/event-types/{eventTypeId}/booking-fields/{slug}" = "event_type_field_delete"
+"DELETE /v2/event-types/{eventTypeId}/webhooks/{webhookId}" = "event_type_webhook_delete"
+"DELETE /v2/me/booking-limits" = "user_booking_limit_clear"
+"DELETE /v2/me/ooo/{oooId}" = "absence_delete"
+"DELETE /v2/schedules/{scheduleId}" = "schedule_delete"
+"DELETE /v2/slots/reservations/{uid}" = "slot_reservation_delete"
+"DELETE /v2/teams/{teamId}" = "team_delete"
+"DELETE /v2/teams/{teamId}/event-types/{eventTypeId}" = "team_event_type_delete"
+"DELETE /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields/{slug}" = "team_event_type_field_delete"
+"DELETE /v2/teams/{teamId}/event-types/{eventTypeId}/webhooks/{webhookId}" = "team_event_type_webhook_delete"
+"DELETE /v2/teams/{teamId}/memberships/{membershipId}" = "team_member_remove"
+"DELETE /v2/webhooks/{webhookId}" = "webhook_delete"
+"GET /v2/bookings" = "booking_list"
+"GET /v2/bookings/by-seat/{seatUid}" = "booking_seat_get"
+"GET /v2/bookings/{bookingUid}" = "booking_get"
+"GET /v2/bookings/{bookingUid}/attendees" = "booking_attendee_list"
+"GET /v2/bookings/{bookingUid}/attendees/{attendeeId}" = "booking_attendee_get"
+"GET /v2/bookings/{bookingUid}/reassignment-options" = "booking_host_option_list"
+"GET /v2/calendars" = "calendar_list"
+"GET /v2/calendars/{calendar}/check" = "calendar_check"
+"GET /v2/conferencing" = "conferencing_app_list"
+"GET /v2/conferencing/default" = "conferencing_default_get"
+"GET /v2/contacts" = "contact_list"
+"GET /v2/contacts/recently-met" = "contact_recent_list"
+"GET /v2/contacts/suggestions" = "contact_suggestion_list"
+"GET /v2/contacts/tags" = "contact_tag_list"
+"GET /v2/contacts/{id}/history" = "contact_meeting_list"
+"GET /v2/contacts/{id}/note" = "contact_note_get"
+"GET /v2/event-types" = "event_type_list"
+"GET /v2/event-types/{eventTypeId}" = "event_type_get"
+"GET /v2/event-types/{eventTypeId}/booking-fields" = "event_type_field_list"
+"GET /v2/event-types/{eventTypeId}/calendar-invites" = "event_type_invite_get"
+"GET /v2/event-types/{eventTypeId}/history" = "event_type_history_list"
+"GET /v2/event-types/{eventTypeId}/scheduling-config" = "event_type_scheduling_get"
+"GET /v2/event-types/{eventTypeId}/webhooks" = "event_type_webhook_list"
+"GET /v2/event-types/{eventTypeId}/webhooks/{webhookId}" = "event_type_webhook_get"
+"GET /v2/me/booking-limits" = "user_booking_limit_get"
+"GET /v2/me/ooo" = "absence_list"
+"GET /v2/schedules" = "schedule_list"
+"GET /v2/schedules/default" = "schedule_default_get"
+"GET /v2/schedules/{scheduleId}" = "schedule_get"
+"GET /v2/slots" = "slot_list"
+"GET /v2/slots/reservations/{uid}" = "slot_reservation_get"
+"GET /v2/teams" = "team_list"
+"GET /v2/teams/{teamId}" = "team_get"
+"GET /v2/teams/{teamId}/bookings" = "team_booking_list"
+"GET /v2/teams/{teamId}/event-types" = "team_event_type_list"
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}" = "team_event_type_get"
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = "team_event_type_field_list"
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/calendar-invites" = "team_event_type_invite_get"
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/webhooks" = "team_event_type_webhook_list"
+"GET /v2/teams/{teamId}/event-types/{eventTypeId}/webhooks/{webhookId}" = "team_event_type_webhook_get"
+"GET /v2/teams/{teamId}/memberships" = "team_member_list"
+"GET /v2/teams/{teamId}/memberships/{membershipId}" = "team_member_get"
+"GET /v2/teams/{teamId}/schedules" = "team_schedule_list"
+"GET /v2/teams/{teamId}/users/{userId}/ooo" = "team_absence_list"
+"GET /v2/timezones" = "timezone_list"
+"GET /v2/webhooks" = "webhook_list"
+"GET /v2/webhooks/{webhookId}" = "webhook_get"
+"PATCH /v2/bookings/{bookingUid}/location" = "booking_location_update"
+"PATCH /v2/contacts/{id}" = "contact_update"
+"PATCH /v2/event-types/{eventTypeId}" = "event_type_update"
+"PATCH /v2/event-types/{eventTypeId}/booking-fields" = "event_type_field_update"
+"PATCH /v2/event-types/{eventTypeId}/calendar-invites" = "event_type_invite_update"
+"PATCH /v2/me" = "user_update"
+"PATCH /v2/me/booking-limits" = "user_booking_limit_update"
+"PATCH /v2/me/ooo/{oooId}" = "absence_update"
+"PATCH /v2/schedules/{scheduleId}" = "schedule_update"
+"PATCH /v2/slots/reservations/{uid}" = "slot_reservation_update"
+"PATCH /v2/teams/{teamId}" = "team_update"
+"PATCH /v2/teams/{teamId}/event-types/{eventTypeId}" = "team_event_type_update"
+"PATCH /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = "team_event_type_field_update"
+"PATCH /v2/teams/{teamId}/event-types/{eventTypeId}/calendar-invites" = "team_event_type_invite_update"
+"PATCH /v2/teams/{teamId}/memberships/{membershipId}" = "team_member_update"
+"PATCH /v2/teams/{teamId}/users/{userId}/ooo/{oooId}" = "team_absence_update"
+"POST /v2/bookings" = "booking_create"
+"POST /v2/bookings/{bookingUid}/attendees" = "booking_attendee_add"
+"POST /v2/bookings/{bookingUid}/cancel" = "booking_cancel"
+"POST /v2/bookings/{bookingUid}/confirm" = "booking_confirm"
+"POST /v2/bookings/{bookingUid}/decline" = "booking_decline"
+"POST /v2/bookings/{bookingUid}/guests" = "booking_guest_add"
+"POST /v2/bookings/{bookingUid}/mark-absent" = "booking_absence_mark"
+"POST /v2/bookings/{bookingUid}/reassign" = "booking_reassign"
+"POST /v2/bookings/{bookingUid}/request-reschedule" = "booking_reschedule_request"
+"POST /v2/bookings/{bookingUid}/reschedule" = "booking_reschedule"
+"POST /v2/conferencing/{app}/default" = "conferencing_default_set"
+"POST /v2/contacts" = "contact_create"
+"POST /v2/contacts/suggestions/dismissals" = "contact_suggestion_dismiss"
+"POST /v2/contacts/tags" = "contact_tag_create"
+"POST /v2/contacts/{id}/tags" = "contact_tag_add"
+"POST /v2/event-types" = "event_type_create"
+"POST /v2/event-types/{eventTypeId}/booking-fields" = "event_type_field_add"
+"POST /v2/me/ooo" = "absence_create"
+"POST /v2/routing-forms/{routingFormId}/calculate-slots" = "routing_form_slot_list"
+"POST /v2/schedules" = "schedule_create"
+"POST /v2/slots/reservations" = "slot_reservation_create"
+"POST /v2/teams/{teamId}/event-types" = "team_event_type_create"
+"POST /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = "team_event_type_field_add"
+"POST /v2/teams/{teamId}/memberships" = "team_member_add"
+"POST /v2/teams/{teamId}/users/{userId}/ooo" = "team_absence_create"
+"PUT /v2/event-types/{eventTypeId}/booking-fields" = "event_type_field_replace"
+"PUT /v2/teams/{teamId}/event-types/{eventTypeId}/booking-fields" = "team_event_type_field_replace"

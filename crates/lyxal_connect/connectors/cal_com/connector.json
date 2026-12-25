@@ -1,0 +1,167 @@
+{
+  "id": "cal_com",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.cal_com.name",
+    "description": "connect.cal_com.description"
+  },
+  "categories": [
+    "calendar"
+  ],
+  "stability": "beta",
+  "documentation": "https://cal.com/docs/api-reference/v2/introduction",
+  "hosts": {
+    "exact": [
+      "api.cal.com",
+      "app.cal.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.cal.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.cal.com/auth/oauth2/authorize",
+      "token_url": "https://api.cal.com/v2/auth/oauth2/token",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "PROFILE_READ"
+      ],
+      "offered_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte et fuseaux",
+        "en": "Account and time zones"
+      }
+    },
+    {
+      "id": "attendees",
+      "labels": {
+        "fr": "Participants",
+        "en": "Attendees"
+      }
+    },
+    {
+      "id": "bookings",
+      "labels": {
+        "fr": "Réservations",
+        "en": "Bookings"
+      }
+    },
+    {
+      "id": "calendars",
+      "labels": {
+        "fr": "Agendas raccordés",
+        "en": "Connected calendars"
+      }
+    },
+    {
+      "id": "conferencing",
+      "labels": {
+        "fr": "Visioconférence",
+        "en": "Conferencing"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "event_types",
+      "labels": {
+        "fr": "Types de rendez-vous",
+        "en": "Event types"
+      }
+    },
+    {
+      "id": "out_of_office",
+      "labels": {
+        "fr": "Absences",
+        "en": "Out of office"
+      }
+    },
+    {
+      "id": "routing_forms",
+      "labels": {
+        "fr": "Formulaires d'orientation",
+        "en": "Routing forms"
+      }
+    },
+    {
+      "id": "schedules",
+      "labels": {
+        "fr": "Disponibilités",
+        "en": "Schedules"
+      }
+    },
+    {
+      "id": "slots",
+      "labels": {
+        "fr": "Créneaux",
+        "en": "Slots"
+      }
+    },
+    {
+      "id": "team_event_types",
+      "labels": {
+        "fr": "Types de rendez-vous d'équipe",
+        "en": "Team event types"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes",
+        "en": "Teams"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-cal-signature-256",
+        "content": "body",
+        "encoding": "hex"
+      },
+      "secret": "supplied",
+      "event_type": "/triggerEvent",
+      "labels": {
+        "name": "connect.cal_com.events"
+      }
+    }
+  ]
+}

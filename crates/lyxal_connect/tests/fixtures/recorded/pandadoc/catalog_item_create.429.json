@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "title": "New Product",
+    "sku": "",
+    "type": "regular",
+    "bundle_items": [],
+    "images": [],
+    "custom_fields": [],
+    "price_configuration": {
+      "currency": "EUR",
+      "price": 1,
+      "cost": null,
+      "pricing_method": 0,
+      "tiers": null,
+      "billing_type": "one_time",
+      "billing_cycle": null
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/public/v2/product-catalog/items",
+    "query": {},
+    "body_json": {
+      "title": "New Product",
+      "sku": "",
+      "type": "regular",
+      "bundle_items": [],
+      "images": [],
+      "custom_fields": [],
+      "price_configuration": {
+        "currency": "EUR",
+        "price": 1,
+        "cost": null,
+        "pricing_method": 0,
+        "tiers": null,
+        "billing_type": "one_time",
+        "billing_cycle": null
+      }
+    },
+    "headers": {
+      "authorization": "API-Key jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

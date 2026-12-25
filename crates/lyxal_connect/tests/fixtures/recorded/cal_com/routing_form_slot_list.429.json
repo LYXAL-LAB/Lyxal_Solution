@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "start": "2033-09-05",
+    "end": "2033-09-06",
+    "time_zone": "Europe/Rome",
+    "format": "range",
+    "booking_uid_to_reschedule": "abc123def456",
+    "reschedule_with_same_host": true,
+    "routing_form_id": "exemple",
+    "body": {
+      "email": "jane@example.com",
+      "department": "sales"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/routing-forms/exemple/calculate-slots",
+    "query": {
+      "start": "2033-09-05",
+      "end": "2033-09-06",
+      "timeZone": "Europe/Rome",
+      "format": "range",
+      "bookingUidToReschedule": "abc123def456",
+      "rescheduleWithSameHost": "true"
+    },
+    "body_json": {
+      "email": "jane@example.com",
+      "department": "sales"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

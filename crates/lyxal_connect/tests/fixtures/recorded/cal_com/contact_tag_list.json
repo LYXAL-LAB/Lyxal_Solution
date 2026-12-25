@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/contacts/tags",
+    "query": {
+      "limit": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": [
+        {
+          "id": "0192f3a1-7c2b-7d4e-9a10-00000000000a",
+          "name": "Investors",
+          "contactCount": 3
+        }
+      ],
+      "pagination": {
+        "nextCursor": "exemple",
+        "hasMore": false
+      }
+    }
+  },
+  "output": {
+    "tags": [
+      {
+        "id": "0192f3a1-7c2b-7d4e-9a10-00000000000a",
+        "name": "Investors",
+        "contactCount": 3
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

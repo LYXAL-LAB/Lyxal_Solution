@@ -1,0 +1,609 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur pandadoc (lot C12 a ; plan
+# §17.40). API publique de PandaDoc (documents, destinataires, modèles, contacts, devis, catalogue,
+# notaires, espaces de travail), générée depuis la description OpenAPI publiée par PandaDoc, puis
+# relue (plan §6.3).
+#
+# Aucun déclencheur : PandaDoc met la signature HMAC de ses webhooks dans l'adresse
+# (?signature=…), que la vérification du module ne lit pas ; besoin signalé (plan §17.40).
+# API d'Amérique du Nord et d'Europe : même adresse (api.pandadoc.com).
+
+# Opération écrite à la main (functions/pandadoc.surql) : essai et « qui suis-je »
+# (GET /public/v1/members/current)
+keep = ["user_whoami"]
+
+[connector]
+id = "pandadoc"
+version = "0.1.0"
+stability = "beta"
+categories = ["signature"]
+documentation = "https://developers.pandadoc.com/reference/about"
+base_url = "https://api.pandadoc.com"
+
+[source]
+path = "../../specs/pandadoc/openapi.json.gz"
+url = "https://raw.githubusercontent.com/PandaDoc/pandadoc-openapi-specification/main/openapi.json (version 9.5.0, téléchargée le 2026-12-25 ; recopiée compressée, exemples de clés, de jetons et de personnes remplacés)"
+download = "https://raw.githubusercontent.com/PandaDoc/pandadoc-openapi-specification/main/openapi.json"
+license = "MIT, recopiée avec le texte de la licence dans crates/lyxal_connect/specs/pandadoc/LICENSE"
+
+# Moyens : clé d'API de l'espace de travail (en-tête Authorization, préfixe API-Key), ou OAuth 2.0
+# par code (sans PKCE documenté, jetons renouvelables, application enregistrée dans PandaDoc). Le
+# compte vient de GET /public/v1/members/current. Deux portées : read et write.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "API-Key {token}" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.pandadoc.com/oauth2/authorize", token_url = "https://api.pandadoc.com/oauth2/access_token", pkce = "none", client_auth = "client_secret_post", offered_scopes = [] },
+]
+
+# De 50 à 2 000 appels par minute selon l'opération, comptés par personne ; 10 par minute avec une
+# clé de bac à sable, refusés en 429 au-delà
+[rate_limit]
+per_second = 5
+level = "connection"
+
+[errors]
+style = "json_pointer"
+code = "/type"
+
+# Vérification d'identité d'un destinataire (code d'accès, téléphone, questions) : à régler dans
+# PandaDoc ; formes au choix des destinataires (personne ou groupe) réunies
+[inputs]
+merge_alternatives = "all"
+plain = ["phone", "country"]
+empty_strings = true
+
+[inputs.body_omitted]
+"POST /public/v1/documents" = ["recipients/verification_settings"]
+"POST /public/v1/documents/{document_id}/sections/uploads" = ["recipients/verification_settings"]
+"PATCH /public/v1/documents/{document_id}/recipients/recipient/{recipient_id}" = ["verification_settings"]
+
+# Maximum écrit dans le texte seul de la description
+[inputs.maximums]
+"document_list.count" = 100
+"content_item_list.count" = 100
+"form_list.count" = 100
+
+# Tailles par défaut du service, écrites : sans total, la page suivante est demandée quand la page
+# est pleine
+[inputs.defaults.document_list]
+count = 50
+page = 1
+
+[inputs.defaults.content_item_list]
+count = 50
+page = 1
+
+[inputs.defaults.template_list]
+count = 50
+page = 1
+
+[inputs.defaults.document_folder_list]
+count = 50
+page = 1
+
+[inputs.defaults.template_folder_list]
+count = 50
+page = 1
+
+[inputs.defaults.organization_user_list]
+count = 50
+page = 1
+
+[inputs.defaults.workspace_list]
+count = 50
+page = 1
+
+[inputs.defaults.document_audit_trail_list]
+limit = 20
+
+[inputs.defaults.notary_list]
+limit = 50
+
+[inputs.defaults.notarization_request_list]
+limit = 50
+
+# Livraisons des webhooks : aucun maximum documenté, page et taille demandées par l'appelant
+[pagination.operations]
+webhook_event_list = { style = "none" }
+form_list = { style = "page_number", param = "page", size = "input.count", has_more = "/has_next_page" }
+catalog_item_search = { style = "page_number", param = "page", size = "input.per_page", has_more = "/has_more_items" }
+
+[exclude]
+"POST /oauth2/access_token" = "échange de jeton, fait par le parcours OAuth du module"
+"GET /public/v1/members/current" = "écrite à la main (user_whoami) : seuls l'identifiant et le nom de la personne sont rendus"
+"DELETE /public/v1/documents" = "suppression par lot, dont le résultat est rendu document par document dans un 200 : document_delete, un document à la fois"
+"POST /public/v1/documents/{document_id}/editing-sessions" = "rend le jeton (E-Token) d'une session d'édition intégrée"
+"POST /public/v1/templates/{template_id}/editing-sessions" = "rend le jeton (E-Token) d'une session d'édition intégrée"
+"POST /public/v1/documents/{document_id}/session" = "rend le jeton de la session de signature d'un destinataire"
+"GET /public/v1/documents/{document_id}/download" = "téléchargement du document (fichier)"
+"GET /public/v1/documents/{document_id}/download-protected" = "téléchargement du document signé (fichier)"
+"GET /public/v1/documents/{document_id}/attachments/{attachment_id}/download" = "téléchargement d'une pièce jointe (fichier)"
+"POST /public/v1/documents/{document_id}/attachments" = "le fichier est lu à une adresse après la réponse, et un échec de cette lecture n'est jamais signalé"
+"POST /public/beta/documents/{document_id}/docx-export-tasks" = "son seul résultat est une adresse de téléchargement signée"
+"GET /public/beta/documents/{document_id}/docx-export-tasks/{task_id}" = "rend des adresses de téléchargement signées"
+"GET /public/beta/documents/{document_id}/summary" = "en bêta ; analyse pas encore prête rendue en 202 sans corps, qui passerait pour un résultat vide"
+"GET /public/beta/documents/{document_id}/content" = "en bêta ; analyse pas encore prête rendue en 202 sans corps, qui passerait pour un résultat vide"
+"GET /public/beta/documents/{document_id}/ai-metadata" = "en bêta ; analyse en échec rendue en 204, qui passerait pour un résultat vide"
+"POST /public/beta/documents/ai-metadata" = "en bêta, marquée interne ; refus rendus document par document dans un 200"
+"PATCH /public/v1/documents/{document_id}/quotes" = "en bêta ; refus rendus devis par devis dans un 200 : quote_update, un devis à la fois"
+"POST /public/v1/documents/{document_id}/send-reminder" = "refus rendus destinataire par destinataire dans un 200"
+"GET /public/v2/logs" = "journal des appels de l'API : adresses appelées"
+"GET /public/v2/logs/{log_id}" = "journal des appels de l'API : corps des requêtes et des réponses, clé employée"
+"POST /public/v1/members/{member_id}/token" = "rend un jeton d'accès au nom d'un membre"
+"POST /public/v1/workspaces/{workspace_id}/api-keys" = "rend une clé d'API"
+"POST /public/v1/webhook-subscriptions" = "rend la clé partagée du webhook : à créer dans PandaDoc"
+"PATCH /public/v1/webhook-subscriptions/{webhook_subscription_id}" = "change l'adresse de rappel d'un webhook, qui peut porter un secret"
+"PATCH /public/v1/webhook-subscriptions/{webhook_subscription_id}/shared-key" = "rend la nouvelle clé partagée du webhook"
+"GET /public/v1/webhook-events/{webhook_event_id}" = "rend la signature, l'adresse et les corps d'une livraison"
+"PATCH /public/beta/privacy-settings/workspaces/{workspace_id}" = "en bêta : traitement et apprentissage de l'IA sur les documents, à décider dans PandaDoc"
+"PATCH /public/beta/workspaces/{workspace_id}" = "en bêta : image de marque et réglages de l'espace, à décider dans PandaDoc"
+"POST /public/v1/documents?upload" = "envoi de fichier en multipart, non repris"
+"POST /public/v1/documents?upload-markdown" = "envoi de fichier en multipart, non repris"
+"PATCH /public/v1/documents/{document_id}/status?upload" = "envoi de fichier en multipart, non repris"
+"POST /public/v1/documents/{document_id}/attachments?upload" = "envoi de fichier en multipart, non repris"
+"POST /public/v1/documents/{document_id}/sections/uploads?upload" = "envoi de fichier en multipart, non repris"
+"POST /public/v1/content-library-items?upload" = "envoi de fichier en multipart, non repris"
+"POST /public/v1/templates?upload" = "envoi de fichier en multipart, non repris"
+
+[services.map]
+"Create Documents" = "documents"
+"Retrieve Documents Details" = "documents"
+"Delete Documents" = "documents"
+"Document Editing" = "documents"
+"Manage Document Status" = "documents"
+"Send Sign Documents" = "documents"
+"Document Ownership" = "documents"
+"Document Settings" = "documents"
+"Document Audit Trail" = "documents"
+"Document Structure View" = "documents"
+"Document AI" = "documents"
+"Document Reminders" = "documents"
+"Document Attachments" = "document_parts"
+"Document Fields" = "document_parts"
+"Document Sections" = "document_parts"
+"Document Recipients" = "document_parts"
+"Document Link to CRM" = "document_parts"
+"Quotes" = "document_parts"
+"Document Folders" = "folders"
+"Template Folders" = "folders"
+"Templates" = "templates"
+"Template Settings" = "templates"
+"Template Approval Workflows" = "templates"
+"Content Library Items" = "content_library"
+"Forms" = "forms"
+"Contacts" = "contacts"
+"Members" = "organization"
+"Users" = "organization"
+"Workspace Privacy Settings" = "organization"
+"Communication Preferences" = "contacts"
+"Webhook Subscriptions" = "webhooks"
+"Webhook Events" = "webhooks"
+"Notary" = "notary"
+"Product Catalog" = "catalog"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.documents]
+fr = "Documents"
+en = "Documents"
+
+[services.labels.document_parts]
+fr = "Contenu et destinataires"
+en = "Content and recipients"
+
+[services.labels.folders]
+fr = "Dossiers"
+en = "Folders"
+
+[services.labels.templates]
+fr = "Modèles"
+en = "Templates"
+
+[services.labels.content_library]
+fr = "Bibliothèque de contenus"
+en = "Content library"
+
+[services.labels.forms]
+fr = "Formulaires"
+en = "Forms"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.organization]
+fr = "Espaces de travail et membres"
+en = "Workspaces and members"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+[services.labels.notary]
+fr = "Notaires"
+en = "Notary"
+
+[services.labels.catalog]
+fr = "Catalogue de produits"
+en = "Product catalog"
+
+# Portée exigée par opération : lecture ou écriture (la description les déclare pour toute l'API)
+[scopes]
+"GET /public/v1/documents" = ["read"]
+"POST /public/v1/documents" = ["write"]
+"GET /public/v1/documents/{document_id}" = ["read"]
+"DELETE /public/v1/documents/{document_id}" = ["write"]
+"PATCH /public/v1/documents/{document_id}" = ["write"]
+"PATCH /public/v1/documents/{document_id}/auto-reminders" = ["write"]
+"GET /public/v1/documents/{document_id}/auto-reminders" = ["read"]
+"GET /public/v1/documents/{document_id}/auto-reminders/status" = ["read"]
+"GET /public/v1/documents/{document_id}/esign-disclosure" = ["read"]
+"PATCH /public/v1/documents/{document_id}/status" = ["write"]
+"POST /public/v1/documents/{document_id}/draft" = ["write"]
+"GET /public/v1/documents/{document_id}/details" = ["read"]
+"POST /public/v1/documents/{document_id}/send" = ["write"]
+"GET /public/v1/documents/linked-objects" = ["read"]
+"GET /public/v1/documents/{document_id}/linked-objects" = ["read"]
+"POST /public/v1/documents/{document_id}/linked-objects" = ["write"]
+"DELETE /public/v1/documents/{document_id}/linked-objects/{linked_object_id}" = ["write"]
+"POST /public/v1/documents/{document_id}/linked-objects/{linked_object_id}/refresh" = ["write"]
+"GET /public/v1/documents/{document_id}/attachments" = ["read"]
+"GET /public/v1/documents/{document_id}/attachments/{attachment_id}" = ["read"]
+"DELETE /public/v1/documents/{document_id}/attachments/{attachment_id}" = ["write"]
+"GET /public/v1/documents/{document_id}/fields" = ["read"]
+"PATCH /public/v1/documents/{document_id}/fields" = ["write"]
+"POST /public/v1/documents/{document_id}/fields" = ["write"]
+"GET /public/v2/documents/{document_id}/audit-trail" = ["read"]
+"GET /public/v2/documents/{document_id}/settings" = ["read"]
+"PATCH /public/v2/documents/{document_id}/settings" = ["write"]
+"PATCH /public/v1/documents/{document_id}/ownership" = ["write"]
+"PATCH /public/v1/documents/ownership" = ["write"]
+"POST /public/v1/documents/{document_id}/move-to-folder/{folder_id}" = ["write"]
+"POST /public/v1/documents/{document_id}/append-content-library-item" = ["write"]
+"POST /public/v1/documents/{document_id}/recipients" = ["write"]
+"DELETE /public/v1/documents/{document_id}/recipients/{recipient_id}" = ["write"]
+"PATCH /public/v1/documents/{document_id}/recipients/recipient/{recipient_id}" = ["write"]
+"POST /public/v1/documents/{document_id}/recipients/{recipient_id}/reassign" = ["write"]
+"GET /public/v1/documents/{document_id}/sections" = ["read"]
+"POST /public/v1/documents/{document_id}/sections/uploads" = ["write"]
+"GET /public/v1/documents/{document_id}/sections/uploads/{upload_id}" = ["read"]
+"GET /public/v1/documents/{document_id}/sections/{section_id}" = ["read"]
+"DELETE /public/v1/documents/{document_id}/sections/{section_id}" = ["write"]
+"POST /public/v2/dsv/{document_id}/add-named-items" = ["write"]
+"GET /public/v1/content-library-items" = ["read"]
+"POST /public/v1/content-library-items" = ["write"]
+"GET /public/v1/content-library-items/{content_library_item_id}" = ["read"]
+"GET /public/v1/content-library-items/{content_library_item_id}/details" = ["read"]
+"GET /public/v1/templates" = ["read"]
+"POST /public/v1/templates" = ["write"]
+"POST /public/v1/templates/{template_id}/duplicate" = ["write"]
+"GET /public/v1/templates/{template_id}/details" = ["read"]
+"DELETE /public/v1/templates/{template_id}" = ["write"]
+"GET /public/v1/templates/{template_id}" = ["read"]
+"PATCH /public/v1/templates/{template_id}" = ["write"]
+"GET /public/v2/templates/{template_id}/settings" = ["read"]
+"PATCH /public/v2/templates/{template_id}/settings" = ["write"]
+"GET /public/v1/templates/{template_id}/shares" = ["read"]
+"PUT /public/v1/templates/{template_id}/shares" = ["write"]
+"GET /public/v1/forms" = ["read"]
+"GET /public/v1/documents/folders" = ["read"]
+"POST /public/v1/documents/folders" = ["write"]
+"PUT /public/v1/documents/folders/{folder_id}" = ["write"]
+"GET /public/v1/templates/folders" = ["read"]
+"POST /public/v1/templates/folders" = ["write"]
+"PUT /public/v1/templates/folders/{folder_id}" = ["write"]
+"GET /public/v1/contacts" = ["read"]
+"POST /public/v1/contacts" = ["write"]
+"GET /public/v1/contacts/{contact_id}" = ["read"]
+"DELETE /public/v1/contacts/{contact_id}" = ["write"]
+"PATCH /public/v1/contacts/{contact_id}" = ["write"]
+"GET /public/v1/members" = ["read"]
+"GET /public/v1/members/{member_id}" = ["read"]
+"GET /public/v1/webhook-subscriptions" = ["read"]
+"GET /public/v1/webhook-subscriptions/{webhook_subscription_id}" = ["read"]
+"DELETE /public/v1/webhook-subscriptions/{webhook_subscription_id}" = ["write"]
+"GET /public/v1/webhook-events" = ["read"]
+"GET /public/v2/notary/notaries" = ["read"]
+"GET /public/v2/notary/notarization-requests" = ["read"]
+"POST /public/v2/notary/notarization-requests" = ["write"]
+"GET /public/v2/notary/notarization-requests/{session_request_id}" = ["read"]
+"DELETE /public/v2/notary/notarization-requests/{session_request_id}" = ["write"]
+"GET /public/v2/product-catalog/items/search" = ["read"]
+"POST /public/v2/product-catalog/items" = ["write"]
+"GET /public/v2/product-catalog/items/{item_uuid}" = ["read"]
+"PATCH /public/v2/product-catalog/items/{item_uuid}" = ["write"]
+"DELETE /public/v2/product-catalog/items/{item_uuid}" = ["write"]
+"GET /public/beta/templates/{template_id}/approval-workflow" = ["read"]
+"PUT /public/beta/templates/{template_id}/approval-workflow" = ["write"]
+"GET /public/beta/privacy-settings/workspaces/{workspace_id}" = ["read"]
+"PUT /public/v1/documents/{document_id}/quotes/{quote_id}" = ["write"]
+"GET /public/v1/workspaces" = ["read"]
+"POST /public/v1/workspaces" = ["write"]
+"POST /public/v1/workspaces/{workspace_id}/deactivate" = ["write"]
+"GET /public/v1/users" = ["read"]
+"POST /public/v1/users" = ["write"]
+"GET /public/v1/users/{user_id}" = ["read"]
+"POST /public/v1/workspaces/{workspace_id}/members" = ["write"]
+"DELETE /public/v1/workspaces/{workspace_id}/members/{member_id}" = ["write"]
+"PATCH /public/v1/workspaces/{workspace_id}/members/{member_id}/role" = ["write"]
+"GET /public/v1/sms-opt-outs" = ["read"]
+"GET /public/beta/documents/search" = ["read"]
+
+# Lien personnel de signature d'un destinataire, code d'accès, clé partagée d'un webhook, lien de
+# séance d'un signataire chez un notaire
+[secrets]
+redact = ["shared_link", "passcode", "shared_key", "notarization_link"]
+
+# Adresse de rappel d'un webhook ; adresses de téléchargement des documents signés et de
+# l'enregistrement d'une séance
+# adresse signée d'un fichier déposé par un destinataire dans un champ
+[secrets.operations]
+document_field_create = ["/fields/*/value/url", "/fields/*/value/*/url"]
+document_detail_get = ["/fields/*/value/url", "/fields/*/value/*/url"]
+template_detail_get = ["/fields/*/value/url", "/fields/*/value/*/url"]
+document_field_list = ["/fields/*/value/url", "/fields/*/value/*/url"]
+webhook_list = ["/items/*/url"]
+webhook_get = ["/url"]
+notarization_request_get = ["/signed_documents/*/url", "/recording/url"]
+
+# Envoi, état et propriété d'un document, demande de séance, comptes et accès de l'organisation
+[writes]
+sensitive = ["document_send", "document_status_update", "document_recipient_reassign", "document_ownership_transfer", "document_ownership_transfer_all", "notarization_request_create", "organization_user_create", "template_share_update", "workspace_create", "workspace_deactivate", "workspace_member_create", "workspace_member_role_update"]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[cases]
+auth = "bearer"
+
+# Exemple d'un destinataire qui porte des champs non décrits (company, default)
+[cases.input.document_create]
+recipients = [{ email = "jane@example.com", first_name = "Jane", last_name = "Doe", role = "Client", signing_order = 1 }]
+
+# Téléphone vide de l'exemple, refusé
+[cases.input.organization_user_create]
+user = { email = "jane@example.com", first_name = "Jane", last_name = "Doe" }
+
+# Texte vide de l'exemple, refusé comme filtre
+[cases.input.contact_list]
+email = "jane@example.com"
+
+[labels_fr]
+catalog_item_create = "Créer un produit"
+catalog_item_delete = "Supprimer un produit"
+catalog_item_get = "Lire un produit"
+catalog_item_search = "Chercher des produits"
+catalog_item_update = "Modifier un produit"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_get = "Lire un contact"
+contact_list = "Lister les contacts"
+contact_update = "Modifier un contact"
+content_item_create = "Créer un contenu de la bibliothèque depuis un PDF à une adresse"
+content_item_detail_get = "Lire le détail d'un contenu de la bibliothèque"
+content_item_get = "Lire l'état d'un contenu de la bibliothèque"
+content_item_list = "Lister les contenus de la bibliothèque"
+document_attachment_delete = "Supprimer une pièce jointe"
+document_attachment_get = "Lire la description d'une pièce jointe"
+document_attachment_list = "Lister les pièces jointes d'un document"
+document_audit_trail_list = "Lister le journal des actions d'un document"
+document_auto_reminder_get = "Lire les relances automatiques d'un document"
+document_auto_reminder_status_list = "Lister l'état des relances par destinataire"
+document_auto_reminder_update = "Régler les relances automatiques d'un document"
+document_content_item_append = "Ajouter un contenu de la bibliothèque à un document"
+document_create = "Créer un document depuis un modèle ou un PDF à une adresse"
+document_delete = "Supprimer un document"
+document_detail_get = "Lire le détail d'un document"
+document_draft = "Remettre un document en brouillon"
+document_esign_disclosure_get = "Lire la mention de signature électronique d'un document"
+document_field_assign = "Attribuer les champs d'un document à des destinataires"
+document_field_create = "Créer des champs dans un document"
+document_field_list = "Lister les champs d'un document"
+document_folder_create = "Créer un dossier de documents"
+document_folder_list = "Lister les dossiers de documents"
+document_folder_update = "Renommer un dossier de documents"
+document_get = "Lire l'état d'un document"
+document_linked_object_create = "Lier un objet extérieur à un document"
+document_linked_object_delete = "Délier un objet extérieur d'un document"
+document_linked_object_list = "Lister les objets extérieurs liés à un document"
+document_linked_object_refresh = "Rafraîchir un document depuis son objet lié"
+document_list = "Lister les documents"
+document_move = "Déplacer un document dans un dossier"
+document_named_item_create = "Ajouter des éléments nommés à un document"
+document_ownership_transfer = "Transférer un document à un autre membre"
+document_ownership_transfer_all = "Transférer tous les documents d'un membre à un autre"
+document_recipient_create = "Ajouter un destinataire en copie"
+document_recipient_delete = "Retirer un destinataire"
+document_recipient_reassign = "Remplacer un signataire"
+document_recipient_update = "Modifier un destinataire"
+document_search = "Chercher des documents par une question (bêta)"
+document_section_create = "Ajouter une section depuis un modèle ou un PDF à une adresse"
+document_section_delete = "Supprimer une section"
+document_section_get = "Lire une section"
+document_section_list = "Lister les sections d'un document"
+document_section_upload_get = "Lire l'état de l'ajout d'une section"
+document_send = "Envoyer un document à ses destinataires"
+document_settings_get = "Lire les réglages d'un document"
+document_settings_update = "Modifier les réglages d'un document"
+document_status_update = "Changer l'état d'un document"
+document_update = "Modifier un document en brouillon"
+form_list = "Lister les formulaires"
+linked_object_document_list = "Lister les documents liés à un objet extérieur"
+member_get = "Lire un membre"
+member_list = "Lister les membres de l'espace de travail"
+notarization_request_create = "Demander une séance avec un notaire"
+notarization_request_delete = "Supprimer une demande de séance"
+notarization_request_get = "Lire une demande de séance"
+notarization_request_list = "Lister les demandes de séance"
+notary_list = "Lister les notaires"
+organization_user_create = "Créer un utilisateur de l'organisation"
+organization_user_get = "Lire un utilisateur de l'organisation"
+organization_user_list = "Lister les utilisateurs de l'organisation"
+quote_update = "Modifier un devis d'un document"
+sms_opt_out_list = "Lister les refus récents de SMS"
+template_approval_get = "Lire le circuit d'approbation d'un modèle (bêta)"
+template_approval_update = "Modifier le circuit d'approbation d'un modèle (bêta)"
+template_create = "Créer un modèle depuis un PDF à une adresse"
+template_delete = "Supprimer un modèle"
+template_detail_get = "Lire le détail d'un modèle"
+template_duplicate = "Dupliquer un modèle"
+template_folder_create = "Créer un dossier de modèles"
+template_folder_list = "Lister les dossiers de modèles"
+template_folder_update = "Renommer un dossier de modèles"
+template_get = "Lire l'état d'un modèle"
+template_list = "Lister les modèles"
+template_settings_get = "Lire les réglages d'un modèle"
+template_settings_update = "Modifier les réglages d'un modèle"
+template_share_list = "Lister les espaces avec qui un modèle est partagé"
+template_share_update = "Remplacer les espaces avec qui un modèle est partagé"
+template_update = "Modifier un modèle"
+webhook_delete = "Supprimer un webhook"
+webhook_event_list = "Lister les livraisons des webhooks"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+workspace_create = "Créer un espace de travail"
+workspace_deactivate = "Désactiver un espace de travail"
+workspace_list = "Lister les espaces de travail"
+workspace_member_create = "Ajouter un utilisateur à un espace"
+workspace_member_delete = "Retirer un membre d'un espace"
+workspace_member_role_update = "Changer le rôle d'un membre"
+workspace_privacy_get = "Lire les réglages de confidentialité d'un espace (bêta)"
+
+[labels_en]
+catalog_item_create = "Create a catalog item"
+catalog_item_delete = "Delete a catalog item"
+catalog_item_get = "Get a catalog item"
+catalog_item_update = "Update a catalog item"
+contact_create = "Create a contact"
+contact_delete = "Delete a contact"
+contact_get = "Get a contact"
+contact_update = "Update a contact"
+content_item_create = "Create a content library item from a PDF URL"
+content_item_get = "Get the status of a content library item"
+content_item_list = "List content library items"
+document_auto_reminder_status_list = "List auto reminder statuses by recipient"
+document_create = "Create a document from a template or a PDF URL"
+document_esign_disclosure_get = "Get the eSign disclosure of a document"
+document_folder_update = "Rename a document folder"
+document_named_item_create = "Add named items to a document"
+document_ownership_transfer_all = "Transfer all documents of a member"
+document_recipient_create = "Add a CC recipient"
+document_search = "Search documents (beta)"
+document_section_create = "Add a section from a template or a PDF URL"
+document_section_get = "Get a document section"
+document_update = "Update a draft document"
+quote_update = "Update a quote"
+template_approval_get = "Get a template approval workflow (beta)"
+template_approval_update = "Update a template approval workflow (beta)"
+template_create = "Create a template from a PDF URL"
+template_detail_get = "Get template details"
+template_folder_update = "Rename a template folder"
+template_get = "Get the status of a template"
+template_share_list = "List workspaces a template is shared with"
+workspace_privacy_get = "Get workspace privacy settings (beta)"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /public/v1/contacts/{contact_id}" = "contact_delete"
+"DELETE /public/v1/documents/{document_id}" = "document_delete"
+"DELETE /public/v1/documents/{document_id}/attachments/{attachment_id}" = "document_attachment_delete"
+"DELETE /public/v1/documents/{document_id}/linked-objects/{linked_object_id}" = "document_linked_object_delete"
+"DELETE /public/v1/documents/{document_id}/recipients/{recipient_id}" = "document_recipient_delete"
+"DELETE /public/v1/documents/{document_id}/sections/{section_id}" = "document_section_delete"
+"DELETE /public/v1/templates/{template_id}" = "template_delete"
+"DELETE /public/v1/webhook-subscriptions/{webhook_subscription_id}" = "webhook_delete"
+"DELETE /public/v1/workspaces/{workspace_id}/members/{member_id}" = "workspace_member_delete"
+"DELETE /public/v2/notary/notarization-requests/{session_request_id}" = "notarization_request_delete"
+"DELETE /public/v2/product-catalog/items/{item_uuid}" = "catalog_item_delete"
+"GET /public/beta/documents/search" = "document_search"
+"GET /public/beta/privacy-settings/workspaces/{workspace_id}" = "workspace_privacy_get"
+"GET /public/beta/templates/{template_id}/approval-workflow" = "template_approval_get"
+"GET /public/v1/contacts" = "contact_list"
+"GET /public/v1/contacts/{contact_id}" = "contact_get"
+"GET /public/v1/content-library-items" = "content_item_list"
+"GET /public/v1/content-library-items/{content_library_item_id}" = "content_item_get"
+"GET /public/v1/content-library-items/{content_library_item_id}/details" = "content_item_detail_get"
+"GET /public/v1/documents" = "document_list"
+"GET /public/v1/documents/folders" = "document_folder_list"
+"GET /public/v1/documents/linked-objects" = "linked_object_document_list"
+"GET /public/v1/documents/{document_id}" = "document_get"
+"GET /public/v1/documents/{document_id}/attachments" = "document_attachment_list"
+"GET /public/v1/documents/{document_id}/attachments/{attachment_id}" = "document_attachment_get"
+"GET /public/v1/documents/{document_id}/auto-reminders" = "document_auto_reminder_get"
+"GET /public/v1/documents/{document_id}/auto-reminders/status" = "document_auto_reminder_status_list"
+"GET /public/v1/documents/{document_id}/details" = "document_detail_get"
+"GET /public/v1/documents/{document_id}/esign-disclosure" = "document_esign_disclosure_get"
+"GET /public/v1/documents/{document_id}/fields" = "document_field_list"
+"GET /public/v1/documents/{document_id}/linked-objects" = "document_linked_object_list"
+"GET /public/v1/documents/{document_id}/sections" = "document_section_list"
+"GET /public/v1/documents/{document_id}/sections/uploads/{upload_id}" = "document_section_upload_get"
+"GET /public/v1/documents/{document_id}/sections/{section_id}" = "document_section_get"
+"GET /public/v1/forms" = "form_list"
+"GET /public/v1/members" = "member_list"
+"GET /public/v1/members/{member_id}" = "member_get"
+"GET /public/v1/sms-opt-outs" = "sms_opt_out_list"
+"GET /public/v1/templates" = "template_list"
+"GET /public/v1/templates/folders" = "template_folder_list"
+"GET /public/v1/templates/{template_id}" = "template_get"
+"GET /public/v1/templates/{template_id}/details" = "template_detail_get"
+"GET /public/v1/templates/{template_id}/shares" = "template_share_list"
+"GET /public/v1/users" = "organization_user_list"
+"GET /public/v1/users/{user_id}" = "organization_user_get"
+"GET /public/v1/webhook-events" = "webhook_event_list"
+"GET /public/v1/webhook-subscriptions" = "webhook_list"
+"GET /public/v1/webhook-subscriptions/{webhook_subscription_id}" = "webhook_get"
+"GET /public/v1/workspaces" = "workspace_list"
+"GET /public/v2/documents/{document_id}/audit-trail" = "document_audit_trail_list"
+"GET /public/v2/documents/{document_id}/settings" = "document_settings_get"
+"GET /public/v2/notary/notaries" = "notary_list"
+"GET /public/v2/notary/notarization-requests" = "notarization_request_list"
+"GET /public/v2/notary/notarization-requests/{session_request_id}" = "notarization_request_get"
+"GET /public/v2/product-catalog/items/search" = "catalog_item_search"
+"GET /public/v2/product-catalog/items/{item_uuid}" = "catalog_item_get"
+"GET /public/v2/templates/{template_id}/settings" = "template_settings_get"
+"PATCH /public/v1/contacts/{contact_id}" = "contact_update"
+"PATCH /public/v1/documents/ownership" = "document_ownership_transfer_all"
+"PATCH /public/v1/documents/{document_id}" = "document_update"
+"PATCH /public/v1/documents/{document_id}/auto-reminders" = "document_auto_reminder_update"
+"PATCH /public/v1/documents/{document_id}/fields" = "document_field_assign"
+"PATCH /public/v1/documents/{document_id}/ownership" = "document_ownership_transfer"
+"PATCH /public/v1/documents/{document_id}/recipients/recipient/{recipient_id}" = "document_recipient_update"
+"PATCH /public/v1/documents/{document_id}/status" = "document_status_update"
+"PATCH /public/v1/templates/{template_id}" = "template_update"
+"PATCH /public/v1/workspaces/{workspace_id}/members/{member_id}/role" = "workspace_member_role_update"
+"PATCH /public/v2/documents/{document_id}/settings" = "document_settings_update"
+"PATCH /public/v2/product-catalog/items/{item_uuid}" = "catalog_item_update"
+"PATCH /public/v2/templates/{template_id}/settings" = "template_settings_update"
+"POST /public/v1/contacts" = "contact_create"
+"POST /public/v1/content-library-items" = "content_item_create"
+"POST /public/v1/documents" = "document_create"
+"POST /public/v1/documents/folders" = "document_folder_create"
+"POST /public/v1/documents/{document_id}/append-content-library-item" = "document_content_item_append"
+"POST /public/v1/documents/{document_id}/draft" = "document_draft"
+"POST /public/v1/documents/{document_id}/fields" = "document_field_create"
+"POST /public/v1/documents/{document_id}/linked-objects" = "document_linked_object_create"
+"POST /public/v1/documents/{document_id}/linked-objects/{linked_object_id}/refresh" = "document_linked_object_refresh"
+"POST /public/v1/documents/{document_id}/move-to-folder/{folder_id}" = "document_move"
+"POST /public/v1/documents/{document_id}/recipients" = "document_recipient_create"
+"POST /public/v1/documents/{document_id}/recipients/{recipient_id}/reassign" = "document_recipient_reassign"
+"POST /public/v1/documents/{document_id}/sections/uploads" = "document_section_create"
+"POST /public/v1/documents/{document_id}/send" = "document_send"
+"POST /public/v1/templates" = "template_create"
+"POST /public/v1/templates/folders" = "template_folder_create"
+"POST /public/v1/templates/{template_id}/duplicate" = "template_duplicate"
+"POST /public/v1/users" = "organization_user_create"
+"POST /public/v1/workspaces" = "workspace_create"
+"POST /public/v1/workspaces/{workspace_id}/deactivate" = "workspace_deactivate"
+"POST /public/v1/workspaces/{workspace_id}/members" = "workspace_member_create"
+"POST /public/v2/dsv/{document_id}/add-named-items" = "document_named_item_create"
+"POST /public/v2/notary/notarization-requests" = "notarization_request_create"
+"POST /public/v2/product-catalog/items" = "catalog_item_create"
+"PUT /public/beta/templates/{template_id}/approval-workflow" = "template_approval_update"
+"PUT /public/v1/documents/folders/{folder_id}" = "document_folder_update"
+"PUT /public/v1/documents/{document_id}/quotes/{quote_id}" = "quote_update"
+"PUT /public/v1/templates/folders/{folder_id}" = "template_folder_update"
+"PUT /public/v1/templates/{template_id}/shares" = "template_share_update"

@@ -1,0 +1,616 @@
+{
+  "operations": [
+    {
+      "id": "event_type_webhook_list",
+      "effect": "read",
+      "scopes": [
+        "EVENT_TYPE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks d'un type de rendez-vous",
+        "en": "List the webhooks of an event type"
+      },
+      "input": {
+        "fields": {
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 250
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "event-types",
+          "input.event_type_id",
+          "webhooks"
+        ],
+        "query": {
+          "take": "input.take",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "webhooks",
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "event_type_webhook_get",
+      "effect": "read",
+      "scopes": [
+        "EVENT_TYPE_READ"
+      ],
+      "labels": {
+        "fr": "Lire un webhook d'un type de rendez-vous",
+        "en": "Get a webhook of an event type"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "event-types",
+          "input.event_type_id",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "event_type_webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "EVENT_TYPE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook d'un type de rendez-vous",
+        "en": "Delete a webhook of an event type"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "event-types",
+          "input.event_type_id",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_event_type_webhook_list",
+      "effect": "read",
+      "scopes": [
+        "TEAM_EVENT_TYPE_READ"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks d'un type de rendez-vous d'équipe",
+        "en": "List the webhooks of a team event type"
+      },
+      "input": {
+        "fields": {
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 250
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "event-types",
+          "input.event_type_id",
+          "webhooks"
+        ],
+        "query": {
+          "take": "input.take",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "webhooks",
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_event_type_webhook_get",
+      "effect": "read",
+      "scopes": [
+        "TEAM_EVENT_TYPE_READ"
+      ],
+      "labels": {
+        "fr": "Lire un webhook d'un type de rendez-vous d'équipe",
+        "en": "Get a webhook of a team event type"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "event-types",
+          "input.event_type_id",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "team_event_type_webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "TEAM_EVENT_TYPE_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook d'un type de rendez-vous d'équipe",
+        "en": "Delete a webhook of a team event type"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_type_id": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "teams",
+          "input.team_id",
+          "event-types",
+          "input.event_type_id",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "scopes": [
+        "WEBHOOK_READ"
+      ],
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {
+          "take": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 250
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks"
+        ],
+        "query": {
+          "take": "input.take",
+          "skip": "input.skip"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "skip",
+        "size": "input.take",
+        "items": "/data"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "webhooks",
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "scopes": [
+        "WEBHOOK_READ"
+      ],
+      "labels": {
+        "fr": "Lire un webhook",
+        "en": "Get a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "scopes": [
+        "WEBHOOK_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "customHeaders",
+          "secret",
+          "subscriberUrl"
+        ]
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/status",
+        "success": "success"
+      }
+    }
+  ]
+}

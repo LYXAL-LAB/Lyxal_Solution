@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple",
+    "guests": [
+      {
+        "email": "john.doe@example.com",
+        "name": "John Doe",
+        "timeZone": "America/New_York"
+      },
+      {
+        "email": "jane.smith@example.com",
+        "name": "Jane Smith"
+      }
+    ],
+    "contact_ids": [
+      "0192f3a1-7c2b-7d4e-9a10-0000000000a1"
+    ],
+    "contact_tag_ids": [
+      "0192f3a1-7c2b-7d4e-9a10-00000000000a"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings/exemple/guests",
+    "query": {},
+    "body_json": {
+      "guests": [
+        {
+          "email": "john.doe@example.com",
+          "name": "John Doe",
+          "timeZone": "America/New_York"
+        },
+        {
+          "email": "jane.smith@example.com",
+          "name": "Jane Smith"
+        }
+      ],
+      "contactIds": [
+        "0192f3a1-7c2b-7d4e-9a10-0000000000a1"
+      ],
+      "contactTagIds": [
+        "0192f3a1-7c2b-7d4e-9a10-00000000000a"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2024-08-13",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success",
+      "data": {}
+    }
+  },
+  "output": {
+    "status": "success",
+    "data": {}
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "booking_uid": "exemple",
+    "reschedule_reason": "I need to reschedule due to a conflict"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/bookings/exemple/request-reschedule",
+    "query": {},
+    "body_json": {
+      "rescheduleReason": "I need to reschedule due to a conflict"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "cal-api-version": "2026-02-25",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "success"
+    }
+  },
+  "output": {
+    "status": "success"
+  }
+}

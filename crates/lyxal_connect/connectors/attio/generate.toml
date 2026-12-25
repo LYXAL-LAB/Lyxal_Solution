@@ -1,0 +1,403 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur attio (lot C12 a ; plan §17.40).
+# API REST d'Attio (objets, fiches, listes, activités, notes, tâches, commentaires, réunions),
+# générée depuis la description OpenAPI publiée par Attio, puis relue (plan §6.3).
+#
+# Aucune licence déclarée : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/attio --spec <fichier>
+#
+# La seconde description d'Attio (« standard objects ») reprend les mêmes routes pour les objets
+# people, companies, deals, users et workspaces : elle n'ajoute rien aux opérations sur les fiches.
+
+# Opération écrite à la main (functions/attio.surql) : essai et « qui suis-je » (GET /v2/self)
+keep = ["user_whoami"]
+
+[connector]
+id = "attio"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm"]
+documentation = "https://docs.attio.com/rest-api/overview"
+base_url = "https://api.attio.com"
+
+[source]
+download = "https://api.attio.com/openapi/api"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 2b0a85fd1352d81a0d6ba812586889af616ff44c406b07e2e33cc853a3ca6943, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Moyens : clé d'API de l'espace de travail (Bearer), ou OAuth 2.0 par code (PKCE S256, jeton de
+# l'espace de travail, sans échéance). Les portées sont choisies dans l'application chez Attio ; ni
+# l'autorisation ni la réponse du point de jeton ne les nomment. Le compte vient de GET /v2/self.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://app.attio.com/authorize", token_url = "https://app.attio.com/oauth/token", pkce = "S256", client_auth = "client_secret_post", offered_scopes = [] },
+]
+
+# 100 lectures et 25 écritures par seconde pour toute l'API
+[rate_limit]
+per_second = 20
+level = "connection"
+
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[exclude]
+"GET /v2/self" = "écrite à la main (user_whoami) : l'état et les portées du jeton ne sont pas rendus"
+"POST /v2/sql" = "requête SQL libre, en bêta, réservée à une offre : ses portées dépendent des tables nommées dans le texte et ne se déclarent pas"
+"GET /v2/emails" = "en version alpha, ouverte sur demande à Attio"
+"PUT /v2/objects/{object}/records/{record_id}/attributes/{attribute}/values" = "en bêta : réécrit l'historique des valeurs sans prévenir les webhooks"
+"PUT /v2/lists/{list}/entries/{entry_id}/attributes/{attribute}/values" = "en bêta : réécrit l'historique des valeurs sans prévenir les webhooks"
+"POST /v2/meetings/{meeting_id}/call_recordings" = "reçoit l'adresse de téléchargement d'un enregistrement"
+"GET /v2/meetings/{meeting_id}/call_recordings/{call_recording_id}/transcript" = "dépréciée : la transcription est rendue avec l'enregistrement"
+"POST /v2/files/upload" = "envoi de fichier en multipart, non repris"
+"GET /v2/files/{file_id}/download" = "redirige vers une adresse de téléchargement signée"
+"POST /v2/webhooks" = "rend le secret de signature du webhook : à créer dans Attio"
+"PATCH /v2/webhooks/{webhook_id}" = "change l'adresse de rappel d'un webhook, qui peut porter un secret"
+
+# Fiches liées à une tâche : adresses électroniques et domaines, ou objets
+[inputs]
+mixed_items = true
+
+# Listes par rang sans total : la page suivante est demandée quand la page est pleine ; taille par
+# défaut du service, écrite pour que ce soit vérifiable
+[inputs.defaults.attribute_list]
+limit = 200
+
+[inputs.defaults.object_record_attribute_value_list]
+limit = 200
+
+[inputs.defaults.list_entry_attribute_value_list]
+limit = 200
+
+[inputs.defaults.object_record_entry_list]
+limit = 100
+
+[inputs.defaults.note_list]
+limit = 10
+
+[inputs.defaults.task_list]
+limit = 500
+
+[inputs.defaults.thread_list]
+limit = 10
+
+[inputs.defaults.webhook_list]
+limit = 10
+
+[services.map]
+"Objects" = "objects"
+"Views" = "views"
+"Activities" = "activities"
+"Activity records" = "activities"
+"Attributes" = "attributes"
+"Records" = "records"
+"Lists" = "lists"
+"Entries" = "lists"
+"Workspace members" = "workspace"
+"Workspace blocklist" = "workspace"
+"Sequences" = "workspace"
+"Notes" = "notes"
+"Tasks" = "tasks"
+"Threads" = "comments"
+"Comments" = "comments"
+"Meetings" = "meetings"
+"Call recordings" = "meetings"
+"Files" = "files"
+"Webhooks" = "webhooks"
+"Meta" = "account"
+
+[services.labels.account]
+fr = "Compte connecté"
+en = "Connected account"
+
+[services.labels.objects]
+fr = "Objets"
+en = "Objects"
+
+[services.labels.views]
+fr = "Vues"
+en = "Views"
+
+[services.labels.activities]
+fr = "Activités"
+en = "Activities"
+
+[services.labels.attributes]
+fr = "Attributs, options et statuts"
+en = "Attributes, options and statuses"
+
+[services.labels.records]
+fr = "Fiches"
+en = "Records"
+
+[services.labels.lists]
+fr = "Listes et entrées"
+en = "Lists and entries"
+
+[services.labels.workspace]
+fr = "Membres et adresses écartées"
+en = "Members and blocked addresses"
+
+[services.labels.notes]
+fr = "Notes"
+en = "Notes"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.comments]
+fr = "Fils et commentaires"
+en = "Threads and comments"
+
+[services.labels.meetings]
+fr = "Réunions et enregistrements"
+en = "Meetings and recordings"
+
+[services.labels.files]
+fr = "Fichiers d'une fiche"
+en = "Record files"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Listes lues par POST
+[effects]
+"POST /v2/objects/{object}/records/query" = "read"
+"POST /v2/objects/records/search" = "read"
+"POST /v2/activities/{activity}/records/query" = "read"
+"POST /v2/lists/{list}/entries/query" = "read"
+
+# Adresse d'un enregistrement (signée) et adresse de rappel d'un webhook
+[secrets]
+redact = ["video_url", "target_url"]
+
+# Fusion sans retour ; adresses retirées des séquences d'envoi, adresses et domaines écartés de la
+# synchronisation du courrier
+[writes]
+sensitive = ["object_record_merge", "sequence_unsubscribe", "blocklist_address_upsert"]
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[cases]
+auth = "bearer"
+
+# Personnes et adresses des exemples de la description
+[cases.replace]
+"alice@app.attio.com" = "alice@exemple.test"
+"susan.kare@apple.com" = "membre@exemple.test"
+"Susan" = "Camille"
+"Kare" = "Exemple"
+"person@company.com" = "personne@exemple.test"
+"person@example.com" = "personne@exemple.test"
+"jane@acme.com" = "jeanne@exemple.test"
+"lists@acme.com" = "listes@exemple.test"
+"ABdFTp7z6OgAW9EqZx78wTqPfWClGCJCZXFjQfBG7rd9" = "image"
+
+[labels_fr]
+activity_create = "Créer un type d'activité"
+activity_delete = "Supprimer un type d'activité et ses activités"
+activity_get = "Lire un type d'activité"
+activity_list = "Lister les types d'activité"
+activity_record_create = "Créer une activité"
+activity_record_delete = "Supprimer une activité"
+activity_record_get = "Lire une activité"
+activity_record_query = "Lister les activités par filtre"
+activity_record_replace = "Modifier une activité en remplaçant ses valeurs multiples"
+activity_record_update = "Modifier une activité en ajoutant aux valeurs multiples"
+activity_record_upsert = "Créer ou modifier une activité par un attribut unique"
+activity_update = "Modifier un type d'activité"
+attribute_create = "Créer un attribut"
+attribute_get = "Lire un attribut"
+attribute_list = "Lister les attributs d'un objet, d'une liste ou d'un type d'activité"
+attribute_option_create = "Créer une option d'un attribut à choix"
+attribute_option_list = "Lister les options d'un attribut à choix"
+attribute_option_update = "Modifier une option d'un attribut à choix"
+attribute_status_create = "Créer un statut d'un attribut"
+attribute_status_list = "Lister les statuts d'un attribut"
+attribute_status_update = "Modifier un statut d'un attribut"
+attribute_update = "Modifier un attribut"
+blocklist_address_delete = "Ne plus écarter une adresse ou un domaine"
+blocklist_address_list = "Lister les adresses et domaines écartés"
+blocklist_address_upsert = "Écarter des adresses ou des domaines"
+call_recording_delete = "Supprimer un enregistrement"
+call_recording_get = "Lire un enregistrement et sa transcription"
+call_recording_list = "Lister les enregistrements d'une réunion"
+comment_create = "Écrire un commentaire"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+file_create = "Créer un dossier ou rattacher un fichier externe"
+file_delete = "Supprimer un fichier"
+file_get = "Lire la description d'un fichier"
+file_list = "Lister les fichiers et dossiers d'une fiche"
+list_create = "Créer une liste"
+list_entry_attribute_value_list = "Lister les valeurs d'un attribut d'une entrée"
+list_entry_create = "Ajouter une fiche à une liste"
+list_entry_delete = "Retirer une entrée d'une liste"
+list_entry_get = "Lire une entrée de liste"
+list_entry_query = "Lister les entrées d'une liste par filtre"
+list_entry_replace = "Modifier une entrée en remplaçant ses valeurs multiples"
+list_entry_update = "Modifier une entrée en ajoutant aux valeurs multiples"
+list_entry_upsert = "Ajouter une fiche à une liste ou modifier son entrée"
+list_get = "Lire une liste"
+list_list = "Lister les listes"
+list_update = "Modifier une liste"
+list_view_create = "Créer une vue de liste"
+list_view_delete = "Supprimer une vue de liste"
+list_view_get = "Lire une vue de liste"
+list_view_list = "Lister les vues d'une liste"
+list_view_update = "Modifier une vue de liste"
+meeting_create = "Créer une réunion"
+meeting_delete = "Supprimer une réunion"
+meeting_get = "Lire une réunion"
+meeting_list = "Lister les réunions"
+meeting_record_add = "Lier des fiches à une réunion"
+meeting_record_replace = "Remplacer les fiches liées à une réunion"
+note_create = "Créer une note"
+note_delete = "Supprimer une note"
+note_get = "Lire une note"
+note_list = "Lister les notes"
+note_update = "Modifier une note"
+object_create = "Créer un objet personnalisé"
+object_delete = "Supprimer un objet et ses fiches"
+object_get = "Lire un objet"
+object_list = "Lister les objets"
+object_record_attribute_value_list = "Lister les valeurs d'un attribut d'une fiche"
+object_record_create = "Créer une fiche"
+object_record_delete = "Supprimer une fiche"
+object_record_entry_list = "Lister les listes où figure une fiche"
+object_record_get = "Lire une fiche"
+object_record_merge = "Fusionner deux fiches"
+object_record_query = "Lister les fiches d'un objet par filtre"
+object_record_replace = "Modifier une fiche en remplaçant ses valeurs multiples"
+object_record_search = "Chercher des fiches"
+object_record_update = "Modifier une fiche en ajoutant aux valeurs multiples"
+object_record_upsert = "Créer ou modifier une fiche par un attribut unique"
+object_update = "Modifier un objet"
+object_view_create = "Créer une vue d'objet"
+object_view_delete = "Supprimer une vue d'objet"
+object_view_get = "Lire une vue d'objet"
+object_view_list = "Lister les vues d'un objet"
+object_view_update = "Modifier une vue d'objet"
+sequence_unsubscribe = "Désinscrire des adresses des séquences d'envoi"
+task_create = "Créer une tâche"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches"
+task_update = "Modifier une tâche"
+thread_get = "Lire un fil et ses commentaires"
+thread_list = "Lister les fils de commentaires"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+workspace_member_get = "Lire un membre de l'espace de travail"
+workspace_member_list = "Lister les membres de l'espace de travail"
+
+[labels_en]
+activity_record_create = "Create an activity record"
+file_create = "Create a folder or connect an external file"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/activities/{activity}" = "activity_delete"
+"DELETE /v2/activities/{activity}/records/{record_id}" = "activity_record_delete"
+"DELETE /v2/comments/{comment_id}" = "comment_delete"
+"DELETE /v2/files/{file_id}" = "file_delete"
+"DELETE /v2/lists/{list}/entries/{entry_id}" = "list_entry_delete"
+"DELETE /v2/lists/{list}/views/{view_id}" = "list_view_delete"
+"DELETE /v2/meetings/{meeting_id}" = "meeting_delete"
+"DELETE /v2/meetings/{meeting_id}/call_recordings/{call_recording_id}" = "call_recording_delete"
+"DELETE /v2/notes/{note_id}" = "note_delete"
+"DELETE /v2/objects/{object}" = "object_delete"
+"DELETE /v2/objects/{object}/records/{record_id}" = "object_record_delete"
+"DELETE /v2/objects/{object}/views/{view_id}" = "object_view_delete"
+"DELETE /v2/tasks/{task_id}" = "task_delete"
+"DELETE /v2/webhooks/{webhook_id}" = "webhook_delete"
+"DELETE /v2/workspace_blocklist_addresses/{address}" = "blocklist_address_delete"
+"GET /v2/activities" = "activity_list"
+"GET /v2/activities/{activity}" = "activity_get"
+"GET /v2/activities/{activity}/records/{record_id}" = "activity_record_get"
+"GET /v2/comments/{comment_id}" = "comment_get"
+"GET /v2/files" = "file_list"
+"GET /v2/files/{file_id}" = "file_get"
+"GET /v2/lists" = "list_list"
+"GET /v2/lists/{list}" = "list_get"
+"GET /v2/lists/{list}/entries/{entry_id}" = "list_entry_get"
+"GET /v2/lists/{list}/entries/{entry_id}/attributes/{attribute}/values" = "list_entry_attribute_value_list"
+"GET /v2/lists/{list}/views" = "list_view_list"
+"GET /v2/lists/{list}/views/{view_id}" = "list_view_get"
+"GET /v2/meetings" = "meeting_list"
+"GET /v2/meetings/{meeting_id}" = "meeting_get"
+"GET /v2/meetings/{meeting_id}/call_recordings" = "call_recording_list"
+"GET /v2/meetings/{meeting_id}/call_recordings/{call_recording_id}" = "call_recording_get"
+"GET /v2/notes" = "note_list"
+"GET /v2/notes/{note_id}" = "note_get"
+"GET /v2/objects" = "object_list"
+"GET /v2/objects/{object}" = "object_get"
+"GET /v2/objects/{object}/records/{record_id}" = "object_record_get"
+"GET /v2/objects/{object}/records/{record_id}/attributes/{attribute}/values" = "object_record_attribute_value_list"
+"GET /v2/objects/{object}/records/{record_id}/entries" = "object_record_entry_list"
+"GET /v2/objects/{object}/views" = "object_view_list"
+"GET /v2/objects/{object}/views/{view_id}" = "object_view_get"
+"GET /v2/tasks" = "task_list"
+"GET /v2/tasks/{task_id}" = "task_get"
+"GET /v2/threads" = "thread_list"
+"GET /v2/threads/{thread_id}" = "thread_get"
+"GET /v2/webhooks" = "webhook_list"
+"GET /v2/webhooks/{webhook_id}" = "webhook_get"
+"GET /v2/workspace_blocklist_addresses" = "blocklist_address_list"
+"GET /v2/workspace_members" = "workspace_member_list"
+"GET /v2/workspace_members/{workspace_member_id}" = "workspace_member_get"
+"GET /v2/{target}/{identifier}/attributes" = "attribute_list"
+"GET /v2/{target}/{identifier}/attributes/{attribute}" = "attribute_get"
+"GET /v2/{target}/{identifier}/attributes/{attribute}/options" = "attribute_option_list"
+"GET /v2/{target}/{identifier}/attributes/{attribute}/statuses" = "attribute_status_list"
+"PATCH /v2/activities/{activity}" = "activity_update"
+"PATCH /v2/activities/{activity}/records/{record_id}" = "activity_record_update"
+"PATCH /v2/lists/{list}" = "list_update"
+"PATCH /v2/lists/{list}/entries/{entry_id}" = "list_entry_update"
+"PATCH /v2/lists/{list}/views/{view_id}" = "list_view_update"
+"PATCH /v2/meetings/{meeting_id}" = "meeting_record_add"
+"PATCH /v2/notes/{note_id}" = "note_update"
+"PATCH /v2/objects/{object}" = "object_update"
+"PATCH /v2/objects/{object}/records/{record_id}" = "object_record_update"
+"PATCH /v2/objects/{object}/views/{view_id}" = "object_view_update"
+"PATCH /v2/tasks/{task_id}" = "task_update"
+"PATCH /v2/{target}/{identifier}/attributes/{attribute}" = "attribute_update"
+"PATCH /v2/{target}/{identifier}/attributes/{attribute}/options/{option}" = "attribute_option_update"
+"PATCH /v2/{target}/{identifier}/attributes/{attribute}/statuses/{status}" = "attribute_status_update"
+"POST /v2/activities" = "activity_create"
+"POST /v2/activities/{activity}/records" = "activity_record_create"
+"POST /v2/activities/{activity}/records/query" = "activity_record_query"
+"POST /v2/comments" = "comment_create"
+"POST /v2/files" = "file_create"
+"POST /v2/lists" = "list_create"
+"POST /v2/lists/{list}/entries" = "list_entry_create"
+"POST /v2/lists/{list}/entries/query" = "list_entry_query"
+"POST /v2/lists/{list}/views" = "list_view_create"
+"POST /v2/meetings" = "meeting_create"
+"POST /v2/notes" = "note_create"
+"POST /v2/objects" = "object_create"
+"POST /v2/objects/records/search" = "object_record_search"
+"POST /v2/objects/{object}/records" = "object_record_create"
+"POST /v2/objects/{object}/records/merge" = "object_record_merge"
+"POST /v2/objects/{object}/records/query" = "object_record_query"
+"POST /v2/objects/{object}/views" = "object_view_create"
+"POST /v2/sequences/unsubscribed_emails" = "sequence_unsubscribe"
+"POST /v2/tasks" = "task_create"
+"POST /v2/{target}/{identifier}/attributes" = "attribute_create"
+"POST /v2/{target}/{identifier}/attributes/{attribute}/options" = "attribute_option_create"
+"POST /v2/{target}/{identifier}/attributes/{attribute}/statuses" = "attribute_status_create"
+"PUT /v2/activities/{activity}/records" = "activity_record_upsert"
+"PUT /v2/activities/{activity}/records/{record_id}" = "activity_record_replace"
+"PUT /v2/lists/{list}/entries" = "list_entry_upsert"
+"PUT /v2/lists/{list}/entries/{entry_id}" = "list_entry_replace"
+"PUT /v2/meetings/{meeting_id}" = "meeting_record_replace"
+"PUT /v2/objects/{object}/records" = "object_record_upsert"
+"PUT /v2/objects/{object}/records/{record_id}" = "object_record_replace"
+"PUT /v2/workspace_blocklist_addresses" = "blocklist_address_upsert"
