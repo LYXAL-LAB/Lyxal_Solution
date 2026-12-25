@@ -3,7 +3,8 @@
 Liste ordonnée des services à connecter, établie le 2026-12-25 à la demande du CTO : les connecteurs que
 tout le monde utilise, et ceux du marché français dans tous les secteurs. Une ligne est retirée quand son
 connecteur est livré (décrit alors par le `README.md` et `CONNECTORS.md`). L'inventaire large reste
-[`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md).
+[`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md) ; le plan **par secteur d'activité** (22 sections de la NAF 2025, services manquants
+aux lots ci-dessous, ordre des secteurs) est dans [`CONNECTEURS_PAR_SECTEUR.md`](CONNECTEURS_PAR_SECTEUR.md).
 
 **Avant P1**, dans l'ordre :
 
