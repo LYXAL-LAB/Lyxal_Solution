@@ -52,11 +52,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_spam_sample_page($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     -- Du plus récemment étiqueté au plus ancien (index (tenant, label, labeled_at)) ; la fiche à
     -- égalité de date est écartée par son identifiant, filtre des traits et de l'état après l'index
-    LET $before = $p.cursor.labeled_at ?? time::now() + 1d;
+    LET $earlier = $p.cursor.labeled_at ?? time::now() + 1d;
     LET $last = $p.cursor.sample;
     LET $rows = (SELECT id, account, features, state, labeled_at FROM mail_spam_sample
-        WHERE tenant = $p.tenant AND label = $p.label AND labeled_at <= $before
-            AND ($last IS NONE OR labeled_at < $before OR id < $last)
+        WHERE tenant = $p.tenant AND label = $p.label AND labeled_at <= $earlier
+            AND ($last IS NONE OR labeled_at < $earlier OR id < $last)
         ORDER BY labeled_at DESC, id DESC LIMIT $p.limit);
     LET $end = array::last($rows);
     RETURN fn::result_ok({

@@ -579,7 +579,7 @@ impl DeliveryPipeline {
             self.index.terms(ingest, message).await
         };
         // Filtres : message reçu, moteur actif, au moins un compte qui a un script ; copie de
-        // chaque organisation lue une fois
+        // chaque résultat distinct lue une fois
         let engine = match (&self.filters.sieve, &message.origin) {
             (Some(engine), Some(origin))
                 if deliveries

@@ -23,7 +23,6 @@ use super::super::{
 use super::stopwords::stop_words;
 use crate::text::{words, Language};
 use ahash::{AHashMap, AHashSet};
-use std::borrow::Cow;
 use unicode_normalization::UnicodeNormalization;
 use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
 use unicode_security::mixed_script::AugmentedScriptSet;
@@ -176,10 +175,10 @@ fn collect(ctx: &SpamContext<'_>) -> Tokens {
             Location::BodyText
             | Location::BodyHtml
             | Location::Attachment
-            | Location::HeaderSubject => {
-                if !ctx.is_trusted_domain(address.domain_part.sld_or_default()) {
-                    tokens.insert_email(address, false);
-                }
+            | Location::HeaderSubject
+                if !ctx.is_trusted_domain(address.domain_part.sld_or_default()) =>
+            {
+                tokens.insert_email(address, false);
             }
             _ => {}
         }
@@ -494,7 +493,7 @@ fn key(prefix: Prefix, value: &[u8]) -> Vec<u8> {
 }
 
 /// Schéma d'une adresse d'image ou de lien (`https`, `cid`…), vide sans schéma.
-fn scheme<'a>(value: &'a Cow<'_, str>) -> &'a str {
+fn scheme(value: &str) -> &str {
     value.split_once(':').unwrap_or_default().0
 }
 

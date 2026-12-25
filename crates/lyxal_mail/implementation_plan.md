@@ -2,7 +2,8 @@
 
 **État : validé par le CTO le 2026-12-21 (délégation)** (`.agents/AGENTS.md` §3) : décisions
 J1 à J16 au §15, toutes selon l'option recommandée ; décisions d'exécution J17 à J24 (sous-lot 11b), J25 à J30 (sous-lot
-11a) et J31 à J43 (sous-lot 11c, le 2026-12-22) au même paragraphe. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
+11a) et J31 à J43 (sous-lot 11c, le 2026-12-22) au même paragraphe. Sous-lots 11a, 11b, 11c et 11d
+réalisés ; décisions J44 à J54 du sous-lot 11d **à valider par le CTO**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
 restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail_proto` et `lyxal_mail` (`AGPL-3.0-only`), l'hôte
@@ -968,6 +969,17 @@ Toutes validées par le CTO le 2026-12-21 (délégation), selon l'option recomma
 | **J41** | (11c) **Champ de l'analyse** : domaines locaux remis au moteur, messages non analysés. | Validée par le CTO le 2026-12-22 (délégation) : domaines locaux de l'analyse = domaines des destinataires acceptés de la transaction ; une transaction qui ne vise que des adresses de rapport et un avis composé par le serveur ne sont pas analysés (`ReceivedMessage::analysis` absent : copie inchangée, aucun verdict). |
 | **J42** | (11c) **Détails muets** : section `[spam]`, sonde, compteurs d'étiquettes. | Validée par le CTO le 2026-12-22 (délégation) : `[spam]` de l'hôte ne porte au 11c que les réglages lus par le 11c (`model_cache_bytes`, `train_batch` et `train_interval_seconds` arrivent avec le 11d : pas de réglage sans effet) ; anti-spam inactif sur un nœud sans résolveur DNS ; la sonde ne juge le taux d'échec des listes DNS qu'à partir de 10 questions sur 5 minutes ; compteur d'étiquette seulement pour un nom présent dans la table des scores embarquée (liste fermée). |
 | **J43** | (11c) **Avis reçus sur une adresse de retour** (§4.9 : « au pire Junk ») : le message reçu n'est déposé dans aucune boîte, c'est l'avis **composé par le serveur** qui est remis à l'expéditeur d'origine ; l'adresse porte un jeton vérifié (jeton inconnu : `550 5.1.1`). | Validée par le CTO le 2026-12-22 (délégation) : au 11c l'avis reçu est analysé et compté, la transaction n'est **jamais refusée** pour ce motif, et l'avis composé par le serveur est remis sans verdict (non analysé, J41) ; le rangement en « Junk » de l'avis d'après le verdict du message reçu est **reporté au 11e** (réputation et réponse à un message envoyé, qui donnent le signal propre à ce cas), signalé au CTO. |
+| **J44** | (11d) **Jetons du classifieur : écarts à Stalwart.** | **À valider par le CTO** : 10 000 jetons au plus par message ; bigrammes à la place des dictionnaires chinois et japonais ; racines sans accents de l'index du lot 9 ; étiquettes d'analyse et numéro d'AS non repris ; analyse arrêtée à son échéance : pas de classifieur pour ce message. |
+| **J45** | (11d) **Ce que garde un échantillon.** | **À valider par le CTO** : Empreintes à clé de 64 bits et poids (12 octets par jeton), indépendants de la taille du modèle et du compte ; jamais les jetons. |
+| **J46** | (11d) **Équilibre des classes et passes.** | **À valider par le CTO** : Lot en ligne complété par 1 024 échantillons récents au plus de l'étiquette qui manque ; trois passes jusqu'à 50 échantillons de l'étiquette la moins vue, deux jusqu'à 200, une ensuite. |
+| **J47** | (11d) **Relecture d'un message rangé.** | **À valider par le CTO** : Nos en-têtes de tête (`Return-Path`, `X-Spam-*`, un `Received`, un `Authentication-Results`) retirés et relus pour l'enveloppe, `EHLO`, le nom inverse et DMARC : le message appris est celui qui a été jugé. |
+| **J48** | (11d) **Ordre des écritures et contenus illisibles.** | **À valider par le CTO** : Fichier, version, puis échantillons marqués : un arrêt fait réapprendre le lot, il ne perd aucun geste. Contenu effacé, altéré ou de plus de 64 Mio : marqué appris sans traits ; panne du support : repris plus tard. |
+| **J49** | (11d) **Réentraînement complet.** | **À valider par le CTO** : Dû quand une étiquette a changé (`relabeled_at`), pas à l'effacement d'un message (oublié au réentraînement suivant) ; 50 000 échantillons par étiquette au plus, les plus récents ; reconstruction du même genre quand le fichier du modèle est perdu ou altéré. |
+| **J50** | (11d) **Fichiers des versions remplacées.** | **À valider par le CTO** : Supprimés au bail suivant (un nœud peut encore les lire) ; le fichier courant ne peut pas être supprimé par `lyxal_storage` (`REFERENCE`). |
+| **J51** | (11d) **Cache et chargement.** | **À valider par le CTO** : Modèles comptés sous `model_cache_bytes`, hors du budget mémoire des messages ; version précédente servie pendant le chargement, jamais après une remise à zéro (`reset_at` rendu par `fn::mail_spam_prepare`) ; chargement en échec retenté après 60 s ; modèle plus grand que le cache jamais chargé. |
+| **J52** | (11d) **Verdict par compte et verdict de l'organisation (suite de J32).** | **À valider par le CTO** : Le classifieur est consulté pour chaque compte servi ; les transferts d'un alias suivent un verdict de l'organisation sans compte ; alias sans compte servi : règles seules. Une copie du message par résultat distinct. Mesure `verdict.*` par compte. |
+| **J53** | (11d) **Étiquettes `PROB_*` après les règles (J30).** | **À valider par le CTO** : Ajoutées après les règles composées : aucune du jeu embarqué ne les lit (vérifié par un essai). |
+| **J54** | (11d) **Fonctions SurrealQL ajoutées et clé maîtresse.** | **À valider par le CTO** : `fn::mail_spam_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, réservées au compte de service ; champ `relabeled_at` et index `(tenant, label, labeled_at)`. Sans clé maîtresse du coffre-fort : règles seules, aucun apprentissage. Octets d'un contenu absents du support : vus comme une panne (échantillon repris, sonde « dégradé » après une heure). |
 
 Les décisions prises en cours d'exécution s'ajoutent à la suite (J31 et suivantes), avec leur
 date.
@@ -1004,3 +1016,4 @@ date.
   modèles de Mox), aucune partie `LicenseRef-SEL` (`analysis/ai`, extraits de `mod.rs`,
   `score.rs`, `data.rs` non repris).
 * [x] **Validation explicite du CTO** : plan entier, J1 à J16, le 2026-12-21 (délégation) ; décisions d'exécution J17 à J24 du sous-lot 11b et J25 à J30 du sous-lot 11a, même date ; J31 à J43 du sous-lot 11c le 2026-12-22 (délégation).
+* [ ] Validation des décisions d'exécution J44 à J54 du sous-lot 11d.

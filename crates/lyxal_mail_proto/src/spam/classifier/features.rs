@@ -65,11 +65,12 @@ impl MessageFeatures {
     /// Relit des octets rangés ; `None` : autre version, longueur ou poids invalide.
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
         let (version, body) = bytes.split_first()?;
-        if *version != VERSION || body.len() % FEATURE_BYTES != 0 {
+        let (entries, rest) = body.as_chunks::<FEATURE_BYTES>();
+        if *version != VERSION || !rest.is_empty() {
             return None;
         }
-        let features = body
-            .chunks_exact(FEATURE_BYTES)
+        let features = entries
+            .iter()
             .map(|entry| {
                 let (hash, weight) = entry.split_at(8);
                 let weight = f32::from_le_bytes(weight.try_into().ok()?);
