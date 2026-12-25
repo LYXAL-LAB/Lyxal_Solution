@@ -4768,7 +4768,7 @@ rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun `pani
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias.
 *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
-### 17.39. Lot C11 b : Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR — décisions hors plan à valider par le CTO
+### 17.39. Lot C11 b : Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C11 b », « Décisions prises au lot
 C11 b »), `CONNECTORS.md` (§13) et `ROADMAP.md` (« Compléments du lot C11 b »). Ni `lyxal_crypto`,
@@ -4782,7 +4782,7 @@ Bilan : `hunter` (90 opérations, 8 services, 26 exclues), `freshservice` (166, 
 exclues) et `bamboohr` (81, 7 services, 320 exclues ou hors périmètre), un cas enregistré par opération,
 rejoué (`recorded_cases_lot_c11_b`). Catalogue : 124 connecteurs dont 8 d'essai, 19 858 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-25 (délégation)** :
 
 1. **Descriptions écrites** : Hunter et Freshservice ne publient pas de description lisible par machine ;
    une description minimale est écrite depuis leur documentation publique (faits seulement) et rangée dans
@@ -4821,8 +4821,8 @@ paquets sont lus par les tables et fonctions existantes ; rien d'autre à évalu
 *Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — trois « qui suis-je », la réponse de `email_verify` et
 leurs erreurs en fonctions pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* —
 constantes des paquets embarqués seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau. *Événements* —
-aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* — **à
-obtenir**.
+aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* —
+obtenue le 2026-12-25 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

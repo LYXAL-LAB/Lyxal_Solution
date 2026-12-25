@@ -2268,7 +2268,7 @@ types des formations (le schéma déclare des nombres, l'exemple des textes, et 
 `due_from_hire_date`) ; Fathom — liens éventuels
 dans le compte rendu, transcriptions au-delà de la taille de réponse admise.
 
-## Décisions prises au lot C11 b, absentes du plan (à valider par le CTO)
+## Décisions prises au lot C11 b, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
 
 | Sujet | Décision |
 | :--- | :--- |
