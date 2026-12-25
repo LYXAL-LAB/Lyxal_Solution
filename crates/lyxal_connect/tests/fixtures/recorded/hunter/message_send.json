@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "email_account_id": 1,
+    "subject": "exemple",
+    "body": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/messages",
+    "query": {},
+    "body_json": {
+      "email_account_id": 1,
+      "subject": "exemple",
+      "body": "exemple"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": 1,
+        "status": "exemple",
+        "message_id": "exemple",
+        "thread_id": "exemple",
+        "email_account_id": 1,
+        "to": "client@exemple.test",
+        "subject": "exemple",
+        "message_format": "exemple",
+        "sent_at": "exemple",
+        "lead_id": 1
+      },
+      "meta": {
+        "params": {}
+      }
+    }
+  },
+  "output": {
+    "data": {
+      "id": 1,
+      "status": "exemple",
+      "message_id": "exemple",
+      "thread_id": "exemple",
+      "email_account_id": 1,
+      "to": "client@exemple.test",
+      "subject": "exemple",
+      "message_format": "exemple",
+      "sent_at": "exemple",
+      "lead_id": 1
+    },
+    "meta": {
+      "params": {}
+    }
+  }
+}

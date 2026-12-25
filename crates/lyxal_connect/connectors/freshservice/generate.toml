@@ -1,0 +1,778 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur freshservice (lot C11 b ; plan
+# §17.39). API v2 de Freshservice : tickets, demandes de service, réponses et notes, tâches, temps
+# passés, problèmes, changements, demandeurs, agents, équipements, base de connaissances, réglages.
+#
+# Freshservice ne publie aucune description lisible par machine : la description
+# specs/freshservice/openapi.json a été écrite pour ce connecteur à partir de la documentation
+# publique (chemins, noms, types et valeurs admises ; aucun texte ni exemple recopié). Elle ne
+# contient que les opérations reprises et les opérations voisines exclues ci-dessous.
+#
+# Aucune opération ne rend l'agent de la clé : pas de « qui suis-je », la liste des espaces de
+# travail sert d'essai. Aucun déclencheur : les appels sortants des automatisations ne sont pas signés.
+
+[connector]
+id = "freshservice"
+version = "0.1.0"
+stability = "beta"
+categories = ["support"]
+documentation = "https://api.freshservice.com/"
+base_url = "https://{domain}.freshservice.com"
+host_suffixes = ["freshservice.com"]
+
+[source]
+path = "../../specs/freshservice/openapi.json"
+url = "https://api.freshservice.com/ (documentation publique lue le 2026-12-24 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Clé d'API de l'agent en nom d'utilisateur, « X » en mot de passe, en Basic
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Limite par compte : 100 appels par minute au plus petit forfait payant (40 pour les listes de tickets)
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Erreurs : { description, errors: [{ field, message, code }] }
+[errors]
+style = "json_pointer"
+code = "/errors/0/code"
+
+[test]
+operation = "workspace_list"
+
+[exclude]
+"POST /api/v2/agents" = "crée un compte d'agent, compté dans l'abonnement : à faire dans Freshservice"
+"PUT /api/v2/agents/{id}" = "modifie les rôles et les droits d'un agent : à faire dans Freshservice"
+"DELETE /api/v2/agents/{id}" = "retire un compte d'agent : à faire dans Freshservice"
+"DELETE /api/v2/agents/{id}/forget" = "effacement définitif d'une personne et de ses tickets"
+"PUT /api/v2/agents/{id}/reactivate" = "rend son compte à un agent, compté dans l'abonnement"
+"PUT /api/v2/agents/{id}/convert_to_requester" = "change le rang d'un compte : à faire dans Freshservice"
+"DELETE /api/v2/requesters/{id}/forget" = "effacement définitif d'une personne et de ses tickets"
+"PUT /api/v2/requesters/{id}/convert_to_agent" = "donne un compte d'agent, compté dans l'abonnement"
+"PUT /api/v2/assets/{display_id}/delete_forever" = "effacement définitif : la corbeille est offerte"
+"DELETE /api/v2/solutions/articles/{id}/delete_forever" = "effacement définitif : la corbeille est offerte"
+"GET /api/v2/attachments/{id}" = "mène à l'adresse signée d'un fichier"
+"POST /api/v2/audit_log/export" = "export dont l'adresse de téléchargement est rendue sans autre contrôle"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/ticket_form_fields|GET /api/v2/tickets|POST /api/v2/tickets|GET /api/v2/tickets/filter|DELETE /api/v2/tickets/\{id\}|GET /api/v2/tickets/\{id\}|PUT /api/v2/tickets/\{id\}|GET /api/v2/tickets/\{id\}/activities|POST /api/v2/tickets/\{id\}/create_child_ticket|GET /api/v2/tickets/\{id\}/csat_response|PUT /api/v2/tickets/\{id\}/demote|PUT /api/v2/tickets/\{id\}/move_workspace|PUT /api/v2/tickets/\{id\}/promote|PUT /api/v2/tickets/\{id\}/restore|DELETE /api/v2/tickets/\{ticket_id\}/attachments/\{id\})$'
+service = "tickets"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/service_catalog/categories|GET /api/v2/service_catalog/items|GET /api/v2/service_catalog/items/search|GET /api/v2/service_catalog/items/\{display_id\}|POST /api/v2/service_catalog/items/\{display_id\}/place_request|GET /api/v2/tickets/\{id\}/approvals|GET /api/v2/tickets/\{id\}/requested_items|POST /api/v2/tickets/\{id\}/requested_items|GET /api/v2/tickets/\{ticket_id\}/approvals/\{id\}|PUT /api/v2/tickets/\{ticket_id\}/approvals/\{id\}|PUT /api/v2/tickets/\{ticket_id\}/approvals/\{id\}/remind|PUT /api/v2/tickets/\{ticket_id\}/requested_items/\{id\})$'
+service = "requests"
+
+[[services.pattern]]
+pattern = '^(?:DELETE /api/v2/conversations/\{conversation_id\}/attachments/\{id\}|DELETE /api/v2/conversations/\{id\}|PUT /api/v2/conversations/\{id\}|GET /api/v2/tickets/\{id\}/conversations|POST /api/v2/tickets/\{id\}/notes|POST /api/v2/tickets/\{id\}/reply)$'
+service = "conversations"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/tickets/\{id\}/tasks|POST /api/v2/tickets/\{id\}/tasks|GET /api/v2/tickets/\{id\}/time_entries|POST /api/v2/tickets/\{id\}/time_entries|DELETE /api/v2/tickets/\{ticket_id\}/tasks/\{id\}|PUT /api/v2/tickets/\{ticket_id\}/tasks/\{id\}|DELETE /api/v2/tickets/\{ticket_id\}/time_entries/\{id\}|GET /api/v2/tickets/\{ticket_id\}/time_entries/\{id\}|PUT /api/v2/tickets/\{ticket_id\}/time_entries/\{id\})$'
+service = "tasks"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/problem_form_fields|GET /api/v2/problems|POST /api/v2/problems|DELETE /api/v2/problems/\{id\}|GET /api/v2/problems/\{id\}|PUT /api/v2/problems/\{id\}|PUT /api/v2/problems/\{id\}/move_workspace|GET /api/v2/problems/\{id\}/notes|POST /api/v2/problems/\{id\}/notes|PUT /api/v2/problems/\{id\}/restore|GET /api/v2/problems/\{id\}/tasks|POST /api/v2/problems/\{id\}/tasks|DELETE /api/v2/problems/\{problem_id\}/notes/\{id\}|PUT /api/v2/problems/\{problem_id\}/notes/\{id\}|DELETE /api/v2/problems/\{problem_id\}/tasks/\{id\}|PUT /api/v2/problems/\{problem_id\}/tasks/\{id\})$'
+service = "problems"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/change_form_fields|GET /api/v2/changes|POST /api/v2/changes|GET /api/v2/changes/\{change_id\}/approvals/\{id\}|PUT /api/v2/changes/\{change_id\}/approvals/\{id\}|PUT /api/v2/changes/\{change_id\}/approvals/\{id\}/remind|DELETE /api/v2/changes/\{change_id\}/notes/\{id\}|PUT /api/v2/changes/\{change_id\}/notes/\{id\}|DELETE /api/v2/changes/\{change_id\}/tasks/\{id\}|PUT /api/v2/changes/\{change_id\}/tasks/\{id\}|DELETE /api/v2/changes/\{id\}|GET /api/v2/changes/\{id\}|PUT /api/v2/changes/\{id\}|GET /api/v2/changes/\{id\}/approvals|PUT /api/v2/changes/\{id\}/move_workspace|GET /api/v2/changes/\{id\}/notes|POST /api/v2/changes/\{id\}/notes|GET /api/v2/changes/\{id\}/tasks|POST /api/v2/changes/\{id\}/tasks)$'
+service = "changes"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/agents|GET /api/v2/agents/\{id\}|GET /api/v2/department_fields|GET /api/v2/departments|POST /api/v2/departments|DELETE /api/v2/departments/\{id\}|GET /api/v2/departments/\{id\}|PUT /api/v2/departments/\{id\}|GET /api/v2/groups|POST /api/v2/groups|DELETE /api/v2/groups/\{id\}|GET /api/v2/groups/\{id\}|PUT /api/v2/groups/\{id\}|GET /api/v2/requester_fields|GET /api/v2/requester_groups|POST /api/v2/requester_groups|DELETE /api/v2/requester_groups/\{id\}|GET /api/v2/requester_groups/\{id\}|PUT /api/v2/requester_groups/\{id\}|GET /api/v2/requester_groups/\{id\}/members|DELETE /api/v2/requester_groups/\{requester_group_id\}/members/\{requester_id\}|POST /api/v2/requester_groups/\{requester_group_id\}/members/\{requester_id\}|GET /api/v2/requesters|POST /api/v2/requesters|DELETE /api/v2/requesters/\{id\}|GET /api/v2/requesters/\{id\}|PUT /api/v2/requesters/\{id\}|PUT /api/v2/requesters/\{id\}/merge|PUT /api/v2/requesters/\{id\}/reactivate|GET /api/v2/roles|GET /api/v2/roles/\{id\})$'
+service = "people"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/asset_types|GET /api/v2/asset_types/\{id\}|GET /api/v2/asset_types/\{id\}/fields|GET /api/v2/assets|POST /api/v2/assets|DELETE /api/v2/assets/\{display_id\}|GET /api/v2/assets/\{display_id\}|PUT /api/v2/assets/\{display_id\}|GET /api/v2/assets/\{display_id\}/components|GET /api/v2/assets/\{display_id\}/contracts|PUT /api/v2/assets/\{display_id\}/move_workspace|GET /api/v2/assets/\{display_id\}/relationships|GET /api/v2/assets/\{display_id\}/requests|PUT /api/v2/assets/\{display_id\}/restore|GET /api/v2/products|POST /api/v2/products|DELETE /api/v2/products/\{id\}|GET /api/v2/products/\{id\}|PUT /api/v2/products/\{id\}|GET /api/v2/relationship_types|GET /api/v2/vendors|POST /api/v2/vendors|DELETE /api/v2/vendors/\{id\}|GET /api/v2/vendors/\{id\}|PUT /api/v2/vendors/\{id\})$'
+service = "assets"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/solutions/articles|POST /api/v2/solutions/articles|GET /api/v2/solutions/articles/search|DELETE /api/v2/solutions/articles/\{id\}|GET /api/v2/solutions/articles/\{id\}|PUT /api/v2/solutions/articles/\{id\}|PUT /api/v2/solutions/articles/\{id\}/restore|PUT /api/v2/solutions/articles/\{id\}/send_for_approval|GET /api/v2/solutions/categories|POST /api/v2/solutions/categories|DELETE /api/v2/solutions/categories/\{id\}|GET /api/v2/solutions/categories/\{id\}|PUT /api/v2/solutions/categories/\{id\}|GET /api/v2/solutions/folders|POST /api/v2/solutions/folders|DELETE /api/v2/solutions/folders/\{id\}|GET /api/v2/solutions/folders/\{id\}|PUT /api/v2/solutions/folders/\{id\})$'
+service = "solutions"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/v2/announcements|GET /api/v2/announcements/\{id\}|GET /api/v2/business_hours|GET /api/v2/business_hours/\{id\}|GET /api/v2/canned_response_folders|GET /api/v2/canned_response_folders/\{id\}/canned_responses|GET /api/v2/canned_responses|GET /api/v2/canned_responses/\{id\}|GET /api/v2/locations|POST /api/v2/locations|DELETE /api/v2/locations/\{id\}|GET /api/v2/locations/\{id\}|PUT /api/v2/locations/\{id\}|GET /api/v2/sla_policies|GET /api/v2/workspaces)$'
+service = "settings"
+
+[services.labels.tickets]
+fr = "Tickets"
+en = "Tickets"
+
+[services.labels.requests]
+fr = "Demandes de service et catalogue"
+en = "Service requests and catalog"
+
+[services.labels.conversations]
+fr = "Réponses et notes"
+en = "Replies and notes"
+
+[services.labels.tasks]
+fr = "Tâches et temps passés des tickets"
+en = "Ticket tasks and time entries"
+
+[services.labels.problems]
+fr = "Problèmes"
+en = "Problems"
+
+[services.labels.changes]
+fr = "Changements"
+en = "Changes"
+
+[services.labels.people]
+fr = "Demandeurs, agents, groupes et services"
+en = "Requesters, agents, groups and departments"
+
+[services.labels.assets]
+fr = "Équipements, modèles et fournisseurs"
+en = "Assets, products and vendors"
+
+[services.labels.solutions]
+fr = "Base de connaissances"
+en = "Knowledge base"
+
+[services.labels.settings]
+fr = "Sites, espaces de travail et réglages"
+en = "Locations, workspaces and settings"
+
+# Pages annoncées par l'en-tête Link ; recherches par numéro de page et total ; historique d'un
+# ticket par l'adresse de la page suivante
+[pagination.operations]
+agent_group_list = { style = "link_header" }
+agent_list = { style = "link_header" }
+announcement_list = { style = "link_header" }
+asset_component_list = { style = "link_header" }
+asset_contract_list = { style = "link_header" }
+asset_list = { style = "link_header" }
+asset_relationship_list = { style = "link_header" }
+asset_request_list = { style = "link_header" }
+asset_type_field_list = { style = "none" }
+asset_type_list = { style = "link_header" }
+business_hour_list = { style = "link_header" }
+canned_response_folder_list = { style = "link_header" }
+canned_response_folder_response_list = { style = "link_header" }
+canned_response_list = { style = "link_header" }
+change_approval_list = { style = "link_header" }
+change_field_list = { style = "none" }
+change_list = { style = "link_header" }
+change_note_list = { style = "link_header" }
+change_task_list = { style = "link_header" }
+conversation_list = { style = "link_header" }
+department_field_list = { style = "none" }
+department_list = { style = "link_header" }
+location_list = { style = "link_header" }
+problem_field_list = { style = "none" }
+problem_list = { style = "link_header" }
+problem_note_list = { style = "link_header" }
+problem_task_list = { style = "link_header" }
+product_list = { style = "link_header" }
+relationship_type_list = { style = "link_header" }
+requested_item_list = { style = "link_header" }
+requester_field_list = { style = "none" }
+requester_group_list = { style = "link_header" }
+requester_group_member_list = { style = "link_header" }
+requester_list = { style = "link_header" }
+role_list = { style = "link_header" }
+service_category_list = { style = "link_header" }
+service_item_list = { style = "link_header" }
+service_item_search = { style = "page_number", param = "page", size = "input.per_page", total = "/meta/total_items" }
+sla_policy_list = { style = "link_header" }
+solution_article_list = { style = "link_header" }
+solution_article_search = { style = "page_number", param = "page", size = "input.per_page", total = "/meta/total_items" }
+solution_category_list = { style = "link_header" }
+solution_folder_list = { style = "link_header" }
+ticket_activity_list = { style = "next_url", next = "/next_page_url" }
+ticket_approval_list = { style = "link_header" }
+ticket_field_list = { style = "none" }
+ticket_filter = { style = "page_number", param = "page", size = "input.per_page", total = "/total" }
+ticket_list = { style = "link_header" }
+ticket_task_list = { style = "link_header" }
+time_entry_list = { style = "link_header" }
+vendor_list = { style = "link_header" }
+workspace_list = { style = "link_header" }
+
+[inputs]
+# Pages suivies par la pagination seule ; mandatory : contourne les champs obligatoires du formulaire ;
+# include, include_cols : détails facultatifs qui comptent des appels de plus et changent la réponse
+query_omitted = ["page", "bypass_mandatory", "include", "start_token"]
+# Numéros de téléphone tels que Freshservice les garde (pas toujours au format international)
+plain = ["phone", "work_phone_number", "mobile_phone_number", "time_spent"]
+# Listes de requête en « a,b »
+comma_lists = true
+
+# Textes HTML
+[inputs.text_lengths]
+description = 1000000
+body = 1000000
+
+[inputs.defaults.service_item_search]
+per_page = 30
+
+[inputs.defaults.solution_article_search]
+per_page = 30
+
+[inputs.defaults.ticket_filter]
+per_page = 30
+
+# Adresses de téléchargement des pièces jointes et des icônes (signées, sans connexion), aussi écrites
+# dans le HTML (images insérées) : les textes simples description_text et body_text restent
+[secrets]
+redact = ["attachment_url", "canonical_url", "icon_url"]
+
+# Écritures à effet réel : messages envoyés, demandes engagées, articles publiés, fusions, comptes et
+# accès des personnes (membres d'un groupe d'agents : un ajout peut rester en attente d'approbation)
+[writes]
+sensitive = ["agent_group_create", "agent_group_update", "change_approval_cancel", "change_approval_remind", "change_note_create", "conversation_update", "problem_note_create", "requested_item_add", "requested_item_update", "requester_create", "requester_group_member_add", "requester_merge", "requester_reactivate", "requester_update", "service_request_create", "solution_article_approval_request", "solution_article_create", "solution_article_update", "solution_folder_create", "solution_folder_update", "ticket_approval_cancel", "ticket_approval_remind", "ticket_child_create", "ticket_create", "ticket_note_create", "ticket_promote", "ticket_reply_create", "ticket_update"]
+
+[secrets.operations]
+change_create = ["/change/description"]
+change_get = ["/change/description"]
+change_list = ["/changes/*/description"]
+change_move = ["/change/description"]
+change_note_create = ["body"]
+change_note_list = ["body"]
+change_note_update = ["body"]
+change_update = ["/change/description"]
+conversation_list = ["body"]
+conversation_update = ["body"]
+problem_create = ["description"]
+problem_get = ["description"]
+problem_list = ["description"]
+problem_move = ["description"]
+problem_note_create = ["body"]
+problem_note_list = ["body"]
+problem_note_update = ["body"]
+problem_update = ["description"]
+product_create = ["description"]
+product_get = ["description"]
+product_list = ["description"]
+product_update = ["description"]
+requested_item_add = ["/**/icon_detail/url"]
+service_request_create = ["description"]
+solution_article_approval_request = ["description"]
+solution_article_create = ["description"]
+solution_article_get = ["description"]
+solution_article_list = ["description"]
+solution_article_search = ["description"]
+solution_article_update = ["description"]
+ticket_child_create = ["description", "resolution_notes_html"]
+ticket_create = ["description", "resolution_notes_html"]
+ticket_filter = ["description", "resolution_notes_html"]
+ticket_get = ["description", "resolution_notes_html"]
+ticket_list = ["description", "resolution_notes_html"]
+ticket_move = ["description", "resolution_notes_html"]
+ticket_note_create = ["body"]
+ticket_reply_create = ["body"]
+ticket_update = ["description", "resolution_notes_html"]
+
+[cases]
+auth = "basic"
+config = { domain = "exemple" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+agent_get = "Lire un agent"
+agent_group_create = "Créer un groupe d'agents"
+agent_group_delete = "Supprimer un groupe d'agents"
+agent_group_get = "Lire un groupe d'agents"
+agent_group_list = "Lister les groupes d'agents"
+agent_group_update = "Modifier un groupe d'agents"
+agent_list = "Lister les agents"
+announcement_get = "Lire une annonce"
+announcement_list = "Lister les annonces"
+asset_component_list = "Lister les composants d'un équipement"
+asset_contract_list = "Lister les contrats liés à un équipement"
+asset_create = "Créer un équipement"
+asset_delete = "Mettre un équipement à la corbeille"
+asset_get = "Lire un équipement"
+asset_list = "Lister ou chercher des équipements"
+asset_move = "Déplacer un équipement vers un autre espace de travail"
+asset_relationship_list = "Lister les relations d'un équipement"
+asset_request_list = "Lister les demandes liées à un équipement"
+asset_restore = "Rétablir un équipement supprimé"
+asset_type_field_list = "Lister les champs d'un type d'équipement"
+asset_type_get = "Lire un type d'équipement"
+asset_type_list = "Lister les types d'équipement"
+asset_update = "Modifier un équipement"
+business_hour_get = "Lire des horaires de travail"
+business_hour_list = "Lister les horaires de travail"
+canned_response_folder_list = "Lister les dossiers de réponses types"
+canned_response_folder_response_list = "Lister les réponses types d'un dossier"
+canned_response_get = "Lire une réponse type"
+canned_response_list = "Lister les réponses types"
+change_approval_cancel = "Annuler une approbation d'un changement"
+change_approval_get = "Lire une approbation d'un changement"
+change_approval_list = "Lister les approbations d'un changement"
+change_approval_remind = "Relancer un approbateur d'un changement"
+change_create = "Créer un changement"
+change_delete = "Mettre un changement à la corbeille"
+change_field_list = "Lister les champs des changements"
+change_get = "Lire un changement"
+change_list = "Lister les changements"
+change_move = "Déplacer un changement vers un autre espace de travail"
+change_note_create = "Ajouter une note à un changement"
+change_note_delete = "Supprimer une note d'un changement"
+change_note_list = "Lister les notes d'un changement"
+change_note_update = "Modifier une note d'un changement"
+change_task_create = "Ajouter une tâche à un changement"
+change_task_delete = "Supprimer une tâche d'un changement"
+change_task_list = "Lister les tâches d'un changement"
+change_task_update = "Modifier une tâche d'un changement"
+change_update = "Modifier un changement"
+conversation_attachment_delete = "Supprimer une pièce jointe d'un échange"
+conversation_delete = "Supprimer un échange"
+conversation_list = "Lister les échanges d'un ticket"
+conversation_update = "Modifier un échange"
+department_create = "Créer un service de l'entreprise"
+department_delete = "Supprimer un service de l'entreprise"
+department_field_list = "Lister les champs des services de l'entreprise"
+department_get = "Lire un service de l'entreprise"
+department_list = "Lister les services de l'entreprise"
+department_update = "Modifier un service de l'entreprise"
+location_create = "Créer un site"
+location_delete = "Supprimer un site"
+location_get = "Lire un site"
+location_list = "Lister les sites"
+location_update = "Modifier un site"
+problem_create = "Créer un problème"
+problem_delete = "Mettre un problème à la corbeille"
+problem_field_list = "Lister les champs des problèmes"
+problem_get = "Lire un problème"
+problem_list = "Lister les problèmes"
+problem_move = "Déplacer un problème vers un autre espace de travail"
+problem_note_create = "Ajouter une note à un problème"
+problem_note_delete = "Supprimer une note d'un problème"
+problem_note_list = "Lister les notes d'un problème"
+problem_note_update = "Modifier une note d'un problème"
+problem_restore = "Rétablir un problème supprimé"
+problem_task_create = "Ajouter une tâche à un problème"
+problem_task_delete = "Supprimer une tâche d'un problème"
+problem_task_list = "Lister les tâches d'un problème"
+problem_task_update = "Modifier une tâche d'un problème"
+problem_update = "Modifier un problème"
+product_create = "Créer un modèle d'équipement"
+product_delete = "Supprimer un modèle d'équipement"
+product_get = "Lire un modèle d'équipement"
+product_list = "Lister les modèles d'équipement"
+product_update = "Modifier un modèle d'équipement"
+relationship_type_list = "Lister les types de relation entre équipements"
+requested_item_add = "Ajouter un élément du catalogue à une demande"
+requested_item_list = "Lister les éléments demandés d'une demande de service"
+requested_item_update = "Modifier un élément demandé"
+requester_create = "Créer un demandeur"
+requester_deactivate = "Désactiver un demandeur"
+requester_field_list = "Lister les champs des demandeurs"
+requester_get = "Lire un demandeur"
+requester_group_create = "Créer un groupe de demandeurs"
+requester_group_delete = "Supprimer un groupe de demandeurs"
+requester_group_get = "Lire un groupe de demandeurs"
+requester_group_list = "Lister les groupes de demandeurs"
+requester_group_member_add = "Ajouter un demandeur à un groupe"
+requester_group_member_list = "Lister les membres d'un groupe de demandeurs"
+requester_group_member_remove = "Retirer un demandeur d'un groupe"
+requester_group_update = "Modifier un groupe de demandeurs"
+requester_list = "Lister les demandeurs"
+requester_merge = "Fusionner des demandeurs"
+requester_reactivate = "Réactiver un demandeur"
+requester_update = "Modifier un demandeur"
+role_get = "Lire un rôle"
+role_list = "Lister les rôles"
+service_category_list = "Lister les catégories du catalogue de services"
+service_item_get = "Lire un élément du catalogue de services"
+service_item_list = "Lister les éléments du catalogue de services"
+service_item_search = "Chercher dans le catalogue de services"
+service_request_create = "Demander un élément du catalogue de services"
+sla_policy_list = "Lister les engagements de service"
+solution_article_approval_request = "Envoyer un article en approbation"
+solution_article_create = "Créer un article"
+solution_article_delete = "Mettre un article à la corbeille"
+solution_article_get = "Lire un article"
+solution_article_list = "Lister les articles d'un dossier"
+solution_article_restore = "Rétablir un article supprimé"
+solution_article_search = "Chercher des articles"
+solution_article_update = "Modifier ou publier un article"
+solution_category_create = "Créer une catégorie de la base de connaissances"
+solution_category_delete = "Mettre une catégorie de la base de connaissances à la corbeille"
+solution_category_get = "Lire une catégorie de la base de connaissances"
+solution_category_list = "Lister les catégories de la base de connaissances"
+solution_category_update = "Modifier une catégorie de la base de connaissances"
+solution_folder_create = "Créer un dossier de la base de connaissances"
+solution_folder_delete = "Mettre un dossier de la base de connaissances à la corbeille"
+solution_folder_get = "Lire un dossier de la base de connaissances"
+solution_folder_list = "Lister les dossiers d'une catégorie"
+solution_folder_update = "Modifier un dossier de la base de connaissances"
+ticket_activity_list = "Lire l'historique d'un ticket"
+ticket_approval_cancel = "Annuler une approbation d'une demande de service"
+ticket_approval_get = "Lire une approbation d'une demande de service"
+ticket_approval_list = "Lister les approbations d'une demande de service"
+ticket_approval_remind = "Relancer un approbateur d'une demande de service"
+ticket_attachment_delete = "Supprimer une pièce jointe d'un ticket"
+ticket_child_create = "Créer un ticket enfant"
+ticket_create = "Créer un ticket"
+ticket_csat_get = "Lire l'avis de satisfaction d'un ticket"
+ticket_delete = "Mettre un ticket à la corbeille"
+ticket_demote = "Retirer à un ticket le rang d'incident majeur"
+ticket_field_list = "Lister les champs des tickets"
+ticket_filter = "Chercher des tickets par une requête"
+ticket_get = "Lire un ticket"
+ticket_list = "Lister les tickets"
+ticket_move = "Déplacer un ticket vers un autre espace de travail"
+ticket_note_create = "Ajouter une note à un ticket"
+ticket_promote = "Déclarer un incident majeur"
+ticket_reply_create = "Répondre à un ticket"
+ticket_restore = "Rétablir un ticket supprimé"
+ticket_task_create = "Ajouter une tâche à un ticket"
+ticket_task_delete = "Supprimer une tâche d'un ticket"
+ticket_task_list = "Lister les tâches d'un ticket"
+ticket_task_update = "Modifier une tâche d'un ticket"
+ticket_update = "Modifier un ticket"
+time_entry_create = "Ajouter un temps passé à un ticket"
+time_entry_delete = "Supprimer un temps passé"
+time_entry_get = "Lire un temps passé"
+time_entry_list = "Lister les temps passés sur un ticket"
+time_entry_update = "Modifier un temps passé"
+vendor_create = "Créer un fournisseur"
+vendor_delete = "Supprimer un fournisseur"
+vendor_get = "Lire un fournisseur"
+vendor_list = "Lister les fournisseurs"
+vendor_update = "Modifier un fournisseur"
+workspace_list = "Lister les espaces de travail"
+
+[labels_en]
+agent_get = "Read an agent"
+agent_group_create = "Create an agent group"
+agent_group_delete = "Delete an agent group"
+agent_group_get = "Read an agent group"
+agent_group_list = "List agent groups"
+agent_group_update = "Update an agent group"
+agent_list = "List agents"
+announcement_get = "Read an announcement"
+announcement_list = "List announcements"
+asset_component_list = "List asset components"
+asset_contract_list = "List asset contracts"
+asset_create = "Create an asset"
+asset_delete = "Delete an asset"
+asset_get = "Read an asset"
+asset_list = "List assets"
+asset_move = "Move an asset"
+asset_relationship_list = "List asset relationships"
+asset_request_list = "List asset requests"
+asset_restore = "Restore an asset"
+asset_type_field_list = "List asset type fields"
+asset_type_get = "Read an asset type"
+asset_type_list = "List asset types"
+asset_update = "Update an asset"
+business_hour_get = "Read a business hour"
+business_hour_list = "List business hours"
+canned_response_folder_list = "List canned response folders"
+canned_response_folder_response_list = "List canned response folder responses"
+canned_response_get = "Read a canned response"
+canned_response_list = "List canned responses"
+change_approval_cancel = "Cancel a change approval"
+change_approval_get = "Read a change approval"
+change_approval_list = "List change approvals"
+change_approval_remind = "Send a reminder for a change approval"
+change_create = "Create a change"
+change_delete = "Delete a change"
+change_field_list = "List change fields"
+change_get = "Read a change"
+change_list = "List changes"
+change_move = "Move a change"
+change_note_create = "Create a change note"
+change_note_delete = "Delete a change note"
+change_note_list = "List change notes"
+change_note_update = "Update a change note"
+change_task_create = "Create a change task"
+change_task_delete = "Delete a change task"
+change_task_list = "List change tasks"
+change_task_update = "Update a change task"
+change_update = "Update a change"
+conversation_attachment_delete = "Delete a conversation attachment"
+conversation_delete = "Delete a conversation"
+conversation_list = "List conversations"
+conversation_update = "Update a conversation"
+department_create = "Create a department"
+department_delete = "Delete a department"
+department_field_list = "List department fields"
+department_get = "Read a department"
+department_list = "List departments"
+department_update = "Update a department"
+location_create = "Create a location"
+location_delete = "Delete a location"
+location_get = "Read a location"
+location_list = "List locations"
+location_update = "Update a location"
+problem_create = "Create a problem"
+problem_delete = "Delete a problem"
+problem_field_list = "List problem fields"
+problem_get = "Read a problem"
+problem_list = "List problems"
+problem_move = "Move a problem"
+problem_note_create = "Create a problem note"
+problem_note_delete = "Delete a problem note"
+problem_note_list = "List problem notes"
+problem_note_update = "Update a problem note"
+problem_restore = "Restore a problem"
+problem_task_create = "Create a problem task"
+problem_task_delete = "Delete a problem task"
+problem_task_list = "List problem tasks"
+problem_task_update = "Update a problem task"
+problem_update = "Update a problem"
+product_create = "Create a product"
+product_delete = "Delete a product"
+product_get = "Read a product"
+product_list = "List products"
+product_update = "Update a product"
+relationship_type_list = "List relationship types"
+requested_item_add = "Add a requested item"
+requested_item_list = "List requested items"
+requested_item_update = "Update a requested item"
+requester_create = "Create a requester"
+requester_deactivate = "Deactivate a requester"
+requester_field_list = "List requester fields"
+requester_get = "Read a requester"
+requester_group_create = "Create a requester group"
+requester_group_delete = "Delete a requester group"
+requester_group_get = "Read a requester group"
+requester_group_list = "List requester groups"
+requester_group_member_add = "Add a requester group member"
+requester_group_member_list = "List requester group members"
+requester_group_member_remove = "Remove a requester group member"
+requester_group_update = "Update a requester group"
+requester_list = "List requesters"
+requester_merge = "Merge requesters"
+requester_reactivate = "Reactivate a requester"
+requester_update = "Update a requester"
+role_get = "Read a role"
+role_list = "List roles"
+service_category_list = "List service categories"
+service_item_get = "Read a service item"
+service_item_list = "List service items"
+service_item_search = "Search service items"
+service_request_create = "Create a service request"
+sla_policy_list = "List SLA policies"
+solution_article_approval_request = "Request a solution article approval"
+solution_article_create = "Create a solution article"
+solution_article_delete = "Delete a solution article"
+solution_article_get = "Read a solution article"
+solution_article_list = "List solution articles"
+solution_article_restore = "Restore a solution article"
+solution_article_search = "Search solution articles"
+solution_article_update = "Update a solution article"
+solution_category_create = "Create a solution category"
+solution_category_delete = "Delete a solution category"
+solution_category_get = "Read a solution category"
+solution_category_list = "List solution categories"
+solution_category_update = "Update a solution category"
+solution_folder_create = "Create a solution folder"
+solution_folder_delete = "Delete a solution folder"
+solution_folder_get = "Read a solution folder"
+solution_folder_list = "List solution folders"
+solution_folder_update = "Update a solution folder"
+ticket_activity_list = "List ticket activities"
+ticket_approval_cancel = "Cancel a ticket approval"
+ticket_approval_get = "Read a ticket approval"
+ticket_approval_list = "List ticket approvals"
+ticket_approval_remind = "Send a reminder for a ticket approval"
+ticket_attachment_delete = "Delete a ticket attachment"
+ticket_child_create = "Create a child ticket"
+ticket_create = "Create a ticket"
+ticket_csat_get = "Read a ticket satisfaction survey"
+ticket_delete = "Delete a ticket"
+ticket_demote = "Demote a major incident to an incident"
+ticket_field_list = "List ticket fields"
+ticket_filter = "Filter tickets"
+ticket_get = "Read a ticket"
+ticket_list = "List tickets"
+ticket_move = "Move a ticket"
+ticket_note_create = "Create a ticket note"
+ticket_promote = "Promote a ticket to a major incident"
+ticket_reply_create = "Create a ticket reply"
+ticket_restore = "Restore a ticket"
+ticket_task_create = "Create a ticket task"
+ticket_task_delete = "Delete a ticket task"
+ticket_task_list = "List ticket tasks"
+ticket_task_update = "Update a ticket task"
+ticket_update = "Update a ticket"
+time_entry_create = "Create a time entry"
+time_entry_delete = "Delete a time entry"
+time_entry_get = "Read a time entry"
+time_entry_list = "List time entries"
+time_entry_update = "Update a time entry"
+vendor_create = "Create a vendor"
+vendor_delete = "Delete a vendor"
+vendor_get = "Read a vendor"
+vendor_list = "List vendors"
+vendor_update = "Update a vendor"
+workspace_list = "List workspaces"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v2/assets/{display_id}" = "asset_delete"
+"DELETE /api/v2/changes/{change_id}/notes/{id}" = "change_note_delete"
+"DELETE /api/v2/changes/{change_id}/tasks/{id}" = "change_task_delete"
+"DELETE /api/v2/changes/{id}" = "change_delete"
+"DELETE /api/v2/conversations/{conversation_id}/attachments/{id}" = "conversation_attachment_delete"
+"DELETE /api/v2/conversations/{id}" = "conversation_delete"
+"DELETE /api/v2/departments/{id}" = "department_delete"
+"DELETE /api/v2/groups/{id}" = "agent_group_delete"
+"DELETE /api/v2/locations/{id}" = "location_delete"
+"DELETE /api/v2/problems/{id}" = "problem_delete"
+"DELETE /api/v2/problems/{problem_id}/notes/{id}" = "problem_note_delete"
+"DELETE /api/v2/problems/{problem_id}/tasks/{id}" = "problem_task_delete"
+"DELETE /api/v2/products/{id}" = "product_delete"
+"DELETE /api/v2/requester_groups/{id}" = "requester_group_delete"
+"DELETE /api/v2/requester_groups/{requester_group_id}/members/{requester_id}" = "requester_group_member_remove"
+"DELETE /api/v2/requesters/{id}" = "requester_deactivate"
+"DELETE /api/v2/solutions/articles/{id}" = "solution_article_delete"
+"DELETE /api/v2/solutions/categories/{id}" = "solution_category_delete"
+"DELETE /api/v2/solutions/folders/{id}" = "solution_folder_delete"
+"DELETE /api/v2/tickets/{id}" = "ticket_delete"
+"DELETE /api/v2/tickets/{ticket_id}/attachments/{id}" = "ticket_attachment_delete"
+"DELETE /api/v2/tickets/{ticket_id}/tasks/{id}" = "ticket_task_delete"
+"DELETE /api/v2/tickets/{ticket_id}/time_entries/{id}" = "time_entry_delete"
+"DELETE /api/v2/vendors/{id}" = "vendor_delete"
+"GET /api/v2/agents" = "agent_list"
+"GET /api/v2/agents/{id}" = "agent_get"
+"GET /api/v2/announcements" = "announcement_list"
+"GET /api/v2/announcements/{id}" = "announcement_get"
+"GET /api/v2/asset_types" = "asset_type_list"
+"GET /api/v2/asset_types/{id}" = "asset_type_get"
+"GET /api/v2/asset_types/{id}/fields" = "asset_type_field_list"
+"GET /api/v2/assets" = "asset_list"
+"GET /api/v2/assets/{display_id}" = "asset_get"
+"GET /api/v2/assets/{display_id}/components" = "asset_component_list"
+"GET /api/v2/assets/{display_id}/contracts" = "asset_contract_list"
+"GET /api/v2/assets/{display_id}/relationships" = "asset_relationship_list"
+"GET /api/v2/assets/{display_id}/requests" = "asset_request_list"
+"GET /api/v2/business_hours" = "business_hour_list"
+"GET /api/v2/business_hours/{id}" = "business_hour_get"
+"GET /api/v2/canned_response_folders" = "canned_response_folder_list"
+"GET /api/v2/canned_response_folders/{id}/canned_responses" = "canned_response_folder_response_list"
+"GET /api/v2/canned_responses" = "canned_response_list"
+"GET /api/v2/canned_responses/{id}" = "canned_response_get"
+"GET /api/v2/change_form_fields" = "change_field_list"
+"GET /api/v2/changes" = "change_list"
+"GET /api/v2/changes/{change_id}/approvals/{id}" = "change_approval_get"
+"GET /api/v2/changes/{id}" = "change_get"
+"GET /api/v2/changes/{id}/approvals" = "change_approval_list"
+"GET /api/v2/changes/{id}/notes" = "change_note_list"
+"GET /api/v2/changes/{id}/tasks" = "change_task_list"
+"GET /api/v2/department_fields" = "department_field_list"
+"GET /api/v2/departments" = "department_list"
+"GET /api/v2/departments/{id}" = "department_get"
+"GET /api/v2/groups" = "agent_group_list"
+"GET /api/v2/groups/{id}" = "agent_group_get"
+"GET /api/v2/locations" = "location_list"
+"GET /api/v2/locations/{id}" = "location_get"
+"GET /api/v2/problem_form_fields" = "problem_field_list"
+"GET /api/v2/problems" = "problem_list"
+"GET /api/v2/problems/{id}" = "problem_get"
+"GET /api/v2/problems/{id}/notes" = "problem_note_list"
+"GET /api/v2/problems/{id}/tasks" = "problem_task_list"
+"GET /api/v2/products" = "product_list"
+"GET /api/v2/products/{id}" = "product_get"
+"GET /api/v2/relationship_types" = "relationship_type_list"
+"GET /api/v2/requester_fields" = "requester_field_list"
+"GET /api/v2/requester_groups" = "requester_group_list"
+"GET /api/v2/requester_groups/{id}" = "requester_group_get"
+"GET /api/v2/requester_groups/{id}/members" = "requester_group_member_list"
+"GET /api/v2/requesters" = "requester_list"
+"GET /api/v2/requesters/{id}" = "requester_get"
+"GET /api/v2/roles" = "role_list"
+"GET /api/v2/roles/{id}" = "role_get"
+"GET /api/v2/service_catalog/categories" = "service_category_list"
+"GET /api/v2/service_catalog/items" = "service_item_list"
+"GET /api/v2/service_catalog/items/search" = "service_item_search"
+"GET /api/v2/service_catalog/items/{display_id}" = "service_item_get"
+"GET /api/v2/sla_policies" = "sla_policy_list"
+"GET /api/v2/solutions/articles" = "solution_article_list"
+"GET /api/v2/solutions/articles/search" = "solution_article_search"
+"GET /api/v2/solutions/articles/{id}" = "solution_article_get"
+"GET /api/v2/solutions/categories" = "solution_category_list"
+"GET /api/v2/solutions/categories/{id}" = "solution_category_get"
+"GET /api/v2/solutions/folders" = "solution_folder_list"
+"GET /api/v2/solutions/folders/{id}" = "solution_folder_get"
+"GET /api/v2/ticket_form_fields" = "ticket_field_list"
+"GET /api/v2/tickets" = "ticket_list"
+"GET /api/v2/tickets/filter" = "ticket_filter"
+"GET /api/v2/tickets/{id}" = "ticket_get"
+"GET /api/v2/tickets/{id}/activities" = "ticket_activity_list"
+"GET /api/v2/tickets/{id}/approvals" = "ticket_approval_list"
+"GET /api/v2/tickets/{id}/conversations" = "conversation_list"
+"GET /api/v2/tickets/{id}/csat_response" = "ticket_csat_get"
+"GET /api/v2/tickets/{id}/requested_items" = "requested_item_list"
+"GET /api/v2/tickets/{id}/tasks" = "ticket_task_list"
+"GET /api/v2/tickets/{id}/time_entries" = "time_entry_list"
+"GET /api/v2/tickets/{ticket_id}/approvals/{id}" = "ticket_approval_get"
+"GET /api/v2/tickets/{ticket_id}/time_entries/{id}" = "time_entry_get"
+"GET /api/v2/vendors" = "vendor_list"
+"GET /api/v2/vendors/{id}" = "vendor_get"
+"GET /api/v2/workspaces" = "workspace_list"
+"POST /api/v2/assets" = "asset_create"
+"POST /api/v2/changes" = "change_create"
+"POST /api/v2/changes/{id}/notes" = "change_note_create"
+"POST /api/v2/changes/{id}/tasks" = "change_task_create"
+"POST /api/v2/departments" = "department_create"
+"POST /api/v2/groups" = "agent_group_create"
+"POST /api/v2/locations" = "location_create"
+"POST /api/v2/problems" = "problem_create"
+"POST /api/v2/problems/{id}/notes" = "problem_note_create"
+"POST /api/v2/problems/{id}/tasks" = "problem_task_create"
+"POST /api/v2/products" = "product_create"
+"POST /api/v2/requester_groups" = "requester_group_create"
+"POST /api/v2/requester_groups/{requester_group_id}/members/{requester_id}" = "requester_group_member_add"
+"POST /api/v2/requesters" = "requester_create"
+"POST /api/v2/service_catalog/items/{display_id}/place_request" = "service_request_create"
+"POST /api/v2/solutions/articles" = "solution_article_create"
+"POST /api/v2/solutions/categories" = "solution_category_create"
+"POST /api/v2/solutions/folders" = "solution_folder_create"
+"POST /api/v2/tickets" = "ticket_create"
+"POST /api/v2/tickets/{id}/create_child_ticket" = "ticket_child_create"
+"POST /api/v2/tickets/{id}/notes" = "ticket_note_create"
+"POST /api/v2/tickets/{id}/reply" = "ticket_reply_create"
+"POST /api/v2/tickets/{id}/requested_items" = "requested_item_add"
+"POST /api/v2/tickets/{id}/tasks" = "ticket_task_create"
+"POST /api/v2/tickets/{id}/time_entries" = "time_entry_create"
+"POST /api/v2/vendors" = "vendor_create"
+"PUT /api/v2/assets/{display_id}" = "asset_update"
+"PUT /api/v2/assets/{display_id}/move_workspace" = "asset_move"
+"PUT /api/v2/assets/{display_id}/restore" = "asset_restore"
+"PUT /api/v2/changes/{change_id}/approvals/{id}" = "change_approval_cancel"
+"PUT /api/v2/changes/{change_id}/approvals/{id}/remind" = "change_approval_remind"
+"PUT /api/v2/changes/{change_id}/notes/{id}" = "change_note_update"
+"PUT /api/v2/changes/{change_id}/tasks/{id}" = "change_task_update"
+"PUT /api/v2/changes/{id}" = "change_update"
+"PUT /api/v2/changes/{id}/move_workspace" = "change_move"
+"PUT /api/v2/conversations/{id}" = "conversation_update"
+"PUT /api/v2/departments/{id}" = "department_update"
+"PUT /api/v2/groups/{id}" = "agent_group_update"
+"PUT /api/v2/locations/{id}" = "location_update"
+"PUT /api/v2/problems/{id}" = "problem_update"
+"PUT /api/v2/problems/{id}/move_workspace" = "problem_move"
+"PUT /api/v2/problems/{id}/restore" = "problem_restore"
+"PUT /api/v2/problems/{problem_id}/notes/{id}" = "problem_note_update"
+"PUT /api/v2/problems/{problem_id}/tasks/{id}" = "problem_task_update"
+"PUT /api/v2/products/{id}" = "product_update"
+"PUT /api/v2/requester_groups/{id}" = "requester_group_update"
+"PUT /api/v2/requesters/{id}" = "requester_update"
+"PUT /api/v2/requesters/{id}/merge" = "requester_merge"
+"PUT /api/v2/requesters/{id}/reactivate" = "requester_reactivate"
+"PUT /api/v2/solutions/articles/{id}" = "solution_article_update"
+"PUT /api/v2/solutions/articles/{id}/restore" = "solution_article_restore"
+"PUT /api/v2/solutions/articles/{id}/send_for_approval" = "solution_article_approval_request"
+"PUT /api/v2/solutions/categories/{id}" = "solution_category_update"
+"PUT /api/v2/solutions/folders/{id}" = "solution_folder_update"
+"PUT /api/v2/tickets/{id}" = "ticket_update"
+"PUT /api/v2/tickets/{id}/demote" = "ticket_demote"
+"PUT /api/v2/tickets/{id}/move_workspace" = "ticket_move"
+"PUT /api/v2/tickets/{id}/promote" = "ticket_promote"
+"PUT /api/v2/tickets/{id}/restore" = "ticket_restore"
+"PUT /api/v2/tickets/{ticket_id}/approvals/{id}" = "ticket_approval_cancel"
+"PUT /api/v2/tickets/{ticket_id}/approvals/{id}/remind" = "ticket_approval_remind"
+"PUT /api/v2/tickets/{ticket_id}/requested_items/{id}" = "requested_item_update"
+"PUT /api/v2/tickets/{ticket_id}/tasks/{id}" = "ticket_task_update"
+"PUT /api/v2/tickets/{ticket_id}/time_entries/{id}" = "time_entry_update"
+"PUT /api/v2/vendors/{id}" = "vendor_update"

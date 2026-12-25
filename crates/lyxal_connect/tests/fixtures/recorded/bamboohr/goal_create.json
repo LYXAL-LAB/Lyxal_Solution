@@ -1,0 +1,128 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "employee_id": "exemple",
+    "title": "New Goal To update",
+    "description": "This should be fun!",
+    "due_date": "2025-12-17",
+    "percent_complete": 0,
+    "completion_date": "2026-01-15",
+    "shared_with_employee_ids": [
+      1234,
+      5678
+    ],
+    "milestones": [
+      {
+        "title": "Surprise, it is a milestone"
+      },
+      {
+        "title": "Now there are two of them!"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/performance/employees/exemple/goals",
+    "query": {},
+    "body_json": {
+      "title": "New Goal To update",
+      "description": "This should be fun!",
+      "dueDate": "2025-12-17",
+      "percentComplete": 0,
+      "completionDate": "2026-01-15",
+      "sharedWithEmployeeIds": [
+        1234,
+        5678
+      ],
+      "milestones": [
+        {
+          "title": "Surprise, it is a milestone"
+        },
+        {
+          "title": "Now there are two of them!"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "goal": {
+        "id": "4",
+        "title": "Complete Documentation Epic",
+        "description": "Document every endpoint for the goals API.",
+        "percentComplete": 78,
+        "alignsWithOptionId": "exemple",
+        "sharedWithEmployeeIds": [
+          1
+        ],
+        "dueDate": "2025-12-31",
+        "completionDate": "2025-12-17T10:30:00Z",
+        "lastChangedDateTime": "2025-12-17T10:30:00Z",
+        "status": "in_progress",
+        "milestones": [
+          {
+            "id": 2,
+            "employeeGoalId": 12,
+            "title": "Sell 15 Doohickeys",
+            "currentValue": "9.9",
+            "startValue": "7.01",
+            "endValue": "15",
+            "completedDateTime": "2025-04-10T15:36:38Z",
+            "lastUpdateDateTime": "2025-04-10T15:36:38Z",
+            "lastUpdateUserId": 24
+          }
+        ],
+        "actions": {
+          "canEditGoalProgressBar": true,
+          "canEditGoalMilestoneProgressBar": false
+        }
+      }
+    }
+  },
+  "output": {
+    "goal": {
+      "id": "4",
+      "title": "Complete Documentation Epic",
+      "description": "Document every endpoint for the goals API.",
+      "percentComplete": 78,
+      "alignsWithOptionId": "exemple",
+      "sharedWithEmployeeIds": [
+        1
+      ],
+      "dueDate": "2025-12-31",
+      "completionDate": "2025-12-17T10:30:00Z",
+      "lastChangedDateTime": "2025-12-17T10:30:00Z",
+      "status": "in_progress",
+      "milestones": [
+        {
+          "id": 2,
+          "employeeGoalId": 12,
+          "title": "Sell 15 Doohickeys",
+          "currentValue": "9.9",
+          "startValue": "7.01",
+          "endValue": "15",
+          "completedDateTime": "2025-04-10T15:36:38Z",
+          "lastUpdateDateTime": "2025-04-10T15:36:38Z",
+          "lastUpdateUserId": 24
+        }
+      ],
+      "actions": {
+        "canEditGoalProgressBar": true,
+        "canEditGoalMilestoneProgressBar": false
+      }
+    }
+  }
+}

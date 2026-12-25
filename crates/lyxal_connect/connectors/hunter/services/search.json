@@ -1,0 +1,1731 @@
+{
+  "operations": [
+    {
+      "id": "company_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des entreprises par critères",
+        "en": "Search companies by criteria"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "organization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "domain": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "domain": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "name": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 25
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "similar_to": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "domain": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "headquarters_location": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "include": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "continent": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Europe",
+                                                  "Asia",
+                                                  "North America",
+                                                  "Africa",
+                                                  "Antarctica",
+                                                  "South America",
+                                                  "Oceania"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "business_region": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "AMER",
+                                                  "EMEA",
+                                                  "APAC",
+                                                  "LATAM"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "country": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 2
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "state": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "county": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "city": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "continent": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "Europe",
+                                                  "Asia",
+                                                  "North America",
+                                                  "Africa",
+                                                  "Antarctica",
+                                                  "South America",
+                                                  "Oceania"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "business_region": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "AMER",
+                                                  "EMEA",
+                                                  "APAC",
+                                                  "LATAM"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "country": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 2
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "state": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "county": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "city": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "industry": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "include": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "headcount": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "1-10",
+                          "11-50",
+                          "51-200",
+                          "201-500",
+                          "501-1000",
+                          "1001-5000",
+                          "5001-10000",
+                          "10001+"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "company_type": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "include": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "educational",
+                                      "educational institution",
+                                      "government agency",
+                                      "non profit",
+                                      "partnership",
+                                      "privately held",
+                                      "public company",
+                                      "self employed",
+                                      "self owned",
+                                      "sole proprietorship"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "educational",
+                                      "educational institution",
+                                      "government agency",
+                                      "non profit",
+                                      "partnership",
+                                      "privately held",
+                                      "public company",
+                                      "self employed",
+                                      "self owned",
+                                      "sole proprietorship"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "year_founded": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "include": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "keywords": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "include": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "match": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "all",
+                                "any"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "technology": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "include": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "match": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "all",
+                                "any"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "funding": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "series": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "pre_seed",
+                                      "seed",
+                                      "pre_series_a",
+                                      "series_a",
+                                      "pre_series_b",
+                                      "series_b",
+                                      "pre_series_c",
+                                      "series_c+",
+                                      "other"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "from": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "to": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "date": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "from": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ]
+                                  },
+                                  "to": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "email",
+                                        "options": {
+                                          "max_length": 254
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "job_openings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "hiring": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "department": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      },
+                      "job_title": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "include": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "exclude": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 100
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "posted_date": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "last7d",
+                                "last30d",
+                                "last90d"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "open_roles": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "from": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "to": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "include_closed_roles": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "company_lists": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "exclude": {
+                        "pipeline": [
+                          {
+                            "rule": "array_integers"
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 100
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 10000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "discover"
+        ],
+        "body": {
+          "json": {
+            "query": "input.query",
+            "organization": "input.organization",
+            "similar_to": "input.similar_to",
+            "headquarters_location": "input.headquarters_location",
+            "industry": "input.industry",
+            "headcount": "input.headcount",
+            "company_type": "input.company_type",
+            "year_founded": "input.year_founded",
+            "keywords": "input.keywords",
+            "technology": "input.technology",
+            "funding": "input.funding",
+            "job_openings": "input.job_openings",
+            "company_lists": "input.company_lists",
+            "limit": "input.limit",
+            "offset": "input.offset"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "domain_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les domaines selon des critères",
+        "en": "Count the domains matching filters"
+      },
+      "input": {
+        "fields": {
+          "languages": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "technologies": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "technologies_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "or",
+                    "and"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "popularity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "has": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain-count"
+        ],
+        "query": {
+          "languages": "input.languages",
+          "technologies": "input.technologies",
+          "technologies_operator": "input.technologies_operator",
+          "categories": "input.categories",
+          "popularity": "input.popularity",
+          "has": "input.has"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "domain_email_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses trouvées pour un domaine (décompté)",
+        "en": "List the email addresses found for a domain"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "personal",
+                    "generic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "provenance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "found",
+                    "inferred"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "seniority": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "department": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "decision_maker": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "required_field": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "verification_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "job_titles": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "aggregations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domain-search"
+        ],
+        "query": {
+          "domain": "input.domain",
+          "company": "input.company",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "type": "input.type",
+          "provenance": "input.provenance",
+          "seniority": "input.seniority",
+          "department": "input.department",
+          "decision_maker": "input.decision_maker",
+          "required_field": "input.required_field",
+          "verification_status": "input.verification_status",
+          "job_titles": "input.job_titles",
+          "aggregations": "input.aggregations"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "total": "/meta/results",
+        "items": "/data/emails"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "domain_suggest",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher le domaine d'une entreprise par son nom",
+        "en": "Suggest domains for a company name"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "domains-suggestion"
+        ],
+        "query": {
+          "query": "input.query",
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "items"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les adresses connues d'un domaine",
+        "en": "Count the email addresses known for a domain"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "personal",
+                    "generic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-count"
+        ],
+        "query": {
+          "domain": "input.domain",
+          "company": "input.company",
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_find",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver l'adresse d'une personne (décompté)",
+        "en": "Find a person's email address"
+      },
+      "input": {
+        "fields": {
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "company": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "linkedin_handle": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_duration": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 3,
+                  "max_value": 20
+                }
+              }
+            ]
+          },
+          "verification_status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-finder"
+        ],
+        "query": {
+          "domain": "input.domain",
+          "company": "input.company",
+          "linkedin_handle": "input.linkedin_handle",
+          "first_name": "input.first_name",
+          "last_name": "input.last_name",
+          "full_name": "input.full_name",
+          "max_duration": "input.max_duration",
+          "verification_status": "input.verification_status"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_insight_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les signaux de remise d'une adresse",
+        "en": "Get deliverability signals of an email address"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-insight"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/id"
+      }
+    },
+    {
+      "id": "email_verify",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier une adresse électronique",
+        "en": "Verify an email address"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "email-verifier"
+        ],
+        "query": {
+          "email": "input.email"
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

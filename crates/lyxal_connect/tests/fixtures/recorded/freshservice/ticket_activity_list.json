@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "domain": "exemple"
+  },
+  "input": {
+    "id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/tickets/1/activities",
+    "query": {},
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "activities": [
+        {
+          "actor": {
+            "id": 1,
+            "name": "exemple"
+          },
+          "content": "exemple",
+          "sub_contents": [
+            "exemple"
+          ],
+          "created_at": "exemple"
+        }
+      ],
+      "next_page_url": "https://{domain}.freshservice.com/page-2"
+    }
+  },
+  "output": {
+    "activities": [
+      {
+        "actor": {
+          "id": 1,
+          "name": "exemple"
+        },
+        "content": "exemple",
+        "sub_contents": [
+          "exemple"
+        ],
+        "created_at": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://{domain}.freshservice.com/page-2"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "tally",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.tally.name",
+    "description": "connect.tally.description"
+  },
+  "categories": [
+    "forms"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.tally.so/api-reference/introduction",
+  "hosts": {
+    "exact": [
+      "api.tally.so"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.tally.so",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    },
+    {
+      "id": "forms",
+      "labels": {
+        "fr": "Formulaires",
+        "en": "Forms"
+      }
+    },
+    {
+      "id": "submissions",
+      "labels": {
+        "fr": "Réponses",
+        "en": "Submissions"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Mesures",
+        "en": "Analytics"
+      }
+    },
+    {
+      "id": "workspaces",
+      "labels": {
+        "fr": "Espaces de travail et dossiers",
+        "en": "Workspaces and folders"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "tally-signature",
+        "content": "body",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "event_id": "/eventId",
+      "event_type": "/eventType",
+      "labels": {
+        "name": "connect.tally.events"
+      }
+    }
+  ]
+}

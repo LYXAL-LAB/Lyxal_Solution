@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "employee_id": 1,
+    "page_size": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/employees/1/time-off/policies",
+    "query": {
+      "pageSize": "10"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 821,
+          "employeeId": 40341,
+          "policyId": 15,
+          "categoryId": 64,
+          "effectiveDate": "2022-05-02",
+          "endDate": "2026-01-15",
+          "createdAt": "2025-05-27T22:34:07Z",
+          "updatedAt": "2025-05-27T22:34:07Z",
+          "status": "ACTIVE"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 1,
+        "totalPages": 1,
+        "totalItems": 1000
+      },
+      "_links": {
+        "prev": {
+          "href": "exemple"
+        },
+        "next": {
+          "href": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "policies": [
+      {
+        "id": 821,
+        "employeeId": 40341,
+        "policyId": 15,
+        "categoryId": 64,
+        "effectiveDate": "2022-05-02",
+        "endDate": "2026-01-15",
+        "createdAt": "2025-05-27T22:34:07Z",
+        "updatedAt": "2025-05-27T22:34:07Z",
+        "status": "ACTIVE"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

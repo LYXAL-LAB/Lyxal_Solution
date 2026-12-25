@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "page_size": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/time-tracking/hour-entries",
+    "query": {
+      "pageSize": "10"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "totalItems": 1000,
+        "totalPages": 3,
+        "page": 1,
+        "pageSize": 50
+      },
+      "_links": {
+        "prev": {
+          "href": "exemple"
+        },
+        "next": {
+          "href": "exemple"
+        }
+      },
+      "data": [
+        {
+          "id": 101,
+          "employeeId": 40342,
+          "timesheetId": 9001,
+          "date": "2025-01-15",
+          "hours": 8,
+          "note": "exemple",
+          "projectId": 1,
+          "taskId": 1,
+          "createdAt": "2025-01-15T18:30:00Z",
+          "updatedAt": "2025-01-16T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "hour_entries": [
+      {
+        "id": 101,
+        "employeeId": 40342,
+        "timesheetId": 9001,
+        "date": "2025-01-15",
+        "hours": 8,
+        "note": "exemple",
+        "projectId": 1,
+        "taskId": 1,
+        "createdAt": "2025-01-15T18:30:00Z",
+        "updatedAt": "2025-01-16T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

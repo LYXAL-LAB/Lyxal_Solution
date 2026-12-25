@@ -1,0 +1,1445 @@
+{
+  "operations": [
+    {
+      "id": "goal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les objectifs d'une personne",
+        "en": "List Goals"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "status-inProgress",
+                    "status-completed",
+                    "status-closed",
+                    "status-all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals"
+        ],
+        "query": {
+          "filter": "input.filter"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/goals",
+        "key": "goals"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "goal_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un objectif",
+        "en": "Create Goal"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "due_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "completion_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "shared_with_employee_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "aligns_with_option_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "milestones": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "title": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 100
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "title": "input.title",
+            "description": "input.description",
+            "dueDate": "input.due_date",
+            "percentComplete": "input.percent_complete",
+            "completionDate": "input.completion_date",
+            "sharedWithEmployeeIds": "input.shared_with_employee_ids",
+            "alignsWithOptionId": "input.aligns_with_option_id",
+            "milestones": "input.milestones"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "goal_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un objectif",
+        "en": "Delete Goal"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals",
+          "input.goal_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "goal_close",
+      "effect": "write",
+      "labels": {
+        "fr": "Clore un objectif",
+        "en": "Close Goal"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals",
+          "input.goal_id",
+          "close"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "comment": "input.comment"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "goal_comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'un objectif",
+        "en": "List Goal Comments"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals",
+          "input.goal_id",
+          "comments"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "output": {
+        "pointer": "/comments",
+        "key": "comments"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "goal_comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Commenter un objectif",
+        "en": "Create Goal Comment"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals",
+          "input.goal_id",
+          "comments"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "text": "input.text"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "goal_progress_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier l'avancement d'un objectif",
+        "en": "Update Goal Progress"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "percent_complete": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "completion_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals",
+          "input.goal_id",
+          "progress"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "percentComplete": "input.percent_complete",
+            "completionDate": "input.completion_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "goal_reopen",
+      "effect": "write",
+      "labels": {
+        "fr": "Rouvrir un objectif",
+        "en": "Reopen Goal"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "goal_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\d+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "performance",
+          "employees",
+          "input.employee_id",
+          "goals",
+          "input.goal_id",
+          "reopen"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories de formation",
+        "en": "List Training Categories"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "category"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les formations suivies par une personne",
+        "en": "List Employee Training Records"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "record",
+          "employee",
+          "input.employee_id"
+        ],
+        "query": {
+          "type": "input.type"
+        },
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_record_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une formation suivie par une personne",
+        "en": "Create Employee Training Record"
+      },
+      "input": {
+        "fields": {
+          "employee_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "completed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cost": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ]
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "instructor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hours": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "credits": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "record",
+          "employee",
+          "input.employee_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "completed": "input.completed",
+            "cost": "input.cost",
+            "instructor": "input.instructor",
+            "hours": "input.hours",
+            "credits": "input.credits",
+            "notes": "input.notes",
+            "type": "input.type"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_record_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une formation suivie",
+        "en": "Update Employee Training Record"
+      },
+      "input": {
+        "fields": {
+          "employee_training_record_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "completed": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cost": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ]
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "instructor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "hours": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "credits": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "record",
+          "input.employee_training_record_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "completed": "input.completed",
+            "cost": "input.cost",
+            "instructor": "input.instructor",
+            "hours": "input.hours",
+            "credits": "input.credits",
+            "notes": "input.notes"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_record_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une formation suivie",
+        "en": "Delete Employee Training Record"
+      },
+      "input": {
+        "fields": {
+          "employee_training_record_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "record",
+          "input.employee_training_record_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de formation",
+        "en": "List Training Types"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "type"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_type_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un type de formation",
+        "en": "Create Training Type"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "renewable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "due_from_hire_date": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "link_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_employees_to_mark_complete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "type"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "frequency": "input.frequency",
+            "renewable": "input.renewable",
+            "category": "input.category",
+            "required": "input.required",
+            "dueFromHireDate": "input.due_from_hire_date",
+            "linkUrl": "input.link_url",
+            "description": "input.description",
+            "allowEmployeesToMarkComplete": "input.allow_employees_to_mark_complete"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_type_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un type de formation",
+        "en": "Update Training Type"
+      },
+      "input": {
+        "fields": {
+          "training_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "frequency": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "renewable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "required": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "due_from_hire_date": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "link_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allow_employees_to_mark_complete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "type",
+          "input.training_type_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "frequency": "input.frequency",
+            "renewable": "input.renewable",
+            "category": "input.category",
+            "required": "input.required",
+            "dueFromHireDate": "input.due_from_hire_date",
+            "linkUrl": "input.link_url",
+            "description": "input.description",
+            "allowEmployeesToMarkComplete": "input.allow_employees_to_mark_complete"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "training_type_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un type de formation",
+        "en": "Delete Training Type"
+      },
+      "input": {
+        "fields": {
+          "training_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v1",
+          "training",
+          "type",
+          "input.training_type_id"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

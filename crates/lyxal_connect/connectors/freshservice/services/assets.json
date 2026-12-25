@@ -1,0 +1,1850 @@
+{
+  "operations": [
+    {
+      "id": "asset_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'équipement",
+        "en": "List asset types"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "asset_types"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/asset_types",
+        "key": "asset_types"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_type_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un type d'équipement",
+        "en": "Read an asset type"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "asset_types",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_type_field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs d'un type d'équipement",
+        "en": "List asset type fields"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "asset_types",
+          "input.id",
+          "fields"
+        ]
+      },
+      "output": {
+        "pointer": "/asset_type_fields",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister ou chercher des équipements",
+        "en": "List assets"
+      },
+      "input": {
+        "fields": {
+          "trashed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "assets"
+        ],
+        "query": {
+          "trashed": "input.trashed",
+          "order_by": "input.order_by",
+          "order_type": "input.order_type",
+          "workspace_id": "input.workspace_id",
+          "per_page": "input.per_page",
+          "search": "input.search",
+          "filter": "input.filter"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/assets",
+        "key": "assets"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un équipement",
+        "en": "Create an asset"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "type_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "asset_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "impact": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "usage_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "permanent",
+                    "loaner"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "department_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "assigned_on": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_of_life": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "assets"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "asset_type_id": "input.asset_type_id",
+            "type_fields": "input.type_fields",
+            "asset_tag": "input.asset_tag",
+            "description": "input.description",
+            "impact": "input.impact",
+            "usage_type": "input.usage_type",
+            "user_id": "input.user_id",
+            "user_email": "input.user_email",
+            "agent_id": "input.agent_id",
+            "group_id": "input.group_id",
+            "department_id": "input.department_id",
+            "location_id": "input.location_id",
+            "assigned_on": "input.assigned_on",
+            "end_of_life": "input.end_of_life",
+            "workspace_id": "input.workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un équipement",
+        "en": "Read an asset"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un équipement",
+        "en": "Update an asset"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "asset_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type_fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "asset_tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "impact": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "low",
+                    "medium",
+                    "high"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "usage_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "permanent",
+                    "loaner"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "department_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "assigned_on": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_of_life": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "asset_type_id": "input.asset_type_id",
+            "type_fields": "input.type_fields",
+            "asset_tag": "input.asset_tag",
+            "description": "input.description",
+            "impact": "input.impact",
+            "usage_type": "input.usage_type",
+            "user_id": "input.user_id",
+            "user_email": "input.user_email",
+            "agent_id": "input.agent_id",
+            "group_id": "input.group_id",
+            "department_id": "input.department_id",
+            "location_id": "input.location_id",
+            "assigned_on": "input.assigned_on",
+            "end_of_life": "input.end_of_life",
+            "workspace_id": "input.workspace_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre un équipement à la corbeille",
+        "en": "Delete an asset"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_component_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les composants d'un équipement",
+        "en": "List asset components"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id",
+          "components"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/components",
+        "key": "components"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_contract_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contrats liés à un équipement",
+        "en": "List asset contracts"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id",
+          "contracts"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/contracts",
+        "key": "contracts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer un équipement vers un autre espace de travail",
+        "en": "Move an asset"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "workspace_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id",
+          "move_workspace"
+        ],
+        "body": {
+          "json": {
+            "workspace_id": "input.workspace_id",
+            "agent_id": "input.agent_id",
+            "group_id": "input.group_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "attachment_url",
+          "canonical_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_relationship_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les relations d'un équipement",
+        "en": "List asset relationships"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id",
+          "relationships"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/relationships",
+        "key": "relationships"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes liées à un équipement",
+        "en": "List asset requests"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id",
+          "requests"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/requests",
+        "key": "requests",
+        "redact": [
+          "attachment_url",
+          "canonical_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "asset_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Rétablir un équipement supprimé",
+        "en": "Restore an asset"
+      },
+      "input": {
+        "fields": {
+          "display_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "assets",
+          "input.display_id",
+          "restore"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles d'équipement",
+        "en": "List products"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "products"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/products",
+        "key": "products",
+        "redact": [
+          "description"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle d'équipement",
+        "en": "Create a product"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "asset_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "manufacturer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "In Production",
+                    "In Pipeline",
+                    "Retired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "mode_of_procurement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Buy",
+                    "Lease",
+                    "Both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "depreciation_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "products"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "asset_type_id": "input.asset_type_id",
+            "manufacturer": "input.manufacturer",
+            "status": "input.status",
+            "mode_of_procurement": "input.mode_of_procurement",
+            "depreciation_type_id": "input.depreciation_type_id",
+            "description": "input.description"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "description"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle d'équipement",
+        "en": "Read a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "products",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "description"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un modèle d'équipement",
+        "en": "Update a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "asset_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "manufacturer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "In Production",
+                    "In Pipeline",
+                    "Retired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "mode_of_procurement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Buy",
+                    "Lease",
+                    "Both"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "depreciation_type_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "products",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "asset_type_id": "input.asset_type_id",
+            "manufacturer": "input.manufacturer",
+            "status": "input.status",
+            "mode_of_procurement": "input.mode_of_procurement",
+            "depreciation_type_id": "input.depreciation_type_id",
+            "description": "input.description"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "description"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un modèle d'équipement",
+        "en": "Delete a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "relationship_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de relation entre équipements",
+        "en": "List relationship types"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "relationship_types"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/relationship_types",
+        "key": "relationship_types"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "vendor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fournisseurs",
+        "en": "List vendors"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "vendors"
+        ],
+        "query": {
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/vendors",
+        "key": "vendors"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "vendor_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un fournisseur",
+        "en": "Create a vendor"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "primary_contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "line1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ]
+                      },
+                      "zipcode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "v2",
+          "vendors"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "primary_contact_id": "input.primary_contact_id",
+            "address": "input.address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "vendor_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fournisseur",
+        "en": "Read a vendor"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v2",
+          "vendors",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "vendor_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un fournisseur",
+        "en": "Update a vendor"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              }
+            ]
+          },
+          "primary_contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "line1": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "state": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ]
+                      },
+                      "zipcode": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "v2",
+          "vendors",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "primary_contact_id": "input.primary_contact_id",
+            "address": "input.address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "vendor_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un fournisseur",
+        "en": "Delete a vendor"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "v2",
+          "vendors",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

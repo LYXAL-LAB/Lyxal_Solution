@@ -1,0 +1,100 @@
+{
+  "id": "bamboohr",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.bamboohr.name",
+    "description": "connect.bamboohr.description"
+  },
+  "categories": [
+    "hr"
+  ],
+  "stability": "beta",
+  "documentation": "https://documentation.bamboohr.com/reference",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "bamboohr.com"
+    ]
+  },
+  "base_url": "https://{company}.bamboohr.com",
+  "address_labels": {
+    "company": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Personnes",
+        "en": "Employees"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Entreprise et référentiels",
+        "en": "Company and reference data"
+      }
+    },
+    {
+      "id": "time_off",
+      "labels": {
+        "fr": "Absences",
+        "en": "Time off"
+      }
+    },
+    {
+      "id": "time_tracking",
+      "labels": {
+        "fr": "Temps passés",
+        "en": "Time tracking"
+      }
+    },
+    {
+      "id": "goals",
+      "labels": {
+        "fr": "Objectifs et formations",
+        "en": "Goals and training"
+      }
+    },
+    {
+      "id": "recruiting",
+      "labels": {
+        "fr": "Recrutement",
+        "en": "Applicant tracking"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte connecté",
+        "en": "Connected account"
+      }
+    }
+  ]
+}

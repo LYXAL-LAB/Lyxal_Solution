@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "email": "client@exemple.test"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/combined/find",
+    "query": {
+      "email": "client@exemple.test"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "id": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

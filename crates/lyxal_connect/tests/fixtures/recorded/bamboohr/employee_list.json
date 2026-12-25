@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "fields": "workEmail",
+    "status": "active",
+    "limit": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/employees",
+    "query": {
+      "fields": "workEmail",
+      "filter[status]": "active",
+      "page[limit]": "2"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "employeeId": "42",
+          "firstName": "Personne",
+          "lastName": "Exemple",
+          "preferredName": null,
+          "jobTitleName": "Comptable",
+          "status": "active",
+          "workEmail": "client@exemple.test",
+          "_restrictedFields": [],
+          "photoUrl": "https://exemple.test/photo",
+          "ssn": "exemple",
+          "payRate": "exemple"
+        }
+      ],
+      "meta": {
+        "total": 1,
+        "page": {
+          "nextCursor": null,
+          "prevCursor": null
+        }
+      },
+      "_links": {}
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "employeeId": "42",
+        "firstName": "Personne",
+        "lastName": "Exemple",
+        "preferredName": null,
+        "jobTitleName": "Comptable",
+        "status": "active",
+        "workEmail": "client@exemple.test",
+        "_restrictedFields": []
+      }
+    ]
+  }
+}

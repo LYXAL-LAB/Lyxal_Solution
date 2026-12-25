@@ -1,0 +1,198 @@
+{
+  "operations": [
+    {
+      "id": "team_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres des équipes",
+        "en": "List team members"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "team_members"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "team": "input.team"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "team_members"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "List teams"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "teams"
+        ],
+        "query": {
+          "cursor": "input.cursor"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes du compte et leurs droits",
+        "en": "List users and their permissions"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "team": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "deactivated",
+                    "invited"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "settings_access": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "team_admin",
+                    "account_admin"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "team": "input.team",
+          "status": "input.status",
+          "settings_access": "input.settings_access"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "users"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

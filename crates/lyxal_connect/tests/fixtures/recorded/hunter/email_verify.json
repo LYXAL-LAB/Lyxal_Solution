@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "email": "client@exemple.test"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/email-verifier",
+    "query": {
+      "email": "client@exemple.test"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "status": "valid",
+        "score": 95,
+        "email": "client@exemple.test"
+      },
+      "meta": {
+        "params": {
+          "email": "client@exemple.test"
+        }
+      }
+    }
+  },
+  "output": {
+    "status": "valid",
+    "score": 95,
+    "email": "client@exemple.test"
+  }
+}

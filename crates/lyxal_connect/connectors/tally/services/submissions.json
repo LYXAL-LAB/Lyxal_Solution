@@ -1,0 +1,247 @@
+{
+  "operations": [
+    {
+      "id": "form_submission_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les réponses à un formulaire",
+        "en": "List form submissions"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "completed",
+                    "partial"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "after_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "submissions"
+        ],
+        "query": {
+          "page": "input.page",
+          "filter": "input.filter",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "afterId": "input.after_id",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "has_more": "/hasMore"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/submissions",
+        "key": "submissions",
+        "redact": [
+          "/**/answer/*/url",
+          "formattedAnswer",
+          "pdfUrl",
+          "previewUrl"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_submission_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une réponse à un formulaire",
+        "en": "Retrieve a form submission"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "submissions",
+          "input.submission_id"
+        ],
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/answer/*/url",
+          "formattedAnswer",
+          "pdfUrl",
+          "previewUrl"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_submission_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une réponse à un formulaire",
+        "en": "Delete a form submission"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "submission_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "forms",
+          "input.form_id",
+          "submissions",
+          "input.submission_id"
+        ],
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

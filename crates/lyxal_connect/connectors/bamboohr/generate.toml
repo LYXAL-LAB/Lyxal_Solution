@@ -1,0 +1,916 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur bamboohr (lot C11 b ; plan
+# §17.39). API de BambooHR (personnes, absences, temps, objectifs, formations, candidatures),
+# générée depuis la description OpenAPI de sa documentation, non recopiée ici, puis relue (plan
+# §6.3). Pour la relire : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/bamboohr --spec <fichier>
+#
+# Périmètre ([scope]) : ni paie, ni numéros d'identité, ni papiers, ni personnes à charge, ni
+# fichiers, ni rapports ou jeux de données libres (qui rendent tout champ demandé).
+#
+# Aucun déclencheur : BambooHR signe le corps suivi de l'horodatage, forme que la vérification hmac
+# ne compose pas (besoin signalé, ROADMAP).
+#
+# Opérations écrites à la main : essai et « qui suis-je » (functions/bamboohr.surql) ; lectures des
+# personnes, dont les champs demandés sont pris dans une liste fermée (services/people.json)
+keep = ["user_whoami", "employee_list", "employee_get", "employee_table_row_list", "employee_table_changed_list"]
+
+[connector]
+id = "bamboohr"
+version = "0.1.0"
+stability = "beta"
+categories = ["hr"]
+documentation = "https://documentation.bamboohr.com/reference"
+base_url = "https://{company}.bamboohr.com"
+host_suffixes = ["bamboohr.com"]
+
+[source]
+download = "https://openapi.bamboohr.io/main/latest/docs/openapi/public-openapi.yaml"
+suffix = ".yaml"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Clé d'API de la personne en nom d'utilisateur, « x » en mot de passe, en Basic
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Aucune limite chiffrée dans la description : débit prudent
+[rate_limit]
+per_second = 2
+level = "connection"
+
+[errors]
+style = "http_status"
+
+# BambooHR rend du XML sans cet en-tête sur ses opérations anciennes
+[headers]
+accept = "application/json"
+
+[test]
+operation = "user_whoami"
+
+[whoami]
+operation = "user_whoami"
+
+[scope]
+reason = "hors du périmètre retenu au lot C11 b (paie, avantages, papiers, fichiers, rapports libres, réglages et administration : ROADMAP)"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees'
+keep = false
+reason = "écrite à la main (employee_list) : champs professionnels seulement"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees/\{id\}'
+keep = false
+reason = "écrite à la main (employee_get) : champs professionnels seulement"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees/\{id\}/tables/\{table\}'
+keep = false
+reason = "écrite à la main (employee_table_row_list) : tables du poste et du statut seulement"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees/changed/tables/\{table\}'
+keep = false
+reason = "écrite à la main (employee_table_changed_list) : tables du poste et du statut seulement"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1_1/employees/\{id\}/tables/\{table\}'
+keep = false
+reason = "écrit dans toute table d'une personne, dont la paie, les papiers d'identité et les cartes"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1_1/employees/\{id\}/tables/\{table\}/\{rowId\}'
+keep = false
+reason = "écrit dans toute table d'une personne, dont la paie, les papiers d'identité et les cartes"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/employees/\{id\}/tables/\{table\}/\{rowId\}'
+keep = false
+reason = "écrit dans toute table d'une personne, dont la paie, les papiers d'identité et les cartes"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/webhooks'
+keep = false
+reason = "rend la clé privée du webhook ; signature du corps suivi de l'horodatage, que les points d'arrivée ne vérifient pas"
+
+[[scope.rules]]
+methods = ["PUT"]
+path = '/api/v1/webhooks/\{id\}'
+keep = false
+reason = "rend la clé privée du webhook ; signature du corps suivi de l'horodatage, que les points d'arrivée ne vérifient pas"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/company'
+keep = false
+reason = "ouverte aux seuls jetons OAuth, moyen non offert"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/hris/org/locations'
+keep = false
+reason = "ouverte aux seuls jetons OAuth, moyen non offert"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/hris/org/locations/\{id\}'
+keep = false
+reason = "ouverte aux seuls jetons OAuth, moyen non offert"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-tracking/projects'
+keep = false
+reason = "ouverte aux seuls jetons OAuth, moyen non offert"
+
+[[scope.rules]]
+methods = ["PUT"]
+path = '/api/v1_1/performance/employees/\{employeeId\}/goals/\{goalId\}'
+keep = false
+reason = "ouverte aux seuls jetons OAuth, moyen non offert"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/community/recognition/settings/celebrations/\{celebrationType\}/template-images/\{fileId\}/download-url'
+keep = false
+reason = "rend une adresse de téléchargement"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/company_information'
+service = "people"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/employees'
+service = "people"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/employees/\{id\}'
+service = "people"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees/directory'
+service = "people"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees/changed'
+service = "people"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/countries/options'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/provinces/\{countryId\}'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/users'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/fields'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/lists'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/tables'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/holidays'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/holidays/\{id\}'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/calendar-events'
+service = "settings"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-off/requests'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-off/requests'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-off/requests/\{id\}'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["PATCH"]
+path = '/api/v1/time-off/requests/\{id\}'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-off/requests/\{id\}/approvals'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-off/requests/\{id\}/denials'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-off/requests/\{id\}/cancellations'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-off/requests/\{id\}/comments'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-off/requests/\{id\}/comments'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-off/policies'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-off/policies/\{id\}'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees/\{employeeId\}/time-off/policies'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/employees/\{employeeId\}/time_off/calculator'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/meta/time_off/types'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/whos-out'
+service = "time_off"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/employees'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/projects'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/projects/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["PATCH"]
+path = '/api/v1/time-tracking/projects/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/time-tracking/projects/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/projects/\{projectId\}/tasks'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-tracking/projects/\{projectId\}/tasks'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/tasks/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["PATCH"]
+path = '/api/v1/time-tracking/tasks/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/time-tracking/tasks/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/clock-entries'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-tracking/clock-entries'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/clock-entries/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["PATCH"]
+path = '/api/v1/time-tracking/clock-entries/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/time-tracking/clock-entries/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-tracking/clock-ins'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-tracking/clock-outs'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/hour-entries'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/time-tracking/hour-entries'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/hour-entries/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["PATCH"]
+path = '/api/v1/time-tracking/hour-entries/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/time-tracking/hour-entries/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/timesheets'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/time-tracking/timesheets/\{id\}'
+service = "time_tracking"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals'
+service = "goals"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals'
+service = "goals"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals/\{goalId\}'
+service = "goals"
+
+[[scope.rules]]
+methods = ["PUT"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals/\{goalId\}/progress'
+service = "goals"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals/\{goalId\}/close'
+service = "goals"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals/\{goalId\}/reopen'
+service = "goals"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals/\{goalId\}/comments'
+service = "goals"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/performance/employees/\{employeeId\}/goals/\{goalId\}/comments'
+service = "goals"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/training/type'
+service = "goals"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/training/type'
+service = "goals"
+
+[[scope.rules]]
+methods = ["PUT"]
+path = '/api/v1/training/type/\{trainingTypeId\}'
+service = "goals"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/training/type/\{trainingTypeId\}'
+service = "goals"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/training/category'
+service = "goals"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/training/record/employee/\{employeeId\}'
+service = "goals"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/training/record/employee/\{employeeId\}'
+service = "goals"
+
+[[scope.rules]]
+methods = ["PUT"]
+path = '/api/v1/training/record/\{employeeTrainingRecordId\}'
+service = "goals"
+
+[[scope.rules]]
+methods = ["DELETE"]
+path = '/api/v1/training/record/\{employeeTrainingRecordId\}'
+service = "goals"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/applicant_tracking/jobs'
+service = "recruiting"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/applicant_tracking/statuses'
+service = "recruiting"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/applicant_tracking/applications'
+service = "recruiting"
+
+[[scope.rules]]
+methods = ["GET"]
+path = '/api/v1/applicant_tracking/applications/\{applicationId\}'
+service = "recruiting"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/applicant_tracking/applications/\{applicationId\}/comments'
+service = "recruiting"
+
+[[scope.rules]]
+methods = ["POST"]
+path = '/api/v1/applicant_tracking/applications/\{applicationId\}/status'
+service = "recruiting"
+
+[services.labels.people]
+fr = "Personnes"
+en = "Employees"
+
+[services.labels.settings]
+fr = "Entreprise et référentiels"
+en = "Company and reference data"
+
+[services.labels.time_off]
+fr = "Absences"
+en = "Time off"
+
+[services.labels.time_tracking]
+fr = "Temps passés"
+en = "Time tracking"
+
+[services.labels.goals]
+fr = "Objectifs et formations"
+en = "Goals and training"
+
+[services.labels.recruiting]
+fr = "Recrutement"
+en = "Applicant tracking"
+
+# Portées OAuth de la description, sans objet pour une clé d'API, seul moyen offert
+[scopes]
+"DELETE /api/v1/performance/employees/{employeeId}/goals/{goalId}" = []
+"DELETE /api/v1/time-tracking/clock-entries/{id}" = []
+"DELETE /api/v1/time-tracking/hour-entries/{id}" = []
+"DELETE /api/v1/time-tracking/projects/{id}" = []
+"DELETE /api/v1/time-tracking/tasks/{id}" = []
+"DELETE /api/v1/training/record/{employeeTrainingRecordId}" = []
+"DELETE /api/v1/training/type/{trainingTypeId}" = []
+"GET /api/v1/applicant_tracking/applications" = []
+"GET /api/v1/applicant_tracking/applications/{applicationId}" = []
+"GET /api/v1/applicant_tracking/jobs" = []
+"GET /api/v1/applicant_tracking/statuses" = []
+"GET /api/v1/calendar-events" = []
+"GET /api/v1/company_information" = []
+"GET /api/v1/employees/changed" = []
+"GET /api/v1/employees/directory" = []
+"GET /api/v1/employees/{employeeId}/time-off/policies" = []
+"GET /api/v1/employees/{employeeId}/time_off/calculator" = []
+"GET /api/v1/holidays" = []
+"GET /api/v1/holidays/{id}" = []
+"GET /api/v1/meta/countries/options" = []
+"GET /api/v1/meta/fields" = []
+"GET /api/v1/meta/lists" = []
+"GET /api/v1/meta/provinces/{countryId}" = []
+"GET /api/v1/meta/tables" = []
+"GET /api/v1/meta/time_off/types" = []
+"GET /api/v1/meta/users" = []
+"GET /api/v1/performance/employees/{employeeId}/goals" = []
+"GET /api/v1/performance/employees/{employeeId}/goals/{goalId}/comments" = []
+"GET /api/v1/time-off/policies" = []
+"GET /api/v1/time-off/policies/{id}" = []
+"GET /api/v1/time-off/requests" = []
+"GET /api/v1/time-off/requests/{id}" = []
+"GET /api/v1/time-off/requests/{id}/comments" = []
+"GET /api/v1/time-tracking/clock-entries" = []
+"GET /api/v1/time-tracking/clock-entries/{id}" = []
+"GET /api/v1/time-tracking/employees" = []
+"GET /api/v1/time-tracking/hour-entries" = []
+"GET /api/v1/time-tracking/hour-entries/{id}" = []
+"GET /api/v1/time-tracking/projects" = []
+"GET /api/v1/time-tracking/projects/{id}" = []
+"GET /api/v1/time-tracking/projects/{projectId}/tasks" = []
+"GET /api/v1/time-tracking/tasks/{id}" = []
+"GET /api/v1/time-tracking/timesheets" = []
+"GET /api/v1/time-tracking/timesheets/{id}" = []
+"GET /api/v1/training/category" = []
+"GET /api/v1/training/record/employee/{employeeId}" = []
+"GET /api/v1/training/type" = []
+"GET /api/v1/whos-out" = []
+"PATCH /api/v1/time-off/requests/{id}" = []
+"PATCH /api/v1/time-tracking/clock-entries/{id}" = []
+"PATCH /api/v1/time-tracking/hour-entries/{id}" = []
+"PATCH /api/v1/time-tracking/projects/{id}" = []
+"PATCH /api/v1/time-tracking/tasks/{id}" = []
+"POST /api/v1/applicant_tracking/applications/{applicationId}/comments" = []
+"POST /api/v1/applicant_tracking/applications/{applicationId}/status" = []
+"POST /api/v1/employees" = []
+"POST /api/v1/employees/{id}" = []
+"POST /api/v1/performance/employees/{employeeId}/goals" = []
+"POST /api/v1/performance/employees/{employeeId}/goals/{goalId}/close" = []
+"POST /api/v1/performance/employees/{employeeId}/goals/{goalId}/comments" = []
+"POST /api/v1/performance/employees/{employeeId}/goals/{goalId}/reopen" = []
+"POST /api/v1/time-off/requests" = []
+"POST /api/v1/time-off/requests/{id}/approvals" = []
+"POST /api/v1/time-off/requests/{id}/cancellations" = []
+"POST /api/v1/time-off/requests/{id}/comments" = []
+"POST /api/v1/time-off/requests/{id}/denials" = []
+"POST /api/v1/time-tracking/clock-entries" = []
+"POST /api/v1/time-tracking/clock-ins" = []
+"POST /api/v1/time-tracking/clock-outs" = []
+"POST /api/v1/time-tracking/hour-entries" = []
+"POST /api/v1/time-tracking/projects/{projectId}/tasks" = []
+"POST /api/v1/training/record/employee/{employeeId}" = []
+"POST /api/v1/training/type" = []
+"PUT /api/v1/performance/employees/{employeeId}/goals/{goalId}/progress" = []
+"PUT /api/v1/training/record/{employeeTrainingRecordId}" = []
+"PUT /api/v1/training/type/{trainingTypeId}" = []
+
+# Pages comptées depuis 1, jusqu'au total rendu ; candidatures, à la taille de page non
+# documentée (size = 1) : jusqu'à une page vide
+[pagination.operations]
+application_list = { style = "page_number", param = "page", size = 1, items = "/applications" }
+calendar_event_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+clock_entry_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+employee_time_off_policy_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+holiday_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+hour_entry_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+project_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+task_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+time_off_policy_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+time_off_request_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+time_tracking_employee_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+timesheet_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+whos_out_list = { style = "page_number", param = "page", size = "input.page_size", total = "/meta/totalItems" }
+goal_list = { style = "none" }
+goal_comment_list = { style = "none" }
+time_off_request_comment_list = { style = "none" }
+
+[inputs]
+headers_omitted = ["AcceptHeaderParameter"]
+# Transitions possibles d'une demande et fiches jointes à une liste (photos à adresse signée)
+query_omitted = ["returnActions", "includePersons"]
+# Téléphones et pays tels que l'entreprise les écrit
+plain = ["mobilePhone", "homePhone", "workPhone", "country"]
+
+# Paie, jamais écrite par ce connecteur
+[inputs.body_omitted]
+"POST /api/v1/employees/{id}" = ["payRate", "payType"]
+
+# Taille de page demandée quand elle n'est pas donnée : le total ne se compare qu'avec elle
+[inputs.defaults.calendar_event_list]
+page_size = 100
+
+[inputs.defaults.clock_entry_list]
+page_size = 50
+
+[inputs.defaults.employee_time_off_policy_list]
+page_size = 100
+
+[inputs.defaults.holiday_list]
+page_size = 100
+
+[inputs.defaults.hour_entry_list]
+page_size = 50
+
+[inputs.defaults.project_list]
+page_size = 100
+
+[inputs.defaults.task_list]
+page_size = 100
+
+[inputs.defaults.time_off_policy_list]
+page_size = 100
+
+[inputs.defaults.time_off_request_list]
+page_size = 100
+
+[inputs.defaults.time_tracking_employee_list]
+page_size = 100
+
+[inputs.defaults.timesheet_list]
+page_size = 50
+
+[inputs.defaults.whos_out_list]
+page_size = 100
+
+# Écritures qui changent la fiche d'une personne ou décident pour elle
+[writes]
+sensitive = ["employee_create", "employee_update", "time_off_request_approve", "time_off_request_deny", "time_off_request_cancel", "application_status_update"]
+
+# Photos à adresse signée ; paie et numéros d'identité ; fichiers joints d'une candidature
+[secrets]
+redact = ["photoUrl", "payPeriod", "payRate", "payType", "avatar", "desiredSalary", "fileUrl"]
+
+# Annuaire : colonnes choisies par l'entreprise, photos comprises
+[secrets.operations]
+employee_directory_get = ["photoUrl"]
+
+[cases]
+auth = "basic"
+config = { company = "exemple" }
+
+# Exemples de la description écrits en textes : valeurs aux types que son schéma déclare
+[cases.input.training_record_create]
+hours = 16
+credits = 4
+type = 4
+
+[cases.input.training_record_update]
+hours = 16
+credits = 4
+
+[cases.input.training_type_create]
+frequency = 12
+renewable = true
+category = { id = 3 }
+required = false
+due_from_hire_date = 30
+
+[cases.input.training_type_update]
+frequency = 12
+renewable = true
+category = { id = 3 }
+required = false
+due_from_hire_date = 30
+
+# Taille de page des cas : la plus petite que BambooHR admet
+[cases.input.calendar_event_list]
+page_size = 10
+
+[cases.input.clock_entry_list]
+page_size = 10
+
+[cases.input.employee_time_off_policy_list]
+page_size = 10
+
+[cases.input.hour_entry_list]
+page_size = 10
+
+[cases.input.time_off_policy_list]
+page_size = 10
+
+[cases.input.time_tracking_employee_list]
+page_size = 10
+
+[cases.input.whos_out_list]
+page_size = 10
+
+[labels_fr]
+application_comment_create = "Commenter une candidature"
+application_get = "Lire une candidature"
+application_list = "Lister les candidatures"
+application_status_list = "Lister les statuts de candidature"
+application_status_update = "Changer le statut d'une candidature"
+calendar_event_list = "Lister les événements du calendrier de l'entreprise"
+clock_entry_create = "Créer un pointage"
+clock_entry_delete = "Supprimer un pointage"
+clock_entry_get = "Lire un pointage"
+clock_entry_list = "Lister les pointages"
+clock_entry_update = "Modifier un pointage"
+clock_in = "Pointer l'arrivée d'une personne"
+clock_out = "Pointer le départ d'une personne"
+company_get = "Lire la fiche de l'entreprise"
+country_list = "Lister les pays"
+employee_changed_list = "Lister les personnes changées depuis une date"
+employee_create = "Créer la fiche d'une personne"
+employee_directory_get = "Lire l'annuaire publié de l'entreprise"
+employee_time_off_policy_list = "Lister les règles d'absence d'une personne"
+employee_update = "Modifier la fiche d'une personne"
+field_list = "Lister les champs des fiches"
+goal_close = "Clore un objectif"
+goal_comment_create = "Commenter un objectif"
+goal_comment_list = "Lister les commentaires d'un objectif"
+goal_create = "Créer un objectif"
+goal_delete = "Supprimer un objectif"
+goal_list = "Lister les objectifs d'une personne"
+goal_progress_update = "Modifier l'avancement d'un objectif"
+goal_reopen = "Rouvrir un objectif"
+holiday_get = "Lire un jour chômé"
+holiday_list = "Lister les jours chômés"
+hour_entry_create = "Saisir des heures"
+hour_entry_delete = "Supprimer une saisie d'heures"
+hour_entry_get = "Lire une saisie d'heures"
+hour_entry_list = "Lister les heures saisies"
+hour_entry_update = "Modifier une saisie d'heures"
+job_list = "Lister les offres d'emploi"
+list_field_list = "Lister les listes de valeurs et leurs options"
+project_delete = "Supprimer un projet"
+project_get = "Lire un projet"
+project_list = "Lister les projets"
+project_update = "Modifier un projet"
+province_list = "Lister les régions d'un pays"
+table_list = "Lister les tables des fiches et leurs champs"
+task_create = "Créer une tâche dans un projet"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches d'un projet"
+task_update = "Modifier une tâche"
+time_off_balance_list = "Lire les soldes d'absence d'une personne"
+time_off_policy_get = "Lire une règle d'absence"
+time_off_policy_list = "Lister les règles d'absence"
+time_off_request_approve = "Accepter une demande d'absence"
+time_off_request_cancel = "Annuler une demande d'absence"
+time_off_request_comment_create = "Commenter une demande d'absence"
+time_off_request_comment_list = "Lister les commentaires d'une demande d'absence"
+time_off_request_create = "Créer une demande d'absence"
+time_off_request_deny = "Refuser une demande d'absence"
+time_off_request_get = "Lire une demande d'absence"
+time_off_request_list = "Lister les demandes d'absence"
+time_off_request_update = "Modifier une demande d'absence"
+time_off_type_list = "Lister les types d'absence"
+time_tracking_employee_list = "Lister les personnes suivies en temps"
+timesheet_get = "Lire une feuille de temps"
+timesheet_list = "Lister les feuilles de temps"
+training_category_list = "Lister les catégories de formation"
+training_record_create = "Ajouter une formation suivie par une personne"
+training_record_delete = "Supprimer une formation suivie"
+training_record_list = "Lister les formations suivies par une personne"
+training_record_update = "Modifier une formation suivie"
+training_type_create = "Créer un type de formation"
+training_type_delete = "Supprimer un type de formation"
+training_type_list = "Lister les types de formation"
+training_type_update = "Modifier un type de formation"
+user_list = "Lister les comptes d'utilisateur"
+whos_out_list = "Lister les personnes absentes sur une période"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/v1/performance/employees/{employeeId}/goals/{goalId}" = "goal_delete"
+"DELETE /api/v1/time-tracking/clock-entries/{id}" = "clock_entry_delete"
+"DELETE /api/v1/time-tracking/hour-entries/{id}" = "hour_entry_delete"
+"DELETE /api/v1/time-tracking/projects/{id}" = "project_delete"
+"DELETE /api/v1/time-tracking/tasks/{id}" = "task_delete"
+"DELETE /api/v1/training/record/{employeeTrainingRecordId}" = "training_record_delete"
+"DELETE /api/v1/training/type/{trainingTypeId}" = "training_type_delete"
+"GET /api/v1/applicant_tracking/applications" = "application_list"
+"GET /api/v1/applicant_tracking/applications/{applicationId}" = "application_get"
+"GET /api/v1/applicant_tracking/jobs" = "job_list"
+"GET /api/v1/applicant_tracking/statuses" = "application_status_list"
+"GET /api/v1/calendar-events" = "calendar_event_list"
+"GET /api/v1/company_information" = "company_get"
+"GET /api/v1/employees/changed" = "employee_changed_list"
+"GET /api/v1/employees/directory" = "employee_directory_get"
+"GET /api/v1/employees/{employeeId}/time-off/policies" = "employee_time_off_policy_list"
+"GET /api/v1/employees/{employeeId}/time_off/calculator" = "time_off_balance_list"
+"GET /api/v1/holidays" = "holiday_list"
+"GET /api/v1/holidays/{id}" = "holiday_get"
+"GET /api/v1/meta/countries/options" = "country_list"
+"GET /api/v1/meta/fields" = "field_list"
+"GET /api/v1/meta/lists" = "list_field_list"
+"GET /api/v1/meta/provinces/{countryId}" = "province_list"
+"GET /api/v1/meta/tables" = "table_list"
+"GET /api/v1/meta/time_off/types" = "time_off_type_list"
+"GET /api/v1/meta/users" = "user_list"
+"GET /api/v1/performance/employees/{employeeId}/goals" = "goal_list"
+"GET /api/v1/performance/employees/{employeeId}/goals/{goalId}/comments" = "goal_comment_list"
+"GET /api/v1/time-off/policies" = "time_off_policy_list"
+"GET /api/v1/time-off/policies/{id}" = "time_off_policy_get"
+"GET /api/v1/time-off/requests" = "time_off_request_list"
+"GET /api/v1/time-off/requests/{id}" = "time_off_request_get"
+"GET /api/v1/time-off/requests/{id}/comments" = "time_off_request_comment_list"
+"GET /api/v1/time-tracking/clock-entries" = "clock_entry_list"
+"GET /api/v1/time-tracking/clock-entries/{id}" = "clock_entry_get"
+"GET /api/v1/time-tracking/employees" = "time_tracking_employee_list"
+"GET /api/v1/time-tracking/hour-entries" = "hour_entry_list"
+"GET /api/v1/time-tracking/hour-entries/{id}" = "hour_entry_get"
+"GET /api/v1/time-tracking/projects" = "project_list"
+"GET /api/v1/time-tracking/projects/{id}" = "project_get"
+"GET /api/v1/time-tracking/projects/{projectId}/tasks" = "task_list"
+"GET /api/v1/time-tracking/tasks/{id}" = "task_get"
+"GET /api/v1/time-tracking/timesheets" = "timesheet_list"
+"GET /api/v1/time-tracking/timesheets/{id}" = "timesheet_get"
+"GET /api/v1/training/category" = "training_category_list"
+"GET /api/v1/training/record/employee/{employeeId}" = "training_record_list"
+"GET /api/v1/training/type" = "training_type_list"
+"GET /api/v1/whos-out" = "whos_out_list"
+"PATCH /api/v1/time-off/requests/{id}" = "time_off_request_update"
+"PATCH /api/v1/time-tracking/clock-entries/{id}" = "clock_entry_update"
+"PATCH /api/v1/time-tracking/hour-entries/{id}" = "hour_entry_update"
+"PATCH /api/v1/time-tracking/projects/{id}" = "project_update"
+"PATCH /api/v1/time-tracking/tasks/{id}" = "task_update"
+"POST /api/v1/applicant_tracking/applications/{applicationId}/comments" = "application_comment_create"
+"POST /api/v1/applicant_tracking/applications/{applicationId}/status" = "application_status_update"
+"POST /api/v1/employees" = "employee_create"
+"POST /api/v1/employees/{id}" = "employee_update"
+"POST /api/v1/performance/employees/{employeeId}/goals" = "goal_create"
+"POST /api/v1/performance/employees/{employeeId}/goals/{goalId}/close" = "goal_close"
+"POST /api/v1/performance/employees/{employeeId}/goals/{goalId}/comments" = "goal_comment_create"
+"POST /api/v1/performance/employees/{employeeId}/goals/{goalId}/reopen" = "goal_reopen"
+"POST /api/v1/time-off/requests" = "time_off_request_create"
+"POST /api/v1/time-off/requests/{id}/approvals" = "time_off_request_approve"
+"POST /api/v1/time-off/requests/{id}/cancellations" = "time_off_request_cancel"
+"POST /api/v1/time-off/requests/{id}/comments" = "time_off_request_comment_create"
+"POST /api/v1/time-off/requests/{id}/denials" = "time_off_request_deny"
+"POST /api/v1/time-tracking/clock-entries" = "clock_entry_create"
+"POST /api/v1/time-tracking/clock-ins" = "clock_in"
+"POST /api/v1/time-tracking/clock-outs" = "clock_out"
+"POST /api/v1/time-tracking/hour-entries" = "hour_entry_create"
+"POST /api/v1/time-tracking/projects/{projectId}/tasks" = "task_create"
+"POST /api/v1/training/record/employee/{employeeId}" = "training_record_create"
+"POST /api/v1/training/type" = "training_type_create"
+"PUT /api/v1/performance/employees/{employeeId}/goals/{goalId}/progress" = "goal_progress_update"
+"PUT /api/v1/training/record/{employeeTrainingRecordId}" = "training_record_update"
+"PUT /api/v1/training/type/{trainingTypeId}" = "training_type_update"

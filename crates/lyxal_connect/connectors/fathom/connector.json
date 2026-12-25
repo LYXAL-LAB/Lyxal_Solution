@@ -1,0 +1,91 @@
+{
+  "id": "fathom",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.fathom.name",
+    "description": "connect.fathom.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.fathom.ai/api-reference",
+  "hosts": {
+    "exact": [
+      "api.fathom.ai"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.fathom.ai/external/v1",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-key"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "team_list"
+  },
+  "services": [
+    {
+      "id": "meetings",
+      "labels": {
+        "fr": "Réunions",
+        "en": "Meetings"
+      }
+    },
+    {
+      "id": "recordings",
+      "labels": {
+        "fr": "Résumés et transcriptions",
+        "en": "Summaries and transcripts"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes et membres",
+        "en": "Teams and members"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "webhook-signature",
+        "id_header": "webhook-id",
+        "timestamp_header": "webhook-timestamp",
+        "content": "id.timestamp.body",
+        "encoding": "base64",
+        "secret_encoding": "base64",
+        "secret_prefix": "whsec_",
+        "list": {
+          "form": "versioned",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "webhook-id"
+      ],
+      "labels": {
+        "name": "connect.fathom.events"
+      }
+    }
+  ]
+}

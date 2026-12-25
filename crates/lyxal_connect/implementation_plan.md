@@ -4768,6 +4768,62 @@ rejouables. *Rust* — constantes des paquets embarqués seulement ; aucun `pani
 nouveau. *Événements* — aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias.
 *Validation CTO* — obtenue le 2026-12-25 (délégation).
 
+### 17.39. Lot C11 b : Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot C11 b », « Décisions prises au lot
+C11 b »), `CONNECTORS.md` (§13) et `ROADMAP.md` (« Compléments du lot C11 b »). Ni `lyxal_crypto`,
+`lyxal_core`, `lyxal_secrets` ou `lyxal_outbound` ne changent ; ni le format déclaré, ni le générateur, ni
+les fonctions SurrealQL, ni le code Rust d'exécution, hors registre des paquets embarqués ; aucune
+dépendance, aucun moyen d'authentification, aucun code d'erreur, aucune catégorie nouveaux ; aucun compte
+créé, aucune API appelée avec des identifiants.
+
+Bilan : `hunter` (90 opérations, 8 services, 26 exclues), `freshservice` (166, 10 services, 12 exclues),
+`baserow` (11, 2 services, 6 exclues), `tally` (29, 6 services, 10 exclues), `fathom` (8, 4 services, 3
+exclues) et `bamboohr` (81, 7 services, 320 exclues ou hors périmètre), un cas enregistré par opération,
+rejoué (`recorded_cases_lot_c11_b`). Catalogue : 124 connecteurs dont 8 d'essai, 19 858 opérations déclarées.
+
+Décisions hors plan, **validées par le CTO le 2026-12-25 (délégation)** :
+
+1. **Descriptions écrites** : Hunter et Freshservice ne publient pas de description lisible par machine ;
+   une description minimale est écrite depuis leur documentation publique (faits seulement) et rangée dans
+   `specs/`.
+2. **Essai sans compte extérieur** : Fathom, Baserow et Freshservice n'ont aucune lecture qui désigne le
+   compte de la clé ; leur essai lit une liste. OAuth 2.0 n'y est donc pas offert.
+3. **Hunter** : vérification en cours (`202`) rendue comme un service indisponible, à reprendre ; ajout à
+   une séquence d'un seul destinataire par appel ; envoi de messages offert et sensible ; webhooks non signés
+   exclus.
+4. **Freshservice** : textes HTML retirés quand le texte simple existe, leurs images portant des adresses
+   signées ; administration des agents et effacements définitifs exclus.
+5. **Baserow** : jeton de base seul, service hébergé par Baserow seulement ; adresses des fichiers retirées,
+   leur `name` laissé.
+6. **Tally** : mot de passe d'un formulaire ni lu ni saisi ; membres et invitations exclus.
+7. **Fathom** : transcriptions offertes ; liens de partage et d'entrée retirés, mais présents dans le corps
+   d'un webhook rangé dans la boîte d'arrivée.
+8. **BambooHR** : liste fermée de champs professionnels et de deux tableaux ; paie, numéros d'identité,
+   personnes à charge, fichiers et rapports libres exclus ; candidatures et absences offertes.
+
+**Fonctions du Core réutilisées** : règles des catalogues du Core pour toutes les entrées,
+`fn::validation_required_string` et `fn::validation_integer` dans les fonctions propres.
+**Manquantes** : aucune.
+
+**Signalé, rien d'écrit** : contenu signé « corps suivi de l'horodatage » dans `hmac` (BambooHR) ; champs
+d'une fiche choisis par l'administrateur (BambooHR) ; retrait de champs du corps d'un webhook (Fathom).
+
+**Risques** : deux descriptions écrites à la main peuvent s'écarter de l'API, sans empreinte de l'éditeur
+pour le voir ; données personnelles nombreuses (prospects, réunions, absences, candidatures) ; une clé a tous
+les droits de son propriétaire ; les appels de Hunter consomment des crédits.
+
+**Possibilités SurrealDB évaluées** : aucune table, aucun champ, index, événement, accès, relation, vue,
+séquence, recherche plein texte, similarité, requête en direct ni historique ajoutés ou modifiés : les
+paquets sont lus par les tables et fonctions existantes ; rien d'autre à évaluer.
+
+**Checklist** (`lyxal_standards_and_checklist.md` §13) : *Architecture* — tout reste dans `lyxal_connect`.
+*Core* — voir ci-dessus ; rien d'ajouté. *SurrealQL* — trois « qui suis-je », la réponse de `email_verify` et
+leurs erreurs en fonctions pures, sous la liste blanche de `ConnectorChecker` ; seeds rejouables. *Rust* —
+constantes des paquets embarqués seulement ; aucun `panic!`. *Erreurs* — aucun code nouveau. *Événements* —
+aucun. *Cryptographie* — inchangée. *Zéro dette* — versions `0.1.0`, aucun alias. *Validation CTO* —
+obtenue le 2026-12-25 (délégation).
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique

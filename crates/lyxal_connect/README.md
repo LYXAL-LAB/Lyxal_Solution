@@ -49,8 +49,9 @@ WooCommerce et Freshdesk ; corrections de paginations, de textes longs et de lis
 valeurs), le **lot C10 a** (connecteurs Acuity Scheduling, Linear, Intercom, SendGrid et Box ;
 portées OAuth de Zendesk), le **lot M4** (choix fermé d'hôtes par connexion : régions d'Intercom, de
 SendGrid et de Typeform ; corps renvoyé avec les pages suivantes), le **lot C10 b** (connecteurs
-Zoho CRM, Mailgun et Chargebee) et le **lot C11 a** (connecteurs Pipedrive, Klaviyo, Figma, Grist et
-PostHog) ; la suite est dans
+Zoho CRM, Mailgun et Chargebee), le **lot C11 a** (connecteurs Pipedrive, Klaviyo, Figma, Grist et
+PostHog) et le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR) ; la
+suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2171,6 +2172,118 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 `tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
+
+## Connecteurs du lot C11 b : prospection, support interne, bases, formulaires, réunions et personnel
+
+Suite du lot C11 de l'inventaire. Six connecteurs **générés** puis relus, en version `0.1.0`. Aucun compte
+créé, aucune API appelée avec une clé : essais réels à l'étape finale. Un cas enregistré par opération au
+moins, rejoué par `tests/it/execute.rs` (`recorded_cases_lot_c11_b`) ; données et opérations jouées par
+`tests/connectors/<id>.test.surql`.
+
+| Connecteur | Description | Authentification | Opérations | Points propres |
+| :--- | :--- | :--- | :--- | :--- |
+| `hunter` | Écrite pour Lyxal depuis la documentation publique (faits seulement : `specs/hunter/`), Hunter ne publiant pas de description lisible par machine | Clé d'API dans l'en-tête `x-api-key` | 90 dans 8 services, dont `user_whoami` (`GET /v2/account`) et `email_verify` écrits à la main ; 26 exclues | 44 lectures, 46 écritures ; 17 listes par rang ; erreurs lues sur `/errors/0/id` ; aucun déclencheur |
+| `freshservice` | Écrite pour Lyxal depuis la documentation publique (faits seulement : `specs/freshservice/`), même raison | Clé d'API en `Basic` ; étiquette d'adresse `domain` | 166 dans 10 services, essai par `workspace_list` ; 12 exclues | 77 lectures, 89 écritures ; 46 listes (en-tête `Link`, ou numéro de page et total) ; aucun déclencheur |
+| `baserow` | Extrait de l'OpenAPI de Baserow (17 opérations), licence MIT recopiée (`specs/baserow/`) | Jeton de base sous le gabarit `Token {token}` | 11 dans 2 services, essai par `table_list` ; 6 exclues | 4 lectures, 7 écritures ; barre oblique finale ; service hébergé par Baserow seulement ; aucun déclencheur |
+| `tally` | OpenAPI de la documentation, licence nommée sans son texte : non recopiée, empreinte notée | Clé d'API en `Bearer` ; en-tête `tally-version` fixé | 29 dans 6 services, dont `user_whoami` écrit à la main (`GET /users/me`) ; 10 exclues | 16 lectures, 13 écritures ; 4 listes ; déclencheur `events` |
+| `fathom` | OpenAPI de la documentation (fathom.ai), **sans licence** : non recopiée, empreinte notée | Clé d'API dans l'en-tête `x-api-key` | 8 dans 4 services, essai par `team_list` ; 3 exclues | 7 lectures, 1 écriture ; 5 listes par curseur ; déclencheur `events` |
+| `bamboohr` | OpenAPI de la documentation, **sans licence** : non recopiée, empreinte notée | Clé d'API en `Basic` ; étiquette d'adresse `company` | 81 dans 7 services, dont cinq écrites à la main ; 320 exclues ou hors du périmètre | 46 lectures, 35 écritures ; 14 listes ; champs des fiches en liste fermée ; aucun déclencheur |
+
+**Périmètre.** Hunter : recherche et vérification d'adresses, enrichissement, prospects, entreprises,
+listes, séquences, modèles, messages ; hors du lot : clés, webhooks, journal d'usage, travaux groupés ou
+différés, réglages des boîtes d'envoi. Freshservice : tickets, demandes de service, conversations,
+tâches, problèmes, changements, personnes, biens, base de connaissances, réglages en lecture ; hors du lot :
+administration des agents, effacements définitifs, journaux, versions, projets, contrats, achats, logiciels,
+envoi de pièces jointes. Baserow : lignes, tables et colonnes que le jeton de base ouvre ; hors du lot : le
+reste, qui demande la session d'une personne. Tally : formulaires, réponses, analyses, espaces ; hors du
+lot : membres et invitations, création de webhook. Fathom : réunions, comptes rendus, transcriptions,
+équipes ; hors du lot : téléchargements. BambooHR : personnes, absences, temps, objectifs, formations,
+candidatures ; hors du lot : paie, avantages, personnes à charge, fichiers, rapports et jeux de données
+libres, écriture dans un tableau quelconque. Raison de chaque exclusion dans `generate.toml`
+et `coverage.md`.
+
+**« Qui suis-je ».** Écrit à la main pour Hunter (identifiant de l'équipe, nom de la personne), Tally
+(identifiant et nom) et BambooHR (domaine et nom de l'entreprise), sans adresse électronique rendue.
+Fathom, Baserow et Freshservice n'offrent aucune lecture qui désigne le compte de la clé : leur essai lit
+une liste et **aucun compte extérieur n'est noté**. C'est aussi pourquoi l'OAuth 2.0 de Fathom et de
+Freshservice n'est pas offert.
+
+**Refus rendus dans un `2xx`.** Hunter rend `202` tant qu'une vérification d'adresse est en cours :
+`email_verify` répond `CONNECT_REMOTE_UNAVAILABLE`, à reprendre ; `222` (serveur de courrier en échec) donne
+`CONNECT_REMOTE_REJECTED`. L'ajout à une séquence écarte des destinataires sans refuser :
+`sequence_recipient_add` ne prend qu'**une adresse** et lit le nombre d'ajouts (`success_code`). Les
+opérations à résultat par élément ou différées sans issue lisible sont exclues.
+
+**Portées OAuth.** Aucune : les six connecteurs n'offrent qu'une clé, qui a tous les droits de son
+propriétaire chez l'éditeur.
+
+**Secrets.** Retirés des réponses, jamais saisis, ou opérations exclues :
+
+* Hunter : clés d'API et webhooks (leur adresse porte souvent un jeton) exclus ; adresse électronique
+  retirée de `account_get` ;
+* Freshservice : adresses signées des pièces jointes (`attachment_url`, `canonical_url`) et des icônes
+  retirées ; textes HTML (`description`, `body`, `resolution_notes_html`) retirés quand la variante en
+  texte simple existe, leurs images portant des adresses signées ;
+* Baserow : adresses des fichiers et de leurs vignettes retirées (publiques et sans échéance) ; mots de
+  passe et envoi par adresse exclus ; jetons, vues publiques et webhooks absents ;
+* Tally : `signingSecret`, `httpHeaders` et adresse d'un webhook, mot de passe d'un formulaire, adresses
+  signées des fichiers et des PDF retirés ; mot de passe d'un formulaire non accepté en entrée ; création
+  et modification de webhook, remises, exclues ;
+* Fathom : lien de partage (`share_url`) et lien d'entrée (`meeting_url`) retirés ; téléchargements signés et
+  création de webhook (rend son secret) exclus ;
+* BambooHR : numéros d'identité, salaires, photographies, adresses de fichiers et prétentions salariales
+  retirés ; `employee_get` et `employee_list` n'acceptent qu'une liste fermée de champs professionnels, les
+  tableaux lus sont `jobInfo` et `employmentStatus` seulement ; webhooks à clé privée exclus.
+
+Laissés, avec leur raison : `url` et `recording_playback_url` de Fathom (pages qui demandent une
+connexion) ; `name` d'un fichier de Baserow (sert à désigner le fichier dans une écriture, mais permet de
+reconstruire son adresse publique) ; champs libres de Freshservice et réponses de Tally, dont le contenu
+est celui de l'entreprise.
+
+**Données personnelles.** Ces connecteurs en lisent beaucoup : prospects (Hunter), paroles de réunion
+(Fathom), réponses (Tally), absences, anniversaires et candidatures (BambooHR). La clé doit être celle
+d'une personne aux droits limités.
+
+**Effets réels.** Signalés sensibles dans `coverage.md` : suppressions ; envoi d'un message, démarrage et
+reprise d'une séquence, ajout d'un destinataire, enrichissement (Hunter ; recherches et vérifications
+consomment aussi des crédits) ; 28 écritures de Freshservice, dont les réponses envoyées ; écritures par lot
+(Baserow) ; création et modification d'un formulaire (Tally) ; fiches, décisions d'absence, statut d'une
+candidature (BambooHR).
+
+**Déclencheurs.** `tally` → `events` (webhook saisi, `Tally-Signature`, HMAC-SHA256 du corps en Base64) et
+`fathom` → `events` (webhook saisi, signature Svix). Un webhook de Fathom porte `share_url` et `meeting_url`,
+gardés dans la boîte d'arrivée. Aucun pour Hunter et Freshservice (aucune signature documentée), Baserow
+(en-têtes libres, configurés par une session) et BambooHR (signature du corps **suivi** de l'horodatage,
+non composée par `hmac`).
+
+**Reportés.** OAuth 2.0 de Fathom, de Freshservice et de BambooHR ; pièces jointes de Freshservice ;
+champs personnalisés de BambooHR ; instance de Baserow hébergée par le client (adresse libre).
+
+Points **à confirmer aux essais réels** : Hunter et Freshservice — toute la description, écrite d'après une
+documentation en prose et des exemples parfois mal formés ; `403` de Hunter pour un débit dépassé
+(`CONNECT_REMOTE_REJECTED`, code de l'éditeur rendu) ; Freshservice — `per_page` sur certaines listes, ajouts à un
+groupe qui attendent une approbation malgré un `200`, forme de `location_get` ; BambooHR — fin de la liste
+des candidatures (première page vide), clé refusée plusieurs fois (accès coupé en `403`),
+types des formations (le schéma déclare des nombres, l'exemple des textes, et un objet pour
+`due_from_hire_date`) ; Fathom — liens éventuels
+dans le compte rendu, transcriptions au-delà de la taille de réponse admise.
+
+## Décisions prises au lot C11 b, absentes du plan (validées par le CTO le 2026-12-25 (délégation))
+
+| Sujet | Décision |
+| :--- | :--- |
+| Périmètre | Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR ; aucun remplaçant |
+| Descriptions écrites | Hunter et Freshservice : description minimale écrite depuis la documentation publique (chemins, noms, types et valeurs admises, aucun texte repris) |
+| Essai sans compte extérieur | Fathom, Baserow et Freshservice : essai par une liste, aucun « qui suis-je » faute de lecture qui désigne le compte |
+| Moyens | Clé seule pour les six ; OAuth 2.0 non offert sans source d'identité du compte |
+| Hunter, vérification | `202` rendu comme un service indisponible à reprendre, `222` comme un refus |
+| Hunter, séquences | Un destinataire par appel, lu comme un refus s'il est écarté ; envoi et démarrage offerts, sensibles |
+| Freshservice, textes | Variante HTML retirée quand le texte simple existe |
+| BambooHR, fiches | Liste fermée de champs professionnels et de deux tableaux ; ni paie, ni numéros d'identité, ni champs personnalisés |
+| BambooHR, candidatures et absences | Offertes, avec leurs données personnelles |
+| Baserow, fichiers | Adresses retirées, `name` laissé |
+| Tally, mot de passe d'un formulaire | Ni lu ni saisi |
+| Fathom, transcriptions | Offertes ; liens de partage et d'entrée retirés |
 
 ## Connecteurs du lot C11 a : ventes, marketing, conception, tableurs et analytique
 

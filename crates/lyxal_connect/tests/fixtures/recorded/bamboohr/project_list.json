@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/time-tracking/projects",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "meta": {
+        "totalItems": 1000,
+        "totalPages": 2,
+        "page": 1,
+        "pageSize": 50
+      },
+      "_links": {
+        "prev": {
+          "href": "exemple"
+        },
+        "next": {
+          "href": "exemple"
+        }
+      },
+      "data": [
+        {
+          "id": 1,
+          "name": "Project A",
+          "billable": false,
+          "includeInPayroll": false,
+          "allEmployeesAssigned": true,
+          "archived": false,
+          "hasTasks": true,
+          "createdAt": "2025-10-15T16:00:00Z",
+          "updatedAt": "2025-10-15T16:00:00Z",
+          "deletedAt": "2025-10-15T16:00:00Z",
+          "employeeIds": [
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "projects": [
+      {
+        "id": 1,
+        "name": "Project A",
+        "billable": false,
+        "includeInPayroll": false,
+        "allEmployeesAssigned": true,
+        "archived": false,
+        "hasTasks": true,
+        "createdAt": "2025-10-15T16:00:00Z",
+        "updatedAt": "2025-10-15T16:00:00Z",
+        "deletedAt": "2025-10-15T16:00:00Z",
+        "employeeIds": [
+          1,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

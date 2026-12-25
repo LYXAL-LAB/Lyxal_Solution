@@ -1,0 +1,101 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "form_id": "exemple",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/forms/exemple/submissions",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "tally-version": "2025-02-01"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "page": 2,
+      "limit": 2,
+      "hasMore": true,
+      "totalNumberOfSubmissionsPerFilter": {
+        "all": 2,
+        "completed": 2,
+        "partial": 2
+      },
+      "hasTranslations": false,
+      "questions": [
+        {
+          "id": "exemple",
+          "type": "FORM_TITLE",
+          "title": "exemple",
+          "isTitleModifiedByUser": false,
+          "formId": "exemple",
+          "isDeleted": false,
+          "numberOfResponses": 1,
+          "createdAt": "2026-01-15T10:00:00Z",
+          "updatedAt": "2026-01-15T10:00:00Z",
+          "fields": [
+            {}
+          ]
+        }
+      ],
+      "submissions": [
+        {
+          "id": "exemple",
+          "formId": "exemple",
+          "isCompleted": false,
+          "submittedAt": "2026-01-15T10:00:00Z",
+          "locale": "exemple",
+          "previewUrl": "https://exemple.test/a",
+          "pdfUrl": "https://exemple.test/a",
+          "responses": [
+            {
+              "id": "exemple",
+              "formId": "exemple",
+              "questionId": "exemple",
+              "respondentId": "exemple",
+              "sessionUuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+              "answer": {},
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "submissions": [
+      {
+        "id": "exemple",
+        "formId": "exemple",
+        "isCompleted": false,
+        "submittedAt": "2026-01-15T10:00:00Z",
+        "locale": "exemple",
+        "responses": [
+          {
+            "id": "exemple",
+            "formId": "exemple",
+            "questionId": "exemple",
+            "respondentId": "exemple",
+            "sessionUuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+            "answer": {},
+            "createdAt": "2026-01-15T10:00:00Z",
+            "updatedAt": "2026-01-15T10:00:00Z"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,149 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur baserow (lot C11 b ; plan
+# §17.39). API de Baserow (tables, champs et lignes d'une base), générée depuis un extrait de sa
+# description OpenAPI (specs/baserow : les seules opérations ouvertes à un jeton de base de
+# données, lignes décrites comme des objets libres) puis relue (plan §6.3).
+#
+# Service hébergé par Baserow seulement (api.baserow.io). Une installation hébergée par le client
+# (adresse libre) est reportée.
+
+[connector]
+id = "baserow"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://api.baserow.io/api/redoc/"
+base_url = "https://api.baserow.io"
+
+[source]
+path = "../../specs/baserow/openapi.json"
+url = "https://api.baserow.io/api/schema.json"
+license = "MIT (déclarée par la description et par le dépôt baserow/baserow ; specs/baserow/LICENSE) : extrait recopié"
+
+# Jeton de base de données, remis tel que Baserow l'attend (« Token <jeton> »). Le jeton de session
+# d'une personne (adresse électronique et mot de passe) n'est pas offert.
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer", token_template = "Token {token}" },
+]
+
+# Aucune limite dans la description : débit prudent
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# { error: "ERROR_…", detail }
+[errors]
+style = "json_pointer"
+code = "/error"
+
+[exclude]
+"GET /api/database/tokens/check/" = "vérification du jeton, sans autre renseignement : table_list sert d'essai"
+"GET /api/database/rows/names/" = "nom du paramètre composé de l'identifiant de la table (table__<id>) : row_get rend la ligne"
+"POST /api/database/fields/table/{table_id}/" = "structure de la table : à modifier dans Baserow"
+"POST /api/database/fields/password-authentication/" = "reçoit un mot de passe"
+"POST /api/user-files/upload-file/" = "envoi de fichier en multipart/form-data"
+"POST /api/user-files/upload-via-url/" = "reçoit l'adresse d'un fichier (souvent signée)"
+
+[[services.pattern]]
+pattern = '^\S+ /api/database/rows/'
+service = "rows"
+
+[[services.pattern]]
+pattern = '^\S+ /api/database/'
+service = "tables"
+
+[services.labels.tables]
+fr = "Tables et champs"
+en = "Tables and fields"
+
+[services.labels.rows]
+fr = "Lignes"
+en = "Rows"
+
+[paths]
+trailing_slash = true
+
+[inputs]
+# view, view_id : portée d'une vue ; send_webhook_events, include_metadata : réglages techniques
+query_omitted = ["include_metadata", "send_webhook_events", "view"]
+
+# Adresses des fichiers d'une colonne « fichier » (publiques pour qui les connaît) et vignettes, y
+# compris reprises par une colonne de recherche. Désignées par leur place : une colonne peut
+# s'appeler « url »
+[secrets.operations]
+row_list = ["/results/*/*/*/url", "/results/*/*/*/thumbnails", "/results/*/*/*/*/url", "/results/*/*/*/*/thumbnails"]
+row_get = ["/*/*/url", "/*/*/thumbnails", "/*/*/*/url", "/*/*/*/thumbnails"]
+row_create = ["/*/*/url", "/*/*/thumbnails", "/*/*/*/url", "/*/*/*/thumbnails"]
+row_update = ["/*/*/url", "/*/*/thumbnails", "/*/*/*/url", "/*/*/*/thumbnails"]
+row_move = ["/*/*/url", "/*/*/thumbnails", "/*/*/*/url", "/*/*/*/thumbnails"]
+row_create_many = ["/items/*/*/*/url", "/items/*/*/*/thumbnails", "/items/*/*/*/*/url", "/items/*/*/*/*/thumbnails"]
+row_update_many = ["/items/*/*/*/url", "/items/*/*/*/thumbnails", "/items/*/*/*/*/url", "/items/*/*/*/*/thumbnails"]
+
+[pagination.operations]
+row_list = { style = "page_number", param = "page", size = "input.size", total = "/count" }
+
+[output.operations]
+row_list = { pointer = "/results", key = "rows" }
+
+[writes]
+sensitive = ["row_delete_many", "row_update_many"]
+
+[test]
+operation = "table_list"
+
+[cases]
+auth = "bearer"
+
+[cases.input.row_list]
+table_id = 7
+size = 100
+filters = '{"filter_type":"AND","filters":[{"field":1,"type":"contains","value":"Chantier"}],"groups":[]}'
+
+[cases.input.row_create]
+table_id = 7
+body = { field_1 = "Chantier exemple" }
+
+[cases.input.row_update]
+table_id = 7
+row_id = 12
+body = { field_1 = "Chantier exemple" }
+
+[cases.input.row_create_many]
+table_id = 7
+items = [{ field_1 = "Chantier exemple" }, { field_1 = "Autre chantier" }]
+
+[cases.input.row_update_many]
+table_id = 7
+items = [{ id = 12, field_1 = "Chantier exemple" }]
+
+# Taille de page appliquée par Baserow quand elle n'est pas donnée : sans elle, la page suivante ne
+# se calcule pas
+[inputs.defaults.row_list]
+size = 100
+
+[labels_fr]
+field_list = "Lister les champs d'une table"
+row_create = "Créer une ligne"
+row_create_many = "Créer plusieurs lignes"
+row_delete = "Mettre une ligne à la corbeille"
+row_delete_many = "Mettre plusieurs lignes à la corbeille"
+row_get = "Lire une ligne"
+row_list = "Lister les lignes d'une table"
+row_move = "Déplacer une ligne"
+row_update = "Modifier une ligne"
+row_update_many = "Modifier plusieurs lignes"
+table_list = "Lister les tables ouvertes au jeton"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/database/rows/table/{table_id}/{row_id}/" = "row_delete"
+"GET /api/database/fields/table/{table_id}/" = "field_list"
+"GET /api/database/rows/table/{table_id}/" = "row_list"
+"GET /api/database/rows/table/{table_id}/{row_id}/" = "row_get"
+"GET /api/database/tables/all-tables/" = "table_list"
+"PATCH /api/database/rows/table/{table_id}/batch/" = "row_update_many"
+"PATCH /api/database/rows/table/{table_id}/{row_id}/" = "row_update"
+"PATCH /api/database/rows/table/{table_id}/{row_id}/move/" = "row_move"
+"POST /api/database/rows/table/{table_id}/" = "row_create"
+"POST /api/database/rows/table/{table_id}/batch-delete/" = "row_delete_many"
+"POST /api/database/rows/table/{table_id}/batch/" = "row_create_many"

@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/time-tracking/timesheets",
+    "query": {
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 100,
+          "employeeId": 42,
+          "type": "CLOCK",
+          "startDate": "2026-03-16",
+          "endDate": "2026-03-29",
+          "status": "PENDING_APPROVAL",
+          "totalHours": 80,
+          "overtimeHours": 0,
+          "approvedBy": 1,
+          "approvedAt": "2026-01-15T10:00:00Z",
+          "createdAt": "2026-03-16T00:00:00Z",
+          "updatedAt": "2026-03-29T17:00:00Z",
+          "hoursLastChangedAt": "2026-03-29T17:00:00Z"
+        }
+      ],
+      "meta": {
+        "totalItems": 1000,
+        "totalPages": 1,
+        "page": 1,
+        "pageSize": 50
+      },
+      "_links": {}
+    }
+  },
+  "output": {
+    "timesheets": [
+      {
+        "id": 100,
+        "employeeId": 42,
+        "type": "CLOCK",
+        "startDate": "2026-03-16",
+        "endDate": "2026-03-29",
+        "status": "PENDING_APPROVAL",
+        "totalHours": 80,
+        "overtimeHours": 0,
+        "approvedBy": 1,
+        "approvedAt": "2026-01-15T10:00:00Z",
+        "createdAt": "2026-03-16T00:00:00Z",
+        "updatedAt": "2026-03-29T17:00:00Z",
+        "hoursLastChangedAt": "2026-03-29T17:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,1586 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Baserow API spec (extrait)",
+  "version": "3.0.2",
+  "license": {
+   "name": "MIT",
+   "url": "https://github.com/baserow/baserow/blob/develop/LICENSE"
+  },
+  "description": "Extrait de la description OpenAPI de Baserow (https://api.baserow.io/api/schema.json, licence MIT) : opérations ouvertes à un jeton de base de données seulement ; lignes décrites comme des objets libres (leurs champs sont ceux de chaque table)."
+ },
+ "servers": [
+  {
+   "url": "https://api.baserow.io"
+  }
+ ],
+ "paths": {
+  "/api/database/fields/table/{table_id}/": {
+   "get": {
+    "operationId": "list_database_table_fields",
+    "tags": [
+     "Database table fields"
+    ],
+    "summary": "List the fields of a table",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "table_id": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "order": {
+            "type": "integer"
+           },
+           "type": {
+            "type": "string"
+           },
+           "primary": {
+            "type": "boolean"
+           },
+           "read_only": {
+            "type": "boolean"
+           },
+           "description": {
+            "type": "string"
+           },
+           "database_id": {
+            "type": "integer"
+           },
+           "workspace_id": {
+            "type": "integer"
+           }
+          },
+          "additionalProperties": true
+         }
+        },
+        "example": [
+         {
+          "id": 1,
+          "table_id": 7,
+          "name": "Nom",
+          "order": 0,
+          "type": "text",
+          "primary": true,
+          "read_only": false,
+          "description": null,
+          "database_id": 3,
+          "workspace_id": 2
+         },
+         {
+          "id": 2,
+          "table_id": 7,
+          "name": "Plans",
+          "order": 1,
+          "type": "file",
+          "primary": false,
+          "read_only": false,
+          "description": null,
+          "database_id": 3,
+          "workspace_id": 2
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create_database_table_field",
+    "tags": [
+     "Database table fields"
+    ],
+    "summary": "create database table field",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": [
+         {
+          "id": 1,
+          "table_id": 7,
+          "name": "Nom",
+          "order": 0,
+          "type": "text",
+          "primary": true,
+          "read_only": false,
+          "description": null,
+          "database_id": 3,
+          "workspace_id": 2
+         },
+         {
+          "id": 2,
+          "table_id": 7,
+          "name": "Plans",
+          "order": 1,
+          "type": "file",
+          "primary": false,
+          "read_only": false,
+          "description": null,
+          "database_id": 3,
+          "workspace_id": 2
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/database/rows/table/{table_id}/": {
+   "get": {
+    "operationId": "list_database_table_rows",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "List the rows of a table",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "AND",
+        "OR"
+       ]
+      }
+     },
+     {
+      "name": "filters",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "order_by",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "search_mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200,
+       "default": 100
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "user_field_names",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "view_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "count": {
+           "type": "integer"
+          },
+          "next": {
+           "type": "string",
+           "nullable": true
+          },
+          "previous": {
+           "type": "string",
+           "nullable": true
+          },
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "order": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": true
+           }
+          }
+         }
+        },
+        "example": {
+         "count": 1,
+         "next": null,
+         "previous": null,
+         "results": [
+          {
+           "id": 12,
+           "order": "1.00000000000000000000",
+           "field_1": "Chantier exemple",
+           "field_2": [
+            {
+             "url": "https://media.exemple.test/fichier.png",
+             "thumbnails": {
+              "tiny": {
+               "url": "https://media.exemple.test/vignette.png",
+               "width": 21,
+               "height": 21
+              }
+             },
+             "visible_name": "plan.png",
+             "name": "fichier.png",
+             "size": 229940,
+             "mime_type": "image/png",
+             "is_image": true
+            }
+           ],
+           "field_3": [
+            {
+             "id": 4,
+             "value": "Lot 4"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "create_database_table_row",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Create a row",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "send_webhook_events",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "user_field_names",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/database/rows/table/{table_id}/{row_id}/": {
+   "get": {
+    "operationId": "get_database_table_row",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Get a row",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "row_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "user_field_names",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "operationId": "update_database_table_row",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Update a row",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "row_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "send_webhook_events",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "user_field_names",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "delete_database_table_row",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Delete a row",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "row_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "send_webhook_events",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    }
+   }
+  },
+  "/api/database/rows/table/{table_id}/{row_id}/move/": {
+   "patch": {
+    "operationId": "move_database_table_row",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Move a row",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "before_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "row_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "send_webhook_events",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "user_field_names",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/database/rows/table/{table_id}/batch/": {
+   "post": {
+    "operationId": "batch_create_database_table_rows",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Create several rows",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "include_metadata",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "send_webhook_events",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "user_field_names",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "items"
+        ],
+        "properties": {
+         "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+           "type": "object",
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "order": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": true
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "id": 12,
+           "order": "1.00000000000000000000",
+           "field_1": "Chantier exemple",
+           "field_2": [
+            {
+             "url": "https://media.exemple.test/fichier.png",
+             "thumbnails": {
+              "tiny": {
+               "url": "https://media.exemple.test/vignette.png",
+               "width": 21,
+               "height": 21
+              }
+             },
+             "visible_name": "plan.png",
+             "name": "fichier.png",
+             "size": 229940,
+             "mime_type": "image/png",
+             "is_image": true
+            }
+           ],
+           "field_3": [
+            {
+             "id": 4,
+             "value": "Lot 4"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "operationId": "batch_update_database_table_rows",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Update several rows",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "include_metadata",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "send_webhook_events",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "user_field_names",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "items"
+        ],
+        "properties": {
+         "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+           "type": "object",
+           "required": [
+            "id"
+           ],
+           "properties": {
+            "id": {
+             "type": "integer"
+            }
+           },
+           "additionalProperties": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "order": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": true
+           }
+          }
+         }
+        },
+        "example": {
+         "items": [
+          {
+           "id": 12,
+           "order": "1.00000000000000000000",
+           "field_1": "Chantier exemple",
+           "field_2": [
+            {
+             "url": "https://media.exemple.test/fichier.png",
+             "thumbnails": {
+              "tiny": {
+               "url": "https://media.exemple.test/vignette.png",
+               "width": 21,
+               "height": 21
+              }
+             },
+             "visible_name": "plan.png",
+             "name": "fichier.png",
+             "size": 229940,
+             "mime_type": "image/png",
+             "is_image": true
+            }
+           ],
+           "field_3": [
+            {
+             "id": 4,
+             "value": "Lot 4"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/database/rows/table/{table_id}/batch-delete/": {
+   "post": {
+    "operationId": "batch_delete_database_table_rows",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "Delete several rows",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "send_webhook_events",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "table_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "view",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "items"
+        ],
+        "properties": {
+         "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    }
+   }
+  },
+  "/api/database/tables/all-tables/": {
+   "get": {
+    "operationId": "list_all_token_tables",
+    "tags": [
+     "Database tables"
+    ],
+    "summary": "List the tables the token can use",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer"
+           },
+           "name": {
+            "type": "string"
+           },
+           "order": {
+            "type": "integer"
+           },
+           "database_id": {
+            "type": "integer"
+           }
+          }
+         }
+        },
+        "example": [
+         {
+          "id": 7,
+          "name": "Chantiers",
+          "order": 1,
+          "database_id": 3
+         }
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/database/tokens/check/": {
+   "get": {
+    "operationId": "check_database_token",
+    "tags": [
+     "Database tokens"
+    ],
+    "summary": "Check the token",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "token": {
+           "type": "string",
+           "example": "OK"
+          }
+         }
+        },
+        "example": {
+         "token": "OK"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/database/rows/names/": {
+   "get": {
+    "operationId": "list_database_table_row_names",
+    "tags": [
+     "Database table rows"
+    ],
+    "summary": "list database table row names",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/database/fields/password-authentication/": {
+   "post": {
+    "operationId": "password_field_authentication",
+    "tags": [
+     "Database table fields"
+    ],
+    "summary": "password field authentication",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/user-files/upload-file/": {
+   "post": {
+    "operationId": "upload_file",
+    "tags": [
+     "User files"
+    ],
+    "summary": "upload file",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/user-files/upload-via-url/": {
+   "post": {
+    "operationId": "upload_via_url",
+    "tags": [
+     "User files"
+    ],
+    "summary": "upload via url",
+    "security": [
+     {
+      "Database token": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer"
+          },
+          "order": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": true
+        },
+        "example": {
+         "id": 12,
+         "order": "1.00000000000000000000",
+         "field_1": "Chantier exemple",
+         "field_2": [
+          {
+           "url": "https://media.exemple.test/fichier.png",
+           "thumbnails": {
+            "tiny": {
+             "url": "https://media.exemple.test/vignette.png",
+             "width": 21,
+             "height": 21
+            }
+           },
+           "visible_name": "plan.png",
+           "name": "fichier.png",
+           "size": 229940,
+           "mime_type": "image/png",
+           "is_image": true
+          }
+         ],
+         "field_3": [
+          {
+           "id": 4,
+           "value": "Lot 4"
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "Database token": {
+    "type": "http",
+    "scheme": "bearer",
+    "bearerFormat": "Token your_token"
+   }
+  }
+ }
+}

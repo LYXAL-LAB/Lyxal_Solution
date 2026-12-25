@@ -1,0 +1,118 @@
+{
+  "id": "freshservice",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.freshservice.name",
+    "description": "connect.freshservice.description"
+  },
+  "categories": [
+    "support"
+  ],
+  "stability": "beta",
+  "documentation": "https://api.freshservice.com/",
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "freshservice.com"
+    ]
+  },
+  "base_url": "https://{domain}.freshservice.com",
+  "address_labels": {
+    "domain": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "workspace_list"
+  },
+  "services": [
+    {
+      "id": "tickets",
+      "labels": {
+        "fr": "Tickets",
+        "en": "Tickets"
+      }
+    },
+    {
+      "id": "requests",
+      "labels": {
+        "fr": "Demandes de service et catalogue",
+        "en": "Service requests and catalog"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Réponses et notes",
+        "en": "Replies and notes"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches et temps passés des tickets",
+        "en": "Ticket tasks and time entries"
+      }
+    },
+    {
+      "id": "problems",
+      "labels": {
+        "fr": "Problèmes",
+        "en": "Problems"
+      }
+    },
+    {
+      "id": "changes",
+      "labels": {
+        "fr": "Changements",
+        "en": "Changes"
+      }
+    },
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Demandeurs, agents, groupes et services",
+        "en": "Requesters, agents, groups and departments"
+      }
+    },
+    {
+      "id": "assets",
+      "labels": {
+        "fr": "Équipements, modèles et fournisseurs",
+        "en": "Assets, products and vendors"
+      }
+    },
+    {
+      "id": "solutions",
+      "labels": {
+        "fr": "Base de connaissances",
+        "en": "Knowledge base"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Sites, espaces de travail et réglages",
+        "en": "Locations, workspaces and settings"
+      }
+    }
+  ]
+}

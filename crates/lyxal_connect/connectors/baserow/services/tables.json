@@ -1,0 +1,66 @@
+{
+  "operations": [
+    {
+      "id": "field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs d'une table",
+        "en": "List the fields of a table"
+      },
+      "input": {
+        "fields": {
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "database",
+          "fields",
+          "table",
+          "input.table_id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "table_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les tables ouvertes au jeton",
+        "en": "List the tables the token can use"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "database",
+          "tables",
+          "all-tables"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "operations": [
+    {
+      "id": "form_dimensions_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la répartition des visites d'un formulaire",
+        "en": "Read a form's visitor breakdowns"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "yesterday",
+                    "24h",
+                    "7d",
+                    "30d",
+                    "3m",
+                    "6m",
+                    "12m",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "analytics",
+          "dimensions"
+        ],
+        "query": {
+          "period": "input.period"
+        },
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_drop_off_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les abandons d'un formulaire question par question",
+        "en": "Read a form's drop-off per question"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "yesterday",
+                    "24h",
+                    "7d",
+                    "30d",
+                    "3m",
+                    "6m",
+                    "12m",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "analytics",
+          "drop-off"
+        ],
+        "query": {
+          "period": "input.period"
+        },
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_metrics_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'un formulaire",
+        "en": "Read a form's metrics"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "yesterday",
+                    "24h",
+                    "7d",
+                    "30d",
+                    "3m",
+                    "6m",
+                    "12m",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "analytics",
+          "metrics"
+        ],
+        "query": {
+          "period": "input.period"
+        },
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_submission_counts_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le nombre de réponses d'un formulaire dans le temps",
+        "en": "Read a form's submission counts over time"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "yesterday",
+                    "24h",
+                    "7d",
+                    "30d",
+                    "3m",
+                    "6m",
+                    "12m",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "analytics",
+          "submissions"
+        ],
+        "query": {
+          "period": "input.period"
+        },
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "form_visit_counts_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le nombre de visites d'un formulaire dans le temps",
+        "en": "Read a form's visit counts over time"
+      },
+      "input": {
+        "fields": {
+          "form_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "period": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "today",
+                    "yesterday",
+                    "24h",
+                    "7d",
+                    "30d",
+                    "3m",
+                    "6m",
+                    "12m",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forms",
+          "input.form_id",
+          "analytics",
+          "visits"
+        ],
+        "query": {
+          "period": "input.period"
+        },
+        "headers": {
+          "tally-version": "2025-02-01"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

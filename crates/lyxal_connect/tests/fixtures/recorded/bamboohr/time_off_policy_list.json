@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "company": "exemple"
+  },
+  "input": {
+    "page_size": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/time-off/policies",
+    "query": {
+      "pageSize": "10"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": 1,
+          "name": "Standard Vacation",
+          "categoryId": 22,
+          "type": "ACCRUING",
+          "currentVersion": {
+            "id": 1,
+            "policyId": 15,
+            "effectiveDate": "2026-01-01",
+            "status": "ACTIVE",
+            "rateTransitions": "IMMEDIATELY",
+            "firstAccrual": "PRORATE",
+            "carryOverYmd": "01-01",
+            "negativeBalanceResetOnCarryOver": false,
+            "milestones": [],
+            "createdAt": "2026-01-01T06:00:00Z",
+            "updatedAt": "2026-01-02T17:00:00Z"
+          },
+          "assignedEmployeeCount": 42,
+          "createdAt": "2026-01-01T06:00:00Z",
+          "updatedAt": "2026-01-02T17:00:00Z",
+          "deletedAt": "2026-01-15T10:00:00Z"
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "pageSize": 1,
+        "totalPages": 1,
+        "totalItems": 1000
+      },
+      "_links": {
+        "prev": {
+          "href": "exemple"
+        },
+        "next": {
+          "href": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "policies": [
+      {
+        "id": 1,
+        "name": "Standard Vacation",
+        "categoryId": 22,
+        "type": "ACCRUING",
+        "currentVersion": {
+          "id": 1,
+          "policyId": 15,
+          "effectiveDate": "2026-01-01",
+          "status": "ACTIVE",
+          "rateTransitions": "IMMEDIATELY",
+          "firstAccrual": "PRORATE",
+          "carryOverYmd": "01-01",
+          "negativeBalanceResetOnCarryOver": false,
+          "milestones": [],
+          "createdAt": "2026-01-01T06:00:00Z",
+          "updatedAt": "2026-01-02T17:00:00Z"
+        },
+        "assignedEmployeeCount": 42,
+        "createdAt": "2026-01-01T06:00:00Z",
+        "updatedAt": "2026-01-02T17:00:00Z",
+        "deletedAt": "2026-01-15T10:00:00Z"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

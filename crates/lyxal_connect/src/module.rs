@@ -389,6 +389,21 @@ pub const GRIST: EmbeddedPackage = embedded!("grist");
 /// Connecteur PostHog (analyses, personnes, drapeaux de fonctionnalité, expériences, enquêtes ; clé
 /// d'API personnelle, région choisie à la connexion).
 pub const POSTHOG: EmbeddedPackage = embedded!("posthog");
+/// Connecteur Hunter (recherche et vérification d'adresses, contacts, listes, séquences ; clé
+/// d'API).
+pub const HUNTER: EmbeddedPackage = embedded!("hunter");
+/// Connecteur Freshservice (tickets, demandes de service, problèmes, changements, équipements ; clé
+/// d'API en Basic, compte en étiquette d'adresse).
+pub const FRESHSERVICE: EmbeddedPackage = embedded!("freshservice");
+/// Connecteur Baserow (tables, champs et lignes ; jeton de base de données).
+pub const BASEROW: EmbeddedPackage = embedded!("baserow");
+/// Connecteur Tally (formulaires, réponses, statistiques, webhook signé ; clé d'API).
+pub const TALLY: EmbeddedPackage = embedded!("tally");
+/// Connecteur Fathom (réunions, résumés, transcriptions, webhook signé ; clé d'API).
+pub const FATHOM: EmbeddedPackage = embedded!("fathom");
+/// Connecteur BambooHR (fiches professionnelles, absences, temps passé, recrutement ; clé d'API en
+/// Basic, entreprise en étiquette d'adresse).
+pub const BAMBOOHR: EmbeddedPackage = embedded!("bamboohr");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -506,6 +521,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     FIGMA,
     GRIST,
     POSTHOG,
+    HUNTER,
+    FRESHSERVICE,
+    BASEROW,
+    TALLY,
+    FATHOM,
+    BAMBOOHR,
 ];
 
 /// Module `lyxal_connect`.

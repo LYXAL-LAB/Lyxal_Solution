@@ -1,0 +1,799 @@
+{
+  "operations": [
+    {
+      "id": "row_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes d'une table",
+        "en": "List the rows of a table"
+      },
+      "input": {
+        "fields": {
+          "exclude": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AND",
+                    "OR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_mode": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ],
+            "default": 100
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_field_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "view_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "exclude": "input.exclude",
+          "filter_type": "input.filter_type",
+          "filters": "input.filters",
+          "include": "input.include",
+          "order_by": "input.order_by",
+          "page": "input.page",
+          "search": "input.search",
+          "search_mode": "input.search_mode",
+          "size": "input.size",
+          "user_field_names": "input.user_field_names",
+          "view_id": "input.view_id"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.size",
+        "total": "/count"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "rows",
+        "redact": [
+          "/results/*/*/*/*/thumbnails",
+          "/results/*/*/*/*/url",
+          "/results/*/*/*/thumbnails",
+          "/results/*/*/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une ligne",
+        "en": "Create a row"
+      },
+      "input": {
+        "fields": {
+          "before": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_field_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "before": "input.before",
+          "user_field_names": "input.user_field_names"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "redact": [
+          "/*/*/*/thumbnails",
+          "/*/*/*/url",
+          "/*/*/thumbnails",
+          "/*/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_delete_many",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre plusieurs lignes à la corbeille",
+        "en": "Delete several rows"
+      },
+      "input": {
+        "fields": {
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id",
+          "batch-delete"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_create_many",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer plusieurs lignes",
+        "en": "Create several rows"
+      },
+      "input": {
+        "fields": {
+          "before": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_field_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id",
+          "batch"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "before": "input.before",
+          "user_field_names": "input.user_field_names"
+        },
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/items/*/*/*/*/thumbnails",
+          "/items/*/*/*/*/url",
+          "/items/*/*/*/thumbnails",
+          "/items/*/*/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_update_many",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier plusieurs lignes",
+        "en": "Update several rows"
+      },
+      "input": {
+        "fields": {
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_field_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "items": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id",
+          "batch"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "user_field_names": "input.user_field_names"
+        },
+        "body": {
+          "json": {
+            "items": "input.items"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "/items/*/*/*/*/thumbnails",
+          "/items/*/*/*/*/url",
+          "/items/*/*/*/thumbnails",
+          "/items/*/*/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une ligne",
+        "en": "Get a row"
+      },
+      "input": {
+        "fields": {
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_field_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id",
+          "input.row_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "include": "input.include",
+          "user_field_names": "input.user_field_names"
+        }
+      },
+      "output": {
+        "redact": [
+          "/*/*/*/thumbnails",
+          "/*/*/*/url",
+          "/*/*/thumbnails",
+          "/*/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une ligne",
+        "en": "Update a row"
+      },
+      "input": {
+        "fields": {
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_field_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id",
+          "input.row_id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "user_field_names": "input.user_field_names"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "output": {
+        "redact": [
+          "/*/*/*/thumbnails",
+          "/*/*/*/url",
+          "/*/*/thumbnails",
+          "/*/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre une ligne à la corbeille",
+        "en": "Delete a row"
+      },
+      "input": {
+        "fields": {
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id",
+          "input.row_id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    },
+    {
+      "id": "row_move",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer une ligne",
+        "en": "Move a row"
+      },
+      "input": {
+        "fields": {
+          "before_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "row_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "user_field_names": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "api",
+          "database",
+          "rows",
+          "table",
+          "input.table_id",
+          "input.row_id",
+          "move"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "before_id": "input.before_id",
+          "user_field_names": "input.user_field_names"
+        }
+      },
+      "output": {
+        "redact": [
+          "/*/*/*/thumbnails",
+          "/*/*/*/url",
+          "/*/*/thumbnails",
+          "/*/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error"
+      }
+    }
+  ]
+}

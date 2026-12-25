@@ -1,0 +1,7870 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Hunter API v2 (description minimale)",
+  "version": "v2",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://hunter.io/api-documentation/v2"
+ },
+ "servers": [
+  {
+   "url": "https://api.hunter.io/v2"
+  }
+ ],
+ "tags": [
+  {
+   "name": "search"
+  },
+  {
+   "name": "enrichment"
+  },
+  {
+   "name": "leads"
+  },
+  {
+   "name": "lists"
+  },
+  {
+   "name": "companies"
+  },
+  {
+   "name": "sequences"
+  },
+  {
+   "name": "messages"
+  },
+  {
+   "name": "account"
+  }
+ ],
+ "paths": {
+  "/discover": {
+   "post": {
+    "operationId": "company search",
+    "summary": "Search companies by criteria",
+    "tags": [
+     "search"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "query": {
+          "type": "string",
+          "maxLength": 4096
+         },
+         "organization": {
+          "type": "object",
+          "properties": {
+           "domain": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 1000
+           },
+           "name": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 100
+           },
+           "exclude": {
+            "type": "object",
+            "properties": {
+             "domain": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              },
+              "maxItems": 100
+             },
+             "name": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              },
+              "maxItems": 25
+             }
+            }
+           }
+          }
+         },
+         "similar_to": {
+          "type": "object",
+          "properties": {
+           "domain": {
+            "type": "string"
+           },
+           "name": {
+            "type": "string"
+           }
+          }
+         },
+         "headquarters_location": {
+          "type": "object",
+          "properties": {
+           "include": {
+            "type": "array",
+            "items": {
+             "$ref": "#/components/schemas/Location"
+            },
+            "maxItems": 100
+           },
+           "exclude": {
+            "type": "array",
+            "items": {
+             "$ref": "#/components/schemas/Location"
+            },
+            "maxItems": 100
+           }
+          }
+         },
+         "industry": {
+          "type": "object",
+          "properties": {
+           "include": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 1000
+           },
+           "exclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 1000
+           }
+          }
+         },
+         "headcount": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "1-10",
+            "11-50",
+            "51-200",
+            "201-500",
+            "501-1000",
+            "1001-5000",
+            "5001-10000",
+            "10001+"
+           ]
+          }
+         },
+         "company_type": {
+          "type": "object",
+          "properties": {
+           "include": {
+            "type": "array",
+            "items": {
+             "$ref": "#/components/schemas/CompanyType"
+            }
+           },
+           "exclude": {
+            "type": "array",
+            "items": {
+             "$ref": "#/components/schemas/CompanyType"
+            }
+           }
+          }
+         },
+         "year_founded": {
+          "type": "object",
+          "properties": {
+           "include": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 1000
+           },
+           "exclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 1000
+           },
+           "from": {
+            "type": "integer"
+           },
+           "to": {
+            "type": "integer"
+           }
+          }
+         },
+         "keywords": {
+          "type": "object",
+          "properties": {
+           "include": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 100
+           },
+           "exclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 100
+           },
+           "match": {
+            "type": "string",
+            "enum": [
+             "all",
+             "any"
+            ]
+           }
+          }
+         },
+         "technology": {
+          "type": "object",
+          "properties": {
+           "include": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 1000
+           },
+           "exclude": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 1000
+           },
+           "match": {
+            "type": "string",
+            "enum": [
+             "all",
+             "any"
+            ]
+           }
+          }
+         },
+         "funding": {
+          "type": "object",
+          "properties": {
+           "series": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "enum": [
+              "pre_seed",
+              "seed",
+              "pre_series_a",
+              "series_a",
+              "pre_series_b",
+              "series_b",
+              "pre_series_c",
+              "series_c+",
+              "other"
+             ]
+            }
+           },
+           "amount": {
+            "type": "object",
+            "properties": {
+             "from": {
+              "type": "integer"
+             },
+             "to": {
+              "type": "integer"
+             }
+            }
+           },
+           "date": {
+            "type": "object",
+            "properties": {
+             "from": {
+              "type": "string",
+              "format": "date"
+             },
+             "to": {
+              "type": "string",
+              "format": "email"
+             }
+            }
+           }
+          }
+         },
+         "job_openings": {
+          "type": "object",
+          "properties": {
+           "hiring": {
+            "type": "boolean"
+           },
+           "department": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "maxItems": 100
+           },
+           "job_title": {
+            "type": "object",
+            "properties": {
+             "include": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              },
+              "maxItems": 100
+             },
+             "exclude": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              },
+              "maxItems": 100
+             }
+            }
+           },
+           "posted_date": {
+            "type": "string",
+            "enum": [
+             "last7d",
+             "last30d",
+             "last90d"
+            ]
+           },
+           "open_roles": {
+            "type": "object",
+            "properties": {
+             "from": {
+              "type": "integer"
+             },
+             "to": {
+              "type": "integer"
+             }
+            }
+           },
+           "include_closed_roles": {
+            "type": "boolean"
+           }
+          }
+         },
+         "company_lists": {
+          "type": "object",
+          "properties": {
+           "exclude": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            },
+            "maxItems": 100
+           }
+          }
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 100
+         },
+         "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "default": 0
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Discovered"
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "results": {
+             "type": "integer"
+            },
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            },
+            "filters": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/domain-search": {
+   "get": {
+    "operationId": "domain email list",
+    "summary": "List the email addresses found for a domain",
+    "tags": [
+     "search"
+    ],
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 10
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "personal",
+        "generic"
+       ]
+      }
+     },
+     {
+      "name": "provenance",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "found",
+        "inferred"
+       ]
+      }
+     },
+     {
+      "name": "seniority",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "department",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "decision_maker",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "required_field",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "verification_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "job_titles",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "aggregations",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "domain": {
+             "type": "string",
+             "nullable": true
+            },
+            "disposable": {
+             "type": "boolean"
+            },
+            "webmail": {
+             "type": "boolean"
+            },
+            "accept_all": {
+             "type": "boolean"
+            },
+            "pattern": {
+             "type": "string",
+             "nullable": true
+            },
+            "organization": {
+             "type": "string",
+             "nullable": true
+            },
+            "linked_domains": {
+             "type": "array",
+             "items": {
+              "type": "string"
+             }
+            },
+            "emails": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "value": {
+                "type": "string"
+               },
+               "type": {
+                "type": "string",
+                "enum": [
+                 "personal",
+                 "generic"
+                ]
+               },
+               "provenance": {
+                "type": "string"
+               },
+               "confidence": {
+                "type": "integer"
+               },
+               "sources": {
+                "type": "array",
+                "items": {
+                 "$ref": "#/components/schemas/Source"
+                }
+               },
+               "first_name": {
+                "type": "string",
+                "nullable": true
+               },
+               "last_name": {
+                "type": "string",
+                "nullable": true
+               },
+               "position": {
+                "type": "string",
+                "nullable": true
+               },
+               "position_raw": {
+                "type": "string",
+                "nullable": true
+               },
+               "seniority": {
+                "type": "string",
+                "nullable": true
+               },
+               "department": {
+                "type": "string",
+                "nullable": true
+               },
+               "decision_maker": {
+                "type": "boolean"
+               },
+               "linkedin": {
+                "type": "string",
+                "nullable": true
+               },
+               "twitter": {
+                "type": "string",
+                "nullable": true
+               },
+               "phone_number": {
+                "type": "string",
+                "nullable": true
+               },
+               "verification": {
+                "$ref": "#/components/schemas/Verification"
+               }
+              }
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "results": {
+             "type": "integer"
+            },
+            "results_approximate": {
+             "type": "boolean"
+            },
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/domains-suggestion": {
+   "get": {
+    "operationId": "domain suggest",
+    "summary": "Suggest domains for a company name",
+    "tags": [
+     "search"
+    ],
+    "parameters": [
+     {
+      "name": "query",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "default": 5
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "name": {
+              "type": "string"
+             },
+             "domain": {
+              "type": "string"
+             },
+             "logo": {
+              "type": "string"
+             },
+             "email_count": {
+              "type": "integer"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "query": {
+             "type": "string"
+            },
+            "limit": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/domain-count": {
+   "get": {
+    "operationId": "domain count get",
+    "summary": "Count the domains matching filters",
+    "tags": [
+     "search"
+    ],
+    "parameters": [
+     {
+      "name": "languages",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "technologies",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "technologies_operator",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "or",
+        "and"
+       ]
+      }
+     },
+     {
+      "name": "categories",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "popularity",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "has",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email-finder": {
+   "get": {
+    "operationId": "email find",
+    "summary": "Find a person's email address",
+    "tags": [
+     "search"
+    ],
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "linkedin_handle",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "first_name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "last_name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "full_name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "max_duration",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 3,
+       "maximum": 20
+      }
+     },
+     {
+      "name": "verification_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "first_name": {
+             "type": "string",
+             "nullable": true
+            },
+            "last_name": {
+             "type": "string",
+             "nullable": true
+            },
+            "email": {
+             "type": "string",
+             "nullable": true,
+             "format": "email"
+            },
+            "score": {
+             "type": "integer",
+             "nullable": true
+            },
+            "domain": {
+             "type": "string",
+             "nullable": true
+            },
+            "accept_all": {
+             "type": "boolean",
+             "nullable": true
+            },
+            "position": {
+             "type": "string",
+             "nullable": true
+            },
+            "twitter": {
+             "type": "string",
+             "nullable": true
+            },
+            "linkedin_url": {
+             "type": "string",
+             "nullable": true
+            },
+            "phone_number": {
+             "type": "string",
+             "nullable": true
+            },
+            "company": {
+             "type": "string",
+             "nullable": true
+            },
+            "provenance": {
+             "type": "string",
+             "nullable": true
+            },
+            "sources": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Source"
+             }
+            },
+            "verification": {
+             "$ref": "#/components/schemas/Verification"
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email-verifier": {
+   "get": {
+    "operationId": "email verify",
+    "summary": "Verify an email address",
+    "tags": [
+     "search"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 254,
+       "format": "email"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "status": {
+             "type": "string",
+             "enum": [
+              "valid",
+              "invalid",
+              "accept_all",
+              "webmail",
+              "disposable",
+              "unknown"
+             ]
+            },
+            "score": {
+             "type": "integer"
+            },
+            "email": {
+             "type": "string",
+             "format": "email"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email-insight": {
+   "get": {
+    "operationId": "email insight get",
+    "summary": "Get deliverability signals of an email address",
+    "tags": [
+     "search"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 254,
+       "format": "email"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "email": {
+             "type": "string",
+             "format": "email"
+            },
+            "gibberish": {
+             "type": "boolean"
+            },
+            "pattern": {
+             "type": "boolean"
+            },
+            "mx_records": {
+             "type": "boolean"
+            },
+            "disposable": {
+             "type": "boolean"
+            },
+            "webmail": {
+             "type": "boolean"
+            },
+            "webmail_allowed": {
+             "type": "boolean",
+             "nullable": true
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email-count": {
+   "get": {
+    "operationId": "email count get",
+    "summary": "Count the email addresses known for a domain",
+    "tags": [
+     "search"
+    ],
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "personal",
+        "generic"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "personal_emails": {
+             "type": "integer"
+            },
+            "generic_emails": {
+             "type": "integer"
+            },
+            "department": {
+             "type": "object",
+             "additionalProperties": true
+            },
+            "seniority": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/people/find": {
+   "get": {
+    "operationId": "person enrich",
+    "summary": "Enrich a person",
+    "tags": [
+     "enrichment"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 254,
+       "format": "email"
+      }
+     },
+     {
+      "name": "linkedin_handle",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Person"
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/companies/find": {
+   "get": {
+    "operationId": "company enrich",
+    "summary": "Enrich a company",
+    "tags": [
+     "enrichment"
+    ],
+    "parameters": [
+     {
+      "name": "domain",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/CompanyProfile"
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/combined/find": {
+   "get": {
+    "operationId": "person company enrich",
+    "summary": "Enrich a person and their company",
+    "tags": [
+     "enrichment"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 254,
+       "format": "email"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "person": {
+             "$ref": "#/components/schemas/Person"
+            },
+            "company": {
+             "$ref": "#/components/schemas/CompanyProfile"
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads": {
+   "get": {
+    "operationId": "lead list",
+    "summary": "List leads",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "leads_list_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "email"
+      }
+     },
+     {
+      "name": "first_name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "last_name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "position[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 100
+      }
+     },
+     {
+      "name": "company[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 100
+      }
+     },
+     {
+      "name": "industry",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "website",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country_code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "source",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "twitter",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "linkedin_url",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "phone_number",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sync_status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "pending",
+        "error",
+        "success"
+       ]
+      }
+     },
+     {
+      "name": "sending_status[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "clicked",
+         "opened",
+         "sent",
+         "pending",
+         "error",
+         "bounced",
+         "unsubscribed",
+         "replied",
+         "~"
+        ]
+       }
+      }
+     },
+     {
+      "name": "verification_status[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "accept_all",
+         "disposable",
+         "invalid",
+         "unknown",
+         "valid",
+         "webmail",
+         "pending"
+        ]
+       }
+      }
+     },
+     {
+      "name": "last_activity_at",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "last_contacted_at",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "created_at",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "updated_at",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "department[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 100
+      }
+     },
+     {
+      "name": "seniority_level[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "owner",
+         "partner",
+         "cxo",
+         "vp",
+         "director",
+         "manager",
+         "senior",
+         "entry",
+         "training",
+         "*",
+         "~"
+        ]
+       }
+      }
+     },
+     {
+      "name": "email_type[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "generic",
+         "personal",
+         "*",
+         "~"
+        ]
+       }
+      }
+     },
+     {
+      "name": "decision_maker",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "true"
+       ]
+      }
+     },
+     {
+      "name": "tags[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "maxItems": 100
+      }
+     },
+     {
+      "name": "sequence_ids[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "maxItems": 100
+      }
+     },
+     {
+      "name": "user_id[]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "maxItems": 100
+      }
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "newest",
+        "oldest",
+        "relevance"
+       ]
+      }
+     },
+     {
+      "name": "people_per_company",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 100000,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "leads": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Lead"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "count": {
+             "type": "integer"
+            },
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "lead create",
+    "summary": "Create a lead",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email"
+         },
+         "first_name": {
+          "type": "string"
+         },
+         "last_name": {
+          "type": "string"
+         },
+         "position": {
+          "type": "string"
+         },
+         "company": {
+          "type": "string"
+         },
+         "company_industry": {
+          "type": "string"
+         },
+         "company_size": {
+          "type": "string"
+         },
+         "confidence_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+         },
+         "website": {
+          "type": "string"
+         },
+         "country_code": {
+          "type": "string",
+          "maxLength": 2
+         },
+         "department": {
+          "type": "string"
+         },
+         "linkedin_url": {
+          "type": "string"
+         },
+         "phone_number": {
+          "type": "string"
+         },
+         "twitter": {
+          "type": "string"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "source": {
+          "type": "string"
+         },
+         "leads_list_id": {
+          "type": "integer"
+         },
+         "leads_list_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "leads_list_name": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "custom_attributes": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Lead"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "lead save",
+    "summary": "Create or update a lead by email address",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email"
+         },
+         "first_name": {
+          "type": "string"
+         },
+         "last_name": {
+          "type": "string"
+         },
+         "position": {
+          "type": "string"
+         },
+         "company": {
+          "type": "string"
+         },
+         "company_industry": {
+          "type": "string"
+         },
+         "company_size": {
+          "type": "string"
+         },
+         "confidence_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+         },
+         "website": {
+          "type": "string"
+         },
+         "country_code": {
+          "type": "string",
+          "maxLength": 2
+         },
+         "department": {
+          "type": "string"
+         },
+         "linkedin_url": {
+          "type": "string"
+         },
+         "phone_number": {
+          "type": "string"
+         },
+         "twitter": {
+          "type": "string"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "source": {
+          "type": "string"
+         },
+         "leads_list_id": {
+          "type": "integer"
+         },
+         "leads_list_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "leads_list_name": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "custom_attributes": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Lead"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads/{id}": {
+   "get": {
+    "operationId": "lead get",
+    "summary": "Get a lead",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Lead"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "lead update",
+    "summary": "Update a lead",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email"
+         },
+         "first_name": {
+          "type": "string"
+         },
+         "last_name": {
+          "type": "string"
+         },
+         "position": {
+          "type": "string"
+         },
+         "company": {
+          "type": "string"
+         },
+         "company_industry": {
+          "type": "string"
+         },
+         "company_size": {
+          "type": "string"
+         },
+         "confidence_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+         },
+         "website": {
+          "type": "string"
+         },
+         "country_code": {
+          "type": "string",
+          "maxLength": 2
+         },
+         "department": {
+          "type": "string"
+         },
+         "linkedin_url": {
+          "type": "string"
+         },
+         "phone_number": {
+          "type": "string"
+         },
+         "twitter": {
+          "type": "string"
+         },
+         "notes": {
+          "type": "string"
+         },
+         "source": {
+          "type": "string"
+         },
+         "leads_list_id": {
+          "type": "integer"
+         },
+         "leads_list_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "leads_list_name": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "custom_attributes": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "lead delete",
+    "summary": "Delete a lead",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads/exist": {
+   "get": {
+    "operationId": "lead lookup",
+    "summary": "Check whether a lead exists",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "maxLength": 254,
+       "format": "email"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "nullable": true
+            },
+            "leads_list_id": {
+             "type": "integer",
+             "nullable": true
+            },
+            "leads_list_name": {
+             "type": "string",
+             "nullable": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads/{id}/enrich": {
+   "post": {
+    "operationId": "lead enrich",
+    "summary": "Enrich a lead in place",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Lead"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads/{id}/tags": {
+   "post": {
+    "operationId": "lead tag add",
+    "summary": "Attach a tag to a lead",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tag_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "tag_id"
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "tags": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Tag"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads/{id}/tags/{tag_id}": {
+   "delete": {
+    "operationId": "lead tag remove",
+    "summary": "Detach a tag from a lead",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "tag_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/tags": {
+   "get": {
+    "operationId": "lead tag list",
+    "summary": "List lead tags",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "tags": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Tag"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "lead tag create",
+    "summary": "Create a lead tag",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "maxLength": 6
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/tags/{id}": {
+   "get": {
+    "operationId": "lead tag get",
+    "summary": "Get a lead tag",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "lead tag update",
+    "summary": "Update a lead tag",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "maxLength": 6
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "lead tag delete",
+    "summary": "Delete a lead tag",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads_custom_attributes": {
+   "get": {
+    "operationId": "custom attribute list",
+    "summary": "List custom attributes",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "leads_custom_attributes": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/CustomAttribute"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "custom attribute create",
+    "summary": "Create a custom attribute",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "label"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/CustomAttribute"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads_custom_attributes/{id}": {
+   "put": {
+    "operationId": "custom attribute update",
+    "summary": "Rename a custom attribute",
+    "tags": [
+     "leads"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "label"
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "custom attribute delete",
+    "summary": "Delete a custom attribute",
+    "tags": [
+     "leads"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads_lists": {
+   "get": {
+    "operationId": "leads list list",
+    "summary": "List leads lists",
+    "tags": [
+     "lists"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "leads_lists": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/LeadsList"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "leads list create",
+    "summary": "Create a leads list",
+    "tags": [
+     "lists"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "leads_list_folder_id": {
+          "type": "integer"
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "static",
+           "dynamic"
+          ]
+         },
+         "filters": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/LeadsList"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads_lists/{id}": {
+   "get": {
+    "operationId": "leads list get",
+    "summary": "Get a leads list and its leads",
+    "tags": [
+     "lists"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "name": {
+             "type": "string"
+            },
+            "leads_count": {
+             "type": "integer"
+            },
+            "type": {
+             "type": "string"
+            },
+            "leads_list_folder_id": {
+             "type": "integer",
+             "nullable": true
+            },
+            "created_at": {
+             "type": "string"
+            },
+            "leads": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Lead"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "leads list update",
+    "summary": "Update a leads list",
+    "tags": [
+     "lists"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "leads_list_folder_id": {
+          "type": "integer",
+          "nullable": true
+         },
+         "filters": {
+          "type": "object",
+          "additionalProperties": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "leads list delete",
+    "summary": "Delete a leads list",
+    "tags": [
+     "lists"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads_lists/folders": {
+   "get": {
+    "operationId": "leads list folder list",
+    "summary": "List leads list folders",
+    "tags": [
+     "lists"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "folders": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Folder"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "leads list folder create",
+    "summary": "Create a leads list folder",
+    "tags": [
+     "lists"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "enum": [
+           "374151",
+           "3489F9",
+           "10B981",
+           "F5BA0B",
+           "EF4444",
+           "7C3AED",
+           "F97316",
+           "E5E7EB",
+           "B4D9F7",
+           "BAE6B0",
+           "FDE68A",
+           "FBD0D0",
+           "D4C4F8",
+           "FFD79B"
+          ]
+         }
+        },
+        "required": [
+         "name",
+         "color"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Folder"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/leads_lists/folders/{id}": {
+   "put": {
+    "operationId": "leads list folder update",
+    "summary": "Update a leads list folder",
+    "tags": [
+     "lists"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "enum": [
+           "374151",
+           "3489F9",
+           "10B981",
+           "F5BA0B",
+           "EF4444",
+           "7C3AED",
+           "F97316",
+           "E5E7EB",
+           "B4D9F7",
+           "BAE6B0",
+           "FDE68A",
+           "FBD0D0",
+           "D4C4F8",
+           "FFD79B"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "leads list folder delete",
+    "summary": "Delete a leads list folder",
+    "tags": [
+     "lists"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/companies": {
+   "get": {
+    "operationId": "company list",
+    "summary": "List tracked companies",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "company_name",
+        "website",
+        "company_size",
+        "company_type",
+        "leads_count",
+        "created_at",
+        "updated_at",
+        "last_exported_at",
+        "last_funding_date"
+       ]
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ]
+      }
+     },
+     {
+      "name": "query",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "website",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "industry",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "technology",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keywords",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "source",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "company_list_ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "leads_count",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "location",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "founded_year",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "funding_series",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "funding_amount",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "last_funding_date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "companies": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Company"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "company create",
+    "summary": "Track a company",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "domain": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "domain"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Company"
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/companies/{id}": {
+   "get": {
+    "operationId": "company get",
+    "summary": "Get a tracked company",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Company"
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "company delete",
+    "summary": "Stop tracking a company",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/company-lists": {
+   "get": {
+    "operationId": "companies list list",
+    "summary": "List company lists",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "company_lists": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/CompanyList"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "companies list create",
+    "summary": "Create a company list",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "static",
+           "dynamic"
+          ]
+         },
+         "filters": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "company_list_folder_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/CompanyList"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/company-lists/{id}": {
+   "get": {
+    "operationId": "companies list get",
+    "summary": "Get a company list",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/CompanyList"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "companies list update",
+    "summary": "Update a company list",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "filters": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "company_list_folder_id": {
+          "type": "integer",
+          "nullable": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "companies list delete",
+    "summary": "Delete a company list",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/company-lists/{company_list_id}/companies": {
+   "get": {
+    "operationId": "companies list company list",
+    "summary": "List the companies of a list",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "company_list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "domain": {
+              "type": "string"
+             },
+             "organization": {
+              "type": "string",
+              "nullable": true
+             },
+             "created_at": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "results": {
+             "type": "integer"
+            },
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "companies list company add",
+    "summary": "Add a company to a list",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "company_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "company_id"
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "company_list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "domain": {
+             "type": "string"
+            },
+            "created_at": {
+             "type": "string"
+            },
+            "already_in_list": {
+             "type": "boolean"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/company-lists/{company_list_id}/companies/{id}": {
+   "delete": {
+    "operationId": "companies list company remove",
+    "summary": "Remove a company from a list",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "company_list_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/company-tags": {
+   "get": {
+    "operationId": "company tag list",
+    "summary": "List company tags",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "company_tags": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Tag"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "company tag create",
+    "summary": "Create a company tag",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "maxLength": 6
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/company-tags/{id}": {
+   "get": {
+    "operationId": "company tag get",
+    "summary": "Get a company tag",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "company tag update",
+    "summary": "Update a company tag",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "color": {
+          "type": "string",
+          "maxLength": 6
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "company tag delete",
+    "summary": "Delete a company tag",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/companies/{company_id}/tags": {
+   "post": {
+    "operationId": "company tag assign",
+    "summary": "Assign a tag to a company",
+    "tags": [
+     "companies"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tag_id": {
+          "type": "integer"
+         },
+         "tag_name": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "company_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Tag"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/companies/{company_id}/tags/{tag_id}": {
+   "delete": {
+    "operationId": "company tag unassign",
+    "summary": "Remove a tag from a company",
+    "tags": [
+     "companies"
+    ],
+    "parameters": [
+     {
+      "name": "company_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "tag_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/sequences": {
+   "get": {
+    "operationId": "sequence list",
+    "summary": "List sequences",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "started",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "archived",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "sequences": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Sequence"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "sequence create",
+    "summary": "Create a draft sequence",
+    "tags": [
+     "sequences"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email_account_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "schedule_time_start": {
+          "type": "string"
+         },
+         "schedule_time_end": {
+          "type": "string"
+         },
+         "schedule_days": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 6
+          },
+          "maxItems": 7
+         },
+         "add_unsubscribe_link": {
+          "type": "boolean"
+         },
+         "unsubscribe_sentence": {
+          "type": "string",
+          "maxLength": 200,
+          "nullable": true
+         },
+         "unsubscribe_sentence_plain_text": {
+          "type": "string",
+          "nullable": true
+         },
+         "tracked": {
+          "type": "boolean"
+         },
+         "tracked_links": {
+          "type": "boolean"
+         },
+         "ai_assistant_enabled": {
+          "type": "boolean"
+         },
+         "bcc_recipient": {
+          "type": "string",
+          "nullable": true
+         },
+         "start_at": {
+          "type": "string",
+          "nullable": true
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/SequenceDetail"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sequences/{id}": {
+   "get": {
+    "operationId": "sequence get",
+    "summary": "Get a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/SequenceDetail"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "sequence update",
+    "summary": "Update a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email_account_ids": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         },
+         "schedule_time_start": {
+          "type": "string"
+         },
+         "schedule_time_end": {
+          "type": "string"
+         },
+         "schedule_days": {
+          "type": "array",
+          "items": {
+           "type": "integer",
+           "minimum": 0,
+           "maximum": 6
+          },
+          "maxItems": 7
+         },
+         "add_unsubscribe_link": {
+          "type": "boolean"
+         },
+         "unsubscribe_sentence": {
+          "type": "string",
+          "maxLength": 200,
+          "nullable": true
+         },
+         "unsubscribe_sentence_plain_text": {
+          "type": "string",
+          "nullable": true
+         },
+         "tracked": {
+          "type": "boolean"
+         },
+         "tracked_links": {
+          "type": "boolean"
+         },
+         "ai_assistant_enabled": {
+          "type": "boolean"
+         },
+         "bcc_recipient": {
+          "type": "string",
+          "nullable": true
+         },
+         "start_at": {
+          "type": "string",
+          "nullable": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/SequenceDetail"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "sequence delete",
+    "summary": "Delete a draft sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/sequences/{id}/start": {
+   "post": {
+    "operationId": "sequence start",
+    "summary": "Start a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "message": {
+             "type": "string"
+            },
+            "recipients_count": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sequences/{id}/pause": {
+   "post": {
+    "operationId": "sequence pause",
+    "summary": "Pause a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "paused": {
+             "type": "boolean"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "sequence resume",
+    "summary": "Resume a paused sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "message": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sequences/{id}/archive": {
+   "post": {
+    "operationId": "sequence archive",
+    "summary": "Archive a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "archived": {
+             "type": "boolean"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sequences/{id}/stats": {
+   "get": {
+    "operationId": "sequence stats get",
+    "summary": "Get a sequence's statistics",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "name": {
+             "type": "string"
+            },
+            "recipients_count": {
+             "type": "integer"
+            },
+            "sent": {
+             "type": "integer"
+            },
+            "delivered": {
+             "type": "integer"
+            },
+            "opened": {
+             "type": "integer"
+            },
+            "clicked": {
+             "type": "integer"
+            },
+            "replied": {
+             "type": "integer"
+            },
+            "bounced": {
+             "type": "integer"
+            },
+            "unsubscribed_recipients": {
+             "type": "integer"
+            },
+            "open_rate": {
+             "type": "number"
+            },
+            "click_rate": {
+             "type": "number"
+            },
+            "reply_rate": {
+             "type": "number"
+            },
+            "bounce_rate": {
+             "type": "number"
+            },
+            "unsubscribed_recipients_rate": {
+             "type": "number"
+            },
+            "follow_ups": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campaigns/{id}/recipients": {
+   "get": {
+    "operationId": "sequence recipient list",
+    "summary": "List a sequence's recipients",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "recipients": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "email": {
+                "type": "string",
+                "format": "email"
+               },
+               "first_name": {
+                "type": "string",
+                "nullable": true
+               },
+               "last_name": {
+                "type": "string",
+                "nullable": true
+               },
+               "position": {
+                "type": "string",
+                "nullable": true
+               },
+               "company": {
+                "type": "string",
+                "nullable": true
+               },
+               "website": {
+                "type": "string",
+                "nullable": true
+               },
+               "sending_status": {
+                "type": "string"
+               },
+               "sending_status_comment": {
+                "type": "string",
+                "nullable": true
+               },
+               "lead_id": {
+                "type": "integer",
+                "nullable": true
+               }
+              }
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "sequence recipient add",
+    "summary": "Add a recipient to a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "emails": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 254
+          },
+          "maxItems": 1,
+          "minItems": 1
+         }
+        },
+        "required": [
+         "emails"
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "recipients_added": {
+             "type": "integer"
+            },
+            "skipped_recipients": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "email": {
+                "type": "string",
+                "format": "email"
+               },
+               "reason": {
+                "type": "string"
+               }
+              }
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "sequence recipient remove",
+    "summary": "sequence recipient remove",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/sequences/{sequence_id}/follow-ups": {
+   "get": {
+    "operationId": "sequence step list",
+    "summary": "List a sequence's steps",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "sequence_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "follow_ups": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/FollowUp"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "sequence step create",
+    "summary": "Add a step to a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "subject": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string"
+         },
+         "wait_days": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "step": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "variant": {
+          "type": "string",
+          "enum": [
+           "B"
+          ]
+         },
+         "message_format": {
+          "type": "string",
+          "enum": [
+           "text",
+           "html"
+          ]
+         },
+         "message_template_id": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sequence_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "follow_up": {
+             "$ref": "#/components/schemas/FollowUp"
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sequences/{sequence_id}/follow-ups/{id}": {
+   "get": {
+    "operationId": "sequence step get",
+    "summary": "Get a step of a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "sequence_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/FollowUp"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "sequence step update",
+    "summary": "Update a step of a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "subject": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string"
+         },
+         "wait_days": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "message_format": {
+          "type": "string",
+          "enum": [
+           "text",
+           "html"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sequence_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/FollowUp"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "sequence step delete",
+    "summary": "Delete the last step of a sequence",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "sequence_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/message-templates": {
+   "get": {
+    "operationId": "template list",
+    "summary": "List templates",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "message_templates": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Template"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "template create",
+    "summary": "Create a template",
+    "tags": [
+     "sequences"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "body": {
+          "type": "string"
+         },
+         "message_format": {
+          "type": "string",
+          "enum": [
+           "html",
+           "text"
+          ]
+         }
+        },
+        "required": [
+         "name",
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Template"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/message-templates/{id}": {
+   "get": {
+    "operationId": "template get",
+    "summary": "Get a template",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Template"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "template update",
+    "summary": "Update a template",
+    "tags": [
+     "sequences"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string",
+          "maxLength": 255
+         },
+         "body": {
+          "type": "string"
+         },
+         "message_format": {
+          "type": "string",
+          "enum": [
+           "html",
+           "text"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Template"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "template delete",
+    "summary": "Delete a template",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/email-accounts": {
+   "get": {
+    "operationId": "email account list",
+    "summary": "List sending email accounts",
+    "tags": [
+     "messages"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/EmailAccount"
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email-accounts/{id}": {
+   "get": {
+    "operationId": "email account get",
+    "summary": "Get a sending email account",
+    "tags": [
+     "messages"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/EmailAccount"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "operationId": "email account update",
+    "summary": "email account update",
+    "tags": [
+     "messages"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/email-accounts/{id}/health-report": {
+   "get": {
+    "operationId": "email account health get",
+    "summary": "Get an email account's health report",
+    "tags": [
+     "messages"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "score": {
+             "type": "integer",
+             "nullable": true
+            },
+            "status": {
+             "type": "string",
+             "nullable": true
+            },
+            "domain": {
+             "type": "string"
+            },
+            "domain_score": {
+             "type": "integer",
+             "nullable": true
+            },
+            "checked_at": {
+             "type": "string",
+             "nullable": true
+            },
+            "issues": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email-accounts/{id}/usage": {
+   "get": {
+    "operationId": "email account usage get",
+    "summary": "Get an email account's usage",
+    "tags": [
+     "messages"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "sent_today": {
+             "type": "integer"
+            },
+            "sent_last_7_days": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "date": {
+                "type": "string",
+                "format": "date"
+               },
+               "count": {
+                "type": "integer"
+               },
+               "capacity": {
+                "type": "integer"
+               }
+              }
+             }
+            },
+            "daily_limit": {
+             "type": "integer"
+            },
+            "available": {
+             "type": "integer"
+            },
+            "scheduled": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email-accounts/{id}/sequences": {
+   "get": {
+    "operationId": "email account sequence list",
+    "summary": "List the sequences using an email account",
+    "tags": [
+     "messages"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "include_archived",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "status": {
+              "type": "string"
+             },
+             "recipients_allocated": {
+              "type": "integer"
+             },
+             "emails_scheduled": {
+              "type": "integer"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/messages": {
+   "get": {
+    "operationId": "message list",
+    "summary": "List messages sent and received",
+    "tags": [
+     "messages"
+    ],
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "outgoing",
+        "incoming"
+       ]
+      }
+     },
+     {
+      "name": "read",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "replied",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "bounced",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "unsubscribed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "out_of_office",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "lead_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sequence_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "email_account_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "sent_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "sent_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "received_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "received_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "messages": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Message"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "message send",
+    "summary": "Send an email",
+    "tags": [
+     "messages"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email_account_id": {
+          "type": "integer"
+         },
+         "lead_id": {
+          "type": "integer"
+         },
+         "to": {
+          "type": "string",
+          "maxLength": 254,
+          "format": "email"
+         },
+         "subject": {
+          "type": "string",
+          "maxLength": 250
+         },
+         "body": {
+          "type": "string"
+         },
+         "message_format": {
+          "type": "string",
+          "enum": [
+           "text",
+           "html"
+          ]
+         }
+        },
+        "required": [
+         "email_account_id",
+         "subject",
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer"
+            },
+            "status": {
+             "type": "string"
+            },
+            "message_id": {
+             "type": "string"
+            },
+            "thread_id": {
+             "type": "string"
+            },
+            "email_account_id": {
+             "type": "integer"
+            },
+            "to": {
+             "type": "string",
+             "format": "email"
+            },
+            "subject": {
+             "type": "string"
+            },
+            "message_format": {
+             "type": "string"
+            },
+            "sent_at": {
+             "type": "string"
+            },
+            "lead_id": {
+             "type": "integer",
+             "nullable": true
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "params": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/account": {
+   "get": {
+    "operationId": "account get",
+    "summary": "Get the plan and the remaining credits",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "first_name": {
+             "type": "string"
+            },
+            "last_name": {
+             "type": "string"
+            },
+            "email": {
+             "type": "string",
+             "format": "email"
+            },
+            "plan_name": {
+             "type": "string"
+            },
+            "plan_level": {
+             "type": "integer"
+            },
+            "reset_date": {
+             "type": "string",
+             "format": "date"
+            },
+            "team_id": {
+             "type": "integer"
+            },
+            "requests": {
+             "type": "object",
+             "additionalProperties": true
+            },
+            "mcp": {
+             "type": "object",
+             "additionalProperties": true
+            },
+            "calls": {
+             "type": "object",
+             "additionalProperties": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/team/members": {
+   "get": {
+    "operationId": "team member list",
+    "summary": "List team members",
+    "tags": [
+     "account"
+    ],
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer"
+             },
+             "name": {
+              "type": "string"
+             },
+             "email": {
+              "type": "string",
+              "format": "email"
+             }
+            }
+           }
+          },
+          "meta": {
+           "type": "object",
+           "properties": {
+            "total": {
+             "type": "integer"
+            },
+            "limit": {
+             "type": "integer"
+            },
+            "offset": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/webhooks": {
+   "delete": {
+    "operationId": "webhook delete",
+    "summary": "webhook delete",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   },
+   "get": {
+    "operationId": "webhook list",
+    "summary": "webhook list",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   },
+   "post": {
+    "operationId": "webhook create",
+    "summary": "webhook create",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "201": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/account-stats": {
+   "get": {
+    "operationId": "account stats get",
+    "summary": "account stats get",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/usage/history": {
+   "get": {
+    "operationId": "usage history list",
+    "summary": "usage history list",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/connected-apps": {
+   "get": {
+    "operationId": "connected app list",
+    "summary": "connected app list",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api-keys": {
+   "get": {
+    "operationId": "api key list",
+    "summary": "api key list",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   },
+   "post": {
+    "operationId": "api key create",
+    "summary": "api key create",
+    "tags": [
+     "account"
+    ],
+    "responses": {
+     "201": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/api-keys/{id}": {
+   "put": {
+    "operationId": "api key update",
+    "summary": "api key update",
+    "tags": [
+     "account"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "api key delete",
+    "summary": "api key delete",
+    "tags": [
+     "account"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/webhooks/{id}": {
+   "get": {
+    "operationId": "webhook get",
+    "summary": "webhook get",
+    "tags": [
+     "account"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   },
+   "put": {
+    "operationId": "webhook update",
+    "summary": "webhook update",
+    "tags": [
+     "account"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads/bulk": {
+   "put": {
+    "operationId": "lead bulk save",
+    "summary": "lead bulk save",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads/bulk/exist": {
+   "get": {
+    "operationId": "lead bulk lookup",
+    "summary": "lead bulk lookup",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads/bulk/move": {
+   "post": {
+    "operationId": "lead bulk move",
+    "summary": "lead bulk move",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "202": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/leads/bulk/delete": {
+   "post": {
+    "operationId": "lead bulk delete",
+    "summary": "lead bulk delete",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/companies/bulk/move": {
+   "post": {
+    "operationId": "company bulk move",
+    "summary": "company bulk move",
+    "tags": [
+     "companies"
+    ],
+    "responses": {
+     "202": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/companies/bulk/copy": {
+   "post": {
+    "operationId": "company bulk copy",
+    "summary": "company bulk copy",
+    "tags": [
+     "companies"
+    ],
+    "responses": {
+     "202": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/companies/bulk/delete": {
+   "post": {
+    "operationId": "company bulk delete",
+    "summary": "company bulk delete",
+    "tags": [
+     "companies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/companies/bulk/tag": {
+   "post": {
+    "operationId": "company bulk tag",
+    "summary": "company bulk tag",
+    "tags": [
+     "companies"
+    ],
+    "responses": {
+     "202": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/sequences/{id}/test": {
+   "post": {
+    "operationId": "sequence test",
+    "summary": "sequence test",
+    "tags": [
+     "sequences"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/multi-domain-search": {
+   "post": {
+    "operationId": "multi domain search",
+    "summary": "multi domain search",
+    "tags": [
+     "search"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  },
+  "/multi-domain-search/reveal": {
+   "post": {
+    "operationId": "multi domain reveal",
+    "summary": "multi domain reveal",
+    "tags": [
+     "search"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Verification": {
+    "type": "object",
+    "properties": {
+     "date": {
+      "type": "string",
+      "nullable": true
+     },
+     "status": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "Source": {
+    "type": "object",
+    "properties": {
+     "domain": {
+      "type": "string"
+     },
+     "uri": {
+      "type": "string"
+     },
+     "extracted_on": {
+      "type": "string",
+      "format": "date"
+     },
+     "last_seen_on": {
+      "type": "string",
+      "format": "date"
+     },
+     "still_on_page": {
+      "type": "boolean"
+     }
+    }
+   },
+   "LeadListRef": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "leads_count": {
+      "type": "integer"
+     }
+    }
+   },
+   "Tag": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Lead": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "email": {
+      "type": "string",
+      "nullable": true,
+      "format": "email"
+     },
+     "first_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "last_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "position": {
+      "type": "string",
+      "nullable": true
+     },
+     "company": {
+      "type": "string",
+      "nullable": true
+     },
+     "company_industry": {
+      "type": "string",
+      "nullable": true
+     },
+     "company_size": {
+      "type": "string",
+      "nullable": true
+     },
+     "confidence_score": {
+      "type": "integer",
+      "nullable": true
+     },
+     "website": {
+      "type": "string",
+      "nullable": true
+     },
+     "country_code": {
+      "type": "string",
+      "nullable": true
+     },
+     "source": {
+      "type": "string",
+      "nullable": true
+     },
+     "department": {
+      "type": "string",
+      "nullable": true
+     },
+     "linkedin_url": {
+      "type": "string",
+      "nullable": true
+     },
+     "phone_number": {
+      "type": "string",
+      "nullable": true
+     },
+     "twitter": {
+      "type": "string",
+      "nullable": true
+     },
+     "sync_status": {
+      "type": "string",
+      "nullable": true
+     },
+     "notes": {
+      "type": "string",
+      "nullable": true
+     },
+     "sending_status": {
+      "type": "string",
+      "nullable": true
+     },
+     "last_activity_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "last_contacted_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "verification": {
+      "$ref": "#/components/schemas/Verification"
+     },
+     "leads_list": {
+      "$ref": "#/components/schemas/LeadListRef"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "created_by": {
+      "type": "integer"
+     },
+     "lead_tags": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "name": {
+         "type": "string"
+        },
+        "color": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    "additionalProperties": true
+   },
+   "LeadsList": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "leads_count": {
+      "type": "integer"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "static",
+       "dynamic"
+      ]
+     },
+     "leads_list_folder_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "CustomAttribute": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "label": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     }
+    }
+   },
+   "Company": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "domain": {
+      "type": "string"
+     },
+     "leads_count": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": true
+   },
+   "CompanyList": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "static",
+       "dynamic"
+      ]
+     },
+     "filters": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "companies_count": {
+      "type": "integer"
+     },
+     "company_list_folder_id": {
+      "type": "integer",
+      "nullable": true
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Folder": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "color": {
+      "type": "string"
+     },
+     "leads_lists_count": {
+      "type": "integer"
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Template": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string",
+      "nullable": true
+     },
+     "body": {
+      "type": "string"
+     },
+     "message_format": {
+      "type": "string",
+      "enum": [
+       "html",
+       "text"
+      ]
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": "string"
+     }
+    }
+   },
+   "Sequence": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "recipients_count": {
+      "type": "integer"
+     },
+     "editable": {
+      "type": "boolean"
+     },
+     "started": {
+      "type": "boolean"
+     },
+     "archived": {
+      "type": "boolean"
+     },
+     "paused": {
+      "type": "boolean"
+     },
+     "pause_reason": {
+      "type": "string",
+      "nullable": true
+     },
+     "paused_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "owner": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "email": {
+        "type": "string",
+        "format": "email"
+       }
+      }
+     }
+    }
+   },
+   "SequenceDetail": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "recipients_count": {
+      "type": "integer"
+     },
+     "started": {
+      "type": "boolean"
+     },
+     "paused": {
+      "type": "boolean"
+     },
+     "pause_reason": {
+      "type": "string",
+      "nullable": true
+     },
+     "paused_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "archived": {
+      "type": "boolean"
+     },
+     "schedule": {
+      "type": "object",
+      "properties": {
+       "start_at": {
+        "type": "string",
+        "nullable": true
+       },
+       "time_start": {
+        "type": "string"
+       },
+       "time_end": {
+        "type": "string"
+       },
+       "days": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "settings": {
+      "type": "object",
+      "properties": {
+       "tracked": {
+        "type": "boolean"
+       },
+       "tracked_links": {
+        "type": "boolean"
+       },
+       "add_unsubscribe_link": {
+        "type": "boolean"
+       },
+       "unsubscribe_sentence": {
+        "type": "string",
+        "nullable": true
+       },
+       "unsubscribe_sentence_plain_text": {
+        "type": "string",
+        "nullable": true
+       },
+       "ai_assistant_enabled": {
+        "type": "boolean"
+       },
+       "bcc_recipient": {
+        "type": "string",
+        "nullable": true
+       }
+      }
+     },
+     "ab_testing": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "email_account_ids": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "follow_ups": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "owner": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "email": {
+        "type": "string",
+        "format": "email"
+       }
+      }
+     }
+    }
+   },
+   "FollowUp": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "campaign_id": {
+      "type": "integer"
+     },
+     "step": {
+      "type": "integer"
+     },
+     "wait_days": {
+      "type": "integer"
+     },
+     "message_format": {
+      "type": "string",
+      "enum": [
+       "text",
+       "html"
+      ]
+     },
+     "messages_sent": {
+      "type": "integer"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "variant": {
+      "type": "string",
+      "nullable": true
+     }
+    }
+   },
+   "EmailAccount": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "email": {
+      "type": "string",
+      "nullable": true,
+      "format": "email"
+     },
+     "first_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "last_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "sending_status": {
+      "type": "string",
+      "enum": [
+       "active",
+       "paused",
+       "warming"
+      ]
+     },
+     "daily_limit": {
+      "type": "integer"
+     },
+     "provider": {
+      "type": "string"
+     },
+     "warmup": {
+      "type": "object",
+      "properties": {
+       "enabled": {
+        "type": "boolean"
+       },
+       "status": {
+        "type": "string",
+        "nullable": true
+       },
+       "end_date": {
+        "type": "string",
+        "nullable": true
+       }
+      }
+     },
+     "sender_name": {
+      "type": "string",
+      "nullable": true
+     },
+     "default_account": {
+      "type": "boolean"
+     },
+     "signature": {
+      "type": "string",
+      "nullable": true
+     },
+     "profile_picture_url": {
+      "type": "string",
+      "nullable": true
+     },
+     "custom_tracking_domain": {
+      "type": "string",
+      "nullable": true
+     },
+     "sending_schedule": {
+      "type": "object",
+      "properties": {
+       "days": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       },
+       "start_time": {
+        "type": "string"
+       },
+       "end_time": {
+        "type": "string"
+       },
+       "time_zone": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "Message": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string"
+     },
+     "message_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "thread_id": {
+      "type": "string",
+      "nullable": true
+     },
+     "to": {
+      "type": "string",
+      "nullable": true,
+      "format": "email"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "manually_edited": {
+      "type": "boolean"
+     },
+     "opens": {
+      "type": "integer"
+     },
+     "clicks": {
+      "type": "integer"
+     },
+     "bounced": {
+      "type": "boolean"
+     },
+     "replied": {
+      "type": "boolean"
+     },
+     "last_activity_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "sent_at": {
+      "type": "string",
+      "nullable": true
+     },
+     "lead": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "email": {
+        "type": "string",
+        "nullable": true,
+        "format": "email"
+       },
+       "first_name": {
+        "type": "string",
+        "nullable": true
+       },
+       "last_name": {
+        "type": "string",
+        "nullable": true
+       }
+      }
+     },
+     "campaign": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer",
+        "nullable": true
+       },
+       "name": {
+        "type": "string",
+        "nullable": true
+       }
+      }
+     },
+     "owner": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "integer"
+       },
+       "email": {
+        "type": "string",
+        "format": "email"
+       }
+      }
+     }
+    }
+   },
+   "Location": {
+    "type": "object",
+    "properties": {
+     "continent": {
+      "type": "string",
+      "enum": [
+       "Europe",
+       "Asia",
+       "North America",
+       "Africa",
+       "Antarctica",
+       "South America",
+       "Oceania"
+      ]
+     },
+     "business_region": {
+      "type": "string",
+      "enum": [
+       "AMER",
+       "EMEA",
+       "APAC",
+       "LATAM"
+      ]
+     },
+     "country": {
+      "type": "string",
+      "maxLength": 2
+     },
+     "state": {
+      "type": "string"
+     },
+     "county": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     }
+    }
+   },
+   "CompanyType": {
+    "type": "string",
+    "enum": [
+     "educational",
+     "educational institution",
+     "government agency",
+     "non profit",
+     "partnership",
+     "privately held",
+     "public company",
+     "self employed",
+     "self owned",
+     "sole proprietorship"
+    ]
+   },
+   "Discovered": {
+    "type": "object",
+    "properties": {
+     "domain": {
+      "type": "string"
+     },
+     "organization": {
+      "type": "string"
+     },
+     "emails_count": {
+      "type": "object",
+      "properties": {
+       "personal": {
+        "type": "integer"
+       },
+       "generic": {
+        "type": "integer"
+       },
+       "total": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   },
+   "Person": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "object",
+      "properties": {
+       "fullName": {
+        "type": "string"
+       },
+       "givenName": {
+        "type": "string"
+       },
+       "familyName": {
+        "type": "string"
+       }
+      }
+     },
+     "email": {
+      "type": "string",
+      "nullable": true,
+      "format": "email"
+     },
+     "location": {
+      "type": "string",
+      "nullable": true
+     },
+     "timeZone": {
+      "type": "string",
+      "nullable": true
+     },
+     "utcOffset": {
+      "type": "number",
+      "nullable": true
+     },
+     "geo": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "bio": {
+      "type": "string",
+      "nullable": true
+     },
+     "site": {
+      "type": "string",
+      "nullable": true
+     },
+     "avatar": {
+      "type": "string",
+      "nullable": true
+     },
+     "employment": {
+      "type": "object",
+      "properties": {
+       "domain": {
+        "type": "string",
+        "nullable": true
+       },
+       "name": {
+        "type": "string",
+        "nullable": true
+       },
+       "title": {
+        "type": "string",
+        "nullable": true
+       },
+       "role": {
+        "type": "string",
+        "nullable": true
+       },
+       "subRole": {
+        "type": "string",
+        "nullable": true
+       },
+       "seniority": {
+        "type": "string",
+        "nullable": true
+       }
+      }
+     },
+     "linkedin": {
+      "type": "object",
+      "properties": {
+       "handle": {
+        "type": "string",
+        "nullable": true
+       }
+      }
+     },
+     "twitter": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "github": {
+      "type": "object",
+      "additionalProperties": true
+     }
+    },
+    "additionalProperties": true
+   },
+   "CompanyProfile": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "legalName": {
+      "type": "string",
+      "nullable": true
+     },
+     "domain": {
+      "type": "string"
+     },
+     "domainAliases": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "site": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "category": {
+      "type": "object",
+      "additionalProperties": true
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": {
+      "type": "string",
+      "nullable": true
+     },
+     "foundedYear": {
+      "type": "integer",
+      "nullable": true
+     },
+     "location": {
+      "type": "string",
+      "nullable": true
+     },
+     "timeZone": {
+      "type": "string",
+      "nullable": true
+     },
+     "utcOffset": {
+      "type": "number",
+      "nullable": true
+     },
+     "geo": {
+      "type": "object",
+      "additionalProperties": true
+     }
+    },
+    "additionalProperties": true
+   }
+  }
+ }
+}

@@ -157,6 +157,8 @@ lot C9 a (support client, téléphonie, courriel et boutique) réalisé (README,
 lot C10 a (rendez-vous, projets, support client, courriel et fichiers) réalisé (README, « Connecteurs du lot C10 a ») ;
 lot C10 b (relation client, courriel et abonnements) réalisé (README, « Connecteurs du lot C10 b ») ;
 lot C11 a (ventes, marketing, conception, tableurs et analytique) réalisé (README, « Connecteurs du lot C11 a ») ;
+lot C11 b (prospection, support interne, bases, formulaires, réunions et personnel) réalisé (README,
+« Connecteurs du lot C11 b ») ;
 C3 bis programme France ci-dessous ; Telegram (C8), reste de C9, de C10 et de C11, C12 à C29 intérêt fort ;
 C30 à C122 moyen ; C123 à C153 faible ; puis la longue traîne à la demande. Compléments du lot
 C1 :
@@ -449,6 +451,17 @@ Compléments du lot C11 a :
   déclencheur (corps en tableau, sans signature) ; opérations réservées à la clé d'API.
 * **PostHog** : instance hébergée par le client ; OAuth 2.0 à client public ; HogQL quand sa lecture seule
   est garantie par la documentation.
+
+Compléments du lot C11 b :
+
+* **Hunter** : API d'essai (entreprises semblables, signaux, occasions) quand elle est stable ; webhooks
+  s'ils sont signés un jour.
+* **Freshservice** : versions, projets, contrats, achats, logiciels, temps passés, pages d'état ; envoi
+  de pièces jointes ; OAuth 2.0 quand une lecture désigne le compte.
+* **Baserow** : instance hébergée par le client (adresse choisie, avec contrôle SSRF) ; envoi de fichiers.
+* **Fathom** : OAuth 2.0 quand une lecture désigne le compte.
+* **BambooHR** : déclencheur (signature du corps suivi de l'horodatage) ; OAuth 2.0 ; champs
+  personnalisés choisis par l'administrateur ; fichiers.
 * À confirmer aux essais réels : points listés dans le README.
 
 Compléments du lot C10 b :
@@ -909,10 +922,12 @@ d'instruction non publiés sauf mention contraire).
     demander : une organisation et un client OAuth Zoho ouvert à plusieurs centres, un compte Mailgun
     en région européenne, un site d'essai Chargebee.
 18. **Lot C11 a — ventes, marketing, conception, tableurs et analytique** : réalisé (README,
-    « Connecteurs du lot C11 a » : Pipedrive, Klaviyo, Figma, Grist, PostHog). Reste du lot C11 :
-    Freshservice, Hunter, Mattermost, Okta, Baserow, Discourse, NocoDB, Tally, Salesforce, Fathom. À
-    demander : un compte d'essai chez les cinq éditeurs, une application OAuth chez Pipedrive, Klaviyo,
-    Figma et Grist.
+    « Connecteurs du lot C11 a » : Pipedrive, Klaviyo, Figma, Grist, PostHog). À demander : un compte
+    d'essai chez les cinq éditeurs, une application OAuth chez Pipedrive, Klaviyo, Figma et Grist.
+19. **Lot C11 b — prospection, support interne, bases, formulaires, réunions et personnel** : réalisé
+    (README, « Connecteurs du lot C11 b » : Hunter, Freshservice, Baserow, Tally, Fathom, BambooHR). Reste
+    du lot C11 : Mattermost, Okta, Discourse, NocoDB, Salesforce. À demander : un compte d'essai et une clé
+    chez les six éditeurs.
 
 Hors programme :
 
@@ -1018,6 +1033,9 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Besoins signalés (lot C11 b, aucune implémentation) : contenu signé « corps suivi de l'horodatage » dans
+  la vérification `hmac` (BambooHR) ; champs d'une fiche choisis par l'administrateur de la connexion, à la
+  place d'une liste fermée (BambooHR) ; champs retirés du corps d'un webhook avant son rangement (Fathom).
 * Besoins signalés (lot C11 a, aucune implémentation) : portées en alternatives (Pipedrive) ; adresse de
   renouvellement distincte du point de jeton (Figma) ; opération réservée à un moyen quand deux moyens se
   posent de la même façon (Grist) ; horodatage en date HTTP dans la vérification `hmac` (Klaviyo) ; corps
