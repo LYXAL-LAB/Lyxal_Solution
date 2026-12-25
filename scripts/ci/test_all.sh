@@ -5,7 +5,19 @@
 #   - serveur de recette sur 127.0.0.1:8001 (tests « serveur réel » de lyxal_pipeline_ingestion) ;
 #   - serveur ws:// pour les tests de connexion distante de lyxal_surreal et lyxal_auth, et
 #     les essais de deux hôtes sur une même base de lyxal_runtime et de lyxal-groupware.
+#
+# Argument facultatif, pour que la CI partage la suite entre deux travaux parallèles :
+#   connecteurs : lyxal_connect seul (près de la moitié du temps total) ; reste : tout le reste.
+# Sans argument : tout.
 set -euo pipefail
+
+PART="${1:-tout}"
+case "${PART}" in
+    tout) SELECTION=(--workspace) ;;
+    connecteurs) SELECTION=(-p lyxal_connect) ;;
+    reste) SELECTION=(--workspace --exclude lyxal_connect) ;;
+    *) echo "Usage : $0 [connecteurs|reste]" >&2; exit 2 ;;
+esac
 
 cd "$(dirname "$0")/../.."
 SURREAL="${LYXAL_SURREAL_BIN:-$(command -v surreal)}"
@@ -56,15 +68,21 @@ start_server() { # port utilisateur mot_de_passe
     return 1
 }
 
+# lyxal_connect n'emploie aucun des deux serveurs et n'a pas de test ignoré à lancer.
+if [ "${PART}" = "connecteurs" ]; then
+    cargo test "${SELECTION[@]}" --no-fail-fast
+    exit 0
+fi
+
 start_server "${STAGING_PORT}" "${LYXAL_STAGING_USER}" "${LYXAL_STAGING_PASS}"
 start_server "${WS_PORT}" "${LYXAL_SURREAL_USER}" "${LYXAL_SURREAL_PASS}"
 
-cargo test --workspace --no-fail-fast
+cargo test "${SELECTION[@]}" --no-fail-fast
 
 # Tests ignorés par défaut parce qu'ils exigent un serveur ou sont longs, désignés par leur nom exact.
-# Une seule commande sur le workspace : pas de recompilation de SurrealDB avec d'autres fonctionnalités.
+# Même sélection de paquets que ci-dessus : pas de recompilation de SurrealDB avec d'autres fonctionnalités.
 # (Les tests ignorés de lyxal_crypto sont des sous-processus lancés par d'autres tests : ils ne sont pas visés.)
-cargo test --workspace -- --ignored --exact \
+cargo test "${SELECTION[@]}" -- --ignored --exact \
     call_tests::test_remote_ws_root_signin_and_call_fn \
     access::real_server_refuses_a_revoked_token_on_an_open_connection \
     two_hosts_shared_database_tests::two_hosts_lifecycle_with_events_on_a_remote_server \

@@ -97,8 +97,8 @@ jobs:
   test:
     name: Tests
     runs-on: ubuntu-latest
-    # Suite complète ≈ 50 min avec le cache, ≈ 60 min sans (compilation complète) : marge pour
-    # qu'un passage sans cache aille au bout et réécrive le cache.
+    # Tout sauf lyxal_connect (travail suivant) : ≈ 35 min avec le cache. Marge pour qu'un passage
+    # sans cache aille au bout et réécrive le cache.
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
@@ -116,6 +116,32 @@ jobs:
         with:
           shared-key: test
       - run: scripts/ci/install_surreal.sh
+      - run: scripts/ci/test_all.sh reste
+      - name: Espace disque utilisé
+        if: always()
+        run: df -h / && du -sh target || true
+
+  test-connect:
+    name: Tests (connecteurs)
+    runs-on: ubuntu-latest
+    # Essais de lyxal_connect et de ses connecteurs : 40 à 50 min avec le cache.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Libérer de l'espace disque si nécessaire
+        run: |
+          df -h /
+          available_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          if [ "${available_gb}" -lt 20 ]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+            df -h /
+          fi
+      - name: Installer Rust (version de rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: test-connect
+      - run: scripts/ci/install_surreal.sh
       # Générateur de connecteurs depuis OpenAPI, GraphQL, Discovery et Stone, tableau de bord et suivi des spécifications (plan de lyxal_connect §6)
       - name: Générateur de connecteurs (lyxal_connect)
         run: |
@@ -129,7 +155,7 @@ jobs:
       # Fichiers de connecteurs : liste blanche de ConnectorChecker (décision L29), connecteurs générés
       - name: Fichiers de connecteurs (lyxal_connect)
         run: python3 -I scripts/ci/check_connectors.py
-      - run: scripts/ci/test_all.sh
+      - run: scripts/ci/test_all.sh connecteurs
       - name: Espace disque utilisé
         if: always()
         run: df -h / && du -sh target || true

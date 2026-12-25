@@ -43,11 +43,36 @@ impl Drop for SurrealServer {
     }
 }
 
-async fn surreal_server() -> (SurrealServer, String) {
-    let port = std::net::TcpListener::bind("127.0.0.1:0")
-        .and_then(|listener| listener.local_addr())
+/// Port libre propre à un essai, sous la plage que le système attribue aux connexions : ni un
+/// relais ni une connexion d'un autre essai ne peut le prendre avant le serveur.
+fn server_port() -> u16 {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let first = std::process::id() as usize * 16;
+    (0..10_000)
+        .map(|_| 20_000 + (first + NEXT.fetch_add(1, Ordering::SeqCst)) % 10_000)
+        .filter_map(|port| u16::try_from(port).ok())
+        .find(|port| std::net::TcpListener::bind(("127.0.0.1", *port)).is_ok())
         .expect("port libre")
-        .port();
+}
+
+/// Vrai si le serveur répond à `/health` : il sert HTTP, donc la poignée de main WebSocket.
+async fn serves(address: &str) -> bool {
+    let answer = async {
+        let mut stream = TcpStream::connect(address).await?;
+        stream
+            .write_all(b"GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .await?;
+        let mut head = [0_u8; 12];
+        stream.read_exact(&mut head).await?;
+        Ok::<_, std::io::Error>(&head == b"HTTP/1.1 200")
+    };
+    tokio::time::timeout(Duration::from_secs(2), answer)
+        .await
+        .is_ok_and(|served| served.unwrap_or(false))
+}
+
+async fn surreal_server() -> (SurrealServer, String) {
+    let port = server_port();
     let address = format!("127.0.0.1:{port}");
     let child = std::process::Command::new(
         std::env::var("LYXAL_SURREAL_BIN").unwrap_or_else(|_| "surreal".into()),
@@ -62,7 +87,7 @@ async fn surreal_server() -> (SurrealServer, String) {
     .expect("lancer `surreal` (LYXAL_SURREAL_BIN ou PATH)");
     let server = SurrealServer(child);
     let started = Instant::now();
-    while TcpStream::connect(&address).await.is_err() {
+    while !serves(&address).await {
         assert!(
             started.elapsed() < Duration::from_secs(30),
             "SurrealDB injoignable"
