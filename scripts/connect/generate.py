@@ -5289,7 +5289,7 @@ class Generator:
                 continue
             value = as_text(value)
             if kind == "param" and text in self.double_encoded and (value.startswith("/") or "//" in value):
-                value = quote(value, safe="!$&'()*,;:@-._~")
+                value = quote(value, safe="-._~")
             segments.append(quote(value, safe="!$&'()*+,;=:@-._~"))
         request: dict = {"method": operation.method.upper(), "path": base_path + "/" + "/".join(segments) if segments else base_path or "/"}
         if self.trailing_slash(operation):
