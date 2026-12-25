@@ -5038,7 +5038,7 @@ par ses règles. SurrealQL : fonctions pures, `COMMENT` à jour. Rust : aucun `p
 `0.x` gardées, aucun ancien format conservé. Décisions : README, « Décisions prises pour les environnements
 de test ».
 
-### 17.44. Compte extérieur de chaque autorisation OAuth (fait) — décisions hors plan à valider par le CTO
+### 17.44. Compte extérieur de chaque autorisation OAuth (fait) — décisions hors plan validées par le CTO le 2026-12-25 (délégation)
 
 **Défaut.** `factorial`, `spendesk`, `procore`, `inqom`, `sumup` et `swan` offraient `oauth2_code` sans dire
 d'où vient le compte extérieur : le code était échangé, puis le parcours refusé

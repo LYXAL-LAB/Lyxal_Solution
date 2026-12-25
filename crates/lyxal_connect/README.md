@@ -2432,7 +2432,7 @@ Essais : parcours complets `tests/it/environments.rs` (deux environnements, comp
 `tests/it/addresses.rs` (HTTP générique sans pointeur), `src/package/tests.rs` (refus), cas enregistrés
 `company_whoami`, `user_whoami`, `merchant_whoami` et `project_whoami`, `tests/connectors/*.test.surql`.
 
-### Décisions prises pour le compte extérieur, absentes du plan (à valider par le CTO)
+### Décisions prises pour le compte extérieur, absentes du plan (validées par le CTO le 2026-12-25, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
