@@ -152,6 +152,8 @@ async fn the_host_receives_smtp_mail_from_a_real_client() {
     let spam = snapshot.spam.expect("mesures de l'anti-spam");
     assert_eq!(spam["analysed"], 1, "{spam:?}");
     assert_eq!(spam.get("not_scanned.failed"), None);
+    // Classifieur prêt (sous-lot 11d), aucun modèle encore appris
+    assert_eq!(spam["model_cache.models"], 0);
     for key in spam.keys() {
         for word in ["@", "lyxal.test", "ailleurs", "127.0.0.1"] {
             assert!(!key.contains(word), "{key}");
@@ -339,7 +341,10 @@ fn smtp_and_dns_settings_are_checked() {
         ("dns_in_flight = 0", "spam.dns_in_flight"),
         ("dnsbl_domains = 51", "spam.dnsbl_domains"),
         ("dnsbl_urls = 51", "spam.dnsbl_urls"),
-        ("model_cache_bytes = 1", "model_cache_bytes"),
+        ("model_cache_bytes = 8589934593", "spam.model_cache_bytes"),
+        ("train_batch = 0", "spam.train_batch"),
+        ("train_interval_seconds = 5", "spam.train_interval_seconds"),
+        ("inconnu = 1", "inconnu"),
     ] {
         let error = try_config(&toml("smtp_config", &format!("[spam]\n{spam}\n"))).expect_err(spam);
         assert!(error.to_string().contains(expected), "{spam} : {error}");

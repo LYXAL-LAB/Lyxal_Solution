@@ -126,3 +126,30 @@ IF !record::exists(scheduler_task:⟨mail.report_send⟩) THEN (
         updated_at: time::now()
     }
 ) END;
+
+-- Réentraînement anti-spam (lot 11, sous-lot 11d, plan §4.4) : modèle neuf des organisations dont
+-- une étiquette a changé, fichiers des versions remplacées supprimés. Toutes les 12 heures ;
+-- handler de l'hôte (SpamTrainer), sans effet sur un nœud sans anti-spam ou sans clé maîtresse.
+IF !record::exists(auth_permission:⟨mail.spam_retrain.run⟩) THEN (
+    CREATE auth_permission:⟨mail.spam_retrain.run⟩ CONTENT { code: "mail.spam_retrain.run", module: "lyxal_groupware", scope: "installation", description: { fr: "Faire exécuter le réentraînement anti-spam (réservée à l'hôte)", en: "Run the anti-spam retraining (host only)" } }
+) END;
+
+IF !record::exists(scheduler_task:⟨mail.spam_retrain⟩) THEN (
+    CREATE scheduler_task:⟨mail.spam_retrain⟩ CONTENT {
+        module: "lyxal_mail",
+        executor: "handler",
+        target: "mail.spam_retrain",
+        permission: "mail.spam_retrain.run",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 6,
+        retry: { max_attempts: 3, strategy: "exponential", initial_delay: 30s, max_delay: 5m },
+        timeout: 1h,
+        unique_for: NONE,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Anti-spam : réentraînement complet des modèles dont une étiquette a changé, suppression des fichiers des versions remplacées", en: "Anti-spam: full retraining of the models whose labels changed, removal of the files of replaced versions" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;

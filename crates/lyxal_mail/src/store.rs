@@ -62,12 +62,14 @@ use crate::models::{
     SieveSeenClaimParams, SieveSpace, SieveSpaceParams,
 };
 use crate::models::{
-    SpamFeedbackParams, SpamFeedbackResult, SpamModelClaimParams, SpamModelCommitParams,
-    SpamModelCommitted, SpamModelLease, SpamModelRefParams, SpamModelReset, SpamModelStatus,
-    SpamPrepareParams, SpamPrepared, SpamSampleBatch, SpamSampleClaimParams,
-    SpamSampleRecordParams, SpamSampleRecorded, SpamSenderAddParams, SpamSenderEntry,
-    SpamSenderListParams, SpamSenderPage, SpamSenderRemoveParams, SpamSenderRemoved,
-    SpamSentRecordParams, SpamSentRecorded,
+    SpamFeedbackParams, SpamFeedbackResult, SpamKeySetParams, SpamModelClaimParams,
+    SpamModelCommitParams, SpamModelCommitted, SpamModelKey, SpamModelLease, SpamModelOpenParams,
+    SpamModelOpened, SpamModelRefParams, SpamModelReset, SpamModelStatus, SpamPrepareParams,
+    SpamPrepared, SpamRetrainDueParams, SpamRetrainPage, SpamSampleBatch, SpamSampleClaimParams,
+    SpamSamplePage, SpamSamplePageParams, SpamSampleRecordParams, SpamSampleRecorded,
+    SpamSenderAddParams, SpamSenderEntry, SpamSenderListParams, SpamSenderPage,
+    SpamSenderRemoveParams, SpamSenderRemoved, SpamSentRecordParams, SpamSentRecorded,
+    SpamTrainingBacklog, SpamTrainingBacklogParams,
 };
 use crate::models::{
     StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
@@ -775,6 +777,37 @@ impl MailStore {
         params: SpamModelCommitParams,
     ) -> Call<SpamModelCommitted> {
         self.call_fn("mail_spam_model_commit", params).await
+    }
+
+    /// `fn::mail_spam_key_set` : pose la clé de hachage scellée d'un modèle.
+    pub(crate) async fn spam_key_set(&self, params: SpamKeySetParams) -> Call<SpamModelKey> {
+        self.call_fn("mail_spam_key_set", params).await
+    }
+
+    /// `fn::mail_spam_model_open` : modèle à charger par un nœud qui juge.
+    pub(crate) async fn spam_model_open(
+        &self,
+        params: SpamModelOpenParams,
+    ) -> Call<SpamModelOpened> {
+        self.call_fn("mail_spam_model_open", params).await
+    }
+
+    /// `fn::mail_spam_sample_page` : échantillons gardés d'une organisation, par étiquette.
+    pub async fn spam_sample_page(&self, params: SpamSamplePageParams) -> Call<SpamSamplePage> {
+        self.call_fn("mail_spam_sample_page", params).await
+    }
+
+    /// `fn::mail_spam_retrain_due` : modèles à réentraîner ou à nettoyer.
+    pub async fn spam_retrain_due(&self, params: SpamRetrainDueParams) -> Call<SpamRetrainPage> {
+        self.call_fn("mail_spam_retrain_due", params).await
+    }
+
+    /// `fn::mail_spam_training_backlog` : retard de l'apprentissage.
+    pub async fn spam_training_backlog(
+        &self,
+        params: SpamTrainingBacklogParams,
+    ) -> Call<SpamTrainingBacklog> {
+        self.call_fn("mail_spam_training_backlog", params).await
     }
 
     /// `fn::mail_spam_sent_record` : destinataires écrits, comptés sains dans la réputation.

@@ -268,8 +268,19 @@ seuils et les scores se règlent par organisation dans `mail_settings`. `/metric
 `mail.spam` (messages analysés ou non par motif, verdicts, paliers du score, durées, questions
 DNS par liste et par issue, étiquettes par nom de règle, refus, transferts sautés), sans
 adresse, domaine, adresse IP ni sujet ; la sonde du courrier passe à « dégradé » quand plus de
-la moitié des questions aux listes DNS échouent sur 5 minutes. Aucun worker ni aucune table
-nouvelle.
+la moitié des questions aux listes DNS échouent sur 5 minutes.
+
+**Classifieur et apprentissage** (sous-lot 11d ; comportement : README de `lyxal_mail`, « État
+actuel : anti-spam, classifieur et apprentissage »). Avec la clé maîtresse du coffre-fort, l'hôte
+remet au moteur le dépôt du courrier et les clés « fichiers », inscrit le worker
+`lyxal_mail:mail.spam_train` (`Optional`, un par nœud) et sert la tâche `mail.spam_retrain`
+(permission `mail.spam_retrain.run`, planification `mail-spam-retrain` toutes les 12 heures ; sur
+un nœud sans classifieur : `skipped = classifier_inactive`). Sans clé maîtresse : règles seules.
+Réglages : `model_cache_bytes` (256 Mio, 0 à 8 Gio ; 0 : aucun modèle gardé, règles seules),
+`train_batch` (200, 1 à 2 000), `train_interval_seconds` (60, 10 à 3 600). `mail.spam` porte
+aussi les consultations du classifieur, le cache et l'apprentissage ; la sonde passe à
+« dégradé » quand un échantillon attend depuis plus d'une heure ou après trois réentraînements
+de suite en échec.
 
 ## 4 ter. Dépôt authentifié (lot 6, sous-lot 6e)
 

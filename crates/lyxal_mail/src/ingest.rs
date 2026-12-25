@@ -56,8 +56,9 @@ use crate::delivery::{AccountQueue, DeliveryOutcome, QueueStats};
 use crate::error::{MailError, MailResult};
 use crate::mime::{delivery_item, message_params, DeliveryFlags};
 use crate::models::{
-    ContentAttachParams, ContentBeginParams, DeliveryBeginParams, DeliveryReservation,
-    DeliverySieve, DeliveryTarget, MailDatetime, MailRecordId, Message, Reception,
+    ContentAttachParams, ContentBeginParams, DeliveryBeginParams, DeliveryLearn,
+    DeliveryReservation, DeliverySieve, DeliveryTarget, MailDatetime, MailRecordId, Message,
+    Reception,
 };
 use crate::net::{MemoryBudget, MemoryClass, MemoryReservation};
 use crate::search::{SearchIndex, SearchTerms};
@@ -112,6 +113,9 @@ pub struct ReceivedDelivery {
     /// Termes de l'index plein texte, calculés une fois par l'étape « index » de la chaîne de
     /// remise pour tous les comptes servis ; absents : calculés au dépôt, si l'index est actif.
     pub terms: Option<SearchTerms>,
+    /// Échantillon d'apprentissage écrit avec l'inscription (réponse reconnue, message jugé
+    /// sain ; plan du lot 11, décision J6).
+    pub learn: Option<DeliveryLearn>,
 }
 
 /// Remise réservée par [`MailIngest::reserve`], à finir par [`MailIngest::complete`].
@@ -352,6 +356,8 @@ impl MailIngest {
         item.content = reserved.content.to_sql();
         item.object = object_id.clone();
         item.sieve = sieve;
+        // Message écarté : rien à apprendre
+        item.learn = delivery.learn.filter(|_| item.object.is_some());
         match self.queue.commit(&delivery.account, item).await {
             Ok(outcome) => {
                 if let (Some(search), DeliveryOutcome::Delivered { .. }) = (&self.search, &outcome)
@@ -419,6 +425,52 @@ impl MailIngest {
         raw: Bytes,
         size: u64,
     ) -> MailResult<String> {
+        self.put_file(
+            tenant,
+            bucket_name,
+            key,
+            raw,
+            size,
+            (FILE_NAME, CONTENT_TYPE),
+        )
+        .await
+    }
+
+    /// Écrit le fichier chiffré d'une version du modèle anti-spam d'une organisation, dans le
+    /// même bucket que ses messages ; rend sa fiche. Rien ne le référence avant
+    /// `fn::mail_spam_model_commit` : l'entraîneur le supprime si la version est refusée.
+    pub(crate) async fn write_model(
+        &self,
+        tenant: &MailRecordId,
+        raw: Bytes,
+    ) -> MailResult<String> {
+        let key = format!("spam-model/{}", uuid::Uuid::now_v7());
+        let size = raw.len() as u64;
+        self.put_file(
+            tenant,
+            MAIL_BUCKET,
+            &key,
+            raw,
+            size,
+            ("model.bin", "application/octet-stream"),
+        )
+        .await
+    }
+
+    /// Stockage de l'hôte (session système).
+    pub(crate) fn storage(&self) -> &StorageService {
+        &self.storage
+    }
+
+    async fn put_file(
+        &self,
+        tenant: &MailRecordId,
+        bucket_name: &str,
+        key: &str,
+        raw: Bytes,
+        size: u64,
+        (filename, content_type): (&str, &str),
+    ) -> MailResult<String> {
         let scope = tenant.to_sql();
         let bucket = self.bucket(&scope, bucket_name).await?;
         let written = self
@@ -427,8 +479,8 @@ impl MailIngest {
                 PutRequest {
                     bucket,
                     key: key.to_string(),
-                    filename: FILE_NAME.to_string(),
-                    content_type: Some(CONTENT_TYPE.to_string()),
+                    filename: filename.to_string(),
+                    content_type: Some(content_type.to_string()),
                     size: Some(size),
                 },
                 futures::stream::iter([Ok::<Bytes, Infallible>(raw)]),

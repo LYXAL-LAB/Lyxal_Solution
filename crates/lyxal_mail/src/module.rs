@@ -13,7 +13,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use crate::dns::{DnssecState, MailResolver};
-use crate::models::{DkimPendingParams, MailDatetime, QueueStatsParams, SettingsGetParams};
+use crate::models::{
+    DkimPendingParams, MailDatetime, QueueStatsParams, SettingsGetParams, SpamTrainingBacklogParams,
+};
 use crate::outbound::OutboundMetrics;
 use crate::report::ReportLedger;
 use crate::smtp::SmtpMetrics;
@@ -222,6 +224,10 @@ impl ForwardLimitProbe {
 /// d'échec (anti-spam, lot 11).
 pub const SPAM_DNSBL_MIN_ASKED: u64 = 10;
 
+/// Attente au plus d'un échantillon anti-spam à apprendre avant « dégradé », en secondes (sous-lot
+/// 11d).
+const SPAM_BACKLOG_ALERT_SECONDS: i64 = 3_600;
+
 /// Intervalle entre deux requêtes DNS de la sonde (nom témoin de l'installation).
 pub const DNS_PROBE_INTERVAL: Duration = Duration::from_secs(60);
 
@@ -299,7 +305,9 @@ impl MailHealthCheck {
     /// questions posées aux listes DNS dans les cinq dernières minutes ([`SPAM_DNSBL_MIN_ASKED`]
     /// au moins) sont restées sans réponse utilisable (délai, panne du résolveur, réponse hors
     /// de `127.0.0.0/8` : refus de l'opérateur ou zone détournée). Les messages restent remis,
-    /// sans les étiquettes de ces listes.
+    /// sans les étiquettes de ces listes. « Dégradé » aussi, quand le nœud apprend (sous-lot
+    /// 11d), si un échantillon attend d'être appris depuis plus d'une heure, ou si le
+    /// réentraînement a échoué trois fois de suite.
     pub fn with_spam(mut self, engine: crate::spam::SpamEngine) -> Self {
         self.spam = Some(engine);
         self
@@ -572,6 +580,38 @@ impl ModuleHealthCheck for MailHealthCheck {
                         "anti-spam : {failed} question(s) sur {asked} aux listes DNS sans réponse utilisable en 5 minutes (délai, panne, refus de l'opérateur) : messages remis sans les étiquettes de ces listes ([dns] servers, réglage spam_dnsbl)"
                     )),
                 ));
+            }
+            if let Some(trainer) = engine.trainer() {
+                let late = self
+                    .store
+                    .spam_training_backlog(SpamTrainingBacklogParams {})
+                    .await
+                    .map(|backlog| {
+                        Some(backlog.waiting_seconds)
+                            .filter(|seconds| *seconds > SPAM_BACKLOG_ALERT_SECONDS)
+                    });
+                let reason = match late {
+                    Err(error) => Some(format!(
+                        "anti-spam : retard de l'apprentissage illisible ({})",
+                        crate::error::MailError::from(error).code()
+                    )),
+                    Ok(Some(seconds)) => Some(format!(
+                        "anti-spam : apprentissage en retard de {} minutes (worker mail.spam_train)",
+                        seconds / 60
+                    )),
+                    Ok(None) if trainer.retraining_failing() => Some(
+                        "anti-spam : trois réentraînements de suite en échec (tâche mail.spam_retrain)"
+                            .to_string(),
+                    ),
+                    Ok(None) => None,
+                };
+                if let Some(reason) = reason {
+                    return Ok(HealthCheckResult::degraded(
+                        self.module_id.clone(),
+                        elapsed(),
+                        Some(reason),
+                    ));
+                }
             }
         }
         Ok(HealthCheckResult::healthy(

@@ -270,6 +270,7 @@ async fn deliver(
             delivery_key: key,
             reception: reception(),
             terms: None,
+            learn: None,
         })
         .await
 }

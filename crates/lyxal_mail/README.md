@@ -154,7 +154,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
 | Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
-| Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_sent_record` (§ « État actuel : anti-spam, socle SurrealQL ») |
+| Anti-spam | `mail_spam_feedback`, `mail_spam_sender_list`, `_sender_add`, `_sender_remove`, `mail_spam_model_status`, `_model_reset` ; compte de service : `mail_spam_prepare`, `_key_set`, `_sample_claim`, `_sample_record`, `_model_claim`, `_model_commit`, `_model_open`, `_sample_page`, `_retrain_due`, `_training_backlog`, `_sent_record` (§ « État actuel : anti-spam, socle SurrealQL ») |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
 
@@ -679,15 +679,17 @@ l'hôte.
 
 ## État actuel : anti-spam, socle SurrealQL (sous-lot 11b du lot 11)
 
-Lot 11 en cours ; plan et décisions (J1 à J43) : [`implementation_plan.md`](implementation_plan.md).
+Lot 11 en cours ; plan et décisions (J1 à J55) : [`implementation_plan.md`](implementation_plan.md).
 Le sous-lot 11b pose les données, les règles et les fonctions en SurrealQL ; l'analyse est dans
-`lyxal_mail_proto::spam` (11a), l'étape de la remise à la section suivante (11c) ; le classifieur
-(11d), la réputation et les listes à la réception (11e) et la quarantaine (11f) viennent ensuite.
+`lyxal_mail_proto::spam` (11a), l'étape de la remise (11c) puis le classifieur et l'apprentissage
+(11d) aux sections suivantes ; la réputation et les listes à la réception (11e) et la quarantaine
+(11f) viennent ensuite.
 
 **Tables.** `mail_spam_model` (`schema/29`, `mail_spam_model:<clé de l'organisation>`) : clé de
 hachage scellée (`enc:v2`, lisible du seul compte de service), taille de la table des poids
 (`bits`, 16 à 22), version, fichier courant et fichiers à supprimer (`object`, `retired`),
-compteurs d'échantillons sains et indésirables (tenus par la garde), dates d'entraînement, bail de
+compteurs d'échantillons sains et indésirables (tenus par la garde), dates d'entraînement et
+d'étiquette changée (`relabeled_at` : réentraînement complet dû), bail de
 l'entraîneur (`lease`, génération incrémentée par la base), date de remise à zéro.
 `mail_spam_sample` (`schema/30`, `⟨<compte>_<contenu>⟩`) : étiquette (`ham`, `spam`), source
 (`move`, `copy`, `keyword`, `feedback`, `reply`, `release`), état (`pending`, `trained`), traits
@@ -722,7 +724,11 @@ font de même (`fn::mail_message_move`, `_copy`, `_flags_set`, dans la même tra
 verdict `junk` et écrit l'échantillon sain d'une réponse reconnue (`learn`). Le worker réserve
 les échantillons (`fn::mail_spam_sample_claim`), range leurs traits et compte leur réputation une
 fois par étiquette (`fn::mail_spam_sample_record`), tient le bail du modèle
-(`fn::mail_spam_model_claim`) et en écrit les versions (`fn::mail_spam_model_commit`).
+(`fn::mail_spam_model_claim`) et en écrit les versions (`fn::mail_spam_model_commit`). Lectures
+propres au compte de service (`functions/mail_spam_training.surql`) : `fn::mail_spam_model_open`
+(modèle courant et sa clé scellée, pour le cache d'un nœud), `fn::mail_spam_sample_page`
+(échantillons gardés d'une étiquette, les plus récents d'abord), `fn::mail_spam_retrain_due`
+(modèles à réentraîner ou à nettoyer), `fn::mail_spam_training_backlog` (retard, pour la sonde).
 `fn::mail_spam_prepare` rend, pour les comptes destinataires d'un message, les réglages, la
 version du modèle, les listes, la réputation connue et la réponse reconnue ;
 `fn::mail_spam_sent_record` compte saines les adresses à qui un compte écrit.
@@ -764,9 +770,10 @@ pose aucune étiquette (`refused`). Clé Spamhaus DQS : chemin `spam_dnsbl_key` 
 Spamhaus ne sont pas interrogées (jamais de repli sur les miroirs publics). Route locale :
 aucune question DNS.
 
-**Verdict.** Un par organisation destinataire au 11c (seuils et surcharges rendus par
-`fn::mail_spam_prepare`, ou par les réglages effectifs pour un alias sans compte servi) ; il
-devient propre au compte avec le classifieur (11d) et la réputation (11e). `ham` : boîte de
+**Verdict.** Un par compte destinataire : seuils et surcharges de son organisation, rendus par
+`fn::mail_spam_prepare`, et probabilité du classifieur pour lui (section suivante). Un verdict de
+l'organisation, sans les habitudes d'aucun compte, décide des transferts de ses alias (sans
+compte servi : réglages effectifs, règles seules). `ham` : boîte de
 réception. `junk` : dossier de rôle `junk` et mot-clé `$junk`. Au-delà de
 `spam_quarantine_score` : « Junk » jusqu'au 11f. Au-delà de `spam_reject_score` : refus ou
 « Junk » (ci-dessous). Rangé dans `mail_message.reception.spam` (`verdict`, `score`, `percent`).
@@ -776,9 +783,9 @@ refuse ni ne retarde jamais un message par sa propre panne.
 
 **Refus SMTP.** `550 5.7.1 Message refused` (texte neutre), au port 25 seulement et jamais pour
 une transaction qui porte une adresse de retour ou de rapport : quand tous les destinataires à
-compte sont d'organisations qui refusent et qu'aucun alias ne transfère, ou quand aucun compte
+compte ne servent que des comptes qui refusent et qu'aucun alias ne transfère, ou quand aucun compte
 n'est servi et que tous les alias qui transfèrent jugent le message indésirable. Sinon `250`, et
-le message refusé par une organisation y est rangé en « Junk ». La route locale ne refuse jamais
+le message refusé par un compte y est rangé en « Junk ». La route locale ne refuse jamais
 pour ce motif. Un avis reçu sur une adresse de retour est analysé et compté, jamais refusé ;
 l'avis que le serveur compose pour l'expéditeur d'origine est remis sans verdict (rangement
 d'après le verdict : sous-lot 11e).
@@ -787,7 +794,7 @@ d'après le verdict : sous-lot 11e).
 transféré vers l'extérieur (`ForwardResult::Junk`, compté) ; les copies locales vont en « Junk ».
 
 **En-têtes.** `X-Spam-Status: Yes|No, score=<s>, required=<seuil>` et `X-Spam-Score: <s>` après
-notre `Return-Path`, un contenu par organisation ; tout `X-Spam-*` reçu est retiré. Aucune
+notre `Return-Path`, un contenu par résultat distinct ; tout `X-Spam-*` reçu est retiré. Aucune
 étiquette dans le message.
 
 **Sieve.** Le script lit la copie marquée ; `spamtest` et `spamtestplus` lisent le pourcentage
@@ -808,6 +815,86 @@ DNS ont échoué ou été refusées sur 5 minutes (10 questions au moins).
 
 **Essais** : `tests/it/antispam.rs` (session SMTP réelle, faux résolveur) et essais des modules
 `spam`, `delivery`, `sieve`.
+
+## État actuel : anti-spam, classifieur et apprentissage (sous-lot 11d du lot 11)
+
+Un modèle par organisation, appris des gestes de ses utilisateurs, ajoute au score une étiquette
+`PROB_SPAM_*` ou `PROB_HAM_*` (de -8 à +8 points par défaut, surchargeable par `spam_scores`).
+Actif avec `SpamServices::learning` (`SpamLearning` : dépôt, clés « fichiers », nom du nœud) et à
+partir de `spam_min_samples` échantillons sains **et** autant d'indésirables. Tout refus ou panne
+du classifieur laisse les règles juger seules, compté.
+
+**Clé et traits.** Chaque jeton d'un message (`lyxal_mail_proto::spam::classifier`) devient les 64
+premiers bits de son HMAC-SHA256 (`lyxal_crypto`) sous la clé de l'organisation, tirée par
+`OsRng`, scellée par sa clé « fichiers » et rangée dans `mail_spam_model.key`. Les jetons ne
+quittent pas la mémoire ; base et fichier ne portent que des empreintes. Deux organisations n'ont
+ni clé, ni fichier, ni poids communs.
+
+**Remise.** Traits hachés une fois par organisation, hors de la boucle asynchrone, puis une
+probabilité par compte. Le modèle vient du cache du nœud (`[spam] model_cache_bytes`, poids
+seuls, le moins récemment employé retiré) ; absent, il est demandé au worker et le message est
+jugé sans lui, sans attendre. Une version plus ancienne sert en attendant la nouvelle, jamais une
+version d'avant une remise à zéro (`reset_at`).
+
+**Apprentissage en ligne** (`SpamTrainWorker`, worker `lyxal_mail:mail.spam_train`, criticité
+`Optional`, un par nœud). Un lot de `[spam] train_batch` échantillons est réservé ; par
+organisation, sous le bail du modèle : contenus lus et déchiffrés, nos en-têtes de réception
+retirés (le message est appris tel qu'il a été reçu), traits hachés, lot équilibré par les
+échantillons récents de l'étiquette qui manque (1 024 au plus), état mis à jour, fichier écrit
+dans le bucket chiffré du courrier (`spam-model/…`), version validée sous la génération du bail,
+puis échantillons marqués appris avec leurs traits. Un contenu effacé ou illisible est marqué
+appris sans traits ; une panne du stockage laisse l'échantillon à reprendre. Fichier de modèle
+perdu ou illisible : modèle reconstruit des traits gardés. Sans travail, le worker attend
+`train_interval_seconds`.
+
+**Réentraînement complet** (`SpamTrainer::retrain_due`, tâche `mail.spam_retrain` de l'hôte, toutes
+les 12 heures) : quand une étiquette a changé, modèle neuf appris des traits gardés (50 000 au
+plus par étiquette, les plus récents), classes à égalité. Les fichiers des versions remplacées
+sont supprimés au bail suivant, pas à l'instant du remplacement (un nœud peut les lire).
+
+**Réponse reconnue.** Un message jugé sain qui cite (`In-Reply-To`, `References`) un message du
+dossier « Envoyés » du compte est appris sain, si `spam_learning` et `spam_learn_replies` le
+permettent ; jamais un message que DMARC met en quarantaine.
+
+**Mesures**, sans mot, adresse, domaine ni organisation : `classifier.<issue>` (`consulted`,
+`inactive`, `not_cached`, `no_tokens`, `failed`), `classifier.<étiquette>`, durées `classify`,
+`model_load`, `train_batch`, `retrain`, `model_cache.models`, `model_cache.bytes`,
+`learning.<compteur>` (échantillons par étiquette, rejoués, illisibles, remis à plus tard ;
+versions, réentraînements, échecs, fichiers supprimés). **Sonde** : « dégradé » quand un
+échantillon attend depuis plus d'une heure ou après trois réentraînements de suite en échec.
+
+Mesures du 2026-12-25 (4 cœurs partagés, base embarquée ; code du dépôt compilé en `opt-level`
+3, dépendances en `opt-level` 1 ; essais ignorés `spam_learning_measures`, `classifier_measures`
+et `token_influence_measure`) :
+
+| Mesure | Résultat | Objectif |
+| :--- | :--- | :--- |
+| Hachage HMAC de 5 000 mots distincts et prédiction (moyenne) | 2,0 à 2,2 ms pour un compte ; 0,1 ms de plus au second | ≤ 0,5 ms par compte de plus : tenu |
+| Lecture MIME, analyse sans réseau et jetons du même message | 5,9 à 6,6 ms ; avec la ligne précédente, environ 8,5 ms | 4 ms au p95 pour jetons, hachage et prédiction : non établi (jetons non mesurés à part, p95 non relevé) |
+| État de l'entraîneur en mémoire | 1 Mio (2^16), 16 Mio (2^20), 64 Mio (2^22) | ≤ 24 Mio à 2^20 : tenu |
+| Poids en cache | 256 Kio, 4 Mio, 16 Mio | 4 Mio à 2^20 : tenu |
+| Fichier du modèle, 2^20 | 0,6 Mo après 200 messages ; 12 Mio au plus | — |
+| Lot en ligne de 200 échantillons de 10 Kio | 7,9 à 8,5 s, dont 7 s d'ouverture des contenus par `lyxal_storage` (environ 35 ms chacun, l'un après l'autre sur la base embarquée) ; calcul du modèle : 20 ms | ≤ 2 s : **non tenu** |
+| Réentraînement de 10 000 échantillons gardés | 10,9 s, dont 0,9 s de calcul | ≤ 60 s : tenu |
+| Traits rangés d'un échantillon de 1 460 mots | 17 Kio | — |
+
+Influence d'un mot que le compte 1 marque indésirable, sur la probabilité d'un message sain
+ordinaire qui le porte (150 messages de chaque sorte appris avant) :
+
+| Fois marqué | Compte 1 | Compte 2 (a déjà appris) | Compte neuf |
+| :--- | :--- | :--- | :--- |
+| 0 | 0,004 | 0,005 | 0,012 |
+| 5 | 0,13 | 0,010 | 0,049 |
+| 20 | 0,63 | 0,024 | 0,13 |
+| 50 | 0,73 | 0,023 | 0,14 |
+
+Un compte ne fait donc pas basculer le courrier ordinaire des autres. Un message fait du seul mot
+marqué bascule en revanche pour tous (0,75 au compte 2 après 5 marques, 0,95 après 50) : c'est
+l'effet voulu d'un modèle d'organisation.
+
+**Essais** : `tests/it/spam_learning.rs` (apprentissage par déplacements et changement de verdict,
+second nœud, organisations isolées, réponse, étiquette changée, contenus et fichiers perdus, nœud
+arrêté, remise à zéro), banc `tests/antispam.test.surql`.
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
@@ -1854,6 +1941,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `MailMaintenance`, `MaintenanceReport` | Un passage, interrompu entre deux appels à l'arrêt du serveur : `fn::mail_content_expire`, `fn::mail_tombstone_purge`, `fn::mail_delivery_purge`, `fn::mail_account_purge_step` par paquets ; exécutée par `lyxal_scheduler` (tâche `mail.maintenance` de l'hôte, toutes les 10 minutes) |
 | `DeliveryPipeline`, `ReceivedMessage`, `RecipientTarget`, `Screening`, `Screened`, `PipelineResult`, `AccountOutcome` | Chaîne de remise d'un message reçu (S9, S10), ordre fixé par le type (champs nommés `antivirus`, `spam`, `filters`, `index`, `encryption`) ; `deliver` = `screen` (étapes 1 à 4, une analyse) puis `deposit` (dépôt sans seconde analyse) : une analyse antivirus par message sur le clair avant tout dépôt (`ContentScanner` de `lyxal_storage` ; infecté : refus définitif, aucune quarantaine ; injoignable : refus temporaire ; sans antivirus : `not_scanned`), anti-spam vide jusqu'au sous-lot 11c (`not_scanned`), filtres (dossier « Junk » si la quarantaine DMARC est appliquée), index (termes calculés une fois, jetons de chaque compte écrits après son inscription, sous-lot 9b), puis dépôt chiffré par compte (`MailIngest::receive`), en parallèle ; un compte désigné par plusieurs destinataires (adresse et alias) n'est servi qu'une fois, sous la plus petite de ces adresses (empreinte d'idempotence indépendante de l'ordre des `RCPT TO`) ; réponse unique : tout inscrit (ou déjà inscrit) → accepté, un échec → refus temporaire (S8) |
 | `SpamEngine`, `SpamSettings`, `SpamServices`, `SpamEvidence`, `SpamMetrics` | Étape anti-spam de la chaîne de remise (sous-lot 11c ; `DeliveryPipeline::with_spam`, sonde `MailHealthCheck::with_spam`), décrite au § « État actuel : anti-spam, étape de la remise » |
+| `SpamLearning`, `SpamTrainer`, `SpamTrainWorker`, `TrainReport`, `RetrainReport` | Classifieur et apprentissage (sous-lot 11d) : ce que l'hôte remet au moteur, entraîneur du nœud (`SpamEngine::trainer`), son worker et ses bilans |
 | `smtp::SmtpInboundHandler`, `SmtpConfig`, `SmtpServices` | Réception SMTP (`SessionHandler` de l'écoute `smtp`), décrite ci-dessous (« `lyxal_mail::smtp` ») |
 | `smtp::BlockList`, `BlockRefreshWorker`, `Network`, `Offence` | Liste de blocage du nœud (S18) : réseaux de `mail_network_block` relus toutes les 30 s par le worker `lyxal_mail:mail.block_refresh` (criticité `Optional` ; un échec garde la dernière liste, compté), appliqués par l'hôte à l'acceptation ; bannissement d'une adresse (`/32`, `/64`) après 3 sessions fautives en 10 minutes (trop d'erreurs, recherche d'adresses, contrebande), écrit en base par `fn::mail_block_create` (durée calculée par la base) et appliqué aussitôt sur le nœud |
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |

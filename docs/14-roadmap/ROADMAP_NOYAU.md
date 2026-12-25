@@ -63,9 +63,9 @@ d'application, dans `lyxal_auth`) ; le lot 2 (extensions de `lyxal_crypto`). Les
 lots 21 et 22 (durcissement, essais réels, clôture) portent sur les cinq crates.
 
 **Ordre retenu le 2026-12-25** (échange avec le CTO : agendas et contacts obligatoires) : fin de
-l'anti-spam (11d, 11e, 11f), puis lots 14 à 19 (formats, WebDAV, agendas, partage, planification,
-contacts), puis JMAP et administration (12, 13, 20), puis durcissement et essais réels (21, 22). Le
-webmail reste nécessaire pour égaler les offres du marché ; il suit JMAP, sur son propre plan
+l'anti-spam (11d réalisé ; 11e, 11f), puis lots 14 à 19 (formats, WebDAV, agendas, partage,
+planification, contacts), puis JMAP et administration (12, 13, 20), puis durcissement et essais
+réels (21, 22). Le webmail reste nécessaire pour égaler les offres du marché ; il suit JMAP, sur son propre plan
 (fonctions relevées dans `crates/lyxal_mail/ROADMAP.md`). Chaque plan exploite au maximum SurrealDB et
 remplit la section « Possibilités SurrealDB évaluées » (requêtes en direct, plein texte, relations,
 historique des changements pour la synchronisation, permissions, événements, index).

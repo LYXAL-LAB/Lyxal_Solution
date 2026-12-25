@@ -173,6 +173,7 @@ async fn the_antispam_contracts_round_trip_through_the_store() {
             version: lease.version.expect("version"),
             object: None,
             kind: None,
+            relabeled_at: None,
             cleared: Vec::new(),
             release: true,
         })
@@ -428,8 +429,9 @@ async fn a_message_all_accounts_reject_is_refused_and_one_rejection_files_it_as_
     );
     assert!(messages_in(&bench, &jean.inbox).await.is_empty());
     let snapshot = spam_metrics(&server);
+    // Un verdict par compte : deux au premier envoi, un au second
     assert_eq!(snapshot["reject_downgraded"], 1, "{snapshot:?}");
-    assert_eq!(snapshot["verdict.reject"], 2);
+    assert_eq!(snapshot["verdict.reject"], 3);
 
     // Sous le seuil de refus : indésirable, jamais refusé
     let reply = send(
@@ -795,6 +797,7 @@ async fn the_local_route_never_refuses_and_asks_no_dns_question() {
             resolver: resolver.clone(),
             secrets: None,
             budget: MemoryBudget::new(64 << 20),
+            learning: None,
         },
         SpamSettings::default(),
     )

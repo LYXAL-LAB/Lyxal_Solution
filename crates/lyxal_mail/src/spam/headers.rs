@@ -79,6 +79,7 @@ mod tests {
             score,
             percent: 50,
             required: 5.0,
+            learn: false,
         }
     }
 
