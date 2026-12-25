@@ -4,13 +4,42 @@
     "Sites.Manage.All"
   ],
   "input": {
-    "site_id": "exemple"
+    "site_id": "exemple",
+    "display_name": "Livres",
+    "columns": [
+      {
+        "name": "Auteur",
+        "text": {}
+      },
+      {
+        "name": "Pages",
+        "number": {}
+      }
+    ],
+    "list": {
+      "template": "genericList"
+    }
   },
   "request": {
     "method": "POST",
     "path": "/v1.0/sites/exemple/lists",
     "query": {},
-    "body_json": {},
+    "body_json": {
+      "displayName": "Livres",
+      "list": {
+        "template": "genericList"
+      },
+      "columns": [
+        {
+          "name": "Auteur",
+          "text": {}
+        },
+        {
+          "name": "Pages",
+          "number": {}
+        }
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

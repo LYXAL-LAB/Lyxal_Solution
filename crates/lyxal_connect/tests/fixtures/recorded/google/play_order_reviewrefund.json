@@ -4,15 +4,22 @@
     "https://www.googleapis.com/auth/androidpublisher"
   ],
   "input": {
+    "order_id": "exemple",
     "package_name": "exemple",
-    "order_id": "exemple"
+    "pending_refund_token": "exemple",
+    "refund_preference": "REFUND_PREFERENCE_UNSPECIFIED",
+    "sample_content_provided": false
   },
   "request": {
     "method": "POST",
     "path": "/androidpublisher/v3/applications/exemple/orders/exemple:reviewrefund",
     "query": {},
     "host": "androidpublisher.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "pendingRefundToken": "exemple",
+      "refundPreference": "REFUND_PREFERENCE_UNSPECIFIED",
+      "sampleContentProvided": false
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"

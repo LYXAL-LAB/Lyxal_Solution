@@ -124,7 +124,7 @@
         AND fn::connect_address_needed($data, $application) == [];
 };
 
--- test: publication : parties et en-têtes joints réservés à la clé composée, au jeton de session et à client_credentials ; refusés à adresse choisie ; forme des en-têtes (nom, gabarit, encodage de liste fermée, clé inconnue) et des parties vérifiée par le Core
+-- test: publication : parties et en-têtes joints réservés à la clé composée et aux moyens à jeton (session, client_credentials, code d'autorisation, compte de service) ; en-tête joint à des hôtes déclarés seulement (hosts, lot F6) ; refusés à adresse choisie ; forme des en-têtes (nom, gabarit, encodage de liste fermée, clé inconnue) et des parties vérifiée par le Core
 {
     LET $pkg = fn::test_connector_test_auth();
     LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
@@ -134,7 +134,11 @@
     LET $header = |$change: object| $with(object::extend($application, { headers: [object::extend($application.headers[0], $change)] }));
     LET $bearer = $with({ kind: "bearer", apply: "bearer", parts: ["login"], headers: [{ name: "x-account", template: "{login}" }] });
     LET $key = $with({ kind: "api_key_header", apply: "api_key_header", header: "x-api-key", headers: [{ name: "x-account", template: "fixe" }] });
-    LET $code = $with({ kind: "oauth2_code", apply: "bearer", authorize_url: "https://api.auth.lyxal.test/a", token_url: "https://api.auth.lyxal.test/t", parts: ["login"] });
+    LET $delegated = |$headers: any| $with({ kind: "oauth2_code", apply: "bearer", authorize_url: "https://api.auth.lyxal.test/a", token_url: "https://api.auth.lyxal.test/t", parts: ["login"], headers: $headers });
+    LET $code = $delegated([{ name: "x-account", template: "{login}", hosts: ["api.auth.lyxal.test"] }]);
+    LET $elsewhere = $delegated([{ name: "x-account", template: "{login}", hosts: ["ailleurs.lyxal.test"] }]);
+    LET $nowhere = $delegated([{ name: "x-account", template: "{login}", hosts: [] }]);
+    LET $service = $with({ kind: "oauth2_jwt_bearer", apply: "bearer", token_url: "https://api.auth.lyxal.test/t", parts: ["login"], headers: [{ name: "x-account", template: "{login}" }] });
     LET $chosen = $check(object::extend($pkg.header, { destination: "user_chosen", hosts: { exact: [], suffixes: [] }, base_url: NONE, address_labels: {}, auth: [{ kind: "oauth2_client_credentials", apply: "bearer", parts: ["login"], headers: [{ name: "x-account", template: "{login}" }] }] }));
     LET $encoding = $header({ encoding: "hex" });
     LET $name = $header({ name: "X-Account" });
@@ -147,7 +151,8 @@
     RETURN $declared.valid
         AND $bearer.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
         AND $key.by_field["auth[0]"] == ["CONNECT_AUTH_MODE_UNSUPPORTED"]
-        AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $code.by_field["auth[0]"]
+        AND $code.valid AND $service.valid
+        AND "CONNECT_HOST_NOT_DECLARED" IN $elsewhere.by_field["auth[0].headers"] AND !$nowhere.valid
         AND "CONNECT_AUTH_MODE_UNSUPPORTED" IN $chosen.by_field["auth[0]"]
         AND !$encoding.valid AND !$name.valid AND !$template.valid AND !$unknown.valid
         AND !$many.valid AND !$twice.valid AND !$shape.valid;

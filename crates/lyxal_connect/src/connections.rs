@@ -73,6 +73,7 @@ use lyxal_secrets::models::SecretCreateParams;
 use lyxal_secrets::{ClientRead, ClientWrite, SecretsClient, SecretsStore};
 use lyxal_surreal::ToSql;
 use serde_json::Value;
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::credentials::{
@@ -109,6 +110,9 @@ pub struct ServiceAccountConnectionParams {
     pub roles: Option<Vec<String>>,
     /// Fichier de clé JSON du compte de service, tel que le fournisseur le donne (jamais affiché).
     pub key_json: SecretString,
+    /// Parties des en-têtes secrets que le moyen joint à son jeton (`developer_token` de Google
+    /// Ads, lot F6), rangées avec la clé ; toutes ou aucune, jamais affichées.
+    pub parts: BTreeMap<String, SecretString>,
     /// Utilisateur incarné (délégation à l'échelle du domaine) ; absent : le compte lui-même.
     pub subject: Option<String>,
     /// Portées demandées, parmi celles du connecteur (ajoutées aux portées par défaut du moyen).
@@ -249,6 +253,12 @@ impl Connections {
         params: ServiceAccountConnectionParams,
     ) -> ConnectResult<ConnectionView> {
         let mut key = ServiceAccountKey::parse(&params.key_json)?;
+        let parts = StaticCredentials::Composite(params.parts);
+        parts.check_values("oauth2_jwt_bearer")?;
+        let credential_parts = parts.part_names().filter(|names| !names.is_empty());
+        if let StaticCredentials::Composite(parts) = parts {
+            key.parts = parts;
+        }
         // Taille contrôlée avant toute écriture ; la valeur rangée est refaite plus bas avec
         // l'adresse et l'identifiant rendus par le Core (jamais plus longs).
         key.to_secret()?;
@@ -265,6 +275,7 @@ impl Connections {
                     client_email: key.client_email.clone(),
                     key_id: key.key_id.clone(),
                 }),
+                credential_parts,
                 subject: params.subject,
                 scopes: Some(params.scopes),
                 language: params.language,

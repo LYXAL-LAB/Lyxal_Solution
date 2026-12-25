@@ -2,9 +2,17 @@
   "operations": [
     {
       "id": "search_console_url_inspection_index_inspect",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/webmasters"
+        "https://www.googleapis.com/auth/webmasters.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/webmasters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/webmasters"
+        ]
       ],
       "labels": {
         "fr": "Inspecter l'indexation d'une adresse",
@@ -22,6 +30,18 @@
                 }
               }
             ]
+          },
+          "inspection_url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           },
           "language_code": {
             "pipeline": [
@@ -43,18 +63,8 @@
                   "max_length": 4096
                 }
               }
-            ]
-          },
-          "inspection_url": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -72,9 +82,9 @@
         },
         "body": {
           "json": {
+            "inspectionUrl": "input.inspection_url",
             "languageCode": "input.language_code",
-            "siteUrl": "input.site_url",
-            "inspectionUrl": "input.inspection_url"
+            "siteUrl": "input.site_url"
           }
         }
       },
@@ -151,6 +161,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/webmasters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/webmasters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/webmasters"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sites de la Search Console",
         "en": "Lists the user's Search Console sites"
@@ -185,7 +203,8 @@
       },
       "output": {
         "pointer": "/siteEntry",
-        "key": "sites"
+        "key": "sites",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -196,6 +215,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/webmasters.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/webmasters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/webmasters"
+        ]
       ],
       "labels": {
         "fr": "Lire un site",
@@ -358,9 +385,17 @@
     },
     {
       "id": "search_console_searchanalytic_query",
-      "effect": "write",
+      "effect": "read",
       "scopes": [
-        "https://www.googleapis.com/auth/webmasters"
+        "https://www.googleapis.com/auth/webmasters.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/webmasters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/webmasters"
+        ]
       ],
       "labels": {
         "fr": "Interroger les statistiques de recherche",
@@ -403,134 +438,6 @@
                     "BY_NEWS_SHOWCASE_PANEL"
                   ],
                   "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "start_row": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "end_date": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "row_limit": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "dimensions": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              },
-              {
-                "rule": "each",
-                "options": {
-                  "pipeline": [
-                    {
-                      "rule": "enum",
-                      "options": {
-                        "allowed": [
-                          "DATE",
-                          "QUERY",
-                          "PAGE",
-                          "COUNTRY",
-                          "DEVICE",
-                          "SEARCH_APPEARANCE",
-                          "HOUR",
-                          "BRANDED_CLASSIFICATION"
-                        ],
-                        "case_sensitive": true
-                      }
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "scope": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "SCOPE_UNSPECIFIED",
-                    "OVERALL",
-                    "GENERATIVE_AI"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "WEB",
-                    "IMAGE",
-                    "VIDEO",
-                    "NEWS",
-                    "DISCOVER",
-                    "GOOGLE_NEWS",
-                    "WEB_MULTIMODAL"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "search_type": {
-            "pipeline": [
-              {
-                "rule": "enum",
-                "options": {
-                  "allowed": [
-                    "WEB",
-                    "IMAGE",
-                    "VIDEO",
-                    "NEWS",
-                    "DISCOVER",
-                    "GOOGLE_NEWS",
-                    "WEB_MULTIMODAL"
-                  ],
-                  "case_sensitive": true
-                }
-              }
-            ]
-          },
-          "start_date": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
                 }
               }
             ]
@@ -663,6 +570,134 @@
                 }
               }
             ]
+          },
+          "dimensions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "DATE",
+                          "QUERY",
+                          "PAGE",
+                          "COUNTRY",
+                          "DEVICE",
+                          "SEARCH_APPEARANCE",
+                          "HOUR",
+                          "BRANDED_CLASSIFICATION"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "row_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "SCOPE_UNSPECIFIED",
+                    "OVERALL",
+                    "GENERATIVE_AI"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WEB",
+                    "IMAGE",
+                    "VIDEO",
+                    "NEWS",
+                    "DISCOVER",
+                    "GOOGLE_NEWS",
+                    "WEB_MULTIMODAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "start_row": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "WEB",
+                    "IMAGE",
+                    "VIDEO",
+                    "NEWS",
+                    "DISCOVER",
+                    "GOOGLE_NEWS",
+                    "WEB_MULTIMODAL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -684,16 +719,16 @@
         "body": {
           "json": {
             "aggregationType": "input.aggregation_type",
-            "startRow": "input.start_row",
+            "dataState": "input.data_state",
+            "dimensionFilterGroups": "input.dimension_filter_groups",
+            "dimensions": "input.dimensions",
             "endDate": "input.end_date",
             "rowLimit": "input.row_limit",
-            "dimensions": "input.dimensions",
             "scope": "input.scope",
-            "type": "input.type",
             "searchType": "input.search_type",
             "startDate": "input.start_date",
-            "dataState": "input.data_state",
-            "dimensionFilterGroups": "input.dimension_filter_groups"
+            "startRow": "input.start_row",
+            "type": "input.type"
           }
         }
       },
@@ -707,23 +742,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/webmasters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/webmasters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/webmasters"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sitemaps d'un site",
         "en": "Lists the [sitemaps-entries](/webmaster-tools/v3/sitemaps) submitted for this site, or included in the sitemap index file (if `sitemapIndex` is specified in the request)"
       },
       "input": {
         "fields": {
-          "sitemap_index": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "site_url": {
             "pipeline": [
               {
@@ -735,6 +767,17 @@
               }
             ],
             "required": true
+          },
+          "sitemap_index": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
           },
           "fields": {
             "pipeline": [
@@ -767,7 +810,8 @@
       },
       "output": {
         "pointer": "/sitemap",
-        "key": "sitemaps"
+        "key": "sitemaps",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -779,13 +823,21 @@
       "scopes": [
         "https://www.googleapis.com/auth/webmasters.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/webmasters.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/webmasters"
+        ]
+      ],
       "labels": {
         "fr": "Lire un sitemap",
         "en": "Retrieves information about a specific sitemap"
       },
       "input": {
         "fields": {
-          "site_url": {
+          "feedpath": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -797,7 +849,7 @@
             ],
             "required": true
           },
-          "feedpath": {
+          "site_url": {
             "pipeline": [
               {
                 "rule": "required_string",

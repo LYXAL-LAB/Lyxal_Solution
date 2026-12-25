@@ -494,17 +494,7 @@ fn credentials(
         auth_mode,
         "composite_key" | "session" | "oauth2_client_credentials"
     ) {
-        let Some(Value::Object(parts)) = fields.get("parts") else {
-            return Err(invalid("credentials.parts : objet des parties attendu"));
-        };
-        let mut values = std::collections::BTreeMap::new();
-        for (name, value) in parts {
-            let Value::String(value) = value else {
-                return Err(invalid("credentials.parts : textes attendus"));
-            };
-            values.insert(name.clone(), secret(value.clone())?);
-        }
-        return Ok(StaticCredentials::Composite(values));
+        return Ok(StaticCredentials::Composite(credential_parts(fields)?));
     }
     if auth_mode == "aws_sigv4" {
         let (Some(access_key_id), Some(secret_access_key)) = (
@@ -548,6 +538,33 @@ fn visibility(object: &Map<String, Value>) -> Result<Option<Visibility>, ApiErro
     })
 }
 
+/// Parties saisies (`credentials.parts` : textes par nom), jamais renvoyées ni journalisées.
+fn credential_parts(
+    fields: &Map<String, Value>,
+) -> Result<std::collections::BTreeMap<String, SecretString>, ApiError> {
+    let Some(Value::Object(parts)) = fields.get("parts") else {
+        return Err(invalid("credentials.parts : objet des parties attendu"));
+    };
+    let mut values = std::collections::BTreeMap::new();
+    for (name, value) in parts {
+        let Value::String(value) = value else {
+            return Err(invalid("credentials.parts : textes attendus"));
+        };
+        values.insert(name.clone(), secret(value.clone())?);
+    }
+    Ok(values)
+}
+
+/// Parties facultatives d'un compte de service (en-têtes secrets joints à son jeton).
+fn service_account_parts(
+    object: &Map<String, Value>,
+) -> Result<std::collections::BTreeMap<String, SecretString>, ApiError> {
+    match object.get("credentials") {
+        Some(Value::Object(fields)) if fields.contains_key("parts") => credential_parts(fields),
+        _ => Ok(std::collections::BTreeMap::new()),
+    }
+}
+
 /// Clé JSON d'un compte de service saisie (`credentials.service_account_key` : le texte du fichier
 /// rendu par le fournisseur, ou l'objet JSON lui-même), jamais renvoyée ni journalisée.
 fn service_account_key(object: &Map<String, Value>) -> Result<SecretString, ApiError> {
@@ -569,8 +586,8 @@ fn service_account_key(object: &Map<String, Value>) -> Result<SecretString, ApiE
 /// le connecteur HTTP générique, décrit son application propre dans `oauth` ; un moyen
 /// `oauth2_client_credentials` qui joint des en-têtes secrets à son jeton reçoit ses parties
 /// dans `credentials.parts` ; compte de service
-/// `oauth2_jwt_bearer` : `credentials.service_account_key`, utilisateur incarné `subject` et
-/// portées `scopes` ; application GitHub `github_app_installation` : `credentials.app_id` et
+/// `oauth2_jwt_bearer` : `credentials.service_account_key`, `credentials.parts` si le moyen joint des
+/// en-têtes secrets à son jeton (facultatif), utilisateur incarné `subject` et portées `scopes` ; application GitHub `github_app_installation` : `credentials.app_id` et
 /// `credentials.private_key`, installation dans `config` ; clé composée et jeton de session : `credentials.parts` ;
 /// AWS : `credentials.access_key_id`, `secret_access_key`, `session_token`) → connexion après
 /// l'opération d'essai (201) : `active` si l'essai a réussi, sinon `pending` avec le code de
@@ -619,6 +636,7 @@ async fn connection_create(
                         visibility: params.visibility,
                         roles: params.roles,
                         key_json: service_account_key(&object)?,
+                        parts: service_account_parts(&object)?,
                         subject: text(&object, "subject")?,
                         scopes: texts(&object, "scopes")?.unwrap_or_default(),
                         language: None,

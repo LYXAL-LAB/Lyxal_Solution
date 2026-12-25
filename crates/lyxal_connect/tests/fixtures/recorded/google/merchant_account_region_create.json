@@ -4,12 +4,15 @@
     "https://www.googleapis.com/auth/content"
   ],
   "input": {
+    "region_id": "exemple",
     "accounts_id": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/accounts/v1/accounts/exemple/regions",
-    "query": {},
+    "query": {
+      "regionId": "exemple"
+    },
     "host": "merchantapi.googleapis.com",
     "body_json": {},
     "headers": {
@@ -23,62 +26,62 @@
       "content-type": "application/json"
     },
     "body": {
-      "regionalInventoryEligible": false,
-      "radiusArea": {
-        "latLng": {
-          "latitude": 2,
-          "longitude": 2
-        },
-        "radiusUnits": "RADIUS_UNITS_UNSPECIFIED",
-        "radius": 2,
-        "regionCode": "exemple"
-      },
-      "shippingEligible": false,
+      "displayName": "exemple",
       "geotargetArea": {
         "geotargetCriteriaIds": [
           "1"
         ]
       },
+      "name": "exemple",
       "postalCodeArea": {
-        "regionCode": "exemple",
         "postalCodes": [
           {
             "begin": "exemple",
             "end": "exemple"
           }
-        ]
+        ],
+        "regionCode": "exemple"
       },
-      "displayName": "exemple",
-      "name": "exemple"
+      "radiusArea": {
+        "latLng": {
+          "latitude": 2,
+          "longitude": 2
+        },
+        "radius": 2,
+        "radiusUnits": "RADIUS_UNITS_UNSPECIFIED",
+        "regionCode": "exemple"
+      },
+      "regionalInventoryEligible": false,
+      "shippingEligible": false
     }
   },
   "output": {
-    "regionalInventoryEligible": false,
-    "radiusArea": {
-      "latLng": {
-        "latitude": 2,
-        "longitude": 2
-      },
-      "radiusUnits": "RADIUS_UNITS_UNSPECIFIED",
-      "radius": 2,
-      "regionCode": "exemple"
-    },
-    "shippingEligible": false,
+    "displayName": "exemple",
     "geotargetArea": {
       "geotargetCriteriaIds": [
         "1"
       ]
     },
+    "name": "exemple",
     "postalCodeArea": {
-      "regionCode": "exemple",
       "postalCodes": [
         {
           "begin": "exemple",
           "end": "exemple"
         }
-      ]
+      ],
+      "regionCode": "exemple"
     },
-    "displayName": "exemple",
-    "name": "exemple"
+    "radiusArea": {
+      "latLng": {
+        "latitude": 2,
+        "longitude": 2
+      },
+      "radius": 2,
+      "radiusUnits": "RADIUS_UNITS_UNSPECIFIED",
+      "regionCode": "exemple"
+    },
+    "regionalInventoryEligible": false,
+    "shippingEligible": false
   }
 }

@@ -6,6 +6,35 @@
       "scopes": [
         "Group-NestingSupport.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group-NestingSupport.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group-PreferredDataLocation.ReadWrite.All"
+        ],
+        [
+          "Group.ManageProtection.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes",
         "en": "List the groups"
@@ -106,7 +135,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -154,6 +191,17 @@
       "effect": "write",
       "scopes": [
         "Group.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group-PreferredDataLocation.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un groupe",
@@ -1250,6 +1298,29 @@
       "scopes": [
         "Group-NestingSupport.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group-NestingSupport.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des groupes",
         "en": "Delta: the groups"
@@ -1337,6 +1408,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:groups)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1360,12 +1448,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
         "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        },
         "redact": [
           "@microsoft.graph.downloadUrl",
           "activationLockBypassCode",
@@ -1529,6 +1621,38 @@
       "scopes": [
         "Group-NestingSupport.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group-NestingSupport.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group-PreferredDataLocation.ReadWrite.All"
+        ],
+        [
+          "Group-XTenantIdentitySync.Read.All"
+        ],
+        [
+          "Group.ManageProtection.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un groupe",
         "en": "Get a group"
@@ -1603,6 +1727,26 @@
       "effect": "write",
       "scopes": [
         "Group-NestingSupport.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-NestingSupport.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group-PreferredDataLocation.ReadWrite.All"
+        ],
+        [
+          "Group.ManageProtection.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "HardDeletionSetting.ReadWrite.Enable"
+        ]
       ],
       "labels": {
         "fr": "Modifier un groupe",
@@ -2559,6 +2703,36 @@
               }
             ],
             "nullable": true
+          },
+          "members_odata_bind": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "url",
+                      "options": {
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2625,7 +2799,8 @@
             "unseenCount": "input.unseen_count",
             "unseenMessagesCount": "input.unseen_messages_count",
             "visibility": "input.visibility",
-            "welcomeMessageEnabled": "input.welcome_message_enabled"
+            "welcomeMessageEnabled": "input.welcome_message_enabled",
+            "members@odata.bind": "input.members_odata_bind"
           }
         }
       },
@@ -2701,6 +2876,14 @@
       "effect": "read",
       "scopes": [
         "Group.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les expéditeurs acceptés d'un groupe",
@@ -2881,6 +3064,17 @@
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les attributions de rôle d'application d'un groupe",
         "en": "List the app role assignments of a group"
@@ -2993,7 +3187,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -3211,6 +3413,17 @@
       "effect": "read",
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une attribution de rôle d'application d'un groupe",
@@ -3560,6 +3773,17 @@
       "scopes": [
         "LicenseAssignment.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "LicenseAssignment.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Attribuer des licences à un groupe",
         "en": "Assign license: a group"
@@ -3731,6 +3955,23 @@
       "effect": "read",
       "scopes": [
         "Group.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire l'occurrence d'événement d'une période d'un groupe",
@@ -3938,6 +4179,50 @@
       "scopes": [
         "GroupMember.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un groupe à des groupes",
         "en": "Check member groups: a group"
@@ -4002,6 +4287,53 @@
       "scopes": [
         "GroupMember.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Vérifier l'appartenance d'un groupe à des objets",
         "en": "Check member objects: a group"
@@ -4065,6 +4397,20 @@
       "effect": "read",
       "scopes": [
         "Group-Conversation.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les conversations de groupe d'un groupe",
@@ -4206,6 +4552,14 @@
       "scopes": [
         "Group-Conversation.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer une conversation de groupe d'un groupe",
         "en": "Create a conversation of a group"
@@ -4306,6 +4660,36 @@
                 }
               }
             ]
+          },
+          "threads": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 1000000
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4325,7 +4709,8 @@
             "lastDeliveredDateTime": "input.last_delivered_date_time",
             "preview": "input.preview",
             "topic": "input.topic",
-            "uniqueSenders": "input.unique_senders"
+            "uniqueSenders": "input.unique_senders",
+            "threads": "input.threads"
           }
         }
       },
@@ -4338,6 +4723,20 @@
       "effect": "read",
       "scopes": [
         "Group-Conversation.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une conversation de groupe d'un groupe",
@@ -4417,6 +4816,14 @@
       "scopes": [
         "Group-Conversation.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une conversation de groupe d'un groupe",
         "en": "Delete a conversation of a group"
@@ -4482,6 +4889,20 @@
       "effect": "read",
       "scopes": [
         "Group-Conversation.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les fils de discussion d'une conversation de groupe d'un groupe",
@@ -4636,6 +5057,14 @@
       "effect": "write",
       "scopes": [
         "Group-Conversation.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un fil de discussion d'une conversation de groupe d'un groupe",
@@ -4870,6 +5299,36 @@
                 }
               }
             ]
+          },
+          "posts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 1000000
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4894,7 +5353,8 @@
             "preview": "input.preview",
             "topic": "input.topic",
             "toRecipients": "input.to_recipients",
-            "uniqueSenders": "input.unique_senders"
+            "uniqueSenders": "input.unique_senders",
+            "posts": "input.posts"
           }
         }
       },
@@ -4907,6 +5367,20 @@
       "effect": "read",
       "scopes": [
         "Group-Conversation.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un fil de discussion d'une conversation de groupe d'un groupe",
@@ -4999,6 +5473,14 @@
       "effect": "write",
       "scopes": [
         "Group-Conversation.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un fil de discussion d'une conversation de groupe d'un groupe",
@@ -5284,6 +5766,14 @@
       "scopes": [
         "Group-Conversation.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un fil de discussion d'une conversation de groupe d'un groupe",
         "en": "Delete a thread of a conversation of a group"
@@ -5364,6 +5854,26 @@
       "scopes": [
         "Files.Read"
       ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire le lecteur d'un groupe",
         "en": "Get the drive of a group"
@@ -5439,6 +5949,26 @@
       "effect": "read",
       "scopes": [
         "Files.Read"
+      ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les lecteurs d'un groupe",
@@ -5589,6 +6119,26 @@
       "scopes": [
         "Files.Read"
       ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.Read.All"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Sites.Read.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un lecteur d'un groupe",
         "en": "Get a drive of a group"
@@ -5677,6 +6227,14 @@
       "effect": "read",
       "scopes": [
         "Group.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les événements d'un groupe",
@@ -6597,6 +7155,20 @@
       "scopes": [
         "Calendars.ReadBasic"
       ],
+      "scopes_any": [
+        [
+          "Calendars.ReadBasic"
+        ],
+        [
+          "Calendars.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un événement d'un groupe",
         "en": "Get an event of a group"
@@ -6674,6 +7246,14 @@
       "effect": "write",
       "scopes": [
         "Calendars.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Calendars.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un événement d'un groupe",
@@ -7467,6 +8047,14 @@
       "scopes": [
         "Calendars.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Calendars.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un événement d'un groupe",
         "en": "Delete an event of a group"
@@ -7533,6 +8121,41 @@
       "scopes": [
         "GroupMember.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "User.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les groupes d'un groupe",
         "en": "Get member groups: a group"
@@ -7589,6 +8212,53 @@
       "scopes": [
         "GroupMember.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.All"
+        ],
+        [
+          "AgentIdUser.ReadWrite.IdentityParentedBy"
+        ],
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Device.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "User.Read"
+        ],
+        [
+          "User.Read.All"
+        ],
+        [
+          "User.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les objets dont un groupe est membre",
         "en": "Get member objects: a group"
@@ -7644,6 +8314,14 @@
       "effect": "read",
       "scopes": [
         "Directory.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies de cycle de vie des groupes d'un groupe",
@@ -7887,6 +8565,14 @@
       "effect": "read",
       "scopes": [
         "Directory.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une stratégie de cycle de vie des groupes d'un groupe",
@@ -8145,6 +8831,26 @@
       "scopes": [
         "GroupMember.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appartenances directes d'un groupe",
         "en": "List the memberships of a group"
@@ -8257,7 +8963,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -8298,6 +9012,26 @@
       "effect": "read",
       "scopes": [
         "GroupMember.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une appartenance directe d'un groupe",
@@ -8390,6 +9124,29 @@
       "effect": "read",
       "scopes": [
         "GroupMember.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les membres d'un groupe",
@@ -8503,7 +9260,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -8598,6 +9363,17 @@
       "scopes": [
         "GroupMember.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Retirer un membre d'un groupe",
         "en": "Remove a member from a group"
@@ -8664,6 +9440,23 @@
       "effect": "read",
       "scopes": [
         "GroupMember.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les propriétaires d'un groupe",
@@ -8777,7 +9570,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -8818,6 +9619,14 @@
       "effect": "write",
       "scopes": [
         "Group.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Ajouter un propriétaire à un groupe",
@@ -8874,6 +9683,14 @@
       "effect": "write",
       "scopes": [
         "Group.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Retirer un propriétaire d'un groupe",
@@ -8942,6 +9759,17 @@
       "scopes": [
         "ProfilePhoto.Read.All"
       ],
+      "scopes_any": [
+        [
+          "ProfilePhoto.Read.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "ProfilePhoto.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire la photo d'un groupe",
         "en": "Get the photo of a group"
@@ -9006,6 +9834,14 @@
       "effect": "write",
       "scopes": [
         "ProfilePhoto.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "ProfilePhoto.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier la photo d'un groupe",
@@ -9100,6 +9936,14 @@
       "scopes": [
         "ProfilePhoto.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "ProfilePhoto.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer la photo d'un groupe",
         "en": "Delete the photo of a group"
@@ -9152,6 +9996,14 @@
       "effect": "read",
       "scopes": [
         "Group.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les expéditeurs refusés d'un groupe",
@@ -9332,6 +10184,14 @@
       "scopes": [
         "Group.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Renouveler un groupe",
         "en": "Renew: a group"
@@ -9445,6 +10305,26 @@
       "effect": "read",
       "scopes": [
         "GroupSettings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupSettings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les réglages d'un groupe",
@@ -9585,6 +10465,14 @@
       "effect": "write",
       "scopes": [
         "GroupSettings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un réglage d'un groupe",
@@ -9751,6 +10639,26 @@
       "scopes": [
         "GroupSettings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "GroupSettings.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupSettings.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un réglage d'un groupe",
         "en": "Get a setting of a group"
@@ -9828,6 +10736,17 @@
       "effect": "write",
       "scopes": [
         "GroupSettings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.Authorization"
+        ]
       ],
       "labels": {
         "fr": "Modifier un réglage d'un groupe",
@@ -10006,6 +10925,17 @@
       "effect": "write",
       "scopes": [
         "GroupSettings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupSettings.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.Authorization"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un réglage d'un groupe",
@@ -10974,6 +11904,14 @@
       "scopes": [
         "Group.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Remplacer l'équipe d'un groupe",
         "en": "Replace the team of a group"
@@ -11303,6 +12241,20 @@
       "scopes": [
         "Group-Conversation.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les fils de discussion d'un groupe",
         "en": "List the threads of a group"
@@ -11442,6 +12394,14 @@
       "effect": "write",
       "scopes": [
         "Group-Conversation.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un fil de discussion d'un groupe",
@@ -11664,6 +12624,36 @@
                 }
               }
             ]
+          },
+          "posts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 1000000
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -11686,7 +12676,8 @@
             "preview": "input.preview",
             "topic": "input.topic",
             "toRecipients": "input.to_recipients",
-            "uniqueSenders": "input.unique_senders"
+            "uniqueSenders": "input.unique_senders",
+            "posts": "input.posts"
           }
         }
       },
@@ -11699,6 +12690,20 @@
       "effect": "read",
       "scopes": [
         "Group-Conversation.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un fil de discussion d'un groupe",
@@ -11777,6 +12782,14 @@
       "effect": "write",
       "scopes": [
         "Group-Conversation.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un fil de discussion d'un groupe",
@@ -12048,6 +13061,14 @@
       "scopes": [
         "Group-Conversation.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un fil de discussion d'un groupe",
         "en": "Delete a thread of a group"
@@ -12113,6 +13134,20 @@
       "effect": "read",
       "scopes": [
         "Group-Conversation.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les publications d'un fil de discussion d'un groupe",
@@ -12268,6 +13303,20 @@
       "scopes": [
         "Group-Conversation.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Group-Conversation.Read.All"
+        ],
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une publication d'un fil de discussion d'un groupe",
         "en": "Get a post of a thread of a group"
@@ -12359,6 +13408,14 @@
       "effect": "write",
       "scopes": [
         "Group-Conversation.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Group-Conversation.ReadWrite.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Répondre à un fil de discussion d'un groupe",
@@ -12656,6 +13713,26 @@
       "scopes": [
         "GroupMember.ReadBasic.All"
       ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appartenances directes ou indirectes d'un groupe",
         "en": "List the transitive memberships of a group"
@@ -12768,7 +13845,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -12809,6 +13894,26 @@
       "effect": "read",
       "scopes": [
         "GroupMember.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une appartenance directe ou indirecte d'un groupe",
@@ -12901,6 +14006,29 @@
       "effect": "read",
       "scopes": [
         "GroupMember.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les membres directs ou indirects d'un groupe",
@@ -13014,7 +14142,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -13055,6 +14191,29 @@
       "effect": "read",
       "scopes": [
         "GroupMember.ReadBasic.All"
+      ],
+      "scopes_any": [
+        [
+          "GroupMember.ReadBasic.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadBasic.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "GroupMember.Read.All"
+        ],
+        [
+          "GroupMember.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un membre direct ou indirect d'un groupe",
@@ -13186,6 +14345,14 @@
       "effect": "read",
       "scopes": [
         "Group.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Vérifier les propriétés d'un groupe avant écriture",

@@ -223,6 +223,21 @@ RETURN fn::connect_connection_list({ tenant: "auth_organization:alpha" }).error.
         AND fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE membre FROM ONLY passe:c), operation: "test_echo@0/ping", input: { x: 1 } }).error.details.fields == { "$": ["CORE_VALIDATION_NOT_ALLOWED"] };
 };
 
+-- test: entrées d'une opération : champ qui en exige un autre, date sans décalage admise avec le fuseau seulement
+RETURN {
+    LET $day = { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }] };
+    LET $period = { fields: { start: $day, end: $day }, unknown_keys: "reject", requires: { start: ["end"], end: ["start"] } };
+    LET $meeting = { fields: { start: $day, end: $day, time_zone: $day }, unknown_keys: "reject", zoned: { fields: ["start", "end"], zone: "time_zone" } };
+    LET $half = fn::connect_input_check({ start: "2026-01-01T00:00:00Z" }, $period);
+    LET $floating = fn::connect_input_check({ start: "2026-01-01T10:00:00", end: "2026-01-01T11:00:00Z" }, $meeting);
+    RETURN fn::connect_input_check({}, $period).valid
+        AND fn::connect_input_check({ start: "a", end: "b" }, $period).valid
+        AND !$half.valid AND $half.by_field == { end: ["CORE_VALIDATION_REQUIRED"] }
+        AND !$floating.valid AND $floating.by_field == { time_zone: ["CORE_VALIDATION_REQUIRED"] }
+        AND fn::connect_input_check({ start: "2026-01-01T10:00:00", time_zone: "Europe/Paris" }, $meeting).valid
+        AND fn::connect_input_check({ start: "2026-01-01T10:00:00+01:00" }, $meeting).valid;
+};
+
 -- test: entrées d'une opération : schéma sans champ (clés refusées, retirées, gardées), schéma avec champs
 RETURN fn::connect_input_check({}, { fields: {}, unknown_keys: "reject" }) == { valid: true, value: {}, by_field: {} }
     AND fn::connect_input_check({ a: 1 }, { fields: {}, unknown_keys: "strip" }).value == {}

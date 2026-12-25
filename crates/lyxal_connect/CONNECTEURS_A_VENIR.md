@@ -6,12 +6,9 @@ connecteur est livré (décrit alors par le `README.md` et `CONNECTORS.md`). L'i
 [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md) ; le plan **par secteur d'activité** (22 sections de la NAF 2025, services manquants
 aux lots ci-dessous, ordre des secteurs) est dans [`CONNECTEURS_PAR_SECTEUR.md`](CONNECTEURS_PAR_SECTEUR.md).
 
-**Avant P1**, dans l'ordre :
+**Avant P1** :
 
-1. **F6** : corrections de Google et de Microsoft (liste vide rendue comme une panne, partage Drive, Business
-   Profile, colonnes SharePoint, téléchargements OneDrive, pièces jointes, `If-Match` de Planner, plages
-   Excel, lectures delta).
-2. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
+1. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
    prestation, Lucca, Factorial, Spendesk, HelloAsso, QuickBooks, Procore, Inqom, Fintecture, Alma,
    Ankorstore, Boxtal, Légifrance et INPI, qui ne parlent aujourd'hui qu'au vrai service.
 

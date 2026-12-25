@@ -4,12 +4,18 @@
     "invoices.read"
   ],
   "input": {
-    "order": "id"
+    "order": "id",
+    "embed": [
+      "company"
+    ]
   },
   "request": {
     "method": "GET",
     "path": "/v2/invoices",
     "query": {
+      "embed[]": [
+        "company"
+      ],
       "order": "id"
     },
     "headers": {

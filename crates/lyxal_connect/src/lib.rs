@@ -78,6 +78,7 @@ pub mod oauth;
 pub mod package;
 pub mod polling;
 pub mod redact;
+mod redirect;
 pub mod request;
 pub mod response;
 pub mod runner;

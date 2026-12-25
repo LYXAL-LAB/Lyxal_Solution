@@ -6,23 +6,20 @@
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
+      ],
       "labels": {
         "fr": "Lister les comptes rendus de conférence",
         "en": "Lists the conference records"
       },
       "input": {
         "fields": {
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "filter": {
             "pipeline": [
               {
@@ -38,6 +35,17 @@
             "pipeline": [
               {
                 "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
               }
             ]
           },
@@ -63,9 +71,9 @@
           "conferenceRecords"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "filter": "input.filter",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -77,7 +85,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/conferenceRecords",
-        "key": "conference_records"
+        "key": "conference_records",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -88,6 +97,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire un compte rendu de conférence",
@@ -143,20 +160,21 @@
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
+      ],
       "labels": {
         "fr": "Lister les participants d'une conférence",
         "en": "Lists the participants in a conference record"
       },
       "input": {
         "fields": {
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "page_token": {
+          "filter": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -167,7 +185,14 @@
               }
             ]
           },
-          "filter": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -214,9 +239,9 @@
           "participants"
         ],
         "query": {
+          "filter": "input.filter",
           "pageSize": "input.page_size",
           "pageToken": "input.page_token",
-          "filter": "input.filter",
           "fields": "input.fields"
         }
       },
@@ -228,7 +253,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/participants",
-        "key": "participants"
+        "key": "participants",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -239,6 +265,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire un participant d'une conférence",
@@ -308,6 +342,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
+      ],
       "labels": {
         "fr": "Lister les sessions d'un participant",
         "en": "Lists the participant sessions of a participant in a conference record"
@@ -325,6 +367,13 @@
               }
             ]
           },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -333,13 +382,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -394,8 +436,8 @@
         ],
         "query": {
           "filter": "input.filter",
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -407,7 +449,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/participantSessions",
-        "key": "participant_sessions"
+        "key": "participant_sessions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -418,6 +461,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire une session d'un participant",
@@ -501,6 +552,14 @@
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
+      ],
       "labels": {
         "fr": "Lister les enregistrements d'une conférence",
         "en": "Lists the recording resources from the conference record"
@@ -574,7 +633,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/recordings",
-        "key": "recordings"
+        "key": "recordings",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -585,6 +645,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire un enregistrement",
@@ -654,12 +722,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
+      ],
       "labels": {
         "fr": "Lister les notes automatiques d'une conférence",
         "en": "Lists the set of smart notes from the conference record"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -668,13 +751,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -714,8 +790,8 @@
           "smartNotes"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -727,7 +803,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/smartNotes",
-        "key": "smart_notes"
+        "key": "smart_notes",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -738,6 +815,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire une note automatique",
@@ -806,6 +891,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lister les transcriptions d'une conférence",
@@ -880,7 +973,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/transcripts",
-        "key": "transcripts"
+        "key": "transcripts",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -891,6 +985,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire une transcription",
@@ -960,12 +1062,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
+      ],
       "labels": {
         "fr": "Lister les entrées d'une transcription",
         "en": "Lists the structured transcript entries per transcript"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -974,13 +1091,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1034,8 +1144,8 @@
           "entries"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1047,7 +1157,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/transcriptEntries",
-        "key": "entries"
+        "key": "entries",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1058,6 +1169,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire une entrée de transcription",
@@ -1197,6 +1316,62 @@
                           }
                         ]
                       },
+                      "artifactConfig": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "recordingConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "smartNotesConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "transcriptionConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "attendanceReportGenerationType": {
                         "pipeline": [
                           {
@@ -1206,6 +1381,36 @@
                                 "ATTENDANCE_REPORT_GENERATION_TYPE_UNSPECIFIED",
                                 "GENERATE_REPORT",
                                 "DO_NOT_GENERATE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "entryPointAccess": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
+                                "ALL",
+                                "CREATOR_APP_ONLY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MODERATION_UNSPECIFIED",
+                                "OFF",
+                                "ON"
                               ],
                               "case_sensitive": true
                             }
@@ -1222,7 +1427,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "reactionRestriction": {
+                                  "chatRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1267,7 +1472,7 @@
                                       }
                                     ]
                                   },
-                                  "chatRestriction": {
+                                  "reactionRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1285,92 +1490,6 @@
                                 },
                                 "unknown_keys": "reject"
                               }
-                            }
-                          }
-                        ]
-                      },
-                      "artifactConfig": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "smartNotesConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "recordingConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "transcriptionConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "entryPointAccess": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
-                                "ALL",
-                                "CREATOR_APP_ONLY"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "moderation": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "MODERATION_UNSPECIFIED",
-                                "OFF",
-                                "ON"
-                              ],
-                              "case_sensitive": true
                             }
                           }
                         ]
@@ -1429,6 +1548,17 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.settings"
+        ]
       ],
       "labels": {
         "fr": "Lire un espace de réunion",
@@ -1489,6 +1619,14 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.created"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.settings"
+        ]
       ],
       "labels": {
         "fr": "Modifier un espace de réunion",
@@ -1569,6 +1707,62 @@
                           }
                         ]
                       },
+                      "artifactConfig": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "recordingConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "smartNotesConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "transcriptionConfig": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
                       "attendanceReportGenerationType": {
                         "pipeline": [
                           {
@@ -1578,6 +1772,36 @@
                                 "ATTENDANCE_REPORT_GENERATION_TYPE_UNSPECIFIED",
                                 "GENERATE_REPORT",
                                 "DO_NOT_GENERATE"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "entryPointAccess": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
+                                "ALL",
+                                "CREATOR_APP_ONLY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "moderation": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "MODERATION_UNSPECIFIED",
+                                "OFF",
+                                "ON"
                               ],
                               "case_sensitive": true
                             }
@@ -1594,7 +1818,7 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "reactionRestriction": {
+                                  "chatRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1639,7 +1863,7 @@
                                       }
                                     ]
                                   },
-                                  "chatRestriction": {
+                                  "reactionRestriction": {
                                     "pipeline": [
                                       {
                                         "rule": "enum",
@@ -1657,92 +1881,6 @@
                                 },
                                 "unknown_keys": "reject"
                               }
-                            }
-                          }
-                        ]
-                      },
-                      "artifactConfig": {
-                        "pipeline": [
-                          {
-                            "rule": "is_object"
-                          },
-                          {
-                            "rule": "object",
-                            "options": {
-                              "schema": {
-                                "fields": {
-                                  "smartNotesConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "recordingConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  },
-                                  "transcriptionConfig": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "is_object"
-                                      },
-                                      {
-                                        "rule": "max_serialized_length",
-                                        "options": {
-                                          "max_length": 65536
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "unknown_keys": "reject"
-                              }
-                            }
-                          }
-                        ]
-                      },
-                      "entryPointAccess": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "ENTRY_POINT_ACCESS_UNSPECIFIED",
-                                "ALL",
-                                "CREATOR_APP_ONLY"
-                              ],
-                              "case_sensitive": true
-                            }
-                          }
-                        ]
-                      },
-                      "moderation": {
-                        "pipeline": [
-                          {
-                            "rule": "enum",
-                            "options": {
-                              "allowed": [
-                                "MODERATION_UNSPECIFIED",
-                                "OFF",
-                                "ON"
-                              ],
-                              "case_sensitive": true
                             }
                           }
                         ]
@@ -1804,12 +1942,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
+      ],
       "labels": {
         "fr": "Lister les membres d'un espace de réunion",
         "en": "Lists members"
       },
       "input": {
         "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1818,13 +1971,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1864,8 +2010,8 @@
           "members"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "pageSize": "input.page_size",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1877,7 +2023,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/members",
-        "key": "members"
+        "key": "members",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1986,6 +2133,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/meetings.space.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ]
       ],
       "labels": {
         "fr": "Lire un membre d'un espace de réunion",
@@ -2301,17 +2456,6 @@
                       "options": {
                         "schema": {
                           "fields": {
-                            "updateMask": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            },
                             "member": {
                               "pipeline": [
                                 {
@@ -2324,6 +2468,17 @@
                                   }
                                 }
                               ]
+                            },
+                            "updateMask": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
                             }
                           },
                           "unknown_keys": "reject"
@@ -2333,7 +2488,8 @@
                   ]
                 }
               }
-            ]
+            ],
+            "required": true
           },
           "update_mask": {
             "pipeline": [

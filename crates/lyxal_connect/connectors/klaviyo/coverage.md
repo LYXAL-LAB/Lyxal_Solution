@@ -460,8 +460,8 @@ les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un p
 
 ## Écarts depuis la génération précédente
 
-Version `0.1.1` (spécification `2026-10-15`) : ajouts ou modifications compatibles.
-* Modifiées : `back_in_stock_subscription_create`, `conversation_message_send`, `event_create`, `profile_deletion_request`, `profile_subscribe`, `profile_unsubscribe`
+Version `0.1.0` (spécification `2026-10-15`) : ajouts ou modifications compatibles.
+* Modifiées : `catalog_category_item_list`, `catalog_item_category_list`, `catalog_item_variant_list`, `form_form_version_list`
 
 ## Points à relire
 

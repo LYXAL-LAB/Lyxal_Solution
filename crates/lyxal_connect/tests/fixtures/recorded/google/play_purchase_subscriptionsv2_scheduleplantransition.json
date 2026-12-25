@@ -5,14 +5,19 @@
   ],
   "input": {
     "package_name": "exemple",
-    "token": "exemple"
+    "token": "exemple",
+    "earliest_transition_effective_time": "2026-01-15T10:00:00Z",
+    "product_id": "exemple"
   },
   "request": {
     "method": "POST",
     "path": "/androidpublisher/v3/applications/exemple/purchases/subscriptionsv2/tokens/exemple:schedulePlanTransition",
     "query": {},
     "host": "androidpublisher.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "earliestTransitionEffectiveTime": "2026-01-15T10:00:00Z",
+      "productId": "exemple"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -26,34 +31,34 @@
     "body": {
       "planTransitionDetails": {
         "basePlanId": "exemple",
+        "offerId": "exemple",
+        "productId": "exemple",
         "transitionInfo": {
+          "expectedTransitionTime": "2026-01-15T10:00:00Z",
           "price": {
             "currencyCode": "exemple",
-            "units": "1",
-            "nanos": 1
+            "nanos": 1,
+            "units": "1"
           },
-          "expectedTransitionTime": "2026-01-15T10:00:00Z",
           "transitionState": "TRANSITION_STATE_UNSPECIFIED"
-        },
-        "offerId": "exemple",
-        "productId": "exemple"
+        }
       }
     }
   },
   "output": {
     "planTransitionDetails": {
       "basePlanId": "exemple",
+      "offerId": "exemple",
+      "productId": "exemple",
       "transitionInfo": {
+        "expectedTransitionTime": "2026-01-15T10:00:00Z",
         "price": {
           "currencyCode": "exemple",
-          "units": "1",
-          "nanos": 1
+          "nanos": 1,
+          "units": "1"
         },
-        "expectedTransitionTime": "2026-01-15T10:00:00Z",
         "transitionState": "TRANSITION_STATE_UNSPECIFIED"
-      },
-      "offerId": "exemple",
-      "productId": "exemple"
+      }
     }
   }
 }

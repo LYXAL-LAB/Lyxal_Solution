@@ -3,17 +3,32 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "advertising_channel_type": "UNSPECIFIED",
+    "recommendation_types": [
+      "UNSPECIFIED"
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple/recommendations:generate",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "advertisingChannelType": "UNSPECIFIED",
+      "recommendationTypes": [
+        "UNSPECIFIED"
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -25,221 +40,221 @@
     "body": {
       "recommendations": [
         {
-          "optimizeAdRotationRecommendation": {},
-          "refreshCustomerMatchListRecommendation": {
-            "topSpendingAccount": [],
-            "ownerAccount": {},
-            "userListId": "1",
-            "userListName": "exemple",
-            "daysSinceLastRefresh": "1",
-            "targetingAccountsCount": "1"
+          "adGroup": "exemple",
+          "callAssetRecommendation": {},
+          "calloutAssetRecommendation": {
+            "recommendedCampaignCalloutAssets": [],
+            "recommendedCustomerCalloutAssets": []
           },
-          "shoppingMigrateRegularShoppingCampaignOffersToPerformanceMaxRecommendation": {
-            "merchant": {},
-            "feedLabel": "exemple"
+          "campaign": "exemple",
+          "campaignBudget": "exemple",
+          "campaignBudgetRecommendation": {
+            "budgetOptions": [],
+            "currentBudgetAmountMicros": "1",
+            "recommendedBudgetAmountMicros": "1"
+          },
+          "campaigns": [
+            "exemple"
+          ],
+          "customAudienceOptInRecommendation": {
+            "keywords": []
+          },
+          "dismissed": false,
+          "displayExpansionOptInRecommendation": {},
+          "dynamicImageExtensionOptInRecommendation": {},
+          "enhancedCpcOptInRecommendation": {},
+          "forecastingCampaignBudgetRecommendation": {
+            "budgetOptions": [],
+            "currentBudgetAmountMicros": "1",
+            "recommendedBudgetAmountMicros": "1"
+          },
+          "forecastingSetTargetCpaRecommendation": {
+            "campaignBudget": {},
+            "recommendedTargetCpaMicros": "1"
           },
           "forecastingSetTargetRoasRecommendation": {
             "campaignBudget": {},
             "recommendedTargetRoas": 2
           },
-          "dynamicImageExtensionOptInRecommendation": {},
-          "migrateDynamicSearchAdsCampaignToPerformanceMaxRecommendation": {
-            "applyLink": "exemple"
-          },
-          "shoppingAddMoreIdentifiersRecommendation": {
-            "demotedOffersCount": "1",
-            "offersCount": "1",
-            "feedLabel": "exemple",
-            "merchant": {}
-          },
-          "maximizeConversionValueOptInRecommendation": {},
-          "setTargetCpaRecommendation": {
-            "recommendedTargetCpaMicros": "1",
-            "campaignBudget": {}
-          },
           "impact": {
-            "potentialMetrics": {},
-            "baseMetrics": {}
+            "baseMetrics": {},
+            "potentialMetrics": {}
           },
-          "leadFormAssetRecommendation": {},
+          "improveDemandGenAdStrengthRecommendation": {
+            "ad": "exemple",
+            "adStrength": "UNSPECIFIED",
+            "demandGenAssetActionItems": []
+          },
           "improveGoogleTagCoverageRecommendation": {},
-          "enhancedCpcOptInRecommendation": {},
-          "sitelinkAssetRecommendation": {
-            "recommendedCustomerSitelinkAssets": [],
-            "recommendedCampaignSitelinkAssets": []
-          },
-          "shoppingFixDisapprovedProductsRecommendation": {
-            "productsCount": "1",
-            "disapprovedProductsCount": "1",
-            "feedLabel": "exemple",
-            "merchant": {}
-          },
-          "campaigns": [
-            "exemple"
-          ],
-          "shoppingAddProductsToCampaignRecommendation": {
-            "reason": "UNSPECIFIED",
-            "merchant": {},
-            "feedLabel": "exemple"
-          },
-          "responsiveSearchAdAssetRecommendation": {
-            "recommendedAssets": {},
-            "currentAd": {}
-          },
           "improvePerformanceMaxAdStrengthRecommendation": {
             "adStrength": "UNSPECIFIED",
             "assetGroup": "exemple"
           },
-          "dismissed": false,
-          "setTargetRoasRecommendation": {
-            "campaignBudget": {},
-            "recommendedTargetRoas": 2
-          },
-          "shoppingFixMerchantCenterAccountSuspensionWarningRecommendation": {
-            "merchant": {},
-            "feedLabel": "exemple"
-          },
-          "customAudienceOptInRecommendation": {
-            "keywords": []
-          },
-          "responsiveSearchAdRecommendation": {
-            "ad": {}
-          },
-          "adGroup": "exemple",
-          "textAdRecommendation": {
-            "autoApplyDate": "exemple",
-            "ad": {},
-            "creationDate": "exemple"
-          },
           "keywordMatchTypeRecommendation": {
-            "recommendedMatchType": "UNSPECIFIED",
-            "keyword": {}
-          },
-          "upgradeSmartShoppingCampaignToPerformanceMaxRecommendation": {
-            "salesCountryCode": "exemple",
-            "merchantId": "1"
-          },
-          "responsiveSearchAdImproveAdStrengthRecommendation": {
-            "currentAd": {},
-            "recommendedAd": {}
-          },
-          "performanceMaxOptInRecommendation": {},
-          "maximizeClicksOptInRecommendation": {
-            "recommendedBudgetAmountMicros": "1"
+            "keyword": {},
+            "recommendedMatchType": "UNSPECIFIED"
           },
           "keywordRecommendation": {
             "keyword": {},
-            "searchTerms": [],
-            "recommendedCpcBidMicros": "1"
+            "recommendedCpcBidMicros": "1",
+            "searchTerms": []
           },
-          "targetCpaOptInRecommendation": {
-            "recommendedTargetCpaMicros": "1",
-            "options": []
-          },
-          "shoppingAddColorRecommendation": {
-            "demotedOffersCount": "1",
-            "offersCount": "1",
-            "feedLabel": "exemple",
-            "merchant": {}
-          },
-          "targetRoasOptInRecommendation": {
-            "requiredCampaignBudgetAmountMicros": "1",
-            "recommendedTargetRoas": 2
+          "leadFormAssetRecommendation": {},
+          "lowerTargetRoasRecommendation": {
+            "targetAdjustment": {}
           },
           "marginalRoiCampaignBudgetRecommendation": {
             "budgetOptions": [],
             "currentBudgetAmountMicros": "1",
             "recommendedBudgetAmountMicros": "1"
           },
-          "campaign": "exemple",
-          "displayExpansionOptInRecommendation": {},
-          "raiseTargetCpaBidTooLowRecommendation": {
-            "averageTargetCpaMicros": "1",
-            "recommendedTargetMultiplier": 2
+          "maximizeClicksOptInRecommendation": {
+            "recommendedBudgetAmountMicros": "1"
           },
+          "maximizeConversionValueOptInRecommendation": {},
           "maximizeConversionsOptInRecommendation": {
             "recommendedBudgetAmountMicros": "1"
           },
-          "shoppingAddAgeGroupRecommendation": {
-            "demotedOffersCount": "1",
-            "offersCount": "1",
-            "feedLabel": "exemple",
-            "merchant": {}
-          },
-          "useBroadMatchKeywordRecommendation": {
-            "keyword": [],
-            "requiredCampaignBudgetAmountMicros": "1",
-            "suggestedKeywordsCount": "1",
-            "campaignKeywordsCount": "1",
-            "campaignUsesSharedBudget": false
-          },
-          "performanceMaxFinalUrlOptInRecommendation": {},
-          "shoppingFixSuspendedMerchantCenterAccountRecommendation": {
-            "merchant": {},
-            "feedLabel": "exemple"
-          },
-          "campaignBudgetRecommendation": {
-            "budgetOptions": [],
-            "currentBudgetAmountMicros": "1",
-            "recommendedBudgetAmountMicros": "1"
-          },
-          "callAssetRecommendation": {},
-          "campaignBudget": "exemple",
-          "calloutAssetRecommendation": {
-            "recommendedCampaignCalloutAssets": [],
-            "recommendedCustomerCalloutAssets": []
-          },
-          "type": "UNSPECIFIED",
-          "raiseTargetCpaRecommendation": {
-            "targetAdjustment": {},
-            "appBiddingGoal": "UNSPECIFIED"
-          },
-          "shoppingAddGenderRecommendation": {
-            "demotedOffersCount": "1",
-            "offersCount": "1",
-            "feedLabel": "exemple",
-            "merchant": {}
-          },
-          "shoppingAddSizeRecommendation": {
-            "demotedOffersCount": "1",
-            "offersCount": "1",
-            "feedLabel": "exemple",
-            "merchant": {}
-          },
-          "forecastingCampaignBudgetRecommendation": {
-            "budgetOptions": [],
-            "currentBudgetAmountMicros": "1",
-            "recommendedBudgetAmountMicros": "1"
-          },
-          "resourceName": "exemple",
-          "lowerTargetRoasRecommendation": {
-            "targetAdjustment": {}
-          },
-          "upgradeLocalCampaignToPerformanceMaxRecommendation": {},
-          "shoppingTargetAllOffersRecommendation": {
-            "untargetedOffersCount": "1",
-            "merchant": {},
-            "feedLabel": "exemple"
+          "migrateDynamicSearchAdsCampaignToPerformanceMaxRecommendation": {
+            "applyLink": "exemple"
           },
           "moveUnusedBudgetRecommendation": {
             "budgetRecommendation": {},
             "excessCampaignBudget": "exemple"
           },
+          "optimizeAdRotationRecommendation": {},
+          "performanceMaxFinalUrlOptInRecommendation": {},
+          "performanceMaxOptInRecommendation": {},
+          "raiseTargetCpaBidTooLowRecommendation": {
+            "averageTargetCpaMicros": "1",
+            "recommendedTargetMultiplier": 2
+          },
+          "raiseTargetCpaRecommendation": {
+            "appBiddingGoal": "UNSPECIFIED",
+            "targetAdjustment": {}
+          },
+          "refreshCustomerMatchListRecommendation": {
+            "daysSinceLastRefresh": "1",
+            "ownerAccount": {},
+            "targetingAccountsCount": "1",
+            "topSpendingAccount": [],
+            "userListId": "1",
+            "userListName": "exemple"
+          },
+          "resourceName": "exemple",
+          "responsiveSearchAdAssetRecommendation": {
+            "currentAd": {},
+            "recommendedAssets": {}
+          },
+          "responsiveSearchAdImproveAdStrengthRecommendation": {
+            "currentAd": {},
+            "recommendedAd": {}
+          },
+          "responsiveSearchAdRecommendation": {
+            "ad": {}
+          },
           "searchPartnersOptInRecommendation": {},
+          "setTargetCpaRecommendation": {
+            "campaignBudget": {},
+            "recommendedTargetCpaMicros": "1"
+          },
+          "setTargetRoasRecommendation": {
+            "campaignBudget": {},
+            "recommendedTargetRoas": 2
+          },
+          "shoppingAddAgeGroupRecommendation": {
+            "demotedOffersCount": "1",
+            "feedLabel": "exemple",
+            "merchant": {},
+            "offersCount": "1"
+          },
+          "shoppingAddColorRecommendation": {
+            "demotedOffersCount": "1",
+            "feedLabel": "exemple",
+            "merchant": {},
+            "offersCount": "1"
+          },
+          "shoppingAddGenderRecommendation": {
+            "demotedOffersCount": "1",
+            "feedLabel": "exemple",
+            "merchant": {},
+            "offersCount": "1"
+          },
           "shoppingAddGtinRecommendation": {
             "demotedOffersCount": "1",
-            "offersCount": "1",
+            "feedLabel": "exemple",
+            "merchant": {},
+            "offersCount": "1"
+          },
+          "shoppingAddMoreIdentifiersRecommendation": {
+            "demotedOffersCount": "1",
+            "feedLabel": "exemple",
+            "merchant": {},
+            "offersCount": "1"
+          },
+          "shoppingAddProductsToCampaignRecommendation": {
+            "feedLabel": "exemple",
+            "merchant": {},
+            "reason": "UNSPECIFIED"
+          },
+          "shoppingAddSizeRecommendation": {
+            "demotedOffersCount": "1",
+            "feedLabel": "exemple",
+            "merchant": {},
+            "offersCount": "1"
+          },
+          "shoppingFixDisapprovedProductsRecommendation": {
+            "disapprovedProductsCount": "1",
+            "feedLabel": "exemple",
+            "merchant": {},
+            "productsCount": "1"
+          },
+          "shoppingFixMerchantCenterAccountSuspensionWarningRecommendation": {
             "feedLabel": "exemple",
             "merchant": {}
           },
-          "improveDemandGenAdStrengthRecommendation": {
-            "demandGenAssetActionItems": [],
-            "adStrength": "UNSPECIFIED",
-            "ad": "exemple"
+          "shoppingFixSuspendedMerchantCenterAccountRecommendation": {
+            "feedLabel": "exemple",
+            "merchant": {}
           },
-          "forecastingSetTargetCpaRecommendation": {
-            "recommendedTargetCpaMicros": "1",
-            "campaignBudget": {}
+          "shoppingMigrateRegularShoppingCampaignOffersToPerformanceMaxRecommendation": {
+            "feedLabel": "exemple",
+            "merchant": {}
+          },
+          "shoppingTargetAllOffersRecommendation": {
+            "feedLabel": "exemple",
+            "merchant": {},
+            "untargetedOffersCount": "1"
+          },
+          "sitelinkAssetRecommendation": {
+            "recommendedCampaignSitelinkAssets": [],
+            "recommendedCustomerSitelinkAssets": []
+          },
+          "targetCpaOptInRecommendation": {
+            "options": [],
+            "recommendedTargetCpaMicros": "1"
+          },
+          "targetRoasOptInRecommendation": {
+            "recommendedTargetRoas": 2,
+            "requiredCampaignBudgetAmountMicros": "1"
+          },
+          "textAdRecommendation": {
+            "ad": {},
+            "autoApplyDate": "exemple",
+            "creationDate": "exemple"
+          },
+          "type": "UNSPECIFIED",
+          "upgradeLocalCampaignToPerformanceMaxRecommendation": {},
+          "upgradeSmartShoppingCampaignToPerformanceMaxRecommendation": {
+            "merchantId": "1",
+            "salesCountryCode": "exemple"
+          },
+          "useBroadMatchKeywordRecommendation": {
+            "campaignKeywordsCount": "1",
+            "campaignUsesSharedBudget": false,
+            "keyword": [],
+            "requiredCampaignBudgetAmountMicros": "1",
+            "suggestedKeywordsCount": "1"
           }
         }
       ]
@@ -248,221 +263,221 @@
   "output": {
     "recommendations": [
       {
-        "optimizeAdRotationRecommendation": {},
-        "refreshCustomerMatchListRecommendation": {
-          "topSpendingAccount": [],
-          "ownerAccount": {},
-          "userListId": "1",
-          "userListName": "exemple",
-          "daysSinceLastRefresh": "1",
-          "targetingAccountsCount": "1"
+        "adGroup": "exemple",
+        "callAssetRecommendation": {},
+        "calloutAssetRecommendation": {
+          "recommendedCampaignCalloutAssets": [],
+          "recommendedCustomerCalloutAssets": []
         },
-        "shoppingMigrateRegularShoppingCampaignOffersToPerformanceMaxRecommendation": {
-          "merchant": {},
-          "feedLabel": "exemple"
+        "campaign": "exemple",
+        "campaignBudget": "exemple",
+        "campaignBudgetRecommendation": {
+          "budgetOptions": [],
+          "currentBudgetAmountMicros": "1",
+          "recommendedBudgetAmountMicros": "1"
+        },
+        "campaigns": [
+          "exemple"
+        ],
+        "customAudienceOptInRecommendation": {
+          "keywords": []
+        },
+        "dismissed": false,
+        "displayExpansionOptInRecommendation": {},
+        "dynamicImageExtensionOptInRecommendation": {},
+        "enhancedCpcOptInRecommendation": {},
+        "forecastingCampaignBudgetRecommendation": {
+          "budgetOptions": [],
+          "currentBudgetAmountMicros": "1",
+          "recommendedBudgetAmountMicros": "1"
+        },
+        "forecastingSetTargetCpaRecommendation": {
+          "campaignBudget": {},
+          "recommendedTargetCpaMicros": "1"
         },
         "forecastingSetTargetRoasRecommendation": {
           "campaignBudget": {},
           "recommendedTargetRoas": 2
         },
-        "dynamicImageExtensionOptInRecommendation": {},
-        "migrateDynamicSearchAdsCampaignToPerformanceMaxRecommendation": {
-          "applyLink": "exemple"
-        },
-        "shoppingAddMoreIdentifiersRecommendation": {
-          "demotedOffersCount": "1",
-          "offersCount": "1",
-          "feedLabel": "exemple",
-          "merchant": {}
-        },
-        "maximizeConversionValueOptInRecommendation": {},
-        "setTargetCpaRecommendation": {
-          "recommendedTargetCpaMicros": "1",
-          "campaignBudget": {}
-        },
         "impact": {
-          "potentialMetrics": {},
-          "baseMetrics": {}
+          "baseMetrics": {},
+          "potentialMetrics": {}
         },
-        "leadFormAssetRecommendation": {},
+        "improveDemandGenAdStrengthRecommendation": {
+          "ad": "exemple",
+          "adStrength": "UNSPECIFIED",
+          "demandGenAssetActionItems": []
+        },
         "improveGoogleTagCoverageRecommendation": {},
-        "enhancedCpcOptInRecommendation": {},
-        "sitelinkAssetRecommendation": {
-          "recommendedCustomerSitelinkAssets": [],
-          "recommendedCampaignSitelinkAssets": []
-        },
-        "shoppingFixDisapprovedProductsRecommendation": {
-          "productsCount": "1",
-          "disapprovedProductsCount": "1",
-          "feedLabel": "exemple",
-          "merchant": {}
-        },
-        "campaigns": [
-          "exemple"
-        ],
-        "shoppingAddProductsToCampaignRecommendation": {
-          "reason": "UNSPECIFIED",
-          "merchant": {},
-          "feedLabel": "exemple"
-        },
-        "responsiveSearchAdAssetRecommendation": {
-          "recommendedAssets": {},
-          "currentAd": {}
-        },
         "improvePerformanceMaxAdStrengthRecommendation": {
           "adStrength": "UNSPECIFIED",
           "assetGroup": "exemple"
         },
-        "dismissed": false,
-        "setTargetRoasRecommendation": {
-          "campaignBudget": {},
-          "recommendedTargetRoas": 2
-        },
-        "shoppingFixMerchantCenterAccountSuspensionWarningRecommendation": {
-          "merchant": {},
-          "feedLabel": "exemple"
-        },
-        "customAudienceOptInRecommendation": {
-          "keywords": []
-        },
-        "responsiveSearchAdRecommendation": {
-          "ad": {}
-        },
-        "adGroup": "exemple",
-        "textAdRecommendation": {
-          "autoApplyDate": "exemple",
-          "ad": {},
-          "creationDate": "exemple"
-        },
         "keywordMatchTypeRecommendation": {
-          "recommendedMatchType": "UNSPECIFIED",
-          "keyword": {}
-        },
-        "upgradeSmartShoppingCampaignToPerformanceMaxRecommendation": {
-          "salesCountryCode": "exemple",
-          "merchantId": "1"
-        },
-        "responsiveSearchAdImproveAdStrengthRecommendation": {
-          "currentAd": {},
-          "recommendedAd": {}
-        },
-        "performanceMaxOptInRecommendation": {},
-        "maximizeClicksOptInRecommendation": {
-          "recommendedBudgetAmountMicros": "1"
+          "keyword": {},
+          "recommendedMatchType": "UNSPECIFIED"
         },
         "keywordRecommendation": {
           "keyword": {},
-          "searchTerms": [],
-          "recommendedCpcBidMicros": "1"
+          "recommendedCpcBidMicros": "1",
+          "searchTerms": []
         },
-        "targetCpaOptInRecommendation": {
-          "recommendedTargetCpaMicros": "1",
-          "options": []
-        },
-        "shoppingAddColorRecommendation": {
-          "demotedOffersCount": "1",
-          "offersCount": "1",
-          "feedLabel": "exemple",
-          "merchant": {}
-        },
-        "targetRoasOptInRecommendation": {
-          "requiredCampaignBudgetAmountMicros": "1",
-          "recommendedTargetRoas": 2
+        "leadFormAssetRecommendation": {},
+        "lowerTargetRoasRecommendation": {
+          "targetAdjustment": {}
         },
         "marginalRoiCampaignBudgetRecommendation": {
           "budgetOptions": [],
           "currentBudgetAmountMicros": "1",
           "recommendedBudgetAmountMicros": "1"
         },
-        "campaign": "exemple",
-        "displayExpansionOptInRecommendation": {},
-        "raiseTargetCpaBidTooLowRecommendation": {
-          "averageTargetCpaMicros": "1",
-          "recommendedTargetMultiplier": 2
+        "maximizeClicksOptInRecommendation": {
+          "recommendedBudgetAmountMicros": "1"
         },
+        "maximizeConversionValueOptInRecommendation": {},
         "maximizeConversionsOptInRecommendation": {
           "recommendedBudgetAmountMicros": "1"
         },
-        "shoppingAddAgeGroupRecommendation": {
-          "demotedOffersCount": "1",
-          "offersCount": "1",
-          "feedLabel": "exemple",
-          "merchant": {}
-        },
-        "useBroadMatchKeywordRecommendation": {
-          "keyword": [],
-          "requiredCampaignBudgetAmountMicros": "1",
-          "suggestedKeywordsCount": "1",
-          "campaignKeywordsCount": "1",
-          "campaignUsesSharedBudget": false
-        },
-        "performanceMaxFinalUrlOptInRecommendation": {},
-        "shoppingFixSuspendedMerchantCenterAccountRecommendation": {
-          "merchant": {},
-          "feedLabel": "exemple"
-        },
-        "campaignBudgetRecommendation": {
-          "budgetOptions": [],
-          "currentBudgetAmountMicros": "1",
-          "recommendedBudgetAmountMicros": "1"
-        },
-        "callAssetRecommendation": {},
-        "campaignBudget": "exemple",
-        "calloutAssetRecommendation": {
-          "recommendedCampaignCalloutAssets": [],
-          "recommendedCustomerCalloutAssets": []
-        },
-        "type": "UNSPECIFIED",
-        "raiseTargetCpaRecommendation": {
-          "targetAdjustment": {},
-          "appBiddingGoal": "UNSPECIFIED"
-        },
-        "shoppingAddGenderRecommendation": {
-          "demotedOffersCount": "1",
-          "offersCount": "1",
-          "feedLabel": "exemple",
-          "merchant": {}
-        },
-        "shoppingAddSizeRecommendation": {
-          "demotedOffersCount": "1",
-          "offersCount": "1",
-          "feedLabel": "exemple",
-          "merchant": {}
-        },
-        "forecastingCampaignBudgetRecommendation": {
-          "budgetOptions": [],
-          "currentBudgetAmountMicros": "1",
-          "recommendedBudgetAmountMicros": "1"
-        },
-        "resourceName": "exemple",
-        "lowerTargetRoasRecommendation": {
-          "targetAdjustment": {}
-        },
-        "upgradeLocalCampaignToPerformanceMaxRecommendation": {},
-        "shoppingTargetAllOffersRecommendation": {
-          "untargetedOffersCount": "1",
-          "merchant": {},
-          "feedLabel": "exemple"
+        "migrateDynamicSearchAdsCampaignToPerformanceMaxRecommendation": {
+          "applyLink": "exemple"
         },
         "moveUnusedBudgetRecommendation": {
           "budgetRecommendation": {},
           "excessCampaignBudget": "exemple"
         },
+        "optimizeAdRotationRecommendation": {},
+        "performanceMaxFinalUrlOptInRecommendation": {},
+        "performanceMaxOptInRecommendation": {},
+        "raiseTargetCpaBidTooLowRecommendation": {
+          "averageTargetCpaMicros": "1",
+          "recommendedTargetMultiplier": 2
+        },
+        "raiseTargetCpaRecommendation": {
+          "appBiddingGoal": "UNSPECIFIED",
+          "targetAdjustment": {}
+        },
+        "refreshCustomerMatchListRecommendation": {
+          "daysSinceLastRefresh": "1",
+          "ownerAccount": {},
+          "targetingAccountsCount": "1",
+          "topSpendingAccount": [],
+          "userListId": "1",
+          "userListName": "exemple"
+        },
+        "resourceName": "exemple",
+        "responsiveSearchAdAssetRecommendation": {
+          "currentAd": {},
+          "recommendedAssets": {}
+        },
+        "responsiveSearchAdImproveAdStrengthRecommendation": {
+          "currentAd": {},
+          "recommendedAd": {}
+        },
+        "responsiveSearchAdRecommendation": {
+          "ad": {}
+        },
         "searchPartnersOptInRecommendation": {},
+        "setTargetCpaRecommendation": {
+          "campaignBudget": {},
+          "recommendedTargetCpaMicros": "1"
+        },
+        "setTargetRoasRecommendation": {
+          "campaignBudget": {},
+          "recommendedTargetRoas": 2
+        },
+        "shoppingAddAgeGroupRecommendation": {
+          "demotedOffersCount": "1",
+          "feedLabel": "exemple",
+          "merchant": {},
+          "offersCount": "1"
+        },
+        "shoppingAddColorRecommendation": {
+          "demotedOffersCount": "1",
+          "feedLabel": "exemple",
+          "merchant": {},
+          "offersCount": "1"
+        },
+        "shoppingAddGenderRecommendation": {
+          "demotedOffersCount": "1",
+          "feedLabel": "exemple",
+          "merchant": {},
+          "offersCount": "1"
+        },
         "shoppingAddGtinRecommendation": {
           "demotedOffersCount": "1",
-          "offersCount": "1",
+          "feedLabel": "exemple",
+          "merchant": {},
+          "offersCount": "1"
+        },
+        "shoppingAddMoreIdentifiersRecommendation": {
+          "demotedOffersCount": "1",
+          "feedLabel": "exemple",
+          "merchant": {},
+          "offersCount": "1"
+        },
+        "shoppingAddProductsToCampaignRecommendation": {
+          "feedLabel": "exemple",
+          "merchant": {},
+          "reason": "UNSPECIFIED"
+        },
+        "shoppingAddSizeRecommendation": {
+          "demotedOffersCount": "1",
+          "feedLabel": "exemple",
+          "merchant": {},
+          "offersCount": "1"
+        },
+        "shoppingFixDisapprovedProductsRecommendation": {
+          "disapprovedProductsCount": "1",
+          "feedLabel": "exemple",
+          "merchant": {},
+          "productsCount": "1"
+        },
+        "shoppingFixMerchantCenterAccountSuspensionWarningRecommendation": {
           "feedLabel": "exemple",
           "merchant": {}
         },
-        "improveDemandGenAdStrengthRecommendation": {
-          "demandGenAssetActionItems": [],
-          "adStrength": "UNSPECIFIED",
-          "ad": "exemple"
+        "shoppingFixSuspendedMerchantCenterAccountRecommendation": {
+          "feedLabel": "exemple",
+          "merchant": {}
         },
-        "forecastingSetTargetCpaRecommendation": {
-          "recommendedTargetCpaMicros": "1",
-          "campaignBudget": {}
+        "shoppingMigrateRegularShoppingCampaignOffersToPerformanceMaxRecommendation": {
+          "feedLabel": "exemple",
+          "merchant": {}
+        },
+        "shoppingTargetAllOffersRecommendation": {
+          "feedLabel": "exemple",
+          "merchant": {},
+          "untargetedOffersCount": "1"
+        },
+        "sitelinkAssetRecommendation": {
+          "recommendedCampaignSitelinkAssets": [],
+          "recommendedCustomerSitelinkAssets": []
+        },
+        "targetCpaOptInRecommendation": {
+          "options": [],
+          "recommendedTargetCpaMicros": "1"
+        },
+        "targetRoasOptInRecommendation": {
+          "recommendedTargetRoas": 2,
+          "requiredCampaignBudgetAmountMicros": "1"
+        },
+        "textAdRecommendation": {
+          "ad": {},
+          "autoApplyDate": "exemple",
+          "creationDate": "exemple"
+        },
+        "type": "UNSPECIFIED",
+        "upgradeLocalCampaignToPerformanceMaxRecommendation": {},
+        "upgradeSmartShoppingCampaignToPerformanceMaxRecommendation": {
+          "merchantId": "1",
+          "salesCountryCode": "exemple"
+        },
+        "useBroadMatchKeywordRecommendation": {
+          "campaignKeywordsCount": "1",
+          "campaignUsesSharedBudget": false,
+          "keyword": [],
+          "requiredCampaignBudgetAmountMicros": "1",
+          "suggestedKeywordsCount": "1"
         }
       }
     ]

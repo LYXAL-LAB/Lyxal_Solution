@@ -4,12 +4,19 @@
     "https://www.googleapis.com/auth/androidpublisher"
   ],
   "input": {
-    "package_name": "exemple"
+    "package_name": "exemple",
+    "product_ids": [
+      "exemple"
+    ]
   },
   "request": {
     "method": "GET",
     "path": "/androidpublisher/v3/applications/exemple/oneTimeProducts:batchGet",
-    "query": {},
+    "query": {
+      "productIds": [
+        "exemple"
+      ]
+    },
     "host": "androidpublisher.googleapis.com",
     "headers": {
       "authorization": "Bearer jeton-essai"
@@ -23,19 +30,13 @@
     "body": {
       "oneTimeProducts": [
         {
-          "offerTags": [
-            {}
-          ],
           "listings": [
             {}
           ],
+          "offerTags": [
+            {}
+          ],
           "packageName": "exemple",
-          "taxAndComplianceSettings": {
-            "regionalProductAgeRatingInfos": [],
-            "isTokenizedDigitalAsset": false,
-            "productTaxCategoryCode": "exemple",
-            "regionalTaxConfigs": []
-          },
           "productId": "exemple",
           "purchaseOptions": [
             {}
@@ -45,6 +46,12 @@
           },
           "restrictedPaymentCountries": {
             "regionCodes": []
+          },
+          "taxAndComplianceSettings": {
+            "isTokenizedDigitalAsset": false,
+            "productTaxCategoryCode": "exemple",
+            "regionalProductAgeRatingInfos": [],
+            "regionalTaxConfigs": []
           }
         }
       ]
@@ -53,19 +60,13 @@
   "output": {
     "one_time_products_batch_get": [
       {
-        "offerTags": [
-          {}
-        ],
         "listings": [
           {}
         ],
+        "offerTags": [
+          {}
+        ],
         "packageName": "exemple",
-        "taxAndComplianceSettings": {
-          "regionalProductAgeRatingInfos": [],
-          "isTokenizedDigitalAsset": false,
-          "productTaxCategoryCode": "exemple",
-          "regionalTaxConfigs": []
-        },
         "productId": "exemple",
         "purchaseOptions": [
           {}
@@ -75,6 +76,12 @@
         },
         "restrictedPaymentCountries": {
           "regionCodes": []
+        },
+        "taxAndComplianceSettings": {
+          "isTokenizedDigitalAsset": false,
+          "productTaxCategoryCode": "exemple",
+          "regionalProductAgeRatingInfos": [],
+          "regionalTaxConfigs": []
         }
       }
     ]

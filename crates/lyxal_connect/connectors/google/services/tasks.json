@@ -62,12 +62,31 @@
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
+      ],
       "labels": {
         "fr": "Lister les tâches d'une liste",
         "en": "Returns all tasks in the specified task list"
       },
       "input": {
         "fields": {
+          "completed_max": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "completed_min": {
             "pipeline": [
               {
@@ -79,6 +98,53 @@
               }
             ]
           },
+          "due_max": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "due_min": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "show_assigned": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
           "show_completed": {
             "pipeline": [
               {
@@ -86,7 +152,14 @@
               }
             ]
           },
-          "show_assigned": {
+          "show_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "show_hidden": {
             "pipeline": [
               {
                 "rule": "boolean"
@@ -105,72 +178,7 @@
             ],
             "required": true
           },
-          "due_max": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "page_token": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "show_deleted": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "show_hidden": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "due_min": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
           "updated_min": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "max_results": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
-          "completed_max": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -206,17 +214,17 @@
           "tasks"
         ],
         "query": {
+          "completedMax": "input.completed_max",
           "completedMin": "input.completed_min",
-          "showCompleted": "input.show_completed",
-          "showAssigned": "input.show_assigned",
           "dueMax": "input.due_max",
+          "dueMin": "input.due_min",
+          "maxResults": "input.max_results",
           "pageToken": "input.page_token",
+          "showAssigned": "input.show_assigned",
+          "showCompleted": "input.show_completed",
           "showDeleted": "input.show_deleted",
           "showHidden": "input.show_hidden",
-          "dueMin": "input.due_min",
           "updatedMin": "input.updated_min",
-          "maxResults": "input.max_results",
-          "completedMax": "input.completed_max",
           "fields": "input.fields"
         }
       },
@@ -228,7 +236,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "tasks"
+        "key": "tasks",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -246,18 +255,6 @@
       },
       "input": {
         "fields": {
-          "tasklist": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
           "parent": {
             "pipeline": [
               {
@@ -280,6 +277,18 @@
               }
             ]
           },
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
           "fields": {
             "pipeline": [
               {
@@ -301,7 +310,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "spaceInfo": {
+                      "driveResourceInfo": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -314,7 +323,7 @@
                           }
                         ]
                       },
-                      "driveResourceInfo": {
+                      "spaceInfo": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -334,25 +343,7 @@
               }
             ]
           },
-          "due": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "hidden": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "etag": {
+          "completed": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -383,13 +374,6 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "year": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "integer"
-                                      }
-                                    ]
-                                  },
                                   "day": {
                                     "pipeline": [
                                       {
@@ -398,6 +382,13 @@
                                     ]
                                   },
                                   "month": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "year": {
                                     "pipeline": [
                                       {
                                         "rule": "integer"
@@ -418,7 +409,14 @@
               }
             ]
           },
-          "notes": {
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "due": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -429,7 +427,7 @@
               }
             ]
           },
-          "completed": {
+          "etag": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -437,6 +435,13 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
               }
             ]
           },
@@ -451,6 +456,17 @@
               }
             ]
           },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
           "status": {
             "pipeline": [
               {
@@ -459,13 +475,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "deleted": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -501,15 +510,15 @@
         "body": {
           "json": {
             "assignmentInfo": "input.assignment_info",
-            "due": "input.due",
-            "hidden": "input.hidden",
-            "etag": "input.etag",
-            "deadline": "input.deadline",
-            "notes": "input.notes",
             "completed": "input.completed",
-            "id": "input.id",
-            "status": "input.status",
+            "deadline": "input.deadline",
             "deleted": "input.deleted",
+            "due": "input.due",
+            "etag": "input.etag",
+            "hidden": "input.hidden",
+            "id": "input.id",
+            "notes": "input.notes",
+            "status": "input.status",
             "title": "input.title"
           }
         }
@@ -524,13 +533,21 @@
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
+      ],
       "labels": {
         "fr": "Lire une tâche",
         "en": "Returns the specified task"
       },
       "input": {
         "fields": {
-          "tasklist": {
+          "task": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -542,7 +559,7 @@
             ],
             "required": true
           },
-          "task": {
+          "tasklist": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -644,7 +661,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "spaceInfo": {
+                      "driveResourceInfo": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -657,7 +674,7 @@
                           }
                         ]
                       },
-                      "driveResourceInfo": {
+                      "spaceInfo": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -677,25 +694,7 @@
               }
             ]
           },
-          "due": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "hidden": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "etag": {
+          "completed": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -726,13 +725,6 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "year": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "integer"
-                                      }
-                                    ]
-                                  },
                                   "day": {
                                     "pipeline": [
                                       {
@@ -741,6 +733,13 @@
                                     ]
                                   },
                                   "month": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "year": {
                                     "pipeline": [
                                       {
                                         "rule": "integer"
@@ -761,7 +760,14 @@
               }
             ]
           },
-          "notes": {
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "due": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -772,7 +778,7 @@
               }
             ]
           },
-          "completed": {
+          "etag": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -780,6 +786,13 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
               }
             ]
           },
@@ -794,6 +807,17 @@
               }
             ]
           },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
           "status": {
             "pipeline": [
               {
@@ -802,13 +826,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "deleted": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -843,15 +860,15 @@
         "body": {
           "json": {
             "assignmentInfo": "input.assignment_info",
-            "due": "input.due",
-            "hidden": "input.hidden",
-            "etag": "input.etag",
-            "deadline": "input.deadline",
-            "notes": "input.notes",
             "completed": "input.completed",
-            "id": "input.id",
-            "status": "input.status",
+            "deadline": "input.deadline",
             "deleted": "input.deleted",
+            "due": "input.due",
+            "etag": "input.etag",
+            "hidden": "input.hidden",
+            "id": "input.id",
+            "notes": "input.notes",
+            "status": "input.status",
             "title": "input.title"
           }
         }
@@ -917,7 +934,7 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "spaceInfo": {
+                      "driveResourceInfo": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -930,7 +947,7 @@
                           }
                         ]
                       },
-                      "driveResourceInfo": {
+                      "spaceInfo": {
                         "pipeline": [
                           {
                             "rule": "is_object"
@@ -950,25 +967,7 @@
               }
             ]
           },
-          "due": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "hidden": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "etag": {
+          "completed": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -999,13 +998,6 @@
                             "options": {
                               "schema": {
                                 "fields": {
-                                  "year": {
-                                    "pipeline": [
-                                      {
-                                        "rule": "integer"
-                                      }
-                                    ]
-                                  },
                                   "day": {
                                     "pipeline": [
                                       {
@@ -1014,6 +1006,13 @@
                                     ]
                                   },
                                   "month": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "year": {
                                     "pipeline": [
                                       {
                                         "rule": "integer"
@@ -1034,7 +1033,14 @@
               }
             ]
           },
-          "notes": {
+          "deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "due": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1045,7 +1051,7 @@
               }
             ]
           },
-          "completed": {
+          "etag": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1053,6 +1059,13 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
+              }
+            ]
+          },
+          "hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
               }
             ]
           },
@@ -1067,6 +1080,17 @@
               }
             ]
           },
+          "notes": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              }
+            ]
+          },
           "status": {
             "pipeline": [
               {
@@ -1075,13 +1099,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "deleted": {
-            "pipeline": [
-              {
-                "rule": "boolean"
               }
             ]
           },
@@ -1116,15 +1133,15 @@
         "body": {
           "json": {
             "assignmentInfo": "input.assignment_info",
-            "due": "input.due",
-            "hidden": "input.hidden",
-            "etag": "input.etag",
-            "deadline": "input.deadline",
-            "notes": "input.notes",
             "completed": "input.completed",
-            "id": "input.id",
-            "status": "input.status",
+            "deadline": "input.deadline",
             "deleted": "input.deleted",
+            "due": "input.due",
+            "etag": "input.etag",
+            "hidden": "input.hidden",
+            "id": "input.id",
+            "notes": "input.notes",
+            "status": "input.status",
             "title": "input.title"
           }
         }
@@ -1145,7 +1162,7 @@
       },
       "input": {
         "fields": {
-          "tasklist": {
+          "task": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1157,7 +1174,7 @@
             ],
             "required": true
           },
-          "task": {
+          "tasklist": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1214,31 +1231,7 @@
       },
       "input": {
         "fields": {
-          "tasklist": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "task": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "previous": {
+          "destination_tasklist": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1260,7 +1253,7 @@
               }
             ]
           },
-          "destination_tasklist": {
+          "previous": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -1270,6 +1263,30 @@
                 }
               }
             ]
+          },
+          "task": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tasklist": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           },
           "fields": {
             "pipeline": [
@@ -1298,9 +1315,9 @@
           "move"
         ],
         "query": {
-          "previous": "input.previous",
-          "parent": "input.parent",
           "destinationTasklist": "input.destination_tasklist",
+          "parent": "input.parent",
+          "previous": "input.previous",
           "fields": "input.fields"
         }
       },
@@ -1314,12 +1331,27 @@
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
+      ],
       "labels": {
         "fr": "Lister les listes de tâches",
         "en": "Returns all the authenticated user's task lists"
       },
       "input": {
         "fields": {
+          "max_results": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
           "page_token": {
             "pipeline": [
               {
@@ -1328,13 +1360,6 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
-              }
-            ]
-          },
-          "max_results": {
-            "pipeline": [
-              {
-                "rule": "integer"
               }
             ]
           },
@@ -1363,8 +1388,8 @@
           "lists"
         ],
         "query": {
-          "pageToken": "input.page_token",
           "maxResults": "input.max_results",
+          "pageToken": "input.page_token",
           "fields": "input.fields"
         }
       },
@@ -1376,7 +1401,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/items",
-        "key": "lists"
+        "key": "lists",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -1471,6 +1497,14 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/tasks.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/tasks.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/tasks"
+        ]
       ],
       "labels": {
         "fr": "Lire une liste de tâches",

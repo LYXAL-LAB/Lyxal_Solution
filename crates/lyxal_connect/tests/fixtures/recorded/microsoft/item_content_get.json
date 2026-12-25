@@ -16,15 +16,32 @@
     }
   },
   "response": {
-    "status": 200,
+    "status": 302,
     "headers": {
-      "content-type": "application/octet-stream"
+      "location": "https://essai.sharepoint.com/contenu/item_content_get?cle=exemple"
     },
-    "body": "Bonjour !"
+    "body": {}
   },
   "output": {
     "size": 11,
     "content_type": "application/octet-stream",
     "content_base64": "IkJvbmpvdXIgISI="
+  },
+  "redirect": {
+    "request": {
+      "method": "GET",
+      "path": "/contenu/item_content_get",
+      "query": {
+        "cle": "exemple"
+      },
+      "host": "essai.sharepoint.com"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/octet-stream"
+      },
+      "body": "Bonjour !"
+    }
   }
 }

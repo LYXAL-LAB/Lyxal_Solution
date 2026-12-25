@@ -48,7 +48,7 @@ use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
-use lyxal_crypto::SecretString;
+use lyxal_crypto::{SecretBytes, SecretString};
 use lyxal_outbound::auth::github_app::{app_jwt, installation_token};
 use lyxal_outbound::auth::oauth2::{
     client_credentials, jwt_bearer, jwt_bearer_assertion, ClientAuth, JwtClaims, OAuthClient,
@@ -84,11 +84,12 @@ use crate::error::{
     SECRET_UNAVAILABLE, SIGNING_KEY_INVALID,
 };
 use crate::models::{
-    AppRefParams, ConnectionActivateParams, ConnectionRefParams, ConnectionState,
+    AppRefParams, AppView, ConnectionActivateParams, ConnectionRefParams, ConnectionState,
     ConnectionTestParams, ConnectionView, DefinitionAuthParams, HostList, OperationPrepareParams,
     OperationPrepared, UsageTouchParams,
 };
 use crate::redact::Redaction;
+use crate::redirect;
 use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEADERS};
 use crate::response::{redaction_of, response_value, ResponseFormat};
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
@@ -863,6 +864,7 @@ impl ConnectClient {
                     effect: Effect::Read,
                     attempts: u32::MAX,
                     wait: None,
+                    redirect: &[],
                 },
                 None,
                 None,
@@ -1128,6 +1130,7 @@ impl ConnectClient {
                             effect: effect.clone(),
                             attempts: budget.saturating_sub(attempts),
                             wait: profile.wait.as_ref(),
+                            redirect: &functions.redirect,
                         },
                         limiter.as_deref(),
                         options.cancellation.as_ref(),
@@ -1315,6 +1318,7 @@ impl ConnectClient {
                         effect: effect.clone(),
                         attempts,
                         wait: profile.wait.as_ref(),
+                        redirect: &[],
                     },
                     limiter.as_deref(),
                     None,
@@ -1377,6 +1381,7 @@ impl ConnectClient {
         match prepared.auth_mode.as_str() {
             "none" => Ok((CallCredentials::None, 0)),
             "oauth2_code" => {
+                let (parts, read) = self.joined_parts(prepared).await?;
                 let token = self
                     .tokens
                     .token_for_call(
@@ -1385,23 +1390,10 @@ impl ConnectClient {
                         &prepared.secret_path,
                     )
                     .await?;
-                Ok((CallCredentials::Token(token.token), 1))
+                Ok((CallCredentials::of(token.token, parts), read + 1))
             }
             "oauth2_client_credentials" | "session" => {
-                // En-têtes secrets joints au jeton (décision L49) : parties lues pour l'appel
-                let (parts, read) = if composite::joined(&declared_auth(prepared)) {
-                    // Une lecture à la fois par connexion : des appels simultanés ne se gênent
-                    // pas dans le coffre-fort
-                    let lock = self.parts_reads.lock_of(&connection);
-                    let read = {
-                        let _guard = lock.lock().await;
-                        self.read_parts(prepared).await
-                    };
-                    self.parts_reads.release(&connection, lock);
-                    (Some(read?), 1)
-                } else {
-                    (None, 0)
-                };
+                let (parts, read) = self.joined_parts(prepared).await?;
                 let (token, more) = if prepared.auth_mode == "session" {
                     self.session_token(prepared, None, parts.as_ref()).await?
                 } else {
@@ -1409,7 +1401,11 @@ impl ConnectClient {
                 };
                 Ok((CallCredentials::of(token, parts), read + more))
             }
-            "oauth2_jwt_bearer" => self.service_account_token(prepared).await,
+            "oauth2_jwt_bearer" => {
+                let (parts, read) = self.joined_parts(prepared).await?;
+                let (token, more) = self.service_account_token(prepared).await?;
+                Ok((CallCredentials::of(token, parts), read + more))
+            }
             "github_app_installation" => self.installation_token(prepared).await,
             _ => {
                 let read = self
@@ -1442,22 +1438,22 @@ impl ConnectClient {
         current: &CallCredentials,
     ) -> ConnectResult<CallCredentials> {
         let connection = prepared.connection.to_sql();
+        // Parties jointes déjà lues pour cet appel : reprises telles quelles, jamais relues
+        let (refused, parts) = match current {
+            CallCredentials::Token(token) => (Some(token), None),
+            CallCredentials::Joined { token, parts } => {
+                let mut copied = Parts::new();
+                for (name, part) in parts {
+                    copied.insert(name.clone(), crate::credentials::copy(part)?);
+                }
+                (Some(token), Some(copied))
+            }
+            _ => (None, None),
+        };
         if matches!(
             prepared.auth_mode.as_str(),
             "session" | "oauth2_client_credentials"
         ) {
-            // Parties jointes déjà lues pour cet appel : reprises telles quelles, jamais relues
-            let (refused, parts) = match current {
-                CallCredentials::Token(token) => (Some(token), None),
-                CallCredentials::Joined { token, parts } => {
-                    let mut copied = Parts::new();
-                    for (name, part) in parts {
-                        copied.insert(name.clone(), crate::credentials::copy(part)?);
-                    }
-                    (Some(token), Some(copied))
-                }
-                _ => (None, None),
-            };
             let (token, _) = if prepared.auth_mode == "session" {
                 self.session_token(prepared, refused, parts.as_ref())
                     .await?
@@ -1469,10 +1465,8 @@ impl ConnectClient {
         }
         if prepared.auth_mode == "oauth2_jwt_bearer" {
             self.app_tokens.forget(&connection);
-            return self
-                .service_account_token(prepared)
-                .await
-                .map(|(found, _)| found);
+            let (token, _) = self.service_account_token(prepared).await?;
+            return Ok(CallCredentials::of(token, parts));
         }
         if prepared.auth_mode == "github_app_installation" {
             self.app_tokens.forget(&connection);
@@ -1491,17 +1485,48 @@ impl ConnectClient {
                 &prepared.secret_path,
             )
             .await?;
-        Ok(CallCredentials::Token(token.token))
+        Ok(CallCredentials::of(token.token, parts))
     }
 
-    /// Jeton `client_credentials` d'une connexion : gardé en mémoire jusqu'à son échéance (moins
-    /// une minute), jamais rangé ; sinon demandé au point de jeton déclaré avec le secret client
-    /// de l'application.
-    async fn app_token(&self, prepared: &OperationPrepared) -> ConnectResult<(SecretString, u32)> {
-        let connection = prepared.connection.to_sql();
-        if let Some(token) = self.kept_token(&connection)? {
-            return Ok((token, 0));
+    /// Parties des en-têtes secrets que le moyen joint à son jeton pour l'hôte appelé (décision
+    /// L49, lot F6) et nombre de lectures : lues pour l'appel, jamais gardées, une lecture à la
+    /// fois par connexion (des appels simultanés ne se gênent pas dans le coffre-fort). Aucun
+    /// en-tête pour cet hôte : rien n'est lu.
+    async fn joined_parts(
+        &self,
+        prepared: &OperationPrepared,
+    ) -> ConnectResult<(Option<Parts>, u32)> {
+        let auth = declared_auth(prepared);
+        if !composite::joined(&auth) {
+            return Ok((None, 0));
         }
+        let own = prepared
+            .declaration
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .and_then(|d| d.pointer("/http/base_url")?.as_str().map(str::to_string));
+        let base_url = match own {
+            Some(base_url) => base_url,
+            None => base_url_of(prepared)?,
+        };
+        if composite::joined_for(&auth, &host_of(&base_url)).is_none() {
+            return Ok((None, 0));
+        }
+        let connection = prepared.connection.to_sql();
+        let lock = self.parts_reads.lock_of(&connection);
+        let read = {
+            let _guard = lock.lock().await;
+            self.read_parts(prepared).await
+        };
+        self.parts_reads.release(&connection, lock);
+        Ok((Some(read?), 1))
+    }
+
+    /// Application OAuth de la connexion et son secret rangé, lus en session système.
+    async fn app_secret(
+        &self,
+        prepared: &OperationPrepared,
+    ) -> ConnectResult<(AppView, SecretBytes)> {
         let app = prepared
             .app
             .as_ref()
@@ -1513,7 +1538,7 @@ impl ConnectClient {
                 language: None,
             })
             .await?;
-        let secret = self
+        let read = self
             .secrets
             .read(ClientRead {
                 tenant: app.tenant.as_ref().map(ToSql::to_sql),
@@ -1522,7 +1547,19 @@ impl ConnectClient {
             })
             .await
             .map_err(|error| ConnectError::refused(SECRET_UNAVAILABLE, error.code()))?;
-        let secret = client_secret(&secret.value)?;
+        Ok((app, read.value))
+    }
+
+    /// Jeton `client_credentials` d'une connexion : gardé en mémoire jusqu'à son échéance (moins
+    /// une minute), jamais rangé ; sinon demandé au point de jeton déclaré avec le secret client
+    /// de l'application.
+    async fn app_token(&self, prepared: &OperationPrepared) -> ConnectResult<(SecretString, u32)> {
+        let connection = prepared.connection.to_sql();
+        if let Some(token) = self.kept_token(&connection)? {
+            return Ok((token, 0));
+        }
+        let (app, secret) = self.app_secret(prepared).await?;
+        let secret = client_secret(&secret)?;
         let auth = prepared
             .auth
             .clone()
@@ -1637,8 +1674,14 @@ impl ConnectClient {
     }
 
     /// Parties saisies d'une connexion (`{ parts }` rangé à son `secret_path`) ; illisibles ou
-    /// d'une autre forme : `CONNECT_SECRET_UNAVAILABLE`.
+    /// d'une autre forme : `CONNECT_SECRET_UNAVAILABLE`. Moyen `oauth2_code` : parties rangées
+    /// avec le secret client de l'application ; `oauth2_jwt_bearer` : avec la clé du compte de
+    /// service. Partie jamais saisie : même code, avec le nom de la partie, rien n'est envoyé.
     async fn read_parts(&self, prepared: &OperationPrepared) -> ConnectResult<Parts> {
+        if prepared.auth_mode == "oauth2_code" {
+            let (_, secret) = self.app_secret(prepared).await?;
+            return crate::credentials::joined_parts(&secret, &declared_auth(prepared));
+        }
         let read = self
             .secrets
             .read(ClientRead {
@@ -1651,6 +1694,9 @@ impl ConnectClient {
                 tracing::warn!(code = %error.code(), "parties saisies d'une connexion illisibles");
                 ConnectError::refused(SECRET_UNAVAILABLE, error.code())
             })?;
+        if prepared.auth_mode == "oauth2_jwt_bearer" {
+            return crate::credentials::joined_parts(&read.value, &declared_auth(prepared));
+        }
         match StaticCredentials::from_secret(&read.value)? {
             StaticCredentials::Composite(parts) => Ok(parts),
             _ => Err(ConnectError::refused(
@@ -1811,6 +1857,12 @@ impl ConnectClient {
         };
         let point = self.endpoints.oauth_point(url, false, values, hosts)?;
         let credentials = CallCredentials::Token(token);
+        // Déconnexion : jeton seul, sans les en-têtes secrets joints aux opérations
+        let mut alone = auth.clone();
+        if let Some(fields) = alone.as_object_mut() {
+            fields.remove("headers");
+        }
+        let auth = &alone;
         let target = Target {
             base_url: "",
             hosts,
@@ -1823,7 +1875,7 @@ impl ConnectClient {
             region: None,
             signature: None,
         };
-        let applied = apply(&target, &credentials)
+        let applied = apply(&target, &credentials, "")
             .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?
             .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "jeton non appliqué"))?;
         logout(&self.http, point.destination(), method, applied)
@@ -1861,10 +1913,10 @@ impl ConnectClient {
     async fn service_account_token(
         &self,
         prepared: &OperationPrepared,
-    ) -> ConnectResult<(CallCredentials, u32)> {
+    ) -> ConnectResult<(SecretString, u32)> {
         let connection = prepared.connection.to_sql();
         if let Some(token) = self.kept_token(&connection)? {
-            return Ok((CallCredentials::Token(token), 0));
+            return Ok((token, 0));
         }
         let account = prepared
             .service_account
@@ -1929,7 +1981,7 @@ impl ConnectClient {
             crate::credentials::copy(&token.access_token)?,
             until,
         );
-        Ok((CallCredentials::Token(token.access_token), 1))
+        Ok((token.access_token, 1))
     }
 
     /// Jeton d'une connexion à une installation d'application GitHub (PR A7) : gardé en mémoire
@@ -2106,11 +2158,11 @@ impl ConnectClient {
             );
         }
         let mut request = OutboundRequest::new("connect_operation", method, destination)
-            .effect(sending.effect)
+            .effect(sending.effect.clone())
             .headers(headers)
             .max_attempts(sending.attempts);
         if description.authenticated {
-            if let Some(auth) = apply(target, credentials)? {
+            if let Some(auth) = apply(target, credentials, &host_of(&url))? {
                 request = request.auth(auth);
             }
             // Signature de la requête, calculée par le transport à chaque essai
@@ -2139,12 +2191,52 @@ impl ConnectClient {
         if let Some(cancellation) = cancellation {
             request = request.cancellation(cancellation);
         }
-        let sent = self.http.send(request).await;
+        let mut sent = self.http.send(request).await;
+        // Fichier rendu par une redirection déclarée : suivie une seule fois, sans le jeton
+        if !sending.redirect.is_empty() {
+            if let Some(found) = sent.as_ref().ok().and_then(redirect::location) {
+                sent = self.follow(found, &sending, cancellation).await;
+            }
+        }
         // Octets du corps comptés s'il est parti (mesures)
         if sent.as_ref().map_or_else(departed, |_| true) {
             *bytes += length;
         }
         sent
+    }
+
+    /// Seconde requête d'une redirection déclarée ([`crate::redirect`]) : `GET` sans
+    /// identifiants ni en-tête, vers un hôte sous un des suffixes déclarés ; réponse qui redirige
+    /// encore : refusée.
+    async fn follow(
+        &self,
+        found: Result<Url, &'static str>,
+        sending: &Sending<'_>,
+        cancellation: Option<&CancellationToken>,
+    ) -> Result<OutboundResponse, OutboundError> {
+        let url = found.map_err(OutboundError::invalid)?.to_string();
+        let exact: Vec<&str> = sending.redirect.iter().map(String::as_str).collect();
+        let dotted: Vec<String> = exact.iter().map(|suffix| format!(".{suffix}")).collect();
+        let suffixes: Vec<&str> = dotted.iter().map(String::as_str).collect();
+        let destination = Destination::Declared {
+            url: &url,
+            hosts: HostRule::Listed {
+                exact: &exact,
+                suffixes: &suffixes,
+            },
+        };
+        let mut request =
+            OutboundRequest::new("connect_operation_redirect", Method::GET, destination)
+                .effect(Effect::Read)
+                .max_attempts(sending.attempts);
+        if let Some(cancellation) = cancellation {
+            request = request.cancellation(cancellation);
+        }
+        let response = self.http.send(request).await?;
+        if redirect::location(&response).is_some() {
+            return Err(OutboundError::invalid("seconde redirection refusée"));
+        }
+        Ok(response)
     }
 
     /// Seau de débit de l'appel (débit déclaré divisé par le nombre de nœuds vivants qui
@@ -2319,6 +2411,14 @@ fn base_url_of(prepared: &OperationPrepared) -> ConnectResult<String> {
     )
 }
 
+/// Hôte en minuscules d'une adresse (vide si elle est illisible : aucun en-tête joint).
+fn host_of(url: &str) -> String {
+    Url::parse(url)
+        .ok()
+        .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
+        .unwrap_or_default()
+}
+
 /// Hôtes permis à l'appel préparé, adresses de page suivante comprises ([`address::call_hosts`]).
 fn call_hosts_of(prepared: &OperationPrepared, base_url: &str) -> HostList {
     if prepared.destination == "user_chosen" {
@@ -2335,12 +2435,21 @@ fn call_hosts_of(prepared: &OperationPrepared, base_url: &str) -> HostList {
 fn apply<'a>(
     target: &Target<'a>,
     credentials: &'a CallCredentials,
+    host: &str,
 ) -> Result<Option<Auth<'a>>, OutboundError> {
     let auth = target.auth;
+    let joined = composite::joined_for(auth, host);
     let secret = match credentials {
         CallCredentials::None => return Ok(None),
-        CallCredentials::Joined { token, parts } => {
-            return joined_auth(target, token, parts).map(Some)
+        CallCredentials::Joined { token, parts } => match &joined {
+            Some(auth) => return joined_auth(target, auth, token, parts).map(Some),
+            // Aucun en-tête joint pour cet hôte : jeton seul
+            None => Some(token),
+        },
+        // Hôte qui attend des en-têtes joints dont les parties n'ont pas été lues : refusé avant
+        // l'envoi, jamais envoyé sans eux
+        CallCredentials::Token(_) if joined.is_some() => {
+            return Err(OutboundError::credentials("en-têtes joints incomplets"))
         }
         CallCredentials::Token(token) => Some(token),
         CallCredentials::Static(StaticCredentials::ApiKey(key)) => Some(key),
@@ -2440,11 +2549,11 @@ fn apply<'a>(
 /// `header` d'un jeton appliqué en `api_key_header`), puis les en-têtes composés des parties
 /// saisies. Chaque valeur est marquée sensible par `lyxal_outbound`.
 fn joined_auth<'a>(
-    target: &Target<'a>,
+    target: &Target<'_>,
+    auth: &Value,
     token: &SecretString,
     parts: &Parts,
 ) -> Result<Auth<'a>, OutboundError> {
-    let auth = target.auth;
     let unusable = || OutboundError::credentials("jeton inutilisable dans un en-tête");
     let token_header = match target.apply {
         "bearer" => {
@@ -2545,6 +2654,8 @@ struct Functions {
     redaction: Redaction,
     /// Forme attendue d'une réponse `2xx`, quelle que soit la fonction de réponse.
     format: ResponseFormat,
+    /// Suffixes d'hôtes d'une redirection déclarée ; vide : jamais suivie.
+    redirect: Vec<String>,
 }
 
 impl Functions {
@@ -2559,6 +2670,7 @@ impl Functions {
             response: response.to_string(),
             redaction: redaction_of(declaration.as_ref())?,
             format: ResponseFormat::of_declaration(declaration.as_ref())?,
+            redirect: redirect::of_declaration(declaration.as_ref())?,
             declaration,
         })
     }
@@ -2625,6 +2737,8 @@ struct Sending<'a> {
     attempts: u32,
     /// En-tête d'attente propre au service, lu sur un `429` sans `Retry-After`.
     wait: Option<&'a WaitHeader>,
+    /// Suffixes d'hôtes d'une redirection déclarée ([`crate::redirect`]) ; vide : jamais suivie.
+    redirect: &'a [String],
 }
 
 /// Code de la liste fermée des fonctions de réponse (déjà contrôlé par le runner), en
@@ -2788,14 +2902,17 @@ mod tests {
                 signature: None,
             }
         }
-        let headers =
-            |how: &str, auth: &Value| match apply(&target(&hosts, how, auth), &credentials) {
-                Ok(Some(Auth::Headers(headers))) => headers
-                    .iter()
-                    .map(|(name, value)| (name.to_string(), value.expose_secret().to_string()))
-                    .collect::<Vec<_>>(),
-                _ => panic!("en-têtes composés attendus"),
-            };
+        let headers = |how: &str, auth: &Value| match apply(
+            &target(&hosts, how, auth),
+            &credentials,
+            "api.lyxal.test",
+        ) {
+            Ok(Some(Auth::Headers(headers))) => headers
+                .iter()
+                .map(|(name, value)| (name.to_string(), value.expose_secret().to_string()))
+                .collect::<Vec<_>>(),
+            _ => panic!("en-têtes composés attendus"),
+        };
         // Jeton en Bearer, puis l'en-tête joint encodé en Base64 (UTF-8, avec remplissage)
         let chorus = json!({
             "kind": "oauth2_client_credentials",
@@ -2841,7 +2958,7 @@ mod tests {
             "headers": [{ "name": "x-client-id", "template": "{login}" }]
         });
         assert!(matches!(
-            apply(&target(&hosts, "api_key_header", &clash), &credentials),
+            apply(&target(&hosts, "api_key_header", &clash), &credentials, "api.lyxal.test"),
             Err(error) if error.failure == Failure::Invalid
         ));
         let missing = json!({
@@ -2849,11 +2966,11 @@ mod tests {
             "headers": [{ "name": "x-client-id", "template": "{autre}" }]
         });
         assert!(matches!(
-            apply(&target(&hosts, "bearer", &missing), &credentials),
+            apply(&target(&hosts, "bearer", &missing), &credentials, "api.lyxal.test"),
             Err(error) if error.failure == Failure::Credentials
         ));
         assert!(matches!(
-            apply(&target(&hosts, "api_key_query", &chorus), &credentials),
+            apply(&target(&hosts, "api_key_query", &chorus), &credentials, "api.lyxal.test"),
             Err(error) if error.failure == Failure::Invalid
         ));
     }
@@ -2909,11 +3026,11 @@ mod tests {
         };
         let plain = json!({ "kind": "bearer" });
         assert!(matches!(
-            apply(&target(&plain), &token),
+            apply(&target(&plain), &token, "api.lyxal.test"),
             Ok(Some(Auth::Bearer(_)))
         ));
         let templated = json!({ "kind": "bearer", "token_template": "Alma-Auth {token}" });
-        match apply(&target(&templated), &token) {
+        match apply(&target(&templated), &token, "api.lyxal.test") {
             Ok(Some(Auth::Headers(headers))) => {
                 assert_eq!(headers.len(), 1);
                 assert_eq!(headers[0].0, lyxal_outbound::header::AUTHORIZATION);
@@ -2923,7 +3040,7 @@ mod tests {
         }
         let broken = json!({ "token_template": "Alma-Auth {key}" });
         assert!(matches!(
-            apply(&target(&broken), &token),
+            apply(&target(&broken), &token, "api.lyxal.test"),
             Err(error) if error.failure == Failure::Invalid
         ));
     }

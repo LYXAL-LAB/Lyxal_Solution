@@ -6,14 +6,17 @@
   "input": {
     "projects_id": "exemple",
     "datasets_id": "exemple",
-    "tables_id": "exemple"
+    "tables_id": "exemple",
+    "table_reference": {}
   },
   "request": {
     "method": "PUT",
     "path": "/bigquery/v2/projects/exemple/datasets/exemple/tables/exemple",
     "query": {},
     "host": "bigquery.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "tableReference": {}
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -25,22 +28,111 @@
       "content-type": "application/json"
     },
     "body": {
-      "managedTableType": "MANAGED_TABLE_TYPE_UNSPECIFIED",
+      "biglakeConfiguration": {
+        "connectionId": "exemple",
+        "fileFormat": "FILE_FORMAT_UNSPECIFIED",
+        "metadataExportMode": "METADATA_EXPORT_MODE_UNSPECIFIED",
+        "storageUri": "exemple",
+        "tableFormat": "TABLE_FORMAT_UNSPECIFIED",
+        "tableFormatVersion": "exemple"
+      },
+      "cloneDefinition": {
+        "baseTableReference": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
+        },
+        "cloneTime": "2026-01-15T10:00:00Z"
+      },
       "clustering": {
         "fields": [
           "exemple"
         ]
       },
-      "numPhysicalBytes": "1",
+      "creationTime": "1",
+      "defaultCollation": "exemple",
+      "defaultRoundingMode": "ROUNDING_MODE_UNSPECIFIED",
+      "description": "exemple",
+      "encryptionConfiguration": {
+        "kmsKeyName": "exemple"
+      },
+      "etag": "exemple",
+      "expirationTime": "1",
+      "externalCatalogTableOptions": {
+        "connectionId": "exemple",
+        "parameters": {},
+        "storageDescriptor": {
+          "inputFormat": "exemple",
+          "locationUri": "exemple",
+          "outputFormat": "exemple",
+          "serdeInfo": {
+            "name": "exemple",
+            "parameters": {},
+            "serializationLibrary": "exemple"
+          }
+        }
+      },
       "externalDataConfiguration": {
-        "metadataCacheMode": "METADATA_CACHE_MODE_UNSPECIFIED",
-        "referenceFileSchemaUri": "exemple",
+        "autodetect": false,
         "avroOptions": {
           "useAvroLogicalTypes": false
         },
-        "timeZone": "exemple",
-        "autodetect": false,
-        "sourceFormat": "exemple",
+        "bigtableOptions": {
+          "columnFamilies": [
+            {}
+          ],
+          "ignoreUnspecifiedColumnFamilies": false,
+          "outputColumnFamiliesAsJson": false,
+          "readRowkeyAsString": false
+        },
+        "compression": "exemple",
+        "connectionId": "exemple",
+        "csvOptions": {
+          "allowJaggedRows": false,
+          "allowQuotedNewlines": false,
+          "encoding": "exemple",
+          "fieldDelimiter": "exemple",
+          "nullMarker": "exemple",
+          "nullMarkers": [
+            "exemple"
+          ],
+          "preserveAsciiControlCharacters": false,
+          "quote": "exemple",
+          "skipLeadingRows": "1",
+          "sourceColumnMatch": "exemple"
+        },
+        "dateFormat": "exemple",
+        "datetimeFormat": "exemple",
+        "decimalTargetTypes": [
+          "DECIMAL_TARGET_TYPE_UNSPECIFIED"
+        ],
+        "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
+        "googleSheetsOptions": {
+          "range": "exemple",
+          "skipLeadingRows": "1"
+        },
+        "hivePartitioningOptions": {
+          "fields": [
+            "exemple"
+          ],
+          "mode": "exemple",
+          "requirePartitionFilter": false,
+          "sourceUriPrefix": "exemple"
+        },
+        "ignoreUnknownValues": false,
+        "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
+        "jsonOptions": {
+          "encoding": "exemple"
+        },
+        "maxBadRecords": 1,
+        "metadataCacheMode": "METADATA_CACHE_MODE_UNSPECIFIED",
+        "objectMetadata": "OBJECT_METADATA_UNSPECIFIED",
+        "parquetOptions": {
+          "enableListInference": false,
+          "enumAsString": false,
+          "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED"
+        },
+        "referenceFileSchemaUri": "exemple",
         "schema": {
           "fields": [
             {}
@@ -49,131 +141,72 @@
             "typeSystem": "TYPE_SYSTEM_UNSPECIFIED"
           }
         },
-        "timestampTargetPrecision": [
-          1
-        ],
-        "decimalTargetTypes": [
-          "DECIMAL_TARGET_TYPE_UNSPECIFIED"
-        ],
-        "objectMetadata": "OBJECT_METADATA_UNSPECIFIED",
-        "dateFormat": "exemple",
-        "compression": "exemple",
+        "sourceFormat": "exemple",
         "sourceUris": [
           "exemple"
         ],
-        "ignoreUnknownValues": false,
-        "bigtableOptions": {
-          "ignoreUnspecifiedColumnFamilies": false,
-          "columnFamilies": [
-            {}
-          ],
-          "outputColumnFamiliesAsJson": false,
-          "readRowkeyAsString": false
-        },
-        "datetimeFormat": "exemple",
+        "timeFormat": "exemple",
+        "timeZone": "exemple",
         "timestampFormat": "exemple",
-        "connectionId": "exemple",
-        "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
-        "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
-        "maxBadRecords": 1,
-        "googleSheetsOptions": {
-          "range": "exemple",
-          "skipLeadingRows": "1"
-        },
-        "jsonOptions": {
-          "encoding": "exemple"
-        },
-        "parquetOptions": {
-          "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED",
-          "enableListInference": false,
-          "enumAsString": false
-        },
-        "hivePartitioningOptions": {
-          "mode": "exemple",
-          "sourceUriPrefix": "exemple",
-          "fields": [
-            "exemple"
-          ],
-          "requirePartitionFilter": false
-        },
-        "csvOptions": {
-          "encoding": "exemple",
-          "skipLeadingRows": "1",
-          "nullMarker": "exemple",
-          "fieldDelimiter": "exemple",
-          "allowQuotedNewlines": false,
-          "allowJaggedRows": false,
-          "quote": "exemple",
-          "nullMarkers": [
-            "exemple"
-          ],
-          "preserveAsciiControlCharacters": false,
-          "sourceColumnMatch": "exemple"
-        },
-        "timeFormat": "exemple"
+        "timestampTargetPrecision": [
+          1
+        ]
       },
-      "restrictions": {
-        "type": "RESTRICTION_TYPE_UNSPECIFIED"
-      },
-      "description": "exemple",
-      "expirationTime": "1",
-      "externalCatalogTableOptions": {
-        "storageDescriptor": {
-          "serdeInfo": {
-            "parameters": {},
-            "serializationLibrary": "exemple",
-            "name": "exemple"
-          },
-          "inputFormat": "exemple",
-          "outputFormat": "exemple",
-          "locationUri": "exemple"
-        },
-        "connectionId": "exemple",
-        "parameters": {}
-      },
-      "tableConstraints": {
-        "foreignKeys": [
-          {
-            "referencedTable": {},
-            "columnReferences": [],
-            "name": "exemple"
-          }
-        ],
-        "primaryKey": {
-          "columns": [
-            "exemple"
-          ]
-        }
-      },
-      "numActiveLogicalBytes": "1",
       "friendlyName": "exemple",
-      "numRows": "1",
-      "numPartitions": "1",
-      "numLongTermLogicalBytes": "1",
+      "id": "exemple",
+      "kind": "exemple",
+      "labels": {},
+      "lastModifiedTime": "1",
+      "location": "exemple",
+      "managedTableType": "MANAGED_TABLE_TYPE_UNSPECIFIED",
+      "materializedView": {
+        "allowNonIncrementalDefinition": false,
+        "enableRefresh": false,
+        "lastRefreshTime": "1",
+        "maxStaleness": "ZXhlbXBsZQ==",
+        "query": "exemple",
+        "refreshIntervalMs": "1"
+      },
+      "materializedViewStatus": {
+        "lastRefreshStatus": {
+          "debugInfo": "exemple",
+          "location": "exemple",
+          "message": "exemple",
+          "reason": "exemple"
+        },
+        "refreshWatermark": "2026-01-15T10:00:00Z"
+      },
+      "maxStaleness": "exemple",
       "model": {
-        "trainingRuns": [
-          {
-            "trainingOptions": {},
-            "state": "exemple",
-            "startTime": "2026-01-15T10:00:00Z",
-            "iterationResults": []
-          }
-        ],
         "modelOptions": {
-          "modelType": "exemple",
           "labels": [
             "exemple"
           ],
-          "lossType": "exemple"
-        }
+          "lossType": "exemple",
+          "modelType": "exemple"
+        },
+        "trainingRuns": [
+          {
+            "iterationResults": [],
+            "startTime": "2026-01-15T10:00:00Z",
+            "state": "exemple",
+            "trainingOptions": {}
+          }
+        ]
       },
+      "numActiveLogicalBytes": "1",
+      "numActivePhysicalBytes": "1",
+      "numBytes": "1",
+      "numCurrentPhysicalBytes": "1",
       "numLongTermBytes": "1",
-      "timePartitioning": {
-        "expirationMs": "1",
-        "type": "exemple",
-        "field": "exemple",
-        "requirePartitionFilter": false
-      },
+      "numLongTermLogicalBytes": "1",
+      "numLongTermPhysicalBytes": "1",
+      "numPartitions": "1",
+      "numPhysicalBytes": "1",
+      "numRows": "1",
+      "numTimeTravelPhysicalBytes": "1",
+      "numTotalLogicalBytes": "1",
+      "numTotalPhysicalBytes": "1",
       "partitionDefinition": {
         "partitionedColumn": [
           {
@@ -181,59 +214,17 @@
           }
         ]
       },
-      "labels": {},
-      "numTotalLogicalBytes": "1",
-      "defaultCollation": "exemple",
-      "resourceTags": {},
-      "biglakeConfiguration": {
-        "tableFormatVersion": "exemple",
-        "connectionId": "exemple",
-        "storageUri": "exemple",
-        "metadataExportMode": "METADATA_EXPORT_MODE_UNSPECIFIED",
-        "tableFormat": "TABLE_FORMAT_UNSPECIFIED",
-        "fileFormat": "FILE_FORMAT_UNSPECIFIED"
-      },
-      "numLongTermPhysicalBytes": "1",
-      "materializedView": {
-        "refreshIntervalMs": "1",
-        "query": "exemple",
-        "maxStaleness": "ZXhlbXBsZQ==",
-        "enableRefresh": false,
-        "allowNonIncrementalDefinition": false,
-        "lastRefreshTime": "1"
-      },
-      "numActivePhysicalBytes": "1",
-      "location": "exemple",
-      "encryptionConfiguration": {
-        "kmsKeyName": "exemple"
-      },
-      "numTotalPhysicalBytes": "1",
-      "defaultRoundingMode": "ROUNDING_MODE_UNSPECIFIED",
-      "numTimeTravelPhysicalBytes": "1",
-      "numBytes": "1",
-      "kind": "exemple",
-      "requirePartitionFilter": false,
-      "cloneDefinition": {
-        "cloneTime": "2026-01-15T10:00:00Z",
-        "baseTableReference": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
-        }
-      },
-      "selfLink": "exemple",
-      "tableReference": {
-        "datasetId": "exemple",
-        "projectId": "exemple",
-        "tableId": "exemple"
+      "policyMember": {
+        "iamPolicyNamePrincipal": "exemple",
+        "iamPolicyUidPrincipal": "exemple"
       },
       "rangePartitioning": {
+        "field": "exemple",
         "range": {
           "end": "1",
           "interval": "1",
           "start": "1"
-        },
-        "field": "exemple"
+        }
       },
       "replicas": [
         {
@@ -242,77 +233,41 @@
           "tableId": "exemple"
         }
       ],
-      "id": "exemple",
-      "numCurrentPhysicalBytes": "1",
-      "creationTime": "1",
-      "tableReplicationInfo": {
-        "replicationStatus": "REPLICATION_STATUS_UNSPECIFIED",
-        "replicationIntervalMs": "1",
-        "sourceTable": {
-          "datasetId": "exemple",
-          "projectId": "exemple",
-          "tableId": "exemple"
-        },
-        "replicationError": {
-          "location": "exemple",
-          "debugInfo": "exemple",
-          "message": "exemple",
-          "reason": "exemple"
-        },
-        "replicatedSourceLastRefreshTime": "1"
+      "requirePartitionFilter": false,
+      "resourceTags": {},
+      "restrictions": {
+        "type": "RESTRICTION_TYPE_UNSPECIFIED"
       },
-      "view": {
-        "foreignDefinitions": [
+      "schema": {
+        "fields": [
           {
-            "query": "exemple",
-            "dialect": "exemple"
+            "categories": {},
+            "collation": "exemple",
+            "dataGovernanceTagsInfo": {},
+            "dataPolicies": [],
+            "dataPolicyList": {},
+            "defaultValueExpression": "exemple",
+            "description": "exemple",
+            "fields": [],
+            "foreignTypeDefinition": "exemple",
+            "generatedColumn": {},
+            "maxLength": "1",
+            "mode": "exemple",
+            "name": "exemple",
+            "policyTags": {},
+            "precision": "1",
+            "rangeElementType": {},
+            "roundingMode": "ROUNDING_MODE_UNSPECIFIED",
+            "scale": "1",
+            "timestampPrecision": "1",
+            "type": "exemple"
           }
         ],
-        "useLegacySql": false,
-        "userDefinedFunctionResources": [
-          {
-            "resourceUri": "exemple",
-            "inlineCode": "exemple"
-          }
-        ],
-        "privacyPolicy": {
-          "aggregationThresholdPolicy": {
-            "threshold": "1",
-            "privacyUnitColumns": []
-          },
-          "joinRestrictionPolicy": {
-            "joinAllowedColumns": [],
-            "joinCondition": "JOIN_CONDITION_UNSPECIFIED"
-          },
-          "differentialPrivacyPolicy": {
-            "deltaBudgetRemaining": 2,
-            "deltaBudget": 2,
-            "privacyUnitColumn": "exemple",
-            "epsilonBudget": 2,
-            "deltaPerQuery": 2,
-            "maxGroupsContributed": "1",
-            "epsilonBudgetRemaining": 2,
-            "maxEpsilonPerQuery": 2
-          }
-        },
-        "query": "exemple",
-        "useExplicitColumnNames": false
-      },
-      "policyMember": {
-        "iamPolicyUidPrincipal": "exemple",
-        "iamPolicyNamePrincipal": "exemple"
-      },
-      "materializedViewStatus": {
-        "refreshWatermark": "2026-01-15T10:00:00Z",
-        "lastRefreshStatus": {
-          "location": "exemple",
-          "debugInfo": "exemple",
-          "message": "exemple",
-          "reason": "exemple"
+        "foreignTypeInfo": {
+          "typeSystem": "TYPE_SYSTEM_UNSPECIFIED"
         }
       },
-      "etag": "exemple",
-      "type": "exemple",
+      "selfLink": "exemple",
       "snapshotDefinition": {
         "baseTableReference": {
           "datasetId": "exemple",
@@ -321,61 +276,198 @@
         },
         "snapshotTime": "2026-01-15T10:00:00Z"
       },
-      "maxStaleness": "exemple",
-      "lastModifiedTime": "1",
       "streamingBuffer": {
         "estimatedBytes": "1",
         "estimatedRows": "1",
         "oldestEntryTime": "1"
       },
-      "schema": {
-        "fields": [
+      "tableConstraints": {
+        "foreignKeys": [
           {
-            "rangeElementType": {},
-            "collation": "exemple",
-            "mode": "exemple",
-            "categories": {},
-            "description": "exemple",
-            "dataGovernanceTagsInfo": {},
-            "timestampPrecision": "1",
-            "dataPolicies": [],
-            "roundingMode": "ROUNDING_MODE_UNSPECIFIED",
-            "scale": "1",
-            "generatedColumn": {},
-            "fields": [],
-            "policyTags": {},
-            "precision": "1",
-            "defaultValueExpression": "exemple",
-            "type": "exemple",
-            "dataPolicyList": {},
-            "foreignTypeDefinition": "exemple",
+            "columnReferences": [],
             "name": "exemple",
-            "maxLength": "1"
+            "referencedTable": {}
           }
         ],
-        "foreignTypeInfo": {
-          "typeSystem": "TYPE_SYSTEM_UNSPECIFIED"
+        "primaryKey": {
+          "columns": [
+            "exemple"
+          ]
         }
+      },
+      "tableReference": {
+        "datasetId": "exemple",
+        "projectId": "exemple",
+        "tableId": "exemple"
+      },
+      "tableReplicationInfo": {
+        "replicatedSourceLastRefreshTime": "1",
+        "replicationError": {
+          "debugInfo": "exemple",
+          "location": "exemple",
+          "message": "exemple",
+          "reason": "exemple"
+        },
+        "replicationIntervalMs": "1",
+        "replicationStatus": "REPLICATION_STATUS_UNSPECIFIED",
+        "sourceTable": {
+          "datasetId": "exemple",
+          "projectId": "exemple",
+          "tableId": "exemple"
+        }
+      },
+      "timePartitioning": {
+        "expirationMs": "1",
+        "field": "exemple",
+        "requirePartitionFilter": false,
+        "type": "exemple"
+      },
+      "type": "exemple",
+      "view": {
+        "foreignDefinitions": [
+          {
+            "dialect": "exemple",
+            "query": "exemple"
+          }
+        ],
+        "privacyPolicy": {
+          "aggregationThresholdPolicy": {
+            "privacyUnitColumns": [],
+            "threshold": "1"
+          },
+          "differentialPrivacyPolicy": {
+            "deltaBudget": 2,
+            "deltaBudgetRemaining": 2,
+            "deltaPerQuery": 2,
+            "epsilonBudget": 2,
+            "epsilonBudgetRemaining": 2,
+            "maxEpsilonPerQuery": 2,
+            "maxGroupsContributed": "1",
+            "privacyUnitColumn": "exemple"
+          },
+          "joinRestrictionPolicy": {
+            "joinAllowedColumns": [],
+            "joinCondition": "JOIN_CONDITION_UNSPECIFIED"
+          }
+        },
+        "query": "exemple",
+        "useExplicitColumnNames": false,
+        "useLegacySql": false,
+        "userDefinedFunctionResources": [
+          {
+            "inlineCode": "exemple",
+            "resourceUri": "exemple"
+          }
+        ]
       }
     }
   },
   "output": {
-    "managedTableType": "MANAGED_TABLE_TYPE_UNSPECIFIED",
+    "biglakeConfiguration": {
+      "connectionId": "exemple",
+      "fileFormat": "FILE_FORMAT_UNSPECIFIED",
+      "metadataExportMode": "METADATA_EXPORT_MODE_UNSPECIFIED",
+      "storageUri": "exemple",
+      "tableFormat": "TABLE_FORMAT_UNSPECIFIED",
+      "tableFormatVersion": "exemple"
+    },
+    "cloneDefinition": {
+      "baseTableReference": {
+        "datasetId": "exemple",
+        "projectId": "exemple",
+        "tableId": "exemple"
+      },
+      "cloneTime": "2026-01-15T10:00:00Z"
+    },
     "clustering": {
       "fields": [
         "exemple"
       ]
     },
-    "numPhysicalBytes": "1",
+    "creationTime": "1",
+    "defaultCollation": "exemple",
+    "defaultRoundingMode": "ROUNDING_MODE_UNSPECIFIED",
+    "description": "exemple",
+    "encryptionConfiguration": {
+      "kmsKeyName": "exemple"
+    },
+    "etag": "exemple",
+    "expirationTime": "1",
+    "externalCatalogTableOptions": {
+      "connectionId": "exemple",
+      "parameters": {},
+      "storageDescriptor": {
+        "inputFormat": "exemple",
+        "locationUri": "exemple",
+        "outputFormat": "exemple",
+        "serdeInfo": {
+          "name": "exemple",
+          "parameters": {},
+          "serializationLibrary": "exemple"
+        }
+      }
+    },
     "externalDataConfiguration": {
-      "metadataCacheMode": "METADATA_CACHE_MODE_UNSPECIFIED",
-      "referenceFileSchemaUri": "exemple",
+      "autodetect": false,
       "avroOptions": {
         "useAvroLogicalTypes": false
       },
-      "timeZone": "exemple",
-      "autodetect": false,
-      "sourceFormat": "exemple",
+      "bigtableOptions": {
+        "columnFamilies": [
+          {}
+        ],
+        "ignoreUnspecifiedColumnFamilies": false,
+        "outputColumnFamiliesAsJson": false,
+        "readRowkeyAsString": false
+      },
+      "compression": "exemple",
+      "connectionId": "exemple",
+      "csvOptions": {
+        "allowJaggedRows": false,
+        "allowQuotedNewlines": false,
+        "encoding": "exemple",
+        "fieldDelimiter": "exemple",
+        "nullMarker": "exemple",
+        "nullMarkers": [
+          "exemple"
+        ],
+        "preserveAsciiControlCharacters": false,
+        "quote": "exemple",
+        "skipLeadingRows": "1",
+        "sourceColumnMatch": "exemple"
+      },
+      "dateFormat": "exemple",
+      "datetimeFormat": "exemple",
+      "decimalTargetTypes": [
+        "DECIMAL_TARGET_TYPE_UNSPECIFIED"
+      ],
+      "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
+      "googleSheetsOptions": {
+        "range": "exemple",
+        "skipLeadingRows": "1"
+      },
+      "hivePartitioningOptions": {
+        "fields": [
+          "exemple"
+        ],
+        "mode": "exemple",
+        "requirePartitionFilter": false,
+        "sourceUriPrefix": "exemple"
+      },
+      "ignoreUnknownValues": false,
+      "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
+      "jsonOptions": {
+        "encoding": "exemple"
+      },
+      "maxBadRecords": 1,
+      "metadataCacheMode": "METADATA_CACHE_MODE_UNSPECIFIED",
+      "objectMetadata": "OBJECT_METADATA_UNSPECIFIED",
+      "parquetOptions": {
+        "enableListInference": false,
+        "enumAsString": false,
+        "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED"
+      },
+      "referenceFileSchemaUri": "exemple",
       "schema": {
         "fields": [
           {}
@@ -384,131 +476,72 @@
           "typeSystem": "TYPE_SYSTEM_UNSPECIFIED"
         }
       },
-      "timestampTargetPrecision": [
-        1
-      ],
-      "decimalTargetTypes": [
-        "DECIMAL_TARGET_TYPE_UNSPECIFIED"
-      ],
-      "objectMetadata": "OBJECT_METADATA_UNSPECIFIED",
-      "dateFormat": "exemple",
-      "compression": "exemple",
+      "sourceFormat": "exemple",
       "sourceUris": [
         "exemple"
       ],
-      "ignoreUnknownValues": false,
-      "bigtableOptions": {
-        "ignoreUnspecifiedColumnFamilies": false,
-        "columnFamilies": [
-          {}
-        ],
-        "outputColumnFamiliesAsJson": false,
-        "readRowkeyAsString": false
-      },
-      "datetimeFormat": "exemple",
+      "timeFormat": "exemple",
+      "timeZone": "exemple",
       "timestampFormat": "exemple",
-      "connectionId": "exemple",
-      "fileSetSpecType": "FILE_SET_SPEC_TYPE_FILE_SYSTEM_MATCH",
-      "jsonExtension": "JSON_EXTENSION_UNSPECIFIED",
-      "maxBadRecords": 1,
-      "googleSheetsOptions": {
-        "range": "exemple",
-        "skipLeadingRows": "1"
-      },
-      "jsonOptions": {
-        "encoding": "exemple"
-      },
-      "parquetOptions": {
-        "mapTargetType": "MAP_TARGET_TYPE_UNSPECIFIED",
-        "enableListInference": false,
-        "enumAsString": false
-      },
-      "hivePartitioningOptions": {
-        "mode": "exemple",
-        "sourceUriPrefix": "exemple",
-        "fields": [
-          "exemple"
-        ],
-        "requirePartitionFilter": false
-      },
-      "csvOptions": {
-        "encoding": "exemple",
-        "skipLeadingRows": "1",
-        "nullMarker": "exemple",
-        "fieldDelimiter": "exemple",
-        "allowQuotedNewlines": false,
-        "allowJaggedRows": false,
-        "quote": "exemple",
-        "nullMarkers": [
-          "exemple"
-        ],
-        "preserveAsciiControlCharacters": false,
-        "sourceColumnMatch": "exemple"
-      },
-      "timeFormat": "exemple"
+      "timestampTargetPrecision": [
+        1
+      ]
     },
-    "restrictions": {
-      "type": "RESTRICTION_TYPE_UNSPECIFIED"
-    },
-    "description": "exemple",
-    "expirationTime": "1",
-    "externalCatalogTableOptions": {
-      "storageDescriptor": {
-        "serdeInfo": {
-          "parameters": {},
-          "serializationLibrary": "exemple",
-          "name": "exemple"
-        },
-        "inputFormat": "exemple",
-        "outputFormat": "exemple",
-        "locationUri": "exemple"
-      },
-      "connectionId": "exemple",
-      "parameters": {}
-    },
-    "tableConstraints": {
-      "foreignKeys": [
-        {
-          "referencedTable": {},
-          "columnReferences": [],
-          "name": "exemple"
-        }
-      ],
-      "primaryKey": {
-        "columns": [
-          "exemple"
-        ]
-      }
-    },
-    "numActiveLogicalBytes": "1",
     "friendlyName": "exemple",
-    "numRows": "1",
-    "numPartitions": "1",
-    "numLongTermLogicalBytes": "1",
+    "id": "exemple",
+    "kind": "exemple",
+    "labels": {},
+    "lastModifiedTime": "1",
+    "location": "exemple",
+    "managedTableType": "MANAGED_TABLE_TYPE_UNSPECIFIED",
+    "materializedView": {
+      "allowNonIncrementalDefinition": false,
+      "enableRefresh": false,
+      "lastRefreshTime": "1",
+      "maxStaleness": "ZXhlbXBsZQ==",
+      "query": "exemple",
+      "refreshIntervalMs": "1"
+    },
+    "materializedViewStatus": {
+      "lastRefreshStatus": {
+        "debugInfo": "exemple",
+        "location": "exemple",
+        "message": "exemple",
+        "reason": "exemple"
+      },
+      "refreshWatermark": "2026-01-15T10:00:00Z"
+    },
+    "maxStaleness": "exemple",
     "model": {
-      "trainingRuns": [
-        {
-          "trainingOptions": {},
-          "state": "exemple",
-          "startTime": "2026-01-15T10:00:00Z",
-          "iterationResults": []
-        }
-      ],
       "modelOptions": {
-        "modelType": "exemple",
         "labels": [
           "exemple"
         ],
-        "lossType": "exemple"
-      }
+        "lossType": "exemple",
+        "modelType": "exemple"
+      },
+      "trainingRuns": [
+        {
+          "iterationResults": [],
+          "startTime": "2026-01-15T10:00:00Z",
+          "state": "exemple",
+          "trainingOptions": {}
+        }
+      ]
     },
+    "numActiveLogicalBytes": "1",
+    "numActivePhysicalBytes": "1",
+    "numBytes": "1",
+    "numCurrentPhysicalBytes": "1",
     "numLongTermBytes": "1",
-    "timePartitioning": {
-      "expirationMs": "1",
-      "type": "exemple",
-      "field": "exemple",
-      "requirePartitionFilter": false
-    },
+    "numLongTermLogicalBytes": "1",
+    "numLongTermPhysicalBytes": "1",
+    "numPartitions": "1",
+    "numPhysicalBytes": "1",
+    "numRows": "1",
+    "numTimeTravelPhysicalBytes": "1",
+    "numTotalLogicalBytes": "1",
+    "numTotalPhysicalBytes": "1",
     "partitionDefinition": {
       "partitionedColumn": [
         {
@@ -516,59 +549,17 @@
         }
       ]
     },
-    "labels": {},
-    "numTotalLogicalBytes": "1",
-    "defaultCollation": "exemple",
-    "resourceTags": {},
-    "biglakeConfiguration": {
-      "tableFormatVersion": "exemple",
-      "connectionId": "exemple",
-      "storageUri": "exemple",
-      "metadataExportMode": "METADATA_EXPORT_MODE_UNSPECIFIED",
-      "tableFormat": "TABLE_FORMAT_UNSPECIFIED",
-      "fileFormat": "FILE_FORMAT_UNSPECIFIED"
-    },
-    "numLongTermPhysicalBytes": "1",
-    "materializedView": {
-      "refreshIntervalMs": "1",
-      "query": "exemple",
-      "maxStaleness": "ZXhlbXBsZQ==",
-      "enableRefresh": false,
-      "allowNonIncrementalDefinition": false,
-      "lastRefreshTime": "1"
-    },
-    "numActivePhysicalBytes": "1",
-    "location": "exemple",
-    "encryptionConfiguration": {
-      "kmsKeyName": "exemple"
-    },
-    "numTotalPhysicalBytes": "1",
-    "defaultRoundingMode": "ROUNDING_MODE_UNSPECIFIED",
-    "numTimeTravelPhysicalBytes": "1",
-    "numBytes": "1",
-    "kind": "exemple",
-    "requirePartitionFilter": false,
-    "cloneDefinition": {
-      "cloneTime": "2026-01-15T10:00:00Z",
-      "baseTableReference": {
-        "datasetId": "exemple",
-        "projectId": "exemple",
-        "tableId": "exemple"
-      }
-    },
-    "selfLink": "exemple",
-    "tableReference": {
-      "datasetId": "exemple",
-      "projectId": "exemple",
-      "tableId": "exemple"
+    "policyMember": {
+      "iamPolicyNamePrincipal": "exemple",
+      "iamPolicyUidPrincipal": "exemple"
     },
     "rangePartitioning": {
+      "field": "exemple",
       "range": {
         "end": "1",
         "interval": "1",
         "start": "1"
-      },
-      "field": "exemple"
+      }
     },
     "replicas": [
       {
@@ -577,77 +568,41 @@
         "tableId": "exemple"
       }
     ],
-    "id": "exemple",
-    "numCurrentPhysicalBytes": "1",
-    "creationTime": "1",
-    "tableReplicationInfo": {
-      "replicationStatus": "REPLICATION_STATUS_UNSPECIFIED",
-      "replicationIntervalMs": "1",
-      "sourceTable": {
-        "datasetId": "exemple",
-        "projectId": "exemple",
-        "tableId": "exemple"
-      },
-      "replicationError": {
-        "location": "exemple",
-        "debugInfo": "exemple",
-        "message": "exemple",
-        "reason": "exemple"
-      },
-      "replicatedSourceLastRefreshTime": "1"
+    "requirePartitionFilter": false,
+    "resourceTags": {},
+    "restrictions": {
+      "type": "RESTRICTION_TYPE_UNSPECIFIED"
     },
-    "view": {
-      "foreignDefinitions": [
+    "schema": {
+      "fields": [
         {
-          "query": "exemple",
-          "dialect": "exemple"
+          "categories": {},
+          "collation": "exemple",
+          "dataGovernanceTagsInfo": {},
+          "dataPolicies": [],
+          "dataPolicyList": {},
+          "defaultValueExpression": "exemple",
+          "description": "exemple",
+          "fields": [],
+          "foreignTypeDefinition": "exemple",
+          "generatedColumn": {},
+          "maxLength": "1",
+          "mode": "exemple",
+          "name": "exemple",
+          "policyTags": {},
+          "precision": "1",
+          "rangeElementType": {},
+          "roundingMode": "ROUNDING_MODE_UNSPECIFIED",
+          "scale": "1",
+          "timestampPrecision": "1",
+          "type": "exemple"
         }
       ],
-      "useLegacySql": false,
-      "userDefinedFunctionResources": [
-        {
-          "resourceUri": "exemple",
-          "inlineCode": "exemple"
-        }
-      ],
-      "privacyPolicy": {
-        "aggregationThresholdPolicy": {
-          "threshold": "1",
-          "privacyUnitColumns": []
-        },
-        "joinRestrictionPolicy": {
-          "joinAllowedColumns": [],
-          "joinCondition": "JOIN_CONDITION_UNSPECIFIED"
-        },
-        "differentialPrivacyPolicy": {
-          "deltaBudgetRemaining": 2,
-          "deltaBudget": 2,
-          "privacyUnitColumn": "exemple",
-          "epsilonBudget": 2,
-          "deltaPerQuery": 2,
-          "maxGroupsContributed": "1",
-          "epsilonBudgetRemaining": 2,
-          "maxEpsilonPerQuery": 2
-        }
-      },
-      "query": "exemple",
-      "useExplicitColumnNames": false
-    },
-    "policyMember": {
-      "iamPolicyUidPrincipal": "exemple",
-      "iamPolicyNamePrincipal": "exemple"
-    },
-    "materializedViewStatus": {
-      "refreshWatermark": "2026-01-15T10:00:00Z",
-      "lastRefreshStatus": {
-        "location": "exemple",
-        "debugInfo": "exemple",
-        "message": "exemple",
-        "reason": "exemple"
+      "foreignTypeInfo": {
+        "typeSystem": "TYPE_SYSTEM_UNSPECIFIED"
       }
     },
-    "etag": "exemple",
-    "type": "exemple",
+    "selfLink": "exemple",
     "snapshotDefinition": {
       "baseTableReference": {
         "datasetId": "exemple",
@@ -656,41 +611,89 @@
       },
       "snapshotTime": "2026-01-15T10:00:00Z"
     },
-    "maxStaleness": "exemple",
-    "lastModifiedTime": "1",
     "streamingBuffer": {
       "estimatedBytes": "1",
       "estimatedRows": "1",
       "oldestEntryTime": "1"
     },
-    "schema": {
-      "fields": [
+    "tableConstraints": {
+      "foreignKeys": [
         {
-          "rangeElementType": {},
-          "collation": "exemple",
-          "mode": "exemple",
-          "categories": {},
-          "description": "exemple",
-          "dataGovernanceTagsInfo": {},
-          "timestampPrecision": "1",
-          "dataPolicies": [],
-          "roundingMode": "ROUNDING_MODE_UNSPECIFIED",
-          "scale": "1",
-          "generatedColumn": {},
-          "fields": [],
-          "policyTags": {},
-          "precision": "1",
-          "defaultValueExpression": "exemple",
-          "type": "exemple",
-          "dataPolicyList": {},
-          "foreignTypeDefinition": "exemple",
+          "columnReferences": [],
           "name": "exemple",
-          "maxLength": "1"
+          "referencedTable": {}
         }
       ],
-      "foreignTypeInfo": {
-        "typeSystem": "TYPE_SYSTEM_UNSPECIFIED"
+      "primaryKey": {
+        "columns": [
+          "exemple"
+        ]
       }
+    },
+    "tableReference": {
+      "datasetId": "exemple",
+      "projectId": "exemple",
+      "tableId": "exemple"
+    },
+    "tableReplicationInfo": {
+      "replicatedSourceLastRefreshTime": "1",
+      "replicationError": {
+        "debugInfo": "exemple",
+        "location": "exemple",
+        "message": "exemple",
+        "reason": "exemple"
+      },
+      "replicationIntervalMs": "1",
+      "replicationStatus": "REPLICATION_STATUS_UNSPECIFIED",
+      "sourceTable": {
+        "datasetId": "exemple",
+        "projectId": "exemple",
+        "tableId": "exemple"
+      }
+    },
+    "timePartitioning": {
+      "expirationMs": "1",
+      "field": "exemple",
+      "requirePartitionFilter": false,
+      "type": "exemple"
+    },
+    "type": "exemple",
+    "view": {
+      "foreignDefinitions": [
+        {
+          "dialect": "exemple",
+          "query": "exemple"
+        }
+      ],
+      "privacyPolicy": {
+        "aggregationThresholdPolicy": {
+          "privacyUnitColumns": [],
+          "threshold": "1"
+        },
+        "differentialPrivacyPolicy": {
+          "deltaBudget": 2,
+          "deltaBudgetRemaining": 2,
+          "deltaPerQuery": 2,
+          "epsilonBudget": 2,
+          "epsilonBudgetRemaining": 2,
+          "maxEpsilonPerQuery": 2,
+          "maxGroupsContributed": "1",
+          "privacyUnitColumn": "exemple"
+        },
+        "joinRestrictionPolicy": {
+          "joinAllowedColumns": [],
+          "joinCondition": "JOIN_CONDITION_UNSPECIFIED"
+        }
+      },
+      "query": "exemple",
+      "useExplicitColumnNames": false,
+      "useLegacySql": false,
+      "userDefinedFunctionResources": [
+        {
+          "inlineCode": "exemple",
+          "resourceUri": "exemple"
+        }
+      ]
     }
   }
 }

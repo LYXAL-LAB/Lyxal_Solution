@@ -4,12 +4,15 @@
     "https://www.googleapis.com/auth/cloud-identity.groups.readonly"
   ],
   "input": {
+    "query": "exemple",
     "groups_id": "exemple"
   },
   "request": {
     "method": "GET",
     "path": "/v1/groups/exemple/memberships:searchTransitiveGroups",
-    "query": {},
+    "query": {
+      "query": "exemple"
+    },
     "host": "cloudidentity.googleapis.com",
     "headers": {
       "authorization": "Bearer jeton-essai"
@@ -21,34 +24,34 @@
       "content-type": "application/json"
     },
     "body": {
-      "nextPageToken": "exemple",
       "memberships": [
         {
-          "labels": {},
+          "displayName": "exemple",
+          "group": "exemple",
           "groupKey": {
             "id": "exemple",
             "namespace": "exemple"
           },
-          "group": "exemple",
-          "displayName": "exemple",
+          "labels": {},
           "relationType": "RELATION_TYPE_UNSPECIFIED",
           "roles": [
             {}
           ]
         }
-      ]
+      ],
+      "nextPageToken": "exemple"
     }
   },
   "output": {
     "memberships_search_transitive_groups": [
       {
-        "labels": {},
+        "displayName": "exemple",
+        "group": "exemple",
         "groupKey": {
           "id": "exemple",
           "namespace": "exemple"
         },
-        "group": "exemple",
-        "displayName": "exemple",
+        "labels": {},
         "relationType": "RELATION_TYPE_UNSPECIFIED",
         "roles": [
           {}

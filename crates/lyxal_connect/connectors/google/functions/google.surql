@@ -130,11 +130,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_create_request
     RETURN {
         method: "POST",
         path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events"],
-        query: { sendUpdates: "all" },
+        query: { sendUpdates: $p.input.send_updates },
         body: { json: fn::connect_op_google_v0_event($p.input) },
         auth: "default"
     };
-} COMMENT "Google Agenda events.insert : construit la requête ({ input : calendar_id, summary, description, location, start, end, time_zone, attendees } ; participants prévenus)" PERMISSIONS FULL;
+} COMMENT "Google Agenda events.insert : construit la requête ({ input : calendar_id, summary, description, location, start, end, time_zone, attendees, send_updates (participants prévenus : all par défaut) })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_create_response($p: object) -> object {
     RETURN fn::connect_op_google_v0_event_output($p);
@@ -148,11 +148,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_update_request
     RETURN {
         method: "PATCH",
         path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events", $p.input.event_id],
-        query: { sendUpdates: "all" },
+        query: { sendUpdates: $p.input.send_updates },
         body: { json: fn::connect_op_google_v0_event($p.input) },
         auth: "default"
     };
-} COMMENT "Google Agenda events.patch : construit la requête (champs donnés seulement ; { input : calendar_id, event_id, summary, description, location, start, end, time_zone })" PERMISSIONS FULL;
+} COMMENT "Google Agenda events.patch : construit la requête (champs donnés seulement ; { input : calendar_id, event_id, summary, description, location, start, end, time_zone, send_updates })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_update_response($p: object) -> object {
     RETURN fn::connect_op_google_v0_event_output($p);
@@ -166,10 +166,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_delete_request
     RETURN {
         method: "DELETE",
         path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events", $p.input.event_id],
-        query: { sendUpdates: "all" },
+        query: { sendUpdates: $p.input.send_updates },
         auth: "default"
     };
-} COMMENT "Google Agenda events.delete : construit la requête ({ input : calendar_id, event_id })" PERMISSIONS FULL;
+} COMMENT "Google Agenda events.delete : construit la requête ({ input : calendar_id, event_id, send_updates })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_delete_response($p: object) -> object {
     -- 204 : supprimé ; 410 : déjà supprimé (même issue pour l'appelant)
@@ -202,7 +202,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_freebusy_response($p
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_list_request($p: object) -> object {
     LET $query = fn::connect_op_google_v0_compact({
         pageSize: <string> $p.input.page_size,
-        fields: "nextPageToken, files(id, name, mimeType, modifiedTime, size)",
+        -- Lecteurs partagés compris (developers.google.com/workspace/drive/api/guides/enable-shareddrives)
+        supportsAllDrives: "true",
+        includeItemsFromAllDrives: "true",
+        fields: "nextPageToken, incompleteSearch, files(id, name, mimeType, modifiedTime, size)",
         q: $p.input.query
     });
     RETURN {
@@ -215,8 +218,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_list_request($p: o
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_list_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
-    RETURN fn::connect_op_google_v0_paged($p, { files: $p.response.body.files ?? [] });
-} COMMENT "Google Drive files.list : lit la réponse (fichiers ; page suivante)" PERMISSIONS FULL;
+    LET $listed = { files: $p.response.body.files ?? [] };
+    -- Recherche incomplète : dite à l'appelant (des lecteurs partagés n'ont pas été fouillés)
+    RETURN fn::connect_op_google_v0_paged($p, IF $p.response.body.incompleteSearch = true { object::extend($listed, { incomplete_search: true }) } ELSE { $listed });
+} COMMENT "Google Drive files.list : lit la réponse (fichiers, lecteurs partagés compris ; incomplete_search si Google n'a pas tout fouillé ; page suivante)" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------
 -- drive_file_upload : téléverser un petit fichier (multipart/related)
@@ -226,7 +231,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_upload_request($p:
     RETURN {
         method: "POST",
         path: ["upload", "drive", "v3", "files"],
-        query: { uploadType: "multipart", fields: "id, name, mimeType" },
+        query: { uploadType: "multipart", supportsAllDrives: "true", fields: "id, name, mimeType" },
         body: { encoder: "multipart_related", value: {
             metadata: fn::connect_op_google_v0_compact({
                 name: $p.input.name,

@@ -6,6 +6,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les entreprises Bookings",
         "en": "List the booking businesses"
@@ -441,6 +455,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une entreprise Bookings",
         "en": "Get a booking business"
@@ -505,6 +533,14 @@
       "effect": "write",
       "scopes": [
         "Bookings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une entreprise Bookings",
@@ -880,6 +916,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les rendez-vous d'une entreprise Bookings",
         "en": "List the appointments of a booking business"
@@ -1020,6 +1070,17 @@
       "effect": "write",
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un rendez-vous d'une entreprise Bookings",
@@ -1184,24 +1245,9 @@
                       "rule": "is_object"
                     },
                     {
-                      "rule": "object",
+                      "rule": "max_serialized_length",
                       "options": {
-                        "schema": {
-                          "fields": {
-                            "@odata.type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
+                        "max_length": 65536
                       }
                     }
                   ]
@@ -1625,6 +1671,86 @@
                 }
               }
             ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -1670,7 +1796,9 @@
             "serviceNotes": "input.service_notes",
             "smsNotificationsEnabled": "input.sms_notifications_enabled",
             "staffMemberIds": "input.staff_member_ids",
-            "startDateTime": "input.start_date_time"
+            "startDateTime": "input.start_date_time",
+            "start": "input.start",
+            "end": "input.end"
           }
         }
       },
@@ -1683,6 +1811,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un rendez-vous d'une entreprise Bookings",
@@ -1762,6 +1904,17 @@
       "effect": "write",
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un rendez-vous d'une entreprise Bookings",
@@ -1938,24 +2091,9 @@
                       "rule": "is_object"
                     },
                     {
-                      "rule": "object",
+                      "rule": "max_serialized_length",
                       "options": {
-                        "schema": {
-                          "fields": {
-                            "@odata.type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
+                        "max_length": 65536
                       }
                     }
                   ]
@@ -2379,6 +2517,84 @@
                 }
               }
             ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "dateTime": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "timeZone": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2425,7 +2641,9 @@
             "serviceNotes": "input.service_notes",
             "smsNotificationsEnabled": "input.sms_notifications_enabled",
             "staffMemberIds": "input.staff_member_ids",
-            "startDateTime": "input.start_date_time"
+            "startDateTime": "input.start_date_time",
+            "start": "input.start",
+            "end": "input.end"
           }
         }
       },
@@ -2438,6 +2656,17 @@
       "effect": "write",
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un rendez-vous d'une entreprise Bookings",
@@ -2505,6 +2734,17 @@
       "effect": "write",
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Annuler un rendez-vous d'une entreprise Bookings",
@@ -2576,6 +2816,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les occurrences d'événement d'une période d'une entreprise Bookings",
@@ -2907,24 +3161,9 @@
                       "rule": "is_object"
                     },
                     {
-                      "rule": "object",
+                      "rule": "max_serialized_length",
                       "options": {
-                        "schema": {
-                          "fields": {
-                            "@odata.type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
+                        "max_length": 65536
                       }
                     }
                   ]
@@ -3407,6 +3646,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une occurrence d'événement d'une période d'une entreprise Bookings",
         "en": "Get a calendar view of a booking business"
@@ -3687,24 +3940,9 @@
                       "rule": "is_object"
                     },
                     {
-                      "rule": "object",
+                      "rule": "max_serialized_length",
                       "options": {
-                        "schema": {
-                          "fields": {
-                            "@odata.type": {
-                              "pipeline": [
-                                {
-                                  "rule": "required_string",
-                                  "options": {
-                                    "min_length": 1,
-                                    "max_length": 4096
-                                  }
-                                }
-                              ]
-                            }
-                          },
-                          "unknown_keys": "reject"
-                        }
+                        "max_length": 65536
                       }
                     }
                   ]
@@ -4323,6 +4561,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les questions personnalisées d'une entreprise Bookings",
         "en": "List the custom questions of a booking business"
@@ -4463,6 +4715,17 @@
       "effect": "write",
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une question personnalisée d'une entreprise Bookings",
@@ -4611,6 +4874,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une question personnalisée d'une entreprise Bookings",
         "en": "Get a custom question of a booking business"
@@ -4689,6 +4966,17 @@
       "effect": "write",
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une question personnalisée d'une entreprise Bookings",
@@ -4850,6 +5138,17 @@
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une question personnalisée d'une entreprise Bookings",
         "en": "Delete a custom question of a booking business"
@@ -4916,6 +5215,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les clients d'une entreprise Bookings",
@@ -5058,6 +5371,17 @@
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer un client d'une entreprise Bookings",
         "en": "Create a customer of a booking business"
@@ -5087,13 +5411,263 @@
               }
             ]
           },
-          "odata_type": {
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "city": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "countryOrRegion": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "postalCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "state": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "street": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_updated_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "language": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "region": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -5112,7 +5686,13 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type"
+            "addresses": "input.addresses",
+            "createdDateTime": "input.created_date_time",
+            "displayName": "input.display_name",
+            "emailAddress": "input.email_address",
+            "lastUpdatedDateTime": "input.last_updated_date_time",
+            "phones": "input.phones",
+            "@odata.type": "#microsoft.graph.bookingCustomer"
           }
         }
       },
@@ -5125,6 +5705,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un client d'une entreprise Bookings",
@@ -5205,6 +5799,17 @@
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un client d'une entreprise Bookings",
         "en": "Update a customer of a booking business"
@@ -5246,13 +5851,262 @@
               }
             ]
           },
-          "odata_type": {
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "city": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "countryOrRegion": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "postalCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "state": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "street": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_updated_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "language": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "region": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -5272,7 +6126,13 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type"
+            "addresses": "input.addresses",
+            "createdDateTime": "input.created_date_time",
+            "displayName": "input.display_name",
+            "emailAddress": "input.email_address",
+            "lastUpdatedDateTime": "input.last_updated_date_time",
+            "phones": "input.phones",
+            "@odata.type": "#microsoft.graph.bookingCustomer"
           }
         }
       },
@@ -5285,6 +6145,17 @@
       "effect": "write",
       "scopes": [
         "BookingsAppointment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un client d'une entreprise Bookings",
@@ -5559,6 +6430,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les services Bookings d'une entreprise Bookings",
         "en": "List the services of a booking business"
@@ -5699,6 +6584,14 @@
       "effect": "write",
       "scopes": [
         "Bookings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un service Bookings d'une entreprise Bookings",
@@ -6209,6 +7102,20 @@
       "scopes": [
         "Bookings.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire un service Bookings d'une entreprise Bookings",
         "en": "Get a service of a booking business"
@@ -6287,6 +7194,14 @@
       "effect": "write",
       "scopes": [
         "Bookings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier un service Bookings d'une entreprise Bookings",
@@ -6810,6 +7725,14 @@
       "scopes": [
         "Bookings.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un service Bookings d'une entreprise Bookings",
         "en": "Delete a service of a booking business"
@@ -6876,6 +7799,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les membres du personnel d'une entreprise Bookings",
@@ -7018,6 +7955,14 @@
       "scopes": [
         "Bookings.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer un membre du personnel d'une entreprise Bookings",
         "en": "Create a staff member of a booking business"
@@ -7047,13 +7992,228 @@
               }
             ]
           },
-          "odata_type": {
+          "availability_is_affected_by_personal_calendar": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true,
+            "required": true
+          },
+          "is_email_notification_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "last_updated_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "membership_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "pendingAcceptance",
+                    "rejectedByStaff",
+                    "unknownFutureValue"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "guest",
+                    "administrator",
+                    "viewer",
+                    "externalGuest",
+                    "unknownFutureValue",
+                    "scheduler",
+                    "teamMember"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "use_business_hours": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "working_hours": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "day": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "sunday",
+                                      "monday",
+                                      "tuesday",
+                                      "wednesday",
+                                      "thursday",
+                                      "friday",
+                                      "saturday"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "timeSlots": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -7072,7 +8232,18 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type"
+            "availabilityIsAffectedByPersonalCalendar": "input.availability_is_affected_by_personal_calendar",
+            "createdDateTime": "input.created_date_time",
+            "displayName": "input.display_name",
+            "emailAddress": "input.email_address",
+            "isEmailNotificationEnabled": "input.is_email_notification_enabled",
+            "lastUpdatedDateTime": "input.last_updated_date_time",
+            "membershipStatus": "input.membership_status",
+            "role": "input.role",
+            "timeZone": "input.time_zone",
+            "useBusinessHours": "input.use_business_hours",
+            "workingHours": "input.working_hours",
+            "@odata.type": "#microsoft.graph.bookingStaffMember"
           }
         }
       },
@@ -7085,6 +8256,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un membre du personnel d'une entreprise Bookings",
@@ -7165,6 +8350,14 @@
       "scopes": [
         "Bookings.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un membre du personnel d'une entreprise Bookings",
         "en": "Update a staff member of a booking business"
@@ -7206,13 +8399,225 @@
               }
             ]
           },
-          "odata_type": {
+          "availability_is_affected_by_personal_calendar": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "display_name": {
             "pipeline": [
               {
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
                   "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "is_email_notification_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "last_updated_date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4,}-(0[1-9]|1[012])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,12})?(Z|[+-][0-9][0-9]:[0-9][0-9])$"
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "membership_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "pendingAcceptance",
+                    "rejectedByStaff",
+                    "unknownFutureValue"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "guest",
+                    "administrator",
+                    "viewer",
+                    "externalGuest",
+                    "unknownFutureValue",
+                    "scheduler",
+                    "teamMember"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "use_business_hours": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "working_hours": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "day": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "sunday",
+                                      "monday",
+                                      "tuesday",
+                                      "wednesday",
+                                      "thursday",
+                                      "friday",
+                                      "saturday"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "timeSlots": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "max_serialized_length",
+                                        "options": {
+                                          "max_length": 65536
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "@odata.type": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             ]
@@ -7232,7 +8637,18 @@
         "body": {
           "json": {
             "id": "input.id",
-            "@odata.type": "input.odata_type"
+            "availabilityIsAffectedByPersonalCalendar": "input.availability_is_affected_by_personal_calendar",
+            "createdDateTime": "input.created_date_time",
+            "displayName": "input.display_name",
+            "emailAddress": "input.email_address",
+            "isEmailNotificationEnabled": "input.is_email_notification_enabled",
+            "lastUpdatedDateTime": "input.last_updated_date_time",
+            "membershipStatus": "input.membership_status",
+            "role": "input.role",
+            "timeZone": "input.time_zone",
+            "useBusinessHours": "input.use_business_hours",
+            "workingHours": "input.working_hours",
+            "@odata.type": "#microsoft.graph.bookingStaffMember"
           }
         }
       },
@@ -7245,6 +8661,14 @@
       "effect": "write",
       "scopes": [
         "Bookings.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un membre du personnel d'une entreprise Bookings",
@@ -7352,6 +8776,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les devises Bookings",
@@ -7542,6 +8980,20 @@
       "effect": "read",
       "scopes": [
         "Bookings.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Bookings.Read.All"
+        ],
+        [
+          "Bookings.Manage.All"
+        ],
+        [
+          "Bookings.ReadWrite.All"
+        ],
+        [
+          "BookingsAppointment.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une devise Bookings",

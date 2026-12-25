@@ -275,8 +275,16 @@ sensitive = [
 "POST /rdb/v1/regions/{region}/instances/{instance_id}/prepare-logs" = "rend l'adresse de téléchargement signée des journaux (download_url) : un secret ne passe jamais par la sortie d'une opération"
 "GET /rdb/v1/regions/{region}/logs/{instance_log_id}" = "rend l'adresse de téléchargement signée des journaux (download_url) : un secret ne passe jamais par la sortie d'une opération"
 
+[inputs]
+# Valeur sans type déclaré (étiquette, ressource liée demandée) : texte admis ; une taille
+# sérialisée bornée n'admettrait que des objets et des listes (lot F6)
+untyped_values = true
+
 [cases]
 auth = "api_key_header"
+
+[cases.input.block_volume_update]
+tags = ["production"]
 
 [labels_en]
 iam_user_username_update = "Update a user's username"

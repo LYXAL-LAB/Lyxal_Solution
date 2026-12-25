@@ -52,7 +52,7 @@ RETURN fn::connect_op_google_v0_calendar_event_list_request({ input: { calendar_
 -- en tant que: runner
 RETURN fn::connect_op_google_v0_calendar_event_create_request({ input: {
         calendar_id: "primary", summary: "Réunion de chantier", location: "12 rue des Lilas",
-        start: "2026-12-01T09:00:00", end: "2026-12-01T10:00:00", time_zone: "Europe/Paris", attendees: ["paul@exemple.fr"]
+        start: "2026-12-01T09:00:00", end: "2026-12-01T10:00:00", time_zone: "Europe/Paris", attendees: ["paul@exemple.fr"], send_updates: "all"
     }, config: {}, account: {}, language: "fr" })
     == {
         method: "POST",
@@ -76,14 +76,14 @@ RETURN fn::connect_op_google_v0_calendar_event_create_response({ response: { sta
 
 -- test: calendar_event_update : seulement les champs donnés ; réponse ; événement absent
 -- en tant que: runner
-RETURN fn::connect_op_google_v0_calendar_event_update_request({ input: { calendar_id: "primary", event_id: "e1", summary: "Réunion déplacée" }, config: {}, account: {}, language: "fr" })
-        == { method: "PATCH", path: ["calendar", "v3", "calendars", "primary", "events", "e1"], query: { sendUpdates: "all" }, body: { json: { summary: "Réunion déplacée" } }, auth: "default" }
+RETURN fn::connect_op_google_v0_calendar_event_update_request({ input: { calendar_id: "primary", event_id: "e1", summary: "Réunion déplacée", send_updates: "none" }, config: {}, account: {}, language: "fr" })
+        == { method: "PATCH", path: ["calendar", "v3", "calendars", "primary", "events", "e1"], query: { sendUpdates: "none" }, body: { json: { summary: "Réunion déplacée" } }, auth: "default" }
     AND fn::connect_op_google_v0_calendar_event_update_response({ response: { status: 200, headers: {}, body: { id: "e1", status: "confirmed" } }, input: {}, language: "fr" }).data.output.id == "e1"
     AND fn::connect_op_google_v0_calendar_event_update_response({ response: { status: 404, headers: {}, body: { error: { errors: [{ reason: "notFound" }] } } }, input: {}, language: "fr" }).error.details == { status: 404, provider_code: "notFound" };
 
 -- test: calendar_event_delete : requête ; supprimé (204) ou déjà supprimé (410) ; panne
 -- en tant que: runner
-RETURN fn::connect_op_google_v0_calendar_event_delete_request({ input: { calendar_id: "primary", event_id: "e1" }, config: {}, account: {}, language: "fr" })
+RETURN fn::connect_op_google_v0_calendar_event_delete_request({ input: { calendar_id: "primary", event_id: "e1", send_updates: "all" }, config: {}, account: {}, language: "fr" })
         == { method: "DELETE", path: ["calendar", "v3", "calendars", "primary", "events", "e1"], query: { sendUpdates: "all" }, auth: "default" }
     AND fn::connect_op_google_v0_calendar_event_delete_response({ response: { status: 204, headers: {} }, input: {}, language: "fr" }).data == { output: { deleted: true } }
     AND fn::connect_op_google_v0_calendar_event_delete_response({ response: { status: 410, headers: {}, body: {} }, input: {}, language: "fr" }).ok
@@ -98,7 +98,7 @@ RETURN fn::connect_op_google_v0_calendar_freebusy_request({ input: { time_min: "
 -- test: drive_file_list : requête (recherche, champs), fichiers et page suivante
 -- en tant que: runner
 RETURN fn::connect_op_google_v0_drive_file_list_request({ input: { query: "name contains 'Devis'", page_size: 20 }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["drive", "v3", "files"], query: { pageSize: "20", fields: "nextPageToken, files(id, name, mimeType, modifiedTime, size)", q: "name contains 'Devis'" }, auth: "default" }
+        == { method: "GET", path: ["drive", "v3", "files"], query: { pageSize: "20", supportsAllDrives: "true", includeItemsFromAllDrives: "true", fields: "nextPageToken, incompleteSearch, files(id, name, mimeType, modifiedTime, size)", q: "name contains 'Devis'" }, auth: "default" }
     AND fn::connect_op_google_v0_drive_file_list_response({ response: { status: 200, headers: {}, body: { files: [{ id: "f1" }], nextPageToken: "n" } }, input: {}, language: "fr" }).data
         == { output: { files: [{ id: "f1" }] }, next: { page_token: "n" } }
     AND fn::connect_op_google_v0_drive_file_list_response({ response: { status: 429, headers: { "retry-after": "4" }, body: {} }, input: {}, language: "fr" }).error.details.retry_after == "4";
@@ -115,7 +115,7 @@ RETURN fn::connect_op_google_v0_drive_file_upload_request({ input: { name: "Devi
         == {
             method: "POST",
             path: ["upload", "drive", "v3", "files"],
-            query: { uploadType: "multipart", fields: "id, name, mimeType" },
+            query: { uploadType: "multipart", supportsAllDrives: "true", fields: "id, name, mimeType" },
             body: { encoder: "multipart_related", value: { metadata: { name: "Devis.pdf", mimeType: "application/pdf", parents: ["dossier1"] }, content_base64: "JVBERi0=", content_type: "application/pdf" } },
             auth: "default"
         }

@@ -6,6 +6,20 @@
       "scopes": [
         "DeviceManagementConfiguration.Read.All"
       ],
+      "scopes_any": [
+        [
+          "DeviceManagementConfiguration.Read.All"
+        ],
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementRBAC.Read.All"
+        ],
+        [
+          "DeviceManagementRBAC.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire les propriétés de la gestion des rôles",
         "en": "Get the role management root"
@@ -56,6 +70,14 @@
       "effect": "write",
       "scopes": [
         "DeviceManagementConfiguration.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "DeviceManagementConfiguration.ReadWrite.All"
+        ],
+        [
+          "DeviceManagementRBAC.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier les propriétés de la gestion des rôles",
@@ -374,6 +396,14 @@
       "effect": "read",
       "scopes": [
         "RoleManagement.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lister les définitions de rôle de l'élément supprimé",
@@ -763,6 +793,17 @@
       "scopes": [
         "RoleManagement.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les espaces de noms de ressources",
         "en": "List the resource namespaces"
@@ -954,6 +995,17 @@
       "effect": "read",
       "scopes": [
         "RoleManagement.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire un espace de noms de ressources",
@@ -1148,6 +1200,23 @@
       "effect": "read",
       "scopes": [
         "RoleAssignmentSchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.Read.Directory"
+        ],
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lister les instances de planification d'attribution de rôle",
@@ -1468,6 +1537,23 @@
       "effect": "read",
       "scopes": [
         "RoleAssignmentSchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.Read.Directory"
+        ],
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire une instance de planification d'attribution de rôle",
@@ -1791,6 +1877,14 @@
       "scopes": [
         "RoleAssignmentSchedule.ReadWrite.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les demandes de planification d'attribution de rôle",
         "en": "List the role assignment schedule requests"
@@ -1918,6 +2012,20 @@
       "effect": "write",
       "scopes": [
         "RoleAssignmentSchedule.ReadWrite.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleAssignmentSchedule.Remove.Directory"
+        ],
+        [
+          "RoleEligibilitySchedule.Remove.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Créer une demande de planification d'attribution de rôle",
@@ -2182,6 +2290,14 @@
       "scopes": [
         "RoleAssignmentSchedule.ReadWrite.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lire une demande de planification d'attribution de rôle",
         "en": "Get a role assignment schedule request"
@@ -2247,6 +2363,20 @@
       "effect": "write",
       "scopes": [
         "RoleAssignmentSchedule.ReadWrite.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleAssignmentSchedule.Remove.Directory"
+        ],
+        [
+          "RoleEligibilitySchedule.Remove.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Modifier une demande de planification d'attribution de rôle",
@@ -2524,6 +2654,20 @@
       "scopes": [
         "RoleAssignmentSchedule.ReadWrite.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleAssignmentSchedule.Remove.Directory"
+        ],
+        [
+          "RoleEligibilitySchedule.Remove.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une demande de planification d'attribution de rôle",
         "en": "Delete a role assignment schedule request"
@@ -2577,6 +2721,23 @@
       "effect": "read",
       "scopes": [
         "RoleAssignmentSchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.Read.Directory"
+        ],
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lister les planifications d'attribution de rôle",
@@ -2908,6 +3069,23 @@
       "effect": "read",
       "scopes": [
         "RoleAssignmentSchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleAssignmentSchedule.Read.Directory"
+        ],
+        [
+          "RoleAssignmentSchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire une planification d'attribution de rôle",
@@ -3242,6 +3420,23 @@
       "scopes": [
         "RoleManagement.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les attributions de rôle de l'annuaire",
         "en": "List the role assignments (roleManagement/directory/roleAssignments)"
@@ -3502,6 +3697,23 @@
       "effect": "read",
       "scopes": [
         "RoleManagement.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire une attribution de rôle de l'annuaire",
@@ -3769,6 +3981,23 @@
       "scopes": [
         "RoleManagement.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les définitions de rôle de l'annuaire",
         "en": "List the role definitions (roleManagement/directory/roleDefinitions)"
@@ -3896,6 +4125,14 @@
       "effect": "write",
       "scopes": [
         "RoleManagement.ReadWrite.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une définition de rôle de l'annuaire",
@@ -4158,6 +4395,23 @@
       "scopes": [
         "RoleManagement.Read.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lire une définition de rôle de l'annuaire",
         "en": "Get a role definition (roleManagement/directory/roleDefinitions)"
@@ -4223,6 +4477,14 @@
       "effect": "write",
       "scopes": [
         "RoleManagement.ReadWrite.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une définition de rôle de l'annuaire",
@@ -4498,6 +4760,14 @@
       "scopes": [
         "RoleManagement.ReadWrite.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une définition de rôle de l'annuaire",
         "en": "Delete a role definition (roleManagement/directory/roleDefinitions)"
@@ -4551,6 +4821,23 @@
       "effect": "read",
       "scopes": [
         "RoleEligibilitySchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.Read.Directory"
+        ],
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lister les instances de planification d'éligibilité de rôle",
@@ -4845,6 +5132,23 @@
       "effect": "read",
       "scopes": [
         "RoleEligibilitySchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.Read.Directory"
+        ],
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire une instance de planification d'éligibilité de rôle",
@@ -5142,6 +5446,14 @@
       "scopes": [
         "RoleEligibilitySchedule.ReadWrite.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les demandes de planification d'éligibilité de rôle",
         "en": "List the role eligibility schedule requests"
@@ -5269,6 +5581,14 @@
       "effect": "write",
       "scopes": [
         "RoleEligibilitySchedule.ReadWrite.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Créer une demande de planification d'éligibilité de rôle",
@@ -5533,6 +5853,14 @@
       "scopes": [
         "RoleEligibilitySchedule.ReadWrite.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lire une demande de planification d'éligibilité de rôle",
         "en": "Get a role eligibility schedule request"
@@ -5598,6 +5926,14 @@
       "effect": "write",
       "scopes": [
         "RoleEligibilitySchedule.ReadWrite.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Modifier une demande de planification d'éligibilité de rôle",
@@ -5875,6 +6211,14 @@
       "scopes": [
         "RoleEligibilitySchedule.ReadWrite.Directory"
       ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une demande de planification d'éligibilité de rôle",
         "en": "Delete a role eligibility schedule request"
@@ -5928,6 +6272,23 @@
       "effect": "read",
       "scopes": [
         "RoleEligibilitySchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.Read.Directory"
+        ],
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lister les planifications d'éligibilité de rôle",
@@ -6246,6 +6607,23 @@
       "effect": "read",
       "scopes": [
         "RoleEligibilitySchedule.Read.Directory"
+      ],
+      "scopes_any": [
+        [
+          "RoleEligibilitySchedule.Read.Directory"
+        ],
+        [
+          "RoleEligibilitySchedule.ReadWrite.Directory"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Lire une planification d'éligibilité de rôle",
@@ -9675,6 +10053,20 @@
       "scopes": [
         "EntitlementManagement.Read.All"
       ],
+      "scopes_any": [
+        [
+          "EntitlementManagement.Read.All"
+        ],
+        [
+          "EntitlementManagement.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lister les attributions de rôle de la gestion des droits d'accès",
         "en": "List the role assignments of the entitlement management"
@@ -9802,6 +10194,14 @@
       "effect": "write",
       "scopes": [
         "EntitlementManagement.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "EntitlementManagement.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Créer une attribution de rôle de la gestion des droits d'accès",
@@ -9936,6 +10336,20 @@
       "scopes": [
         "EntitlementManagement.Read.All"
       ],
+      "scopes_any": [
+        [
+          "EntitlementManagement.Read.All"
+        ],
+        [
+          "EntitlementManagement.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.Directory"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Lire une attribution de rôle de la gestion des droits d'accès",
         "en": "Get a role assignment of the entitlement management"
@@ -10001,6 +10415,14 @@
       "effect": "write",
       "scopes": [
         "EntitlementManagement.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "EntitlementManagement.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
       ],
       "labels": {
         "fr": "Modifier une attribution de rôle de la gestion des droits d'accès",
@@ -10148,6 +10570,14 @@
       "scopes": [
         "EntitlementManagement.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "EntitlementManagement.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.ReadWrite.Directory"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une attribution de rôle de la gestion des droits d'accès",
         "en": "Delete a role assignment of the entitlement management"
@@ -10201,6 +10631,17 @@
       "effect": "read",
       "scopes": [
         "EntitlementManagement.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "EntitlementManagement.Read.All"
+        ],
+        [
+          "EntitlementManagement.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les définitions de rôle de la gestion des droits d'accès",
@@ -10587,6 +11028,17 @@
       "effect": "read",
       "scopes": [
         "EntitlementManagement.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "EntitlementManagement.Read.All"
+        ],
+        [
+          "EntitlementManagement.ReadWrite.All"
+        ],
+        [
+          "RoleManagement.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une définition de rôle de la gestion des droits d'accès",

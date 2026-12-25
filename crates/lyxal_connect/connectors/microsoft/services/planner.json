@@ -197,6 +197,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les plans d'un groupe",
         "en": "List the plans of a group"
@@ -468,6 +482,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire un plan d'un groupe",
         "en": "Get a plan of a group"
@@ -574,6 +602,31 @@
             ],
             "required": true
           },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -668,6 +721,10 @@
           "plans",
           "input.planner_plan_id"
         ],
+        "headers": {
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -723,10 +780,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -753,6 +811,17 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire les propriétés de Planner du compte connecté",
@@ -805,6 +874,14 @@
       "effect": "write",
       "scopes": [
         "Tasks.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier les propriétés de Planner du compte connecté",
@@ -911,6 +988,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les plans du compte connecté",
@@ -1156,6 +1247,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les tâches du compte connecté",
@@ -1716,6 +1821,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lister les compartiments",
         "en": "List the buckets"
@@ -1843,6 +1962,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer un compartiment",
         "en": "Create a bucket"
@@ -1935,6 +2062,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire un compartiment",
         "en": "Get a bucket"
@@ -2000,6 +2141,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un compartiment",
         "en": "Update a bucket"
@@ -2024,11 +2173,24 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ],
             "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -2098,7 +2260,8 @@
           "input.planner_bucket_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
         },
         "body": {
           "json": {
@@ -2119,6 +2282,14 @@
       "effect": "write",
       "scopes": [
         "Tasks.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un compartiment",
@@ -2144,10 +2315,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -2172,6 +2344,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les tâches d'un compartiment",
@@ -2660,6 +2846,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire une tâche d'un compartiment",
         "en": "Get a task of a bucket"
@@ -2765,6 +2965,31 @@
               }
             ],
             "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -3060,6 +3285,10 @@
           "tasks",
           "input.planner_task_id"
         ],
+        "headers": {
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -3131,10 +3360,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3161,6 +3391,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les plans",
@@ -3289,6 +3533,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer un plan",
         "en": "Create a plan (planner/plans)"
@@ -3408,6 +3660,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire un plan",
         "en": "Get a plan"
@@ -3473,6 +3739,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier un plan",
         "en": "Update a plan"
@@ -3490,6 +3764,31 @@
               }
             ],
             "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -3583,6 +3882,10 @@
           "plans",
           "input.planner_plan_id"
         ],
+        "headers": {
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -3604,6 +3907,14 @@
       "effect": "write",
       "scopes": [
         "Tasks.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un plan",
@@ -3629,10 +3940,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3657,6 +3969,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les compartiments d'un plan",
@@ -3902,6 +4228,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire un compartiment d'un plan",
         "en": "Get a bucket of a plan"
@@ -4008,6 +4348,31 @@
             ],
             "required": true
           },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -4077,6 +4442,10 @@
           "buckets",
           "input.planner_bucket_id"
         ],
+        "headers": {
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -4130,10 +4499,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4160,6 +4530,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire le détail d'un plan",
@@ -4227,6 +4611,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier le détail d'un plan",
         "en": "Update the detail of a plan"
@@ -4251,11 +4643,24 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ],
             "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -4311,7 +4716,8 @@
           "details"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
         },
         "body": {
           "json": {
@@ -4353,10 +4759,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -4382,6 +4789,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les tâches d'un plan",
@@ -4870,6 +5291,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire une tâche d'un plan",
         "en": "Get a task of a plan"
@@ -4975,6 +5410,31 @@
               }
             ],
             "required": true
+          },
+          "if_match": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -5270,6 +5730,10 @@
           "tasks",
           "input.planner_task_id"
         ],
+        "headers": {
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -5341,10 +5805,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -5371,6 +5836,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les tâches",
@@ -5498,6 +5977,14 @@
       "effect": "write",
       "scopes": [
         "Tasks.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une tâche",
@@ -5834,6 +6321,20 @@
       "scopes": [
         "Tasks.Read"
       ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
+      ],
       "labels": {
         "fr": "Lire une tâche",
         "en": "Get a task"
@@ -5899,6 +6400,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier une tâche",
         "en": "Update a task"
@@ -5923,11 +6432,24 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ],
             "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -6222,7 +6744,8 @@
           "input.planner_task_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
         },
         "body": {
           "json": {
@@ -6262,6 +6785,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une tâche",
         "en": "Delete a task"
@@ -6286,10 +6817,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -6314,6 +6846,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire le format du tableau par personne assignée d'une tâche",
@@ -6381,6 +6927,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier le format du tableau par personne assignée d'une tâche",
         "en": "Update the assigned to task board format of a task"
@@ -6405,11 +6959,24 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ],
             "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -6467,7 +7034,8 @@
           "assignedToTaskBoardFormat"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
         },
         "body": {
           "json": {
@@ -6509,10 +7077,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -6538,6 +7107,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire le format du tableau par compartiment d'une tâche",
@@ -6605,6 +7188,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier le format du tableau par compartiment d'une tâche",
         "en": "Update the bucket task board format of a task"
@@ -6629,11 +7220,24 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ],
             "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -6681,7 +7285,8 @@
           "bucketTaskBoardFormat"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
         },
         "body": {
           "json": {
@@ -6722,10 +7327,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -6751,6 +7357,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire le détail d'une tâche",
@@ -6818,6 +7438,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier le détail d'une tâche",
         "en": "Update the detail of a task"
@@ -6842,11 +7470,24 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ],
             "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -6927,7 +7568,8 @@
           "details"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
         },
         "body": {
           "json": {
@@ -6971,10 +7613,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -7000,6 +7643,20 @@
       "effect": "read",
       "scopes": [
         "Tasks.Read"
+      ],
+      "scopes_any": [
+        [
+          "Tasks.Read"
+        ],
+        [
+          "Group.Read.All"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ],
+        [
+          "Tasks.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lire le format du tableau par avancement d'une tâche",
@@ -7067,6 +7724,14 @@
       "scopes": [
         "Tasks.ReadWrite"
       ],
+      "scopes_any": [
+        [
+          "Tasks.ReadWrite"
+        ],
+        [
+          "Group.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Modifier le format du tableau par avancement d'une tâche",
         "en": "Update the progress task board format of a task"
@@ -7091,11 +7756,24 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
             ],
             "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "return=representation"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -7143,7 +7821,8 @@
           "progressTaskBoardFormat"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "prefer": "input.prefer"
         },
         "body": {
           "json": {
@@ -7184,10 +7863,11 @@
                 "rule": "required_string",
                 "options": {
                   "min_length": 1,
-                  "max_length": 4096
+                  "max_length": 1024
                 }
               }
-            ]
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"

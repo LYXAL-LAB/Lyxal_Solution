@@ -60,3 +60,13 @@
         AND $listed.ok
         AND $wide.error.code = "CONNECT_SCOPE_MISSING" AND $wide.error.details.missing == ["tickets:read"];
 };
+
+-- test: portées en alternatives (scopes_any) : un ensemble entier suffit, sinon portées recommandées annoncées (lot F6)
+{
+    LET $any = [["sheets"], ["drive.file"], ["read", "export"]];
+    LET $missing = |$mode: string, $scopes: any, $alternatives: any| fn::connect_scopes_missing({ auth_mode: $mode, scopes: $scopes }, ["drive.file"], $alternatives);
+    RETURN $missing("oauth2_code", ["sheets"], $any) == [] AND $missing("oauth2_jwt_bearer", ["export", "read"], $any) == []
+        AND $missing("oauth2_code", ["read"], $any) == ["drive.file"] AND $missing("oauth2_code", NONE, $any) == ["drive.file"]
+        AND $missing("oauth2_code", ["sheets"], NONE) == ["drive.file"] AND $missing("oauth2_code", ["drive.file"], NONE) == []
+        AND $missing("api_key_header", [], $any) == [];
+};

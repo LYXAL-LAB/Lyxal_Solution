@@ -190,6 +190,14 @@
       "scopes": [
         "Application.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Créer une application depuis un modèle d'application",
         "en": "Instantiate: an application template"
@@ -263,6 +271,23 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "User.Read"
+        ]
       ],
       "labels": {
         "fr": "Lister les applications",
@@ -364,7 +389,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -406,6 +439,14 @@
       "effect": "write",
       "scopes": [
         "AppRegistration.Create"
+      ],
+      "scopes_any": [
+        [
+          "AppRegistration.Create"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une application",
@@ -1568,6 +1609,20 @@
       "scopes": [
         "Directory.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des applications",
         "en": "Delta: the applications"
@@ -1655,6 +1710,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:applications)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1678,12 +1750,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
         "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        },
         "redact": [
           "secretText"
         ]
@@ -1697,6 +1773,20 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une application",
@@ -1766,6 +1856,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "HardDeletionSetting.ReadWrite.Enable"
+        ]
       ],
       "labels": {
         "fr": "Modifier une application",
@@ -2993,6 +3091,14 @@
       "scopes": [
         "Application.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Ajouter une clé à une application",
         "en": "Add key: an application"
@@ -3193,6 +3299,20 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les propriétés d'extension d'une application",
         "en": "List the extension properties of an application"
@@ -3332,6 +3452,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une propriété d'extension d'une application",
@@ -3489,6 +3617,17 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une propriété d'extension d'une application",
         "en": "Get an extension property of an application"
@@ -3566,6 +3705,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une propriété d'extension d'une application",
@@ -3736,6 +3883,14 @@
       "scopes": [
         "Application.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une propriété d'extension d'une application",
         "en": "Delete an extension property of an application"
@@ -3801,6 +3956,14 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les identifiants d'identité fédérée d'une application",
@@ -4456,6 +4619,20 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les propriétaires d'une application",
         "en": "List the owners of an application"
@@ -4568,7 +4745,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -4609,6 +4794,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Retirer une clé d'une application",
@@ -4675,6 +4868,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Retirer un mot de passe d'une application",
@@ -4784,6 +4985,23 @@
       "effect": "read",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All",
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.Read.All",
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration",
+          "Application.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies d'émission des jetons d'une application",
@@ -4924,6 +5142,23 @@
       "effect": "read",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All",
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.Read.All",
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration",
+          "Application.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies de durée de vie des jetons d'une application",
@@ -5104,6 +5339,17 @@
       "scopes": [
         "Directory.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "DelegatedPermissionGrant.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les autorisations OAuth 2.0 déléguées",
         "en": "List the oauth2 permission grants"
@@ -5191,6 +5437,19 @@
                 }
               }
             ]
+          },
+          "consistencylevel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eventual"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5209,6 +5468,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistencylevel"
         }
       },
       "pagination": {
@@ -5229,6 +5491,14 @@
       "effect": "write",
       "scopes": [
         "DelegatedPermissionGrant.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "DelegatedPermissionGrant.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une autorisation OAuth 2.0 déléguée",
@@ -5346,6 +5616,14 @@
       "scopes": [
         "Directory.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des autorisations OAuth 2.0 déléguées",
         "en": "Delta: the oauth2 permission grants"
@@ -5433,6 +5711,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:oauth2PermissionGrants)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5456,12 +5751,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
-        "key": "delta"
+        "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        }
       },
       "errors": {
         "style": "graph"
@@ -5472,6 +5771,17 @@
       "effect": "read",
       "scopes": [
         "Directory.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "DelegatedPermissionGrant.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une autorisation OAuth 2.0 déléguée",
@@ -5536,6 +5846,14 @@
       "effect": "write",
       "scopes": [
         "DelegatedPermissionGrant.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "DelegatedPermissionGrant.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une autorisation OAuth 2.0 déléguée",
@@ -5666,6 +5984,14 @@
       "scopes": [
         "DelegatedPermissionGrant.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "DelegatedPermissionGrant.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une autorisation OAuth 2.0 déléguée",
         "en": "Delete an oauth2 permission grant"
@@ -5717,6 +6043,20 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les principaux de service",
@@ -5818,7 +6158,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -5860,6 +6208,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Créer un principal de service",
@@ -7099,6 +7455,20 @@
       "scopes": [
         "Directory.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les changements des principaux de service",
         "en": "Delta: the service principals"
@@ -7186,6 +7556,23 @@
                 }
               }
             ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/v1\\.0/(?i:(?:servicePrincipals)/(?:microsoft\\.graph\\.)?delta)(?:\\([^/?#\\\\\\s]*\\))?(?:\\?[^#\\\\\\s]*)?$"
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7209,12 +7596,16 @@
       },
       "pagination": {
         "style": "next_url",
-        "next": "/@odata.nextLink"
+        "next": "/@odata.nextLink",
+        "resume": "input.cursor"
       },
       "max_pages": 50,
       "output": {
         "pointer": "/value",
         "key": "delta",
+        "keep": {
+          "cursor": "/@odata.deltaLink"
+        },
         "redact": [
           "secretText"
         ]
@@ -7228,6 +7619,20 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un principal de service",
@@ -7297,6 +7702,20 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "AgentIdentity.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ],
+        [
+          "HardDeletionSetting.ReadWrite.Enable"
+        ]
       ],
       "labels": {
         "fr": "Modifier un principal de service",
@@ -8549,6 +8968,14 @@
       "scopes": [
         "Application.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un principal de service",
         "en": "Delete a service principal"
@@ -8600,6 +9027,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Ajouter une clé à un principal de service",
@@ -8801,6 +9236,14 @@
       "scopes": [
         "Application.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Ajouter un certificat de signature des jetons à un principal de service",
         "en": "Add token signing certificate: a service principal"
@@ -8874,6 +9317,20 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les attributions de rôle d'application accordées d'un principal de service",
@@ -8974,6 +9431,19 @@
                 }
               }
             ]
+          },
+          "consistencylevel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "eventual"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8994,6 +9464,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "consistencylevel": "input.consistencylevel"
         }
       },
       "pagination": {
@@ -9014,6 +9487,26 @@
       "effect": "write",
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.Read.All",
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "AppRoleAssignment.ReadWrite.All",
+          "Application.Read.All",
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une attribution de rôle d'application accordée d'un principal de service",
@@ -9192,6 +9685,20 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une attribution de rôle d'application accordée d'un principal de service",
         "en": "Get an app role assigned to of a service principal"
@@ -9269,6 +9776,26 @@
       "effect": "write",
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.Read.All",
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "AppRoleAssignment.ReadWrite.All",
+          "Application.Read.All",
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une attribution de rôle d'application accordée d'un principal de service",
@@ -9460,6 +9987,14 @@
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une attribution de rôle d'application accordée d'un principal de service",
         "en": "Delete an app role assigned to of a service principal"
@@ -9525,6 +10060,20 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les attributions de rôle d'application d'un principal de service",
@@ -9638,7 +10187,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -9679,6 +10236,26 @@
       "effect": "write",
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.Read.All",
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "AppRoleAssignment.ReadWrite.All",
+          "Application.Read.All",
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Créer une attribution de rôle d'application d'un principal de service",
@@ -9857,6 +10434,20 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une attribution de rôle d'application d'un principal de service",
         "en": "Get an app role assignment of a service principal"
@@ -9934,6 +10525,26 @@
       "effect": "write",
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.Read.All",
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "AppRoleAssignment.ReadWrite.All",
+          "Application.Read.All",
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Modifier une attribution de rôle d'application d'un principal de service",
@@ -10125,6 +10736,14 @@
       "scopes": [
         "AppRoleAssignment.ReadWrite.All"
       ],
+      "scopes_any": [
+        [
+          "AppRoleAssignment.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer une attribution de rôle d'application d'un principal de service",
         "en": "Delete an app role assignment of a service principal"
@@ -10190,6 +10809,23 @@
       "effect": "read",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Application.ReadWrite.All",
+          "Policy.Read.All"
+        ],
+        [
+          "Policy.Read.All",
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Policy.ReadWrite.ApplicationConfiguration",
+          "Application.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les stratégies de mappage des revendications d'un principal de service",
@@ -10331,6 +10967,20 @@
       "scopes": [
         "Application.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lister les appartenances directes d'un principal de service",
         "en": "List the memberships of a service principal"
@@ -10443,7 +11093,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -10484,6 +11142,20 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lire une appartenance directe d'un principal de service",
@@ -10576,6 +11248,17 @@
       "effect": "read",
       "scopes": [
         "Directory.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "DelegatedPermissionGrant.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les autorisations OAuth 2.0 déléguées d'un principal de service",
@@ -10717,6 +11400,17 @@
       "scopes": [
         "Directory.Read.All"
       ],
+      "scopes_any": [
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "DelegatedPermissionGrant.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
+      ],
       "labels": {
         "fr": "Lire une autorisation OAuth 2.0 déléguée d'un principal de service",
         "en": "Get an oauth2 permission grant of a service principal"
@@ -10794,6 +11488,20 @@
       "effect": "read",
       "scopes": [
         "Application.Read.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.Read.All"
+        ],
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.Read.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les propriétaires d'un principal de service",
@@ -10907,7 +11615,15 @@
             ]
           }
         },
-        "unknown_keys": "reject"
+        "unknown_keys": "reject",
+        "requires": {
+          "count": [
+            "consistency_level"
+          ],
+          "search": [
+            "consistency_level"
+          ]
+        }
       },
       "http": {
         "method": "GET",
@@ -10948,6 +11664,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Retirer une clé d'un principal de service",
@@ -11014,6 +11738,14 @@
       "effect": "write",
       "scopes": [
         "Application.ReadWrite.All"
+      ],
+      "scopes_any": [
+        [
+          "Application.ReadWrite.All"
+        ],
+        [
+          "Directory.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Retirer un mot de passe d'un principal de service",

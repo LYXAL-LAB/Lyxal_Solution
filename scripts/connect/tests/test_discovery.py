@@ -157,7 +157,7 @@ class Generation(unittest.TestCase):
     def test_inputs_pagination_errors_scopes(self):
         listing = self.operations["note_list"]
         self.assertEqual(listing["pagination"], {"style": "page_token", "param": "pageToken", "next": "/nextPageToken"})
-        self.assertEqual(listing["output"], {"pointer": "/notes", "key": "notes"})
+        self.assertEqual(listing["output"], {"pointer": "/notes", "key": "notes", "empty": []})
         self.assertEqual(listing["errors"], {"style": "google"})
         self.assertEqual(listing["scopes"], ["https://auth.notes.lyxal.test/notes"])
         self.assertEqual(listing["input"]["fields"]["labels"]["pipeline"][0]["rule"], "array_of_strings")
@@ -329,6 +329,25 @@ class MultiDocument(unittest.TestCase):
         settings = MULTI_SETTINGS.replace('name_skip = ["projects"]', 'inconnu = 1')
         (self.workspace.directory / "generate.toml").write_text(settings, encoding="utf-8")
         self.assertNotEqual(self.workspace.run(), 0)
+
+
+class DiscoveryOrder(unittest.TestCase):
+    """Le service Discovery rend ses propriétés dans un ordre tiré à chaque téléchargement."""
+
+    def test_generation_input_and_fingerprint_do_not_depend_on_key_order(self):
+        def reversed_keys(node):
+            if isinstance(node, dict):
+                return {k: reversed_keys(node[k]) for k in reversed(list(node))}
+            return [reversed_keys(v) for v in node] if isinstance(node, list) else node
+
+        with tempfile.TemporaryDirectory() as folder:
+            one, other = Path(folder) / "a.json", Path(folder) / "b.json"
+            one.write_text(json.dumps({**DOCUMENT, "etag": "1"}), encoding="utf-8")
+            other.write_text(json.dumps(reversed_keys({**DOCUMENT, "etag": "2"})), encoding="utf-8")
+            self.assertEqual(generate.spec_fingerprint(one), generate.spec_fingerprint(other))
+            first, second = generate.load_document(one), generate.load_document(other)
+            first.pop("etag"), second.pop("etag")
+            self.assertEqual(json.dumps(first), json.dumps(second))
 
 
 class TestDiscovery(unittest.TestCase):

@@ -3,17 +3,32 @@
   "scopes": [
     "https://www.googleapis.com/auth/adwords"
   ],
+  "credentials": {
+    "parts": {
+      "developer_token": "developer-token-essai"
+    }
+  },
   "input": {
-    "customers_id": "exemple"
+    "customers_id": "exemple",
+    "conversions": [
+      {}
+    ],
+    "partial_failure": false
   },
   "request": {
     "method": "POST",
     "path": "/v22/customers/exemple:uploadClickConversions",
     "query": {},
     "host": "googleads.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "conversions": [
+        {}
+      ],
+      "partialFailure": false
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
+      "developer-token": "developer-token-essai",
       "content-type": "application/json"
     }
   },
@@ -23,47 +38,33 @@
       "content-type": "application/json"
     },
     "body": {
-      "partialFailureError": {
-        "message": "exemple",
-        "details": [
-          {}
-        ],
-        "code": 1
-      },
       "jobId": "1",
       "results": [
         {
           "conversionAction": "exemple",
           "conversionDateTime": "exemple",
-          "gclid": "exemple",
-          "wbraid": "exemple",
           "gbraid": "exemple",
+          "gclid": "exemple",
           "userIdentifiers": [
             {}
-          ]
+          ],
+          "wbraid": "exemple"
         }
       ]
     }
   },
   "output": {
-    "partialFailureError": {
-      "message": "exemple",
-      "details": [
-        {}
-      ],
-      "code": 1
-    },
     "jobId": "1",
     "results": [
       {
         "conversionAction": "exemple",
         "conversionDateTime": "exemple",
-        "gclid": "exemple",
-        "wbraid": "exemple",
         "gbraid": "exemple",
+        "gclid": "exemple",
         "userIdentifiers": [
           {}
-        ]
+        ],
+        "wbraid": "exemple"
       }
     ]
   }

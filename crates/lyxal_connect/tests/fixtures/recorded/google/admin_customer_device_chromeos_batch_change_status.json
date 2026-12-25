@@ -4,14 +4,23 @@
     "https://www.googleapis.com/auth/admin.directory.device.chromeos"
   ],
   "input": {
-    "customer_id": "exemple"
+    "customer_id": "exemple",
+    "change_chrome_os_device_status_action": "CHANGE_CHROME_OS_DEVICE_STATUS_ACTION_UNSPECIFIED",
+    "device_ids": [
+      "exemple"
+    ]
   },
   "request": {
     "method": "POST",
     "path": "/admin/directory/v1/customer/exemple/devices/chromeos:batchChangeStatus",
     "query": {},
     "host": "admin.googleapis.com",
-    "body_json": {},
+    "body_json": {
+      "changeChromeOsDeviceStatusAction": "CHANGE_CHROME_OS_DEVICE_STATUS_ACTION_UNSPECIFIED",
+      "deviceIds": [
+        "exemple"
+      ]
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "content-type": "application/json"
@@ -28,8 +37,8 @@
           "deviceId": "exemple",
           "error": {
             "code": 1,
-            "message": "exemple",
-            "details": []
+            "details": [],
+            "message": "exemple"
           },
           "response": {}
         }
@@ -42,8 +51,8 @@
         "deviceId": "exemple",
         "error": {
           "code": 1,
-          "message": "exemple",
-          "details": []
+          "details": [],
+          "message": "exemple"
         },
         "response": {}
       }

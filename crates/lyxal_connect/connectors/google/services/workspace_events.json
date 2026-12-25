@@ -6,6 +6,68 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.metadata.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lire une opération longue",
         "en": "Gets the latest state of a long-running operation"
@@ -60,19 +122,74 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.metadata.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Lister les abonnements aux événements Workspace",
         "en": "Lists Google Workspace subscriptions"
       },
       "input": {
         "fields": {
-          "page_size": {
-            "pipeline": [
-              {
-                "rule": "integer"
-              }
-            ]
-          },
           "filter": {
             "pipeline": [
               {
@@ -81,6 +198,14 @@
                   "min_length": 1,
                   "max_length": 4096
                 }
+              }
+            ],
+            "required": true
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
               }
             ]
           },
@@ -117,8 +242,8 @@
           "subscriptions"
         ],
         "query": {
-          "pageSize": "input.page_size",
           "filter": "input.filter",
+          "pageSize": "input.page_size",
           "pageToken": "input.page_token",
           "fields": "input.fields"
         }
@@ -131,7 +256,8 @@
       "max_pages": 50,
       "output": {
         "pointer": "/subscriptions",
-        "key": "subscriptions"
+        "key": "subscriptions",
+        "empty": []
       },
       "errors": {
         "style": "google"
@@ -142,6 +268,92 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ]
       ],
       "labels": {
         "fr": "Créer un abonnement aux événements Workspace",
@@ -157,107 +369,6 @@
             ]
           },
           "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "event_types": {
-            "pipeline": [
-              {
-                "rule": "array_of_strings",
-                "options": {
-                  "allow_empty": true
-                }
-              },
-              {
-                "rule": "array_length",
-                "options": {
-                  "max_length": 1000
-                }
-              }
-            ]
-          },
-          "payload_options": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "includeResource": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
-                      "fieldMask": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "notification_endpoint": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
-                "options": {
-                  "schema": {
-                    "fields": {
-                      "pubsubTopic": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
-                }
-              }
-            ]
-          },
-          "target_resource": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "etag": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -292,6 +403,44 @@
               }
             ]
           },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "expire_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
           "name": {
             "pipeline": [
               {
@@ -302,6 +451,82 @@
                 }
               }
             ]
+          },
+          "notification_endpoint": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pubsubTopic": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "payload_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "fieldMask": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "includeResource": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "target_resource": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
           },
           "ttl": {
             "pipeline": [
@@ -316,16 +541,6 @@
                 "rule": "regex",
                 "options": {
                   "pattern": "^-?[0-9]+(\\.[0-9]{1,9})?s$"
-                }
-              }
-            ]
-          },
-          "expire_time": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
                 }
               }
             ]
@@ -346,15 +561,15 @@
         },
         "body": {
           "json": {
-            "eventTypes": "input.event_types",
-            "payloadOptions": "input.payload_options",
-            "notificationEndpoint": "input.notification_endpoint",
-            "targetResource": "input.target_resource",
-            "etag": "input.etag",
             "driveOptions": "input.drive_options",
+            "etag": "input.etag",
+            "eventTypes": "input.event_types",
+            "expireTime": "input.expire_time",
             "name": "input.name",
-            "ttl": "input.ttl",
-            "expireTime": "input.expire_time"
+            "notificationEndpoint": "input.notification_endpoint",
+            "payloadOptions": "input.payload_options",
+            "targetResource": "input.target_resource",
+            "ttl": "input.ttl"
           }
         }
       },
@@ -367,6 +582,68 @@
       "effect": "read",
       "scopes": [
         "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ]
       ],
       "labels": {
         "fr": "Lire un abonnement aux événements Workspace",
@@ -422,6 +699,92 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.metadata.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Modifier ou renouveler un abonnement aux événements Workspace",
         "en": "Updates or renews a Google Workspace subscription"
@@ -469,6 +832,41 @@
               }
             ]
           },
+          "drive_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "includeDescendants": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "etag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
           "event_types": {
             "pipeline": [
               {
@@ -485,37 +883,23 @@
               }
             ]
           },
-          "payload_options": {
+          "expire_time": {
             "pipeline": [
               {
-                "rule": "is_object"
-              },
-              {
-                "rule": "object",
+                "rule": "iso8601",
                 "options": {
-                  "schema": {
-                    "fields": {
-                      "includeResource": {
-                        "pipeline": [
-                          {
-                            "rule": "boolean"
-                          }
-                        ]
-                      },
-                      "fieldMask": {
-                        "pipeline": [
-                          {
-                            "rule": "required_string",
-                            "options": {
-                              "min_length": 1,
-                              "max_length": 4096
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "unknown_keys": "reject"
-                  }
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
                 }
               }
             ]
@@ -548,29 +932,7 @@
               }
             ]
           },
-          "target_resource": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "etag": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "drive_options": {
+          "payload_options": {
             "pipeline": [
               {
                 "rule": "is_object"
@@ -580,7 +942,18 @@
                 "options": {
                   "schema": {
                     "fields": {
-                      "includeDescendants": {
+                      "fieldMask": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "includeResource": {
                         "pipeline": [
                           {
                             "rule": "boolean"
@@ -594,7 +967,7 @@
               }
             ]
           },
-          "name": {
+          "target_resource": {
             "pipeline": [
               {
                 "rule": "required_string",
@@ -621,16 +994,6 @@
                 }
               }
             ]
-          },
-          "expire_time": {
-            "pipeline": [
-              {
-                "rule": "iso8601",
-                "options": {
-                  "allow_fractional_seconds": true
-                }
-              }
-            ]
           }
         },
         "unknown_keys": "reject"
@@ -650,15 +1013,15 @@
         },
         "body": {
           "json": {
-            "eventTypes": "input.event_types",
-            "payloadOptions": "input.payload_options",
-            "notificationEndpoint": "input.notification_endpoint",
-            "targetResource": "input.target_resource",
-            "etag": "input.etag",
             "driveOptions": "input.drive_options",
+            "etag": "input.etag",
+            "eventTypes": "input.event_types",
+            "expireTime": "input.expire_time",
             "name": "input.name",
-            "ttl": "input.ttl",
-            "expireTime": "input.expire_time"
+            "notificationEndpoint": "input.notification_endpoint",
+            "payloadOptions": "input.payload_options",
+            "targetResource": "input.target_resource",
+            "ttl": "input.ttl"
           }
         }
       },
@@ -672,12 +1035,81 @@
       "scopes": [
         "https://www.googleapis.com/auth/drive.metadata.readonly"
       ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.bot"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ]
+      ],
       "labels": {
         "fr": "Supprimer un abonnement aux événements Workspace",
         "en": "Deletes a Google Workspace subscription"
       },
       "input": {
         "fields": {
+          "allow_missing": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
           "etag": {
             "pipeline": [
               {
@@ -690,13 +1122,6 @@
             ]
           },
           "validate_only": {
-            "pipeline": [
-              {
-                "rule": "boolean"
-              }
-            ]
-          },
-          "allow_missing": {
             "pipeline": [
               {
                 "rule": "boolean"
@@ -738,9 +1163,9 @@
           "input.subscriptions_id"
         ],
         "query": {
+          "allowMissing": "input.allow_missing",
           "etag": "input.etag",
           "validateOnly": "input.validate_only",
-          "allowMissing": "input.allow_missing",
           "fields": "input.fields"
         }
       },
@@ -753,6 +1178,92 @@
       "effect": "write",
       "scopes": [
         "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "scopes_any": [
+        [
+          "https://www.googleapis.com/auth/drive.metadata.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.all.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.app.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.memberships.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.reactions.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.messages.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.spaces.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.availability.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate"
+        ],
+        [
+          "https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.file"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.metadata"
+        ],
+        [
+          "https://www.googleapis.com/auth/drive.readonly"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.created"
+        ],
+        [
+          "https://www.googleapis.com/auth/meetings.space.readonly"
+        ]
       ],
       "labels": {
         "fr": "Réactiver un abonnement suspendu",

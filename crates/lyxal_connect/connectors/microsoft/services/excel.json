@@ -54,6 +54,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -70,6 +81,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -109,6 +123,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -143,6 +168,9 @@
           "input.drive_item_id",
           "workbook"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -197,6 +225,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -211,7 +250,8 @@
           "workbook"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -275,6 +315,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -292,6 +343,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -330,6 +384,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -377,6 +442,9 @@
           "workbook",
           "application"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -432,6 +500,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -447,7 +526,8 @@
           "application"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -490,6 +570,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "calculation_type": {
             "pipeline": [
               {
@@ -515,6 +606,9 @@
           "application",
           "calculate"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "calculationType": "input.calculation_type"
@@ -560,6 +654,18 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -573,7 +679,10 @@
           "input.drive_item_id",
           "workbook",
           "closeSession"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -696,6 +805,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -719,6 +839,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -769,6 +892,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -828,6 +962,9 @@
           "workbook",
           "comments"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -910,6 +1047,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -928,6 +1076,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -981,6 +1132,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -1041,6 +1203,9 @@
           "comments",
           "input.workbook_comment_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -1112,6 +1277,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1128,7 +1304,8 @@
           "input.workbook_comment_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -1264,6 +1441,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1289,6 +1477,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -1352,6 +1543,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -1412,6 +1614,9 @@
           "input.workbook_comment_id",
           "replies"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -1506,6 +1711,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1526,6 +1742,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -1592,6 +1811,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -1653,6 +1883,9 @@
           "replies",
           "input.workbook_comment_reply_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -1736,6 +1969,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1754,7 +1998,8 @@
           "input.workbook_comment_reply_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -1944,6 +2189,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -1967,6 +2223,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -2014,6 +2273,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -2114,6 +2384,9 @@
           "workbook",
           "names"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -2200,6 +2473,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2218,6 +2502,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -2271,6 +2558,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -2372,6 +2670,9 @@
           "names",
           "input.workbook_named_item_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -2394,6 +2695,29 @@
       "effect": "write",
       "scopes": [
         "Files.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Files.ReadWrite.AppFolder"
+        ],
+        [
+          "Files.ReadWrite.Selected"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un nom défini du classeur d'un fichier ou dossier",
@@ -2447,6 +2771,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2463,7 +2798,8 @@
           "input.workbook_named_item_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -2517,6 +2853,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2532,7 +2879,10 @@
           "names",
           "input.workbook_named_item_id",
           "range()"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -2652,6 +3002,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2675,6 +3036,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -2722,6 +3086,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -2796,6 +3171,9 @@
           "workbook",
           "operations"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -2879,6 +3257,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -2897,6 +3286,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -2947,6 +3339,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -3022,6 +3425,9 @@
           "operations",
           "input.workbook_operation_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -3091,6 +3497,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3107,7 +3524,8 @@
           "input.workbook_operation_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -3149,6 +3567,18 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ],
+            "required": true
           }
         },
         "unknown_keys": "reject"
@@ -3162,7 +3592,10 @@
           "input.drive_item_id",
           "workbook",
           "refreshSession"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -3173,6 +3606,14 @@
       "effect": "read",
       "scopes": [
         "Files.Read"
+      ],
+      "scopes_any": [
+        [
+          "Files.Read"
+        ],
+        [
+          "Files.ReadWrite"
+        ]
       ],
       "labels": {
         "fr": "Lister les tableaux du classeur d'un fichier ou dossier",
@@ -3285,6 +3726,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3308,6 +3760,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -3355,6 +3810,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -3476,6 +3942,9 @@
           "workbook",
           "tables"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -3533,6 +4002,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "address": {
             "pipeline": [
               {
@@ -3566,6 +4046,9 @@
           "tables",
           "add"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "address": "input.address",
@@ -3646,6 +4129,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3664,6 +4158,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -3717,6 +4214,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -3839,6 +4347,9 @@
           "tables",
           "input.workbook_table_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -3918,6 +4429,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -3934,7 +4456,8 @@
           "input.workbook_table_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -3988,6 +4511,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4003,7 +4537,10 @@
           "tables",
           "input.workbook_table_id",
           "clearFilters"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -4138,6 +4675,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4163,6 +4711,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -4226,6 +4777,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -4276,7 +4838,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 2000000
                 }
               }
             ]
@@ -4296,6 +4858,9 @@
           "input.workbook_table_id",
           "columns"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -4358,6 +4923,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "index": {
             "pipeline": [
               {
@@ -4375,7 +4951,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 2000000
                 }
               }
             ]
@@ -4408,6 +4984,9 @@
           "columns",
           "add"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "index": "input.index",
@@ -4501,6 +5080,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4521,6 +5111,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -4587,6 +5180,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -4637,7 +5241,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 2000000
                 }
               }
             ]
@@ -4658,6 +5262,9 @@
           "columns",
           "input.workbook_table_column_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -4742,6 +5349,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4760,7 +5378,8 @@
           "input.workbook_table_column_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -4814,6 +5433,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4829,7 +5459,10 @@
           "tables",
           "input.workbook_table_id",
           "convertToRange"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -4882,6 +5515,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4897,7 +5541,10 @@
           "tables",
           "input.workbook_table_id",
           "dataBodyRange()"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -4950,6 +5597,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -4965,7 +5623,10 @@
           "tables",
           "input.workbook_table_id",
           "headerRowRange()"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -5018,6 +5679,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5033,7 +5705,10 @@
           "tables",
           "input.workbook_table_id",
           "range()"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -5086,6 +5761,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5101,7 +5787,10 @@
           "tables",
           "input.workbook_table_id",
           "reapplyFilters"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -5236,6 +5925,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5261,6 +5961,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -5324,6 +6027,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -5362,7 +6076,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 2000000
                 }
               }
             ]
@@ -5382,6 +6096,9 @@
           "input.workbook_table_id",
           "rows"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -5443,6 +6160,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "index": {
             "pipeline": [
               {
@@ -5460,7 +6188,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 2000000
                 }
               }
             ]
@@ -5481,6 +6209,9 @@
           "rows",
           "add"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "index": "input.index",
@@ -5573,6 +6304,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5593,6 +6335,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -5659,6 +6404,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -5697,7 +6453,7 @@
               {
                 "rule": "max_serialized_length",
                 "options": {
-                  "max_length": 65536
+                  "max_length": 2000000
                 }
               }
             ]
@@ -5718,6 +6474,9 @@
           "rows",
           "input.workbook_table_row_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -5801,6 +6560,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5819,7 +6589,8 @@
           "input.workbook_table_row_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -5873,6 +6644,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5888,7 +6670,10 @@
           "tables",
           "input.workbook_table_id",
           "totalRowRange()"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -5960,6 +6745,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -5979,6 +6775,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -6102,6 +6901,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -6125,6 +6935,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -6175,6 +6988,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -6245,6 +7069,9 @@
           "workbook",
           "worksheets"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -6295,6 +7122,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "name": {
             "pipeline": [
               {
@@ -6321,6 +7159,9 @@
           "worksheets",
           "add"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "name": "input.name"
@@ -6400,6 +7241,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -6418,6 +7270,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -6471,6 +7326,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -6542,6 +7408,9 @@
           "worksheets",
           "input.workbook_worksheet_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -6614,6 +7483,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -6630,7 +7510,8 @@
           "input.workbook_worksheet_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -6766,6 +7647,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -6791,6 +7683,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -6853,6 +7748,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -6963,6 +7869,9 @@
           "input.workbook_worksheet_id",
           "charts"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -7027,6 +7936,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "type": {
             "pipeline": [
               {
@@ -7075,6 +7995,9 @@
           "charts",
           "add"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "type": "input.type",
@@ -7168,6 +8091,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7188,6 +8122,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -7253,6 +8190,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -7364,6 +8312,9 @@
           "charts",
           "input.workbook_chart_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -7450,6 +8401,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7468,7 +8430,8 @@
           "input.workbook_chart_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -7480,6 +8443,17 @@
       "effect": "read",
       "scopes": [
         "Files.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.Read"
+        ],
+        [
+          "Sites.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lister les noms définis d'une feuille de calcul du classeur",
@@ -7604,6 +8578,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -7629,6 +8614,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -7688,6 +8676,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -7790,6 +8789,9 @@
           "input.workbook_worksheet_id",
           "names"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -7812,6 +8814,14 @@
       "effect": "write",
       "scopes": [
         "Files.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Sites.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Ajouter des noms définis en lot à une feuille de calcul du classeur",
@@ -7854,6 +8864,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "name": {
             "pipeline": [
@@ -7905,6 +8926,9 @@
           "names",
           "add"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "name": "input.name",
@@ -7922,6 +8946,17 @@
       "effect": "read",
       "scopes": [
         "Files.ReadWrite"
+      ],
+      "scopes_any": [
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.Read"
+        ],
+        [
+          "Sites.Read.All"
+        ]
       ],
       "labels": {
         "fr": "Lire un nom défini d'une feuille de calcul du classeur",
@@ -7998,6 +9033,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8018,6 +9064,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -8080,6 +9129,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -8183,6 +9243,9 @@
           "names",
           "input.workbook_named_item_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -8205,6 +9268,29 @@
       "effect": "write",
       "scopes": [
         "Files.ReadWrite.Selected"
+      ],
+      "scopes_any": [
+        [
+          "Files.ReadWrite.Selected"
+        ],
+        [
+          "Files.ReadWrite"
+        ],
+        [
+          "Files.ReadWrite.All"
+        ],
+        [
+          "Files.ReadWrite.AppFolder"
+        ],
+        [
+          "Sites.FullControl.All"
+        ],
+        [
+          "Sites.Manage.All"
+        ],
+        [
+          "Sites.ReadWrite.All"
+        ]
       ],
       "labels": {
         "fr": "Supprimer un nom défini d'une feuille de calcul du classeur",
@@ -8270,6 +9356,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8288,7 +9385,8 @@
           "input.workbook_named_item_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -8424,6 +9522,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8449,6 +9558,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -8509,6 +9621,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -8558,6 +9681,9 @@
           "input.workbook_worksheet_id",
           "pivotTables"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -8651,6 +9777,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8671,6 +9808,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -8734,6 +9874,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "id": {
             "pipeline": [
               {
@@ -8784,6 +9935,9 @@
           "pivotTables",
           "input.workbook_pivot_table_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -8863,6 +10017,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8881,7 +10046,8 @@
           "input.workbook_pivot_table_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -8957,6 +10123,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -8976,6 +10153,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -9026,6 +10206,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -9081,6 +10272,9 @@
           "input.workbook_worksheet_id",
           "protection"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -9149,6 +10343,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -9166,7 +10371,8 @@
           "protection"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -9221,6 +10427,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "options": {
             "pipeline": [
               {
@@ -9247,6 +10464,9 @@
           "protection",
           "protect"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "options": "input.options"
@@ -9304,6 +10524,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -9320,7 +10551,10 @@
           "input.workbook_worksheet_id",
           "protection",
           "unprotect"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
       },
       "errors": {
         "style": "graph"
@@ -9373,6 +10607,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -9388,7 +10633,485 @@
           "worksheets",
           "input.workbook_worksheet_id",
           "range()"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "workbook_worksheet_range_cells",
+      "effect": "read",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Lire des cellules d'une feuille de calcul (plage A1:C10)",
+        "en": "Read cells: a range of a worksheet by address (A1:C10)"
+      },
+      "input": {
+        "fields": {
+          "drive_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "drive_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_worksheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([A-Za-z]{1,3}[1-9][0-9]{0,6}(:[A-Za-z]{1,3}[1-9][0-9]{0,6})?|[A-Za-z]{1,3}:[A-Za-z]{1,3}|[1-9][0-9]{0,6}:[1-9][0-9]{0,6})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "drives",
+          "input.drive_id",
+          "items",
+          "input.drive_item_id",
+          "workbook",
+          "worksheets",
+          "input.workbook_worksheet_id",
+          {
+            "join": [
+              "range(address='",
+              "input.address",
+              "')"
+            ]
+          }
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "workbook_worksheet_range_cells_clear",
+      "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Effacer des cellules d'une feuille de calcul (plage A1:C10)",
+        "en": "Clear cells: a range of a worksheet by address (A1:C10)"
+      },
+      "input": {
+        "fields": {
+          "drive_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "drive_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_worksheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([A-Za-z]{1,3}[1-9][0-9]{0,6}(:[A-Za-z]{1,3}[1-9][0-9]{0,6})?|[A-Za-z]{1,3}:[A-Za-z]{1,3}|[1-9][0-9]{0,6}:[1-9][0-9]{0,6})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
+          "apply_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "drives",
+          "input.drive_id",
+          "items",
+          "input.drive_item_id",
+          "workbook",
+          "worksheets",
+          "input.workbook_worksheet_id",
+          {
+            "join": [
+              "range(address='",
+              "input.address",
+              "')"
+            ]
+          },
+          "clear"
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
+        "body": {
+          "json": {
+            "applyTo": "input.apply_to"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "workbook_worksheet_range_cells_delete",
+      "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Supprimer des cellules d'une feuille de calcul (plage A1:C10)",
+        "en": "Delete cells: a range of a worksheet by address (A1:C10)"
+      },
+      "input": {
+        "fields": {
+          "drive_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "drive_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_worksheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([A-Za-z]{1,3}[1-9][0-9]{0,6}(:[A-Za-z]{1,3}[1-9][0-9]{0,6})?|[A-Za-z]{1,3}:[A-Za-z]{1,3}|[1-9][0-9]{0,6}:[1-9][0-9]{0,6})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
+          "shift": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "drives",
+          "input.drive_id",
+          "items",
+          "input.drive_item_id",
+          "workbook",
+          "worksheets",
+          "input.workbook_worksheet_id",
+          {
+            "join": [
+              "range(address='",
+              "input.address",
+              "')"
+            ]
+          },
+          "delete"
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
+        "body": {
+          "json": {
+            "shift": "input.shift"
+          }
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "workbook_worksheet_range_cells_insert",
+      "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Insérer des cellules dans une feuille de calcul (plage A1:C10)",
+        "en": "Insert cells: a range of a worksheet by address (A1:C10)"
+      },
+      "input": {
+        "fields": {
+          "drive_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "drive_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_worksheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([A-Za-z]{1,3}[1-9][0-9]{0,6}(:[A-Za-z]{1,3}[1-9][0-9]{0,6})?|[A-Za-z]{1,3}:[A-Za-z]{1,3}|[1-9][0-9]{0,6}:[1-9][0-9]{0,6})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
+          "shift": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "drives",
+          "input.drive_id",
+          "items",
+          "input.drive_item_id",
+          "workbook",
+          "worksheets",
+          "input.workbook_worksheet_id",
+          {
+            "join": [
+              "range(address='",
+              "input.address",
+              "')"
+            ]
+          },
+          "insert"
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
+        "body": {
+          "json": {
+            "shift": "input.shift"
+          }
+        }
       },
       "errors": {
         "style": "graph"
@@ -9523,6 +11246,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -9548,6 +11282,9 @@
           "$orderby": "input.orderby",
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "pagination": {
@@ -9607,6 +11344,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -9730,6 +11478,9 @@
           "input.workbook_worksheet_id",
           "tables"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -9799,6 +11550,17 @@
             ],
             "required": true
           },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
           "address": {
             "pipeline": [
               {
@@ -9834,6 +11596,9 @@
           "tables",
           "add"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "address": "input.address",
@@ -9926,6 +11691,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -9946,6 +11722,9 @@
         "query": {
           "$select": "input.select",
           "$expand": "input.expand"
+        },
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -10011,6 +11790,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           },
           "id": {
             "pipeline": [
@@ -10135,6 +11925,9 @@
           "tables",
           "input.workbook_table_id"
         ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
         "body": {
           "json": {
             "id": "input.id",
@@ -10226,6 +12019,17 @@
                 }
               }
             ]
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -10244,7 +12048,8 @@
           "input.workbook_table_id"
         ],
         "headers": {
-          "if-match": "input.if_match"
+          "if-match": "input.if_match",
+          "workbook-session-id": "input.workbook_session_id"
         }
       },
       "errors": {
@@ -10298,6 +12103,17 @@
               }
             ],
             "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
           }
         },
         "unknown_keys": "reject"
@@ -10313,7 +12129,169 @@
           "worksheets",
           "input.workbook_worksheet_id",
           "usedRange()"
-        ]
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        }
+      },
+      "errors": {
+        "style": "graph"
+      }
+    },
+    {
+      "id": "workbook_worksheet_range_cells_update",
+      "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Écrire des cellules d'une feuille de calcul (plage A1:C10)",
+        "en": "Write cells: a range of a worksheet by address (A1:C10)"
+      },
+      "input": {
+        "fields": {
+          "drive_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "drive_item_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_worksheet_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([A-Za-z]{1,3}[1-9][0-9]{0,6}(:[A-Za-z]{1,3}[1-9][0-9]{0,6})?|[A-Za-z]{1,3}:[A-Za-z]{1,3}|[1-9][0-9]{0,6}:[1-9][0-9]{0,6})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "workbook_session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1024
+                }
+              }
+            ]
+          },
+          "values": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 2000000
+                }
+              }
+            ]
+          },
+          "formulas": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 2000000
+                }
+              }
+            ]
+          },
+          "number_format": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 2000000
+                }
+              }
+            ]
+          },
+          "column_hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "row_hidden": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "drives",
+          "input.drive_id",
+          "items",
+          "input.drive_item_id",
+          "workbook",
+          "worksheets",
+          "input.workbook_worksheet_id",
+          {
+            "join": [
+              "range(address='",
+              "input.address",
+              "')"
+            ]
+          }
+        ],
+        "headers": {
+          "workbook-session-id": "input.workbook_session_id"
+        },
+        "body": {
+          "json": {
+            "values": "input.values",
+            "formulas": "input.formulas",
+            "numberFormat": "input.number_format",
+            "columnHidden": "input.column_hidden",
+            "rowHidden": "input.row_hidden"
+          }
+        }
       },
       "errors": {
         "style": "graph"
