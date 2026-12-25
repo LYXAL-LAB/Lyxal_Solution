@@ -24,7 +24,7 @@
 //!
 //! Rien n'est journalisé d'un message : nombres d'échantillons et codes d'erreur seulement.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::atomic::{AtomicI64, AtomicU32, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -498,8 +498,9 @@ impl SpamTrainer {
     }
 
     /// Modèle neuf appris des traits gardés de l'organisation : pages des deux étiquettes, les
-    /// plus récentes d'abord, celle qui manque reprise de sa dernière page pour garder les
-    /// classes à égalité. Rend l'entraîneur et le nombre d'échantillons repris.
+    /// plus récentes d'abord ; celle qui en a moins est complétée par ses échantillons déjà lus,
+    /// repris à tour de rôle ([`Kept`]), pour que chaque lot garde les classes à égalité. Rend
+    /// l'entraîneur et le nombre d'échantillons repris.
     async fn rebuild(&self, lease: &Lease, key: &FeatureKey) -> MailResult<(Trainer, usize)> {
         let mut trainer = Trainer::new(lease.bits).map_err(|_| bad_model())?;
         let passes = epochs(
@@ -512,23 +513,21 @@ impl SpamTrainer {
             )
             .unwrap_or(0),
         );
-        let mut sources = [SpamLabel::Ham, SpamLabel::Spam].map(|label| {
-            (
-                Pages::new(&lease.tenant, label, false),
-                Arc::new(Vec::new()),
-            )
-        });
+        let mut sources = [SpamLabel::Ham, SpamLabel::Spam]
+            .map(|label| (Pages::new(&lease.tenant, label, false), Kept::default()));
         let mut samples = 0;
         loop {
             let mut fresh = [0_u64; 2];
-            for (index, (pages, last)) in sources.iter_mut().enumerate() {
+            let mut chunk: Vec<Arc<Prepared>> = Vec::new();
+            for (index, (pages, kept)) in sources.iter_mut().enumerate() {
                 if pages.read >= MAX_RETRAIN {
                     continue;
                 }
                 if let Some(page) = pages.next(self, key).await? {
                     fresh[index] = page.len() as u64;
-                    if !page.is_empty() {
-                        *last = Arc::new(page);
+                    for sample in page.into_iter().map(Arc::new) {
+                        chunk.push(sample.clone());
+                        kept.add(sample);
                     }
                 }
             }
@@ -543,16 +542,16 @@ impl SpamTrainer {
                 continue;
             }
             samples += usize::try_from(fresh[0] + fresh[1]).unwrap_or(usize::MAX);
-            let (ham, spam) = (sources[0].1.clone(), sources[1].1.clone());
+            let largest = fresh[0].max(fresh[1]);
+            for (own, (_, kept)) in fresh.iter().zip(&mut sources) {
+                kept.draw(largest - own, &mut chunk);
+            }
             trainer = blocking(move || {
-                let chunk: Vec<TrainingSample<'_>> = ham
-                    .iter()
-                    .chain(spam.iter())
-                    .map(Prepared::training)
-                    .collect();
+                let samples: Vec<TrainingSample<'_>> =
+                    chunk.iter().map(|sample| sample.training()).collect();
                 trainer.count(fresh[0], fresh[1]);
-                trainer.fit(&chunk, passes);
-                drop(chunk);
+                trainer.fit(&samples, passes);
+                drop(samples);
                 trainer
             })
             .await?;
@@ -816,6 +815,39 @@ struct Lease {
     stored: SpamModelLease,
 }
 
+/// Échantillons d'une étiquette déjà lus par un réentraînement, les derniers gardés dans des
+/// bornes et repris à tour de rôle : aucun ne revient avant que tous aient servi.
+#[derive(Default)]
+struct Kept {
+    samples: VecDeque<Arc<Prepared>>,
+    bytes: usize,
+}
+
+impl Kept {
+    fn add(&mut self, sample: Arc<Prepared>) {
+        self.bytes += sample.features.len() * 12;
+        self.samples.push_back(sample);
+        while self.samples.len() > MAX_REPLAY
+            || (self.bytes > MAX_BATCH_FEATURES / 2 && self.samples.len() > 1)
+        {
+            if let Some(oldest) = self.samples.pop_front() {
+                self.bytes -= oldest.features.len() * 12;
+            }
+        }
+    }
+
+    /// Ajoute `missing` échantillons à `chunk` ; rien si l'étiquette n'en a encore aucun.
+    fn draw(&mut self, missing: u64, chunk: &mut Vec<Arc<Prepared>>) {
+        for _ in 0..missing {
+            let Some(sample) = self.samples.pop_front() else {
+                return;
+            };
+            chunk.push(sample.clone());
+            self.samples.push_back(sample);
+        }
+    }
+}
+
 /// Lecture page par page des échantillons gardés d'une étiquette.
 struct Pages {
     params: SpamSamplePageParams,
@@ -995,6 +1027,44 @@ fn read_tokens(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn kept(account: u64) -> Arc<Prepared> {
+        Arc::new(Prepared {
+            sample: MailRecordId::new("mail_spam_sample", account.to_string()),
+            account,
+            spam: false,
+            features: MessageFeatures::default(),
+            fresh: false,
+        })
+    }
+
+    #[test]
+    fn the_smaller_class_is_replayed_in_turn_to_match_the_other() {
+        // 129 échantillons sains contre 12 800 indésirables : 100 lots de 128
+        let mut samples = Kept::default();
+        for account in 0..129 {
+            samples.add(kept(account));
+        }
+        let mut chunk = Vec::new();
+        for _ in 0..100 {
+            samples.draw(128, &mut chunk);
+        }
+        assert_eq!(chunk.len(), 12_800);
+        let mut uses = BTreeMap::new();
+        for sample in &chunk {
+            *uses.entry(sample.account).or_insert(0) += 1;
+        }
+        assert_eq!(uses.len(), 129);
+        assert!(uses.values().all(|count| (99..=100).contains(count)));
+        // Étiquette sans échantillon : rien à reprendre ; réserve bornée, les derniers gardés
+        let mut empty = Vec::new();
+        Kept::default().draw(5, &mut empty);
+        assert!(empty.is_empty());
+        for account in 1_000..1_000 + 2 * MAX_REPLAY as u64 {
+            samples.add(kept(account));
+        }
+        assert_eq!(samples.samples.len(), MAX_REPLAY);
+    }
 
     #[test]
     fn our_reception_headers_are_read_then_removed() {
