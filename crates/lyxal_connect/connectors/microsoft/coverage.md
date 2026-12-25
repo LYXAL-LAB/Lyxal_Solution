@@ -2752,7 +2752,7 @@ Hors du périmètre retenu (`[scope]` des réglages), par raison :
 ## Écarts depuis la génération précédente
 
 Version `0.2.0` (spécification `v1.0`) : ajouts ou modifications compatibles.
-* Modifiées : `booking_business_appointment_create`, `booking_business_appointment_update`, `booking_business_calendar_view_create`, `booking_business_calendar_view_update`, `call_answer`, `call_play_prompt`, `call_record_response`, `conditional_access_named_location_create`, `conditional_access_named_location_update`, `teamwork_send_activity_notification_to_recipients`
+* Modifiées : `application_delta`, `calendar_delta`, `channel_message_delta`, `channel_message_reply_delta`, `chat_message_delta`, `contact_delta`, `contact_folder_delta`, `device_delta`, `directory_object_delta`, `drive_item_delta`, `event_delta`, `group_delta`, `list_item_delta`, `list_task_delta`, `mail_folder_child_folder_delta`, `mail_folder_delta`, `me_contact_delta`, `message_delta`, `oauth2_permission_grant_delta`, `primary_channel_message_delta`, `primary_channel_message_reply_delta`, `service_principal_delta`, `site_delta`, `todo_list_delta`, `user_delta`
 
 ## Points à relire
 

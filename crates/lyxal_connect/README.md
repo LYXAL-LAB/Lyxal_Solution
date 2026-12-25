@@ -1991,7 +1991,14 @@ d'une connexion par compte de service. Absent, l'appel est refusé avant l'envoi
 (`CONNECT_SECRET_UNAVAILABLE`, avec le nom de la partie) ; aucun autre service de Google ne le reçoit.
 
 **Reprise d'une lecture delta.** Garder `cursor` tel que rendu et le redonner. C'est une adresse de
-Microsoft : son hôte et son chemin sont contrôlés avant tout envoi.
+Microsoft, appelée avec le jeton de la connexion : elle n'est acceptée que si elle vise la collection
+de l'opération (`/users/delta` pour `user_delta`), aux formes que la documentation montre, suivie d'une
+chaîne de requête seulement. Toute autre adresse (autre collection, `..`, `%2e%2e`, barre oblique
+inversée, `/beta/`, autre hôte) est refusée en `CONNECT_INPUT_INVALID`, rien n'est envoyé : elle
+contournerait les portées et les secrets retirés de l'opération. Les trois opérations des déclencheurs
+(`mail_message_changes`, `calendar_event_changes`, `drive_item_changes`) suivent la même règle.
+Limite : les identifiants de l'adresse (dossier, équipe, lecteur, personne) ne sont pas comparés à ceux des autres
+entrées, Microsoft pouvant les rendre sous une autre forme ; les droits du jeton s'appliquent.
 
 **Non corrigé, faute de confirmation dans la documentation.**
 

@@ -3426,6 +3426,20 @@ partial = ["refus"]
         self.assertNotIn("authorization", case["redirect"]["request"].get("headers", {}))
         self.assertIn("jamais rencontrés", self.refused(spec, self.with_settings(extra.replace('"widget_get"', '"widget_get", "autre"'))))
 
+    def test_lot_f6_resume(self):
+        """Adresse gardée d'une lecture delta : motif lié au chemin de l'opération et à ses variantes."""
+        generator = generate.Generator.__new__(generate.Generator)
+        generator.base, generator.extras_used = "https://api.lyxal.test", set()
+        generator.resume = {"aliases": {"v1": ["v2/{id}"]}, "paths": {"/v1/me/widgets/delta()": ["v1/me/folders/{id}/widgets"]}}
+        pattern = generator.resume_pattern(types.SimpleNamespace(path="/v1/me/widgets/delta()"))
+        base = "https://api.lyxal.test/"
+        for path in ("v1/me/widgets/delta", "v1/me/widgets/delta()?t=1", "v1/me/Folders/a%3D/widgets/delta(token='x')", "v1/me/folders('a')/widgets/delta", "v2/7/me/widgets/delta?t=/x"):
+            self.assertRegex(base + path, pattern)
+        for path in ("v1/me/widgets", "v1/me/gadgets/delta", "v1/me/folders/../widgets/delta", "v1/me/folders/%2e%2e/widgets/delta", "v1/me/folders/a%2Fb/widgets/delta",
+                     "v1/me\\widgets/delta", "v1/me/widgets/delta/x", "v1/me/widgets/delta#x", "beta/me/widgets/delta"):
+            self.assertNotRegex(base + path, pattern)
+        self.assertEqual(len(generator.extras_used), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

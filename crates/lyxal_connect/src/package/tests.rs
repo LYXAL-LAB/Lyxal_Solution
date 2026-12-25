@@ -1205,6 +1205,22 @@ fn formats_of_lot_f6_are_checked() {
     refused("pagination.resume", &|o| {
         o[11]["pagination"]["resume"] = json!("input.inconnue");
     });
+    // Adresse gardée : motif entier exigé (absent, sans fin, échappé, alternative libre, http)
+    refused("règle regex ancrée", &|o| {
+        o[11]["input"]["fields"]["cursor"]["pipeline"] = json!([{ "rule": "required_string" }]);
+    });
+    for pattern in [
+        "^https://echo\\.lyxal\\.test/",
+        "https://echo\\.lyxal\\.test/$",
+        "^https://echo\\.lyxal\\.test/\\$",
+        "^https://echo\\.lyxal\\.test/$|^https://.*$",
+        "^http://echo\\.lyxal\\.test/$",
+    ] {
+        refused("règle regex ancrée", &|o| {
+            o[11]["input"]["fields"]["cursor"]["pipeline"][1]["options"]["pattern"] =
+                json!(pattern);
+        });
+    }
     // Règles entre champs : champs déclarés seulement
     refused("input.requires", &|o| {
         o[11]["input"]["requires"] = json!({ "since": ["inconnu"] });

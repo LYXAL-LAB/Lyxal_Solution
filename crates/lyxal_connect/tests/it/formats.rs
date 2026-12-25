@@ -179,16 +179,23 @@ async fn changes_are_resumed_from_a_kept_address_and_empty_lists_stay_lists() {
         seen[1].query,
         vec![("suite".to_string(), "abc".to_string())]
     );
-    // Adresse d'un autre hôte : refusée, rien n'est envoyé
-    let refused = world
-        .client
-        .execute(
-            &user,
-            call(json!({ "cursor": "https://ailleurs.test/vol" })),
-        )
-        .await
-        .expect_err("hôte non déclaré");
-    assert_eq!(refused.code(), "CONNECT_DESTINATION_FORBIDDEN");
+    // Adresse d'un autre hôte, d'une autre collection ou qui en sort : refusée, rien n'est envoyé
+    for stray in [
+        "https://ailleurs.test/vol",
+        "https://echo.lyxal.test/v1/items?suite=abc",
+        "https://echo.lyxal.test/v1/changes/../items",
+        "https://echo.lyxal.test/v1/%2e%2e/items",
+        "https://echo.lyxal.test/v1\\changes",
+        "https://echo.lyxal.test/beta/changes",
+        "https://echo.lyxal.test/v1/items?x=/v1/changes",
+    ] {
+        let refused = world
+            .client
+            .execute(&user, call(json!({ "cursor": stray })))
+            .await
+            .expect_err(stray);
+        assert_eq!(refused.code(), "CONNECT_INPUT_INVALID", "{stray}");
+    }
     // Champ qui en exige un autre
     let refused = world
         .client

@@ -4958,6 +4958,11 @@ de `lyxal_crypto` ni règle de `lyxal_core` nouvelle ; `lyxal_outbound` inchang�
 | `http.redirect` | `ConnectorPackage`, `src/redirect.rs` | `src/client.rs`, seconde requête par `lyxal_outbound` |
 | `parts` et `headers` d'`oauth2_code` et `oauth2_jwt_bearer`, `hosts` d'un en-tête joint | `src/composite.rs`, `fn::connect_definition_check` | `src/client.rs`, `src/credentials.rs` |
 
+**Adresse gardée d'une lecture delta.** Appelée avec le jeton, elle est liée à la collection de chaque
+opération par une règle `regex` que le générateur tire de son chemin et des formes documentées
+(`[pagination.resume.paths]`) ; `ConnectorPackage` refuse une reprise sans motif entier. Essais : 28
+opérations (25 reprises, 3 des déclencheurs), chacune acceptant ses adresses et refusant celles des autres.
+
 **Fonctions Core réutilisées.** `fn::validation_object_execute` et les règles `required_string`, `enum`,
 `regex`, `iso8601`, `boolean`, `integer`, `array_objects`, `max_serialized_length`, `allowed_types`.
 Aucune manquante.

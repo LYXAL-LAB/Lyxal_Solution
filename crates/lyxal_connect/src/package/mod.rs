@@ -1279,6 +1279,24 @@ fn operation_check(
                         .into(),
                 );
             }
+            // Adresse remise par l'appelant et appelée avec le jeton : liée par un motif entier à
+            // ce que l'opération lit
+            let bound = field
+                .and_then(|f| f.get("pipeline")?.as_array())
+                .is_some_and(|steps| {
+                    steps.iter().any(|step| {
+                        step["rule"] == "regex"
+                            && step["options"]["pattern"]
+                                .as_str()
+                                .is_some_and(anchored_https)
+                    })
+                });
+            if !bound {
+                refuse(
+                    "pagination.resume : règle regex ancrée attendue sur l'entrée (^https://…$, sans alternative hors d'un groupe)"
+                        .into(),
+                );
+            }
         }
         if pagination.stop_on_empty && !matches!(style, "cursor_param" | "page_token" | "next_url")
         {
@@ -1584,6 +1602,32 @@ fn template(value: &Value, depth: usize) -> bool {
         Value::Array(items) => items.iter().all(|v| template(v, depth + 1)),
         _ => true,
     }
+}
+
+/// Motif d'une adresse HTTPS entière : `^https://…$`, sans alternative au premier niveau (elle
+/// échapperait à l'une des deux ancres).
+fn anchored_https(pattern: &str) -> bool {
+    if !pattern.starts_with("^https://") || !pattern.ends_with('$') {
+        return false;
+    }
+    let (mut depth, mut class, mut escaped) = (0_i32, false, false);
+    for character in pattern.chars() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        match character {
+            '\\' => escaped = true,
+            '[' => class = true,
+            ']' => class = false,
+            '(' if !class => depth += 1,
+            ')' if !class => depth -= 1,
+            '|' if !class && depth == 0 => return false,
+            _ => {}
+        }
+    }
+    // Le `$` final doit être l'ancre, jamais un caractère échappé
+    depth == 0 && !class && !pattern.ends_with("\\$")
 }
 
 #[cfg(test)]

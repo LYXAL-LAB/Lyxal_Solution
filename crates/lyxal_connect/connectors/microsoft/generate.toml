@@ -264,12 +264,23 @@ team_create = { operation_url = "location", team_url = "content-location" }
 drive_item_copy = { monitor_url = "location" }
 
 # Lectures « delta » (lot F6, delta-query-overview) : le lien @odata.deltaLink de la dernière page
-# est rendu (cursor) et rappelé tel quel par l'entrée cursor, au lieu de tout relire
+# est rendu (cursor) et rappelé tel quel par l'entrée cursor, au lieu de tout relire. L'adresse
+# n'est acceptée que pour la collection de l'opération : son chemin, et les seules autres formes
+# montrées par la documentation (paths)
 [pagination.resume]
 path = ".*/delta\\(\\)"
 input = "cursor"
-pattern = "^https://graph\\.microsoft\\.com/v1\\.0/.+$"
 keep = { cursor = "/@odata.deltaLink" }
+namespace = "microsoft.graph"
+aliases = { me = ["users/{user-id}"] }
+
+[pagination.resume.paths]
+# message-delta, contact-delta : lecture d'un dossier ; event-delta : vue de l'agenda
+"/me/messages/delta()" = ["me/mailFolders/{mailFolder-id}/messages"]
+"/me/contacts/delta()" = ["me/contactFolders/{contactFolder-id}/contacts"]
+"/me/events/delta()" = ["me/calendarView"]
+# driveitem-delta : racine du lecteur, ou le lecteur
+"/drives/{drive-id}/items/{driveItem-id}/delta()" = ["drives/{drive-id}/root", "me/drive/root", "me/drive"]
 
 # Contenu d'un fichier (lot F6) : Graph répond par une redirection (302) vers une adresse déjà
 # signée, de courte durée, à lire sans le jeton (driveitem-get-content) ; hôtes de SharePoint, de

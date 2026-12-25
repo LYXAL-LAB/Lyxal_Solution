@@ -304,3 +304,55 @@ RETURN fn::connect_op_microsoft_v0_delta_request({ input: {}, page: NONE }, ["a"
     AND fn::connect_op_microsoft_v0_delta_response({ response: { status: 200, headers: {}, body: { "@odata.deltaLink": "https://graph.microsoft.com/v1.0/a" } }, language: "fr" }, []).data == { output: { items: [], cursor: "https://graph.microsoft.com/v1.0/a" } }
     AND fn::connect_op_microsoft_v0_delta_response({ response: { status: 401, headers: {}, body: {} }, language: "fr" }, []).error.code == "CONNECT_REMOTE_AUTH_FAILED"
     AND fn::connect_op_microsoft_v0_compact({ a: 1, b: NONE, c: NULL }) == { a: 1 };
+
+-- test: adresse gardée d'une lecture delta : chaque opération n'accepte que sa collection, aux formes documentées par Microsoft ; toute autre collection, sortie de chemin, version bêta ou autre hôte est refusée
+-- en tant que: runner
+{
+    LET $base = "https://graph.microsoft.com/v1.0/";
+    LET $kept = {
+        application_delta: ["applications/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        calendar_delta: ["me/calendars/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        calendar_event_changes: ["me/calendarView/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        channel_message_delta: ["teams/fbe2/channels/19:4a95@thread.skype/messages/delta?$deltatoken=R0usmcMDNGg0J1E", "teams('fbe2')/channels('19%3A4a95%40thread.skype')/messages/microsoft.graph.delta()?$deltatoken=R0usmcMDNGg0J1E"],
+        channel_message_reply_delta: ["teams/fbe2/channels/19:4a95@thread.skype/messages/1616/replies/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        chat_message_delta: ["chats/19:8ea0@unq.gbl.spaces/messages/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        contact_delta: ["contacts/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        contact_folder_delta: ["me/contactfolders/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        device_delta: ["devices/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        directory_object_delta: ["directoryObjects/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        drive_item_changes: ["me/drive/root/delta?token=t3", "drives/b!x-1/root/delta?token=t1"],
+        drive_item_delta: ["me/drive/root/delta(token='MzslMjM0OyUy')", "me/drive/delta(token=1230919asd190410jlka)", "me/drive/root/delta?(token='1230919asd')", "drives/b!x-1/root/delta(token='a')", "drives/b!x-1/items/01AB/delta?token=a"],
+        event_delta: ["me/calendarView/delta?$deltatoken=R0usmcMDNGg0J1E", "me/events/delta()?$deltatoken=R0usmcMDNGg0J1E"],
+        group_delta: ["groups/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        list_item_delta: ["sites/contoso.sharepoint.com,2C71-1,2D22-2/lists/22e0/items/delta?token=1230919asd"],
+        list_task_delta: ["me/todo/lists/gDbc8U7HGwADDZocJgAAAA==/tasks/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        mail_folder_child_folder_delta: ["me/mailFolders/AAMkAGVm_x-1AAA=/childFolders/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        mail_folder_delta: ["me/mailFolders/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        mail_message_changes: ["me/mailFolders/inbox/messages/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        me_contact_delta: ["me/contactfolders/AAMk=/contacts/delta?$deltatoken=R0usmcMDNGg0J1E", "me/contacts/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        message_delta: ["me/mailfolders('AQMkADNkNAAAgEMAAAA')/messages/delta?$deltatoken=R0usmcMDNGg0J1E", "me/mailFolders/AAMkAGVm_x-1AAA=/messages/delta?$deltatoken=R0usmcMDNGg0J1E", "users/5ed12dd6/messages/delta()?$deltatoken=R0usmcMDNGg0J1E"],
+        oauth2_permission_grant_delta: ["oauth2permissiongrants/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        primary_channel_message_delta: ["teams/fbe2/primaryChannel/messages/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        primary_channel_message_reply_delta: ["teams/fbe2/primaryChannel/messages/1616/replies/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        service_principal_delta: ["servicePrincipals/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        site_delta: ["sites/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        todo_list_delta: ["me/todo/lists/delta?$deltatoken=R0usmcMDNGg0J1E"],
+        user_delta: ["users/delta?$deltatoken=R0usmcMDNGg0J1E"]
+    };
+    LET $strays = [
+        "me/messages", "me/messages?x=/users/delta", "me/messages#/users/delta", "users", "users/../me/messages/delta", "users/%2e%2e/me/messages/delta",
+        "users/a%2F..%2Fme/messages/delta", "me\\messages/delta", "users/delta/../../me/messages", "users/delta(token='a')/messages", "users/delta/x", "xusers/delta", "me/onenote/pages/delta"
+    ];
+    LET $names = object::keys($kept);
+    LET $delta = array::filter(fn::test_connector_microsoft().operations, |$o| $o.pagination.resume IS NOT NONE OR $o.id IN ["mail_message_changes", "drive_item_changes", "calendar_event_changes"]);
+    LET $patterns = object::from_entries(array::map($delta, |$o| [$o.id, array::find($o.input.fields.cursor.pipeline, |$s| $s.rule = "regex").options.pattern]));
+    LET $accepts = |$name: string, $address: string| string::matches((IF $name = "calendar_event_changes" { "2026-12-01T00:00:00Z|" } ELSE { "" }) + $address, $patterns[$name]);
+    LET $shared = [["message_delta", "mail_message_changes"], ["drive_item_delta", "drive_item_changes"], ["event_delta", "calendar_event_changes"]];
+    RETURN array::sort($names) == array::sort($delta.id) AND array::len($delta) = 28
+        AND array::all(object::entries($kept), |$e| array::all($e[1], |$path| $accepts($e[0], $base + $path)))
+        AND array::all($names, |$name| array::all($strays, |$path| !$accepts($name, $base + $path))
+            AND !$accepts($name, "https://graph.microsoft.com/beta/" + $kept[$name][0])
+            AND !$accepts($name, "https://ailleurs.test/v1.0/" + $kept[$name][0])
+            AND array::all(object::entries($kept), |$e| $e[0] = $name OR array::any($shared, |$pair| $name IN $pair AND $e[0] IN $pair)
+                OR array::all($e[1], |$path| !$accepts($name, $base + $path))));
+};

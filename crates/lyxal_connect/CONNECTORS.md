@@ -273,7 +273,10 @@ Options de la pagination (lot F1) :
   avec chaque page suivante ; les paramètres de requête sont ceux de l'adresse rendue.
 * **`resume`** (`next_url`, lot F6) : liaison d'une entrée facultative qui porte l'adresse gardée
   d'une lecture précédente (`@odata.deltaLink` de Graph) : appelée telle quelle à la place de la
-  première page, son hôte contrôlé comme celui d'une page suivante. La rendre par `output.keep` ;
+  première page, son hôte contrôlé comme celui d'une page suivante. L'entrée porte une règle `regex`
+  entière (`^https://…$`, sans alternative hors d'un groupe), liée à la collection de l'opération :
+  sans elle, l'appelant ferait lire toute page du service avec le jeton ; `ConnectorPackage` refuse
+  le paquet sinon. La rendre par `output.keep` ;
 * **Adresse suivante relative** (`next_url`, `link_header`) : un chemin absolu (`/v3/…?after=…`,
   Bridge) est rendu tel quel à l'appelant, puis rendu complet par Rust sur l'hôte de l'adresse
   de base (celle de l'opération si elle déclare `http.base_url`) — jamais un autre hôte, un
@@ -1266,7 +1269,7 @@ l'éditeur) est écrite en commentaire. Un réglage jamais rencontré arrête la
 | `[output] keep`, `empty_lists`, `[output.headers.<opération>]` | `output.keep`, `output.empty` (toujours pour Google Discovery), `output.headers` |
 | `[errors] partial` | propriétés de réponse qui disent un refus partiel |
 | `[redirect]` | `operations` et `suffixes` (`http.redirect`) |
-| `[pagination.resume]` | `path`, `input`, `pattern`, `keep` : reprise d'une lecture delta |
+| `[pagination.resume]` | `path`, `input`, `keep` : reprise d'une lecture delta ; le motif de l'adresse est tiré du chemin de chaque opération (littéraux sans casse, identifiants `/x` ou `('x')`), jamais écrit à la main. `namespace` : espace de noms facultatif devant la fonction ; `aliases` : autres formes du premier segment (`me` → `users/{id}`) ; `[pagination.resume.paths]` : autres chemins documentés d'une opération |
 
 Sans réglage : `scopes_any` (§4) est écrit pour Google Discovery et pour une table des permissions
 (`[permissions]`), qui disent chacune que l'une des portées suffit ; un objet dont la seule propriété est `@odata.type` (type de base) est borné par

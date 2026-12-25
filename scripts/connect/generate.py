@@ -3762,10 +3762,12 @@ class Generator:
         if self.redirects and not (set(self.redirects) == {"operations", "suffixes"} and names(self.redirects["operations"]) and names(self.redirects["suffixes"])):
             raise GenerateError("[redirect] : { operations = [...], suffixes = [...] } attendu")
         self.resume = (self.settings.get("pagination") or {}).get("resume") or {}
-        if self.resume and not (set(self.resume) == {"path", "input", "pattern", "keep"} and is_snake(self.resume["input"]) and texts(self.resume["keep"])):
-            raise GenerateError("[pagination.resume] : { path (expression sur tout le chemin), input, pattern, keep = { <clé> = <pointeur> } } attendu")
-        if self.resume:
-            self.checked_patterns({self.resume["input"]: self.resume["pattern"]}, "[pagination.resume] pattern")
+        if self.resume and not (
+                {"path", "input", "keep"} <= set(self.resume) <= {"path", "input", "keep", "namespace", "aliases", "paths"}
+                and is_snake(self.resume["input"]) and texts(self.resume["keep"]) and isinstance(self.resume.get("namespace", ""), str)
+                and all(names(v) for key in ("aliases", "paths") for v in self.resume.get(key, {}).values())):
+            raise GenerateError("[pagination.resume] : { path (expression sur tout le chemin), input, keep = { <clé> = <pointeur> }, namespace, "
+                                "aliases = { <premier segment> = [<chemins>] }, paths = { \"<chemin>\" = [<chemins>] } } attendu")
 
     def check_extras(self) -> None:
         """Réglages du lot F6 jamais rencontrés : la génération s'arrête (réglage périmé)."""
@@ -3775,6 +3777,7 @@ class Generator:
             "[[inputs.headers]]": [f"{o['header']} {o['operations']}" for o in self.header_inputs], "[output] keep": self.keep_names,
             "[output.headers]": self.response_headers, "[errors] partial": self.partial_names, "[redirect]": self.redirects.get("operations", []),
             "[pagination.resume]": [self.resume["path"]] if self.resume else [],
+            "[pagination.resume.aliases]": self.resume.get("aliases", {}), "[pagination.resume.paths]": self.resume.get("paths", {}),
         }
         for section, entries in configured.items():
             unused = sorted(set(entries) - {key for used, key in self.extras_used if used == section})
@@ -3932,6 +3935,37 @@ class Generator:
     def resumes(self, operation: Operation) -> bool:
         return bool(self.resume) and re.fullmatch(self.resume["path"], operation.path) is not None
 
+    def resume_pattern(self, operation: Operation) -> str:
+        """Motif de l'adresse gardée d'une lecture « delta », lié à la collection de l'opération :
+        son chemin (littéraux sans casse, identifiants en `/x` ou `('x')`), ses variantes déclarées
+        (`paths`, `aliases` du premier segment), la fonction puis une chaîne de requête seulement.
+        Un identifiant n'est fait que de caractères permis : ni `..`, ni `%2e`, ni `%2f`, ni `\\`."""
+        identifier = r"[a-z0-9_-](?:[a-z0-9_.,:=@!+$~-]|%(?:2[17bc]|3[ad]|40))*"
+        collection, _, function = operation.path.strip("/").rpartition("/")
+        extra = self.resume.get("paths", {}).get(operation.path, [])
+        if extra:
+            self.extras_used.add(("[pagination.resume.paths]", operation.path))
+        found = [collection, *(path.strip("/") for path in extra)]
+        for path in list(found):
+            head, _, rest = path.partition("/")
+            if head in self.resume.get("aliases", {}):
+                self.extras_used.add(("[pagination.resume.aliases]", head))
+                found += [f"{other}/{rest}" for other in self.resume["aliases"][head]]
+        shapes = []
+        for path in found:
+            shape = ""
+            for segment in path.split("/"):
+                if segment.startswith("{"):
+                    shape += rf"(?:/{identifier}|\('{identifier}'\))"
+                else:
+                    shape += ("/" if shape else "") + segment.replace(".", r"\.")
+            shapes.append(shape)
+        base = self.base.rstrip("/").replace(".", r"\.")
+        space = self.resume.get("namespace")
+        named = (f"(?:{space}.)?".replace(".", r"\.") if space else "") + function.removesuffix("()")
+        pattern = rf"^{base}/(?i:(?:{'|'.join(shapes)})/{named})(?:\([^/?#\\\s]*\))?(?:\?[^#\\\s]*)?$"
+        return self.checked_patterns({operation.path: pattern}, "[pagination.resume]")[operation.path]
+
     def add_resume(self, name: str, operation: Operation, pagination: dict | None, fields: dict) -> None:
         """Lecture « delta » : adresse de la dernière lecture (`cursor`) appelée telle quelle à la
         place de la première page (`pagination.resume`)."""
@@ -3941,7 +3975,7 @@ class Generator:
         if not pagination or pagination.get("style") != "next_url" or field in fields:
             raise GenerateError(f"[pagination.resume] {name} : liste suivie par next_url et entrée {field} libre attendues")
         fields[field] = {"pipeline": [{"rule": "required_string", "options": {"min_length": 1, "max_length": 8192}},
-                                      {"rule": "regex", "options": {"pattern": self.resume["pattern"]}}]}
+                                      {"rule": "regex", "options": {"pattern": self.resume_pattern(operation)}}]}
         pagination["resume"] = f"input.{field}"
         self.extras_used.add(("[pagination.resume]", self.resume["path"]))
 
