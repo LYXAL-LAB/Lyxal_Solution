@@ -20,6 +20,7 @@
 
 mod analysis;
 mod chars;
+pub mod classifier;
 mod context;
 pub mod expr;
 mod html;
@@ -84,6 +85,12 @@ impl<'x> Analysis<'x> {
     /// Questions DNS à poser (sans doublon, [`MAX_QUESTIONS`] au plus).
     pub fn questions(&self) -> &[Question] {
         &self.ctx.pending.questions
+    }
+
+    /// Jetons du message pour le classifieur (sous-lot 11d), lus après le temps 1 ; `None` quand
+    /// l'échéance est passée : message partiellement lu, jugé sans classifieur.
+    pub fn tokens(&self) -> Option<classifier::MessageTokens> {
+        (!self.ctx.timed_out).then(|| classifier::MessageTokens::collect(&self.ctx))
     }
 
     /// Temps 3 : applique les réponses (dans l'ordre de [`Analysis::questions`] ; une réponse
