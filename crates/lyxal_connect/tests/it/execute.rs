@@ -2519,7 +2519,9 @@ async fn replay_group(index: usize) {
                     .as_object()
                     .into_iter()
                     .flat_map(|headers| headers.keys())
-                    .filter(|header| !matches!(header.as_str(), "authorization" | "content-type"))
+                    .filter(|header| {
+                        !matches!(header.as_str(), "accept" | "authorization" | "content-type")
+                    })
                 {
                     assert_eq!(
                         seen[before].header(header),

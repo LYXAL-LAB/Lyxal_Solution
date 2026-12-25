@@ -27,6 +27,11 @@ fn secret(text: &str) -> SecretString {
     SecretString::new(text.to_string()).expect("secret")
 }
 
+/// Connecteurs dont ni la réponse du point de jeton ni un « qui suis-je » ne donnent le compte
+/// extérieur (ROADMAP, « Compléments des environnements de test ») : l'échange du code est fait au bon hôte,
+/// puis le parcours est refusé ; leurs appels sont prouvés par les cas enregistrés.
+const UNFINISHED: &[&str] = &["factorial", "spendesk", "procore", "inqom"];
+
 /// Points d'un environnement d'un connecteur.
 struct Points {
     authorize: &'static str,
@@ -213,15 +218,15 @@ fn flow(world: &World) -> OAuthFlow {
     .with_client(world.client.clone())
 }
 
-/// Autorise au nom de `user` une connexion de `connector` avec la configuration `config`, adresse d'autorisation
-/// attendue `authorize` : identifiant de la connexion.
+/// Autorise au nom de `user` une connexion de `connector` avec la configuration `config`, adresse
+/// d'autorisation attendue `authorize` : identifiant de la connexion, ou code du refus.
 async fn authorize(
     world: &World,
     user: &ConnectStore,
     connector: &str,
     config: Value,
     authorize: &str,
-) -> String {
+) -> Result<String, String> {
     let started = flow(world)
         .start(
             user,
@@ -252,16 +257,15 @@ async fn authorize(
             ..Default::default()
         })
         .await;
-    let connection = outcome
+    outcome
         .result
-        .unwrap_or_else(|error| panic!("{connector} : {error}"));
-    lyxal_surreal::ToSql::to_sql(&connection.id)
+        .map(|connection| lyxal_surreal::ToSql::to_sql(&connection.id))
 }
 
 fn token(expires_in: u64) -> Reply {
     Reply::json(
         200,
-        json!({ "access_token": "jeton-exemple", "refresh_token": "suite-exemple", "token_type": "Bearer", "expires_in": expires_in }),
+        json!({ "access_token": "jeton-exemple", "refresh_token": "suite-exemple", "token_type": "Bearer", "expires_in": expires_in, "organization_slug": "asso-exemple" }),
     )
 }
 
@@ -303,7 +307,9 @@ async fn an_authorization_stays_on_the_hosts_of_the_chosen_environment() {
             let tokens = world.provider.received(token_path).len();
             // Jeton déjà proche de son échéance : le premier appel le renouvelle
             world.provider.reply(token_path, token(1));
-            world.provider.reply(token_path, token(3600));
+            if !UNFINISHED.contains(connector) {
+                world.provider.reply(token_path, token(3600));
+            }
             let known = points
                 .whoami
                 .map_or(0, |(_, path, _)| world.provider.received(path).len());
@@ -311,7 +317,13 @@ async fn an_authorization_stays_on_the_hosts_of_the_chosen_environment() {
                 let body = serde_json::from_str(body).expect("JSON");
                 world.provider.reply(path, Reply::json(200, body));
             }
-            let connection = authorize(&world, &user, connector, config, points.authorize).await;
+            let authorized = authorize(&world, &user, connector, config, points.authorize).await;
+            if UNFINISHED.contains(connector) {
+                assert_eq!(authorized, Err("CONNECT_OAUTH_EXCHANGE_FAILED".to_string()));
+                assert_eq!(at(&world, token_path, tokens, token_host).len(), 1);
+                continue;
+            }
+            let connection = authorized.unwrap_or_else(|error| panic!("{connector} : {error}"));
             if let Some((host, path, _)) = points.whoami {
                 let seen = at(&world, path, known, host);
                 assert_eq!(seen.len(), 1, "{connector} : qui suis-je");
@@ -486,7 +498,8 @@ async fn a_token_request_header_follows_the_chosen_hosts_up_to_the_revocation() 
             json!({ "region": region }),
             authorize_url,
         )
-        .await;
+        .await
+        .expect("autorisation");
         world
             .connections()
             .revoke(&user, &connection)

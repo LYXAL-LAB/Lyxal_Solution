@@ -145,6 +145,11 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 
 ## Compléments des environnements de test
 
+* **Autorisation d'une personne impossible chez six connecteurs** : `factorial`, `spendesk`, `procore`,
+  `inqom`, `sumup` et `swan` offrent `oauth2_code` sans déclarer d'où vient le compte extérieur
+  (`token_fields.account_id`, ou opération « qui suis-je ») : le code est échangé, puis le parcours est
+  refusé (`CONNECT_OAUTH_EXCHANGE_FAILED`). Écrire un « qui suis-je » pour chacun, **avant les essais
+  réels** ; `inqom` n'a aucun autre moyen, les cinq autres se testent par clé ou par application.
 * Une application OAuth par environnement et par portée : l'application la plus ancienne en service d'une
   organisation, sinon de l'installation, sert à toutes ses autorisations. Tester et travailler en même temps
   demande deux organisations ; choisir l'application au début de l'autorisation reste à faire si le besoin
