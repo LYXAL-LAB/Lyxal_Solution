@@ -5,6 +5,10 @@ CTO), avec l'aide de Claude de son côté. Il dit **quoi créer, dans quel ordre
 les accès**. Aucune connaissance technique n'est nécessaire. Les essais eux-mêmes seront faits
 ensuite par Claude, sur ordre du CTO.
 
+**Départ prévu : fin décembre 2026 ou début janvier 2027**, après un rendez-vous avec le CTO (§3.1). La fiche se suffit
+ensuite à elle-même : mots expliqués (§3.2), deux exemples complets (§3.3 et §3.4), données à copier
+(§3.5) et réponses aux blocages (§3.6).
+
 Une ligne faite est cochée dans le tableau de suivi (§9). Prix, durées et pages d'inscription
 relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a toujours raison.
 
@@ -17,10 +21,11 @@ vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 22 n'e
 
 **L'ordre.**
 
-1. Lire les règles de sécurité (§2) et donner à Claude la **phrase de départ** (§3).
+1. Lire les règles de sécurité (§2), faire le **rendez-vous de départ** avec le CTO (§3.1), puis donner
+   à Claude la **phrase de départ** (§3).
 2. **Vague 0** (§4) : coffre à mots de passe, adresse d'essai, domaine, serveur. Tout le reste en dépend.
-3. **Le même jour, demander au CTO** quelles demandes ✉️ de la vague F envoyer : les réponses
-   dépendent des éditeurs, donc on les lance tôt.
+3. **Le même jour, envoyer les demandes ✉️** de la vague F (accord du CTO donné le 25 décembre 2026) :
+   les réponses dépendent des éditeurs, donc on les lance tôt.
 4. **Vague 1** (courrier) et **vague 2** (notifications).
 5. **Vagues B, C, puis D** (§7), dans l'ordre des lignes : les plus utiles sont en haut.
 6. **Vague E** ⏳ : ne rien ouvrir avant l'ordre du CTO, sinon l'essai expire trop tôt.
@@ -39,15 +44,16 @@ du portail Qonto environ 48 h, dossier Fintecture 48 h ouvrées. Les autres dél
 demande une carte bancaire, un justificatif ou un contrat : **s'arrêter**, noter la ligne
 « bloqué » avec la raison dans le suivi, et passer à la suivante.
 
-**Demander l'accord du CTO avant** : tout paiement ou carte bancaire (💶), tout essai limité dans
-le temps (⏳), toute demande à un éditeur (✉️), toute ligne 🛑, tout document officiel (Kbis, pièce
+**Demander l'accord du CTO avant** : tout paiement ou carte bancaire (💶, sauf le domaine 0.4, le
+serveur 0.5 et le stockage 0.8, déjà acceptés), tout essai limité dans le temps (⏳), tout branchement
+sur une ligne 🛑, tout document officiel (Kbis, pièce
 d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 
 | Signe | Sens |
 | :-: | :--- |
 | 💶 | coûte ou peut coûter de l'argent |
 | ⏳ | essai limité dans le temps : seulement sur ordre |
-| ✉️ | accès à demander à l'éditeur |
+| ✉️ | accès à demander à l'éditeur : **à envoyer**, sans rien signer ni payer |
 | 🛑 | notre connecteur ne parle qu'au **vrai** service : ne rien brancher sans accord du CTO |
 | ✔ date | la page a répondu ce jour-là |
 | ◐ date | la page refuse les robots ou n'a pas répondu : à ouvrir soi-même au navigateur |
@@ -62,7 +68,7 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | C — compte gratuit, application à déclarer | apprenti | 20 |
 | D — bac à sable ou compte développeur | apprenti | 15 |
 | E — essai limité ⏳ | apprenti, sur ordre | 20 |
-| F — payant ou accès à demander 💶 ✉️ | CTO d'abord | 16 |
+| F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 16 |
 | **Total** | | **121** |
 
 ---
@@ -98,7 +104,7 @@ Pour cela il faut des **comptes d'essai** chez chaque service. C'est l'objet de 
 5. **Double authentification (2FA) partout** où c'est proposé, avec l'application
    d'authentification du gestionnaire de mots de passe ou de son téléphone ; codes de secours
    rangés dans le gestionnaire.
-6. **Rien de payant sans accord du CTO.** Les lignes marquées 💶 coûtent de l'argent ou
+6. **Rien de payant sans accord du CTO** (domaine, serveur et stockage : déjà acceptés). Les lignes marquées 💶 coûtent de l'argent ou
    démarrent un essai gratuit limité dans le temps : demander d'abord.
 7. **Essais limités dans le temps** (marqués ⏳) : ne pas les démarrer maintenant, ils
    expireraient avant les essais. Les créer seulement quand le CTO le dit.
@@ -130,13 +136,136 @@ gestionnaire de mots de passe.
 > joins. Je ne suis pas spécialiste : guide-moi une ligne à la fois, avec des mots simples, en
 > commençant par la première ligne non cochée du suivi, et dis-moi exactement où cliquer. Ne me
 > demande jamais un mot de passe, une clé, un code reçu ou une capture qui en montre. Avant toute
-> ligne 💶, ⏳, ✉️ ou 🛑, arrête-moi et rappelle-moi de demander l'accord du CTO. Si l'écran ne
+> ligne 💶, ⏳ ou 🛑, arrête-moi et rappelle-moi de demander l'accord du CTO. Si l'écran ne
 > correspond pas à la fiche, dis-le au lieu de deviner. À la fin de chaque ligne, dis-moi quoi
 > ranger dans le coffre, sous quel nom, et quoi cocher dans le suivi. »*
 
 **Comment nommer dans le coffre** : `Lyxal essais — <service> — <nom affiché par le service>`, par
 exemple `Lyxal essais — Stripe — Clé secrète (test)`. Noter aussi la région, le sous-domaine ou le
 numéro de compte quand la ligne le demande : ce ne sont pas des secrets, mais il les faut.
+
+### 3.1 Le rendez-vous de départ avec le CTO
+
+À faire **ensemble, en une fois**, le premier jour. Après ce rendez-vous, tout le reste se fait seul.
+
+| ☐ | Ce que le CTO apporte ou fait | Pourquoi |
+| :-: | :--- | :--- |
+| ☐ | Ouvrir son propre compte Bitwarden, puis accepter l'invitation au coffre partagé (0.1) | le coffre est à deux |
+| ☐ | Choisir le **téléphone** qui recevra les codes par SMS | beaucoup de services envoient un code à l'inscription |
+| ☐ | Entrer **lui-même** le moyen de paiement chez Scaleway et y prouver son identité (0.3) | domaine et serveur, déjà acceptés |
+| ☐ | Choisir le nom du domaine d'essai (0.4) | il ne se change plus ensuite |
+| ☐ | Donner l'**adresse de courrier de l'entreprise** d'où partiront les demandes ✉️ | un éditeur répond mal à une adresse Gmail |
+| ☐ | Ranger dans le coffre la note « Identité de l'entreprise » : raison sociale, SIRET, adresse, site, nom et fonction du signataire | les formulaires la demandent ; ne jamais l'inventer |
+| ☐ | Dire quels appareils sont disponibles : Android, iPhone, Mac, PC | courrier (1.4) et notifications (2.13) |
+| ☐ | Lire les conditions de Spamhaus (1.6) et répondre pour Apple (2.12) | ces deux lignes attendent son accord |
+| ☐ | Convenir de la façon de se joindre et du compte rendu (§3.6) | éviter de rester bloqué |
+
+**Déjà décidé par le CTO le 25 décembre 2026** : le domaine et le serveur sont acceptés, et **toutes les
+demandes d'accès ✉️ sont à envoyer**. Restent soumis à son accord, ligne par ligne : signer un contrat,
+payer autre chose, envoyer un document officiel, brancher un vrai compte 🛑.
+
+### 3.2 Les mots à connaître
+
+| Mot | En clair |
+| :--- | :--- |
+| **API** | la porte par laquelle un logiciel parle à un autre logiciel |
+| **Connecteur** | la pièce de Lyxal qui utilise cette porte pour un service précis |
+| **Clé d'API, jeton, token** | un long mot de passe réservé à un logiciel. Souvent affiché **une seule fois** |
+| **Application, app, intégration, client OAuth** | une fiche qui présente Lyxal au service. Elle donne un identifiant et un secret |
+| **Identifiant client (Client ID)** | le nom de cette fiche. Il n'est pas secret, mais on le range avec le reste |
+| **Secret client (Client Secret)** | son mot de passe |
+| **Adresse de retour (Redirect URI, Callback URL)** | l'adresse de Lyxal où le service renvoie après l'écran « Autoriser » |
+| **Droits, portées, scopes, permissions** | ce que la clé a le droit de faire |
+| **Webhook** | une alerte que le service envoie tout seul à Lyxal |
+| **Bac à sable, sandbox, mode test** | une copie du service avec de fausses données : c'est là qu'on travaille |
+| **Production, live** | le vrai service : on n'y va pas, sauf si la ligne le dit |
+| **2FA, double authentification** | un code demandé en plus du mot de passe |
+| **Codes de secours** | la liste qui permet d'entrer si le téléphone est perdu |
+| **Domaine, DNS, DNSSEC** | un nom sur Internet, l'annuaire qui dit où il mène, et la signature de cet annuaire |
+
+### 3.3 Exemple complet : une ligne avec une simple clé
+
+L'ordre est toujours le même. Exemple avec la ligne B16 (Tally) :
+
+1. **Lire toute la ligne** du tableau, de gauche à droite, avant de cliquer.
+2. **Chercher « Tally » dans le coffre.** S'il y est déjà, ne pas créer un deuxième compte.
+3. Dans Bitwarden, créer une fiche `Lyxal essais — Tally` : l'adresse d'essai comme identifiant, et un
+   mot de passe **généré par Bitwarden**. Enregistrer **avant** de s'inscrire.
+4. Cliquer sur le lien de la ligne et s'inscrire avec ces deux valeurs. Ouvrir le courrier de
+   confirmation dans la boîte d'essai et cliquer dessus.
+5. Refuser les offres payantes et les publicités. Choisir l'offre gratuite.
+6. Activer la double authentification si le service la propose ; ranger les codes de secours.
+7. Trouver la page des clés. Elle s'appelle souvent « API », « Développeurs », « Intégrations » ou
+   « Jetons », dans les réglages. Si elle ne se trouve pas, demander à Claude.
+8. Créer la clé, la nommer `lyxal-essais`, cocher **seulement** les droits de la colonne « Droits ».
+9. **Copier la clé directement dans le coffre**, sous le nom exact de la colonne « À ranger ». Relire
+   le début et la fin pour vérifier que la copie est entière. Alors seulement, fermer la page.
+10. Mettre les données fictives demandées (§3.5).
+11. Cocher la ligne dans le suivi (§9) et passer à la suivante.
+
+### 3.4 Exemple complet : une ligne avec une application
+
+Mêmes étapes 1 à 6, puis (exemple avec la ligne C5, Notion) :
+
+1. Ouvrir la page des applications indiquée dans la ligne et créer une application `Lyxal essais`.
+2. Type ou usage : **privée**, **interne** ou **brouillon**. Ne jamais cliquer sur « Publier » ni sur
+   « Soumettre à validation ».
+3. Adresse de retour : celle du §4, sans espace et sans barre oblique à la fin. Si le serveur n'est pas
+   prêt, mettre l'adresse `localhost` du §4 et noter « adresse de retour à changer » dans le suivi.
+4. Logo, site, politique de confidentialité : laisser vide. Si c'est **obligatoire**, s'arrêter, noter
+   « bloqué : page demandée » et passer à la suite.
+5. Cocher seulement les droits de la ligne.
+6. Copier **l'identifiant et le secret** dans la même fiche du coffre, chacun sous son nom.
+7. Ne pas chercher à « se connecter » à Lyxal : cette étape se fait plus tard, avec Claude côté projet.
+
+### 3.5 Les données fictives, prêtes à copier
+
+Toujours les mêmes partout : on les reconnaît, et on peut les effacer sans crainte.
+
+| Donnée | Valeur à utiliser |
+| :--- | :--- |
+| Personne 1 | Camille Exemple — `camille@example.com` — 06 39 98 00 01 |
+| Personne 2 | Noa Exemple — `noa@example.com` — 06 39 98 00 02 |
+| Personne 3 | Sacha Exemple — `sacha@example.com` — 06 39 98 00 03 |
+| Entreprise cliente | Atelier Exemple — `contact@example.com` — 01 99 00 00 01 |
+| Adresse | 1 rue de l'Essai, 75001 Paris |
+| Produits | Chaise Essai 10 € ; Table Essai 20 € ; Lampe Essai 30 € |
+| Rendez-vous | « Essai Lyxal 1 » et « Essai Lyxal 2 », la semaine suivante, 30 minutes |
+| Tâche, carte, note | « Essai Lyxal 1 », « Essai Lyxal 2 », « Essai Lyxal 3 » |
+| Personne qui doit **vraiment** recevoir un message | la boîte d'essai avec un ajout : `<nom de la boîte>+camille@gmail.com` arrive dans la même boîte |
+| Carte bancaire de test | seulement sur Stripe **en mode test** : `4242 4242 4242 4242`, date future, 3 chiffres au choix |
+
+* Les adresses en `example.com` n'appartiennent à personne : aucun courrier n'arrivera chez quelqu'un.
+* Les numéros en `06 39 98` et `01 99 00` sont réservés à la fiction par l'Arcep : personne ne décrochera.
+* **Ne jamais inventer** un SIRET, un IBAN, un numéro de TVA ou de sécurité sociale : un numéro au
+  hasard peut être celui de quelqu'un. Si un champ de ce type est obligatoire, s'arrêter et demander.
+
+### 3.6 Quand ça ne se passe pas comme prévu
+
+| Ce qui arrive | Quoi faire |
+| :--- | :--- |
+| Le service refuse une adresse Gmail | noter « bloqué : adresse professionnelle exigée » et passer à la suite ; le CTO dira quelle adresse prendre |
+| Une carte bancaire est demandée | s'arrêter, ne rien entrer, noter « bloqué : carte demandée » |
+| Un essai gratuit démarre tout seul | noter la date de fin dans le suivi, chercher « rester en gratuit » ; ne rien payer |
+| Le nom de l'entreprise est demandé | prendre la note « Identité de l'entreprise » du coffre, sans rien inventer |
+| Un Kbis, un RIB ou une pièce d'identité est demandé | s'arrêter et demander au CTO |
+| Un commercial appelle ou écrit | répondre : *« Merci, nous faisons des essais techniques. Je transmets à mon responsable. »* Ne prendre aucun engagement |
+| Le code par SMS n'arrive pas | attendre 5 minutes, redemander **une** fois, puis passer à la suite |
+| Le compte est bloqué ou « en vérification » | ne pas en créer un autre ; noter la date et attendre |
+| La clé a disparu avant d'être copiée | la supprimer chez le service et en créer une nouvelle |
+| La clé a été collée au mauvais endroit | même chose, et prévenir le CTO |
+| L'écran ne ressemble pas à la fiche | décrire l'écran à Claude avec des mots, **sans capture montrant une clé** ; l'écran a raison |
+| Le service n'existe qu'en anglais | utiliser la traduction du navigateur, **sauf** sur la page qui affiche une clé |
+| Le lien ne marche plus | chercher le nom du service, vérifier l'adresse du site officiel, noter le nouveau lien en remarque |
+| Une ligne prend plus de 30 minutes | la noter « à reprendre » et passer à la suivante |
+
+**Compte rendu à envoyer au CTO en fin de journée** (jamais de mot de passe ni de clé) :
+
+> *Lignes finies : … — Lignes bloquées et pourquoi : … — Demandes ✉️ envoyées : … — Réponses reçues : … —
+> J'ai besoin de ton accord pour : … — Demain je fais : …*
+
+**Une ligne est finie quand** le compte s'ouvre, la 2FA est active si elle existe, tout ce que demande la
+colonne « À ranger » est dans le coffre, les données fictives sont en place, et le suivi est coché.
 
 ---
 
@@ -385,7 +514,9 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 
 ### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (16)
 
-**Le CTO choisit d'abord.** Pour les lignes 🛑, l'éditeur a parfois un bac à sable, mais **notre
+**Les demandes ✉️ sont toutes à envoyer dès le premier jour** (accord du CTO du 25 décembre 2026), depuis
+l'adresse de l'entreprise. Noter la date d'envoi puis la réponse dans le suivi, et transmettre toute
+proposition de prix ou de contrat au CTO **sans l'accepter**. Pour les lignes 🛑, l'éditeur a parfois un bac à sable, mais **notre
 connecteur ne sait aujourd'hui parler qu'au vrai service** : le brancher toucherait de vraies données,
 de vrais clients ou de l'argent. Deux chemins, au choix du CTO : attendre que Claude ajoute le bac à
 sable au connecteur (recommandé), ou autoriser un essai **en lecture seule** sur un compte réel.
@@ -410,7 +541,7 @@ Demander les accès de bac à sable reste utile dès maintenant.
 | F15 | **Taleez (recrutement)** `taleez` | Demander un accès d'essai à [Taleez](https://taleez.com/) | `Clé secrète` d'API | offres et candidats en lecture et écriture | 1 offre non publiée, 2 candidats fictifs | non | ✉️ prix non affiché | ✔ 25/12/2026 |
 | F16 | **iAdvize** `iadvize` | Demander un accès d'essai à [iAdvize](https://www.iadvize.com/fr/demo) | adresse et mot de passe d'un **utilisateur réservé aux essais** | utilisateur administrateur | 1 projet d'essai, 1 conversation | non | ✉️ 💶 sur contrat | ✔ 25/12/2026 ; à vérifier : existence d'un accès d'essai |
 
-**Modèle de demande ✉️** (à relire par le CTO avant l'envoi, sans joindre de document) : *« Bonjour,
+**Modèle de demande ✉️** (sans joindre de document ; relance unique après 7 jours sans réponse) : *« Bonjour,
 nous développons un logiciel de gestion et souhaitons tester la connexion à votre API avec des
 données fictives. Proposez-vous un compte de démonstration ou un bac à sable, à quelles conditions et
 à quel prix ? Merci. »*
@@ -725,26 +856,26 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E19 BambooHR `bamboohr` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 | E20 SurveyMonkey `surveymonkey` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 
-### Vague F — 💶 ✉️ accord du CTO
+### Vague F — 💶 ✉️ demandes à envoyer
 
 | N° | Fait | Date | Rangé dans le gestionnaire | 2FA activée | Données fictives | Remarque (sans secret) |
 | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
-| F1 PayFit `payfit` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F2 Qonto `qonto` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F3 Urssaf — Tiers de prestation (avance immédiate) `urssaf_tiers_prestation` | ☐ | | ☐ | ☐ | — | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F4 Lucca `lucca` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F5 Factorial `factorial` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F6 Spendesk `spendesk` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F7 HelloAsso `helloasso` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F8 QuickBooks `quickbooks` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F9 Procore `procore` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F10 Inqom `inqom` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F11 Fintecture (paiement par virement) `fintecture` | ☐ | | ☐ | ☐ | — | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F12 Alma (paiement en plusieurs fois) `alma` | ☐ | | ☐ | ☐ | — | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F13 Ankorstore `ankorstore` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F14 Weezevent (billetterie) `weezevent` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F15 Taleez (recrutement) `taleez` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
-| F16 iAdvize `iadvize` | ☐ | | ☐ | ☐ | ☐ | accord du CTO : ☐ ; demande envoyée le … / réponse le … |
+| F1 PayFit `payfit` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F2 Qonto `qonto` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F3 Urssaf — Tiers de prestation (avance immédiate) `urssaf_tiers_prestation` | ☐ | | ☐ | ☐ | — | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F4 Lucca `lucca` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F5 Factorial `factorial` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F6 Spendesk `spendesk` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F7 HelloAsso `helloasso` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F8 QuickBooks `quickbooks` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F9 Procore `procore` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F10 Inqom `inqom` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F11 Fintecture (paiement par virement) `fintecture` | ☐ | | ☐ | ☐ | — | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F12 Alma (paiement en plusieurs fois) `alma` | ☐ | | ☐ | ☐ | — | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F13 Ankorstore `ankorstore` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F14 Weezevent (billetterie) `weezevent` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F15 Taleez (recrutement) `taleez` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
+| F16 iAdvize `iadvize` | ☐ | | ☐ | ☐ | ☐ | demande envoyée le … / réponse le … ; accord du CTO pour payer ou brancher : ☐ |
 
 ---
 
