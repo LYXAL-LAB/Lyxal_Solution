@@ -25,6 +25,7 @@
 //! Rien n'est journalisé d'un message : nombres d'échantillons et codes d'erreur seulement.
 
 use std::collections::{BTreeMap, VecDeque};
+use std::net::IpAddr;
 use std::sync::atomic::{AtomicI64, AtomicU32, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -35,16 +36,18 @@ use lyxal_mail_proto::spam::classifier::{
     epochs, MessageFeatures, MessageTokens, Trainer, TrainingSample,
 };
 use lyxal_mail_proto::spam::{DmarcResult, MessageTexts, RuleSet, SpamInput, TextLimits};
+use lyxal_storage::models::ObjectState;
 use lyxal_surreal::ToSql;
 use tokio_util::sync::CancellationToken;
 
 use super::model::{blocking, lost, model_bits, FeatureKey, LoadedModel, ModelCache, SpamLearning};
-use super::{unix_now, SpamMetrics, SpamSettings};
+use super::reputation::{Checks, Origin};
+use super::{unix_now, SpamMetrics, SpamSettings, NO_ACCOUNT};
 use crate::auth::{read_results, MessageHeaders};
 use crate::error::{MailError, MailResult};
 use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{
-    MailBytes, MailRecordId, SpamClaimedSample, SpamLabel, SpamModelClaimParams,
+    MailBytes, MailRecordId, SpamClaimedSample, SpamIdentity, SpamLabel, SpamModelClaimParams,
     SpamModelCommitParams, SpamModelLease, SpamRetrainDueParams, SpamSampleClaimParams,
     SpamSamplePageParams, SpamSampleRecordItem, SpamSampleRecordParams, SpamTrainKind,
 };
@@ -52,6 +55,10 @@ use crate::net::{MemoryBudget, MemoryClass};
 
 /// Bail des échantillons d'un lot et du modèle, en secondes.
 const LEASE_SECONDS: i64 = 900;
+/// Une clé annoncée sans fichier depuis ce délai (secondes) est oubliée : deux baux passés, son
+/// écriture n'a pas abouti, et un écrivain attardé supprime lui-même le fichier d'une version
+/// refusée. Court, pour qu'une panne du stockage ne remplisse pas le journal (64 clés).
+const ABANDONED_AFTER: i64 = 2 * LEASE_SECONDS;
 /// Échantillons rejoués au plus pour équilibrer un lot.
 pub const MAX_REPLAY: usize = 1_024;
 /// Échantillons d'une étiquette repris au plus par un réentraînement complet (les plus récents).
@@ -89,7 +96,7 @@ pub struct RetrainReport {
     pub retrained: usize,
     /// Échantillons repris.
     pub samples: usize,
-    /// Fichiers de versions remplacées supprimés.
+    /// Fichiers de versions remplacées, ou jamais validées, supprimés.
     pub files_removed: usize,
     /// Organisations en échec (reprises au passage suivant).
     pub failed: usize,
@@ -121,8 +128,9 @@ struct Prepared {
     account: u64,
     spam: bool,
     features: MessageFeatures,
-    /// Traits calculés par ce lot, à ranger avec l'échantillon.
-    fresh: bool,
+    /// Contenu lu par ce lot : traits et identités de réputation à ranger avec l'échantillon ;
+    /// absent : déjà rangés.
+    fresh: Option<Vec<SpamIdentity>>,
 }
 
 impl Prepared {
@@ -137,7 +145,7 @@ impl Prepared {
 
 /// Lecture d'un contenu.
 enum Read {
-    Features(MessageFeatures),
+    Message(MessageFeatures, Vec<SpamIdentity>),
     /// Illisible, effacé ou trop grand : rien à en apprendre.
     Nothing,
     /// Panne : à relire plus tard.
@@ -263,11 +271,17 @@ impl SpamTrainer {
     }
 
     /// Bail du modèle ; `None` : tenu par un autre nœud.
-    async fn claim(&self, tenant: &MailRecordId) -> MailResult<Option<Lease>> {
+    /// `writing` : clé du fichier que le nœud va écrire, annoncée avec le renouvellement.
+    async fn claim(
+        &self,
+        tenant: &MailRecordId,
+        writing: Option<&str>,
+    ) -> MailResult<Option<Lease>> {
         let claim = SpamModelClaimParams {
             tenant: tenant.to_sql(),
             node: self.inner.learning.node.clone(),
             lease_seconds: Some(LEASE_SECONDS),
+            writing: writing.map(str::to_string),
         };
         let system = self.inner.learning.ingest.system();
         let attempt = || CONFLICT_REPLAY.run(|| system.spam_model_claim(claim.clone()));
@@ -304,7 +318,7 @@ impl SpamTrainer {
         samples: Vec<SpamClaimedSample>,
         generation: i64,
     ) -> MailResult<usize> {
-        let Some(mut lease) = self.claim(tenant).await? else {
+        let Some(mut lease) = self.claim(tenant, None).await? else {
             return Ok(0);
         };
         let done = self.train_leased(&mut lease, samples, generation).await;
@@ -385,29 +399,30 @@ impl SpamTrainer {
                     .features
                     .as_ref()
                     .and_then(|bytes| MessageFeatures::from_bytes(bytes));
-                let (read, fresh) = match stored {
-                    Some(features) => (Read::Features(features), false),
-                    None => (self.read(key, &sample).await?, true),
+                let read = match stored {
+                    Some(features) => Ok(features),
+                    None => Err(self.read(key, &sample).await?),
                 };
-                Ok::<_, MailError>((sample, read, fresh))
+                Ok::<_, MailError>((sample, read))
             })
             .buffered(READERS);
         while let Some(result) = results.next().await {
-            let (sample, read, fresh) = result?;
-            let features = match read {
-                Read::Features(features) => features,
-                Read::Nothing => {
+            let (sample, read) = result?;
+            let (features, fresh) = match read {
+                Ok(features) => (features, None),
+                Err(Read::Message(features, identities)) => (features, Some(identities)),
+                Err(Read::Nothing) => {
                     metrics.learning("samples_unreadable", 1);
-                    MessageFeatures::default()
+                    (MessageFeatures::default(), Some(Vec::new()))
                 }
-                Read::Later => {
+                Err(Read::Later) => {
                     metrics.learning("samples_postponed", 1);
                     continue;
                 }
             };
             kept += features.len() * 12;
             batch.push(Prepared {
-                account: key.account(&sample.account.to_sql())?,
+                account: account_trait(key, sample.account.as_ref())?,
                 sample: sample.sample,
                 spam: sample.label == SpamLabel::Spam,
                 features,
@@ -455,15 +470,21 @@ impl SpamTrainer {
         let rules = inner.rules.clone();
         let limits = inner.settings.text_limits();
         let domain = sample.domain.clone();
+        let account = sample.account.as_ref().map(ToSql::to_sql);
         let key = key.clone();
-        let features = blocking(move || {
+        blocking(move || {
             let _memory = memory;
-            read_tokens(&rules, &raw, domain.as_deref(), limits)
-                .map(|tokens| key.features(&tokens))
-                .transpose()
+            let Some((tokens, origin)) = read_message(&rules, &raw, domain.as_deref(), limits)
+            else {
+                return Ok(Read::Nothing);
+            };
+            let identities = match (origin, account) {
+                (Some(origin), Some(account)) => origin.identities(&key, &account)?,
+                _ => Vec::new(),
+            };
+            Ok(Read::Message(key.features(&tokens)?, identities))
         })
-        .await??;
-        Ok(features.map_or(Read::Nothing, Read::Features))
+        .await?
     }
 
     /// Échantillons déjà appris, les plus récents, de l'étiquette qui manque au lot.
@@ -555,20 +576,23 @@ impl SpamTrainer {
                 trainer
             })
             .await?;
-            // Bail renouvelé (même nœud, même génération) ; perdu : tout est abandonné
-            match self.claim(&lease.tenant).await? {
-                Some(renewed) if renewed.generation == lease.generation => {}
-                _ => {
-                    return Err(MailError::Unavailable(
-                        "bail du modèle anti-spam perdu".into(),
-                    ))
-                }
-            }
+            self.renew(lease, None).await?;
         }
         Ok((trainer, samples))
     }
 
-    /// Écrit une version : fichier chiffré puis `fn::mail_spam_model_commit` sous le bail ; un
+    /// Bail renouvelé (même nœud, même génération), en annonçant `writing` ; perdu : tout est
+    /// abandonné.
+    async fn renew(&self, lease: &Lease, writing: Option<&str>) -> MailResult<()> {
+        match self.claim(&lease.tenant, writing).await? {
+            Some(renewed) if renewed.generation == lease.generation => Ok(()),
+            _ => Err(MailError::Unavailable(
+                "bail du modèle anti-spam perdu".into(),
+            )),
+        }
+    }
+
+    /// Écrit une version : clé annoncée sous le bail, fichier chiffré, puis `fn::mail_spam_model_commit` sous le bail ; un
     /// refus supprime le fichier. Le nœud garde aussitôt les poids.
     async fn commit(
         &self,
@@ -581,10 +605,13 @@ impl SpamTrainer {
         let bits = trainer.bits();
         let (bytes, classifier) =
             blocking(move || (trainer.to_bytes(), trainer.classifier())).await?;
+        // Annoncée avant l'écriture : un arrêt brutal laisse de quoi retrouver le fichier (J50)
+        let file = crate::ingest::MailIngest::model_key();
+        self.renew(lease, Some(&file)).await?;
         let object = inner
             .learning
             .ingest
-            .write_model(&lease.tenant, Bytes::from(bytes))
+            .write_model(&lease.tenant, &file, Bytes::from(bytes))
             .await?;
         let params = SpamModelCommitParams {
             tenant: lease.tenant.to_sql(),
@@ -595,6 +622,7 @@ impl SpamTrainer {
             kind: Some(kind),
             relabeled_at: lease.stored.relabeled_at,
             cleared: Vec::new(),
+            abandoned: Vec::new(),
             release: false,
         };
         let written = CONFLICT_REPLAY
@@ -641,8 +669,9 @@ impl SpamTrainer {
                         sample: sample.sample.to_sql(),
                         features: sample
                             .fresh
+                            .is_some()
                             .then(|| MailBytes::from(sample.features.to_bytes())),
-                        reputation: None,
+                        reputation: sample.fresh.clone(),
                     })
                     .collect(),
             };
@@ -663,8 +692,8 @@ impl SpamTrainer {
     }
 
     /// Supprime les fichiers des versions déjà remplacées **avant** ce bail (celui que ce bail
-    /// remplace sert encore une fois à un nœud en train de le lire), puis rend le bail. Rend le
-    /// nombre de fichiers supprimés.
+    /// remplace sert encore une fois à un nœud en train de le lire) et ceux qu'un bail précédent
+    /// a écrits sans les valider, puis rend le bail. Rend le nombre de fichiers supprimés.
     async fn release(&self, lease: &Lease) -> MailResult<usize> {
         let inner = &self.inner;
         let mut cleared = Vec::new();
@@ -686,7 +715,8 @@ impl SpamTrainer {
                 }
             }
         }
-        let removed = cleared.len();
+        let (abandoned, unreferenced) = self.sweep(lease).await;
+        let removed = cleared.len() + unreferenced;
         let params = SpamModelCommitParams {
             tenant: lease.tenant.to_sql(),
             node: inner.learning.node.clone(),
@@ -696,6 +726,7 @@ impl SpamTrainer {
             kind: None,
             relabeled_at: None,
             cleared,
+            abandoned,
             release: true,
         };
         CONFLICT_REPLAY
@@ -709,6 +740,52 @@ impl SpamTrainer {
             .await?;
         inner.metrics.learning("files_removed", removed as u64);
         Ok(removed)
+    }
+
+    /// Fichiers annoncés par un bail précédent et jamais validés (arrêt brutal, refus) : rend les
+    /// clés soldées et le nombre de fichiers supprimés. Le bail qui les écrivait est échu ou
+    /// rendu : aucune validation ne peut plus les prendre. Un fichier encore absent ou en cours
+    /// d'écriture est revu au bail suivant, pendant [`ABANDONED_AFTER`].
+    async fn sweep(&self, lease: &Lease) -> (Vec<String>, usize) {
+        let ingest = &self.inner.learning.ingest;
+        let (mut settled, mut removed) = (Vec::new(), 0);
+        let stored = &lease.stored;
+        let referenced: Vec<&MailRecordId> = stored
+            .object
+            .iter()
+            .chain(stored.retired.iter().flatten())
+            .collect();
+        for writing in lease.stored.writing.iter().flatten() {
+            let old = writing.at.timestamp() + ABANDONED_AFTER < unix_now();
+            let found = match ingest.find_model(&lease.tenant, &writing.key).await {
+                Ok(found) => found,
+                Err(error) => {
+                    tracing::warn!(code = %error.code(), "fichier d'un modèle anti-spam jamais validé illisible : repris plus tard");
+                    continue;
+                }
+            };
+            match found {
+                // Garde : jamais un fichier que la fiche référence
+                Some(object) if referenced.contains(&&object.id) => {
+                    settled.push(writing.key.clone());
+                }
+                Some(object) if object.state == ObjectState::Available => {
+                    match ingest.storage().delete(&object.id.to_sql()).await {
+                        Ok(_) => {
+                            settled.push(writing.key.clone());
+                            removed += 1;
+                        }
+                        Err(error) => {
+                            tracing::warn!(code = %error.code(), "fichier d'un modèle anti-spam jamais validé non supprimé : repris plus tard");
+                        }
+                    }
+                }
+                // Écriture interrompue : `lyxal_storage` retire lui-même ce qui reste en attente
+                _ if old => settled.push(writing.key.clone()),
+                _ => {}
+            }
+        }
+        (settled, removed)
     }
 
     /// Passage de la tâche `mail.spam_retrain` : réentraîne les modèles dont une étiquette a
@@ -751,7 +828,7 @@ impl SpamTrainer {
         full: bool,
         report: &mut RetrainReport,
     ) -> MailResult<()> {
-        let Some(mut lease) = self.claim(tenant).await? else {
+        let Some(mut lease) = self.claim(tenant, None).await? else {
             return Ok(());
         };
         let done = if full {
@@ -900,11 +977,11 @@ impl Pages {
                 continue;
             }
             samples.push(Prepared {
-                account: key.account(&kept.account.to_sql())?,
+                account: account_trait(key, kept.account.as_ref())?,
                 sample: kept.sample,
                 spam,
                 features,
-                fresh: false,
+                fresh: None,
             });
         }
         Ok(Some(samples))
@@ -919,6 +996,8 @@ struct Stored<'x> {
     ehlo: Option<String>,
     reverse: Option<String>,
     dmarc: Option<DmarcResult>,
+    /// Contrôles réussis ; absents : message sans nos en-têtes de réception.
+    checks: Option<Checks>,
     message: &'x [u8],
 }
 
@@ -935,6 +1014,7 @@ fn stored_parts(raw: &[u8]) -> Stored<'_> {
     };
     let mut position = 0;
     let (mut received, mut results) = (false, false);
+    let mut client = None;
     for (index, field) in headers.fields.iter().enumerate() {
         let value = String::from_utf8_lossy(field.value);
         if index == 0 {
@@ -949,18 +1029,34 @@ fn stored_parts(raw: &[u8]) -> Stored<'_> {
         } else if field.is("X-Spam-Status") || field.is("X-Spam-Score") {
         } else if field.is("Received") && !received {
             received = true;
-            (parts.ehlo, parts.reverse) = received_from(&value);
+            (parts.ehlo, parts.reverse, client) = received_from(&value);
         } else if field.is("Authentication-Results") && received && !results {
             results = true;
-            parts.dmarc = read_results(field.value).and_then(|(_, results)| {
-                let word = results.into_iter().find(|entry| entry.method == "dmarc")?;
-                Some(match word.result.as_str() {
-                    "pass" => DmarcResult::Pass,
-                    "fail" => DmarcResult::Fail,
-                    "temperror" => DmarcResult::TempError,
-                    "permerror" => DmarcResult::PermError,
-                    _ => DmarcResult::None,
-                })
+            let found = read_results(field.value).map(|(_, results)| results);
+            let found = found.unwrap_or_default();
+            parts.dmarc =
+                found
+                    .iter()
+                    .find(|entry| entry.method == "dmarc")
+                    .map(|entry| match entry.result.as_str() {
+                        "pass" => DmarcResult::Pass,
+                        "fail" => DmarcResult::Fail,
+                        "temperror" => DmarcResult::TempError,
+                        "permerror" => DmarcResult::PermError,
+                        _ => DmarcResult::None,
+                    });
+            let passed = |method: &str, property: &str| {
+                found
+                    .iter()
+                    .filter(|entry| entry.method == method && entry.result == "pass")
+                    .filter_map(|entry| entry.property(property).map(str::to_string))
+                    .collect::<Vec<_>>()
+            };
+            parts.checks = Some(Checks {
+                dmarc: passed("dmarc", "header.from"),
+                dkim: passed("dkim", "header.d"),
+                spf: !passed("spf", "smtp.mailfrom").is_empty(),
+                ip: client,
             });
         } else {
             break;
@@ -971,31 +1067,49 @@ fn stored_parts(raw: &[u8]) -> Stored<'_> {
     parts
 }
 
-/// Nom annoncé et nom inverse confirmé de notre `Received` :
+/// Nom annoncé, nom inverse confirmé et adresse du client de notre `Received` :
 /// `from <nom> (<inverse> [<adresse>])` ; aucun pour la route locale (`by <nous> with LOCAL`).
-fn received_from(value: &str) -> (Option<String>, Option<String>) {
+fn received_from(value: &str) -> (Option<String>, Option<String>, Option<IpAddr>) {
     let mut words = value.split_whitespace();
     if words.next() != Some("from") {
-        return (None, None);
+        return (None, None, None);
     }
     let ehlo = words.next().map(str::to_string);
-    let reverse = words
-        .next()
-        .and_then(|word| word.strip_prefix('('))
-        .filter(|word| !word.is_empty() && !word.starts_with('['))
-        .map(str::to_string);
-    (ehlo, reverse)
+    let first = words.next().and_then(|word| word.strip_prefix('('));
+    let (reverse, client) = match first {
+        Some(word) if word.starts_with('[') => (None, Some(word)),
+        Some(word) if !word.is_empty() => (Some(word.to_string()), words.next()),
+        _ => (None, None),
+    };
+    let client = client
+        .and_then(|word| word.strip_prefix('[')?.split_once(']'))
+        .map(|(address, _)| address.strip_prefix("IPv6:").unwrap_or(address))
+        .and_then(|address| address.parse().ok());
+    (ehlo, reverse, client)
 }
 
-/// Jetons d'un message rangé ; `None` : illisible.
-fn read_tokens(
+/// Trait du compte d'un échantillon ; adresse piège : aucun, l'organisation seule apprend.
+fn account_trait(key: &FeatureKey, account: Option<&MailRecordId>) -> MailResult<u64> {
+    match account {
+        Some(account) => key.account(&account.to_sql()),
+        None => Ok(NO_ACCOUNT),
+    }
+}
+
+/// Jetons et origine d'un message rangé ; `None` : illisible. Pas d'origine pour un message
+/// déposé par son titulaire : rien n'en garantit l'expéditeur.
+fn read_message(
     rules: &RuleSet,
     raw: &[u8],
     domain: Option<&str>,
     limits: TextLimits,
-) -> Option<MessageTokens> {
+) -> Option<(MessageTokens, Option<Origin>)> {
     let parts = stored_parts(raw);
     let message = lyxal_mail_proto::sieve::parse_message(parts.message)?;
+    let origin = parts
+        .checks
+        .as_ref()
+        .map(|checks| Origin::read(&message, &parts.sender, checks));
     let texts = MessageTexts::new(&message, limits);
     let input = SpamInput {
         // Jamais lu par les jetons : l'adresse du client n'en est pas un
@@ -1021,10 +1135,11 @@ fn read_tokens(
         local_route: false,
         deadline: Some(Instant::now() + READ_DEADLINE),
     };
-    Some(MessageTokens::read(rules, &message, &texts, input))
+    Some((MessageTokens::read(rules, &message, &texts, input), origin))
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
 
@@ -1034,7 +1149,7 @@ mod tests {
             account,
             spam: false,
             features: MessageFeatures::default(),
-            fresh: false,
+            fresh: None,
         })
     }
 
@@ -1075,6 +1190,15 @@ mod tests {
         assert_eq!(parts.reverse.as_deref(), Some("host.b.test"));
         assert_eq!(parts.dmarc, Some(DmarcResult::Pass));
         assert_eq!(
+            parts.checks,
+            Some(Checks {
+                dmarc: vec!["b.test".into()],
+                dkim: Vec::new(),
+                spf: true,
+                ip: Some("192.0.2.1".parse().unwrap()),
+            })
+        );
+        assert_eq!(
             parts.message,
             b"Received: from x by y\r\nSubject: s\r\n\r\nc\r\n"
         );
@@ -1084,14 +1208,19 @@ mod tests {
     fn a_message_deposited_by_its_owner_is_kept_whole() {
         let raw = b"Received: from x by y\r\nSubject: s\r\n\r\nc\r\n";
         assert_eq!(stored_parts(raw).message, raw);
+        assert_eq!(stored_parts(raw).checks, None);
         // Route locale : ni nom annoncé, ni nom inverse
         assert_eq!(
             received_from(" by mail.alpha.test with LOCAL id 1; date"),
-            (None, None)
+            (None, None, None)
         );
         assert_eq!(
-            received_from(" from mail.b.test ([192.0.2.1])\r\n\tby mx"),
-            (Some("mail.b.test".to_string()), None)
+            received_from(" from mail.b.test ([IPv6:2001:db8::1])\r\n\tby mx"),
+            (
+                Some("mail.b.test".to_string()),
+                None,
+                Some("2001:db8::1".parse().unwrap())
+            )
         );
     }
 }

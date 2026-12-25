@@ -23,7 +23,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
         IF $previous IS NONE {
             -- Compteurs à zéro, compte actif, sans adresse principale : posés par les événements
             RETURN IF $next.state != "active" OR $next.message_count != 0 OR $next.used_bytes != 0 OR $next.modseq != 0
-                OR $next.uid_validity_next != 1 OR $next.changes_floor != 0 OR $next.mailbox_count != 0 OR $next.address_count != 0
+                OR $next.quarantine_count != 0 OR $next.quarantine_oldest IS NOT NONE OR $next.uid_validity_next != 1 OR $next.changes_floor != 0 OR $next.mailbox_count != 0 OR $next.address_count != 0
                 OR $next.primary_address IS NOT NONE OR $next.quota_exceeded_at IS NOT NONE OR $next.search_key IS NOT NONE { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
         };
         IF $next IS NONE { RETURN NONE; };
@@ -101,7 +101,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             };
             IF $next.account IS NOT NONE { RETURN "MAIL_WRITE_FORBIDDEN"; };
         };
-        IF $next.kind = "account" { RETURN IF array::len($next.targets) > 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE }; };
+        IF $next.kind IN ["account", "trap"] { RETURN IF array::len($next.targets) > 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE }; };
         IF $previous IS NOT NONE AND $previous.targets = $next.targets { RETURN NONE; };
         -- Alias : 1 à 50 comptes vivants de la même organisation
         LET $valid = (SELECT VALUE id FROM array::distinct($next.targets) WHERE tenant = $next.tenant AND state != "deleting");
@@ -197,16 +197,20 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             IF $next.id != fn::mail_message_key($next.mailbox, $next.uid) { RETURN "MAIL_WRITE_FORBIDDEN"; };
             -- Titulaire recopié du compte : clé du contrôle de lecture par fiche (décision P1)
             IF $owner.identity IS NONE OR $next.owner != $owner.identity { RETURN "MAIL_WRITE_FORBIDDEN"; };
-            -- Origine delivery : service de remise seulement, avec les résultats de la réception ;
-            -- aucune autre origine ne les porte (seule delivery publie mail.message.received)
-            IF ($next.origin = "delivery") != ($next.reception IS NOT NONE) OR ($next.origin = "delivery" AND !fn::mail_can({ action: "worker" })) { RETURN "MAIL_WRITE_FORBIDDEN"; };
+            -- Origine delivery : service de remise, avec les résultats de la réception ; aucune autre
+            -- origine ne les porte (seule delivery publie mail.message.received). Verdict quarantine :
+            -- message retenu que son titulaire libère, une fois, tel qu'il a été reçu (lot 11)
+            LET $released = $next.reception.spam.verdict = "quarantine";
+            IF $released AND !fn::mail_quarantine_held($next) { RETURN "MAIL_WRITE_FORBIDDEN"; };
+            IF ($next.origin = "delivery") != ($next.reception IS NOT NONE) OR ($next.origin = "delivery" AND !$released AND !fn::mail_can({ action: "worker" })) { RETURN "MAIL_WRITE_FORBIDDEN"; };
             LET $content = (SELECT account, state, size, protection FROM ONLY $next.content);
             IF $content == NONE OR $content.account != $next.account OR $content.size != $next.size OR $content.protection != $next.protection { RETURN "MAIL_WRITE_FORBIDDEN"; };
             -- Un contenu libéré dans la même transaction est relu par la fiche qui remplace celle
             -- d'un déplacement (fn::mail_message_move)
             IF $content.state NOTINSIDE ["stored", "released"] { RETURN "MAIL_CONTENT_STATE_INVALID"; };
             IF $next.uid < $box.uid_next OR $next.modseq < $owner.modseq OR $next.modseq < 1 OR $next.create_modseq != $next.modseq { RETURN "MAIL_WRITE_FORBIDDEN"; };
-            LET $quota = $owner.quota_bytes ?? fn::mail_settings_effective({ tenant: $next.tenant }).default_quota_bytes;
+            -- La place d'un message libéré est déjà comptée par sa quarantaine
+            LET $quota = IF $released { NONE } ELSE { $owner.quota_bytes ?? fn::mail_settings_effective({ tenant: $next.tenant }).default_quota_bytes };
             RETURN IF $quota IS NOT NONE AND $owner.used_bytes + $next.size > $quota { "MAIL_QUOTA_EXCEEDED" } ELSE { NONE };
         };
         -- Tout changement visible d'un client (dossier, UID, drapeaux, mots-clés) prend un numéro

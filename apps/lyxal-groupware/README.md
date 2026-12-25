@@ -282,6 +282,18 @@ aussi les consultations du classifieur, le cache et l'apprentissage ; la sonde p
 « dégradé » quand un échantillon attend depuis plus d'une heure ou après trois réentraînements
 de suite en échec.
 
+**Réputation, listes d'expéditeurs et adresses pièges** (sous-lot 11e ; README de `lyxal_mail`,
+« État actuel : anti-spam, réputation et listes d'expéditeurs »). Aucun réglage de l'hôte : actives
+avec le classifieur (clé maîtresse présente), à la réception comme dans le worker d'envoi, qui
+compte les adresses à qui un compte a écrit. Sans clé maîtresse, seules les listes d'expéditeurs
+s'appliquent. La tâche `mail.spam_retrain` supprime aussi les fichiers de modèle qu'un arrêt brutal
+a laissés sans les valider.
+
+**Quarantaine** (sous-lot 11f ; README de `lyxal_mail`, « État actuel : anti-spam, quarantaine »).
+Aucun réglage de l'hôte : elle dépend du seul `spam_quarantine_score` de `mail_settings`, absent
+par défaut. Aucune route ne la montre avant le lot 13 : ne pas l'activer d'ici là. La tâche de
+maintenance retire les messages retenus échus.
+
 ## 4 ter. Dépôt authentifié (lot 6, sous-lot 6e)
 
 Les écoutes `protocol = "submission"` (587 en `starttls`, 465 en `implicit` ; `none` refusé, §5.1)

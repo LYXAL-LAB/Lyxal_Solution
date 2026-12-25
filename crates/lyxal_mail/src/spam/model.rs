@@ -41,6 +41,10 @@ use crate::MODULE_ID;
 const MAX_MODEL_FILE: u64 = 96 << 20;
 /// Attente avant de redemander un modèle dont le chargement a échoué.
 const RETRY_LOAD: Duration = Duration::from_secs(60);
+/// Durée de vie d'une clé de réputation gardée par le nœud.
+const KEY_TTL: Duration = Duration::from_secs(60);
+/// Clés de réputation gardées au plus.
+const KEY_CACHE: usize = 4_096;
 /// Demandes de chargement en attente au plus : au-delà, refaite par un message suivant.
 const LOAD_QUEUE: usize = 256;
 
@@ -77,6 +81,19 @@ impl FeatureKey {
     /// Préfixe hors de ceux des jetons (deuxième octet à `0xff`).
     pub(super) fn account(&self, account: &str) -> MailResult<u64> {
         self.hash(&[&[0x00, 0xff], account.as_bytes()].concat())
+    }
+
+    /// Empreinte d'une identité de réputation : 128 premiers bits, en hexadécimal. Préfixe hors
+    /// de ceux des jetons et des comptes (`0xfe` ne figure dans aucun texte UTF-8).
+    pub(super) fn identity(&self, identity: &str) -> MailResult<String> {
+        let tag = sign_hmac_sha256(&self.0, &[&[0x00, 0xfe], identity.as_bytes()].concat())?;
+        Ok(tag[..16].iter().map(|byte| format!("{byte:02x}")).collect())
+    }
+
+    /// Clé tirée pour un essai.
+    #[cfg(test)]
+    pub(super) fn random() -> MailResult<Self> {
+        Ok(Self(Arc::new(HmacKey::generate()?)))
     }
 }
 
@@ -145,6 +162,26 @@ impl SpamLearning {
         }
     }
 
+    /// Clé de l'organisation pour les empreintes de réputation, sans la créer.
+    pub(super) async fn opened_key(&self, tenant: &MailRecordId) -> MailResult<OpenedKey> {
+        let opened = self
+            .ingest
+            .system()
+            .spam_key_open(SpamModelOpenParams {
+                tenant: tenant.to_sql(),
+            })
+            .await?;
+        let key = match &opened.key {
+            Some(stored) => Some(self.open_key(tenant, stored).await?),
+            None => None,
+        };
+        Ok(OpenedKey {
+            key,
+            reset_at: opened.reset_at,
+            learning: opened.learning,
+        })
+    }
+
     /// Fichier déchiffré, `limit` octets au plus ([`MailError::Unavailable`] au-delà).
     pub(super) async fn read_file(&self, object: &str, limit: u64) -> MailResult<Bytes> {
         let opened = self
@@ -203,6 +240,87 @@ impl SpamLearning {
             key,
             classifier,
         })
+    }
+}
+
+/// Clé de réputation d'une organisation, vue d'un nœud.
+#[derive(Clone)]
+pub(super) struct OpenedKey {
+    /// Clé ; absente : rien d'appris encore.
+    pub(super) key: Option<FeatureKey>,
+    /// Dernière remise à zéro.
+    pub(super) reset_at: Option<MailDatetime>,
+    /// Apprentissage de l'organisation.
+    pub(super) learning: bool,
+}
+
+/// Clés de réputation gardées [`KEY_TTL`] par le nœud.
+#[derive(Default)]
+pub(super) struct KeyCache(Mutex<HashMap<String, (Instant, OpenedKey)>>);
+
+impl KeyCache {
+    fn entries(&self) -> std::sync::MutexGuard<'_, HashMap<String, (Instant, OpenedKey)>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Clé de l'organisation, lue et ouverte si elle n'est pas gardée.
+    pub(super) async fn get(
+        &self,
+        learning: &SpamLearning,
+        tenant: &MailRecordId,
+    ) -> MailResult<OpenedKey> {
+        let name = tenant.to_sql();
+        if let Some((read_at, opened)) = self.entries().get(&name) {
+            if read_at.elapsed() < KEY_TTL {
+                return Ok(opened.clone());
+            }
+        }
+        let opened = learning.opened_key(tenant).await?;
+        self.keep(name, opened.clone());
+        Ok(opened)
+    }
+
+    /// Comme [`KeyCache::get`], la clé étant créée si l'organisation apprend et n'en a pas ;
+    /// organisation qui n'apprend pas : aucune clé.
+    pub(super) async fn get_or_create(
+        &self,
+        learning: &SpamLearning,
+        tenant: &MailRecordId,
+    ) -> MailResult<OpenedKey> {
+        let mut opened = self.get(learning, tenant).await?;
+        if !opened.learning {
+            opened.key = None;
+            return Ok(opened);
+        }
+        if opened.key.is_none() {
+            opened.key = Some(learning.feature_key(tenant, None).await?);
+            self.keep(tenant.to_sql(), opened.clone());
+        }
+        Ok(opened)
+    }
+
+    fn keep(&self, name: String, opened: OpenedKey) {
+        let mut entries = self.entries();
+        if entries.len() >= KEY_CACHE {
+            entries.retain(|_, (read_at, _)| read_at.elapsed() < KEY_TTL);
+            if entries.len() >= KEY_CACHE {
+                entries.clear();
+            }
+        }
+        entries.insert(name, (Instant::now(), opened));
+    }
+
+    /// Oublie une clé d'avant la remise à zéro `reset_at`, et l'absence de clé notée avant la
+    /// naissance du modèle : le message suivant la relit.
+    pub(super) fn check(&self, tenant: &MailRecordId, reset_at: Option<MailDatetime>) {
+        let name = tenant.to_sql();
+        let mut entries = self.entries();
+        if entries
+            .get(&name)
+            .is_some_and(|(_, opened)| opened.key.is_none() || opened.reset_at != reset_at)
+        {
+            entries.remove(&name);
+        }
     }
 }
 

@@ -321,7 +321,10 @@ vers le domaine d'essai pendant que l'adresse « appât » (1.7) reçoit du vrai
 messages classés à tort en « Indésirables », et on marque des messages comme indésirables ou non
 dans Thunderbird, Apple Mail et Outlook pour vérifier que le serveur apprend. Claude installe sur
 le serveur un résolveur DNS local (Unbound) et n'active les listes publiques (Spamhaus avec la
-clé 1.6, SpamCop, DNSWL) qu'après l'accord du CTO sur leurs conditions.
+clé 1.6, SpamCop, DNSWL) qu'après l'accord du CTO sur leurs conditions. Le refus et la quarantaine
+restent désactivés tant que plus d'un message normal sur 1 000 est classé à tort : sur un corpus
+public ancien, on en a mesuré 5 à 9 sur 1 000 (README de `lyxal_mail`, « Lot 11 : conformité et
+mesures »).
 
 ---
 
@@ -1163,7 +1166,7 @@ l'accord du CTO). La vague A peut commencer dès que le serveur est installé.
 ## 11. Détail technique des essais (pour Claude)
 
 * Courrier : [`crates/lyxal_mail/ROADMAP.md`](../../crates/lyxal_mail/ROADMAP.md), « Essais réels
-  à faire » (anti-spam : ligne du lot 11 et `crates/lyxal_mail/implementation_plan.md` §11.4) ;
+  à faire » et « Anti-spam, essai par essai » ;
   hôte : [`apps/lyxal-groupware/ROADMAP.md`](../../apps/lyxal-groupware/ROADMAP.md).
 * Hébergeur et DNS : [`crates/lyxal_infra/ROADMAP.md`](../../crates/lyxal_infra/ROADMAP.md),
   ligne « Essais réels ».

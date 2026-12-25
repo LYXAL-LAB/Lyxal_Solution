@@ -143,6 +143,40 @@ impl SmtpSession {
         self.io.reply(250, "2.1.5", "Recipient OK");
         Flow::Continue
     }
+
+    /// `RCPT TO` d'une adresse piège (lot 11, décision J18) : même réponse qu'une boîte, rien ne
+    /// la distingue pour l'expéditeur ; le message est appris après la fin des données.
+    pub(super) async fn accept_trap(
+        &mut self,
+        resolved: ResolvedRecipient,
+        declared: Option<u64>,
+    ) -> Flow {
+        let max = u64::try_from(resolved.max_message_bytes).unwrap_or(0);
+        if declared.is_some_and(|size| size > max) {
+            self.io.reply(
+                552,
+                "5.3.4",
+                "Message size exceeds the recipient's maximum message size",
+            );
+            self.shared.metrics.recipient_refused(RefusedReason::Size);
+            return Flow::Continue;
+        }
+        let Some(transaction) = self.transaction.as_mut() else {
+            return Flow::Continue;
+        };
+        let target = TrapTarget {
+            address: resolved.address,
+            tenant: resolved.tenant,
+        };
+        if !transaction.traps.contains(&target) {
+            transaction.max_bytes = transaction.max_bytes.min(max);
+            transaction.traps.push(target);
+        }
+        transaction.accepted += 1;
+        self.shared.metrics.recipient_accepted();
+        self.io.reply(250, "2.1.5", "Recipient OK");
+        Flow::Continue
+    }
 }
 
 #[cfg(test)]

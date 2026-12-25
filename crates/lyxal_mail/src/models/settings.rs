@@ -108,6 +108,8 @@ pub struct StoredSettings {
     pub spam_learning: Option<bool>,
     /// Apprentissage des réponses.
     pub spam_learn_replies: Option<bool>,
+    /// Apprentissage des adresses pièges.
+    pub spam_traps: Option<bool>,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
@@ -202,6 +204,8 @@ pub struct EffectiveSettings {
     pub spam_learning: bool,
     /// Anti-spam : apprentissage des réponses (vrai par défaut).
     pub spam_learn_replies: bool,
+    /// Anti-spam : apprentissage des adresses pièges (vrai par défaut).
+    pub spam_traps: bool,
 }
 
 /// Résultat de `fn::mail_settings_get`.
@@ -305,6 +309,8 @@ pub struct SettingsSetParams {
     pub spam_learning: Option<bool>,
     /// Apprentissage des réponses.
     pub spam_learn_replies: Option<bool>,
+    /// Apprentissage des adresses pièges.
+    pub spam_traps: Option<bool>,
     /// Champs à effacer.
     pub clear: Vec<String>,
 }

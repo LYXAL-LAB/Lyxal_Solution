@@ -135,6 +135,7 @@ pub(crate) async fn receive(
         stored: bytes.clone(),
         sender: "noreply@exemple.test".to_string(),
         recipients: Vec::new(),
+        traps: Vec::new(),
         authentication: ["pass".into(), "pass".into(), "pass".into(), "pass".into()],
         quarantine: false,
         tls: true,

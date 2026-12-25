@@ -40,7 +40,7 @@ DEFINE FIELD OVERWRITE messages ON TABLE mail_delivery
     TYPE array<record<mail_message>>
     ASSERT array::len($value) <= 8
     READONLY
-    COMMENT "Fiches inscrites par la remise, une par dossier (filtres Sieve, lot 10 ; [] : message écarté par un filtre) ; peuvent avoir été effacées ou déplacées depuis";
+    COMMENT "Fiches inscrites par la remise, une par dossier (filtres Sieve, lot 10 ; [] : message écarté par un filtre, ou retenu en quarantaine, lot 11) ; peuvent avoir été effacées ou déplacées depuis";
 
 DEFINE FIELD OVERWRITE rejected ON TABLE mail_delivery
     TYPE option<string>

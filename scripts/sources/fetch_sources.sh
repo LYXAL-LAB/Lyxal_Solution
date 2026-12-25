@@ -13,10 +13,15 @@
 #
 # Usage :
 #   scripts/sources/fetch_sources.sh [--from <dossier>] [nom ...]
+#   scripts/sources/fetch_sources.sh --spam-corpus
 #     --from <dossier>  clone depuis des dépôts locaux `<dossier>/<nom>` (miroir hors ligne)
 #                       au lieu de GitHub ; le commit est vérifié de la même façon.
 #     nom               limite aux sources citées (stalwart, mox, rustical, sabre_dav, kumomta,
 #                       pigeonhole, spamfilter, disposable, st0155).
+#     --spam-corpus     récupère seulement le corpus public de SpamAssassin (conformité de
+#                       l'anti-spam, sous-lot 11f) dans `.sources/spam_corpus/`, archives
+#                       vérifiées par leur empreinte. Les messages restent la propriété de leurs
+#                       auteurs : usage d'essai local, jamais versés dans le dépôt, jamais envoyés.
 #
 # Changer un commit figé est un changement comme un autre (décision P14) : plan, `SOURCES.md`
 # mis à jour, validation du CTO.
@@ -42,6 +47,16 @@ SOURCES=(
     "st0155|https://github.com/stalwartlabs/stalwart|9aecfc1dfd53a87c8918a6a98123c50af2001998|AGPL-3.0-only OR LicenseRef-SEL"
 )
 
+# Corpus public de SpamAssassin : dossier | archive | SHA-256
+CORPUS_URL="https://spamassassin.apache.org/old/publiccorpus"
+CORPUS_SETS=(
+    "easy_ham|20030228_easy_ham|2b7b65904bcfcc31d2b5f51946f2d261370b257402cbbd62930b46ab83367438"
+    "easy_ham_2|20030228_easy_ham_2|b4bd3dc5ae5b40f38e99a0e41ad7d16b428b56e818e3a6ffa07330d62004dd38"
+    "hard_ham|20030228_hard_ham|ce2ce67880643dbde65ea7f85bffbfe4417349c4bd80b6b0de56262ae6b0a9c9"
+    "spam|20030228_spam|c08debc32413804949a866be45ef78195cec2cbafd1da744ed76cdb860589743"
+    "spam_2|20050311_spam_2|44280a0e28bf7645b2279e8e42659271ad82c6f40bf8d364dbda7f1df344a765"
+)
+CORPUS=0
 FROM=""
 WANTED=()
 while [ "$#" -gt 0 ]; do
@@ -49,7 +64,8 @@ while [ "$#" -gt 0 ]; do
         --from)
             [ "$#" -ge 2 ] || { echo "--from demande un dossier" >&2; exit 2; }
             FROM="$(cd "$2" && pwd)"; shift 2 ;;
-        -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+        --spam-corpus) CORPUS=1; shift ;;
+        -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
         -*) echo "option inconnue : $1" >&2; exit 2 ;;
         *) WANTED+=("$1"); shift ;;
     esac
@@ -75,6 +91,34 @@ for item in "${WANTED[@]}"; do
 done
 
 mkdir -p "${DEST}"
+
+if [ "${CORPUS}" = 1 ]; then
+    [ "${#WANTED[@]}" -eq 0 ] || { echo "--spam-corpus ne prend aucun nom" >&2; exit 2; }
+    mkdir -p "${DEST}/spam_corpus"
+    for entry in "${CORPUS_SETS[@]}"; do
+        IFS='|' read -r name archive digest <<< "${entry}"
+        if [ -d "${DEST}/spam_corpus/${name}" ]; then
+            echo "${name} : déjà présent."
+            continue
+        fi
+        tmp="$(mktemp -d "${DEST}/spam_corpus.XXXXXX")"
+        curl --fail --silent --show-error --max-time 120 --max-filesize 10000000 \
+            --output "${tmp}/${archive}.tar.bz2" "${CORPUS_URL}/${archive}.tar.bz2"
+        if ! echo "${digest}  ${tmp}/${archive}.tar.bz2" | sha256sum --check --status; then
+            rm -rf "${tmp}"
+            echo "${name} : empreinte inattendue." >&2
+            exit 1
+        fi
+        tar --extract --bzip2 --no-same-owner --no-same-permissions \
+            --file "${tmp}/${archive}.tar.bz2" --directory "${tmp}" "${name}"
+        mv "${tmp}/${name}" "${DEST}/spam_corpus/${name}"
+        rm -rf "${tmp}"
+        echo "${name} : empreinte vérifiée."
+    done
+    echo "Corpus prêt dans ${DEST}/spam_corpus."
+    exit 0
+fi
+
 for entry in "${SOURCES[@]}"; do
     IFS='|' read -r name url commit licence <<< "${entry}"
     wanted "${name}" || continue

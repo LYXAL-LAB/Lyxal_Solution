@@ -364,6 +364,7 @@ impl DsnComposer {
             stored: bytes,
             sender: String::new(),
             recipients: vec![target],
+            traps: Vec::new(),
             authentication: ["none".into(), "none".into(), "none".into(), "none".into()],
             quarantine: false,
             tls: true,

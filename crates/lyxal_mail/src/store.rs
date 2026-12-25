@@ -50,6 +50,10 @@ use crate::models::{
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
 };
 use crate::models::{
+    QuarantineDeleteParams, QuarantineDeleted, QuarantineListParams, QuarantinePage,
+    QuarantineReleaseParams, QuarantineReleased, QuarantineSummary, QuarantineSummaryParams,
+};
+use crate::models::{
     SearchFailedParams, SearchFailedResult, SearchIndexWriteParams, SearchIndexWritten,
     SearchKeyGetParams, SearchKeyRecord, SearchKeySetParams, SearchPending, SearchPendingParams,
     SearchReindexParams, SearchReindexResult, SearchTextResolveParams, SearchTexts,
@@ -62,14 +66,14 @@ use crate::models::{
     SieveSeenClaimParams, SieveSpace, SieveSpaceParams,
 };
 use crate::models::{
-    SpamFeedbackParams, SpamFeedbackResult, SpamKeySetParams, SpamModelClaimParams,
+    SpamFeedbackParams, SpamFeedbackResult, SpamKeyOpened, SpamKeySetParams, SpamModelClaimParams,
     SpamModelCommitParams, SpamModelCommitted, SpamModelKey, SpamModelLease, SpamModelOpenParams,
     SpamModelOpened, SpamModelRefParams, SpamModelReset, SpamModelStatus, SpamPrepareParams,
     SpamPrepared, SpamRetrainDueParams, SpamRetrainPage, SpamSampleBatch, SpamSampleClaimParams,
     SpamSamplePage, SpamSamplePageParams, SpamSampleRecordParams, SpamSampleRecorded,
     SpamSenderAddParams, SpamSenderEntry, SpamSenderListParams, SpamSenderPage,
     SpamSenderRemoveParams, SpamSenderRemoved, SpamSentRecordParams, SpamSentRecorded,
-    SpamTrainingBacklog, SpamTrainingBacklogParams,
+    SpamTrainingBacklog, SpamTrainingBacklogParams, SpamTrapRecordParams, SpamTrapRecorded,
 };
 use crate::models::{
     StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
@@ -753,6 +757,35 @@ impl MailStore {
         self.call_fn("mail_spam_prepare", params).await
     }
 
+    /// `fn::mail_quarantine_list` : messages retenus d'un compte, au titulaire.
+    pub async fn quarantine_list(&self, params: QuarantineListParams) -> Call<QuarantinePage> {
+        self.call_fn("mail_quarantine_list", params).await
+    }
+
+    /// `fn::mail_quarantine_release` : libère un message retenu dans la boîte de réception.
+    pub async fn quarantine_release(
+        &self,
+        params: QuarantineReleaseParams,
+    ) -> Call<QuarantineReleased> {
+        self.call_fn("mail_quarantine_release", params).await
+    }
+
+    /// `fn::mail_quarantine_delete` : retire un message retenu sans le lire.
+    pub async fn quarantine_delete(
+        &self,
+        params: QuarantineDeleteParams,
+    ) -> Call<QuarantineDeleted> {
+        self.call_fn("mail_quarantine_delete", params).await
+    }
+
+    /// `fn::mail_quarantine_summary` : nombre de messages retenus par compte, à l'administrateur.
+    pub async fn quarantine_summary(
+        &self,
+        params: QuarantineSummaryParams,
+    ) -> Call<QuarantineSummary> {
+        self.call_fn("mail_quarantine_summary", params).await
+    }
+
     /// `fn::mail_spam_sample_claim` : réserve des échantillons à apprendre.
     pub async fn spam_sample_claim(&self, params: SpamSampleClaimParams) -> Call<SpamSampleBatch> {
         self.call_fn("mail_spam_sample_claim", params).await
@@ -784,6 +817,11 @@ impl MailStore {
         self.call_fn("mail_spam_key_set", params).await
     }
 
+    /// `fn::mail_spam_key_open` : clé de hachage scellée d'une organisation.
+    pub(crate) async fn spam_key_open(&self, params: SpamModelOpenParams) -> Call<SpamKeyOpened> {
+        self.call_fn("mail_spam_key_open", params).await
+    }
+
     /// `fn::mail_spam_model_open` : modèle à charger par un nœud qui juge.
     pub(crate) async fn spam_model_open(
         &self,
@@ -808,6 +846,11 @@ impl MailStore {
         params: SpamTrainingBacklogParams,
     ) -> Call<SpamTrainingBacklog> {
         self.call_fn("mail_spam_training_backlog", params).await
+    }
+
+    /// `fn::mail_spam_trap_record` : message reçu sur une adresse piège, appris « indésirable ».
+    pub async fn spam_trap_record(&self, params: SpamTrapRecordParams) -> Call<SpamTrapRecorded> {
+        self.call_fn("mail_spam_trap_record", params).await
     }
 
     /// `fn::mail_spam_sent_record` : destinataires écrits, comptés sains dans la réputation.

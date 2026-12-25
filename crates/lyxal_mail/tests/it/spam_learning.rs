@@ -18,6 +18,7 @@ use lyxal_mail::models::{
     SpamSamplePageParams, SpecialUse, TransferParams,
 };
 use lyxal_mail::{delivery_key, DeliveryOutcome, ReceivedDelivery, SpamSettings};
+use lyxal_storage::PutRequest;
 use lyxal_surreal::{RecordId, ToSql};
 use tokio_util::sync::CancellationToken;
 
@@ -415,6 +416,140 @@ async fn an_answer_to_a_sent_message_is_learned_as_ham() {
 }
 
 #[tokio::test]
+async fn a_sender_filed_as_junk_is_remembered_by_this_account_only() {
+    let bench = bench().await;
+    let (_, jean, marie) = people(&bench).await;
+    bench
+        .run("RETURN fn::mail_settings_set({ spam_junk_score: 50, spam_scores: { REP_SENDER_SPAM: 90 } });")
+        .await;
+    let server = serve(&bench, node("n1")).await;
+    let trainer = trainer(&server);
+    let junk = folder(&bench, &jean, "junk").await;
+    let text = |id: &str| message(id, "Bonjour, voici le compte rendu.", "");
+
+    send(&server, "jean@alpha.test", &text("premier")).await;
+    let first = messages_in(&bench, &jean.inbox).await;
+    assert_eq!(first.len(), 1);
+    let first = relocate(&jean, first, &junk).await;
+    trainer.train_pending().await.expect("apprentissage");
+    let mut kinds: Vec<String> = bench
+        .values("SELECT VALUE string::concat(<string> account, ' ', kind, ' ', <string> ham, ' ', <string> spam) FROM mail_spam_reputation;")
+        .await;
+    kinds.sort();
+    let expected: Vec<String> = ["from", "from_domain", "from_org", "ip", "spf"]
+        .iter()
+        .map(|kind| format!("{} {kind} 0 1", jean.account))
+        .collect();
+    assert_eq!(kinds, expected);
+
+    // Même expéditeur, authentifié : boîte de réception pour marie (ce message rappelle au nœud
+    // que l'organisation a désormais une clé), « Junk » pour jean
+    send(&server, "marie@alpha.test", &text("voisine")).await;
+    send(&server, "jean@alpha.test", &text("second")).await;
+    assert!(messages_in(&bench, &jean.inbox).await.is_empty());
+    assert_eq!(messages_in(&bench, &junk).await.len(), 2);
+    assert_eq!(messages_in(&bench, &marie.inbox).await.len(), 1);
+
+    // Remords : la réputation suit l'étiquette, sans compter deux fois
+    relocate(&jean, first, &jean.inbox).await;
+    trainer.train_pending().await.expect("étiquette changée");
+    let counts: Vec<String> = bench
+        .values("SELECT VALUE string::concat(<string> ham, ' ', <string> spam) FROM mail_spam_reputation WHERE kind = 'from';")
+        .await;
+    assert_eq!(counts, vec!["1 0".to_string()]);
+    send(&server, "jean@alpha.test", &text("troisieme")).await;
+    assert_eq!(messages_in(&bench, &jean.inbox).await.len(), 2);
+    let snapshot = metrics(&server);
+    assert_eq!(snapshot["tag.REP_SENDER_SPAM"], 1, "{snapshot:?}");
+    assert_eq!(snapshot["tag.REP_SENDER_HAM"], 1);
+}
+
+/// Décision J50 : un arrêt brutal entre l'écriture d'un fichier de modèle et sa validation.
+#[tokio::test]
+async fn a_model_file_written_but_never_validated_is_deleted_and_no_other() {
+    let bench = bench().await;
+    let (_, jean, _) = people(&bench).await;
+    small_threshold(&bench, 1).await;
+    let server = serve(&bench, node("n1")).await;
+    let trainer = trainer(&server);
+    let cancel = CancellationToken::new();
+    teach(&bench, &jean, "alpha", 3).await;
+    trainer.train_pending().await.expect("première version");
+    let announced: i64 = bench
+        .value("RETURN array::len((SELECT VALUE writing FROM ONLY mail_spam_model:alpha));")
+        .await;
+    assert_eq!(announced, 0);
+    let files = || async {
+        let mut keys: Vec<String> = bench
+            .values("SELECT VALUE key FROM storage_object WHERE string::contains(key, 'spam-model/') AND state != 'deleted';")
+            .await;
+        keys.sort();
+        keys
+    };
+    let current: String = bench
+        .value("RETURN (SELECT VALUE object.key FROM ONLY mail_spam_model:alpha);")
+        .await;
+    let bucket: String = bench
+        .value("RETURN <string> (SELECT VALUE id FROM ONLY storage_bucket WHERE tenant = auth_organization:alpha AND name = 'lyxal-mail' LIMIT 1);")
+        .await;
+    // Écrits puis abandonnés : `orphelin` annoncé, `etranger` jamais annoncé
+    for key in ["spam-model/orphelin", "spam-model/etranger"] {
+        bench
+            .storage
+            .put(
+                PutRequest {
+                    bucket: bucket.clone(),
+                    key: key.to_string(),
+                    filename: "model.bin".to_string(),
+                    content_type: Some("application/octet-stream".to_string()),
+                    size: Some(3),
+                },
+                futures::stream::iter([Ok::<Bytes, std::convert::Infallible>(Bytes::from_static(
+                    b"abc",
+                ))]),
+            )
+            .await
+            .expect("fichier");
+    }
+    // En cours d'écriture, annoncé et jamais commencé, annoncé il y a deux jours, courant
+    bench
+        .run(&format!(
+            "LET $begun = fn::storage_object_begin({{ bucket: '{bucket}', key: 'spam-model/en-cours', filename: 'model.bin', declared_size: 3 }}); IF !$begun.ok {{ THROW $begun.error.code; }};
+             UPDATE mail_spam_model:alpha SET writing = [{{ key: 'spam-model/orphelin', at: time::now() }}, {{ key: 'spam-model/en-cours', at: time::now() }}, {{ key: 'spam-model/absent', at: time::now() }}, {{ key: 'spam-model/ancien', at: time::now() - 2d }}, {{ key: '{current}', at: time::now() }}];"
+        ))
+        .await;
+
+    let report = trainer.retrain_due(&cancel).await.expect("passage");
+    assert_eq!(
+        (report.retrained, report.files_removed, report.failed),
+        (0, 1, 0)
+    );
+    let mut kept = vec![
+        current.clone(),
+        "spam-model/en-cours".to_string(),
+        "spam-model/etranger".to_string(),
+    ];
+    kept.sort();
+    assert_eq!(files().await, kept);
+    let writing: String = bench
+        .value(
+            "RETURN array::join((SELECT VALUE writing.key FROM ONLY mail_spam_model:alpha), ' ');",
+        )
+        .await;
+    assert_eq!(writing, "spam-model/en-cours spam-model/absent");
+
+    // Le modèle courant se lit toujours
+    let other = serve(&bench, node("n2")).await;
+    send(
+        &other,
+        "jean@alpha.test",
+        &message("lu", &words(&HAM_WORDS, 7), ""),
+    )
+    .await;
+    assert_eq!(self::trainer(&other).load_requested().await, 1);
+}
+
+#[tokio::test]
 async fn a_changed_label_retrains_the_model_and_replaced_files_are_deleted() {
     let bench = bench().await;
     let (_, jean, _) = people(&bench).await;
@@ -680,4 +815,46 @@ async fn spam_learning_measures() {
         .value("RETURN math::max(SELECT VALUE bytes::len(features) FROM mail_spam_sample WHERE features IS NOT NONE);")
         .await;
     println!("MESURE fichier du modèle (2^20 par défaut) : {sizes:?} octets ; traits d'un échantillon : {features} octets au plus");
+}
+
+/// Coût d'un déplacement vers « Junk », échantillon compris (plan du lot 11, §12) : apprentissage
+/// coupé, puis actif ; un message à la fois, puis 1 000 en deux appels (500 au plus par appel).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "mesure"]
+async fn spam_learning_move_measures() {
+    let bench = bench().await;
+    let (_, jean, _) = people(&bench).await;
+    let junk = folder(&bench, &jean, "junk").await;
+    for round in 0..2 {
+        for learning in [false, true] {
+            bench
+                .run(&format!(
+                    "RETURN fn::mail_settings_set({{ spam_learning: {learning} }});"
+                ))
+                .await;
+            let mut messages = Vec::new();
+            for rank in 0..1_100 {
+                let raw = message(&format!("d{round}{learning}{rank}"), "bonjour", "");
+                messages.push(deposit(&bench, &jean, "alpha", SpecialUse::Inbox, raw).await);
+            }
+            let whole = messages.split_off(100);
+            let mut times = Vec::new();
+            for one in messages {
+                let started = std::time::Instant::now();
+                relocate(&jean, vec![one], &junk).await;
+                times.push(started.elapsed());
+            }
+            times.sort();
+            let started = std::time::Instant::now();
+            for part in whole.chunks(500) {
+                relocate(&jean, part.to_vec(), &junk).await;
+            }
+            println!(
+                "MESURE déplacement, apprentissage {learning} : un message p50 {:?}, p95 {:?} ; 1 000 messages {:?}",
+                times[50],
+                times[95],
+                started.elapsed()
+            );
+        }
+    }
 }

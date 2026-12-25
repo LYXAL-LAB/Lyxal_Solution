@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Étiquettes propres à Lyxal, posées par l'appelant après les règles (réputation d'un expéditeur
+# pour un compte, listes d'expéditeurs) : aucune règle embarquée ne les lit. Surchargeables par
+# organisation comme les autres (`spam_scores`).
+
+# Réputation, signaux nets (expéditeur authentifié pour les signaux sains)
+REP_SENDER_HAM = -5.0
+REP_SENDER_SPAM = 6.0
+REP_SENDER_SPOOF = 4.0
+REP_SENT_TO = -5.0
+REP_DOMAIN_HAM = -3.0
+REP_DOMAIN_SPAM = 4.0
+REP_AUTH_HAM = -2.0
+REP_AUTH_SPAM = 3.0
+REP_IP_HAM = -1.0
+REP_IP_SPAM = 2.0
+# Réputation, signaux qui ne concluent pas
+REP_HAM_LOW = -1.0
+REP_SPAM_LOW = 2.0
+# Listes d'expéditeurs du compte et de l'organisation
+USER_ALLOW = -20.0
+USER_BLOCK = 10.0

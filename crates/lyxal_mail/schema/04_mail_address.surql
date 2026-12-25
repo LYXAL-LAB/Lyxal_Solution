@@ -6,7 +6,9 @@
 -- ============================================================================
 -- Une adresse appartient à un domaine de courrier de l'organisation. Sorte account : elle remet
 -- dans un compte ; sorte alias : dans 1 à 50 comptes de la même organisation (les alias vers des
--- adresses extérieures : forward_to, lot 6 §13). Partie locale en ASCII et en minuscules (décision
+-- adresses extérieures : forward_to, lot 6 §13) ; sorte trap (adresse piège, lot 11, décision
+-- J18) : publiée là où seuls des robots la lisent, elle ne remet nulle part et tout message reçu
+-- apprend l'anti-spam de l'organisation. Partie locale en ASCII et en minuscules (décision
 -- M10) ; le préfixe rp= est réservé aux adresses de retour (MAIL_ADDRESS_RESERVED). Un alias ne
 -- donne le droit d'écrire en son nom qu'aux comptes de sa liste senders (lot 6 §8.3). Le
 -- titulaire d'un compte lit ses propres adresses ; l'administrateur les gère.
@@ -52,20 +54,20 @@ DEFINE FIELD OVERWRITE address ON TABLE mail_address
 DEFINE FIELD OVERWRITE kind ON TABLE mail_address
     TYPE string
     READONLY
-    ASSERT $value IN ["account", "alias"]
-    COMMENT "Sorte : account (adresse d'un compte) ou alias";
+    ASSERT $value IN ["account", "alias", "trap"]
+    COMMENT "Sorte : account (adresse d'un compte), alias, ou trap (adresse piège : accepte et ne remet nulle part ; ni compte, ni cible, ni expéditeur, ni transfert)";
 
 DEFINE FIELD OVERWRITE account ON TABLE mail_address
     TYPE option<record<mail_account>>
     REFERENCE ON DELETE CASCADE
     READONLY
-    COMMENT "Compte d'une adresse de sorte account ; NONE pour un alias";
+    COMMENT "Compte d'une adresse de sorte account ; NONE pour un alias et une adresse piège";
 
 DEFINE FIELD OVERWRITE targets ON TABLE mail_address
     TYPE array<record<mail_account>>
     DEFAULT []
     ASSERT array::len($value) <= 50
-    COMMENT "Comptes d'un alias (1 à 50, de la même organisation) ; vide pour une adresse de compte";
+    COMMENT "Comptes d'un alias (1 à 50, de la même organisation) ; vide pour une adresse de compte ou piège";
 
 DEFINE FIELD OVERWRITE senders ON TABLE mail_address
     TYPE array<record<mail_account>>
