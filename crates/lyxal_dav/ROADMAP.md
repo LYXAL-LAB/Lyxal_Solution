@@ -1,6 +1,6 @@
 # Feuille de route — `lyxal_dav`
 
-Évolutions à venir du crate (à créer). Son objet est décrit par le [`README.md`](README.md), la
+Évolutions à venir du crate. Son objet et son état sont décrits par le [`README.md`](README.md), la
 provenance de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
 `implementation_plan.md` à la racine du dépôt ; chaque lot a son propre plan, validé par le CTO
 avant toute ligne de code (`.agents/AGENTS.md` §3).
@@ -9,8 +9,11 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 14 — Formats agenda et contact | Création du crate (`Cargo.toml` sous `AGPL-3.0-only`, exception nommée dans `deny.toml`) ; iCalendar, vCard, récurrences bornées, fuseaux | Stalwart `calcard` | lot 0 |
-| 15 — Socle WebDAV | XML, propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1, 3, 14 |
+| 14b — Fuseaux et récurrences | Noms IANA et Windows, `VTIMEZONE` propres ; `RRULE`, `RDATE`, `EXDATE`, `RECURRENCE-ID` ; développement par fenêtre sous budget ; bornes d'une série, ajoutées à la projection | Stalwart `calcard` (`common/timezone.rs`, `icalendar/dates.rs`, `datecalc`) | — |
+| 14c — vCard | 2.1, 3.0 et 4.0 lus, 3.0 et 4.0 écrits ; conversion ; groupes ; projections | Stalwart `calcard/vcard` | — |
+| 14d — XML borné | Lecteur, écrivain, noms, valeurs conservées | Stalwart `dav-proto/parser` (modèle) | — |
+| 14e — Conformité | Corpus et oracle, fuzzing long, mesures | CalDAVTester, sabre/vobject | 14b à 14d |
+| 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1, 3, 14 |
 | 16 — CalDAV | Rapports CalDAV, propriétés Apple, restitution à l'octet près | Stalwart `dav/calendar` | lot 15 |
 | 17 — Tâches, partage, disponibilités | Droits complets, délégation, `free-busy-query` | idem ; RustiCal | lot 16 |
 | 19 — CardDAV | Rapports CardDAV | Stalwart `dav/card` ; RustiCal `carddav` | lot 15 |

@@ -1,9 +1,10 @@
 # Plan d'implémentation — lot 14 : formats agenda et contact (`lyxal_dav`)
 
-**État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation) ;
-aucun code écrit. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
+**État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation).
+**Sous-lot 14a réalisé** ; 14b à 14e à venir. Écarts et décisions hors plan du 14a : §17, **à
+valider**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
 
-Crate touché : `lyxal_dav` (à créer, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
+Crate touché : `lyxal_dav` (créé au 14a, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
 (membre), `deny.toml` (exception déjà préparée en commentaire), `scripts/sources/fetch_sources.sh`
 (corpus, FA13). Aucun autre crate, aucun hôte, aucune base, aucune extension de `lyxal_core` ni de
 `lyxal_crypto`.
@@ -736,3 +737,27 @@ dit ce que chaque possibilité **exige des formats**, pour ne pas y revenir au l
 * [x] Zéro dette : rien porté qui ne soit employé aux lots 15 à 19.
 * [x] Provenance et licence par fichier.
 * [x] Décisions FA1 à FA15 validées par le CTO le 2026-12-25 (délégation).
+
+---
+
+## 17. Sous-lot 14a : décisions hors plan, à valider
+
+| N° | Sujet | Choix fait |
+| :- | :--- | :--- |
+| **HA1** | Bornes ajoutées à `Limits` | `max_text_line_bytes` (les 64 Kio du §6, hors valeur binaire) et `max_total_values` (paramètres et valeurs de tout le texte : 200 000 par objet, 2 000 000 par import), sans laquelle un texte fait de virgules coûte beaucoup plus que sa taille |
+| **HA2** | Import : composants | 200 000 (le §6 n'en donne que pour un objet) |
+| **HA3** | Édition | `Calendar::apply` rend l'agenda relu, au lieu de `Source::apply` qui rend un texte : le résultat ne peut pas être oublié sans relecture. Se cumulent sur une ligne : plusieurs paramètres, plusieurs ajouts. Tout autre chevauchement : `EditOverlap` |
+| **HA4** | Découpage d'un import | `split_by_uid` ne rend pas d'erreur et n'écrit rien ; `UidGroup::render` écrit un objet à la fois, dans ses bornes : un grand `VTIMEZONE` commun à 10 000 objets n'est jamais recopié 10 000 fois en mémoire. `METHOD` retiré, fuseaux nommés gardés, premier des `VTIMEZONE` contradictoires retenu et signalé, un groupe par composant sans `UID` |
+| **HA5** | Types livrés | seulement ce que 14a emploie : `Budget`, `SeriesBounds`, les variantes `NotVcard`, `Xml` et les diagnostics de fuseaux, de règles et de cartes arrivent avec leur sous-lot. Ajoutés : diagnostics `EmptyLine`, `InvalidValue`, `MissingUid`, `ConflictingTimeZones` ; erreurs `EditOverlap`, `Unwritable` |
+| **HA6** | Code réécrit plutôt que porté | seule la table des noms est portée ; lecture, valeurs et écriture suivent `calcard` comme modèle : ses jetons ne donnent pas la position des lignes et ne portent pas de bornes. Environ 3 600 lignes au lieu de 5 200, essais internes compris. `smallvec`, `ahash`, `encodify` et `encoding_rs` ne sont pas employés |
+| **HA7** | Confidentialité d'une série | la plus restrictive du maître et des exceptions ; valeur inconnue = `PRIVATE` |
+| **HA8** | Série transparente | seulement si toutes ses occurrences écrites le sont ; une tâche ou une note l'est toujours |
+| **HA9** | Marque d'ordre d'octets | ignorée à la lecture, gardée dans le texte source (rendu à l'octet près) |
+| **HA10** | Agenda qui ne contient qu'un `VTIMEZONE` | lu, puis refusé par `check_resource` ; seul un agenda vide est refusé à la lecture |
+
+**Objectifs du §12 mesurés à 14a** : tenus, sauf l'édition d'une ligne dans 10 Kio (76 µs pour 50 µs
+visés, relecture comprise).
+
+**Laissé** : à 14b, tout ce qui interprète un `TZID` ou une règle (dont les cas du §11.2 sur les
+fuseaux, `DTSTART` hors de la règle, l'heure d'été, les séries anciennes) et `bounds` dans la
+projection ; à 14e, les essais transposés de `sabre-io/vobject` et une heure de fuzzing par cible.

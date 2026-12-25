@@ -16,6 +16,7 @@ validation du CTO (décision P14).
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `stalwart` | Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/dav-proto`, `crates/dav/src/common`, `crates/dav/src/principal`, `crates/calcard` |
 | `rustical` | RustiCal 0.19.1 | <https://github.com/lennart-k/rustical> | `0698bb6b89b51207652eb60973a86364c3446ecb` | `AGPL-3.0-or-later` | Complément : `crates/dav`, `crates/xml` |
+| `caldavtester` | CalDAVTester | <https://github.com/apple/ccs-caldavtester> | `bed21e5924275552c1561febc8203a9f194cf737` | Apache-2.0 | Corpus d'essai lu à la demande par `tests/ical_corpus.rs`, jamais versé (décision FA13) |
 | `sabre_dav` | sabre/dav | <https://github.com/sabre-io/dav> | `be1d58d6bce7ca33313b02909f9088c93c35db02` | BSD-3-Clause | Complément : `lib/DAV`, `lib/DAVACL` (modèle et tests) |
 
 ## 2. Code propriétaire de Stalwart : jamais utilisé (décisions F5 et C3)
@@ -53,11 +54,19 @@ Dans `crates/dav`, les extraits se répartissent ainsi entre les futurs crates :
 
 ## 3. Éléments portés
 
-Aucun à ce jour (crate à créer). Chaque lot ajoute ses lignes.
+Fichiers absents de ce tableau : écrits pour Lyxal. Chaque lot ajoute ses lignes.
 
 | Élément de Lyxal (fichier ou dossier) | Projet | Commit | Licence | Chemin d'origine | Nature (porté / modèle) | Lot |
 | :--- | :--- | :--- | :--- | :--- | :--- | :- |
-| — | — | — | — | — | — | — |
+| `src/ical/names.rs` | Stalwart | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL` (AGPL) | `crates/calcard/src/icalendar/mod.rs`, `types.rs` | porté : noms des composants, propriétés et types, type et séparateur par défaut | 14a |
+| `src/ical/value.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/parser.rs`, `crates/calcard/src/icalendar/parser.rs`, `writer.rs` | modèle : lecture et écriture des valeurs | 14a |
+| `src/ical/model.rs`, `src/ical/parse.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/icalendar/mod.rs`, `parser.rs` | modèle : composants à plat, lecture | 14a |
+| `src/text/head.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/tokenizer.rs` | modèle : guillemets et accent circonflexe des paramètres | 14a |
+| `src/text/write.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/writer.rs` | modèle : repli des lignes | 14a |
+
+Les fichiers `tests/fixtures/ical/*.ics` sont écrits pour Lyxal : ils imitent la forme des
+fichiers d'Apple, d'Outlook, d'Exchange, de Google et d'Evolution, avec des noms fictifs
+(`example.org`).
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. Les
 mentions de droit d'auteur et de licence des fichiers portés sont conservées dans les fichiers.
