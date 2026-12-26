@@ -18,7 +18,7 @@
         AND ($op("lead_get")).output.redact CONTAINSALL ["/**/attachments/*/url", "/**/attachments/*/permalink"]
         AND ($op("lead_attachment_list")).output.redact == ["url"]
         AND ($op("webhook_list")).output.redact == ["target"]
-        AND ($op("webhook_event_get")).output.redact CONTAINSALL ["signature", "/data/**/attachments/*/url"]
+        AND ($op("webhook_event_get")).output.redact CONTAINSALL ["signature", "/**/attachments/*/url"]
         AND ($op("lead_random_assign")).effect = "write" AND ($op("lead_next_step_move")).effect = "write"
         AND ($op("user_activation_email_send")).effect = "write"
         AND $pkg.operations.id CONTAINSNONE ["webhook_create", "lead_bulk_delete", "lead_attachment_get", "business_card_get"]
