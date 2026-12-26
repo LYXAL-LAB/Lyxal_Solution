@@ -42,9 +42,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crate::content::MailContent;
-use crate::imap::AccountLimits;
 use crate::login::MailAuthenticator;
-use crate::net::{MailProtocol, Session, SessionEnd, SessionHandler};
+use crate::net::{AccountLimits, MailProtocol, Session, SessionEnd, SessionHandler};
 use crate::store::MailStore;
 use session::Pop3Session;
 

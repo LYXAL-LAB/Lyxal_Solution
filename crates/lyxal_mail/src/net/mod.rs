@@ -7,12 +7,14 @@
 //! [`SessionHandler`] sous forme de [`Session`]. Seul l'hôte détient `tokio-rustls` : la mise à
 //! niveau TLS est offerte aux sessions par le trait [`TlsUpgrade`].
 
+mod account;
 mod limit;
 mod memory;
 mod ratelimit;
 mod refusal;
 mod session;
 
+pub use account::{AccountGuard, AccountLimits};
 pub use limit::{ConnectionLimiter, InFlight};
 pub use memory::{MemoryBudget, MemoryClass, MemoryReservation, ReservationScope, MEMORY_GRANULE};
 pub use ratelimit::{IpRateLimiter, WindowLimit, DEFAULT_MAX_TRACKED_NETWORKS};
