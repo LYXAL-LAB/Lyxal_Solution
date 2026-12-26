@@ -170,7 +170,20 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris.
+lots C ci-dessous y sont repris. P1 est réalisé (README, « Connecteurs du lot P1 »).
+
+Compléments du lot P1 :
+
+* **PrestaShop** : écritures par le webservice (corps XML, ajout A6) ; commandes par l'Admin API quand
+  l'éditeur les publiera ; création d'un client (elle exige un mot de passe).
+* **Dolibarr** : ligne de contrat (refus rendu `false` dans un `200`, sans raison) ; dépôt de fichiers ;
+  webhooks de l'instance.
+* **WordPress** : dépôt d'un média (fichier binaire, ajout A2) ; types de contenu ajoutés par les
+  extensions.
+* **Magento** : images des produits (Base64), retours, devis et comptes d'entreprise d'Adobe Commerce ;
+  Adobe Commerce hébergé par Adobe (connexion par le compte Adobe) ; appels en masse.
+* **Odoo** : autres modèles et actions selon les besoins ; versions avant 19 (autre API).
+* Déclencheurs : aucun ; une liste triée par date de modification pourrait en servir.
 
 ## Lots C
 
@@ -222,8 +235,7 @@ Compléments du lot C2 :
   lecture en flux vers `lyxal_storage` à prévoir.
 * Géoplateforme : géocodage par lot (`multipart/form-data` de CSV) et projets asynchrones (jeton
   de projet, compte Géoplateforme).
-* Opendatasoft et Data Fair : exports et fichiers entiers (vers `lyxal_storage`), jeux privés par
-  clé d'API (`apikey` en paramètre, en-tête `x-apiKey`).
+* Opendatasoft et Data Fair : exports et fichiers entiers (vers `lyxal_storage`).
 * API Carto : pagination `_start` / `_limit` déclarée quand la taille par défaut des pages sera
   documentée.
 
@@ -457,12 +469,6 @@ Compléments du lot C7 :
   qu'aucun style de pagination ne lit : style à ajouter d'abord (lot de format : contrôle Rust,
   lecture SurrealQL, générateur), puis connecteur généré ; hôtes par région (`client-api.us` et
   `client-api.eu.fieldwire.com` : étiquette d'adresse).
-* Dolibarr (reporté) : aucune description statique publiée (chaque instance sert la sienne
-  selon ses modules, `/api/index.php/explorer/swagger.json` ; l'explorateur de la
-  démonstration publique répondait `500` le 2026-12-23) ; adresse de l'instance libre : il faut
-  des opérations déclarées en destination choisie (contrôle SSRF complet), aujourd'hui
-  réservée au connecteur `http` — évolution du format à décider par le CTO ; logiciel sous GPL :
-  une description extraite d'une instance n'est pas recopiée dans ce crate.
 * noCRM.io (reporté) : documentation HTML seulement ; connecteur à écrire à la main (clé
   `X-API-KEY`, sous-domaine du compte en étiquette d'adresse `{subdomain}.nocrm.io`).
 * PlanRadar (description servie dans l'application seulement, `401` sans compte), MyUnisoft
@@ -470,8 +476,8 @@ Compléments du lot C7 :
   en-têtes joints à étendre au moyen `bearer`, ou moyen `composite_key`, à lire avec un compte
   de partenaire), Finalcad (documentation Postman, offre Entreprise), Archireport (service
   joignable, documentation derrière un jeton), Divalto (aucun portail public), Cegid, EBP, EBP
-  Bâtiment, Sage (portails partenaires sur inscription) et Odoo (JSON-RPC et JSON-2 sans
-  OpenAPI : plan propre) : reportés, aucune description publique lisible par machine.
+  Bâtiment et Sage (portails partenaires sur inscription) : reportés, aucune description publique
+  lisible par machine.
 
 Compléments du lot F5 :
 
@@ -854,10 +860,10 @@ Compléments du lot C7 bis :
   (`POST /iam/account-app/token`) ; à confirmer aux essais réels : débit, forme des documents
   d'expédition, codes d'erreur.
 * Mirakl (reporté) : descriptions OpenAPI servies derrière l'authentification du portail
-  (`401` le 2026-12-23) ; adresse propre à chaque opérateur de place de marché (adresse libre :
-  même question que Dolibarr) ; clé dans `Authorization` sans préfixe (`token_template`).
-* Mondial Relay, Chronopost (webservices SOAP / XML : hors des formats du paquet) et PrestaShop
-  (webservice XML de la boutique du marchand, adresse libre) : reportés.
+  (`401` le 2026-12-23) ; adresse propre à chaque opérateur de place de marché (adresse
+  saisie) ; clé dans `Authorization` sans préfixe (`token_template`).
+* Mondial Relay, Chronopost (webservices SOAP / XML : hors des formats du paquet) :
+  reportés.
 * Hiboutik (description JSON servie dans chaque compte seulement, adresse
   `{compte}.hiboutik.com`), WiziShop, Zelty, Zenchef (documentation non joignable sans compte),
   Cdiscount (référence d'Octopia en pages, sans description lisible par machine), Lightspeed
@@ -921,9 +927,9 @@ d'instruction non publiés sauf mention contraire).
 5. **C7 — BTP, ERP, comptabilité** : réalisé en partie (README, « Connecteurs du lot C7 » :
    Procore, périmètre du cœur d'un chantier, et Inqom). Reste, listé ci-dessus (« Compléments
    du lot C7 ») : reste de l'API de Procore, Fieldwire (style de pagination par en-têtes à
-   ajouter d'abord), Dolibarr (opérations déclarées en destination choisie à décider), noCRM.io
+   ajouter d'abord), noCRM.io
    (écrit à la main), PlanRadar, MyUnisoft, Finalcad, Archireport, Divalto, Cegid, EBP et EBP
-   Bâtiment, Sage (France), Odoo (plan propre). Batappli, Obat, Tolteck, Graneet, Onaya et
+   Bâtiment, Sage (France). Batappli, Obat, Tolteck, Graneet, Onaya et
    Extrabat : aucune documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient.
    À demander : inscription de Lyxal aux portails partenaires de Cegid, EBP, Sage et MyUnisoft
    (descriptions non publiques ; portail de Sage en 403 depuis l'environnement) ; comptes
@@ -932,7 +938,7 @@ d'instruction non publiés sauf mention contraire).
 6. **C7 bis — commerce et logistique** : réalisé en partie (README, « Connecteurs du lot
    C7 bis » : Sendcloud, Boxtal, Weezevent). Reste, listé ci-dessus (« Compléments du lot
    C7 bis ») : Mirakl, Mondial Relay,
-   Chronopost, PrestaShop, Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
+   Chronopost, Cdiscount, WiziShop, leboncoin (pro), Hiboutik, Lightspeed, Zelty,
    Zenchef. À demander : comptes marchands ou vendeurs (Sendcloud, Boxtal, Ankorstore), client
    d'API de Weezevent (remis par son assistance), accès aux portails de Mirakl et d'Hiboutik.
 7. **C7 ter — signature, téléphonie, marketing, données d'entreprises** : réalisé en partie

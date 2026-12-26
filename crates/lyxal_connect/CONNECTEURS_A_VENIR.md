@@ -1,4 +1,4 @@
-# Connecteurs à venir : lots P1 à P24, ajouts et accès
+# Connecteurs à venir : lots P2 à P24, ajouts et accès
 
 Liste ordonnée des services à connecter, établie le 2026-12-25 à la demande du CTO : les connecteurs que
 tout le monde utilise, et ceux du marché français dans tous les secteurs. Une ligne est retirée quand son
@@ -25,7 +25,7 @@ d'API n'a encore été fait pour ces services.
 | Nango | 65fa432 | 1 931 |
 
 - Réunion avec l'inventaire : 5 670 noms, avec quelques doublons d'écriture. 1 364 sont dans au moins deux des cinq projets, 427 dans trois, 106 dans quatre, 68 dans les cinq.
-- Chez nous : 121 connecteurs réels, ceux du lot C12 a compris (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey), non reproposés.
+- Chez nous : 128 connecteurs réels, ceux des lots C12 a (Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey) et P1 compris, non reproposés.
 - Manquants présents dans au moins 4 des 7 sources : **517**, ces 5 compris. Liste en annexe A.
 - Présents dans les 7 sources et manquants : Salesforce, OpenAI, Xero, LinkedIn, Wufoo, Clockify, Customer.io, PagerDuty, Copper, Harvest, GitLab, Okta, Reddit.
 - 179 services présents dans au moins deux projets ouverts manquaient à notre inventaire ; notables : Akeneo, TikTok Ads, Lightspeed Retail, Sage HR, Zoho Expense, Fleetio, Plaid, Pretix, Threads, Saleor, BigQuery.
@@ -36,7 +36,7 @@ d'API n'a encore été fait pour ces services.
 
 ## 2. Usage en France : ce qui est chiffré et ce qui ne l'est pas
 
-- **E-commerce** (baromètre Friends of Presta, mars 2026, 125 512 sites) : WooCommerce 47,4 %, Shopify 22,2 %, PrestaShop 19,3 %, Magento 1,2 %, WiziShop 1 %. PrestaShop est premier en chiffre d'affaires cumulé (7,96 Md€). Source : <https://www.ecommerce-nation.fr/barometre-cms-ecommerce-shopify-creations-prestashop-chiffre-affaires/>. **PrestaShop est donc le plus gros manque mesuré.**
+- **E-commerce** (baromètre Friends of Presta, mars 2026, 125 512 sites) : WooCommerce 47,4 %, Shopify 22,2 %, PrestaShop 19,3 %, Magento 1,2 %, WiziShop 1 %. PrestaShop est premier en chiffre d'affaires cumulé (7,96 Md€). Source : <https://www.ecommerce-nation.fr/barometre-cms-ecommerce-shopify-creations-prestashop-chiffre-affaires/>. PrestaShop, plus gros manque mesuré, est livré depuis le lot P1.
 - **Comptabilité** : pas de part de marché publique trouvée. Cegid (EBP racheté, Quadratus), Sage et Pennylane sont cités partout. L'étude chiffrée est payante (Xerfi, <https://www.xerfi.com/presentationetude/le-marche-des-logiciels-comptables_sae105>).
 - **Immobilier** : Hektor (La Boîte Immo) revendique plus de 8 000 agences (chiffre de l'éditeur, <https://partenaires.unis-immo.fr/docs/hektor.pdf>). Aucune API publique vue pour Hektor, Netty (devenu Modelo Office) ni Périclès. Apimo a une page d'API (`apimo.com/api/webservice`).
 - **Associations** : AssoConnect revendique 30 000 à 40 000 associations selon la page. Une API est annoncée, aucune référence technique trouvée. HelloAsso est déjà livré.
@@ -44,19 +44,9 @@ d'API n'a encore été fait pour ces services.
 
 ## 3. Lots proposés, dans l'ordre
 
-Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P1 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
+Le lot P1 (logiciels à l'adresse saisie : Odoo, PrestaShop, Dolibarr, WordPress, Magento) est livré : `README.md`, « Connecteurs du lot P1 ».
 
-### Lot P1 — Logiciels libres et installés chez le client (besoin commun : adresse saisie `user_chosen`, déjà livrée avec WooCommerce)
-
-
-| Service | Présence, rang Zapier | Secteur, pourquoi | Source technique | Authentification | Taille | Ce qui bloque |
-|---|---|---|---|---|---|---|
-| **PrestaShop** | 2/7 (AB MK) | E-commerce France : 19,3 % des boutiques et premier chiffre d'affaires cumulé (baromètre 2026) | [V] Airbyte `source-prestashop/manifest.yaml` (56 flux) ; doc de l'Admin API 9 `devdocs.prestashop-project.org/9/admin-api/` ; `PrestaShop/ps_apiresources` | [V] clé en Basic (webservice) ; client_credentials sur `/admin-api/access_token` (version 9) | [S] 60 à 120 op. | Écriture par le webservice = XML : lecture seule d'abord, écriture par l'Admin API 9 |
-| **Dolibarr** | 3/7 (AB MK PD) | ERP libre français, TPE et associations | [V] `Dolibarr/dolibarr` `htdocs/api/index.php` et classes `api_*.class.php` ; Airbyte `source-dolibarr` (13 flux) ; Pipedream `components/dolibarr` (13) | [V] clé d'API en en-tête | [S] 150 à 300 op. | Description à écrire depuis les annotations PHP ; ou celle que sert une instance (à lancer chez nous) |
-| **Odoo** | 5/7 (AP MK n8n NG PD) | ERP libre très présent en PME | [V] doc « External JSON-2 API » `odoo.com/documentation/19.0/developer/reference/external_api.html` ; Activepieces `odoo` (67 fichiers) ; n8n `nodes/Odoo/v1` | [V] clé en Bearer, en-tête `X-Odoo-Database` facultatif | [S] 15 à 40 op. génériques (rechercher, lire, créer, modifier) + modèles usuels | [V] Clé valable 3 mois au plus ; API absente des offres One App et Standard ; versions avant 19 en JSON-RPC (non retenues) |
-| **Magento / Adobe Commerce** | 4/7 (AB MK n8n NG) | E-commerce ETI : 1,2 % des boutiques France | [V] référence `adobe-commerce.redoc.ly/2.4.9-admin/` qui offre le `swagger.json` en téléchargement (fichier non pris) ; n8n `nodes/Magento` | [S] jeton d'intégration en Bearer | [S] plusieurs centaines d'op., périmètre à fixer | Adresse exacte du fichier à relever |
-| **WordPress** | 6/7 (AB AP MK n8n NG Z) Z111 | Premier CMS en France | [V] index des routes `public-api.wordpress.com/wp/v2/` (JSON) ; n8n `nodes/Wordpress` | [S] mot de passe d'application en Basic | [S] 60 à 100 op. | Envoi de médias (fichier binaire) reporté |
-
+Règle d'ordre : usage en France d'abord, puis popularité, à source technique vérifiée. Les lots P2 à P24 n'exigent pas d'ajout au format, **sauf** les cas notés dans la dernière colonne. « Description à écrire » = même méthode que WooCommerce et Freshdesk.
 
 ### Lot P2 — Vente, téléphonie, relation client
 
@@ -402,7 +392,6 @@ Par ordre d'intérêt. Les adresses exactes, le message à copier et le suivi de
 | Verdict | Services | Preuve |
 |---|---|---|
 | **Faisable maintenant** (description lisible trouvée depuis) | Stancer, HiPay, Lemonway, Colissimo, Clever Cloud, Mattermost, Okta, Discourse, NocoDB, 5 services Zoho | adresses en partie 3 |
-| **Faisable maintenant** (adresse saisie depuis WooCommerce) | Dolibarr, PrestaShop, Odoo, Magento, WordPress | partie 3, lot P1 |
 | **Faisable en écrivant la description** (documentation HTML ou Markdown précise) | Aircall, Crisp, noCRM.io, PayPlug, VosFactures, Copper, Welcome to the Jungle, Powens, Batch, Universign, Goodflag, Lightspeed, Salesforce, Mention (lectures) | partie 3 |
 | **Faisable, intérêt à décider** | Societe.com (référence HTML de 1 Mo, API payante), Didomi (`api.didomi.io/docs`, description inexacte à corriger à la main) | vérifié |
 | **Petit ajout nécessaire** | Telegram (A4), Harvest (A1), Fieldwire (A3), Docage (A2), LinkedIn (A5), Mondial Relay et Chronopost (A6), Outscale (A8) | partie 4 |
