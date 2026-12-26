@@ -122,10 +122,7 @@ impl DavEngine {
         Ok(Check::Proceed(states))
     }
 
-    async fn states(
-        &self,
-        paths: &[ResourcePath],
-    ) -> Result<Vec<Option<DavResource>>, DavFailure> {
+    async fn states(&self, paths: &[ResourcePath]) -> Result<Vec<Option<DavResource>>, DavFailure> {
         let nothing = PropertyQuery::Named(Vec::new());
         let mut found = Vec::new();
         while let Some(rest) = paths.get(found.len()..).filter(|rest| !rest.is_empty()) {

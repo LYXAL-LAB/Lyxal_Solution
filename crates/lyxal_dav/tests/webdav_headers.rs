@@ -417,3 +417,20 @@ proptest! {
         let _ = read(&[(name, &value)]);
     }
 }
+
+/// Une adresse acceptée se relit toujours telle qu'elle est écrite : `%XX` compte dans la borne.
+#[test]
+fn an_accepted_address_can_be_written_and_read_again() {
+    let received = format!("/{}", ":".repeat(1_400));
+    assert_eq!(ResourcePath::parse(&received), Err(PathError::Invalid));
+    assert!(ResourcePath::collection([":".repeat(1_400).as_str()]).is_none());
+    // La plus longue : 4 096 octets écrits, barres comprises.
+    let longest = format!("{}aa", ":".repeat(1_364));
+    let path = ResourcePath::collection([longest.as_str()]).unwrap();
+    assert_eq!(path.to_string().len(), 4 * 1024);
+    assert_eq!(ResourcePath::parse(&path.to_string()), Ok(path));
+    let longer = format!("{longest}a");
+    assert!(ResourcePath::collection([longer.as_str()]).is_none());
+    assert!(ResourcePath::parse(&format!("/{longer}/")).is_err());
+    assert!(ResourcePath::parse(&format!("/{longer}")).is_ok());
+}

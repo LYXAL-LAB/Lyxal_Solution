@@ -4,8 +4,8 @@
 
 use crate::{
     webdav::{
-        parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavHeaders, DavLimits, DavRequestError,
-        PropertyChange, PropertyQuery, Report,
+        parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavHeaders, DavLimits,
+        DavRequestError, PropertyChange, PropertyQuery, Report,
     },
     xml::XmlValue,
 };

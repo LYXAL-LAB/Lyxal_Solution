@@ -66,9 +66,7 @@ impl DavEngine {
             // La norme les définit pour `Depth: 0` (RFC 3744 §9.3 à §9.5) ; `expand-property` n'est
             // offert que là.
             _ if !alone => Ok(DavReply::status(400)),
-            Report::ExpandProperty(wanted) => {
-                self.expand(target, headers, &wanted, memory).await
-            }
+            Report::ExpandProperty(wanted) => self.expand(target, headers, &wanted, memory).await,
             // La liste des droits ne se lit pas : ce rapport en donnerait les personnes.
             Report::AclPrincipals(_) => {
                 let missing = vec![(target.path, dav("read-acl"))];
@@ -76,9 +74,7 @@ impl DavEngine {
             }
             Report::PrincipalMatch(wanted) => self.principal_match(target, headers, wanted).await,
             Report::PrincipalSearch(search) => self.search(headers, search).await,
-            _ => {
-                Ok(DavReply::document(200, self.searchable()?))
-            }
+            _ => Ok(DavReply::document(200, self.searchable()?)),
         }
     }
 
@@ -109,7 +105,9 @@ impl DavEngine {
         hold(memory, PAGE_BYTES + DavResource::MAX_WEIGHT)?;
         let query = PropertyQuery::Named(sync.properties);
         let limit = left.map_or(PAGE_ITEMS, |left| left.min(PAGE_ITEMS));
-        let page = self.store.changes(&target.path, since, limit, &query, PAGE_BYTES);
+        let page = self
+            .store
+            .changes(&target.path, since, limit, &query, PAGE_BYTES);
         let Some(page) = page.await? else {
             return refused();
         };

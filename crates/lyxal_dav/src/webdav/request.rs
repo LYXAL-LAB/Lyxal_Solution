@@ -26,6 +26,16 @@ pub enum PropertyQuery {
 }
 
 impl PropertyQuery {
+    /// Une ressource qui range cette propriété doit la rendre. `in_all` : `allprop` la comprend.
+    pub fn wants(&self, name: &XmlName, in_all: bool) -> bool {
+        let (named, whole) = match self {
+            Self::Names => return true,
+            Self::All(include) => (include, in_all),
+            Self::Named(named) => (named, false),
+        };
+        whole || named.iter().any(|requested| requested.name == *name)
+    }
+
     /// Lit `start` s'il fait partie d'une demande de propriétés, et le range ; sinon le passe.
     pub(super) fn read(
         body: &mut Body<'_>,

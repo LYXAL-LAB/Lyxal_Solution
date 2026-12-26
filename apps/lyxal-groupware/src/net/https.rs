@@ -26,7 +26,7 @@ use super::tls::ListenerTls;
 use super::Acceptance;
 use super::PolicyService;
 use crate::config::{GroupwareConfig, TlsMinVersion};
-use crate::dav::{self, DavSite};
+use crate::dav::{self, Answers, DavSite, Link};
 use crate::error::GroupwareError;
 use async_trait::async_trait;
 use axum::extract::{Request, State};
@@ -53,6 +53,12 @@ use tokio_util::sync::CancellationToken;
 
 /// Délai d'écriture d'une connexion (client qui ne lit plus).
 const WRITE_IDLE: Duration = Duration::from_secs(30);
+/// Une réponse longue dont la connexion ne demande plus la suite depuis ce délai est abandonnée.
+/// En HTTP/2, le client peut cesser de lire une réponse et garder la connexion vivante : le délai
+/// d'écriture ne court alors pas.
+const STALLED: Duration = Duration::from_secs(60);
+/// Intervalle de ce contrôle.
+const STALL_CHECK: Duration = Duration::from_secs(5);
 /// Recul après une erreur d'acceptation.
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(50);
 
@@ -294,8 +300,11 @@ impl Shared {
         let connection = Connection {
             role,
             sni: None,
-            remote: remote.ip(),
-            close: stopping.child_token(),
+            link: Link {
+                remote: remote.ip(),
+                close: stopping.child_token(),
+                answers: Answers::default(),
+            },
             shared: self.clone(),
         };
         if role == Role::Redirect {
@@ -322,10 +331,8 @@ struct Connection {
     role: Role,
     /// Nom de la poignée de main.
     sni: Option<String>,
-    /// Adresse réelle du client.
-    remote: IpAddr,
-    /// Ferme la connexion après les réponses en cours : arrêt du nœud, ou mot de passe refusé.
-    close: CancellationToken,
+    /// Fermée après les réponses en cours à l'arrêt du nœud, ou après un mot de passe refusé.
+    link: Link,
     shared: Arc<Shared>,
 }
 
@@ -334,21 +341,42 @@ impl Connection {
     where
         S: AsyncRead + AsyncWrite + Send + Unpin + 'static,
     {
-        let close = self.close.clone();
-        let graceful = GracefulShutdown::new();
-        let served = serve_connection(
-            stream,
-            remote,
-            Router::new().fallback(route).with_state(self),
-            ConnectionLimits::exposed(WRITE_IDLE),
-            graceful.watcher(),
-        );
+        let link = self.link.clone();
+        let router = Router::new().fallback(route).with_state(self);
+        serve(stream, remote, router, link).await;
+    }
+}
+
+/// Sert `router` sur une connexion jusqu'à sa fermeture.
+async fn serve<S>(stream: S, remote: SocketAddr, router: Router, link: Link)
+where
+    S: AsyncRead + AsyncWrite + Send + Unpin + 'static,
+{
+    let graceful = GracefulShutdown::new();
+    let limits = ConnectionLimits::exposed(WRITE_IDLE);
+    let served = serve_connection(stream, remote, router, limits, graceful.watcher());
+    let served = async {
         let mut served = std::pin::pin!(served);
         tokio::select! {
             () = &mut served => return,
-            () = close.cancelled() => {}
+            () = link.close.cancelled() => {}
         }
         tokio::join!(served, graceful.shutdown());
+    };
+    // Hyper ne ferme pas une requête HTTP/2 seule : la connexion finit ses autres réponses, puis
+    // se ferme
+    let stalled = async {
+        loop {
+            tokio::time::sleep(STALL_CHECK).await;
+            if link.answers.abandon(STALLED) {
+                link.close.cancel();
+                return tokio::time::sleep(WRITE_IDLE).await;
+            }
+        }
+    };
+    tokio::select! {
+        () = served => {}
+        () = stalled => {}
     }
 }
 
@@ -405,8 +433,7 @@ async fn route(State(connection): State<Connection>, request: Request) -> Respon
     match &sites.dav {
         Some(site) if dav && host == site.host() => {
             let site = site.clone();
-            site.respond(request, connection.remote, &authority, &connection.close)
-                .await
+            site.respond(request, &authority, &connection.link).await
         }
         _ if mta_sts && host.starts_with("mta-sts.") => {
             sites

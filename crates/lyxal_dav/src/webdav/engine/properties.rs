@@ -123,9 +123,7 @@ pub(super) fn written_bound(resource: &DavResource, expansions: &[Expansion]) ->
         Some(one) => written_bound(&one.resource, &one.expansions),
         None => 5 * address.len() + 256,
     });
-    texts
-        .chain(nested)
-        .fold(NAMES, usize::saturating_add)
+    texts.chain(nested).fold(NAMES, usize::saturating_add)
 }
 
 /// Écrit la réponse d'une ressource.
@@ -137,13 +135,7 @@ pub(super) fn write_resource(
     context: &DavContext,
 ) -> fmt::Result {
     let mut response = out.response(&resource.path.to_string())?;
-    write_properties(
-        response.properties(),
-        resource,
-        query,
-        expansions,
-        context,
-    )?;
+    write_properties(response.properties(), resource, query, expansions, context)?;
     response.finish()
 }
 

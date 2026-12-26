@@ -7,10 +7,11 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     webdav::{
-        Collection, Content, DavCondition, DavFailure, DavKind, DavProperty, DavResource, DavStatus,
-        DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object, PrincipalSearch,
-        Privilege, PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue, Relocation,
-        RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
+        Collection, Content, DavCondition, DavFailure, DavKind, DavProperty, DavResource,
+        DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
+        PrincipalSearch, Privilege, PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue,
+        Relocation, RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage,
+        WriteRefusal,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlStart, XmlValue},
 };
@@ -153,7 +154,9 @@ impl State {
     fn sync_token(&self, key: &[String], id: u64) -> String {
         let member = |other: &&Key| other.len() == key.len() + 1 && other.starts_with(key);
         let live = self.under(key).into_iter();
-        let live = live.filter(|key| member(&key)).map(|key| self.nodes[&key].changed);
+        let live = live
+            .filter(|key| member(&key))
+            .map(|key| self.nodes[&key].changed);
         let gone = self.deleted.iter().filter(|(key, _)| member(key));
         let last = live.chain(gone.map(|(_, when)| *when)).max().unwrap_or(0);
         format!("{id}-{last}")
@@ -169,9 +172,13 @@ impl State {
         let kind = match &node.kind {
             NodeKind::Principal => DavKind::Principal,
             NodeKind::Folder => DavKind::Collection(Collection {
-                reports: ["principal-property-search", "principal-search-property-set", "principal-match"]
-                    .map(dav)
-                    .to_vec(),
+                reports: [
+                    "principal-property-search",
+                    "principal-search-property-set",
+                    "principal-match",
+                ]
+                .map(dav)
+                .to_vec(),
                 ..Collection::default()
             }),
             NodeKind::Calendar { id } => DavKind::Collection(Collection {
@@ -204,13 +211,10 @@ impl State {
                 value: PropertyValue::Text(String::from_utf8_lossy(content).into_owned()),
             });
         }
-        if let PropertyQuery::Named(wanted) | PropertyQuery::All(wanted) = query {
-            let all = matches!(query, PropertyQuery::All(_));
-            let data = |name: &XmlName| name.is(&XmlNamespace::CalDav, "calendar-data");
-            properties.retain(|property| {
-                all && !data(&property.name) || wanted.iter().any(|one| one.name == property.name)
-            });
-        }
+        properties.retain(|property| {
+            let data = property.name.is(&XmlNamespace::CalDav, "calendar-data");
+            query.wants(&property.name, !data)
+        });
         let second = i64::try_from(1_700_000_000 + node.changed).unwrap();
         let date = Timestamp::from_second(second).unwrap();
         Some(DavResource {
@@ -382,13 +386,15 @@ impl DavStore for MemoryStore {
         let state = self.lock();
         let resource = state.describe(&key(path), &PropertyQuery::Named(Vec::new()));
         let node = state.visible(&key(path));
-        Ok(resource.zip(node).and_then(|(resource, node)| match &node.kind {
-            NodeKind::Object { content } => Some(Content {
-                resource,
-                bytes: content.clone(),
-            }),
-            _ => None,
-        }))
+        Ok(resource
+            .zip(node)
+            .and_then(|(resource, node)| match &node.kind {
+                NodeKind::Object { content } => Some(Content {
+                    resource,
+                    bytes: content.clone(),
+                }),
+                _ => None,
+            }))
     }
 
     async fn members(
@@ -461,7 +467,10 @@ impl DavStore for MemoryStore {
         };
         let member = |key: &Key| key.len() == parent.len() + 1 && key.starts_with(&parent);
         let inside = |when: u64| when > from && when <= until;
-        let live = state.nodes.iter().filter(|(key, node)| member(key) && inside(node.changed));
+        let live = state
+            .nodes
+            .iter()
+            .filter(|(key, node)| member(key) && inside(node.changed));
         let mut changes: Vec<(u64, SyncChange)> = live
             .filter_map(|(key, node)| {
                 let resource = state.describe(key, query)?;
@@ -470,7 +479,10 @@ impl DavStore for MemoryStore {
                 Some((node.changed, SyncChange { path, resource }))
             })
             .collect();
-        let gone = state.deleted.iter().filter(|(key, when)| member(key) && inside(**when));
+        let gone = state
+            .deleted
+            .iter()
+            .filter(|(key, when)| member(key) && inside(**when));
         changes.extend(gone.filter(|_| since.is_some()).map(|(key, when)| {
             let all = ResourcePath::collection(key.iter().map(String::as_str)).unwrap();
             let path = path(all.to_string().trim_end_matches('/'));
@@ -525,7 +537,9 @@ impl DavStore for MemoryStore {
         let people = state.nodes.iter().filter(|(key, node)| {
             // L'organisation de la personne connectée : `alpha`.
             matches!(node.kind, NodeKind::Principal)
-                && key.get(1).is_some_and(|organization| organization == "alpha")
+                && key
+                    .get(1)
+                    .is_some_and(|organization| organization == "alpha")
                 && matches(node)
         });
         Ok(people
@@ -560,7 +574,9 @@ impl DavStore for MemoryStore {
                 None => state.receive(&key)?,
             }
             if content_type.is_some_and(|kind| kind.starts_with("image/")) {
-                return Err(WriteRefusal::Condition(DavCondition::NeedPrivileges(Vec::new())));
+                return Err(WriteRefusal::Condition(DavCondition::NeedPrivileges(
+                    Vec::new(),
+                )));
             }
             if content.len() > 1024 * 1024 {
                 return Err(WriteRefusal::Full);
@@ -572,7 +588,10 @@ impl DavStore for MemoryStore {
                 stored.push(b'\n');
             }
             let mut node = Node::new(NodeKind::Object { content: stored });
-            node.properties = existing.iter().flat_map(|node| node.properties.clone()).collect();
+            node.properties = existing
+                .iter()
+                .flat_map(|node| node.properties.clone())
+                .collect();
             state.insert(key.clone(), node);
             Ok(Stored {
                 created: existing.is_none(),

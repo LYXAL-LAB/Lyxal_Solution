@@ -33,7 +33,10 @@ fn filled(store: MemoryStore) -> Arc<MemoryStore> {
         "/dav/beta/principals/lea/",
         Node::new(NodeKind::Principal).named("Léa Essai"),
     );
-    store.add(CAL, Node::new(NodeKind::Calendar { id: 7 }).named("Travail"));
+    store.add(
+        CAL,
+        Node::new(NodeKind::Calendar { id: 7 }).named("Travail"),
+    );
     store.add_object(&format!("{CAL}a.ics"), EVENT);
     store.add_object(&format!("{CAL}b.ics"), EVENT);
     let mut hidden = Node::new(NodeKind::Calendar { id: 8 });
@@ -100,7 +103,13 @@ fn r2_statuses_are_written_word_for_word() {
 #[test]
 fn r6_r7_a_sync_token_is_an_address_and_a_refused_one_says_so() {
     let store = store();
-    let reply = send(&store, "PROPFIND", CAL, &[("Depth", "0")], &prop("<d:sync-token/>"));
+    let reply = send(
+        &store,
+        "PROPFIND",
+        CAL,
+        &[("Depth", "0")],
+        &prop("<d:sync-token/>"),
+    );
     assert!(token(&reply).starts_with(PREFIX));
     for refused in [
         "http://sabre.io/ns/sync/1".to_string(),
@@ -113,7 +122,9 @@ fn r6_r7_a_sync_token_is_an_address_and_a_refused_one_says_so() {
         let body = sync(&refused.replace('<', "&lt;"), "");
         let reply = send(&store, "REPORT", CAL, &[], &body);
         assert_eq!(reply.status, 403, "{refused}");
-        assert!(reply.body.contains("<d:error xmlns:d=\"DAV:\"><d:valid-sync-token/></d:error>"));
+        assert!(reply
+            .body
+            .contains("<d:error xmlns:d=\"DAV:\"><d:valid-sync-token/></d:error>"));
     }
 }
 
@@ -163,8 +174,12 @@ fn r9_a_multiget_answers_for_each_address() {
     assert_eq!(reply.body.matches("<d:response>").count(), 1_206);
     assert_eq!(reply.body.matches("404 Not Found").count(), 1_203);
     assert_eq!(reply.body.matches("<cal:calendar-data>").count(), 3);
-    assert!(reply.body.contains("<d:href>https://ailleurs.test/a.ics</d:href>"));
-    assert!(reply.body.contains("BEGIN:VCALENDAR&#13;\nEND:VCALENDAR&#13;\n"));
+    assert!(reply
+        .body
+        .contains("<d:href>https://ailleurs.test/a.ics</d:href>"));
+    assert!(reply
+        .body
+        .contains("BEGIN:VCALENDAR&#13;\nEND:VCALENDAR&#13;\n"));
 }
 
 #[test]
@@ -184,7 +199,13 @@ fn r10_a_member_created_then_deleted_is_reported_deleted() {
 
 #[test]
 fn r11_an_empty_answer_is_still_an_answer() {
-    let reply = send(&store(), "PROPFIND", "/dav/alpha/calendars/jean/partage/", &[("Depth", "1"), ("Prefer", "depth-noroot")], "");
+    let reply = send(
+        &store(),
+        "PROPFIND",
+        "/dav/alpha/calendars/jean/partage/",
+        &[("Depth", "1"), ("Prefer", "depth-noroot")],
+        "",
+    );
     assert_eq!(reply.status, 207);
     assert!(reply.body.ends_with("\"/>"), "{}", reply.body);
     assert_eq!(reply.header("preference-applied"), Some("depth-noroot"));
@@ -200,9 +221,18 @@ fn r14_r20_a_put_gives_its_etag_only_if_the_text_was_kept() {
     let read = send(&store, "GET", &address, &[], "");
     assert_eq!((read.status, read.body.as_str()), (200, EVENT));
     assert_eq!(read.header("etag"), Some(tag.as_str()));
-    assert_eq!(read.header("content-type"), Some("text/calendar; charset=utf-8"));
+    assert_eq!(
+        read.header("content-type"),
+        Some("text/calendar; charset=utf-8")
+    );
 
-    let reply = send(&store, "PUT", &address, &[("If-Match", &tag)], "sans fin de ligne");
+    let reply = send(
+        &store,
+        "PUT",
+        &address,
+        &[("If-Match", &tag)],
+        "sans fin de ligne",
+    );
     assert_eq!((reply.status, reply.header("etag")), (204, None));
     // L'ancien `ETag` ne vaut plus rien.
     let reply = send(&store, "PUT", &address, &[("If-Match", &tag)], EVENT);
@@ -213,10 +243,22 @@ fn r14_r20_a_put_gives_its_etag_only_if_the_text_was_kept() {
     for (address, headers, status) in [
         (address.as_str(), [("Content-Range", "bytes 0-1/9")], 400),
         (CAL, [("Accept", "*/*")], 405),
-        ("/dav/alpha/calendars/jean/absent/a.ics", [("Accept", "*/*")], 409),
-        ("/dav/alpha/calendars/paul/prive/a.ics", [("Accept", "*/*")], 409),
+        (
+            "/dav/alpha/calendars/jean/absent/a.ics",
+            [("Accept", "*/*")],
+            409,
+        ),
+        (
+            "/dav/alpha/calendars/paul/prive/a.ics",
+            [("Accept", "*/*")],
+            409,
+        ),
     ] {
-        assert_eq!(send(&store, "PUT", address, &headers, EVENT).status, status, "{address}");
+        assert_eq!(
+            send(&store, "PUT", address, &headers, EVENT).status,
+            status,
+            "{address}"
+        );
     }
 }
 
@@ -227,13 +269,22 @@ fn r21_people_are_searched_in_one_organisation_and_bounded() {
         format!("<d:principal-property-search xmlns:d=\"DAV:\">{extra}<d:property-search><d:prop><d:displayname/></d:prop><d:match>{text}</d:match></d:property-search><d:prop><d:displayname/></d:prop></d:principal-property-search>")
     };
     let people = "/dav/alpha/principals/";
-    let reply = send(&store, "REPORT", people, &[("Depth", "0")], &search("essai", ""));
+    let reply = send(
+        &store,
+        "REPORT",
+        people,
+        &[("Depth", "0")],
+        &search("essai", ""),
+    );
     assert_eq!(reply.status, 207);
     assert!(reply.body.contains("Jean Essai") && reply.body.contains("Paul Essai"));
     assert!(!reply.body.contains("Léa"));
     // Depuis une autre adresse : seulement si la recherche porte sur toutes les personnes.
     let everywhere = "<d:apply-to-principal-collection-set/>";
-    assert_eq!(send(&store, "REPORT", ME, &[], &search("jean", everywhere)).status, 207);
+    assert_eq!(
+        send(&store, "REPORT", ME, &[], &search("jean", everywhere)).status,
+        207
+    );
     let reply = send(&store, "REPORT", ME, &[], &search("jean", ""));
     assert!(reply.status == 403 && reply.body.contains("supported-report"));
     for index in 0..100 {
@@ -258,20 +309,36 @@ fn r22_an_unknown_property_is_kept_as_received() {
     let card = "<cs:me-card xmlns:cs=\"http://calendarserver.org/ns/\"><d:href xmlns:d=\"DAV:\">/moi.vcf</d:href></cs:me-card>";
     let title = "<t xmlns=\"urn:x\" xml:lang=\"fr\">été &amp; hiver</t>";
     let body = format!("<d:propertyupdate xmlns:d=\"DAV:\"><d:set><d:prop>{card}{title}</d:prop></d:set></d:propertyupdate>");
-    let reply = send(&store, "PROPPATCH", HOME, &[("Prefer", "return=minimal")], &body);
+    let reply = send(
+        &store,
+        "PROPPATCH",
+        HOME,
+        &[("Prefer", "return=minimal")],
+        &body,
+    );
     assert_eq!((reply.status, reply.body.as_str()), (204, ""));
     assert_eq!(reply.header("preference-applied"), Some("return=minimal"));
     let names = "<x:me-card xmlns:x=\"http://calendarserver.org/ns/\"/><t xmlns=\"urn:x\"/>";
     let reply = send(&store, "PROPFIND", HOME, &[("Depth", "0")], &prop(names));
     assert!(reply.body.contains("<cs:me-card"), "{}", reply.body);
-    assert!(reply.body.contains("<d:href>/moi.vcf</d:href></cs:me-card>"));
-    assert!(reply.body.contains("xml:lang=\"fr\">été &amp; hiver</t>"), "{}", reply.body);
+    assert!(reply
+        .body
+        .contains("<d:href>/moi.vcf</d:href></cs:me-card>"));
+    assert!(
+        reply.body.contains("xml:lang=\"fr\">été &amp; hiver</t>"),
+        "{}",
+        reply.body
+    );
     // `allprop` la rend, `propname` la nomme, `remove` la retire.
-    assert!(send(&store, "PROPFIND", HOME, &[("Depth", "0")], "").body.contains("hiver"));
+    assert!(send(&store, "PROPFIND", HOME, &[("Depth", "0")], "")
+        .body
+        .contains("hiver"));
     let body = "<d:propertyupdate xmlns:d=\"DAV:\"><d:remove><d:prop><t xmlns=\"urn:x\"/></d:prop></d:remove></d:propertyupdate>";
     let reply = send(&store, "PROPPATCH", HOME, &[], body);
     assert!(reply.status == 207 && reply.body.contains("200 OK"));
-    assert!(!send(&store, "PROPFIND", HOME, &[("Depth", "0")], "").body.contains("hiver"));
+    assert!(!send(&store, "PROPFIND", HOME, &[("Depth", "0")], "")
+        .body
+        .contains("hiver"));
 }
 
 #[test]
@@ -281,16 +348,24 @@ fn protected_properties_and_acl_are_refused() {
     let reply = send(&store, "PROPPATCH", CAL, &[], body);
     assert_eq!(reply.status, 207);
     assert!(reply.body.contains("<d:prop><d:getetag/></d:prop><d:status>HTTP/1.1 403 Forbidden</d:status><d:error><d:cannot-modify-protected-property/></d:error>"));
-    assert!(reply.body.contains("<d:prop><d:displayname/></d:prop><d:status>HTTP/1.1 424 Failed Dependency</d:status>"));
+    assert!(reply.body.contains(
+        "<d:prop><d:displayname/></d:prop><d:status>HTTP/1.1 424 Failed Dependency</d:status>"
+    ));
     let names = prop("<d:displayname/>");
-    assert!(send(&store, "PROPFIND", CAL, &[("Depth", "0")], &names).body.contains("Travail"));
+    assert!(send(&store, "PROPFIND", CAL, &[("Depth", "0")], &names)
+        .body
+        .contains("Travail"));
     assert_eq!(send(&store, "ACL", CAL, &[], "").status, 403);
     let reply = send(&store, "LOCK", CAL, &[], "");
     assert_eq!(reply.status, 405);
     assert!(!reply.header("allow").unwrap().contains("LOCK"));
     let acl = "<d:acl-principal-prop-set xmlns:d=\"DAV:\"><d:prop/></d:acl-principal-prop-set>";
     let reply = send(&store, "REPORT", CAL, &[], acl);
-    assert!(reply.status == 403 && reply.body.contains("<d:read-acl/>"), "{}", reply.body);
+    assert!(
+        reply.status == 403 && reply.body.contains("<d:read-acl/>"),
+        "{}",
+        reply.body
+    );
 }
 
 #[test]
@@ -308,13 +383,20 @@ fn depth_infinity_is_refused_where_there_are_collections() {
         let headers: Vec<_> = depth.map(|depth| ("Depth", depth)).into_iter().collect();
         let reply = send(&store, "PROPFIND", address, &headers, "");
         let found = reply.body.matches("<d:response>").count();
-        assert_eq!((reply.status, found), (status, responses), "{address} {depth:?}");
+        assert_eq!(
+            (reply.status, found),
+            (status, responses),
+            "{address} {depth:?}"
+        );
         assert_eq!(status == 403, reply.body.contains("propfind-finite-depth"));
     }
     let infinite = sync("", "").replace(">1<", ">infinite<");
     let reply = send(&store, "REPORT", CAL, &[], &infinite);
     assert!(reply.status == 403 && reply.body.contains("sync-traversal-supported"));
-    assert_eq!(send(&store, "REPORT", CAL, &[("Depth", "1")], &sync("", "")).status, 400);
+    assert_eq!(
+        send(&store, "REPORT", CAL, &[("Depth", "1")], &sync("", "")).status,
+        400
+    );
 }
 
 #[test]
@@ -335,7 +417,14 @@ fn a_person_reads_what_the_engine_computes() {
     let names = prop("<d:resourcetype/><d:current-user-privilege-set/><d:supported-report-set/><cs:getctag xmlns:cs=\"http://calendarserver.org/ns/\"/><d:getcontentlength/><d:getlastmodified/>");
     let own = send(&store, "PROPFIND", CAL, &[("Depth", "0")], &names).body;
     assert!(own.contains("<d:resourcetype><d:collection/><cal:calendar/></d:resourcetype>"));
-    for name in ["read", "write", "write-content", "write-properties", "bind", "unbind"] {
+    for name in [
+        "read",
+        "write",
+        "write-content",
+        "write-properties",
+        "bind",
+        "unbind",
+    ] {
         let text = format!("<d:privilege><d:{name}/></d:privilege>");
         assert!(own.contains(&text), "{name}");
     }
@@ -344,12 +433,29 @@ fn a_person_reads_what_the_engine_computes() {
     let shared = "/dav/alpha/calendars/jean/partage/";
     let shared = send(&store, "PROPFIND", shared, &[("Depth", "0")], &names).body;
     assert!(shared.contains("<d:read/>") && !shared.contains("<d:write"));
-    let object = send(&store, "PROPFIND", &format!("{CAL}a.ics"), &[("Depth", "0")], "").body;
+    let object = send(
+        &store,
+        "PROPFIND",
+        &format!("{CAL}a.ics"),
+        &[("Depth", "0")],
+        "",
+    )
+    .body;
     assert!(object.contains("<d:resourcetype/>"), "{object}");
-    assert!(object.contains("<d:getcontentlength>32</d:getcontentlength>"), "{object}");
+    assert!(
+        object.contains("<d:getcontentlength>32</d:getcontentlength>"),
+        "{object}"
+    );
     assert!(!object.contains("calendar-data"));
     let propname = "<propfind xmlns=\"DAV:\"><propname/></propfind>";
-    let object = send(&store, "PROPFIND", &format!("{CAL}a.ics"), &[("Depth", "0")], propname).body;
+    let object = send(
+        &store,
+        "PROPFIND",
+        &format!("{CAL}a.ics"),
+        &[("Depth", "0")],
+        propname,
+    )
+    .body;
     assert!(object.contains("<d:getetag/>") && object.contains("<cal:calendar-data/>"));
 }
 
@@ -366,10 +472,22 @@ fn copies_moves_and_deletions_follow_the_standard() {
     };
     assert_eq!(run("COPY", &a, &[("Destination", &to_c)]), 201);
     assert_eq!(run("COPY", &a, &[("Destination", &to_c)]), 204);
-    assert_eq!(run("COPY", &a, &[("Destination", &to_c), ("Overwrite", "F")]), 412);
-    assert_eq!(run("MOVE", &a, &[("Destination", &to_b), ("Overwrite", "F")]), 412);
-    assert_eq!(run("MOVE", &a, &[("Destination", &to_b), ("Depth", "0")]), 400);
-    assert_eq!(run("COPY", &a, &[("Destination", &to_b), ("Depth", "1")]), 400);
+    assert_eq!(
+        run("COPY", &a, &[("Destination", &to_c), ("Overwrite", "F")]),
+        412
+    );
+    assert_eq!(
+        run("MOVE", &a, &[("Destination", &to_b), ("Overwrite", "F")]),
+        412
+    );
+    assert_eq!(
+        run("MOVE", &a, &[("Destination", &to_b), ("Depth", "0")]),
+        400
+    );
+    assert_eq!(
+        run("COPY", &a, &[("Destination", &to_b), ("Depth", "1")]),
+        400
+    );
     assert_eq!(run("COPY", &a, &[]), 400);
     assert_eq!(run("COPY", &a, &[("Destination", &to(&a))]), 403);
     let inside = to("/dav/alpha/calendars/jean/pro/dedans/");
@@ -382,7 +500,10 @@ fn copies_moves_and_deletions_follow_the_standard() {
     // Collection sans ses membres, puis avec eux.
     let copy = "/dav/alpha/calendars/jean/copie/";
     let to_copy = to(copy);
-    assert_eq!(run("COPY", CAL, &[("Destination", &to_copy), ("Depth", "0")]), 201);
+    assert_eq!(
+        run("COPY", CAL, &[("Destination", &to_copy), ("Depth", "0")]),
+        201
+    );
     assert!(store.members_of(copy).is_empty());
     assert_eq!(run("COPY", CAL, &[("Destination", &to_copy)]), 204);
     assert_eq!(store.members_of(copy).len(), 2);
@@ -405,21 +526,33 @@ fn a_write_judged_on_an_old_state_is_judged_again() {
     let tag = tag.header("etag").unwrap().to_string();
     // Un autre téléphone écrit entre la lecture de l'`ETag` et l'écriture.
     store.rival(&address, "autre\n");
-    assert_eq!(send(&store, "PUT", &address, &[("If-Match", &tag)], EVENT).status, 412);
+    assert_eq!(
+        send(&store, "PUT", &address, &[("If-Match", &tag)], EVENT).status,
+        412
+    );
     assert_eq!(store.text(&address).unwrap(), "autre\n");
     // La condition tient encore après le changement : écrit au second essai.
     store.rival(&address, "encore\n");
-    assert_eq!(send(&store, "PUT", &address, &[("If-Match", "*")], EVENT).status, 204);
+    assert_eq!(
+        send(&store, "PUT", &address, &[("If-Match", "*")], EVENT).status,
+        204
+    );
     // Création concurrente.
     let new = format!("{CAL}neuf.ics");
     store.rival(&new, "autre\n");
-    assert_eq!(send(&store, "PUT", &new, &[("If-None-Match", "*")], EVENT).status, 412);
+    assert_eq!(
+        send(&store, "PUT", &new, &[("If-None-Match", "*")], EVENT).status,
+        412
+    );
     assert_eq!(store.text(&new).unwrap(), "autre\n");
     // Un changement sans fin finit par un refus, jamais par une écriture à tort.
     for _ in 0..3 {
         store.rival(&new, "toujours\n");
     }
-    assert_eq!(send(&store, "PUT", &new, &[("If-Match", "*")], EVENT).status, 412);
+    assert_eq!(
+        send(&store, "PUT", &new, &[("If-Match", "*")], EVENT).status,
+        412
+    );
     assert_eq!(store.text(&new).unwrap(), "toujours\n");
 }
 
@@ -428,11 +561,17 @@ fn a_write_judged_on_an_old_state_is_judged_again() {
 fn an_invisible_resource_answers_exactly_like_an_absent_one() {
     let store = store();
     let own = format!("{CAL}a.ics");
-    let multiget = |address: &str| format!("<c:calendar-multiget xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:prop><d:getetag/></d:prop><d:href>{address}</d:href></c:calendar-multiget>");
+    let multiget = |address: &str| {
+        format!("<c:calendar-multiget xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:prop><d:getetag/></d:prop><d:href>{address}</d:href></c:calendar-multiget>")
+    };
     let report = |_: &str| sync("", "");
     let find = |_: &str| prop("<d:getetag/>");
-    let patch = |_: &str| "<d:propertyupdate xmlns:d=\"DAV:\"><d:set><d:prop><d:displayname>x</d:displayname></d:prop></d:set></d:propertyupdate>".to_string();
-    let guard = |_: &str| "<d:propertyupdate xmlns:d=\"DAV:\"><d:set><d:prop><d:getetag>x</d:getetag></d:prop></d:set></d:propertyupdate>".to_string();
+    let patch = |_: &str| {
+        "<d:propertyupdate xmlns:d=\"DAV:\"><d:set><d:prop><d:displayname>x</d:displayname></d:prop></d:set></d:propertyupdate>".to_string()
+    };
+    let guard = |_: &str| {
+        "<d:propertyupdate xmlns:d=\"DAV:\"><d:set><d:prop><d:getetag>x</d:getetag></d:prop></d:set></d:propertyupdate>".to_string()
+    };
     let empty = |_: &str| String::new();
     let event = |_: &str| EVENT.to_string();
     type Body<'b> = &'b dyn Fn(&str) -> String;
@@ -453,18 +592,33 @@ fn an_invisible_resource_answers_exactly_like_an_absent_one() {
         ("PUT", &[], &event),
         ("PUT", &[("If-Match", "*")], &event),
         ("PUT", &[("If-None-Match", "*")], &event),
-        ("PUT", &[("If-Unmodified-Since", "Sun, 06 Nov 1994 08:49:37 GMT")], &event),
+        (
+            "PUT",
+            &[("If-Unmodified-Since", "Sun, 06 Nov 1994 08:49:37 GMT")],
+            &event,
+        ),
         ("DELETE", &[], &empty),
         ("DELETE", &[("If-Match", "*")], &empty),
         ("MKCOL", &[], &empty),
-        ("COPY", &[("Destination", "/dav/alpha/calendars/jean/pro/z.ics")], &empty),
-        ("MOVE", &[("Destination", "/dav/alpha/calendars/jean/pro/z.ics")], &empty),
+        (
+            "COPY",
+            &[("Destination", "/dav/alpha/calendars/jean/pro/z.ics")],
+            &empty,
+        ),
+        (
+            "MOVE",
+            &[("Destination", "/dav/alpha/calendars/jean/pro/z.ics")],
+            &empty,
+        ),
         ("LOCK", &[], &empty),
         ("ACL", &[], &empty),
     ];
     // Même longueur : l'adresse elle-même ne change rien d'autre dans la réponse.
     let pairs = [
-        ("/dav/alpha/calendars/paul/prive/", "/dav/alpha/calendars/paul/vide_/"),
+        (
+            "/dav/alpha/calendars/paul/prive/",
+            "/dav/alpha/calendars/paul/vide_/",
+        ),
         (
             "/dav/alpha/calendars/paul/prive/secret.ics",
             "/dav/alpha/calendars/paul/prive/invent.ics",
@@ -477,7 +631,10 @@ fn an_invisible_resource_answers_exactly_like_an_absent_one() {
     for (hidden, absent) in pairs {
         let same = |hidden_reply: Reply, absent_reply: Reply, what: &str| {
             let text = absent_reply.body.replace(absent, hidden);
-            let absent_reply = Reply { body: text, ..absent_reply };
+            let absent_reply = Reply {
+                body: text,
+                ..absent_reply
+            };
             assert_eq!(hidden_reply, absent_reply, "{what} {hidden}");
             assert!(hidden_reply.status != 500);
         };
@@ -494,22 +651,47 @@ fn an_invisible_resource_answers_exactly_like_an_absent_one() {
             );
         }
         // Nommée par `If`, par `Destination`, par une lecture groupée et par `expand-property`.
-        for condition in ["([\"e1\"])", "(Not [\"e1\"])", &format!("(<{PREFIX}8-1>)"), "(<opaquelocktoken:x>)"] {
+        for condition in [
+            "([\"e1\"])",
+            "(Not [\"e1\"])",
+            &format!("(<{PREFIX}8-1>)"),
+            "(<opaquelocktoken:x>)",
+        ] {
             for method in ["PUT", "GET", "DELETE", "PROPFIND", "MOVE"] {
                 let run = |target: &str| {
                     let condition = format!("<{target}> {condition}");
                     let store = self::store();
-                    let headers = [("If", condition.as_str()), ("Depth", "infinity"), ("Destination", "/dav/alpha/calendars/jean/pro/z.ics")];
-                    send(&store, method, &own, &headers, if method == "PUT" { EVENT } else { "" })
+                    let headers = [
+                        ("If", condition.as_str()),
+                        ("Depth", "infinity"),
+                        ("Destination", "/dav/alpha/calendars/jean/pro/z.ics"),
+                    ];
+                    send(
+                        &store,
+                        method,
+                        &own,
+                        &headers,
+                        if method == "PUT" { EVENT } else { "" },
+                    )
                 };
-                same(run(hidden), run(absent), &format!("{method} If {condition}"));
+                same(
+                    run(hidden),
+                    run(absent),
+                    &format!("{method} If {condition}"),
+                );
             }
         }
         if !hidden.ends_with('/') {
             for method in ["COPY", "MOVE"] {
                 for overwrite in ["T", "F"] {
                     let run = |target: &str| {
-                        send(&store, method, &own, &[("Destination", target), ("Overwrite", overwrite)], "")
+                        send(
+                            &store,
+                            method,
+                            &own,
+                            &[("Destination", target), ("Overwrite", overwrite)],
+                            "",
+                        )
                     };
                     same(run(hidden), run(absent), &format!("{method} Destination"));
                 }
@@ -527,7 +709,13 @@ fn an_invisible_resource_answers_exactly_like_an_absent_one() {
         };
         same(run(hidden), run(absent), "expand-property");
         // `principal-match` et listes : rien ne la montre.
-        let list = send(&store, "PROPFIND", "/dav/alpha/calendars/paul/", &[("Depth", "1")], "");
+        let list = send(
+            &store,
+            "PROPFIND",
+            "/dav/alpha/calendars/paul/",
+            &[("Depth", "1")],
+            "",
+        );
         assert!(list.status == 207 && !list.body.contains("prive"));
     }
 }
@@ -542,7 +730,10 @@ fn memory_is_asked_for_before_reading() {
     };
     assert_eq!(list(1 << 20).0, Err(lyxal_dav::webdav::DavFailure::Memory));
     // Assez pour la collection, pas pour ses membres.
-    assert_eq!(list(1_400_000).0, Err(lyxal_dav::webdav::DavFailure::Memory));
+    assert_eq!(
+        list(1_400_000).0,
+        Err(lyxal_dav::webdav::DavFailure::Memory)
+    );
     let (status, held) = list(4 << 20);
     assert_eq!(status, Ok(207));
     assert!(held < 2 << 20, "{held}");
@@ -553,5 +744,9 @@ fn memory_is_asked_for_before_reading() {
     let body = format!("<c:calendar-multiget xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:prop><c:calendar-data/></d:prop><d:href>{address}</d:href></c:calendar-multiget>");
     let mut budget = Budget::unlimited();
     let reply = try_send(&store, "REPORT", CAL, &[], &body, &mut budget).unwrap();
-    assert!(reply.body.len() > 5 << 20 && budget.held > 6 << 20, "{}", budget.held);
+    assert!(
+        reply.body.len() > 5 << 20 && budget.held > 6 << 20,
+        "{}",
+        budget.held
+    );
 }

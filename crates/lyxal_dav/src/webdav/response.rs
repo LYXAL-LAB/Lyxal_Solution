@@ -308,7 +308,11 @@ fn write_status(
     condition.map_or(Ok(()), |condition| condition.write(xml))
 }
 
-pub(super) fn text_element(xml: &mut XmlWriter<String>, name: &'static str, text: &str) -> fmt::Result {
+pub(super) fn text_element(
+    xml: &mut XmlWriter<String>,
+    name: &'static str,
+    text: &str,
+) -> fmt::Result {
     xml.start(&dav(name), &[])?;
     xml.text(text)?;
     xml.end()

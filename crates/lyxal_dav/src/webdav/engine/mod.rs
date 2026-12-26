@@ -202,11 +202,7 @@ impl DavEngine {
         found.into_iter().next().ok_or(DavFailure::Store)
     }
 
-    async fn get(
-        &self,
-        path: &ResourcePath,
-        headers: &DavHeaders,
-    ) -> Result<DavReply, DavFailure> {
+    async fn get(&self, path: &ResourcePath, headers: &DavHeaders) -> Result<DavReply, DavFailure> {
         let Some(Content { resource, bytes }) = self.store.content(path).await? else {
             let found = self.read(path, &PropertyQuery::Named(Vec::new())).await?;
             return Ok(match found {
@@ -217,11 +213,13 @@ impl DavEngine {
         let DavKind::Object(object) = &resource.kind else {
             return Err(DavFailure::Store);
         };
-        Ok(match self.check(path, Some(&resource), headers, true).await? {
-            Check::Proceed(_) => described(&resource, object, DavBody::Content(bytes)),
-            Check::NotModified => not_modified(&resource),
-            Check::Failed => DavReply::status(412),
-        })
+        Ok(
+            match self.check(path, Some(&resource), headers, true).await? {
+                Check::Proceed(_) => described(&resource, object, DavBody::Content(bytes)),
+                Check::NotModified => not_modified(&resource),
+                Check::Failed => DavReply::status(412),
+            },
+        )
     }
 
     fn propfind(

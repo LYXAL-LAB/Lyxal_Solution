@@ -9,7 +9,9 @@ use super::{
     DavContext, DavMemory, PAGE_BYTES,
 };
 use crate::{
-    webdav::{DavCondition, DavStatus, Multistatus, PropertyQuery, RequestedProperty, ResourcePath},
+    webdav::{
+        DavCondition, DavStatus, Multistatus, PropertyQuery, RequestedProperty, ResourcePath,
+    },
     xml::{XmlName, XmlNamespace},
 };
 use std::{collections::VecDeque, sync::Arc};
@@ -130,6 +132,11 @@ impl DavListing {
         });
     }
 
+    /// Tout est rendu.
+    pub fn is_finished(&self) -> bool {
+        self.out.is_none()
+    }
+
     /// Morceau suivant, de 64 Kio environ ; `None` à la fin. Après une erreur, la réponse ne doit
     /// pas être terminée comme si elle était complète.
     pub async fn next(&mut self, memory: &mut dyn DavMemory) -> Result<Option<String>, DavFailure> {
@@ -182,7 +189,9 @@ impl DavListing {
                 let page = self.store.members(&collection, after, &query, PAGE_BYTES);
                 let MemberPage { members, more } = page.await?;
                 if more {
-                    let last = members.last().and_then(|member| member.path.segments().last());
+                    let last = members
+                        .last()
+                        .and_then(|member| member.path.segments().last());
                     self.source = Source::Members {
                         collection,
                         after: Some(last.ok_or(DavFailure::Store)?.to_string()),

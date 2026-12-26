@@ -110,7 +110,10 @@ impl DavEngine {
             let count = kinds.len();
             kinds.retain(|name| *name != dav("collection"));
             let names = collection.properties.iter().map(|one| &one.start.name);
-            let mut refused: Vec<_> = names.filter(|name| is_protected(name)).map(protected).collect();
+            let mut refused: Vec<_> = names
+                .filter(|name| is_protected(name))
+                .map(protected)
+                .collect();
             if kinds.len() == count {
                 refused.push(PropertyRefusal {
                     name: dav("resourcetype"),
@@ -145,10 +148,12 @@ impl DavEngine {
         let Some(target) = target else {
             return Ok(DavReply::status(404));
         };
-        Ok(match self.check(path, Some(&target), headers, false).await? {
-            Check::Proceed(_) => updated(path, headers, changes, refused)?,
-            Check::NotModified | Check::Failed => DavReply::status(412),
-        })
+        Ok(
+            match self.check(path, Some(&target), headers, false).await? {
+                Check::Proceed(_) => updated(path, headers, changes, refused)?,
+                Check::NotModified | Check::Failed => DavReply::status(412),
+            },
+        )
     }
 
     /// Juge les conditions, écrit, et recommence si la ressource a changé entre les deux.

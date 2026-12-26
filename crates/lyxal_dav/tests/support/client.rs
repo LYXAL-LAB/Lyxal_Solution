@@ -5,8 +5,7 @@
 use super::memory_store::{path, MemoryStore};
 use lyxal_dav::webdav::{
     DavBody, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMemory, DavMethod,
-    DavRequestError,
-    ResourcePath,
+    DavRequestError, ResourcePath,
 };
 use std::{
     future::Future,
@@ -84,7 +83,15 @@ pub fn send(
     headers: &[(&str, &str)],
     body: &str,
 ) -> Reply {
-    try_send(store, method, address, headers, body, &mut Budget::unlimited()).unwrap()
+    try_send(
+        store,
+        method,
+        address,
+        headers,
+        body,
+        &mut Budget::unlimited(),
+    )
+    .unwrap()
 }
 
 pub fn try_send(
@@ -102,7 +109,9 @@ pub fn try_send(
             body: String::new(),
         })
     };
-    let read = headers.iter().map(|(name, value)| (*name, value.as_bytes()));
+    let read = headers
+        .iter()
+        .map(|(name, value)| (*name, value.as_bytes()));
     let Ok(headers) = DavHeaders::read(read, HOST) else {
         return refused(400);
     };
