@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "entity": {
+      "id": "per_55175e81-9a52-4ac3-930e-82792c23499b"
+    },
+    "title": "Follow up with John Doe",
+    "due_at": "2025-07-17",
+    "due_time": "15:00",
+    "description": "Discuss the Q3 proposal.",
+    "completed_at": "2025-07-17T09:00:00.000Z",
+    "is_public": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/tasks",
+    "query": {},
+    "body_json": {
+      "entity": {
+        "id": "per_55175e81-9a52-4ac3-930e-82792c23499b"
+      },
+      "title": "Follow up with John Doe",
+      "dueAt": "2025-07-17",
+      "dueTime": "15:00",
+      "description": "Discuss the Q3 proposal.",
+      "completedAt": "2025-07-17T09:00:00.000Z",
+      "isPublic": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "tsk_91118b73-5a75-480b-b8e3-a33671c35cdc",
+        "title": "Follow up with John Doe",
+        "description": "Discuss the Q3 proposal.",
+        "entity": {
+          "id": "per_55175e81-9a52-4ac3-930e-82792c23499b",
+          "entityType": "person",
+          "fullName": "John Doe"
+        },
+        "dueAt": "2025-07-17",
+        "dueTime": "15:00",
+        "completedAt": null,
+        "recurrenceFrequency": null,
+        "isPublic": true,
+        "assignedUsers": [
+          {
+            "id": "usr_14c18444-a0c7-459a-86b0-ccd70ebcd65c",
+            "fullName": "John Doe",
+            "email": "john.doe@example.com"
+          }
+        ],
+        "createdBy": {
+          "type": "user",
+          "id": "usr_14c18444-a0c7-459a-86b0-ccd70ebcd65c",
+          "fullName": "John Doe",
+          "email": "john.doe@example.com"
+        },
+        "createdAt": "2025-07-17T09:00:00.000Z",
+        "updatedAt": "2025-07-17T09:00:00.000Z"
+      }
+    }
+  },
+  "output": {
+    "task": {
+      "id": "tsk_91118b73-5a75-480b-b8e3-a33671c35cdc",
+      "title": "Follow up with John Doe",
+      "description": "Discuss the Q3 proposal.",
+      "entity": {
+        "id": "per_55175e81-9a52-4ac3-930e-82792c23499b",
+        "entityType": "person",
+        "fullName": "John Doe"
+      },
+      "dueAt": "2025-07-17",
+      "dueTime": "15:00",
+      "completedAt": null,
+      "recurrenceFrequency": null,
+      "isPublic": true,
+      "assignedUsers": [
+        {
+          "id": "usr_14c18444-a0c7-459a-86b0-ccd70ebcd65c",
+          "fullName": "John Doe",
+          "email": "john.doe@example.com"
+        }
+      ],
+      "createdBy": {
+        "type": "user",
+        "id": "usr_14c18444-a0c7-459a-86b0-ccd70ebcd65c",
+        "fullName": "John Doe",
+        "email": "john.doe@example.com"
+      },
+      "createdAt": "2025-07-17T09:00:00.000Z",
+      "updatedAt": "2025-07-17T09:00:00.000Z"
+    }
+  }
+}

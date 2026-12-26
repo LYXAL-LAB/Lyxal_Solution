@@ -1,0 +1,32 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 20,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/companies",
+    "query": {
+      "limit": "20",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": "not_found"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

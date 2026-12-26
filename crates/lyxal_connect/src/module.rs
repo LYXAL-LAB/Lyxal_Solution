@@ -438,6 +438,9 @@ pub const WORDPRESS: EmbeddedPackage = embedded!("wordpress");
 pub const MAGENTO: EmbeddedPackage = embedded!("magento");
 /// Connecteur Close (CRM commercial, lot P2).
 pub const CLOSE: EmbeddedPackage = embedded!("close");
+/// Connecteur folk (CRM, API REST 2025-06-09 : personnes, entreprises, groupes, affaires, notes,
+/// interactions, tâches, campagnes, vues et tableaux de bord).
+pub const FOLK: EmbeddedPackage = embedded!("folk");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -574,6 +577,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     WORDPRESS,
     MAGENTO,
     CLOSE,
+    FOLK,
 ];
 
 /// Module `lyxal_connect`.

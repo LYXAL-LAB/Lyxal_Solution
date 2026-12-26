@@ -1,0 +1,177 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "target": "draft",
+    "group_id": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+    "recipients": {
+      "type": "contacts",
+      "ids": [
+        "per_55175e81-9a52-4ac3-930e-82792c23499b"
+      ]
+    },
+    "steps": [
+      {
+        "subject": "Quick question, {{firstName}}",
+        "body": "<p>Hi {{firstName}},</p><p>{{signature}}</p>"
+      },
+      {
+        "body": "<p>Following up on my last email, {{firstName}}.</p><p>{{signature}}</p>",
+        "delayDays": 3,
+        "sameThread": true
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/campaigns",
+    "query": {},
+    "body_json": {
+      "target": "draft",
+      "groupId": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+      "recipients": {
+        "type": "contacts",
+        "ids": [
+          "per_55175e81-9a52-4ac3-930e-82792c23499b"
+        ]
+      },
+      "steps": [
+        {
+          "subject": "Quick question, {{firstName}}",
+          "body": "<p>Hi {{firstName}},</p><p>{{signature}}</p>"
+        },
+        {
+          "body": "<p>Following up on my last email, {{firstName}}.</p><p>{{signature}}</p>",
+          "delayDays": 3,
+          "sameThread": true
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "cmp_9b2f1c1e-2b8a-4d1e-8f5a-3c2d1e0f9a8b",
+        "name": "Q3 outreach",
+        "status": "draft",
+        "groupId": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+        "entityType": "person",
+        "steps": [
+          {
+            "position": 1,
+            "sender": {
+              "id": "snd_4c3b2a19-8f7e-4d6c-9b5a-1e2f3d4c5b6a",
+              "email": "john.doe@example.com",
+              "displayName": "John Doe"
+            },
+            "subject": "Quick question, {{firstName}}",
+            "body": "<p>Hi {{firstName}},</p><p>{{signature}}</p>",
+            "cc": [],
+            "bcc": [],
+            "delayDays": 0,
+            "sameThread": false,
+            "status": "draft",
+            "messageCount": 0,
+            "sentCount": 0,
+            "notSentCount": 0
+          },
+          {
+            "position": 2,
+            "sender": {
+              "id": "snd_4c3b2a19-8f7e-4d6c-9b5a-1e2f3d4c5b6a",
+              "email": "john.doe@example.com",
+              "displayName": "John Doe"
+            },
+            "subject": "",
+            "body": "<p>Following up on my last email, {{firstName}}.</p><p>{{signature}}</p>",
+            "cc": [],
+            "bcc": [],
+            "delayDays": 3,
+            "sameThread": true,
+            "status": "draft",
+            "messageCount": 0,
+            "sentCount": 0,
+            "notSentCount": 0
+          }
+        ],
+        "stopOnReply": true,
+        "recipientCount": 12,
+        "createdBy": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+        "createdAt": "2025-07-17T09:00:00.000Z",
+        "updatedAt": "2025-07-17T09:00:00.000Z",
+        "scheduledAt": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "error": null
+      }
+    }
+  },
+  "output": {
+    "campaign": {
+      "id": "cmp_9b2f1c1e-2b8a-4d1e-8f5a-3c2d1e0f9a8b",
+      "name": "Q3 outreach",
+      "status": "draft",
+      "groupId": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+      "entityType": "person",
+      "steps": [
+        {
+          "position": 1,
+          "sender": {
+            "id": "snd_4c3b2a19-8f7e-4d6c-9b5a-1e2f3d4c5b6a",
+            "email": "john.doe@example.com",
+            "displayName": "John Doe"
+          },
+          "subject": "Quick question, {{firstName}}",
+          "body": "<p>Hi {{firstName}},</p><p>{{signature}}</p>",
+          "cc": [],
+          "bcc": [],
+          "delayDays": 0,
+          "sameThread": false,
+          "status": "draft",
+          "messageCount": 0,
+          "sentCount": 0,
+          "notSentCount": 0
+        },
+        {
+          "position": 2,
+          "sender": {
+            "id": "snd_4c3b2a19-8f7e-4d6c-9b5a-1e2f3d4c5b6a",
+            "email": "john.doe@example.com",
+            "displayName": "John Doe"
+          },
+          "subject": "",
+          "body": "<p>Following up on my last email, {{firstName}}.</p><p>{{signature}}</p>",
+          "cc": [],
+          "bcc": [],
+          "delayDays": 3,
+          "sameThread": true,
+          "status": "draft",
+          "messageCount": 0,
+          "sentCount": 0,
+          "notSentCount": 0
+        }
+      ],
+      "stopOnReply": true,
+      "recipientCount": 12,
+      "createdBy": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+      "createdAt": "2025-07-17T09:00:00.000Z",
+      "updatedAt": "2025-07-17T09:00:00.000Z",
+      "scheduledAt": null,
+      "startedAt": null,
+      "finishedAt": null,
+      "error": null
+    }
+  }
+}

@@ -1,0 +1,885 @@
+{
+  "operations": [
+    {
+      "id": "interaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les interactions",
+        "en": "List interactions"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "timeframe": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "past",
+                    "upcoming"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "imported_types": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "interactions"
+        ],
+        "query": {
+          "cursor": "input.cursor",
+          "entity.id": "input.entity_id",
+          "timeframe": "input.timeframe",
+          "importedTypes": "input.imported_types",
+          "user.id": "input.user_id"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "interactions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "interaction_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une interaction",
+        "en": "Create an interaction"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 40,
+                              "max_length": 40
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "activity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "interactions"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "entity": "input.entity",
+            "dateTime": "input.date_time",
+            "title": "input.title",
+            "content": "input.content",
+            "type": "input.type",
+            "activityType": "input.activity_type"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "interaction"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "interaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une interaction",
+        "en": "Get a past or upcoming interaction"
+      },
+      "input": {
+        "fields": {
+          "interaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "interactions",
+          "input.interaction_id"
+        ],
+        "query": {
+          "entity.id": "input.entity_id"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "interaction"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "interaction_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une interaction",
+        "en": "Update an interaction"
+      },
+      "input": {
+        "fields": {
+          "interaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 40,
+                              "max_length": 40
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "activity_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "interactions",
+          "input.interaction_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "entity": "input.entity",
+            "dateTime": "input.date_time",
+            "title": "input.title",
+            "content": "input.content",
+            "activityType": "input.activity_type"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "interaction"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "interaction_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une interaction",
+        "en": "Delete an interaction"
+      },
+      "input": {
+        "fields": {
+          "interaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "interactions",
+          "input.interaction_id"
+        ],
+        "query": {
+          "entity.id": "input.entity_id"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "interaction"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "note_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes",
+        "en": "List notes"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor",
+          "entity.id": "input.entity_id",
+          "query": "input.query",
+          "createdAfter": "input.created_after",
+          "createdBefore": "input.created_before"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "notes"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "note_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une note",
+        "en": "Create a note"
+      },
+      "input": {
+        "fields": {
+          "entity": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 40,
+                              "max_length": 40
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "private"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_note": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 40,
+                              "max_length": 40
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "notes"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "entity": "input.entity",
+            "visibility": "input.visibility",
+            "content": "input.content",
+            "parentNote": "input.parent_note"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "note"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "note_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une note",
+        "en": "Get a note"
+      },
+      "input": {
+        "fields": {
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notes",
+          "input.note_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "note"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "note_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une note",
+        "en": "Update a note"
+      },
+      "input": {
+        "fields": {
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ]
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "private"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "notes",
+          "input.note_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "content": "input.content",
+            "visibility": "input.visibility"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "note"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "note_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une note",
+        "en": "Delete a note"
+      },
+      "input": {
+        "fields": {
+          "note_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "notes",
+          "input.note_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "note"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

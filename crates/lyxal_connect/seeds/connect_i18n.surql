@@ -3542,3 +3542,33 @@ IF !record::exists(i18n_translation:["connect.close.description", "fr", "install
 IF !record::exists(i18n_translation:["connect.close.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.close.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.close.description⟩, locale: i18n_locale:⟨en⟩, text: "Close sales CRM: leads, contacts, opportunities, activities, tasks, sequences and reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM commercial Close : pistes, contacts, affaires, activités, tâches, séquences et rapports."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.folk.name⟩) THEN (
+    CREATE i18n_key:⟨connect.folk.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "folk.name", full_key: "connect.folk.name", description: "Nom du connecteur folk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.folk.name⟩, locale: i18n_locale:⟨fr⟩, text: "folk", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("folk"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.folk.name⟩, locale: i18n_locale:⟨en⟩, text: "folk", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("folk"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.folk.description⟩) THEN (
+    CREATE i18n_key:⟨connect.folk.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "folk.description", full_key: "connect.folk.description", description: "Description du connecteur folk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.folk.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM folk : personnes, entreprises, groupes, affaires, notes, tâches, campagnes et tableaux de bord (clé d'API)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM folk : personnes, entreprises, groupes, affaires, notes, tâches, campagnes et tableaux de bord (clé d'API)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.folk.description⟩, locale: i18n_locale:⟨en⟩, text: "folk CRM: people, companies, groups, deals, notes, tasks, campaigns and dashboards (API key)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM folk : personnes, entreprises, groupes, affaires, notes, tâches, campagnes et tableaux de bord (clé d'API)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.folk.events⟩) THEN (
+    CREATE i18n_key:⟨connect.folk.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "folk.events", full_key: "connect.folk.events", description: "Déclencheur events de folk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.folk.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement de folk", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de folk"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.folk.events⟩, locale: i18n_locale:⟨en⟩, text: "folk event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de folk"), created_at: time::now(), updated_at: time::now() }
+) END;

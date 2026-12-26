@@ -1,0 +1,126 @@
+{
+  "id": "folk",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.folk.name",
+    "description": "connect.folk.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.folk.app/api-reference/overview",
+  "hosts": {
+    "exact": [
+      "api.folk.app"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.folk.app",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 8,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_me_get"
+  },
+  "services": [
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Personnes",
+        "en": "People"
+      }
+    },
+    {
+      "id": "companies",
+      "labels": {
+        "fr": "Entreprises",
+        "en": "Companies"
+      }
+    },
+    {
+      "id": "objects",
+      "labels": {
+        "fr": "Affaires et objets d'un groupe",
+        "en": "Deals and group objects"
+      }
+    },
+    {
+      "id": "groups",
+      "labels": {
+        "fr": "Groupes et champs",
+        "en": "Groups and fields"
+      }
+    },
+    {
+      "id": "notes",
+      "labels": {
+        "fr": "Notes et interactions",
+        "en": "Notes and interactions"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes",
+        "en": "Campaigns"
+      }
+    },
+    {
+      "id": "views",
+      "labels": {
+        "fr": "Vues et tableaux de bord",
+        "en": "Views and dashboards"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Espace de travail",
+        "en": "Workspace"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "webhook-signature",
+        "id_header": "webhook-id",
+        "timestamp_header": "webhook-timestamp",
+        "content": "id.timestamp.body",
+        "encoding": "base64",
+        "secret_encoding": "base64",
+        "secret_prefix": "whsec_",
+        "list": {
+          "form": "versioned",
+          "signature": "v1"
+        }
+      },
+      "secret": "supplied",
+      "event_id_headers": [
+        "webhook-id"
+      ],
+      "labels": {
+        "name": "connect.folk.events"
+      },
+      "event_type": "/type"
+    }
+  ]
+}

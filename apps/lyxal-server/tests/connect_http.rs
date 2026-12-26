@@ -783,6 +783,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "fathom",
             "figma",
             "fintecture",
+            "folk",
             "freshdesk",
             "freshservice",
             "front",
