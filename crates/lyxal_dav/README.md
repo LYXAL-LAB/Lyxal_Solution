@@ -1,7 +1,7 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
-**État : sous-lots 14a (texte et iCalendar), 14b (fuseaux et récurrences) et 14c (vCard)
-réalisés.** À venir : XML (14d), conformité (14e), socle WebDAV (lot 15) — voir [`ROADMAP.md`](ROADMAP.md).
+**État : sous-lots 14a (texte et iCalendar), 14b (fuseaux et récurrences), 14c (vCard) et 14d (XML
+borné) réalisés.** À venir : conformité (14e), socle WebDAV (lot 15) — voir [`ROADMAP.md`](ROADMAP.md).
 
 Crate **Rust pur, sans base de données, sans réseau, sans horloge et sans logique métier**. Il ne
 range rien et ne décide d'aucun droit : les données et les règles sont dans
@@ -18,6 +18,7 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `tz` | `ZoneResolver` : fuseau que nomme un `TZID` — base IANA embarquée, noms dérivés, noms de Windows, puis `VTIMEZONE` du fichier (`CustomZone`), enfin fuseau de l'agenda, signalé. `time_zone_component` : `VTIMEZONE` d'un texte créé par le serveur |
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
+| `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 50 000 éléments, 64 attributs, 64 espaces de noms, 256 Kio de texte par élément. Aucune grammaire de WebDAV |
 | `Budget` | Travail et occurrences permis à **une requête**, partagés par tous ses objets |
 | `Limits` | Bornes appliquées pendant la lecture : `default()` pour un objet (1 Mio), `import()` pour un fichier d'import (32 Mio) |
 | `Diagnostic` | Anomalies acceptées : sorte et ligne, jamais le contenu |
@@ -77,6 +78,12 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
 * Une photo est gardée en base64, ni décodée, ni contrôlée : son type est celui qu'elle annonce.
 * `MemberRef::Uid` est sans `urn:uuid:`, alors que `ContactProjection::uid` est tel qu'écrit :
   l'appelant compare les deux sans ce préfixe.
+* **Le XML ne va rien chercher** : `DOCTYPE` et toute entité hors des cinq de la norme sont refusés,
+  comme tout autre encodage que l'UTF-8. Aucune tolérance : un document mal formé est refusé en
+  entier, avec une raison et une ligne.
+* `XmlReader` rend les espaces tels quels, entre les balises aussi : la grammaire (lot 15) les écarte.
+* `XmlWriter` retire d'un texte les caractères interdits en XML 1.0 : un seul rendrait la réponse
+  illisible. Il écrit `CR` en `&#13;`, pour garder les fins de ligne d'un agenda.
 * `STATUS:CANCELLED` et `ACKNOWLEDGED` sont laissés à l'appelant. L'horloge n'est jamais lue.
 * Aucun `Debug` ni aucune erreur n'écrit un titre, un nom, une adresse ou un `UID`.
 * Les lectures de plus de 64 Kio s'exécutent hors de la boucle asynchrone.
@@ -90,9 +97,10 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
 | :--- | :--- |
 | Normes, cas connus, bornes, propriétés tirées au sort | `cargo test -p lyxal_dav` |
 | Corpus CalDAVTester (hors dépôt) | `scripts/sources/fetch_sources.sh caldavtester`, puis `cargo test -p lyxal_dav --test ical_corpus --test vcard_corpus -- --ignored --nocapture` |
+| Corpus XML (hors dépôt) | `LYXAL_DAV_CORPUS=<répertoire> cargo test -p lyxal_dav --test xml_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
-| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier |
+| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test xml_measures -- --ignored --nocapture` |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier |
 
 Relevés du 25 décembre 2026 (sous-lot 14a) :
 
@@ -136,6 +144,18 @@ Relevés du 26 décembre 2026 (sous-lot 14c) :
   convertie en 35 µs ; avec une photo de 500 Kio, 2,3 et 3,2 ms ; import de 10 000 cartes (9,2 Mio)
   lu en 0,22 s ; pires cartes de 5 000 lignes, 3 ms au plus.
 
+Relevés du 26 décembre 2026 (sous-lot 14d) :
+
+* **Corpus** : 1 221 fichiers XML de CalDAVTester et 3 078 de la suite de conformité du W3C
+  (`xmlts20130923`), comparés à expat. Les seuls documents qu'expat lit et que ce lecteur refuse ont
+  un `DOCTYPE` (988) ou un autre encodage que l'UTF-8 (39). Les 18 qu'il lit et qu'expat refuse
+  emploient des caractères de nom permis depuis la 5ᵉ édition de la norme. Tout document lu se
+  réécrit et se relit à l'identique.
+* **Fuzzing** : `xml_read`, deux minutes, 1,9 million de documents, aucun défaut.
+* **Mesures** (machine partagée, 95ᵉ centile) : `REPORT` de 5 000 adresses (376 Kio) lu en 2 à 7 ms ;
+  réponse de 5 000 ressources écrite en 3 ms ; pires documents de 1 Mio lus en 46 ms, gardés en arbre
+  en 62 ms. Arbre : 8 fois le texte pour ce `REPORT`, 20 Mio au plus pour un document hostile.
+
 ## Licence
 
 Le crate déclare `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et
@@ -162,8 +182,8 @@ Les lots 14 et 15 ne dépendent pas du courrier : le CTO peut les avancer après
 ## Dépendances
 
 Aucun crate Lyxal. Externes, toutes déjà dans l'arbre : `memchr`, `hashify`, `jiff` (avec sa
-base IANA embarquée), `encoding_rs`, `thiserror` (et `proptest` pour les essais). `quick-xml` arrive
-avec le sous-lot 14d.
+base IANA embarquée), `encoding_rs`, `quick-xml`, `thiserror` (et `proptest` pour les
+essais).
 
 Consommateurs à venir : `lyxal_calendar`, `lyxal_contacts`, et `apps/lyxal-groupware` (hôte dédié,
 décision P3). Aucun crate existant ne dépend de ce crate, et `lyxal-server` ne le lie pas.

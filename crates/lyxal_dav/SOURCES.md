@@ -70,6 +70,8 @@ Fichiers absents de ce tableau : écrits pour Lyxal. Chaque lot ajoute ses ligne
 | `src/vcard/media.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/vcard/media_type.rs` | porté : noms courts des types de fichiers | 14c |
 | `src/vcard/parse.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/vcard/parser.rs` | modèle : paramètres sans nom, base64 et QUOTED-PRINTABLE sans repli | 14c |
 | `src/vcard/encoding.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/decode.rs` | modèle : jeu de caractères supposé | 14c |
+| `src/xml/read.rs` | Stalwart | `3adead9` | idem | `crates/dav-proto/src/parser/tokenizer.rs`, `mod.rs` | modèle : découpage par `quick-xml`, noms résolus par espace ; bornes, refus et espaces de noms écrits pour Lyxal | 14d |
+| `src/xml/value.rs` | Stalwart | `3adead9` | idem | `crates/dav-proto/src/parser/value.rs` | modèle : valeur d'une propriété inconnue, langue héritée | 14d |
 
 La conversion entre versions (`src/vcard/convert.rs`) est écrite d'après les RFC 6350 et 2426. Ses
 équivalences ont été comparées, à la lecture et sans copie, à `sabre/vobject` (`VCardConverter.php`,
@@ -78,6 +80,10 @@ BSD-3-Clause), à Evolution (`e-vcard.c`, LGPL) et à ez-vcard.
 `src/civil.rs` suit les algorithmes de calendrier publiés par Howard Hinnant (domaine public), écrits
 ici en Rust. La base IANA vient de `jiff-tzdb` (domaine public). `python-dateutil` (BSD-3-Clause ou
 Apache-2.0) sert d'oracle hors du dépôt : aucun code n'en est repris.
+
+L'écrivain et les noms XML (`src/xml/write.rs`, `src/xml/names.rs`) sont écrits d'après XML 1.0
+(5ᵉ édition) et Namespaces in XML 1.0. La suite de conformité du W3C et expat ont servi de
+comparaison, hors du dépôt.
 
 Les fichiers `tests/fixtures/ical/*.ics` et `tests/fixtures/vcard/*.vcf` sont écrits pour Lyxal : ils imitent la forme des
 fichiers d'Apple, d'Android, d'Outlook, d'Exchange, de Google et d'Evolution, avec des noms fictifs

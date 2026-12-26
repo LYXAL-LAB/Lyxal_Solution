@@ -1,8 +1,9 @@
 # Plan d'implémentation — lot 14 : formats agenda et contact (`lyxal_dav`)
 
 **État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation).
-**Sous-lots 14a à 14c réalisés** ; 14d et 14e à venir. Écarts et décisions hors plan : 14a au §17,
-validés ; 14b au §18, validés ; 14c au §19, **à valider**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
+**Sous-lots 14a à 14d réalisés** ; 14e à venir. Écarts et décisions hors plan : 14a au §17,
+validés ; 14b au §18, validés ; 14c au §19 et 14d au §20,
+**à valider**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
 
 Crate touché : `lyxal_dav` (créé au 14a, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
 (membre), `deny.toml` (exception déjà préparée en commentaire), `scripts/sources/fetch_sources.sh`
@@ -818,3 +819,25 @@ réels (P11).
 **Objectifs du §12 mesurés à 14c** : tenus (relevés au `README.md`).
 
 **Laissé à 14e** : exports réels (P11), et l'effet sur un téléphone des propriétés gardées par HC17.
+
+---
+
+## 20. Sous-lot 14d : décisions hors plan, à valider
+
+| Réf. | Sujet | Décision |
+| :- | :--- | :--- |
+| **HD1** | `read_value` | reçoit le `XmlStart` que `next` vient de rendre : l'appelant n'apprend qu'une propriété est inconnue qu'après avoir lu son nom |
+| **HD2** | `XmlStart` | sans durée de vie : les noms sont résolus et les valeurs déjà décodées |
+| **HD3** | `XmlValue` | arbre (éléments et textes, dans l'ordre) ; se range en texte par `XmlWriter::fragment`. `xml:lang` d'un parent y est recopié (RFC 4918 §4.3) |
+| **HD4** | Espaces de noms | résolus par le crate, pas par `quick-xml` : deux attributs de même nom sous deux préfixes sont reconnus, et le nombre d'espaces est borné |
+| **HD5** | Bornes ajoutées | 64 espaces de noms déclarés à la fois, 1 Kio par adresse d'espace, 100 octets par langue : recopiés ou comparés à chaque élément, ils rendraient un petit document coûteux |
+| **HD6** | Texte | rendu en un seul morceau entre deux balises, espaces compris ; la grammaire du lot 15 écarte les blancs |
+| **HD7** | Contrôles que `quick-xml` ne fait pas | caractères interdits, espace entre deux attributs, `]]>` et `--`, nom d'une instruction de traitement, grammaire de la déclaration XML, seconde marque d'ordre des octets : tous refusés (RFC 4918 §8.2 : corps mal formé, 400) |
+| **HD8** | `US-ASCII` annoncé | accepté, car contenu dans l'UTF-8 ; le contenu reste lu en UTF-8 |
+| **HD9** | Version `1.1` annoncée | lue comme 1.0 (XML 1.0 §2.8) |
+| **HD10** | Erreurs | `XmlError` : raison et ligne. Le lecteur la rend directement, sans variante de `DavFormatError` : personne ne l'emploierait |
+| **HD11** | Écrivain | refuse un nom invalide, un attribut répété, une balise en trop ou laissée ouverte. Une adresse d'espace inconnue est déclarée sur l'élément qui l'emploie |
+
+**Objectifs du §12 mesurés à 14d** : `REPORT` de 5 000 adresses tenu (2 à 7 ms pour 20). Mémoire
+d'un arbre : 8 fois le texte pour ce `REPORT`. **Objectif de 10 fois non tenu** pour un document
+hostile fait d'attributs ou d'éléments vides (21 et 24 fois) : 20 Mio au plus par requête mesurés.
