@@ -56,6 +56,7 @@
         AND !fn::connect_op_odoo_v0_allowed(["access_token"]) AND !fn::connect_op_odoo_v0_allowed(["employee_id.pin"])
         AND !fn::connect_op_odoo_v0_allowed(["pin"]) AND !fn::connect_op_odoo_v0_allowed(["signup_url"]) AND !fn::connect_op_odoo_v0_allowed(["x_API_Key"])
         AND ($list(["name"], [["name", "=", "access_token"]])) = "search_read"
+        AND array::all(["access_token", "name desc,password", "name, pin asc"], |$order| fn::connect_op_odoo_v0_record_list_request({ input: { model: "sale.order", fields: ["name"], domain: [], order: $order, limit: 10 }, config: $config, language: "fr" }).path[3] IS NONE)
         AND ($list(["name"], ["|", ["name", "=", "a"], ["access_token", "=like", "a%"]])) IS NONE
         AND ($list(["name"], [["order_line", "any", [["order_id.access_token", "=like", "a%"]]]])) IS NONE
         AND ($list(["access_token"], [])) IS NONE

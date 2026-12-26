@@ -14,7 +14,7 @@
     LET $customer = { email: "contact@exemple.test", firstname: "Prénom", lastname: "Nom", website_id: 1 };
     RETURN $pkg.header.id = "magento" AND $pkg.header.destination = "user_chosen" AND $pkg.header.base_url IS NONE
         AND $pkg.header.auth == [{ kind: "bearer", apply: "bearer" }] AND $pkg.header.test.operation = "store_view_list"
-        AND array::all(["order_get", "record_list"], |$id| ($op($id)).output.redact CONTAINSALL ["cc_number_enc", "protect_code", "additional_information"])
+        AND array::all(["order_get", "record_list"], |$id| ($op($id)).output.redact CONTAINSALL ["cc_number_enc", "protect_code", "additional_information", "vault_payment_token", "gift_cards", "giftcard_created_codes"])
         AND ($op("customer_get")).output.redact CONTAINS "confirmation"
         AND fn::connect_input_check({ customer: $customer }, ($op("customer_create")).input).valid
         AND !fn::connect_input_check({ customer: $customer, password: "x" }, ($op("customer_create")).input).valid
@@ -50,7 +50,7 @@
         AND ($request({ fields: ["entity_id", "status"] }, NONE)).query.fields = "items[entity_id,status],total_count"
         AND ($request({ resource: "sources" }, NONE)).path == ["V1", "inventory", "sources"]
         AND ($sent({ filters: [{ field: "status", value: "processing" }] }))
-        AND array::all(["password_hash", "rp_token", "protect_code", "cc_number_enc", "confirmation"], |$name| !($sent({ filters: [{ field: $name, condition: "like", value: "a%" }] })) AND !($sent({ fields: [$name] })));
+        AND array::all(["password_hash", "rp_token", "protect_code", "cc_number_enc", "confirmation", "gift_cards"], |$name| !($sent({ filters: [{ field: $name, condition: "like", value: "a%" }] })) AND !($sent({ fields: [$name] })));
 };
 
 -- test: record_list : page suivante, total atteint, liste vide, page après la dernière, erreurs

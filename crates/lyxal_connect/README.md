@@ -2506,15 +2506,18 @@ d'une ligne de contrat de Dolibarr, qui fait de même sans dire pourquoi, n'est 
 
 **Secrets jamais lus, cherchés ni écrits.** Un champ qui porte un secret est retiré des réponses
 (`output.redact`) et refusé dans les filtres, le tri et les champs demandés des listes génériques, car
-un filtre « commence par » le ferait deviner lettre après lettre.
+un filtre « commence par » le ferait deviner lettre après lettre, et un tri en donnerait l'ordre. Un
+champ ajouté par une entreprise dans son Dolibarr ou son Odoo n'est reconnu que par son nom. Magento ne
+rend jamais `password_hash` ni `rp_token` : sa fiche de client (`CustomerInterface`) ne les porte pas, et
+ses champs libres écartent les champs système (`CustomerMetadata::getCustomAttributesMetadata`).
 
 | Connecteur | Retirés des réponses | Opérations exclues |
 | :--- | :--- | :--- |
 | `odoo` | jeton de portail d'un document, code et jeton d'une personne | modèles des utilisateurs, clés et réglages techniques |
 | `prestashop` | `passwd`, `secure_key`, jetons de réinitialisation | création d'un client (mot de passe reçu), employés, modules, accès d'API |
-| `dolibarr` | lien de paiement en ligne, numéro de suivi d'un ticket | utilisateurs, constantes, modules, webhooks |
+| `dolibarr` | lien de paiement en ligne, numéro de suivi d'un ticket, mots de passe et clés d'API, clé du webservice d'un fournisseur (rendue avec sa fiche) | utilisateurs, constantes, modules, webhooks |
 | `wordpress` | mot de passe d'un article protégé, champs `meta` (les extensions y rangent leurs clés) | création de comptes, mots de passe d'application, réglages, extensions |
-| `magento` | données de carte et de prestataire de paiement, code de protection d'une commande, clé de confirmation d'un compte, fichiers vendus | mots de passe, jetons, second facteur, paniers, paiement, intégrations, webhooks |
+| `magento` | données de carte et de prestataire de paiement, moyen de paiement enregistré, codes des cartes cadeaux, code de protection d'une commande, clé de confirmation d'un compte, fichiers vendus | mots de passe, jetons, second facteur, paniers, paiement, intégrations, webhooks |
 
 **Écritures sensibles** (nommées dans `coverage.md`) : publication d'articles et de pages, commentaires,
 produits et stock, validation d'une facture, paiements, remboursements, clients, suppressions. Pour
@@ -2543,7 +2546,7 @@ Bearer tokens » est éteinte, et droit manquant rendu en `401`, comme un jeton 
 (réseau interne refusé pour les sept, jeton d'application demandé à la boutique saisie) et, dans
 `lyxal_outbound`, un certificat signé par lui-même : aucun octet de la requête n'est envoyé.
 
-## Décisions prises au lot P1, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P1, absentes du plan (validées par le CTO le 2026-12-26, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |

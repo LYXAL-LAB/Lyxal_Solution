@@ -92,13 +92,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_user_whoami_response($p: object
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_record_list_request($p: object) -> object {
+    -- Le tri est contrôlé comme les champs lus : l'ordre des fiches ferait deviner un secret
     RETURN fn::connect_op_odoo_v0_records_request($p, "search_read", {
         domain: $p.input.domain,
         fields: $p.input.fields,
         order: IF $p.input.order IS NONE { "id" } ELSE { string::concat($p.input.order, ", id") },
         limit: $p.input.limit,
         offset: $p.page.offset ?? 0
-    }, $p.input.fields);
+    }, array::concat($p.input.fields, string::words(string::replace($p.input.order ?? "", ",", " "))));
 } COMMENT "Odoo search_read : construit la requête (domaine, champs, tri complété par id, taille, décalage de la page)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_record_get_request($p: object) -> object {

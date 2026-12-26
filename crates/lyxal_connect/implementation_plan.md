@@ -5082,7 +5082,7 @@ cas enregistrés (dont `401` et plusieurs marchands), tests SurrealQL des répon
 à `COMMENT`. Rust : aucun `panic!`, HTTP par `lyxal_outbound`. Erreurs : codes existants, aucun contenu du
 fournisseur recopié. Zéro dette : opérations d'essai remplacées, aucun ancien format gardé.
 
-### 17.45. Lot P1 : sept logiciels à l'adresse saisie (fait) — décisions hors plan à valider par le CTO
+### 17.45. Lot P1 : sept logiciels à l'adresse saisie (fait) — décisions hors plan validées par le CTO le 2026-12-26 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P1 », « Décisions prises au lot P1 »),
 `CONNECTORS.md` (§5, §11, §13) et `ROADMAP.md` (« Compléments du lot P1 »). Aucune table, aucun code
@@ -5093,7 +5093,7 @@ Bilan : `opendatasoft` (7 opérations), `data_fair` (17), `odoo` (15), `prestash
 `wordpress` (34) et `magento` (41), un cas enregistré par opération au moins. Catalogue : 136 connecteurs
 dont 8 d'essai, 20 672 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-26 (délégation)** :
 
 1. **Portails** : les neuf connecteurs du lot C2 restent (rien à saisir) ; les génériques servent tous les
    autres portails. Clé facultative, documentée par les deux éditeurs.
@@ -5117,6 +5117,11 @@ Décisions hors plan, **à valider par le CTO** :
    compte choisi au hasard. Aucune autre identité stable n'est documentée. Ce code entre dans la
    liste fermée des codes qu'une fonction de réponse peut rendre (`RESPONSE_CODES`).
 10. **Banc des cas** : une connexion d'application rejouée reçoit `base_url`, comme les connexions par clé.
+
+Correctifs demandés à la relecture : le tri d'`odoo` est contrôlé comme les champs lus ; toute fiche de
+`dolibarr` perd les mots de passe, clés d'API, jetons et la clé du webservice d'un fournisseur
+(`webservices_key`, réellement rendue par la version 24 avec un tiers) ; une commande de `magento` perd le
+moyen de paiement enregistré (`vault_payment_token`) et les codes des cartes cadeaux.
 
 **Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex`,
 `fn::validation_required_string` et `fn::validation_integer` dans les fonctions propres. **Manquantes** :
@@ -5152,7 +5157,8 @@ envoyé) ; format (`package/tests.rs`, `declarees.test.surql`).
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : constantes des paquets et un contrôle assoupli, aucun `panic!`. Erreurs : codes
 existants, aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette :
-versions `0.1.0`. Validation CTO : **à obtenir** pour les décisions ci-dessus.
+versions `0.1.0`. Validation CTO : obtenue le 2026-12-26 (délégation) pour les
+décisions ci-dessus.
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 

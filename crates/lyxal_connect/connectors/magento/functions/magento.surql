@@ -37,7 +37,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_magento_v0_record_list_request($p: obje
     }[$p.input.resource];
     LET $filters = $p.input.filters ?? [];
     -- Champ demandé ou cherché qui porte un secret (mot de passe, jeton, code de protection, carte)
-    LET $clean = !array::any(array::concat($p.input.fields ?? [], $filters.field), |$name| fn::validation_regex($name, "pass|token|secret|hash|confirmation|protect_code|^cc_|_enc$|additional_").valid);
+    LET $clean = !array::any(array::concat($p.input.fields ?? [], $filters.field), |$name| fn::validation_regex($name, "pass|token|secret|hash|confirmation|protect_code|^cc_|_enc$|additional_|gift_cards$|created_codes").valid);
     -- Un groupe par filtre : tous doivent être vrais
     LET $groups = array::flatten(array::map($filters, |$filter, $i| {
         LET $prefix = string::concat("searchCriteria[filter_groups][", $i, "][filters][0]");

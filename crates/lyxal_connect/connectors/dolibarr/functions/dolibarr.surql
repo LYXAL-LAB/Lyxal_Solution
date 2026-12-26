@@ -17,9 +17,9 @@
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_dolibarr_v0_record_list_request($p: object) -> object {
     -- Champ demandé, trié ou cherché qui porte un secret (mot de passe, clé, numéro de suivi)
-    LET $secret = "(?i)pass|token|secret|api_key|track_id";
+    LET $secret = "(?i)pass|token|secret|api_key|webservices_key|track_id";
     LET $clean = !array::any(array::concat($p.input.fields ?? [], [$p.input.sort_field ?? "id"]), |$name| fn::validation_regex($name, $secret).valid)
-        AND !fn::validation_regex($p.input.filter ?? "", "(?i)[a-z0-9_.]*(pass|token|secret|api_key|track_id)[a-z0-9_.]*\\s*:[<>!=a-z]+:").valid;
+        AND !fn::validation_regex($p.input.filter ?? "", "(?i)[a-z0-9_.]*(pass|token|secret|api_key|webservices_key|track_id)[a-z0-9_.]*\\s*:[<>!=a-z]+:").valid;
     -- Identifiant des événements de l'agenda : id, rowid ailleurs
     LET $id = IF $p.input.resource = "agendaevents" { "t.id" } ELSE { "t.rowid" };
     LET $query = {

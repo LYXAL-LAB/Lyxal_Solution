@@ -56,6 +56,17 @@ plain = ["phone", "phone_pro", "phone_mobile"]
 [secrets]
 redact = ["online_payment_url", "track_id"]
 
+# Champs des classes de Dolibarr, absents de sa documentation : mot de passe d'un adhérent, clé d'API
+# d'une personne, clé du webservice d'un fournisseur (rendue avec sa fiche). Retirés de toute fiche
+[secrets.undeclared]
+api_key = "id"
+pass = "id"
+pass_crypted = "id"
+pass_indatabase = "id"
+pass_indatabase_crypted = "id"
+token = "id"
+webservices_key = "id"
+
 [[services.pattern]]
 pattern = '^(?:GET /api/index\.php/thirdparties/\{id\}|POST /api/index\.php/thirdparties|PUT /api/index\.php/thirdparties/\{id\}|DELETE /api/index\.php/thirdparties/\{id\}|GET /api/index\.php/contacts/\{id\}|POST /api/index\.php/contacts|PUT /api/index\.php/contacts/\{id\}|DELETE /api/index\.php/contacts/\{id\})$'
 service = "thirdparties"

@@ -17,6 +17,7 @@
         AND $pkg.header.auth == [{ kind: "api_key_header", header: "dolapikey", apply: "api_key_header" }]
         AND array::all(["invoice_get", "invoice_validate", "order_get", "record_list"], |$id| ($op($id)).output.redact CONTAINS "online_payment_url")
         AND ($op("ticket_get")).output.redact CONTAINS "track_id"
+        AND array::all(["thirdparty_get", "thirdparty_update", "contact_get", "project_get", "ticket_get", "order_get", "record_list"], |$id| ($op($id)).output.redact CONTAINSALL ["pass", "pass_crypted", "pass_indatabase", "pass_indatabase_crypted", "api_key", "token", "webservices_key"])
         AND "users" NOT IN ($op("record_list")).input.fields.resource.pipeline[0].options.allowed
         AND ($check({ socid: 1, date: 1768467600, lines: [$line] }))
         AND !($check({ socid: 1, date: 1768467600, lines: [{ qty: 2, subprice: 12.5 }] }))
@@ -47,7 +48,8 @@
         AND ($request({ resource: "agendaevents" }, NONE)).query.sortfield = "t.id"
         AND ($sent({ filter: "(t.nom:like:'%Passage%')" }))
         AND !($sent({ filter: "(t.pass_crypted:like:'a%')" })) AND !($sent({ filter: "(t.nom:=:'a') and (t.track_id:like:'a%')" }))
-        AND !($sent({ fields: ["id", "track_id"] })) AND !($sent({ sort_field: "pass" }));
+        AND !($sent({ fields: ["id", "track_id"] })) AND !($sent({ sort_field: "pass" }))
+        AND !($sent({ filter: "(t.webservices_key:like:'a%')" })) AND !($sent({ sort_field: "webservices_key" }));
 };
 
 -- test: record_list : page pleine, dernière page, listes vides, 404 d'un module éteint

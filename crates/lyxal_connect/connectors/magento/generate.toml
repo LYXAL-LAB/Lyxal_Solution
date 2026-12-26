@@ -140,6 +140,13 @@ plain = ["telephone"]
 [secrets]
 redact = ["additional_data", "additional_information", "cc_debug_request_body", "cc_debug_response_body", "cc_debug_response_serialized", "cc_number_enc", "cc_secure_verify", "confirmation", "downloadable_product_links", "downloadable_product_samples", "echeck_account_name", "echeck_routing_number", "payment_additional_info", "protect_code"]
 
+# Moyen de paiement enregistré et codes des cartes cadeaux : absents de notre description, rendus dans
+# une commande selon les modules de la boutique
+[secrets.undeclared]
+vault_payment_token = "payment"
+gift_cards = "payment"
+giftcard_created_codes = "payment"
+
 # Écritures à relire avant d'ouvrir. product_create : un sku déjà pris est modifié, sans refus
 [writes]
 sensitive = ["order_cancel", "order_invoice", "order_ship", "order_refund", "invoice_capture", "invoice_refund", "product_create", "product_update", "stock_quantity_set", "customer_create", "customer_update", "coupon_create"]
