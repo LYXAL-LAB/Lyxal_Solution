@@ -289,7 +289,7 @@ def run_file(server: core.SurrealServer, module: str, path: Path, index: int) ->
 
 def refused_rules(server: core.SurrealServer, module: str) -> list[tuple[Path, str]]:
     """Règles d'entrée des connecteurs que le moteur de lyxal_core refuse (règle ou option
-    inconnue, option absente) : sinon seule la relecture en Rust d'un cas enregistré les voit."""
+    inconnue, option absente, motif que SurrealDB ne compile pas) : sinon seule la relecture en Rust d'un cas enregistré les voit."""
     rules: dict[str, tuple[Path, str]] = {}
     for file in sorted((CRATES / module / "connectors").glob("*/services/*.json")):
         for operation in json.loads(file.read_text())["operations"]:
@@ -300,9 +300,19 @@ def refused_rules(server: core.SurrealServer, module: str) -> list[tuple[Path, s
     database = ModuleDatabase(server, module, "rules", [])
     database.install()
 
+    def patterns(rule: object) -> list[str]:
+        """Motifs d'une règle, à toute profondeur ; une valeur absente ne les compilerait pas."""
+        if isinstance(rule, list):
+            return [pattern for item in rule for pattern in patterns(item)]
+        if not isinstance(rule, dict):
+            return []
+        own = [rule["options"]["pattern"]] if rule.get("rule") == "regex" and "pattern" in rule.get("options", {}) else []
+        return own + [pattern for item in rule.values() for pattern in patterns(item)]
+
     def refused(group: list[str]) -> list[tuple[Path, str]]:
         fields = ", ".join(f"r{rank}: {rule}" for rank, rule in enumerate(group))
-        result = database.sql(f'RETURN fn::validation_object_execute({{}}, {{ fields: {{ {fields} }}, unknown_keys: "reject" }}, 100).valid;')[0]
+        compiled = ", ".join(f"<regex> {json.dumps(pattern, ensure_ascii=False)}" for rule in group for pattern in patterns(json.loads(rule)))
+        result = database.sql(f'RETURN [fn::validation_object_execute({{}}, {{ fields: {{ {fields} }}, unknown_keys: "reject" }}, 100).valid, {compiled}];')[0]
         if result["status"] == "OK":
             return []
         if len(group) == 1:

@@ -2560,7 +2560,7 @@ bac à sable, adresse d'un autre domaine refusée).
 | :--- | :--- |
 | Format, `{nom.*}` | Début d'hôte tiré d'une adresse rendue par le point de jeton : Salesforce ne rend pas l'adresse autrement. Source `token` seulement, un à trois labels, suffixe fixe |
 | Générateur, dates | Une entrée décrite « date ou date et heure » accepte les deux formes ; elle refusait la date seule |
-| CI, règles d'entrée | `test_lyxal_modules.py` fait lire par `lyxal_core` chaque règle d'entrée de chaque connecteur : une règle mal écrite n'était vue que par Rust (30 secondes) |
+| CI, règles d'entrée | `test_lyxal_modules.py` fait lire par `lyxal_core` chaque règle d'entrée de chaque connecteur : une règle mal écrite ou un motif que SurrealDB ne compile pas n'était vu que par Rust (30 secondes) ; le contrôle a corrigé `pis_request_to_pay_create` de `fintecture` |
 | Salesforce, SOQL | Offert, en lecture seule, noms à secret refusés partout ; le texte n'est jamais réécrit |
 | Salesforce, écritures | Liste fermée d'objets et objets `…__c`, valeurs simples, lots en tout ou rien, pas de suppression par lot |
 | Close | Corps décrits seulement ; 11 opérations écrites à la main pour les champs personnalisés |

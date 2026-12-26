@@ -5179,7 +5179,9 @@ Décisions hors plan, **à valider par le CTO** :
    (`CONNECT_ADDRESS_LABEL_INVALID`). Source `token` seulement ; contrôlé par `ConnectorPackage`.
 2. **Générateur** : une entrée `date` ou `date-time` au choix devient un motif qui accepte les deux.
 3. **CI** : `scripts/ci/test_lyxal_modules.py` donne chaque règle d'entrée distincte de chaque connecteur à
-   `fn::validation_object_execute` et nomme l'opération, le champ et le code refusés (30 secondes).
+   `fn::validation_object_execute` et nomme l'opération, le champ et le code refusés (30 secondes). Il compile
+   aussi chaque motif : il a trouvé un motif impossible dans `fintecture` (`created_by` d'une demande de
+   paiement, qui refusait toute valeur), corrigé.
 4. **Salesforce** : écrit à la main, aucune description publique complète. SOQL en lecture seule, borné à 6 000
    caractères ; un nom à secret est refusé partout dans le texte, `FIELDS()` aussi. Écritures sur une liste
    fermée d'objets et sur les objets `…__c`, à valeurs simples ; une fiche liée se désigne par un seul
