@@ -1,0 +1,288 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur prestashop (lot P1 ; plan
+# §17.45). Admin API de PrestaShop 9 (produits, catalogue, clients), et webservice en lecture
+# seule pour ce que l'Admin API ne rend pas encore (commandes, paiements, livraisons, stocks).
+#
+# PrestaShop ne publie pas la description OpenAPI de l'Admin API : chaque boutique la calcule.
+# specs/prestashop/openapi.json a été écrite pour ce connecteur d'après la documentation et la
+# déclaration publique des ressources (module ps_apiresources 0.10.1, livré avec PrestaShop 9.2.2) :
+# chemins, noms, types et valeurs admises ; aucun texte recopié.
+#
+# Boutique à son adresse (destination user_chosen, config base_url : racine de la boutique, hôte
+# permis par l'installation) : /admin-api et /api y sont ajoutés.
+
+# Opérations du webservice, écrites à la main : liste des ressources ouvertes à la clé (essai de la
+# clé) et fiches d'une ressource d'une liste fermée, page par page ; « qui suis-je » de l'accès
+keep = ["client_whoami", "webservice_access_get", "webservice_record_list"]
+
+[connector]
+id = "prestashop"
+version = "0.1.0"
+stability = "beta"
+categories = ["ecommerce"]
+documentation = "https://devdocs.prestashop-project.org/9/admin-api/"
+base_url = "https://boutique.example"
+destination = "user_chosen"
+
+[source]
+path = "../../specs/prestashop/openapi.json"
+url = "https://devdocs.prestashop-project.org/9/admin-api/ (documentation publique lue le 2026-12-25 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Admin API : accès client_credentials propre à la connexion (point de jeton saisi :
+# <boutique>/admin-api/access_token ; portées choisies parmi celles de l'accès). Webservice : clé en
+# nom d'utilisateur, sans mot de passe, en Basic
+[auth]
+entries = [
+    { kind = "oauth2_client_credentials", apply = "bearer", test = { operation = "client_whoami" }, whoami = { operation = "client_whoami" } },
+    { kind = "basic", apply = "basic", test = { operation = "webservice_access_get" } },
+]
+
+[rate_limit]
+per_second = 3
+level = "connection"
+
+# Erreurs de l'Admin API : { type, title, status, detail } ; class et trace seulement en débogage
+[errors]
+style = "http_status"
+
+[test]
+operation = "client_whoami"
+
+[[services.pattern]]
+pattern = '^(?:GET /admin-api/products|GET /admin-api/products/\{productId\}|POST /admin-api/products|PATCH /admin-api/products/\{productId\}|DELETE /admin-api/products/\{productId\}|PATCH /admin-api/products/\{productId\}/stock|GET /admin-api/products/\{productId\}/stock-movements|GET /admin-api/products/\{productId\}/images|GET /admin-api/products/\{productId\}/combinations|GET /admin-api/products/combinations/\{combinationId\}|PATCH /admin-api/products/combinations/\{combinationId\}/stock)$'
+service = "products"
+
+[[services.pattern]]
+pattern = '^(?:GET /admin-api/categories|GET /admin-api/categories/\{categoryId\}|POST /admin-api/categories|PATCH /admin-api/categories/\{categoryId\}|GET /admin-api/manufacturers|GET /admin-api/manufacturers/\{manufacturerId\}|POST /admin-api/manufacturers|PATCH /admin-api/manufacturers/\{manufacturerId\}|DELETE /admin-api/manufacturers/\{manufacturerId\}|GET /admin-api/suppliers|GET /admin-api/suppliers/\{supplierId\}|POST /admin-api/suppliers|PATCH /admin-api/suppliers/\{supplierId\}|DELETE /admin-api/suppliers/\{supplierId\})$'
+service = "catalog"
+
+[[services.pattern]]
+pattern = '^(?:GET /admin-api/customers|GET /admin-api/customers/\{customerId\}|PATCH /admin-api/customers/\{customerId\}|GET /admin-api/customers/\{customerId\}/orders|GET /admin-api/customers/\{customerId\}/carts|GET /admin-api/customers/groups|GET /admin-api/customers/groups/\{customerGroupId\}|GET /admin-api/addresses|GET /admin-api/addresses/customers/\{addressId\}|POST /admin-api/addresses/customers|PATCH /admin-api/addresses/customers/\{addressId\}|DELETE /admin-api/addresses/\{addressId\})$'
+service = "customers"
+
+[[services.pattern]]
+pattern = '^(?:GET /admin-api/carriers|GET /admin-api/countries|GET /admin-api/taxes|GET /admin-api/tax-rules-groups|GET /admin-api/order-states/\{orderStateId\}|GET /admin-api/order-returns/\{orderReturnId\}|PATCH /admin-api/order-returns/\{orderReturnId\})$'
+service = "settings"
+
+[services.labels.products]
+fr = "Produits et déclinaisons"
+en = "Products and combinations"
+
+[services.labels.catalog]
+fr = "Catégories, marques et fournisseurs"
+en = "Categories, brands and suppliers"
+
+[services.labels.customers]
+fr = "Clients, groupes et adresses"
+en = "Customers, groups and addresses"
+
+[services.labels.settings]
+fr = "Transporteurs, taxes, pays et accès"
+en = "Carriers, taxes, countries and access"
+
+[services.labels.webservice]
+fr = "Webservice en lecture (commandes, paiements, stocks)"
+en = "Read-only webservice (orders, payments, stock)"
+
+# Pages par décalage : totalItems n'est pas lu, la dernière page est la première incomplète
+[pagination.operations]
+product_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+product_stock_movement_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+combination_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+category_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+manufacturer_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+supplier_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+customer_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+customer_group_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+address_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+carrier_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+country_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+tax_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+tax_rules_group_list = { style = "offset_limit", param = "offset", size = "input.limit" }
+product_image_list = { style = "none" }
+customer_order_list = { style = "none" }
+customer_cart_list = { style = "none" }
+
+# Listes de l'Admin API : { totalItems, orderBy, sortOrder, limit, offset, filters, items }
+[output.operations]
+product_list = { pointer = "/items", key = "items" }
+combination_list = { pointer = "/items", key = "items" }
+category_list = { pointer = "/items", key = "items" }
+manufacturer_list = { pointer = "/items", key = "items" }
+supplier_list = { pointer = "/items", key = "items" }
+customer_list = { pointer = "/items", key = "items" }
+customer_group_list = { pointer = "/items", key = "items" }
+address_list = { pointer = "/items", key = "items" }
+carrier_list = { pointer = "/items", key = "items" }
+country_list = { pointer = "/items", key = "items" }
+tax_list = { pointer = "/items", key = "items" }
+tax_rules_group_list = { pointer = "/items", key = "items" }
+
+[inputs]
+# "" efface une valeur (référence, code, texte)
+empty_strings = true
+# Téléphones écrits librement
+plain = ["phone"]
+
+# Prix, stocks, comptes et suppressions
+[writes]
+sensitive = ["product_stock_update", "combination_stock_update", "customer_update", "order_return_update"]
+
+[auth.operations]
+product_list = "bearer"
+product_get = "bearer"
+product_create = "bearer"
+product_update = "bearer"
+product_delete = "bearer"
+product_stock_update = "bearer"
+product_stock_movement_list = "bearer"
+product_image_list = "bearer"
+combination_list = "bearer"
+combination_get = "bearer"
+combination_stock_update = "bearer"
+category_list = "bearer"
+category_get = "bearer"
+category_create = "bearer"
+category_update = "bearer"
+manufacturer_list = "bearer"
+manufacturer_get = "bearer"
+manufacturer_create = "bearer"
+manufacturer_update = "bearer"
+manufacturer_delete = "bearer"
+supplier_list = "bearer"
+supplier_get = "bearer"
+supplier_create = "bearer"
+supplier_update = "bearer"
+supplier_delete = "bearer"
+customer_list = "bearer"
+customer_get = "bearer"
+customer_update = "bearer"
+customer_order_list = "bearer"
+customer_cart_list = "bearer"
+customer_group_list = "bearer"
+customer_group_get = "bearer"
+address_list = "bearer"
+customer_address_get = "bearer"
+customer_address_create = "bearer"
+customer_address_update = "bearer"
+address_delete = "bearer"
+carrier_list = "bearer"
+country_list = "bearer"
+tax_list = "bearer"
+tax_rules_group_list = "bearer"
+order_state_get = "bearer"
+order_return_get = "bearer"
+order_return_update = "bearer"
+
+[cases]
+auth = "oauth2_client_credentials"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+address_delete = "Supprimer une adresse"
+address_list = "Lister les adresses"
+carrier_list = "Lister les transporteurs"
+category_create = "Créer une catégorie"
+category_get = "Lire une catégorie"
+category_list = "Lister les catégories"
+category_update = "Modifier une catégorie"
+combination_get = "Lire une déclinaison"
+combination_list = "Lister les déclinaisons d'un produit"
+combination_stock_update = "Modifier le stock d'une déclinaison"
+country_list = "Lister les pays"
+customer_address_create = "Créer l'adresse d'un client"
+customer_address_get = "Lire l'adresse d'un client"
+customer_address_update = "Modifier l'adresse d'un client"
+customer_cart_list = "Lister les paniers d'un client"
+customer_get = "Lire un client"
+customer_group_get = "Lire un groupe de clients"
+customer_group_list = "Lister les groupes de clients"
+customer_list = "Lister les clients"
+customer_order_list = "Lister les commandes d'un client"
+customer_update = "Modifier un client"
+manufacturer_create = "Créer une marque"
+manufacturer_delete = "Supprimer une marque"
+manufacturer_get = "Lire une marque"
+manufacturer_list = "Lister les marques"
+manufacturer_update = "Modifier une marque"
+order_return_get = "Lire un retour de commande"
+order_return_update = "Changer l'état d'un retour de commande"
+order_state_get = "Lire un état de commande"
+product_create = "Créer un produit (désactivé, à compléter ensuite)"
+product_delete = "Supprimer un produit"
+product_get = "Lire un produit"
+product_image_list = "Lister les images d'un produit"
+product_list = "Lister les produits"
+product_stock_movement_list = "Lister les mouvements de stock d'un produit"
+product_stock_update = "Modifier le stock d'un produit"
+product_update = "Modifier un produit"
+supplier_create = "Créer un fournisseur"
+supplier_delete = "Supprimer un fournisseur"
+supplier_get = "Lire un fournisseur"
+supplier_list = "Lister les fournisseurs"
+supplier_update = "Modifier un fournisseur"
+tax_list = "Lister les taxes"
+tax_rules_group_list = "Lister les groupes de règles de taxes"
+
+# Taille de page demandée quand l'appelant n'en donne pas (elle dit si la page est pleine)
+[inputs.defaults]
+address_list = { limit = 50 }
+carrier_list = { limit = 50 }
+category_list = { limit = 50 }
+combination_list = { limit = 50 }
+country_list = { limit = 50 }
+customer_group_list = { limit = 50 }
+customer_list = { limit = 50 }
+manufacturer_list = { limit = 50 }
+product_list = { limit = 50 }
+product_stock_movement_list = { limit = 50 }
+supplier_list = { limit = 50 }
+tax_list = { limit = 50 }
+tax_rules_group_list = { limit = 50 }
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /admin-api/addresses/{addressId}" = "address_delete"
+"DELETE /admin-api/manufacturers/{manufacturerId}" = "manufacturer_delete"
+"DELETE /admin-api/products/{productId}" = "product_delete"
+"DELETE /admin-api/suppliers/{supplierId}" = "supplier_delete"
+"GET /admin-api/addresses" = "address_list"
+"GET /admin-api/addresses/customers/{addressId}" = "customer_address_get"
+"GET /admin-api/carriers" = "carrier_list"
+"GET /admin-api/categories" = "category_list"
+"GET /admin-api/categories/{categoryId}" = "category_get"
+"GET /admin-api/countries" = "country_list"
+"GET /admin-api/customers" = "customer_list"
+"GET /admin-api/customers/groups" = "customer_group_list"
+"GET /admin-api/customers/groups/{customerGroupId}" = "customer_group_get"
+"GET /admin-api/customers/{customerId}" = "customer_get"
+"GET /admin-api/customers/{customerId}/carts" = "customer_cart_list"
+"GET /admin-api/customers/{customerId}/orders" = "customer_order_list"
+"GET /admin-api/manufacturers" = "manufacturer_list"
+"GET /admin-api/manufacturers/{manufacturerId}" = "manufacturer_get"
+"GET /admin-api/order-returns/{orderReturnId}" = "order_return_get"
+"GET /admin-api/order-states/{orderStateId}" = "order_state_get"
+"GET /admin-api/products" = "product_list"
+"GET /admin-api/products/combinations/{combinationId}" = "combination_get"
+"GET /admin-api/products/{productId}" = "product_get"
+"GET /admin-api/products/{productId}/combinations" = "combination_list"
+"GET /admin-api/products/{productId}/images" = "product_image_list"
+"GET /admin-api/products/{productId}/stock-movements" = "product_stock_movement_list"
+"GET /admin-api/suppliers" = "supplier_list"
+"GET /admin-api/suppliers/{supplierId}" = "supplier_get"
+"GET /admin-api/tax-rules-groups" = "tax_rules_group_list"
+"GET /admin-api/taxes" = "tax_list"
+"PATCH /admin-api/addresses/customers/{addressId}" = "customer_address_update"
+"PATCH /admin-api/categories/{categoryId}" = "category_update"
+"PATCH /admin-api/customers/{customerId}" = "customer_update"
+"PATCH /admin-api/manufacturers/{manufacturerId}" = "manufacturer_update"
+"PATCH /admin-api/order-returns/{orderReturnId}" = "order_return_update"
+"PATCH /admin-api/products/combinations/{combinationId}/stock" = "combination_stock_update"
+"PATCH /admin-api/products/{productId}" = "product_update"
+"PATCH /admin-api/products/{productId}/stock" = "product_stock_update"
+"PATCH /admin-api/suppliers/{supplierId}" = "supplier_update"
+"POST /admin-api/addresses/customers" = "customer_address_create"
+"POST /admin-api/categories" = "category_create"
+"POST /admin-api/manufacturers" = "manufacturer_create"
+"POST /admin-api/products" = "product_create"
+"POST /admin-api/suppliers" = "supplier_create"

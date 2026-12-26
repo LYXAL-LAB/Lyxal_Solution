@@ -3442,3 +3442,23 @@ IF !record::exists(i18n_translation:["connect.odoo.description", "fr", "installa
 IF !record::exists(i18n_translation:["connect.odoo.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.odoo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.description⟩, locale: i18n_locale:⟨en⟩, text: "Contacts, quotations, invoices, stock and records of an Odoo server, at your company's address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Contacts, devis, factures, stocks et fiches d'un serveur Odoo, à l'adresse de votre entreprise"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.prestashop.name⟩) THEN (
+    CREATE i18n_key:⟨connect.prestashop.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "prestashop.name", full_key: "connect.prestashop.name", description: "Nom du connecteur prestashop", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.name⟩, locale: i18n_locale:⟨fr⟩, text: "PrestaShop", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PrestaShop"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.name⟩, locale: i18n_locale:⟨en⟩, text: "PrestaShop", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PrestaShop"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.prestashop.description⟩) THEN (
+    CREATE i18n_key:⟨connect.prestashop.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "prestashop.description", full_key: "connect.prestashop.description", description: "Description du connecteur prestashop", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.description⟩, locale: i18n_locale:⟨fr⟩, text: "Produits, stocks, clients et commandes d'une boutique PrestaShop 9, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Produits, stocks, clients et commandes d'une boutique PrestaShop 9, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.description⟩, locale: i18n_locale:⟨en⟩, text: "Products, stock, customers and orders of a PrestaShop 9 store, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Produits, stocks, clients et commandes d'une boutique PrestaShop 9, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -1,0 +1,64 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "limit": 1,
+    "offset": 1,
+    "order_by": "categoryId",
+    "sort_order": "asc",
+    "filters_name": "texte",
+    "filters_enabled": 0,
+    "shop_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/admin-api/categories",
+    "query": {
+      "limit": "1",
+      "offset": "1",
+      "orderBy": "categoryId",
+      "sortOrder": "asc",
+      "filters[name]": "texte",
+      "filters[enabled]": "0",
+      "shopId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "totalItems": 1,
+      "orderBy": "texte",
+      "sortOrder": "texte",
+      "limit": 1,
+      "offset": 1,
+      "items": [
+        {
+          "categoryId": 1,
+          "name": "texte",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "categoryId": 1,
+        "name": "texte",
+        "enabled": true
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

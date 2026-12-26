@@ -830,6 +830,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "pennylane",
             "pipedrive",
             "posthog",
+            "prestashop",
             "procore",
             "qonto",
             "quickbooks",

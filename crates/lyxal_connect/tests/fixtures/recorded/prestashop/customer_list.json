@@ -1,0 +1,82 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "limit": 1,
+    "offset": 1,
+    "order_by": "customerId",
+    "sort_order": "asc",
+    "filters_first_name": "texte",
+    "filters_last_name": "texte",
+    "filters_email": "texte",
+    "filters_company_name": "texte",
+    "filters_enabled": 0,
+    "shop_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/admin-api/customers",
+    "query": {
+      "limit": "1",
+      "offset": "1",
+      "orderBy": "customerId",
+      "sortOrder": "asc",
+      "filters[firstName]": "texte",
+      "filters[lastName]": "texte",
+      "filters[email]": "texte",
+      "filters[companyName]": "texte",
+      "filters[enabled]": "0",
+      "shopId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "totalItems": 1,
+      "orderBy": "texte",
+      "sortOrder": "texte",
+      "limit": 1,
+      "offset": 1,
+      "items": [
+        {
+          "customerId": 1,
+          "firstName": "texte",
+          "lastName": "texte",
+          "email": "contact@exemple.test",
+          "companyName": "texte",
+          "totalSpent": 12.5,
+          "enabled": true,
+          "shopName": "texte",
+          "dateAdd": "2026-01-15T09:00:00"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "customerId": 1,
+        "firstName": "texte",
+        "lastName": "texte",
+        "email": "contact@exemple.test",
+        "companyName": "texte",
+        "totalSpent": 12.5,
+        "enabled": true,
+        "shopName": "texte",
+        "dateAdd": "2026-01-15T09:00:00"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

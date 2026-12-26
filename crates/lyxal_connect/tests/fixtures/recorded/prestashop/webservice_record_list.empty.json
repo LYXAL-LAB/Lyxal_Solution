@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "resource": "order_slip",
+    "fields": [
+      "id",
+      "amount"
+    ],
+    "sort": [
+      "date_add_DESC"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/order_slip",
+    "query": {
+      "output_format": "JSON",
+      "date": "1",
+      "display": "[id,amount]",
+      "sort": "[date_add_DESC,id_ASC]",
+      "limit": "0,100"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": []
+  },
+  "output": {
+    "records": []
+  }
+}

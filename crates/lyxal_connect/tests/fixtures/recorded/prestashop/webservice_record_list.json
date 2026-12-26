@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "resource": "orders",
+    "filters": {
+      "current_state": "[2|3]",
+      "date_upd": "[2026-01-01,2026-01-31]"
+    },
+    "limit": 1,
+    "shop_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/orders",
+    "query": {
+      "output_format": "JSON",
+      "date": "1",
+      "display": "full",
+      "sort": "[id_ASC]",
+      "limit": "0,1",
+      "filter[current_state]": "[2|3]",
+      "filter[date_upd]": "[2026-01-01,2026-01-31]",
+      "id_shop": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "orders": [
+        {
+          "id": 5,
+          "reference": "KHWLILZLL",
+          "total_paid": "20.90",
+          "secure_key": "jeton-exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "id": 5,
+        "reference": "KHWLILZLL",
+        "total_paid": "20.90"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

@@ -427,6 +427,9 @@ pub const OPENDATASOFT: EmbeddedPackage = embedded!("opendatasoft");
 pub const DATA_FAIR: EmbeddedPackage = embedded!("data_fair");
 /// Connecteur Odoo (serveur Odoo 19 et suivants à l'adresse saisie, API JSON-2).
 pub const ODOO: EmbeddedPackage = embedded!("odoo");
+/// Connecteur PrestaShop (boutique PrestaShop 9 à l'adresse saisie, Admin API et webservice en
+/// lecture).
+pub const PRESTASHOP: EmbeddedPackage = embedded!("prestashop");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -558,6 +561,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     OPENDATASOFT,
     DATA_FAIR,
     ODOO,
+    PRESTASHOP,
 ];
 
 /// Module `lyxal_connect`.

@@ -32,11 +32,11 @@ use lyxal_connect::{
     JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM,
     LUCCA, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION,
     ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG,
-    PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD,
-    SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY,
-    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP,
-    TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT,
-    WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY,
+    SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ,
+    TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
+    TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW,
+    WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -1828,7 +1828,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "bamboohr",
     ],
     &["bitly", "attio", "pandadoc", "cal_com", "surveymonkey"],
-    &["opendatasoft", "data_fair", "odoo"],
+    &["opendatasoft", "data_fair", "odoo", "prestashop"],
     &[
         "http",
         "test_shop",
@@ -1963,6 +1963,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "pandadoc" => PANDADOC,
         "cal_com" => CAL_COM,
         "surveymonkey" => SURVEYMONKEY,
+        "prestashop" => PRESTASHOP,
         "odoo" => ODOO,
         "data_fair" => DATA_FAIR,
         "opendatasoft" => OPENDATASOFT,
@@ -2369,6 +2370,17 @@ async fn replay_group(index: usize) {
                             run(
                                 &world.bench.client,
                                 &format!("UPDATE {made} SET app = {app};"),
+                            )
+                            .await;
+                        }
+                        // Adresse choisie par la personne (`destination: user_chosen`)
+                        if let Some(base_url) = case["config"]["base_url"].as_str() {
+                            run(
+                                &world.bench.client,
+                                &format!(
+                                    "UPDATE {made} SET config = {};",
+                                    json!({ "base_url": base_url })
+                                ),
                             )
                             .await;
                         }
