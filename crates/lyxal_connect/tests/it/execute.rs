@@ -36,8 +36,8 @@ use lyxal_connect::{
     RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP,
     SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
     TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM,
-    URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, YOUSIGN, ZENDESK,
-    ZOHO_CRM, ZOOM,
+    URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS,
+    YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -262,6 +262,7 @@ const HOSTS: &[&str] = &[
     "atelier-essai.ilucca-demo.net",
     "portail.example",
     "erp.example",
+    "site.example",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1835,6 +1836,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "odoo",
         "prestashop",
         "dolibarr",
+        "wordpress",
     ],
     &[
         "http",
@@ -1970,6 +1972,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "pandadoc" => PANDADOC,
         "cal_com" => CAL_COM,
         "surveymonkey" => SURVEYMONKEY,
+        "wordpress" => WORDPRESS,
         "dolibarr" => DOLIBARR,
         "prestashop" => PRESTASHOP,
         "odoo" => ODOO,

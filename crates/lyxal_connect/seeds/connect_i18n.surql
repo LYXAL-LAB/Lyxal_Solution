@@ -3482,3 +3482,23 @@ IF !record::exists(i18n_translation:["connect.dolibarr.description", "fr", "inst
 IF !record::exists(i18n_translation:["connect.dolibarr.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.dolibarr.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.description⟩, locale: i18n_locale:⟨en⟩, text: "Third parties, proposals, orders, invoices, stock and interventions of a Dolibarr instance, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tiers, devis, commandes, factures, stock et interventions d'une instance Dolibarr, à son adresse"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.wordpress.name⟩) THEN (
+    CREATE i18n_key:⟨connect.wordpress.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "wordpress.name", full_key: "connect.wordpress.name", description: "Nom du connecteur wordpress", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.name⟩, locale: i18n_locale:⟨fr⟩, text: "WordPress", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WordPress"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.name⟩, locale: i18n_locale:⟨en⟩, text: "WordPress", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WordPress"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.wordpress.description⟩) THEN (
+    CREATE i18n_key:⟨connect.wordpress.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "wordpress.description", full_key: "connect.wordpress.description", description: "Description du connecteur wordpress", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.description⟩, locale: i18n_locale:⟨fr⟩, text: "Articles, pages, commentaires et médias d'un site WordPress, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Articles, pages, commentaires et médias d'un site WordPress, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.description⟩, locale: i18n_locale:⟨en⟩, text: "Posts, pages, comments and media of a WordPress site, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Articles, pages, commentaires et médias d'un site WordPress, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;

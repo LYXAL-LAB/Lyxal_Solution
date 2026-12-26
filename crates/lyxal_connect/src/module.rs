@@ -432,6 +432,8 @@ pub const ODOO: EmbeddedPackage = embedded!("odoo");
 pub const PRESTASHOP: EmbeddedPackage = embedded!("prestashop");
 /// Connecteur Dolibarr (instance Dolibarr à l'adresse saisie, API REST).
 pub const DOLIBARR: EmbeddedPackage = embedded!("dolibarr");
+/// Connecteur WordPress (site WordPress à l'adresse saisie, API REST wp/v2).
+pub const WORDPRESS: EmbeddedPackage = embedded!("wordpress");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -565,6 +567,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     ODOO,
     PRESTASHOP,
     DOLIBARR,
+    WORDPRESS,
 ];
 
 /// Module `lyxal_connect`.

@@ -862,6 +862,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "weezevent",
             "whatsapp",
             "woocommerce",
+            "wordpress",
             "yousign",
             "zendesk",
             "zoho_crm",
