@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Mesures du plan (§12) pour les récurrences et les fuseaux, lancées à la demande :
+//! Mesures (objectifs et relevés au `README.md`) pour les récurrences et les fuseaux, lancées à la demande :
 //!
 //! ```text
 //! cargo test -p lyxal_dav --release --test recur_measures -- --ignored --nocapture

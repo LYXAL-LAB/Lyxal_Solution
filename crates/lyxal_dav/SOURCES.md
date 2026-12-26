@@ -18,6 +18,7 @@ validation du CTO (décision P14).
 | `rustical` | RustiCal 0.19.1 | <https://github.com/lennart-k/rustical> | `0698bb6b89b51207652eb60973a86364c3446ecb` | `AGPL-3.0-or-later` | Complément : `crates/dav`, `crates/xml` |
 | `caldavtester` | CalDAVTester | <https://github.com/apple/ccs-caldavtester> | `bed21e5924275552c1561febc8203a9f194cf737` | Apache-2.0 | Corpus d'essai lu à la demande par `tests/ical_corpus.rs` et `tests/vcard_corpus.rs`, jamais versé (décision FA13) |
 | `sabre_dav` | sabre/dav | <https://github.com/sabre-io/dav> | `be1d58d6bce7ca33313b02909f9088c93c35db02` | BSD-3-Clause | Complément : `lib/DAV`, `lib/DAVACL` (modèle et tests) |
+| `vobject` | sabre/vobject 4 | <https://github.com/sabre-io/vobject> | `07b55f458a4a2b4490766e666c07231d9d717bff` | BSD-3-Clause (`LICENSES/BSD-3-Clause-vobject.txt`) | Comportements attendus de `tests/vobject.rs` (décision FA13) ; aucun code repris |
 
 ## 2. Code propriétaire de Stalwart : jamais utilisé (décisions F5 et C3)
 
@@ -72,6 +73,8 @@ Fichiers absents de ce tableau : écrits pour Lyxal. Chaque lot ajoute ses ligne
 | `src/vcard/encoding.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/decode.rs` | modèle : jeu de caractères supposé | 14c |
 | `src/xml/read.rs` | Stalwart | `3adead9` | idem | `crates/dav-proto/src/parser/tokenizer.rs`, `mod.rs` | modèle : découpage par `quick-xml`, noms résolus par espace ; bornes, refus et espaces de noms écrits pour Lyxal | 14d |
 | `src/xml/value.rs` | Stalwart | `3adead9` | idem | `crates/dav-proto/src/parser/value.rs` | modèle : valeur d'une propriété inconnue, langue héritée | 14d |
+| `tests/fixtures/vobject/rules.txt` | sabre/vobject | `07b55f4` | BSD-3-Clause | `tests/VObject/Recur/RRuleIteratorTest.php` | porté : règles, débuts et dates attendues, remis en une ligne par cas | 14e |
+| `tests/vobject.rs` | sabre/vobject | `07b55f4` | BSD-3-Clause | `tests/VObject/` : `Recur/EventIterator/`, `Component/`, `Parser/`, `Splitter/`, `TimeZoneUtilTest.php`, `VCardConverterTest.php`, essais d'anomalies (`Issue*Test.php`…) | modèle : cas et résultats attendus, code écrit pour Lyxal | 14e |
 
 La conversion entre versions (`src/vcard/convert.rs`) est écrite d'après les RFC 6350 et 2426. Ses
 équivalences ont été comparées, à la lecture et sans copie, à `sabre/vobject` (`VCardConverter.php`,
@@ -84,6 +87,8 @@ Apache-2.0) sert d'oracle hors du dépôt : aucun code n'en est repris.
 L'écrivain et les noms XML (`src/xml/write.rs`, `src/xml/names.rs`) sont écrits d'après XML 1.0
 (5ᵉ édition) et Namespaces in XML 1.0. La suite de conformité du W3C et expat ont servi de
 comparaison, hors du dépôt.
+
+`calcard` n'a aucun essai dans le dépôt figé de Stalwart : rien n'en a été transposé.
 
 Les fichiers `tests/fixtures/ical/*.ics` et `tests/fixtures/vcard/*.vcf` sont écrits pour Lyxal : ils imitent la forme des
 fichiers d'Apple, d'Android, d'Outlook, d'Exchange, de Google et d'Evolution, avec des noms fictifs

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Cas connus des séries et des fuseaux (plan §5.4, §5.5 et §11.2).
+//! Cas connus des séries et des fuseaux.
 
 mod common;
 

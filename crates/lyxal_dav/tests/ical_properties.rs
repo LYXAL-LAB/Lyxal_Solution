@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Propriétés tirées au sort (plan du lot 14, §11.3 : 1, 2, 3 et 8).
+//! Propriétés tirées au sort : lecture, édition, écriture, bornes.
 
 use jiff::civil;
 use lyxal_dav::{
