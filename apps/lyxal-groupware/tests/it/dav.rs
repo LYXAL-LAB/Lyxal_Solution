@@ -6,12 +6,14 @@
 //! politiques MTA-STS (HTTP/1.1 et HTTP/2).
 
 use std::net::SocketAddr;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use base64::Engine;
 use hyper_util::rt::{TokioExecutor, TokioIo};
+use lyxal_dav::webdav::METHODS;
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use lyxal_groupware::config::GroupwareConfig;
 use lyxal_groupware::dav::DavService;
@@ -24,6 +26,7 @@ use surrealdb::Surreal;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
+use crate::dav_store::{path, MemoryStore, Node, NodeKind};
 use crate::mail_service::test_master_key;
 use crate::mta_sts::MTA_STS;
 use crate::submission::{people, run, value, Passwords, Stream, APPLICATION_KEY_VAR, JEAN_LOGIN};
@@ -51,9 +54,11 @@ fn configured(name: &str, extra: &str) -> GroupwareConfig {
     GroupwareConfig::load_with_environment(directory.path(), Some(variables)).expect("valide")
 }
 
-/// Service d'essai : dossier personnel d'agendas sous la permission de la boîte aux lettres.
-fn calendars() -> DavService {
+/// Service d'essai : agendas en mémoire sous la permission de la boîte aux lettres.
+fn calendars(store: &Arc<MemoryStore>) -> DavService {
+    let store = store.clone();
     DavService {
+        store: Arc::new(move |_| store.clone()),
         segment: "calendars",
         permission: "mail.mailbox.access",
         capabilities: &["calendar-access"],
@@ -69,6 +74,9 @@ struct Host {
     https: SocketAddr,
     clear: SocketAddr,
     identity: String,
+    store: Arc<MemoryStore>,
+    /// Dossier personnel d'agendas.
+    home: String,
 }
 
 impl Host {
@@ -83,13 +91,14 @@ impl Host {
         let sockets = HttpsSockets::bind(&config).expect("liaison");
         let https = sockets.dav_addrs()[0];
         let clear = sockets.redirect_addrs()[0];
+        let store = Arc::new(MemoryStore::new());
         let started = lyxal_groupware::runtime::start_with_dav(
             &config,
             &database,
             Vec::new(),
             sockets,
             Certificates::load(&config.tls).expect("certificats"),
-            vec![calendars()],
+            vec![calendars(&store)],
         )
         .await
         .expect("démarrage");
@@ -99,7 +108,13 @@ impl Host {
             "SELECT VALUE record::id(identity) FROM ONLY auth_session:jean",
         )
         .await;
+        let home = format!("/dav/alpha/calendars/{identity}/");
+        store.add(&home, Node::new(NodeKind::Folder));
+        let agenda = Node::new(NodeKind::Calendar { id: 1 }).named("Travail");
+        store.add(&format!("{home}pro/"), agenda);
         Self {
+            store,
+            home,
             started,
             client,
             passwords,
@@ -154,7 +169,7 @@ async fn tls(address: SocketAddr, sni: &str, alpn: &[&[u8]]) -> impl Stream + 's
     config.alpn_protocols = alpn.iter().map(|name| name.to_vec()).collect();
     let name = lyxal_crypto::rustls::pki_types::ServerName::try_from(sni.to_string()).expect("nom");
     let tcp = TcpStream::connect(address).await.expect("connexion");
-    let stream = tokio_rustls::TlsConnector::from(std::sync::Arc::new(config))
+    let stream = tokio_rustls::TlsConnector::from(Arc::new(config))
         .connect(name, tcp)
         .await
         .expect("poignée de main");
@@ -367,7 +382,7 @@ async fn a_person_signs_in_and_finds_their_addresses() {
         reply.header("dav"),
         Some("1, 3, access-control, calendar-access")
     );
-    assert_eq!(reply.header("allow"), Some("OPTIONS, PROPFIND, REPORT"));
+    assert_eq!(reply.header("allow"), Some(METHODS));
     connection
         .send("PROPFIND", "/dav/", "Depth: 0\r\n", "")
         .await;
@@ -416,12 +431,12 @@ async fn a_person_signs_in_and_finds_their_addresses() {
         .await;
     assert_eq!(reply.status, 207);
     assert_eq!(reply.header("preference-applied"), Some("return=minimal"));
-    let home = format!("/dav/alpha/calendars/{}/", host.identity);
+    let home = host.home.clone();
     for text in [
         "<d:resourcetype><d:principal/></d:resourcetype>".to_string(),
         format!("<cal:calendar-home-set><d:href>{home}</d:href></cal:calendar-home-set>"),
         "<d:privilege><d:read/></d:privilege>".to_string(),
-        "<d:supported-report-set/>".to_string(),
+        "<d:supported-report-set><d:supported-report><d:report><d:expand-property/>".to_string(),
     ] {
         assert!(reply.body.contains(&text), "{text}\n{}", reply.body);
     }
@@ -430,10 +445,10 @@ async fn a_person_signs_in_and_finds_their_addresses() {
     let reply = host.request("PROPFIND", &home, "Depth: 0\r\n", "").await;
     assert!(reply
         .body
-        .contains("<d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>"));
+        .contains("<d:resourcetype><d:collection/></d:resourcetype>"));
     let names = "<propfind xmlns=\"DAV:\"><propname/></propfind>";
     let reply = host.request("PROPFIND", &home, "Depth: 0\r\n", names).await;
-    assert!(reply.body.contains("<d:owner/>"), "{}", reply.body);
+    assert!(reply.body.contains("<d:supported-report-set/>"), "{}", reply.body);
 
     // Autre personne, autre organisation, service non inscrit, adresse inconnue ou illisible :
     // une seule réponse
@@ -462,7 +477,6 @@ async fn a_person_signs_in_and_finds_their_addresses() {
     assert!(absent.iter().all(|reply| *reply == absent[0]), "{absent:?}");
 
     // Refus de la norme
-    let principal = host.principal();
     let report = "<sync-collection xmlns=\"DAV:\"><sync-token/><sync-level>1</sync-level><prop/></sync-collection>";
     for (method, headers, body, status, text) in [
         ("PROPFIND", "", PROPFIND, 403, "propfind-finite-depth"),
@@ -482,7 +496,7 @@ async fn a_person_signs_in_and_finds_their_addresses() {
         ("GET", "", "", 405, ""),
         ("ACL", "", "<illisible", 403, ""),
     ] {
-        let reply = host.request(method, &principal, headers, body).await;
+        let reply = host.request(method, &home, headers, body).await;
         assert_eq!(reply.status, status, "{method} {headers}");
         assert!(reply.body.contains(text), "{method} : {}", reply.body);
         assert_eq!(
@@ -665,12 +679,12 @@ async fn requests_are_bounded_per_account_and_by_memory() {
     host.stop().await;
 }
 
-/// Corps d'environ 900 Kio dont la réponse nomme de longues propriétés inconnues.
-fn large_body() -> String {
-    let names: String = (0..200)
-        .map(|index| format!("<p{index}{}/>", "a".repeat(4_000)))
-        .collect();
-    format!("<propfind xmlns=\"DAV:\"><prop>{names}</prop></propfind>")
+/// Remplit l'agenda de jean.
+fn fill(host: &Host, count: usize) {
+    for index in 0..count {
+        let address = format!("{}pro/{index}.ics", host.home);
+        host.store.add_object(&address, "BEGIN:VCALENDAR\r\n");
+    }
 }
 
 /// Client HTTP/2 dont la fenêtre de réception est de 64 Kio : la réponse s'arrête dès qu'il ne
@@ -695,12 +709,13 @@ async fn h2_client(
 #[tokio::test]
 async fn a_large_answer_follows_a_slow_client_and_ends_with_the_node() {
     let host = Host::start("dav_slow", DAV).await;
-    let body = large_body();
-    let answered = "requests.PROPFIND.root.207";
+    fill(&host, 3_000);
+    let agenda = format!("{}pro/", host.home);
+    let answered = "requests.PROPFIND.collection.207";
 
     // Entière pour un client qui lit
     let reply = host
-        .request("PROPFIND", "/dav/", "Depth: 0\r\n", &body)
+        .request("PROPFIND", &agenda, "Depth: 1\r\n", "")
         .await;
     assert_eq!(reply.status, 207);
     assert_eq!(reply.header("transfer-encoding"), Some("chunked"));
@@ -715,10 +730,10 @@ async fn a_large_answer_follows_a_slow_client_and_ends_with_the_node() {
     let request = || {
         Request::builder()
             .method("PROPFIND")
-            .uri(format!("https://{HOST}/dav/"))
+            .uri(format!("https://{HOST}{agenda}"))
             .header("authorization", &password)
-            .header("depth", "0")
-            .body(Body::from(body.clone()))
+            .header("depth", "1")
+            .body(Body::empty())
             .unwrap()
     };
     let (mut sender, connection) = h2_client(host.https, HOST).await;
@@ -746,6 +761,117 @@ async fn a_large_answer_follows_a_slow_client_and_ends_with_the_node() {
     stopped.expect("arrêt");
     assert!(text.ends_with(b"</d:multistatus>"));
     host.started.mail.close();
+}
+
+/// Écritures, lectures, synchronisation et refus à travers l'hôte, en-têtes compris.
+#[tokio::test]
+async fn an_agenda_is_written_read_and_hidden() {
+    let host = Host::start("dav_agenda", DAV).await;
+    let home = &host.home;
+    let event = "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n";
+    let address = format!("{home}pro/a.ics");
+    let new = "If-None-Match: *\r\n";
+    let reply = host.request("PUT", &address, new, event).await;
+    assert_eq!((reply.status, reply.header("content-length")), (201, Some("0")));
+    let tag = reply.header("etag").expect("ETag").to_string();
+    assert_eq!(host.request("PUT", &address, new, event).await.status, 412);
+    let reply = host.request("GET", &address, "", "").await;
+    assert_eq!((reply.status, reply.body.as_str()), (200, event));
+    let (length, kind) = ("32", "text/calendar; charset=utf-8");
+    for (name, value) in [
+        ("etag", tag.as_str()),
+        ("content-length", length),
+        ("content-type", kind),
+        ("x-content-type-options", "nosniff"),
+        ("cache-control", "private, no-cache"),
+    ] {
+        assert_eq!(reply.header(name), Some(value), "{name}");
+    }
+    // `HEAD` : les mêmes en-têtes, sans corps
+    let mut connection = Connection::open(host.https, HOST).await;
+    let password = basic(JEAN_LOGIN, &host.passwords.dav);
+    connection.send("HEAD", &address, &password, "").await;
+    let mut head = vec![0; 600];
+    let read = connection.0.read(&mut head).await.unwrap();
+    let head = String::from_utf8(head[..read].to_vec()).unwrap();
+    assert!(head.starts_with("HTTP/1.1 200 ") && head.ends_with("\r\n\r\n"), "{head}");
+    assert!(head.contains("content-length: 32\r\n"), "{head}");
+    let unchanged = format!("If-None-Match: {tag}\r\n");
+    assert_eq!(host.request("GET", &address, &unchanged, "").await.status, 304);
+
+    let sync = "<sync-collection xmlns=\"DAV:\"><sync-token/><sync-level>1</sync-level><prop><getetag/></prop></sync-collection>";
+    let reply = host.request("REPORT", &format!("{home}pro/"), "", sync).await;
+    assert_eq!(reply.status, 207);
+    let token = format!("<d:sync-token>https://{HOST}/ns/sync/1-");
+    assert!(reply.body.contains(&token) && reply.body.contains(&address), "{}", reply.body);
+    assert_eq!(host.request("MKCOL", &format!("{home}n/"), "", "").await.status, 201);
+    let xml = "Content-Type: text/plain\r\n";
+    assert_eq!(host.request("MKCOL", &format!("{home}m/"), xml, "a").await.status, 415);
+    let to = format!("Destination: https://{HOST}{home}n/b.ics\r\n");
+    assert_eq!(host.request("MOVE", &address, &to, "").await.status, 201);
+    let elsewhere = "Destination: https://autre.test/a\r\n";
+    assert_eq!(host.request("COPY", &address, elsewhere, "").await.status, 502);
+
+    // Adresses fixes : rien ne s'y écrit, et la personne n'y voit qu'elle-même
+    let principal = host.principal();
+    let reply = host.request("PROPFIND", "/dav/alpha/principals/", "Depth: 1\r\n", "").await;
+    assert_eq!(reply.body.matches("<d:response>").count(), 2);
+    assert!(reply.body.contains(&principal));
+    let update = "<propertyupdate xmlns=\"DAV:\"><set><prop><displayname>x</displayname></prop></set></propertyupdate>";
+    let out = format!("Destination: {principal}\r\n");
+    for (method, path, headers, body, status) in [
+        ("PUT", principal.as_str(), "", event, 403),
+        ("DELETE", &principal, "", "", 403),
+        ("DELETE", "/dav/", "", "", 403),
+        ("PROPPATCH", &principal, "", update, 403),
+        ("MKCOL", "/dav/alpha/", "", "", 403),
+        ("MKCOL", "/dav/beta/x/", "", "", 409),
+        ("MKCOL", &principal, "", "", 405),
+        ("MOVE", &principal, &to, "", 403),
+        ("COPY", &format!("{home}n/b.ics"), &out, "", 403),
+        ("COPY", &address, &out, "", 404),
+    ] {
+        let reply = host.request(method, path, headers, body).await;
+        assert_eq!(reply.status, status, "{method} {path}");
+    }
+
+    // Agenda qu'elle ne voit pas, autre organisation et adresse inventée : réponses entières égales
+    let mut hidden = Node::new(NodeKind::Calendar { id: 2 });
+    hidden.hidden = true;
+    host.store.add("/dav/alpha/calendars/paul/prive/", hidden);
+    host.store.add_object("/dav/alpha/calendars/paul/prive/s.ics", event);
+    host.store.add("/dav/alpha/calendars/autre/", Node::new(NodeKind::Folder));
+    let targets = [
+        "/dav/alpha/calendars/paul/prive/s.ics",
+        "/dav/alpha/calendars/paul/prive/n.ics",
+        "/dav/alpha/calendars/paul/nulle/s.ics",
+        "/dav/bravo/calendars/paul/prive/s.ics",
+    ];
+    for (method, headers, body) in [
+        ("PROPFIND", "Depth: 0\r\n", ""),
+        ("PROPPATCH", "", update),
+        ("REPORT", "", sync),
+        ("GET", "", ""),
+        ("GET", "If-Match: *\r\n", ""),
+        ("PUT", "", event),
+        ("PUT", "If-Match: *\r\n", event),
+        ("DELETE", "", ""),
+        ("MKCOL", "", ""),
+        ("MOVE", to.as_str(), ""),
+        ("COPY", to.as_str(), ""),
+        ("LOCK", "", ""),
+        ("ACL", "", ""),
+    ] {
+        let mut replies = Vec::new();
+        for target in targets {
+            let reply = host.request(method, target, headers, body).await;
+            replies.push((reply.status, reply.head, reply.body));
+        }
+        assert!(replies.iter().all(|reply| *reply == replies[0]), "{method} {replies:?}");
+    }
+    assert_eq!(path(home).segments().count(), 4);
+    eventually("budget rendu", || host.memory() == 0).await;
+    host.stop().await;
 }
 
 async fn h2(

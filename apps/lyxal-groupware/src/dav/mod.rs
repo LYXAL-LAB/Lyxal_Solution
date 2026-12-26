@@ -17,6 +17,11 @@ mod error;
 mod metrics;
 mod site;
 
+#[cfg(test)]
+#[allow(dead_code, clippy::unwrap_used)]
+#[path = "../../../../crates/lyxal_dav/tests/support/memory_store.rs"]
+mod memory_store;
+
 use crate::config::DavSection;
 use crate::login::{AppLogins, UserSession};
 use axum::body::{Body, Bytes};
@@ -251,7 +256,8 @@ impl DavSite {
                 Err(_) => tracing::warn!(name, "DAV : en-tête illisible non rendu"),
             }
         }
-        if method == DavMethod::Propfind {
+        // Une adresse illisible, refusée avant le moteur, rend la même réponse qu'une absente
+        if method == DavMethod::Propfind && status != StatusCode::NOT_FOUND {
             headers.insert("dav", self.capabilities.clone());
         }
         if matches!(reply.body, DavBody::Content(_) | DavBody::Length(_)) {

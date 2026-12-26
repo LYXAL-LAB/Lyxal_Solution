@@ -348,7 +348,7 @@ impl Connection {
 }
 
 /// Sert `router` sur une connexion jusqu'à sa fermeture.
-async fn serve<S>(stream: S, remote: SocketAddr, router: Router, link: Link)
+pub(crate) async fn serve<S>(stream: S, remote: SocketAddr, router: Router, link: Link)
 where
     S: AsyncRead + AsyncWrite + Send + Unpin + 'static,
 {
