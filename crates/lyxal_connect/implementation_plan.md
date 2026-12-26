@@ -5160,7 +5160,7 @@ existants, aucun message du fournisseur recopié. Événements, cryptographie : 
 versions `0.1.0`. Validation CTO : obtenue le 2026-12-26 (délégation) pour les
 décisions ci-dessus.
 
-### 17.46. Lot P2 : Salesforce, Aircall, Crisp, noCRM.io, folk et Close (fait) — décisions hors plan à valider par le CTO
+### 17.46. Lot P2 : Salesforce, Aircall, Crisp, noCRM.io, folk et Close (fait) — décisions hors plan validées par le CTO le 2026-12-26 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P2 », « Décisions prises au lot P2 »),
 `CONNECTORS.md` (§3.1, §11, §13, §14) et `ROADMAP.md` (« Compléments du lot P2 »). Aucune table, aucun code
@@ -5175,7 +5175,7 @@ Bilan : `salesforce` (35 opérations), `aircall` (131), `crisp` (117), `nocrm` (
 un cas enregistré par opération au moins. Catalogue : 142 connecteurs dont 8 d'essai, 21 376 opérations
 déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, validées par le CTO le 2026-12-26 (délégation) :
 
 1. **Format, `{nom.*}`** : Salesforce rend l'adresse de l'entreprise avec le jeton (`instance_url`). Rust en garde
    les un à trois labels qui précèdent le nom fixe (`my.salesforce.com`), les fait vérifier par les règles
