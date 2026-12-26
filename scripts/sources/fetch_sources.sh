@@ -17,7 +17,7 @@
 #     --from <dossier>  clone depuis des dépôts locaux `<dossier>/<nom>` (miroir hors ligne)
 #                       au lieu de GitHub ; le commit est vérifié de la même façon.
 #     nom               limite aux sources citées (stalwart, mox, rustical, sabre_dav, kumomta,
-#                       pigeonhole, spamfilter, disposable, st0155).
+#                       pigeonhole, spamfilter, disposable, st0155, caldavtester).
 #     --spam-corpus     récupère seulement le corpus public de SpamAssassin (conformité de
 #                       l'anti-spam, sous-lot 11f) dans `.sources/spam_corpus/`, archives
 #                       vérifiées par leur empreinte. Les messages restent la propriété de leurs
@@ -45,6 +45,9 @@ SOURCES=(
     "spamfilter|https://github.com/stalwartlabs/spam-filter|3a8ce00dcd988c281a6f4fb46204a351f5887105|MIT OR Apache-2.0"
     "disposable|https://github.com/disposable/disposable-email-domains|2a4b519dc349edfd3ccabded34c683ac06b84332|MIT"
     "st0155|https://github.com/stalwartlabs/stalwart|9aecfc1dfd53a87c8918a6a98123c50af2001998|AGPL-3.0-only OR LicenseRef-SEL"
+    # Agendas et contacts (décision FA13, sous-lot 14a) : fichiers d'essai `.ics` et `.vcf` lus par
+    # le banc de corpus de `lyxal_dav`, jamais versés dans le dépôt.
+    "caldavtester|https://github.com/apple/ccs-caldavtester|bed21e5924275552c1561febc8203a9f194cf737|Apache-2.0"
 )
 
 # Corpus public de SpamAssassin : dossier | archive | SHA-256

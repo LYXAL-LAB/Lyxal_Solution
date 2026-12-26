@@ -1,0 +1,28 @@
+[package]
+name = "lyxal_dav"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# Crate du programme courrier, agendas et contacts (décision P2) : code porté ou écrit sur le
+# modèle de Stalwart `calcard` (AGPL-3.0-only OR LicenseRef-SEL, option AGPL retenue) ; voir
+# SOURCES.md.
+license = "AGPL-3.0-only"
+publish = false
+description = "Formats des agendas et des contacts de Lyxal OS, sans base ni logique métier (iCalendar, fuseaux, récurrences, vCard, XML borné)"
+
+[dependencies]
+# Fins de ligne et replis (Unlicense OR MIT ; déjà dans l'arbre).
+memchr = "2"
+# Tables de noms (propriétés, composants), sans casse (Apache-2.0 OR MIT ; déjà dans l'arbre).
+hashify = "0.3"
+# Dates civiles contrôlées et base IANA embarquée (Unlicense OR MIT ; déjà dans l'arbre). Ni les
+# fichiers du système, ni son fuseau, ne sont lus.
+jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+# Jeux de caractères des cartes anciennes ((Apache-2.0 OR MIT) AND BSD-3-Clause ; déjà dans l'arbre).
+encoding_rs = "0.8"
+# Découpage du XML (MIT ; déjà dans l'arbre) ; ni entité, ni accès extérieur.
+quick-xml = "0.42"
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest = "1.5"

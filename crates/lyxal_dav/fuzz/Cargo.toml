@@ -1,0 +1,78 @@
+# Cibles de fuzzing de lyxal_dav (cargo-fuzz) : ical_parse, ical_roundtrip et ical_edit (sous-lot
+# 14a), recur_expand et tz_custom (sous-lot 14b), vcard_parse et vcard_convert (sous-lot 14c),
+# xml_read (sous-lot 14d) ; lancées brièvement à leur création, longuement au lot 21 :
+#   cargo +nightly-2026-10-20 fuzz run <cible>      (depuis crates/lyxal_dav)
+# Paquet hors du workspace (son propre `[workspace]`) : ni la CI ni `cargo build --workspace` ne
+# le compilent.
+[package]
+name = "lyxal_dav-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+jiff = "0.2.41"
+lyxal_dav = { path = ".." }
+
+[[bin]]
+name = "ical_parse"
+path = "fuzz_targets/ical_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ical_roundtrip"
+path = "fuzz_targets/ical_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ical_edit"
+path = "fuzz_targets/ical_edit.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "recur_expand"
+path = "fuzz_targets/recur_expand.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tz_custom"
+path = "fuzz_targets/tz_custom.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vcard_parse"
+path = "fuzz_targets/vcard_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vcard_convert"
+path = "fuzz_targets/vcard_convert.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "xml_read"
+path = "fuzz_targets/xml_read.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
