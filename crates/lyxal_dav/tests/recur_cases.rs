@@ -785,3 +785,86 @@ fn the_projection_carries_the_bounds() {
     assert_eq!(projection.bounds.first, at("2026-01-01T06:00:00Z"));
     assert_eq!(projection.bounds.last, Some(at("2026-01-15T11:00:00Z")));
 }
+
+// ---------------------------------------------------------------- bords
+
+/// Nombres au bout de ce que lit le crate : ni arrêt, ni débordement, et les règles illisibles sont
+/// signalées. Ce fichier est aussi une graine du fuzzing.
+#[test]
+fn extreme_numbers_are_harmless() {
+    let calendar = fixture(include_str!("fixtures/ical/extreme_numbers.ics"));
+    let zones = ZoneResolver::for_calendar(&calendar, &paris());
+    for (start, end) in [
+        ("", "9999-12-30T22:00:00Z"),
+        ("-009999-01-02T01:59:59Z", "-009999-01-03T00:00:00Z"),
+        ("2026-01-01T00:00:00Z", "2027-01-01T00:00:00Z"),
+    ] {
+        let window = window(start, end);
+        let found = expand(&calendar, &window, &zones, &mut Budget::default());
+        assert!(kinds(&found).contains(&InvalidRule));
+        overlaps(&calendar, &window, &zones, &mut Budget::default());
+        expand_alarms(&calendar, &window, &zones, &mut Budget::default());
+    }
+    series_bounds(&calendar, &zones, &mut Budget::default());
+}
+
+/// Un bord de fenêtre au milieu d'une seconde, avant comme après 1970.
+#[test]
+fn window_edges_keep_their_fraction() {
+    for (day, before, after) in [
+        ("20260101", "2025-12-31T23:59:59", "2026-01-01T00:00:0"),
+        ("19600101", "1959-12-31T23:59:59", "1960-01-01T00:00:0"),
+    ] {
+        let instant = event(&format!("DTSTART:{day}T000000Z"));
+        let lasting = event(&format!("DTSTART:{day}T000000Z\nDURATION:PT1S"));
+        let far = "2100-01-01T00:00:00Z";
+        let past = "1900-01-01T00:00:00Z";
+        let zero = format!("{after}0Z");
+        let half = format!("{after}0.5Z");
+        let late = format!("{after}0.9Z");
+        let one = format!("{after}1Z");
+        let one_half = format!("{after}1.5Z");
+        let early = format!("{before}.5Z");
+        for (calendar, start, end, found) in [
+            (&instant, early.as_str(), far, true),
+            (&instant, &zero, far, true),
+            (&instant, &half, far, false),
+            (&instant, &half, &late, false),
+            (&instant, past, &early, false),
+            (&instant, past, &zero, false),
+            (&instant, past, &half, true),
+            (&lasting, &half, far, true),
+            (&lasting, &half, &late, true),
+            (&lasting, &one, far, false),
+            (&lasting, &one_half, far, false),
+        ] {
+            let count = expanded(calendar, &window(start, end)).occurrences.len();
+            assert_eq!(count, usize::from(found), "{start} {end}");
+            let answer = if found { Overlap::Yes } else { Overlap::No };
+            assert_eq!(meets(calendar, start, end), answer, "{start} {end}");
+        }
+        // Une échéance compte jusqu'à la fin comprise de la fenêtre.
+        let due = calendar(&format!("BEGIN:VTODO\nUID:1\nDUE:{day}T000001Z\nEND:VTODO"));
+        assert_eq!(meets(&due, past, &half), Overlap::No);
+        assert_eq!(meets(&due, past, &one), Overlap::Yes);
+        let finished = calendar(&format!(
+            "BEGIN:VTODO\nUID:1\nCOMPLETED:{day}T000000Z\nEND:VTODO"
+        ));
+        assert_eq!(meets(&finished, &zero, far), Overlap::Yes);
+        assert_eq!(meets(&finished, &half, far), Overlap::No);
+        let alarm = event(&format!(
+            "DTSTART:{day}T000000Z\nBEGIN:VALARM\nACTION:DISPLAY\nTRIGGER:PT0S\nEND:VALARM"
+        ));
+        let zones = ZoneResolver::for_calendar(&alarm, &paris());
+        for (start, end, count) in [
+            (&early, &half, 1),
+            (&zero, &half, 1),
+            (&half, &one, 0),
+            (&early, &zero, 0),
+        ] {
+            let window = window(start, end);
+            let found = expand_alarms(&alarm, &window, &zones, &mut Budget::default());
+            assert_eq!(found.alarms.len(), count, "{start} {end}");
+        }
+    }
+}

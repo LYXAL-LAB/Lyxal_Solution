@@ -257,7 +257,11 @@ fn numbered_weekday(text: &str) -> Option<(i64, i64)> {
 
 fn number(text: &str, min: i64, max: i64, negative: bool) -> Option<i64> {
     let value: i64 = text.parse().ok()?;
-    let size = if negative { value.abs() } else { value };
+    let size = if negative {
+        value.checked_abs()?
+    } else {
+        value
+    };
     (min..=max).contains(&size).then_some(value)
 }
 
@@ -304,6 +308,8 @@ mod tests {
             "FREQ=DAILY;FREQ=DAILY",
             "FREQ=DAILY;DAILY",
             "FREQ=DAILY;INTERVAL=99999999999",
+            "FREQ=YEARLY;BYSETPOS=-9223372036854775808",
+            "FREQ=YEARLY;BYDAY=-9223372036854775808MO",
         ] {
             assert_eq!(Rule::parse(text), Err(RuleError::Invalid), "{text}");
         }

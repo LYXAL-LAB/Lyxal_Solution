@@ -18,6 +18,15 @@ use std::collections::{HashMap, HashSet};
 /// Règles d'un composant.
 const MAX_RULES: usize = 4;
 
+/// Bord d'une fenêtre : sa seconde, et vrai s'il la dépasse d'une fraction. Les dates d'un agenda
+/// sont en secondes entières.
+pub(super) type Edge = (i64, bool);
+
+/// Instant d'une date d'agenda, comparable à un bord.
+pub(super) fn whole(at: i64) -> Edge {
+    (at, false)
+}
+
 /// Comparaison d'une occurrence avec une fenêtre (RFC 4791 §9.9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Shape {
@@ -35,7 +44,8 @@ pub(super) enum Shape {
 
 impl Shape {
     /// L'occurrence touche-t-elle la fenêtre `[from, to)` ?
-    pub(super) fn meets(self, start: i64, end: i64, from: i64, to: i64) -> bool {
+    pub(super) fn meets(self, start: i64, end: i64, from: Edge, to: Edge) -> bool {
+        let (start, end) = (whole(start), whole(end));
         match self {
             Self::Span if end > start => end > from && start < to,
             Self::Span => start >= from && start < to,
