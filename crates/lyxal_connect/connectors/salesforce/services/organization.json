@@ -1,0 +1,209 @@
+{
+  "operations": [
+    {
+      "id": "resource_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ressources de l'API",
+        "en": "List the API resources"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "limits_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites de l'organisation",
+        "en": "Get the limits of the organization"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "limits"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "record_count_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les fiches par objet",
+        "en": "Count the records of objects"
+      },
+      "input": {
+        "fields": {
+          "objects": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "limits",
+          "recordCount"
+        ],
+        "query": {
+          "sObjects": "input.objects"
+        }
+      },
+      "output": {
+        "pointer": "/sObjects",
+        "key": "counts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "object_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les objets",
+        "en": "List objects"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects"
+        ]
+      },
+      "output": {
+        "pointer": "/sobjects",
+        "key": "objects"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "object_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un objet et ses fiches récentes",
+        "en": "Get an object and its recent items"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "object_describe",
+      "effect": "read",
+      "labels": {
+        "fr": "Décrire un objet et ses champs",
+        "en": "Describe an object and its fields"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "describe"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    }
+  ]
+}

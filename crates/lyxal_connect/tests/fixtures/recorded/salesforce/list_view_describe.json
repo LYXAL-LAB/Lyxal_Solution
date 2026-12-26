@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "id": "00BDn00000ExempAAA"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v67.0/sobjects/Account/listviews/00BDn00000ExempAAA/describe",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "id": "00BDn00000ExempAAA",
+      "columns": [
+        {
+          "fieldNameOrPath": "Name",
+          "label": "Account Name"
+        }
+      ],
+      "query": "SELECT name, id FROM Account ORDER BY Name ASC"
+    }
+  },
+  "output": {
+    "id": "00BDn00000ExempAAA",
+    "columns": [
+      {
+        "fieldNameOrPath": "Name",
+        "label": "Account Name"
+      }
+    ],
+    "query": "SELECT name, id FROM Account ORDER BY Name ASC"
+  }
+}

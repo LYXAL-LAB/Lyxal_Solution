@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "ids": [
+      "001Dn00000ExempAAA",
+      "001Dn00000ExempAAB"
+    ],
+    "fields": [
+      "Id",
+      "Name"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/services/data/v67.0/composite/sobjects/Account",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "ids": [
+        "001Dn00000ExempAAA",
+        "001Dn00000ExempAAB"
+      ],
+      "fields": [
+        "Id",
+        "Name"
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+        },
+        "Id": "001Dn00000ExempAAA",
+        "Name": "Atelier Exemple"
+      },
+      null
+    ]
+  },
+  "output": {
+    "records": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+        },
+        "Id": "001Dn00000ExempAAA",
+        "Name": "Atelier Exemple"
+      },
+      null
+    ]
+  }
+}

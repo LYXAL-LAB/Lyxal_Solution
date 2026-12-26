@@ -42,6 +42,7 @@
     LET $key = array::find($data.auth, |$a| $a.kind = "api_key_header");
     LET $oauth = array::find($data.auth, |$a| $a.kind = "oauth2_code");
     RETURN fn::connect_address_sample("https://{shop}.shop.lyxal.test/a/{grant}/b") = "https://x.shop.lyxal.test/a/x/b"
+        AND fn::connect_address_sample("https://{instance.*}.my.lyxal.test/services") = "https://x.my.lyxal.test/services"
         AND fn::connect_address_sample(NONE) IS NONE
         AND fn::connect_address_shape({ base_url: "https://{shop}.shop.lyxal.test", auth: [{ kind: "oauth2_code", token_url: "https://{shop}.shop.lyxal.test/t" }] })
             == { base_url: "https://x.shop.lyxal.test", auth: [{ kind: "oauth2_code", token_url: "https://x.shop.lyxal.test/t" }] }

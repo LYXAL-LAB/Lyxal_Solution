@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "external_id_field": "Code__c",
+    "records": [
+      {
+        "Code__c": "C42",
+        "Name": "Atelier Exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/services/data/v67.0/composite/sobjects/Account/Code__c",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "allOrNone": true,
+      "records": [
+        {
+          "attributes": {
+            "type": "Account"
+          },
+          "Code__c": "C42",
+          "Name": "Atelier Exemple"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "id": "001Dn00000ExempAAA",
+        "success": true,
+        "errors": [],
+        "created": true
+      }
+    ]
+  },
+  "output": {
+    "results": [
+      {
+        "id": "001Dn00000ExempAAA",
+        "success": true,
+        "errors": [],
+        "created": true
+      }
+    ]
+  }
+}

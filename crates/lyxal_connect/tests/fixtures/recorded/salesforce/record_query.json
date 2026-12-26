@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "query": "SELECT Id, Name FROM Account WHERE Name LIKE 'Atelier%' ORDER BY Name",
+    "batch_size": 200
+  },
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, Name FROM Account WHERE Name LIKE 'Atelier%' ORDER BY Name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "sforce-query-options": "batchSize=200"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "totalSize": 201,
+      "done": false,
+      "nextRecordsUrl": "/services/data/v67.0/query/01gDn0000000001IAA-200",
+      "records": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+          },
+          "Id": "001Dn00000ExempAAA",
+          "Name": "Atelier Exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+        },
+        "Id": "001Dn00000ExempAAA",
+        "Name": "Atelier Exemple"
+      }
+    ],
+    "total_size": 201
+  },
+  "next": {
+    "url": "/services/data/v67.0/query/01gDn0000000001IAA-200"
+  }
+}

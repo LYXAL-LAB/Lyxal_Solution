@@ -1,0 +1,81 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "text": "Exemple",
+    "scope": "NAME",
+    "objects": [
+      {
+        "name": "Account",
+        "fields": [
+          "Id",
+          "Name"
+        ],
+        "where": "BillingCity = 'Lyon'",
+        "limit": 10
+      }
+    ],
+    "limit": 20
+  },
+  "request": {
+    "method": "POST",
+    "path": "/services/data/v67.0/parameterizedSearch",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "q": "Exemple",
+      "in": "NAME",
+      "sobjects": [
+        {
+          "name": "Account",
+          "fields": [
+            "Id",
+            "Name"
+          ],
+          "where": "BillingCity = 'Lyon'",
+          "limit": 10
+        }
+      ],
+      "defaultLimit": 20
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "searchRecords": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+          },
+          "Id": "001Dn00000ExempAAA",
+          "Name": "Atelier Exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+        },
+        "Id": "001Dn00000ExempAAA",
+        "Name": "Atelier Exemple"
+      }
+    ]
+  }
+}

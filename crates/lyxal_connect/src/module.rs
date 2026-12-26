@@ -449,6 +449,8 @@ pub const AIRCALL: EmbeddedPackage = embedded!("aircall");
 pub const CRISP: EmbeddedPackage = embedded!("crisp");
 /// Connecteur noCRM.io (API publique, clé d'API du compte).
 pub const NOCRM: EmbeddedPackage = embedded!("nocrm");
+/// Connecteur Salesforce (API REST v67.0, adresse de l'organisation rendue par le point de jeton).
+pub const SALESFORCE: EmbeddedPackage = embedded!("salesforce");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -589,6 +591,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     AIRCALL,
     CRISP,
     NOCRM,
+    SALESFORCE,
 ];
 
 /// Module `lyxal_connect`.

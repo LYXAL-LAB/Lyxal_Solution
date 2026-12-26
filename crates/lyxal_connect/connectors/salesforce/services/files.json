@@ -1,0 +1,127 @@
+{
+  "operations": [
+    {
+      "id": "file_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger une version de fichier",
+        "en": "Download a file version"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "ContentVersion",
+          "input.id",
+          "VersionData"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "attachment_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger une pièce jointe",
+        "en": "Download an attachment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "Attachment",
+          "input.id",
+          "Body"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "document_download",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un document",
+        "en": "Download a document"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "Document",
+          "input.id",
+          "Body"
+        ]
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    }
+  ]
+}

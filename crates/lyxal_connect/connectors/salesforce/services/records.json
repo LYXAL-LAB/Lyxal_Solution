@@ -1,0 +1,874 @@
+{
+  "operations": [
+    {
+      "id": "record_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une fiche",
+        "en": "Get a record"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}(?:\\.[A-Za-z][A-Za-z0-9_]{0,79}){0,4}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "records_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire plusieurs fiches",
+        "en": "Get several records"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}(?:\\.[A-Za-z][A-Za-z0-9_]{0,79}){0,4}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "related_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les fiches liées",
+        "en": "Get related records"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "relationship": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}(?:\\.[A-Za-z][A-Za-z0-9_]{0,79}){0,4}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/nextRecordsUrl"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "record_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une fiche",
+        "en": "Create a record"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 3000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "record_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une fiche",
+        "en": "Update a record"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 3000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "record_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une fiche",
+        "en": "Delete a record"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "record_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier une fiche par identifiant externe",
+        "en": "Create or update a record by external id"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id_field": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "record": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 3000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "update_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "external_record_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une fiche par identifiant externe",
+        "en": "Delete a record by external id"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id_field": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "input.external_id_field",
+          "input.external_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "records_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer plusieurs fiches",
+        "en": "Create several records"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "records": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    }
+                  ]
+                }
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 3000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "results"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "records_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier plusieurs fiches",
+        "en": "Update several records"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "records": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    }
+                  ]
+                }
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 3000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "results"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "records_upsert",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer ou modifier plusieurs fiches par identifiant externe",
+        "en": "Create or update several records by external id"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:Account|Asset|Attachment|Campaign|CampaignMember|Case|CaseComment|Contact|ContentDocumentLink|ContentNote|ContentVersion|Contract|Event|FeedComment|FeedItem|Lead|Note|Opportunity|OpportunityContactRole|OpportunityLineItem|Order|OrderItem|Pricebook2|PricebookEntry|Product2|Quote|QuoteLineItem|Task|WorkOrder|WorkOrderLineItem|[A-Za-z][A-Za-z0-9_]{0,76}__c)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_id_field": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "records": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    }
+                  ]
+                }
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 3000000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "results"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "deleted_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches supprimées",
+        "en": "List deleted records"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "deleted"
+        ],
+        "query": {
+          "start": "input.start",
+          "end": "input.end"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "updated_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches modifiées",
+        "en": "List updated records"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "updated"
+        ],
+        "query": {
+          "start": "input.start",
+          "end": "input.end"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    }
+  ]
+}

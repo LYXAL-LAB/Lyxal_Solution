@@ -844,6 +844,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "recherche_entreprises",
             "ringover",
             "rnb",
+            "salesforce",
             "scaleway",
             "sellsy",
             "sendcloud",

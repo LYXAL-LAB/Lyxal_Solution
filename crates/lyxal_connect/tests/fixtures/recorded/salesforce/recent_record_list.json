@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "limit": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v67.0/recent",
+    "query": {
+      "limit": "2"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+        },
+        "Id": "001Dn00000ExempAAA",
+        "Name": "Atelier Exemple"
+      }
+    ]
+  },
+  "output": {
+    "records": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA"
+        },
+        "Id": "001Dn00000ExempAAA",
+        "Name": "Atelier Exemple"
+      }
+    ]
+  }
+}

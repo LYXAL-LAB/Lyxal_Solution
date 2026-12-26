@@ -1,0 +1,45 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "id": "001Dn00000ExempAAB",
+    "fields": [
+      "Name"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAB",
+    "query": {
+      "fields": "Name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "errorCode": "NOT_FOUND",
+        "message": "The requested resource does not exist"
+      }
+    ]
+  },
+  "error": {
+    "code": "CONNECT_REMOTE_REJECTED",
+    "details": {
+      "provider_code": "NOT_FOUND"
+    }
+  }
+}

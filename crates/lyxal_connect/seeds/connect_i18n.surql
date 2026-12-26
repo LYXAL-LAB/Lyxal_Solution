@@ -3642,3 +3642,23 @@ IF !record::exists(i18n_translation:["connect.nocrm.description", "fr", "install
 IF !record::exists(i18n_translation:["connect.nocrm.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.nocrm.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.description⟩, locale: i18n_locale:⟨en⟩, text: "noCRM.io prospecting CRM: leads, comments, prospecting lists, post-sales, client folders, users and teams.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM de prospection noCRM.io : leads, commentaires, fichiers de prospection, suivis après-vente, dossiers clients, personnes et équipes."), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.salesforce.name⟩) THEN (
+    CREATE i18n_key:⟨connect.salesforce.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "salesforce.name", full_key: "connect.salesforce.name", description: "Nom du connecteur salesforce", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.name⟩, locale: i18n_locale:⟨fr⟩, text: "Salesforce", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Salesforce"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.name⟩, locale: i18n_locale:⟨en⟩, text: "Salesforce", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Salesforce"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.salesforce.description⟩) THEN (
+    CREATE i18n_key:⟨connect.salesforce.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "salesforce.description", full_key: "connect.salesforce.description", description: "Description du connecteur salesforce", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.description⟩, locale: i18n_locale:⟨en⟩, text: "Salesforce CRM: records, queries, search, approvals and files", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers"), created_at: time::now(), updated_at: time::now() }
+) END;
