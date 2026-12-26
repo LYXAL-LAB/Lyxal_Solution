@@ -1,0 +1,483 @@
+{
+  "operations": [
+    {
+      "id": "document_build",
+      "effect": "write",
+      "labels": {
+        "fr": "Générer le document d'une pièce",
+        "en": "Build a document"
+      },
+      "input": {
+        "fields": {
+          "modulepart": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "facture",
+                    "propal",
+                    "commande",
+                    "contrat",
+                    "fichinter",
+                    "expedition"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "original_file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9()][A-Za-z0-9()_ -]*/[A-Za-z0-9()][A-Za-z0-9()_ .-]*[.](pdf|odt|docx|ods|xlsx)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "doctemplate": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "langcode": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}_[A-Z]{2}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "index.php",
+          "documents",
+          "builddoc"
+        ],
+        "body": {
+          "json": {
+            "modulepart": "input.modulepart",
+            "original_file": "input.original_file",
+            "doctemplate": "input.doctemplate",
+            "langcode": "input.langcode"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "document_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un document (contenu en Base64)",
+        "en": "Get a document"
+      },
+      "input": {
+        "fields": {
+          "modulepart": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "facture",
+                    "propal",
+                    "commande",
+                    "contrat",
+                    "fichinter",
+                    "expedition"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "original_file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9()][A-Za-z0-9()_ -]*/[A-Za-z0-9()][A-Za-z0-9()_ .-]*[.](pdf|odt|docx|ods|xlsx)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "documents",
+          "download"
+        ],
+        "query": {
+          "modulepart": "input.modulepart",
+          "original_file": "input.original_file"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "company_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la société de l'instance",
+        "en": "Get a company"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "setup",
+          "company"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays",
+        "en": "List countries"
+      },
+      "input": {
+        "fields": {
+          "sortfield": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "code",
+                    "rowid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sortorder": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "setup",
+          "dictionary",
+          "countries"
+        ],
+        "query": {
+          "sortfield": "input.sortfield",
+          "sortorder": "input.sortorder",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "start": 0
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_term_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conditions de règlement",
+        "en": "List payment terms"
+      },
+      "input": {
+        "fields": {
+          "sortfield": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sortorder",
+                    "rowid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sortorder": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "setup",
+          "dictionary",
+          "payment_terms"
+        ],
+        "query": {
+          "sortfield": "input.sortfield",
+          "sortorder": "input.sortorder",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "start": 0
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "payment_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modes de paiement",
+        "en": "List payment types"
+      },
+      "input": {
+        "fields": {
+          "sortfield": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "code",
+                    "id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sortorder": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "setup",
+          "dictionary",
+          "payment_types"
+        ],
+        "query": {
+          "sortfield": "input.sortfield",
+          "sortorder": "input.sortorder",
+          "limit": "input.limit",
+          "page": "input.page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit",
+        "start": 0
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état de l'instance",
+        "en": "Get a status"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "status"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

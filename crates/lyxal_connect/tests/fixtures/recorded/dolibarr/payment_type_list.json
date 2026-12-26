@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "sortfield": "code",
+    "sortorder": "ASC",
+    "limit": 1,
+    "page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/index.php/setup/dictionary/payment_types",
+    "query": {
+      "sortfield": "code",
+      "sortorder": "ASC",
+      "limit": "1",
+      "page": "1"
+    },
+    "headers": {
+      "DOLAPIKEY": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "texte",
+        "code": "texte",
+        "type": "texte",
+        "label": "texte"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": "texte",
+      "code": "texte",
+      "type": "texte",
+      "label": "texte"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

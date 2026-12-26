@@ -1,0 +1,1612 @@
+{
+  "operations": [
+    {
+      "id": "invoice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facture (brouillon)",
+        "en": "Create an invoice"
+      },
+      "input": {
+        "fields": {
+          "socid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "required": true
+          },
+          "lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "qty": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "subprice": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tva_tx": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fk_product": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ]
+                            },
+                            "desc": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "label": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "remise_percent": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "product_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "fk_unit": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ]
+                            },
+                            "array_options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    3
+                  ]
+                }
+              }
+            ]
+          },
+          "ref_client": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_lim_reglement": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "cond_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "mode_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_project": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "invoices"
+        ],
+        "body": {
+          "json": {
+            "socid": "input.socid",
+            "date": "input.date",
+            "lines": "input.lines",
+            "type": "input.type",
+            "ref_client": "input.ref_client",
+            "date_lim_reglement": "input.date_lim_reglement",
+            "cond_reglement_id": "input.cond_reglement_id",
+            "mode_reglement_id": "input.mode_reglement_id",
+            "fk_project": "input.fk_project",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_from_order_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facture depuis une commande",
+        "en": "Create an invoice from order"
+      },
+      "input": {
+        "fields": {
+          "orderid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "createfromorder",
+          "input.orderid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture",
+        "en": "Get an invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une facture",
+        "en": "Update an invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "ref_client": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_lim_reglement": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "cond_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "mode_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_project": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "ref_client": "input.ref_client",
+            "date_lim_reglement": "input.date_lim_reglement",
+            "cond_reglement_id": "input.cond_reglement_id",
+            "mode_reglement_id": "input.mode_reglement_id",
+            "fk_project": "input.fk_project",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une facture",
+        "en": "Delete an invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_line_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une ligne à une facture",
+        "en": "Add an invoice line"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "qty": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "subprice": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "tva_tx": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "fk_product": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "desc": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remise_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "product_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "fk_unit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id",
+          "lines"
+        ],
+        "body": {
+          "json": {
+            "qty": "input.qty",
+            "subprice": "input.subprice",
+            "tva_tx": "input.tva_tx",
+            "fk_product": "input.fk_product",
+            "desc": "input.desc",
+            "label": "input.label",
+            "remise_percent": "input.remise_percent",
+            "product_type": "input.product_type",
+            "fk_unit": "input.fk_unit",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements d'une facture",
+        "en": "List invoice payments"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id",
+          "payments"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_payment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer le paiement du reste dû d'une facture",
+        "en": "Create an invoice payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "datepaye": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "required": true
+          },
+          "paymentid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "closepaidinvoices": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "accountid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "num_payment": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "chqemetteur": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "chqbank": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id",
+          "payments"
+        ],
+        "body": {
+          "json": {
+            "datepaye": "input.datepaye",
+            "paymentid": "input.paymentid",
+            "closepaidinvoices": "input.closepaidinvoices",
+            "accountid": "input.accountid",
+            "num_payment": "input.num_payment",
+            "comment": "input.comment",
+            "chqemetteur": "input.chqemetteur",
+            "chqbank": "input.chqbank"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_paid_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Classer une facture payée",
+        "en": "Set an invoice paid"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "close_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "discount_vat",
+                    "badcustomer",
+                    "abandon"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "close_note": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id",
+          "settopaid"
+        ],
+        "body": {
+          "json": {
+            "close_code": "input.close_code",
+            "close_note": "input.close_note"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "invoice_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider une facture (numéro définitif)",
+        "en": "Validate an invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "idwarehouse": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "invoices",
+          "input.id",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "idwarehouse": "input.idwarehouse"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_invoice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facture fournisseur (brouillon)",
+        "en": "Create a supplier invoice"
+      },
+      "input": {
+        "fields": {
+          "socid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref_supplier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "required": true
+          },
+          "date_echeance": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    2
+                  ]
+                }
+              }
+            ]
+          },
+          "cond_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "mode_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_project": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "supplierinvoices"
+        ],
+        "body": {
+          "json": {
+            "socid": "input.socid",
+            "ref_supplier": "input.ref_supplier",
+            "date": "input.date",
+            "date_echeance": "input.date_echeance",
+            "label": "input.label",
+            "type": "input.type",
+            "cond_reglement_id": "input.cond_reglement_id",
+            "mode_reglement_id": "input.mode_reglement_id",
+            "fk_project": "input.fk_project",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_invoice_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une facture fournisseur",
+        "en": "Get a supplier invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "supplierinvoices",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_invoice_line_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une ligne à une facture fournisseur",
+        "en": "Add a supplier invoice line"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "qty": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "pu_ht": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "tva_tx": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "fk_product": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ref_supplier": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remise_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "product_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "supplierinvoices",
+          "input.id",
+          "lines"
+        ],
+        "body": {
+          "json": {
+            "qty": "input.qty",
+            "pu_ht": "input.pu_ht",
+            "tva_tx": "input.tva_tx",
+            "fk_product": "input.fk_product",
+            "description": "input.description",
+            "ref_supplier": "input.ref_supplier",
+            "remise_percent": "input.remise_percent",
+            "product_type": "input.product_type",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_invoice_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements d'une facture fournisseur",
+        "en": "List supplier invoice payments"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "supplierinvoices",
+          "input.id",
+          "payments"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_invoice_payment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Enregistrer un paiement de facture fournisseur",
+        "en": "Create a supplier invoice payment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "datepaye": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "required": true
+          },
+          "payment_mode_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "closepaidinvoices": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "yes",
+                    "no"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "accountid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "num_payment": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "supplierinvoices",
+          "input.id",
+          "payments"
+        ],
+        "body": {
+          "json": {
+            "datepaye": "input.datepaye",
+            "payment_mode_id": "input.payment_mode_id",
+            "closepaidinvoices": "input.closepaidinvoices",
+            "accountid": "input.accountid",
+            "amount": "input.amount",
+            "num_payment": "input.num_payment",
+            "comment": "input.comment"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "supplier_invoice_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider une facture fournisseur",
+        "en": "Validate a supplier invoice"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "idwarehouse": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "supplierinvoices",
+          "input.id",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "idwarehouse": "input.idwarehouse"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

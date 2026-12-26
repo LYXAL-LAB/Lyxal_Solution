@@ -1,0 +1,1680 @@
+{
+  "operations": [
+    {
+      "id": "order_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une commande",
+        "en": "Create an order"
+      },
+      "input": {
+        "fields": {
+          "socid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "required": true
+          },
+          "lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "qty": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "subprice": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tva_tx": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fk_product": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ]
+                            },
+                            "desc": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "label": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "remise_percent": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "product_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "fk_unit": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ]
+                            },
+                            "array_options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "ref_client": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "cond_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "mode_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_project": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "orders"
+        ],
+        "body": {
+          "json": {
+            "socid": "input.socid",
+            "date": "input.date",
+            "lines": "input.lines",
+            "ref_client": "input.ref_client",
+            "delivery_date": "input.delivery_date",
+            "cond_reglement_id": "input.cond_reglement_id",
+            "mode_reglement_id": "input.mode_reglement_id",
+            "fk_project": "input.fk_project",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_from_proposal_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une commande depuis un devis",
+        "en": "Create an order from proposal"
+      },
+      "input": {
+        "fields": {
+          "proposalid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "createfromproposal",
+          "input.proposalid"
+        ]
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une commande",
+        "en": "Get an order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une commande",
+        "en": "Update an order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "ref_client": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "cond_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "mode_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_project": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "ref_client": "input.ref_client",
+            "delivery_date": "input.delivery_date",
+            "cond_reglement_id": "input.cond_reglement_id",
+            "mode_reglement_id": "input.mode_reglement_id",
+            "fk_project": "input.fk_project",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une commande",
+        "en": "Delete an order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_close",
+      "effect": "write",
+      "labels": {
+        "fr": "Classer une commande livrée",
+        "en": "Close an order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "input.id",
+          "close"
+        ]
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_line_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une ligne à une commande",
+        "en": "Add an order line"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "qty": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "subprice": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "tva_tx": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "fk_product": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "desc": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remise_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "product_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "fk_unit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "input.id",
+          "lines"
+        ],
+        "body": {
+          "json": {
+            "qty": "input.qty",
+            "subprice": "input.subprice",
+            "tva_tx": "input.tva_tx",
+            "fk_product": "input.fk_product",
+            "desc": "input.desc",
+            "label": "input.label",
+            "remise_percent": "input.remise_percent",
+            "product_type": "input.product_type",
+            "fk_unit": "input.fk_unit",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_reopen",
+      "effect": "write",
+      "labels": {
+        "fr": "Rouvrir une commande",
+        "en": "Reopen an order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "input.id",
+          "reopen"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider une commande",
+        "en": "Validate an order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "idwarehouse": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "orders",
+          "input.id",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "idwarehouse": "input.idwarehouse"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "online_payment_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un devis",
+        "en": "Create a proposal"
+      },
+      "input": {
+        "fields": {
+          "socid": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ],
+            "required": true
+          },
+          "lines": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "qty": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "subprice": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tva_tx": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fk_product": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ]
+                            },
+                            "desc": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "label": {
+                              "pipeline": [
+                                {
+                                  "rule": "max_length",
+                                  "options": {
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "remise_percent": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ]
+                            },
+                            "product_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum_any",
+                                  "options": {
+                                    "allowed_values": [
+                                      0,
+                                      1
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "fk_unit": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 2147483647
+                                  }
+                                }
+                              ]
+                            },
+                            "array_options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "duree_validite": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 3650
+                }
+              }
+            ]
+          },
+          "ref_client": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "cond_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "mode_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_project": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "proposals"
+        ],
+        "body": {
+          "json": {
+            "socid": "input.socid",
+            "date": "input.date",
+            "lines": "input.lines",
+            "duree_validite": "input.duree_validite",
+            "ref_client": "input.ref_client",
+            "delivery_date": "input.delivery_date",
+            "cond_reglement_id": "input.cond_reglement_id",
+            "mode_reglement_id": "input.mode_reglement_id",
+            "fk_project": "input.fk_project",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un devis",
+        "en": "Get a proposal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "proposals",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un devis",
+        "en": "Update a proposal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "ref_client": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "delivery_date": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 4102444800
+                }
+              }
+            ]
+          },
+          "cond_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "mode_reglement_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_project": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "index.php",
+          "proposals",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "date": "input.date",
+            "ref_client": "input.ref_client",
+            "delivery_date": "input.delivery_date",
+            "cond_reglement_id": "input.cond_reglement_id",
+            "mode_reglement_id": "input.mode_reglement_id",
+            "fk_project": "input.fk_project",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un devis",
+        "en": "Delete a proposal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "index.php",
+          "proposals",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_close",
+      "effect": "write",
+      "labels": {
+        "fr": "Clore un devis (signé ou refusé)",
+        "en": "Close a proposal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    2,
+                    3
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "proposals",
+          "input.id",
+          "close"
+        ],
+        "body": {
+          "json": {
+            "status": "input.status",
+            "note_private": "input.note_private",
+            "note_public": "input.note_public"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_line_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une ligne à un devis",
+        "en": "Add a proposal line"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "qty": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "subprice": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "tva_tx": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "fk_product": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "desc": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "remise_percent": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "product_type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "fk_unit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "proposals",
+          "input.id",
+          "line"
+        ],
+        "body": {
+          "json": {
+            "qty": "input.qty",
+            "subprice": "input.subprice",
+            "tva_tx": "input.tva_tx",
+            "fk_product": "input.fk_product",
+            "desc": "input.desc",
+            "label": "input.label",
+            "remise_percent": "input.remise_percent",
+            "product_type": "input.product_type",
+            "fk_unit": "input.fk_unit",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_invoiced_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Classer un devis facturé",
+        "en": "Set a proposal invoiced"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "proposals",
+          "input.id",
+          "setinvoiced"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "proposal_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider un devis",
+        "en": "Validate a proposal"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "proposals",
+          "input.id",
+          "validate"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

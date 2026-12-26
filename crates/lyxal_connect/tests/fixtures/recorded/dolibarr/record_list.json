@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "resource": "invoices",
+    "filter": "(t.fk_statut:=:1)",
+    "fields": [
+      "id",
+      "ref",
+      "total_ttc"
+    ],
+    "sort_field": "tms",
+    "sort_order": "DESC",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/index.php/invoices",
+    "query": {
+      "sortfield": "t.tms,t.rowid",
+      "sortorder": "DESC",
+      "limit": "1",
+      "page": "0",
+      "sqlfilters": "(t.fk_statut:=:1)",
+      "properties": "id,ref,total_ttc"
+    },
+    "headers": {
+      "DOLAPIKEY": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 5,
+        "ref": "FA2601-0001",
+        "total_ttc": "120.00",
+        "online_payment_url": "https://erp.example/public/payment/newpayment.php?securekey=jeton-exemple"
+      }
+    ]
+  },
+  "output": {
+    "records": [
+      {
+        "id": 5,
+        "ref": "FA2601-0001",
+        "total_ttc": "120.00"
+      }
+    ]
+  },
+  "next": {
+    "page": 1
+  }
+}

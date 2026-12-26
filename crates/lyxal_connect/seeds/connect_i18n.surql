@@ -3462,3 +3462,23 @@ IF !record::exists(i18n_translation:["connect.prestashop.description", "fr", "in
 IF !record::exists(i18n_translation:["connect.prestashop.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.prestashop.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.description⟩, locale: i18n_locale:⟨en⟩, text: "Products, stock, customers and orders of a PrestaShop 9 store, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Produits, stocks, clients et commandes d'une boutique PrestaShop 9, à son adresse"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.dolibarr.name⟩) THEN (
+    CREATE i18n_key:⟨connect.dolibarr.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "dolibarr.name", full_key: "connect.dolibarr.name", description: "Nom du connecteur dolibarr", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.name⟩, locale: i18n_locale:⟨fr⟩, text: "Dolibarr", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dolibarr"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.name⟩, locale: i18n_locale:⟨en⟩, text: "Dolibarr", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dolibarr"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dolibarr.description⟩) THEN (
+    CREATE i18n_key:⟨connect.dolibarr.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "dolibarr.description", full_key: "connect.dolibarr.description", description: "Description du connecteur dolibarr", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.description⟩, locale: i18n_locale:⟨fr⟩, text: "Tiers, devis, commandes, factures, stock et interventions d'une instance Dolibarr, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tiers, devis, commandes, factures, stock et interventions d'une instance Dolibarr, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.description⟩, locale: i18n_locale:⟨en⟩, text: "Third parties, proposals, orders, invoices, stock and interventions of a Dolibarr instance, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tiers, devis, commandes, factures, stock et interventions d'une instance Dolibarr, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;

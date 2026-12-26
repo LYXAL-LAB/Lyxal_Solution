@@ -1,0 +1,7283 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Dolibarr REST (description minimale)",
+  "version": "24.0",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://wiki.dolibarr.org/index.php/Module_Web_Services_API_REST_(developer)"
+ },
+ "servers": [
+  {
+   "url": "https://erp.example"
+  }
+ ],
+ "tags": [
+  {
+   "name": "thirdparties"
+  },
+  {
+   "name": "products"
+  },
+  {
+   "name": "sales"
+  },
+  {
+   "name": "invoices"
+  },
+  {
+   "name": "operations"
+  },
+  {
+   "name": "documents"
+  }
+ ],
+ "paths": {
+  "/api/index.php/thirdparties/{id}": {
+   "get": {
+    "operationId": "thirdparty_get",
+    "summary": "Get a thirdparty",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "name_alias": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "client": {
+           "type": "string",
+           "example": "texte"
+          },
+          "fournisseur": {
+           "type": "string",
+           "example": "texte"
+          },
+          "code_client": {
+           "type": "string",
+           "example": "texte"
+          },
+          "idprof1": {
+           "type": "string",
+           "example": "texte"
+          },
+          "idprof2": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tva_intra": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "zip": {
+           "type": "string",
+           "example": "texte"
+          },
+          "town": {
+           "type": "string",
+           "example": "texte"
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "thirdparty_update",
+    "summary": "Update a thirdparty",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "name_alias": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "client": {
+           "type": "string",
+           "example": "texte"
+          },
+          "fournisseur": {
+           "type": "string",
+           "example": "texte"
+          },
+          "code_client": {
+           "type": "string",
+           "example": "texte"
+          },
+          "idprof1": {
+           "type": "string",
+           "example": "texte"
+          },
+          "idprof2": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tva_intra": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "zip": {
+           "type": "string",
+           "example": "texte"
+          },
+          "town": {
+           "type": "string",
+           "example": "texte"
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "name_alias": {
+          "type": "string",
+          "example": "texte"
+         },
+         "email": {
+          "type": "string",
+          "example": "contact@exemple.test",
+          "format": "email"
+         },
+         "phone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "fax": {
+          "type": "string",
+          "example": "texte"
+         },
+         "url": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "zip": {
+          "type": "string",
+          "example": "texte"
+         },
+         "town": {
+          "type": "string",
+          "example": "texte"
+         },
+         "country_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "state_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "client": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           2,
+           3
+          ],
+          "example": 0
+         },
+         "fournisseur": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "code_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "code_fournisseur": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof1": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof2": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof3": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof4": {
+          "type": "string",
+          "example": "texte"
+         },
+         "tva_intra": {
+          "type": "string",
+          "example": "texte"
+         },
+         "tva_assuj": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "typent_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "forme_juridique_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "default_lang": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "thirdparty_delete",
+    "summary": "Delete a thirdparty",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "message": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/thirdparties": {
+   "post": {
+    "operationId": "thirdparty_create",
+    "summary": "Create a thirdparty",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "name_alias": {
+          "type": "string",
+          "example": "texte"
+         },
+         "email": {
+          "type": "string",
+          "example": "contact@exemple.test",
+          "format": "email"
+         },
+         "phone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "fax": {
+          "type": "string",
+          "example": "texte"
+         },
+         "url": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "zip": {
+          "type": "string",
+          "example": "texte"
+         },
+         "town": {
+          "type": "string",
+          "example": "texte"
+         },
+         "country_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "state_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "client": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           2,
+           3
+          ],
+          "example": 0
+         },
+         "fournisseur": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "code_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "code_fournisseur": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof1": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof2": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof3": {
+          "type": "string",
+          "example": "texte"
+         },
+         "idprof4": {
+          "type": "string",
+          "example": "texte"
+         },
+         "tva_intra": {
+          "type": "string",
+          "example": "texte"
+         },
+         "tva_assuj": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "typent_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "forme_juridique_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "default_lang": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/contacts/{id}": {
+   "get": {
+    "operationId": "contact_get",
+    "summary": "Get a contact",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "lastname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "phone_pro": {
+           "type": "string",
+           "example": "texte"
+          },
+          "phone_mobile": {
+           "type": "string",
+           "example": "texte"
+          },
+          "poste": {
+           "type": "string",
+           "example": "texte"
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "contact_update",
+    "summary": "Update a contact",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "lastname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "phone_pro": {
+           "type": "string",
+           "example": "texte"
+          },
+          "phone_mobile": {
+           "type": "string",
+           "example": "texte"
+          },
+          "poste": {
+           "type": "string",
+           "example": "texte"
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "lastname": {
+          "type": "string",
+          "example": "texte"
+         },
+         "firstname": {
+          "type": "string",
+          "example": "texte"
+         },
+         "civility_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "poste": {
+          "type": "string",
+          "example": "texte"
+         },
+         "email": {
+          "type": "string",
+          "example": "contact@exemple.test",
+          "format": "email"
+         },
+         "phone_pro": {
+          "type": "string",
+          "example": "texte"
+         },
+         "phone_mobile": {
+          "type": "string",
+          "example": "texte"
+         },
+         "fax": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "zip": {
+          "type": "string",
+          "example": "texte"
+         },
+         "town": {
+          "type": "string",
+          "example": "texte"
+         },
+         "country_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "state_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "statut": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "contact_delete",
+    "summary": "Delete a contact",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "message": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/contacts": {
+   "post": {
+    "operationId": "contact_create",
+    "summary": "Create a contact",
+    "tags": [
+     "thirdparties"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "lastname": {
+          "type": "string",
+          "example": "texte"
+         },
+         "firstname": {
+          "type": "string",
+          "example": "texte"
+         },
+         "civility_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "poste": {
+          "type": "string",
+          "example": "texte"
+         },
+         "email": {
+          "type": "string",
+          "example": "contact@exemple.test",
+          "format": "email"
+         },
+         "phone_pro": {
+          "type": "string",
+          "example": "texte"
+         },
+         "phone_mobile": {
+          "type": "string",
+          "example": "texte"
+         },
+         "fax": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "zip": {
+          "type": "string",
+          "example": "texte"
+         },
+         "town": {
+          "type": "string",
+          "example": "texte"
+         },
+         "country_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "state_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "statut": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "lastname"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/products/{id}": {
+   "get": {
+    "operationId": "product_get",
+    "summary": "Get a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "label": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "price": {
+           "type": "string",
+           "example": "texte"
+          },
+          "price_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tva_tx": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status_buy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "stock_reel": {
+           "type": "string",
+           "example": "texte"
+          },
+          "barcode": {
+           "type": "string",
+           "example": "texte"
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "product_update",
+    "summary": "Update a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "label": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "price": {
+           "type": "string",
+           "example": "texte"
+          },
+          "price_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tva_tx": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status_buy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "stock_reel": {
+           "type": "string",
+           "example": "texte"
+          },
+          "barcode": {
+           "type": "string",
+           "example": "texte"
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ref": {
+          "type": "string",
+          "example": "texte"
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "price": {
+          "type": "number",
+          "example": 12.5
+         },
+         "price_ttc": {
+          "type": "number",
+          "example": 12.5
+         },
+         "price_base_type": {
+          "type": "string",
+          "enum": [
+           "HT",
+           "TTC"
+          ],
+          "example": "HT"
+         },
+         "tva_tx": {
+          "type": "number",
+          "example": 12.5
+         },
+         "status": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "status_buy": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "barcode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "weight": {
+          "type": "number",
+          "example": 12.5
+         },
+         "weight_units": {
+          "type": "integer",
+          "minimum": -6,
+          "maximum": 99,
+          "example": 1
+         },
+         "seuil_stock_alerte": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "desiredstock": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_default_warehouse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_unit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "accountancy_code_sell": {
+          "type": "string",
+          "example": "texte"
+         },
+         "accountancy_code_buy": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "url": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "product_delete",
+    "summary": "Delete a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "message": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/products": {
+   "post": {
+    "operationId": "product_create",
+    "summary": "Create a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ref": {
+          "type": "string",
+          "example": "texte"
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "price": {
+          "type": "number",
+          "example": 12.5
+         },
+         "price_ttc": {
+          "type": "number",
+          "example": 12.5
+         },
+         "price_base_type": {
+          "type": "string",
+          "enum": [
+           "HT",
+           "TTC"
+          ],
+          "example": "HT"
+         },
+         "tva_tx": {
+          "type": "number",
+          "example": 12.5
+         },
+         "status": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "status_buy": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "barcode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "weight": {
+          "type": "number",
+          "example": 12.5
+         },
+         "weight_units": {
+          "type": "integer",
+          "minimum": -6,
+          "maximum": 99,
+          "example": 1
+         },
+         "seuil_stock_alerte": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "desiredstock": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_default_warehouse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_unit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "accountancy_code_sell": {
+          "type": "string",
+          "example": "texte"
+         },
+         "accountancy_code_buy": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "url": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "ref",
+         "label"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/products/{id}/stock": {
+   "get": {
+    "operationId": "product_stock_get",
+    "summary": "Get a product stock",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "stock_warehouses": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/stockmovements": {
+   "post": {
+    "operationId": "stock_movement_create",
+    "summary": "Create a stock movement",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "product_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "warehouse_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "qty": {
+          "type": "number",
+          "example": 12.5
+         },
+         "type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           2,
+           3
+          ],
+          "example": 0
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "movementcode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "batch": {
+          "type": "string",
+          "example": "texte"
+         },
+         "price": {
+          "type": "number",
+          "example": 12.5
+         },
+         "datem": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         },
+         "sellBy": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         },
+         "eatBy": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         }
+        },
+        "required": [
+         "product_id",
+         "warehouse_id",
+         "qty"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/proposals/{id}": {
+   "get": {
+    "operationId": "proposal_get",
+    "summary": "Get a proposal",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "proposal_update",
+    "summary": "Update a proposal",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "ref_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "delivery_date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "proposal_delete",
+    "summary": "Delete a proposal",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "message": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/proposals": {
+   "post": {
+    "operationId": "proposal_create",
+    "summary": "Create a proposal",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "lines": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "qty": {
+             "type": "number",
+             "example": 12.5
+            },
+            "subprice": {
+             "type": "number",
+             "example": 12.5
+            },
+            "tva_tx": {
+             "type": "number",
+             "example": 12.5
+            },
+            "fk_product": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "desc": {
+             "type": "string",
+             "example": "texte"
+            },
+            "label": {
+             "type": "string",
+             "example": "texte"
+            },
+            "remise_percent": {
+             "type": "number",
+             "example": 12.5
+            },
+            "product_type": {
+             "type": "integer",
+             "enum": [
+              0,
+              1
+             ],
+             "example": 0
+            },
+            "fk_unit": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "array_options": {
+             "type": "object",
+             "additionalProperties": true,
+             "example": {
+              "cle": "valeur"
+             }
+            }
+           },
+           "required": [
+            "qty",
+            "subprice",
+            "tva_tx"
+           ]
+          }
+         },
+         "duree_validite": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3650,
+          "example": 1
+         },
+         "ref_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "delivery_date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "socid",
+         "date"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/proposals/{id}/line": {
+   "post": {
+    "operationId": "proposal_line_add",
+    "summary": "Add a proposal line",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "qty": {
+          "type": "number",
+          "example": 12.5
+         },
+         "subprice": {
+          "type": "number",
+          "example": 12.5
+         },
+         "tva_tx": {
+          "type": "number",
+          "example": 12.5
+         },
+         "fk_product": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "desc": {
+          "type": "string",
+          "example": "texte"
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "remise_percent": {
+          "type": "number",
+          "example": 12.5
+         },
+         "product_type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "fk_unit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "qty",
+         "subprice",
+         "tva_tx"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/proposals/{id}/validate": {
+   "post": {
+    "operationId": "proposal_validate",
+    "summary": "Validate a proposal",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/proposals/{id}/close": {
+   "post": {
+    "operationId": "proposal_close",
+    "summary": "Close a proposal",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "integer",
+          "enum": [
+           2,
+           3
+          ],
+          "example": 2
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/proposals/{id}/setinvoiced": {
+   "post": {
+    "operationId": "proposal_invoiced_set",
+    "summary": "Set a proposal invoiced",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/orders/{id}": {
+   "get": {
+    "operationId": "order_get",
+    "summary": "Get an order",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "order_update",
+    "summary": "Update an order",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "ref_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "delivery_date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "order_delete",
+    "summary": "Delete an order",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "message": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/orders": {
+   "post": {
+    "operationId": "order_create",
+    "summary": "Create an order",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "lines": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "qty": {
+             "type": "number",
+             "example": 12.5
+            },
+            "subprice": {
+             "type": "number",
+             "example": 12.5
+            },
+            "tva_tx": {
+             "type": "number",
+             "example": 12.5
+            },
+            "fk_product": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "desc": {
+             "type": "string",
+             "example": "texte"
+            },
+            "label": {
+             "type": "string",
+             "example": "texte"
+            },
+            "remise_percent": {
+             "type": "number",
+             "example": 12.5
+            },
+            "product_type": {
+             "type": "integer",
+             "enum": [
+              0,
+              1
+             ],
+             "example": 0
+            },
+            "fk_unit": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "array_options": {
+             "type": "object",
+             "additionalProperties": true,
+             "example": {
+              "cle": "valeur"
+             }
+            }
+           },
+           "required": [
+            "qty",
+            "subprice",
+            "tva_tx"
+           ]
+          }
+         },
+         "ref_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "delivery_date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "socid",
+         "date"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/orders/{id}/lines": {
+   "post": {
+    "operationId": "order_line_add",
+    "summary": "Add an order line",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "qty": {
+          "type": "number",
+          "example": 12.5
+         },
+         "subprice": {
+          "type": "number",
+          "example": 12.5
+         },
+         "tva_tx": {
+          "type": "number",
+          "example": 12.5
+         },
+         "fk_product": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "desc": {
+          "type": "string",
+          "example": "texte"
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "remise_percent": {
+          "type": "number",
+          "example": 12.5
+         },
+         "product_type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "fk_unit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "qty",
+         "subprice",
+         "tva_tx"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/orders/{id}/validate": {
+   "post": {
+    "operationId": "order_validate",
+    "summary": "Validate an order",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "idwarehouse": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/orders/{id}/close": {
+   "post": {
+    "operationId": "order_close",
+    "summary": "Close an order",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/orders/{id}/reopen": {
+   "post": {
+    "operationId": "order_reopen",
+    "summary": "Reopen an order",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/orders/createfromproposal/{proposalid}": {
+   "post": {
+    "operationId": "order_from_proposal_create",
+    "summary": "Create an order from proposal",
+    "tags": [
+     "sales"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "proposalid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/invoices/{id}": {
+   "get": {
+    "operationId": "invoice_get",
+    "summary": "Get an invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "invoice_update",
+    "summary": "Update an invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "ref_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date_lim_reglement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "invoice_delete",
+    "summary": "Delete an invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "message": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/invoices": {
+   "post": {
+    "operationId": "invoice_create",
+    "summary": "Create an invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "lines": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "qty": {
+             "type": "number",
+             "example": 12.5
+            },
+            "subprice": {
+             "type": "number",
+             "example": 12.5
+            },
+            "tva_tx": {
+             "type": "number",
+             "example": 12.5
+            },
+            "fk_product": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "desc": {
+             "type": "string",
+             "example": "texte"
+            },
+            "label": {
+             "type": "string",
+             "example": "texte"
+            },
+            "remise_percent": {
+             "type": "number",
+             "example": 12.5
+            },
+            "product_type": {
+             "type": "integer",
+             "enum": [
+              0,
+              1
+             ],
+             "example": 0
+            },
+            "fk_unit": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "array_options": {
+             "type": "object",
+             "additionalProperties": true,
+             "example": {
+              "cle": "valeur"
+             }
+            }
+           },
+           "required": [
+            "qty",
+            "subprice",
+            "tva_tx"
+           ]
+          }
+         },
+         "type": {
+          "type": "integer",
+          "enum": [
+           0,
+           3
+          ],
+          "example": 0
+         },
+         "ref_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date_lim_reglement": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "socid",
+         "date"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/invoices/createfromorder/{orderid}": {
+   "post": {
+    "operationId": "invoice_from_order_create",
+    "summary": "Create an invoice from order",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "orderid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/invoices/{id}/lines": {
+   "post": {
+    "operationId": "invoice_line_add",
+    "summary": "Add an invoice line",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "qty": {
+          "type": "number",
+          "example": 12.5
+         },
+         "subprice": {
+          "type": "number",
+          "example": 12.5
+         },
+         "tva_tx": {
+          "type": "number",
+          "example": 12.5
+         },
+         "fk_product": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "desc": {
+          "type": "string",
+          "example": "texte"
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "remise_percent": {
+          "type": "number",
+          "example": 12.5
+         },
+         "product_type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "fk_unit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "qty",
+         "subprice",
+         "tva_tx"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/invoices/{id}/validate": {
+   "post": {
+    "operationId": "invoice_validate",
+    "summary": "Validate an invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "idwarehouse": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/invoices/{id}/settopaid": {
+   "post": {
+    "operationId": "invoice_paid_set",
+    "summary": "Set an invoice paid",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "online_payment_url": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "close_code": {
+          "type": "string",
+          "enum": [
+           "discount_vat",
+           "badcustomer",
+           "abandon"
+          ],
+          "example": "discount_vat"
+         },
+         "close_note": {
+          "type": "string",
+          "example": "texte"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/invoices/{id}/payments": {
+   "get": {
+    "operationId": "invoice_payment_list",
+    "summary": "List invoice payments",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "amount": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "num": {
+            "type": "string",
+            "example": "texte"
+           },
+           "ref": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "invoice_payment_create",
+    "summary": "Create an invoice payment",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "datepaye": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "paymentid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "closepaidinvoices": {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ],
+          "example": "yes"
+         },
+         "accountid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "num_payment": {
+          "type": "string",
+          "example": "texte"
+         },
+         "comment": {
+          "type": "string",
+          "example": "texte"
+         },
+         "chqemetteur": {
+          "type": "string",
+          "example": "texte"
+         },
+         "chqbank": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "datepaye",
+         "paymentid",
+         "closepaidinvoices",
+         "accountid"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/supplierinvoices/{id}": {
+   "get": {
+    "operationId": "supplier_invoice_get",
+    "summary": "Get a supplier invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/supplierinvoices": {
+   "post": {
+    "operationId": "supplier_invoice_create",
+    "summary": "Create a supplier invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "ref_supplier": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "date_echeance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "type": {
+          "type": "integer",
+          "enum": [
+           0,
+           2
+          ],
+          "example": 0
+         },
+         "cond_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "mode_reglement_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "socid",
+         "ref_supplier",
+         "date"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/supplierinvoices/{id}/lines": {
+   "post": {
+    "operationId": "supplier_invoice_line_add",
+    "summary": "Add a supplier invoice line",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "qty": {
+          "type": "number",
+          "example": 12.5
+         },
+         "pu_ht": {
+          "type": "number",
+          "example": 12.5
+         },
+         "tva_tx": {
+          "type": "number",
+          "example": 12.5
+         },
+         "fk_product": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "ref_supplier": {
+          "type": "string",
+          "example": "texte"
+         },
+         "remise_percent": {
+          "type": "number",
+          "example": 12.5
+         },
+         "product_type": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "qty",
+         "pu_ht",
+         "tva_tx"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/supplierinvoices/{id}/validate": {
+   "post": {
+    "operationId": "supplier_invoice_validate",
+    "summary": "Validate a supplier invoice",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_ht": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_tva": {
+           "type": "string",
+           "example": "texte"
+          },
+          "total_ttc": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "fk_product": {
+              "type": "string",
+              "example": "texte"
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "qty": {
+              "type": "string",
+              "example": "texte"
+             },
+             "subprice": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tva_tx": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ht": {
+              "type": "string",
+              "example": "texte"
+             },
+             "total_ttc": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "array_options": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "idwarehouse": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/supplierinvoices/{id}/payments": {
+   "get": {
+    "operationId": "supplier_invoice_payment_list",
+    "summary": "List supplier invoice payments",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "amount": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "num": {
+            "type": "string",
+            "example": "texte"
+           },
+           "ref": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "supplier_invoice_payment_create",
+    "summary": "Create a supplier invoice payment",
+    "tags": [
+     "invoices"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "datepaye": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "payment_mode_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "closepaidinvoices": {
+          "type": "string",
+          "enum": [
+           "yes",
+           "no"
+          ],
+          "example": "yes"
+         },
+         "accountid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "amount": {
+          "type": "number",
+          "example": 12.5
+         },
+         "num_payment": {
+          "type": "string",
+          "example": "texte"
+         },
+         "comment": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "datepaye",
+         "payment_mode_id",
+         "closepaidinvoices",
+         "accountid"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/interventions/{id}": {
+   "get": {
+    "operationId": "intervention_get",
+    "summary": "Get an intervention",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "desc": {
+              "type": "string",
+              "example": "texte"
+             },
+             "duration": {
+              "type": "integer",
+              "example": 1
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/interventions": {
+   "post": {
+    "operationId": "intervention_create",
+    "summary": "Create an intervention",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "ref_client": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "socid",
+         "fk_project",
+         "description"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/interventions/{id}/lines": {
+   "post": {
+    "operationId": "intervention_line_add",
+    "summary": "Add an intervention line",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "duration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31536000,
+          "example": 1
+         }
+        },
+        "required": [
+         "description",
+         "date",
+         "duration"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/interventions/{id}/validate": {
+   "post": {
+    "operationId": "intervention_validate",
+    "summary": "Validate an intervention",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/projects/{id}": {
+   "get": {
+    "operationId": "project_get",
+    "summary": "Get a project",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_start": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_end": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "project_update",
+    "summary": "Update a project",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date_start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "date_end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "public": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "budget_amount": {
+          "type": "number",
+          "example": 12.5
+         },
+         "note_public": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/projects": {
+   "post": {
+    "operationId": "project_create",
+    "summary": "Create a project",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ref": {
+          "type": "string",
+          "example": "texte"
+         },
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date_start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "date_end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "public": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "budget_amount": {
+          "type": "number",
+          "example": 12.5
+         },
+         "usage_task": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "usage_opportunity": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "ref",
+         "title"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/projects/{id}/tasks": {
+   "get": {
+    "operationId": "project_task_list",
+    "summary": "List project tasks",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "ref": {
+            "type": "string",
+            "example": "texte"
+           },
+           "label": {
+            "type": "string",
+            "example": "texte"
+           },
+           "progress": {
+            "type": "string",
+            "example": "texte"
+           },
+           "planned_workload": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/tasks/{id}": {
+   "get": {
+    "operationId": "task_get",
+    "summary": "Get a task",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "label": {
+           "type": "string",
+           "example": "texte"
+          },
+          "fk_project": {
+           "type": "string",
+           "example": "texte"
+          },
+          "progress": {
+           "type": "string",
+           "example": "texte"
+          },
+          "planned_workload": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/tasks": {
+   "post": {
+    "operationId": "task_create",
+    "summary": "Create a task",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ref": {
+          "type": "string",
+          "example": "texte"
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date_start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "date_end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "planned_workload": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "example": 1
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "ref",
+         "label",
+         "fk_project"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/tasks/{id}/addtimespent": {
+   "post": {
+    "operationId": "task_time_spent_add",
+    "summary": "Add a task time spent",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "message": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "duration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400,
+          "example": 1
+         },
+         "user_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "product_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "note": {
+          "type": "string",
+          "example": "texte"
+         },
+         "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "example": 1
+         }
+        },
+        "required": [
+         "date",
+         "duration"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/tickets/{id}": {
+   "get": {
+    "operationId": "ticket_get",
+    "summary": "Get a ticket",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "subject": {
+           "type": "string",
+           "example": "texte"
+          },
+          "message": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type_code": {
+           "type": "string",
+           "example": "texte"
+          },
+          "severity_code": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "track_id": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "ticket_update",
+    "summary": "Update a ticket",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "ref": {
+           "type": "string",
+           "example": "texte"
+          },
+          "subject": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "track_id": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "subject": {
+          "type": "string",
+          "example": "texte"
+         },
+         "message": {
+          "type": "string",
+          "example": "texte"
+         },
+         "type_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "category_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "severity_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           2,
+           3,
+           5,
+           7,
+           8,
+           9
+          ],
+          "example": 0
+         },
+         "fk_user_assign": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "example": 1
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/tickets": {
+   "post": {
+    "operationId": "ticket_create",
+    "summary": "Create a ticket",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "subject": {
+          "type": "string",
+          "example": "texte"
+         },
+         "message": {
+          "type": "string",
+          "example": "texte"
+         },
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "type_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "category_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "severity_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "fk_user_assign": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "origin_email": {
+          "type": "string",
+          "example": "contact@exemple.test",
+          "format": "email"
+         },
+         "array_options": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "subject",
+         "message"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/agendaevents/{id}": {
+   "get": {
+    "operationId": "agenda_event_get",
+    "summary": "Get an agenda event",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "label": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type_code": {
+           "type": "string",
+           "example": "texte"
+          },
+          "datep": {
+           "type": "string",
+           "example": "texte"
+          },
+          "datef": {
+           "type": "string",
+           "example": "texte"
+          },
+          "userownerid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "socid": {
+           "type": "string",
+           "example": "texte"
+          },
+          "note_private": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/agendaevents": {
+   "post": {
+    "operationId": "agenda_event_create",
+    "summary": "Create an agenda event",
+    "tags": [
+     "operations"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "userownerid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "type_code": {
+          "type": "string",
+          "example": "texte"
+         },
+         "label": {
+          "type": "string",
+          "example": "texte"
+         },
+         "datep": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "datef": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4102444800,
+          "example": 1
+         },
+         "fulldayevent": {
+          "type": "integer",
+          "enum": [
+           0,
+           1
+          ],
+          "example": 0
+         },
+         "socid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "contact_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "fk_project": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "location": {
+          "type": "string",
+          "example": "texte"
+         },
+         "note_private": {
+          "type": "string",
+          "example": "texte"
+         },
+         "percentage": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 100,
+          "example": 1
+         }
+        },
+        "required": [
+         "userownerid",
+         "type_code",
+         "label",
+         "datep"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/documents/download": {
+   "get": {
+    "operationId": "document_get",
+    "summary": "Get a document",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "filename": {
+           "type": "string",
+           "example": "texte"
+          },
+          "content-type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "filesize": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "encoding": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "modulepart",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "facture",
+        "propal",
+        "commande",
+        "contrat",
+        "fichinter",
+        "expedition"
+       ],
+       "example": "facture"
+      }
+     },
+     {
+      "name": "original_file",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9()][A-Za-z0-9()_ -]*/[A-Za-z0-9()][A-Za-z0-9()_ .-]*[.](pdf|odt|docx|ods|xlsx)$",
+       "example": "FA2601-0001/FA2601-0001.pdf"
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/documents/builddoc": {
+   "put": {
+    "operationId": "document_build",
+    "summary": "Build a document",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "filename": {
+           "type": "string",
+           "example": "texte"
+          },
+          "content-type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "filesize": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "encoding": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "modulepart": {
+          "type": "string",
+          "enum": [
+           "facture",
+           "propal",
+           "commande",
+           "contrat",
+           "fichinter",
+           "expedition"
+          ],
+          "example": "facture"
+         },
+         "original_file": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9()][A-Za-z0-9()_ -]*/[A-Za-z0-9()][A-Za-z0-9()_ .-]*[.](pdf|odt|docx|ods|xlsx)$",
+          "example": "FA2601-0001/FA2601-0001.pdf"
+         },
+         "doctemplate": {
+          "type": "string",
+          "example": "texte"
+         },
+         "langcode": {
+          "type": "string",
+          "pattern": "^[a-z]{2}_[A-Z]{2}$",
+          "example": "fr_FR"
+         }
+        },
+        "required": [
+         "modulepart",
+         "original_file"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/setup/company": {
+   "get": {
+    "operationId": "company_get",
+    "summary": "Get a company",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "idprof1": {
+           "type": "string",
+           "example": "texte"
+          },
+          "idprof2": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tva_intra": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "zip": {
+           "type": "string",
+           "example": "texte"
+          },
+          "town": {
+           "type": "string",
+           "example": "texte"
+          },
+          "currency_code": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/index.php/setup/dictionary/payment_types": {
+   "get": {
+    "operationId": "payment_type_list",
+    "summary": "List payment types",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "example": "texte"
+           },
+           "code": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "label": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sortfield",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "code",
+        "id"
+       ],
+       "example": "code"
+      }
+     },
+     {
+      "name": "sortorder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ASC",
+        "DESC"
+       ],
+       "example": "ASC"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500,
+       "example": 1
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/setup/dictionary/payment_terms": {
+   "get": {
+    "operationId": "payment_term_list",
+    "summary": "List payment terms",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "example": "texte"
+           },
+           "code": {
+            "type": "string",
+            "example": "texte"
+           },
+           "label": {
+            "type": "string",
+            "example": "texte"
+           },
+           "nbjour": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sortfield",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "sortorder",
+        "rowid"
+       ],
+       "example": "sortorder"
+      }
+     },
+     {
+      "name": "sortorder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ASC",
+        "DESC"
+       ],
+       "example": "ASC"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500,
+       "example": 1
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/setup/dictionary/countries": {
+   "get": {
+    "operationId": "country_list",
+    "summary": "List countries",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "code": {
+            "type": "string",
+            "example": "texte"
+           },
+           "label": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sortfield",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "code",
+        "rowid"
+       ],
+       "example": "code"
+      }
+     },
+     {
+      "name": "sortorder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "ASC",
+        "DESC"
+       ],
+       "example": "ASC"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500,
+       "example": 1
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/api/index.php/status": {
+   "get": {
+    "operationId": "status_get",
+    "summary": "Get a status",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "success": {
+           "type": "object",
+           "properties": {
+            "code": {
+             "type": "integer",
+             "example": 1
+            },
+            "dolibarr_version": {
+             "type": "string",
+             "example": "texte"
+            },
+            "access_locked": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

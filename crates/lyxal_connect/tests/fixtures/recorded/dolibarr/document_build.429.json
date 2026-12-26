@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "modulepart": "facture",
+    "original_file": "FA2601-0001/FA2601-0001.pdf",
+    "doctemplate": "texte",
+    "langcode": "fr_FR"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/index.php/documents/builddoc",
+    "query": {},
+    "body_json": {
+      "modulepart": "facture",
+      "original_file": "FA2601-0001/FA2601-0001.pdf",
+      "doctemplate": "texte",
+      "langcode": "fr_FR"
+    },
+    "headers": {
+      "DOLAPIKEY": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

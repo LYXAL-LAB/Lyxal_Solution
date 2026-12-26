@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "resource": "thirdparties",
+    "page": 3
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/index.php/thirdparties",
+    "query": {
+      "sortfield": "t.rowid",
+      "sortorder": "ASC",
+      "limit": "100",
+      "page": "3"
+    },
+    "headers": {
+      "DOLAPIKEY": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": 404,
+        "message": "Not Found: No third parties found"
+      }
+    }
+  },
+  "output": {
+    "records": []
+  }
+}

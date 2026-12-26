@@ -430,6 +430,8 @@ pub const ODOO: EmbeddedPackage = embedded!("odoo");
 /// Connecteur PrestaShop (boutique PrestaShop 9 à l'adresse saisie, Admin API et webservice en
 /// lecture).
 pub const PRESTASHOP: EmbeddedPackage = embedded!("prestashop");
+/// Connecteur Dolibarr (instance Dolibarr à l'adresse saisie, API REST).
+pub const DOLIBARR: EmbeddedPackage = embedded!("dolibarr");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -562,6 +564,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     DATA_FAIR,
     ODOO,
     PRESTASHOP,
+    DOLIBARR,
 ];
 
 /// Module `lyxal_connect`.

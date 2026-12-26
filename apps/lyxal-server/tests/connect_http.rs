@@ -774,6 +774,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "data_fair",
             "data_laposte",
             "discord",
+            "dolibarr",
             "dropbox",
             "dropcontact",
             "evoliz",
