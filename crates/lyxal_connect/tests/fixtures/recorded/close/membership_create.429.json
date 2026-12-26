@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "input": {
+    "email": "client@exemple.test",
+    "role_id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/membership/",
+    "query": {},
+    "body_json": {
+      "email": "client@exemple.test",
+      "role_id": "exemple"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error_code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,181 @@
+{
+  "operations": [
+    {
+      "id": "webhook_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les envois des webhooks",
+        "en": "List webhook events"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhook_events"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/permalink",
+          "/**/attachments/*/url",
+          "signature"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un envoi d'un webhook",
+        "en": "Get a webhook event"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhook_events",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/permalink",
+          "/**/attachments/*/url",
+          "signature"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webhooks et les notifications",
+        "en": "List webhooks and notifications"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "webhooks"
+        ]
+      },
+      "output": {
+        "redact": [
+          "target"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_disable",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver un webhook",
+        "en": "Disable a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "webhook_enable",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer un webhook",
+        "en": "Activate a webhook"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "webhooks",
+          "input.id",
+          "activate"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

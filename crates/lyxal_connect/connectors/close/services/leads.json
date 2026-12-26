@@ -1,0 +1,431 @@
+{
+  "operations": [
+    {
+      "id": "lead_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pistes",
+        "en": "List Leads"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 200
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 250000
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lead"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "_limit": "input.limit",
+          "_skip": "input.skip",
+          "_fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "_skip",
+        "size": "input.limit",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "lead",
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "lead_merge",
+      "effect": "write",
+      "labels": {
+        "fr": "Fusionner deux pistes",
+        "en": "Merge two leads"
+      },
+      "input": {
+        "fields": {
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "lead",
+          "merge"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "destination": "input.destination",
+            "source": "input.source"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "lead_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une piste",
+        "en": "Get a single Lead"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lead",
+          "input.id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "_fields": "input.fields"
+        }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "lead_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une piste",
+        "en": "Delete a lead"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "lead",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "lead_file_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers d'une piste",
+        "en": "List files attached to a lead"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "lead",
+          "input.id",
+          "files"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "_limit": "input.limit",
+          "_skip": "input.skip",
+          "_fields": "input.fields"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "_skip",
+        "size": "input.limit",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "files",
+        "redact": [
+          "download_url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "lead_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une piste",
+        "en": "Create a new lead"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "lead_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une piste",
+        "en": "Update an existing lead"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

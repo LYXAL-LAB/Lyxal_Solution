@@ -1,0 +1,370 @@
+{
+  "operations": [
+    {
+      "id": "comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires",
+        "en": "Fetch multiple comments"
+      },
+      "input": {
+        "fields": {
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "comment"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "thread_id": "input.thread_id",
+          "object_id": "input.object_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un commentaire",
+        "en": "Create a Comment"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "comment"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "body": "input.body",
+            "object_id": "input.object_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "comment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire",
+        "en": "Fetch an individual comment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "comment",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "comment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un commentaire",
+        "en": "Update a Comment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "comment",
+          "input.id"
+        ],
+        "trailing_slash": true,
+        "body": {
+          "json": {
+            "body": "input.body"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "comment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un commentaire",
+        "en": "Remove a comment"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "comment",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "comment_thread_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fils de commentaires",
+        "en": "Fetch multiple comment threads"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 5000
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "object_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "comment_thread"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "_limit": "input.limit",
+          "_skip": "input.skip",
+          "ids": "input.ids",
+          "object_ids": "input.object_ids"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "_skip",
+        "size": "input.limit",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "comment_threads"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "comment_thread_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fil de commentaires",
+        "en": "Fetch an individual comment thread"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "comment_thread",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

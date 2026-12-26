@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "email": "contact@exemple.test",
+    "field_key": "texte",
+    "field_value": "texte"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/rows",
+    "query": {
+      "email": "contact@exemple.test",
+      "field_key": "texte",
+      "field_value": "texte"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "lead_id": 1,
+        "is_active": true,
+        "content": [
+          "texte"
+        ],
+        "spreadsheet_id": 1
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "lead_id": 1,
+      "is_active": true,
+      "content": [
+        "texte"
+      ],
+      "spreadsheet_id": 1
+    }
+  ]
+}

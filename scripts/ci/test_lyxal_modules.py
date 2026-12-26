@@ -287,6 +287,44 @@ def run_file(server: core.SurrealServer, module: str, path: Path, index: int) ->
     return passed, failures, text
 
 
+def refused_rules(server: core.SurrealServer, module: str) -> list[tuple[Path, str]]:
+    """Règles d'entrée des connecteurs que le moteur de lyxal_core refuse (règle ou option
+    inconnue, option absente, motif que SurrealDB ne compile pas) : sinon seule la relecture en Rust d'un cas enregistré les voit."""
+    rules: dict[str, tuple[Path, str]] = {}
+    for file in sorted((CRATES / module / "connectors").glob("*/services/*.json")):
+        for operation in json.loads(file.read_text())["operations"]:
+            for name, rule in operation.get("input", {}).get("fields", {}).items():
+                rules.setdefault(json.dumps(rule, ensure_ascii=False), (file.relative_to(ROOT), f"{operation['id']}.{name}"))
+    if not rules:
+        return []
+    database = ModuleDatabase(server, module, "rules", [])
+    database.install()
+
+    def patterns(rule: object) -> list[str]:
+        """Motifs d'une règle, à toute profondeur ; une valeur absente ne les compilerait pas."""
+        if isinstance(rule, list):
+            return [pattern for item in rule for pattern in patterns(item)]
+        if not isinstance(rule, dict):
+            return []
+        own = [rule["options"]["pattern"]] if rule.get("rule") == "regex" and "pattern" in rule.get("options", {}) else []
+        return own + [pattern for item in rule.values() for pattern in patterns(item)]
+
+    def refused(group: list[str]) -> list[tuple[Path, str]]:
+        fields = ", ".join(f"r{rank}: {rule}" for rank, rule in enumerate(group))
+        compiled = ", ".join(f"<regex> {json.dumps(pattern, ensure_ascii=False)}" for rule in group for pattern in patterns(json.loads(rule)))
+        result = database.sql(f'RETURN [fn::validation_object_execute({{}}, {{ fields: {{ {fields} }}, unknown_keys: "reject" }}, 100).valid, {compiled}];')[0]
+        if result["status"] == "OK":
+            return []
+        if len(group) == 1:
+            file, field = rules[group[0]]
+            return [(file, f"règle d'entrée {field} refusée par lyxal_core : {thrown_code(str(result['result']))}")]
+        half = len(group) // 2
+        return refused(group[:half]) + refused(group[half:])
+
+    known = list(rules)
+    return [problem for start in range(0, len(known), 25) for problem in refused(known[start:start + 25])]
+
+
 def public_functions(module: str) -> set[str]:
     prefix = module.removeprefix("lyxal_") + "_"
     names = set()
@@ -312,6 +350,7 @@ def main() -> int:
                 passed += ok
                 called += text
                 failures += [(path.relative_to(ROOT), problem) for problem in problems]
+            failures += refused_rules(server, module)
             for name in sorted(public_functions(module)):
                 if not re.search(rf"fn::{name}\s*\(", called):
                     failures.append((Path("crates") / module / "functions", f"fn::{name} n'est appelée par aucun test"))

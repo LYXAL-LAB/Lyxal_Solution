@@ -1,0 +1,150 @@
+{
+  "id": "aircall",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.aircall.name",
+    "description": "connect.aircall.description"
+  },
+  "categories": [
+    "telephony"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.aircall.io/api-references/",
+  "hosts": {
+    "exact": [
+      "api.aircall.io",
+      "dashboard.aircall.io"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.aircall.io",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://dashboard.aircall.io/oauth/authorize",
+      "token_url": "https://api.aircall.io/v1/oauth/token",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "public_api"
+      ],
+      "offered_scopes": [],
+      "whoami": {
+        "operation": "account_whoami"
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 2,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "company_get"
+  },
+  "services": [
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes",
+        "en": "Teams"
+      }
+    },
+    {
+      "id": "calls",
+      "labels": {
+        "fr": "Appels",
+        "en": "Calls"
+      }
+    },
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations",
+        "en": "Conversations"
+      }
+    },
+    {
+      "id": "intelligence",
+      "labels": {
+        "fr": "Transcriptions et analyses",
+        "en": "Conversation intelligence"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes d'appels",
+        "en": "Outbound campaigns"
+      }
+    },
+    {
+      "id": "dialer",
+      "labels": {
+        "fr": "Liste d'appels d'une personne et agents vocaux",
+        "en": "Power dialer and voice agents"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "numbers",
+      "labels": {
+        "fr": "Numéros",
+        "en": "Numbers"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "tags",
+      "labels": {
+        "fr": "Étiquettes",
+        "en": "Tags"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte et webhooks",
+        "en": "Account and webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "pointer": "/token"
+      },
+      "secret": "supplied",
+      "event_type": "/event",
+      "labels": {
+        "name": "connect.aircall.events"
+      }
+    }
+  ]
+}

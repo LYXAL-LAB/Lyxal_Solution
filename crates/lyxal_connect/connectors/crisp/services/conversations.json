@@ -1,0 +1,3074 @@
+{
+  "operations": [
+    {
+      "id": "conversation_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une conversation",
+        "en": "Create a new conversation"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une conversation",
+        "en": "Get a conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une conversation",
+        "en": "Remove a conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "conversation",
+          "input.session_id"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_block_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Dire si une conversation est bloquée",
+        "en": "Get block status for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "block"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_block_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Bloquer ou débloquer une conversation",
+        "en": "Block incoming messages for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "blocked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "website"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "nickname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "avatar": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(chat|email|urn:[A-Za-z0-9:._-]{1,128})$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "block"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "blocked": "input.blocked",
+            "user": "input.user",
+            "origin": "input.origin"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements d'une conversation",
+        "en": "List conversation events"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "events",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_feedback_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander l'avis du visiteur",
+        "en": "Request user feedback for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "feedback"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_file_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers d'une conversation",
+        "en": "List conversation files"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "files",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "files"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_inbox_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer la boîte d'une conversation",
+        "en": "Update conversation inbox"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "inbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "inbox"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "inbox_id": "input.inbox_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_initiate",
+      "effect": "write",
+      "labels": {
+        "fr": "Ouvrir une conversation avec une session existante",
+        "en": "Initiate a conversation with existing session"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "initiate"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_lock_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Dire si une conversation est verrouillée",
+        "en": "Get lock status for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "lock"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_lock_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Verrouiller ou déverrouiller une conversation",
+        "en": "Lock or unlock conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "locked": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "website"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "nickname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "avatar": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(chat|email|urn:[A-Za-z0-9:._-]{1,128})$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "lock"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "locked": "input.locked",
+            "user": "input.user",
+            "origin": "input.origin"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_meta_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les renseignements d'une conversation",
+        "en": "Get conversation metas"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "meta"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_meta_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les renseignements d'une conversation",
+        "en": "Update conversation metas"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "nickname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "avatar": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "ip": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "data": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(chat|email|urn:[A-Za-z0-9:._-]{1,128})$"
+                }
+              }
+            ]
+          },
+          "segments": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "device": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "capabilities": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "browsing",
+                                      "call"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "geolocation": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "country": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "region": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "coordinates": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "latitude": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "longitude": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "number"
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "system": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "os": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "version": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "engine": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "version": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "browser": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "major": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "version": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "useragent": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "timezone": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "locales": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "meta"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "nickname": "input.nickname",
+            "email": "input.email",
+            "avatar": "input.avatar",
+            "ip": "input.ip",
+            "data": "input.data",
+            "phone": "input.phone",
+            "address": "input.address",
+            "subject": "input.subject",
+            "origin": "input.origin",
+            "segments": "input.segments",
+            "device": "input.device"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_open_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Dire si une conversation est ouverte par un opérateur",
+        "en": "Update conversation open state"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "opened": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "open"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "opened": "input.opened"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_page_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pages vues pendant une conversation",
+        "en": "List conversation pages"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "pages",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "pages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_participant_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les participants d'une conversation",
+        "en": "Get conversation participants"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "participants"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_participant_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les participants d'une conversation",
+        "en": "Save conversation participants"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "target": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "website"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "nickname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "avatar": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(chat|email|urn:[A-Za-z0-9:._-]{1,128})$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "participants"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "participants": "input.participants",
+            "user": "input.user",
+            "origin": "input.origin"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_chatbox_purge",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher la conversation du navigateur du visiteur",
+        "en": "Request chatbox binding purge for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "purge"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_relation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les conversations liées",
+        "en": "Get conversation relations"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "relations"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_reminder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Programmer un rappel pour une conversation",
+        "en": "Schedule a reminder for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "website"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "nickname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "avatar": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(chat|email|urn:[A-Za-z0-9:._-]{1,128})$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "reminder"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "date": "input.date",
+            "note": "input.note",
+            "user": "input.user",
+            "origin": "input.origin"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_report",
+      "effect": "write",
+      "labels": {
+        "fr": "Signaler une conversation indésirable",
+        "en": "Report conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "flag": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "spam"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "report"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "flag": "input.flag"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_routing_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne chargée d'une conversation",
+        "en": "Get conversation routing assign"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "routing"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_routing_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Confier une conversation à une personne",
+        "en": "Assign conversation routing"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "assigned": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "user_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "silent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "routing"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "assigned": "input.assigned",
+            "silent": "input.silent"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_state_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une conversation",
+        "en": "Get conversation state"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "state"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_state_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer l'état d'une conversation",
+        "en": "Change conversation state"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending",
+                    "unresolved",
+                    "resolved"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "website"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "nickname": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "avatar": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "origin": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(chat|email|urn:[A-Za-z0-9:._-]{1,128})$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "state"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "state": "input.state",
+            "user": "input.user",
+            "origin": "input.origin"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_transcript_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une conversation par courriel",
+        "en": "Request email transcript for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user",
+                    "operator"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "transcript"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "to": "input.to",
+            "email": "input.email"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_verify_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Dire si l'identité d'une conversation est vérifiée",
+        "en": "Get verify status for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "verify"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_verify_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclarer vérifiée l'identité d'une conversation",
+        "en": "Update verify status for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "verified": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "verify"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "verified": "input.verified"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_identity_request",
+      "effect": "write",
+      "labels": {
+        "fr": "Demander au visiteur de vérifier son identité",
+        "en": "Request identity verification for conversation"
+      },
+      "input": {
+        "fields": {
+          "session_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^session_[A-Za-z0-9_-]{8,128}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "identity": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(email|phone|urn:[A-Za-z0-9:._-]{1,128})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "link"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "conversation",
+          "input.session_id",
+          "verify",
+          "identity"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "identity": "input.identity",
+            "method": "input.method",
+            "recipient": "input.recipient"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_data_key_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une clé de données des conversations",
+        "en": "Delete suggested conversation data key"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "conversations",
+          "suggest",
+          "data"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "key": "input.key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_data_key_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clés de données des conversations",
+        "en": "List suggested conversation data keys"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "suggest",
+          "data",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "data_keys"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_segment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un segment des conversations",
+        "en": "Delete suggested conversation segment"
+      },
+      "input": {
+        "fields": {
+          "segment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "conversations",
+          "suggest",
+          "segment"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "segment": "input.segment"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_segment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les segments des conversations",
+        "en": "List suggested conversation segments"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "suggest",
+          "segments",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "segments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "conversation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les conversations",
+        "en": "List conversations"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 20,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "search_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "text",
+                    "segment",
+                    "filter"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "search_operator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "or",
+                    "and"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include_empty": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_inbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_unread": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_resolved": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_not_resolved": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_mention": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_scheduled": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_assigned": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter_unassigned": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_date_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "filter_date_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "order_date_created": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order_date_updated": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "order_date_waiting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "0",
+                    "1"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations",
+          "input.page_number"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "search_query": "input.search_query",
+          "search_type": "input.search_type",
+          "search_operator": "input.search_operator",
+          "include_empty": "input.include_empty",
+          "filter_inbox_id": "input.filter_inbox_id",
+          "filter_unread": "input.filter_unread",
+          "filter_resolved": "input.filter_resolved",
+          "filter_not_resolved": "input.filter_not_resolved",
+          "filter_mention": "input.filter_mention",
+          "filter_scheduled": "input.filter_scheduled",
+          "filter_assigned": "input.filter_assigned",
+          "filter_unassigned": "input.filter_unassigned",
+          "filter_date_start": "input.filter_date_start",
+          "filter_date_end": "input.filter_date_end",
+          "order_date_created": "input.order_date_created",
+          "order_date_updated": "input.order_date_updated",
+          "order_date_waiting": "input.order_date_waiting"
+        },
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "conversations"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    }
+  ]
+}

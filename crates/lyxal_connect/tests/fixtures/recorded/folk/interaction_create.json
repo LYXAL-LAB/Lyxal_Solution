@@ -1,0 +1,97 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "entity": {
+      "id": "per_55175e81-9a52-4ac3-930e-82792c23499b"
+    },
+    "date_time": "2025-07-17T09:00:00.000Z",
+    "title": "Coffee with John Doe",
+    "content": "Had a coffee with John Doe\nDiscussed the new project.",
+    "type": "coffee",
+    "activity_type": "coffee"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/interactions",
+    "query": {},
+    "body_json": {
+      "entity": {
+        "id": "per_55175e81-9a52-4ac3-930e-82792c23499b"
+      },
+      "dateTime": "2025-07-17T09:00:00.000Z",
+      "title": "Coffee with John Doe",
+      "content": "Had a coffee with John Doe\nDiscussed the new project.",
+      "type": "coffee",
+      "activityType": "coffee"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "lit_b049db09-c03d-4f32-96d6-d314760add5d",
+        "interactionType": "logged",
+        "from": {
+          "type": "user",
+          "value": "usr_14c18444-a0c7-459a-86b0-ccd70ebcd65c",
+          "name": "John Doe"
+        },
+        "to": {
+          "type": "person",
+          "value": "per_55175e81-9a52-4ac3-930e-82792c23499b",
+          "name": "John Doe"
+        },
+        "title": "Coffee with John Doe",
+        "content": "Had a coffee with John Doe\nDiscussed the new project.",
+        "entity": {
+          "id": "per_55175e81-9a52-4ac3-930e-82792c23499b",
+          "entityType": "person",
+          "fullName": "John Doe"
+        },
+        "dateTime": "2025-07-17T09:00:00.000Z",
+        "privacyLevel": "sharedFull",
+        "type": "coffee",
+        "activityType": "coffee"
+      }
+    }
+  },
+  "output": {
+    "interaction": {
+      "id": "lit_b049db09-c03d-4f32-96d6-d314760add5d",
+      "interactionType": "logged",
+      "from": {
+        "type": "user",
+        "value": "usr_14c18444-a0c7-459a-86b0-ccd70ebcd65c",
+        "name": "John Doe"
+      },
+      "to": {
+        "type": "person",
+        "value": "per_55175e81-9a52-4ac3-930e-82792c23499b",
+        "name": "John Doe"
+      },
+      "title": "Coffee with John Doe",
+      "content": "Had a coffee with John Doe\nDiscussed the new project.",
+      "entity": {
+        "id": "per_55175e81-9a52-4ac3-930e-82792c23499b",
+        "entityType": "person",
+        "fullName": "John Doe"
+      },
+      "dateTime": "2025-07-17T09:00:00.000Z",
+      "privacyLevel": "sharedFull",
+      "type": "coffee",
+      "activityType": "coffee"
+    }
+  }
+}

@@ -1,0 +1,415 @@
+{
+  "operations": [
+    {
+      "id": "voice_agent_call_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer un appel par un agent vocal",
+        "en": "Start a call by an AI voice agent"
+      },
+      "input": {
+        "fields": {
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9-]{1,64}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_phone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[+]?[0-9][0-9 ().-]{3,30}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "context": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "expiration_seconds": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 60,
+                  "max_value": 86400
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "outbound-calls",
+          "agents",
+          "input.agent_id"
+        ],
+        "body": {
+          "json": {
+            "contact_phone": "input.contact_phone",
+            "idempotency_key": "input.idempotency_key",
+            "context": "input.context",
+            "expiration_seconds": "input.expiration_seconds"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dialer_campaign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la liste d'appels d'une personne",
+        "en": "Get a user's dialer campaign"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id",
+          "dialer_campaign"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dialer_campaign_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer la liste d'appels d'une personne",
+        "en": "Create a user's dialer campaign"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "phone"
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id",
+          "dialer_campaign"
+        ],
+        "body": {
+          "json": {
+            "phone_numbers": "input.phone_numbers"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dialer_campaign_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer la liste d'appels d'une personne",
+        "en": "Delete a user's dialer campaign"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id",
+          "dialer_campaign"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dialer_campaign_number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros de la liste d'appels d'une personne",
+        "en": "List the phone numbers of a dialer campaign"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id",
+          "dialer_campaign",
+          "phone_numbers"
+        ]
+      },
+      "output": {
+        "pointer": "/numbers",
+        "key": "phone_numbers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dialer_campaign_number_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des numéros à la liste d'appels d'une personne",
+        "en": "Add phone numbers to a dialer campaign"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "phone_numbers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "phone"
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id",
+          "dialer_campaign",
+          "phone_numbers"
+        ],
+        "body": {
+          "json": {
+            "phone_numbers": "input.phone_numbers"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "dialer_campaign_number_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un numéro de la liste d'appels d'une personne",
+        "en": "Remove a phone number from a dialer campaign"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id",
+          "dialer_campaign",
+          "phone_numbers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

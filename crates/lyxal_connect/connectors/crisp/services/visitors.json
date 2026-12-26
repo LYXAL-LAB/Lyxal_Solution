@@ -1,0 +1,133 @@
+{
+  "operations": [
+    {
+      "id": "visitor_count",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les visiteurs",
+        "en": "Count visitors"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "visitors",
+          "count"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "visitor_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les visiteurs",
+        "en": "List visitors"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "visitors",
+          "list",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "visitors"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "visitor_map_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Situer les visiteurs sur une carte",
+        "en": "Pinpoint visitors on a map"
+      },
+      "input": {
+        "fields": {
+          "center_latitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "center_longitude": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "center_radius": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "visitors",
+          "map"
+        ],
+        "query": {
+          "center_latitude": "input.center_latitude",
+          "center_longitude": "input.center_longitude",
+          "center_radius": "input.center_radius"
+        },
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    }
+  ]
+}

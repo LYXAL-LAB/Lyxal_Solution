@@ -16,7 +16,7 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 128 services extérieurs (les « connecteurs »). Pour
+**Ce qu'il y a à faire.** Lyxal sait parler à 134 services extérieurs (les « connecteurs »). Pour
 vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
 
 **L'ordre.**
@@ -66,12 +66,12 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
 | A — rien à créer | Claude seul | 24 |
-| B — compte gratuit, simple clé | apprenti | 33 |
+| B — compte gratuit, simple clé | apprenti | 34 |
 | C — compte gratuit, application à déclarer | apprenti | 20 |
-| D — bac à sable ou compte développeur | apprenti | 15 |
-| E — essai limité ⏳ | apprenti, sur ordre | 20 |
+| D — bac à sable ou compte développeur | apprenti | 16 |
+| E — essai limité ⏳ | apprenti, sur ordre | 24 |
 | F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 16 |
-| **Total** | | **128** |
+| **Total** | | **134** |
 
 En plus : **86 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -406,7 +406,7 @@ dans le projet le 25/12/2026.
 | A23 | **Tout portail Opendatasoft** `opendatasoft` | l'adresse de deux portails publics (éducation, énergie) : liste, recherche, page suivante |
 | A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
 
-### 7.B Compte gratuit et simple clé (33)
+### 7.B Compte gratuit et simple clé (34)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
@@ -445,6 +445,7 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B31 | **Dolibarr** `dolibarr` | **Claude installe Dolibarr**, active le module « API / services web REST » et range les accès. Accueil → Utilisateurs → ouvrir l'utilisateur d'essai → Modifier → « Clé pour l'API » → générer, puis enregistrer | `Clé pour l'API`, adresse du site | ceux de l'utilisateur d'essai : tiers, produits, devis, commandes, factures | 3 clients, 3 produits, 1 devis, 1 facture en brouillon | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
 | B32 | **WordPress** `wordpress` | Le site installé pour B5. Se connecter → Comptes → Profil → tout en bas « Mots de passe d'application » → donner le nom `lyxal-essais` → « Ajouter ». Il ne s'affiche **qu'une fois** ; ce n'est pas le mot de passe du site | `Identifiant`, `Mot de passe d'application`, adresse du site | ceux du compte : éditeur ou administrateur | 3 articles, 1 page, 2 commentaires, 1 image | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
 | B33 | **Magento** `magento` | **Claude installe Magento 2.4** et range les accès. Système → Intégrations → « Ajouter une nouvelle intégration » → nom `lyxal-essais` → onglet API : choisir les droits → enregistrer → « Activer » → « Autoriser ». Quatre valeurs s'affichent : **seule** la troisième, « Access Token », sert | `Access Token`, adresse donnée par Claude (elle finit par `/rest/default`) | **toutes les ressources** (boutique d'essai seulement) | 3 produits, 2 clients, 2 commandes | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
+| B34 | **Crisp** `crisp` | Un compte [Crisp](https://app.crisp.chat/initiate/signup/), offre gratuite. Puis Settings → Workspace Settings → Advanced configuration → « API Token » → « Generate Token ». La clé ne s'affiche **qu'une fois** ([aide](https://docs.crisp.chat/guides/rest-api/authentication/website-token/)) | `Identifier`, `Key`, **et** `Website ID` (l'identifiant de l'espace : Settings → Workspace Settings → Setup Instructions) | aucun choix à faire | 1 conversation avec la boîte 0.2, 2 contacts | non | gratuit (2 personnes) | 26/12/2026 ; à vérifier : libellés des écrans |
 
 ### 7.C Compte gratuit et application à déclarer (20)
 
@@ -474,7 +475,7 @@ jeton **et** une application, créer les deux.
 | C18 | **Zoom** `zoom` | Un compte [Zoom](https://zoom.us/signup) Basic, puis une « General app » gérée par l'utilisateur sur le [Marketplace](https://marketplace.zoom.us/) ([aide](https://developers.zoom.us/docs/integrations/create/)), **sans la publier** | `Client ID`, `Client Secret` | `user:read:user`, réunions en lecture et écriture ; adresse de retour | 2 réunions futures sans invité | non | gratuit ; webinaires 💶 non testés | ✔ 25/12/2026 |
 | C19 | **Figma** `figma` | Un compte [Figma](https://www.figma.com/signup) Starter, un jeton personnel et une [application](https://www.figma.com/developers/apps) | `Personal access token` ; `Client ID`, `Client secret` | utilisateur, contenu de fichier et commentaires en lecture ; adresse de retour | 1 fichier avec 2 cadres et 1 commentaire | oui si l'offre le permet | gratuit, très peu d'appels permis | ✔ 25/12/2026 ; à vérifier : webhooks hors équipe payante |
 
-### 7.D Bac à sable ou compte développeur (15)
+### 7.D Bac à sable ou compte développeur (16)
 
 Un « bac à sable » est une copie du service avec de fausses données. Vérifier à chaque connexion que
 l'écran affiche bien « Test », « Sandbox » ou « Développement ».
@@ -496,8 +497,9 @@ l'écran affiche bien « Test », « Sandbox » ou « Développement ».
 | D13 | **Chargebee** `chargebee` | Un [site de test](https://www.chargebee.com/trial-signup/) gratuit, centre de données **Europe**, puis une clé d'API | `API key` du **site de test**, nom du site (finit par `-test`) | **Full-Access Key** | 2 clients, 1 offre, 1 abonnement | non | gratuit | ✔ 25/12/2026 |
 | D14 | **WhatsApp** `whatsapp` | Un compte Meta Business, une application Meta avec le produit WhatsApp ([premiers pas](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)) ; utiliser le **numéro de test** de Meta et y inscrire le téléphone de l'entreprise comme destinataire | `Jeton d'utilisateur système`, `ID du numéro de téléphone`, `ID du compte WhatsApp Business`, `Clé secrète de l'application` | `whatsapp_business_messaging`, `whatsapp_business_management` | le modèle `hello_world` fourni | oui : adresse à coller chez le service | gratuit avec le numéro de test | ✔ 25/12/2026 |
 | D15 | **PandaDoc** `pandadoc` | Un compte [PandaDoc](https://signup.pandadoc.com/), puis une clé d'API **Sandbox** | `API key` Sandbox, région du compte (US ou EU) | aucun choix à faire | 1 modèle, 1 document fictif adressé à la boîte 0.2 | non | gratuit : 5 documents par mois et bac à sable | ✔ 25/12/2026 |
+| D16 | **Salesforce** `salesforce` | ① Un compte **Developer Edition**, gratuit ([inscription](https://developer.salesforce.com/signup)). ② Dans Setup (roue dentée en haut à droite), taper « External Client App » dans la recherche à gauche → « New External Client App » → nom `lyxal-essais`. ③ Ouvrir la partie « OAuth », l'activer, coller l'adresse de retour, garder PKCE activé, enregistrer. ④ Attendre 10 minutes avant le premier essai | `Client ID` (parfois écrit « Consumer Key »), `Client secret` (« Consumer Secret »). ⚠️ Écrire aussi : **« Environnement : `production` »**, même si c'est un compte d'essai (voir ci-dessous) | deux droits seulement : « Manage user data via APIs (api) » et « Perform requests at any time (refresh_token) » ; adresse de retour | 3 entreprises (« Accounts »), 3 contacts, 2 affaires (« Opportunities ») | non | gratuit | 26/12/2026 ; à vérifier : libellés des écrans |
 
-### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (20)
+### 7.E ⏳ Essai limité dans le temps — seulement sur ordre du CTO (24)
 
 **Ne rien ouvrir maintenant.** Au signal du CTO, ouvrir les comptes **par petits groupes** (3 à 5 à la
 fois), le jour même où Claude est prêt. Noter dans le suivi la date de fin. **Ne pas donner de carte
@@ -525,6 +527,10 @@ bancaire** ; si elle est exigée, s'arrêter. Avant la fin de l'essai, vérifier
 | E18 | **Acuity Scheduling** `acuity` | Un [essai de 7 jours](https://acuityscheduling.com/signup.php) ; l'API demande l'offre Premium | `User ID`, `API Key` | aucun choix à faire | 1 type de rendez-vous, 1 réservation avec la boîte 0.2 | oui : adresse à coller chez le service | ⏳ 7 jours, puis 69 $ par mois 💶 | ✔ 25/12/2026 ; à vérifier : API ouverte pendant l'essai |
 | E19 | **BambooHR** `bamboohr` | Un [essai](https://www.bamboohr.com/signup/) (7 jours selon une source extérieure) | `API Key`, sous-domaine de l'entreprise | compte administrateur | 3 salariés fictifs, 1 candidature | non | ⏳ puis payant 💶 | ◐ 25/12/2026 ; à vérifier : durée et conditions de l'essai |
 | E20 | **SurveyMonkey** `surveymonkey` | Un compte [SurveyMonkey](https://www.surveymonkey.com/user/sign-up/), puis une application brouillon sur le [portail développeur](https://developer.surveymonkey.com/) | `Access token`, région du compte (US, EU ou CA) | tous les droits proposés sans offre payante ; noter ceux qui la demandent | 1 questionnaire, 3 réponses | non | ⏳ application brouillon de 90 jours, puis payant 💶 | ✔ 25/12/2026 |
+| E21 | **Close** `close` | Un [essai de 14 jours](https://app.close.com/signup/) sans carte, puis Settings → Developer → API Keys → « + New API Key » | `API Key` | aucun choix à faire : la clé a les droits de la personne | 3 pistes (« Leads ») avec un contact chacune, 1 affaire (« Opportunity ») | non | ⏳ 14 jours, puis payant 💶 | 26/12/2026 ; à vérifier : libellés des écrans |
+| E22 | **folk** `folk` | Un [essai de 14 jours](https://www.folk.app/) sans carte, puis réglages de l'espace → « API » ([page directe](https://app.folk.app/apps/contacts/network/settings/api-keys)) → créer une clé | `API key`, et plus tard le secret du webhook | aucun choix à faire | 1 groupe, 3 personnes, 1 entreprise | oui : adresse à coller chez le service | ⏳ 14 jours, puis payant 💶 | 26/12/2026 ; à vérifier : l'offre qui contient l'API (au-dessus de « Standard ») |
+| E23 | **Aircall** `aircall` | Un [essai gratuit](https://aircall.io/fr/), puis dans le tableau de bord (dashboard.aircall.io) : Integrations → API Keys → « Add a new API key ». Le jeton ne s'affiche **qu'une fois** | `API ID` **et** `API token` ; plus tard le `token` du webhook | aucun choix à faire | 2 contacts fictifs, 1 appel entre deux postes de l'entreprise. **Ne jamais lancer de campagne d'appels** | oui : adresse à coller chez le service | ⏳ durée à vérifier, puis payant 💶 | 26/12/2026 ; à vérifier : durée, API ouverte pendant l'essai |
+| E24 | **noCRM.io** `nocrm` | Un [essai de 15 jours](https://www.nocrm.io/fr/pricing) sans carte, puis Administration → « API » → créer une clé ([aide](https://www.nocrm.io/api)) | `Clé d'API`, sous-domaine : si l'adresse est `https://atelier.nocrm.io`, c'est `atelier` | compte administrateur | 3 pistes, 1 liste de prospection de 3 lignes | non | ⏳ 15 jours, puis payant 💶 | 26/12/2026 ; à vérifier : libellés des écrans |
 
 ### 7.F 💶 ✉️ Payant, ou accès à demander à l'éditeur (16)
 
@@ -571,6 +577,12 @@ parler aux deux. Pour les lignes 🧪, on travaille **seulement dans la copie de
 | Légifrance (C3) | seul : application « sandbox » de PISTE, conditions d'usage de l'API à accepter aussi pour le bac à sable | `Client ID`, `Client Secret` de l'application **sandbox** | `sandbox` |
 | INPI (B3) | site de test séparé ; l'ouverture d'un compte n'y est pas expliquée : **inutile pour nos essais**, les données sont publiques et nous ne faisons que lire | adresse électronique et mot de passe du compte normal | rien (vrai service) |
 | Urssaf — Tiers de prestation (F3) 🛑 | aucun environnement de test annoncé publiquement : à demander à habilitation-api@urssaf.fr | rien pour l'instant | aucune : vrai service seulement |
+
+**Salesforce (D16) : attention au piège.** Le compte gratuit « Developer Edition » est un compte à part
+entière : on s'y connecte par `login.salesforce.com`, donc `environment` reste **`production`**. On n'y met que
+des données fictives. La valeur `sandbox` ne sert qu'à une entreprise cliente de Salesforce qui a créé sa propre
+copie de test : elle s'y connecte par `test.salesforce.com`. Se tromper donne « identifiant refusé », rien de
+grave.
 
 La ligne 🛑 toucherait de vraies personnes : on ne branche rien sans l'accord du CTO.
 
@@ -897,6 +909,12 @@ s'ajoutent au parcours commun)
 | Acuity | contenu des réponses |
 | BambooHR | fin de la liste des candidatures ; types de formation. ⚠️ **Une seule** erreur volontaire : plusieurs clés refusées coupent l'accès |
 | SurveyMonkey | **toute la description** (écrite depuis la documentation) ; adresse de la région ; droits réservés aux offres payantes |
+| Crisp | **toute la description** ; recherche de fiches du centre d'aide ; page demandée |
+| Salesforce | adresse de l'entreprise rendue à la connexion ; nom du compte ; requête et suite des listes ; lot refusé en entier si une ligne est fausse ; renouvellement |
+| Close | champs personnalisés d'une piste ; suite des listes ; droits de l'application |
+| folk | signature des alertes ; champs personnalisés ; écriture répétée sans doublon |
+| Aircall | **toute la description** ; échange du code de connexion ; alerte reçue ; fin des listes |
+| noCRM.io | **toute la description** ; retrait d'un membre d'équipe ; 2 000 demandes par jour au plus |
 | PandaDoc | adresse de la région européenne ; débit ; une clé Sandbox suffit |
 | PayFit | signature et forme des alertes |
 | Qonto | le « Staging token » est accepté à la connexion et à chaque appel ; le webhook se crée tout seul |
@@ -1016,6 +1034,7 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B31 Dolibarr `dolibarr` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 | B32 WordPress `wordpress` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 | B33 Magento `magento` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
+| B34 Crisp `crisp` | ☐ | | ☐ | ☐ | ☐ | identifiant de l'espace noté : ☐ |
 
 ### Vague C — application à déclarer
 
@@ -1060,6 +1079,7 @@ Déjà suivis plus haut avec leur compte commun : C2 Slack (ligne 2.7), C13 Disc
 | D13 Chargebee `chargebee` | ☐ | | ☐ | ☐ | ☐ |  |
 | D14 WhatsApp `whatsapp` | ☐ | | ☐ | ☐ | ☐ |  |
 | D15 PandaDoc `pandadoc` | ☐ | | ☐ | ☐ | ☐ |  |
+| D16 Salesforce `salesforce` | ☐ | | ☐ | ☐ | ☐ | « Environnement : `production` » noté : ☐ |
 
 ### Vague E — ⏳ sur ordre
 
@@ -1086,6 +1106,10 @@ Déjà suivis plus haut avec leur compte commun : E7 Twilio (ligne 2.5).
 | E18 Acuity Scheduling `acuity` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 | E19 BambooHR `bamboohr` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 | E20 SurveyMonkey `surveymonkey` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
+| E21 Close `close` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
+| E22 folk `folk` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
+| E23 Aircall `aircall` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … ; API ouverte : ☐ |
+| E24 noCRM.io `nocrm` | ☐ | | ☐ | ☐ | ☐ | ouvert le … / fin le … |
 
 ### Vague F — 💶 ✉️ demandes à envoyer
 

@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "fields": [
+      "emails",
+      "phones"
+    ],
+    "ids": [
+      "per_05834d3b-2c1a-4e5f-8a9b-0c1d2e3f4a5b",
+      "per_9a1c7e2f-3b4d-4c5e-9f6a-7b8c9d0e1f2a",
+      "per_77be1a2b-4c5d-4e6f-8a7b-9c0d1e2f3a4b"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/person-enrichments",
+    "query": {},
+    "body_json": {
+      "fields": [
+        "emails",
+        "phones"
+      ],
+      "ids": [
+        "per_05834d3b-2c1a-4e5f-8a9b-0c1d2e3f4a5b",
+        "per_9a1c7e2f-3b4d-4c5e-9f6a-7b8c9d0e1f2a",
+        "per_77be1a2b-4c5d-4e6f-8a7b-9c0d1e2f3a4b"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "enr_3f2a6c1e-8b1d-4f0a-9c2e-5d7b8a9e0f11",
+        "status": "pending",
+        "fields": [
+          "emails",
+          "phones"
+        ],
+        "createdAt": "2026-09-23T13:02:36.209Z",
+        "finishedAt": null,
+        "errorReason": null,
+        "summary": null,
+        "items": []
+      }
+    }
+  },
+  "output": {
+    "person_enrichments": []
+  }
+}

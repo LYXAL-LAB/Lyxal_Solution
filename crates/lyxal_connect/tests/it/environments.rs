@@ -230,6 +230,31 @@ fn rows() -> Vec<Row> {
                 )
             },
         ),
+        // Adresse de l'organisation rendue par le point de jeton (`instance_url`)
+        (
+            "salesforce",
+            "{}",
+            "resource_list",
+            Points {
+                revoke: Some(("exemple.my.salesforce.com", "/services/oauth2/revoke")),
+                ..points(
+                    "https://login.salesforce.com/services/oauth2/authorize?",
+                    ("login.salesforce.com", "/services/oauth2/token"),
+                    "exemple.my.salesforce.com",
+                )
+            },
+            Points {
+                revoke: Some((
+                    "exemple--essai.sandbox.my.salesforce.com",
+                    "/services/oauth2/revoke",
+                )),
+                ..points(
+                    "https://test.salesforce.com/services/oauth2/authorize?",
+                    ("test.salesforce.com", "/services/oauth2/token"),
+                    "exemple--essai.sandbox.my.salesforce.com",
+                )
+            },
+        ),
     ]
 }
 
@@ -310,10 +335,10 @@ async fn authorize_asking(
     outcome.result.map(|connection| (connection, asked))
 }
 
-fn token(expires_in: u64) -> Reply {
+fn token(expires_in: u64, api: &str) -> Reply {
     Reply::json(
         200,
-        json!({ "access_token": "jeton-exemple", "refresh_token": "suite-exemple", "token_type": "Bearer", "expires_in": expires_in, "organization_slug": "asso-exemple" }),
+        json!({ "access_token": "jeton-exemple", "refresh_token": "suite-exemple", "token_type": "Bearer", "expires_in": expires_in, "organization_slug": "asso-exemple", "id": "https://login.salesforce.com/id/00Dexemple/005exemple", "instance_url": format!("https://{api}") }),
     )
 }
 
@@ -354,8 +379,8 @@ async fn an_authorization_stays_on_the_hosts_of_the_chosen_environment() {
             let (token_host, token_path) = points.token;
             let tokens = world.provider.received(token_path).len();
             // Jeton déjà proche de son échéance : le premier appel le renouvelle
-            world.provider.reply(token_path, token(1));
-            world.provider.reply(token_path, token(3600));
+            world.provider.reply(token_path, token(1, points.api));
+            world.provider.reply(token_path, token(3600, points.api));
             let known = points
                 .whoami
                 .map_or(0, |(_, path, _)| world.provider.received(path).len());
@@ -554,6 +579,48 @@ async fn an_authorization_names_its_external_account() {
     }
 }
 
+/// Adresse rendue par le point de jeton hors du domaine déclaré : autorisation refusée, aucun
+/// appel à cette adresse ; l'identité rendue par le point de jeton est le compte extérieur.
+#[tokio::test]
+async fn an_instance_outside_the_declared_domain_is_refused() {
+    let world = world_named(&[package("salesforce")]).await;
+    let secret = json!({ "client_secret": "secret-client" });
+    app_with_secret(&world, "salesforce", "client-essai", json!({}), &secret).await;
+    let user = marie(&world).await;
+    let start = "https://login.salesforce.com/services/oauth2/authorize?";
+    for api in [
+        "pirate.test",
+        "my.salesforce.com.pirate.test",
+        "exemple.my.salesforce.com:8443",
+        "exemple.my.salesforce.com/chemin",
+    ] {
+        world
+            .provider
+            .reply("/services/oauth2/token", token(3600, api));
+        let refused = authorize(&world, &user, "salesforce", json!({}), start).await;
+        assert_eq!(
+            refused.err().as_deref(),
+            Some("CONNECT_ADDRESS_LABEL_INVALID"),
+            "{api}"
+        );
+    }
+    let api = "exemple.my.salesforce.com";
+    world
+        .provider
+        .reply("/services/oauth2/token", token(3600, api));
+    let made = authorize(&world, &user, "salesforce", json!({}), start)
+        .await
+        .expect("connexion");
+    assert_eq!(
+        made.account_id.as_deref(),
+        Some("https://login.salesforce.com/id/00Dexemple/005exemple")
+    );
+    assert_eq!(
+        made.address.map(lyxal_surreal::Value::into_json_value),
+        Some(json!({ "environment": "production", "instance": "exemple" }))
+    );
+}
+
 /// Bac à sable de Qonto sans son jeton : refusé avant tout envoi, à l'échange du code comme à
 /// l'appel d'une connexion par clé ; la production ne le demande pas.
 #[tokio::test]
@@ -658,7 +725,9 @@ async fn a_token_request_header_follows_the_chosen_hosts_up_to_the_revocation() 
     ] {
         let tokens = world.provider.received("/oauth/token").len();
         let revoked = world.provider.received("/oauth/revoke").len();
-        world.provider.reply("/oauth/token", token(3600));
+        world
+            .provider
+            .reply("/oauth/token", token(3600, "api.auth.lyxal.test"));
         world.provider.reply(
             "/v1/me",
             Reply::json(

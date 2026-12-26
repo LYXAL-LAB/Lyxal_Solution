@@ -1,0 +1,105 @@
+{
+  "id": "crisp",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.crisp.name",
+    "description": "connect.crisp.description"
+  },
+  "categories": [
+    "communication",
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.crisp.chat/references/rest-api/v1/",
+  "hosts": {
+    "exact": [
+      "api.crisp.chat"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.crisp.chat/v1/website/{website_id}",
+  "address_labels": {
+    "website_id": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "website_get"
+  },
+  "services": [
+    {
+      "id": "conversations",
+      "labels": {
+        "fr": "Conversations",
+        "en": "Conversations"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "Messages",
+        "en": "Messages"
+      }
+    },
+    {
+      "id": "people",
+      "labels": {
+        "fr": "Profils",
+        "en": "People profiles"
+      }
+    },
+    {
+      "id": "visitors",
+      "labels": {
+        "fr": "Visiteurs",
+        "en": "Visitors"
+      }
+    },
+    {
+      "id": "team",
+      "labels": {
+        "fr": "Équipe et disponibilité",
+        "en": "Operators and availability"
+      }
+    },
+    {
+      "id": "helpdesk",
+      "labels": {
+        "fr": "Centre d'aide",
+        "en": "Helpdesk"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Modèles de campagne",
+        "en": "Campaign templates"
+      }
+    },
+    {
+      "id": "workspace",
+      "labels": {
+        "fr": "Espace de travail et statistiques",
+        "en": "Workspace and analytics"
+      }
+    }
+  ]
+}

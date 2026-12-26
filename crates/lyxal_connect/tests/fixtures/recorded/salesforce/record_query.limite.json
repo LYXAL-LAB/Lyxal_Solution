@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "query": "SELECT Id, Name FROM Account WHERE Name LIKE 'Atelier%' ORDER BY Name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, Name FROM Account WHERE Name LIKE 'Atelier%' ORDER BY Name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "message": "TotalRequests Limit exceeded.",
+        "errorCode": "REQUEST_LIMIT_EXCEEDED"
+      }
+    ]
+  },
+  "error": "CONNECT_REMOTE_REJECTED",
+  "provider_code": "REQUEST_LIMIT_EXCEEDED"
+}

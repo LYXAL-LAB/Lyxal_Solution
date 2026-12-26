@@ -1,0 +1,79 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "records": [
+      {
+        "Name": "Atelier Exemple"
+      },
+      {
+        "Name": "Garage Exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/services/data/v67.0/composite/sobjects",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "allOrNone": true,
+      "records": [
+        {
+          "attributes": {
+            "type": "Account"
+          },
+          "Name": "Atelier Exemple"
+        },
+        {
+          "attributes": {
+            "type": "Account"
+          },
+          "Name": "Garage Exemple"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "id": "001Dn00000ExempAAA",
+        "success": true,
+        "errors": []
+      },
+      {
+        "id": "001Dn00000ExempAAB",
+        "success": true,
+        "errors": []
+      }
+    ]
+  },
+  "output": {
+    "results": [
+      {
+        "id": "001Dn00000ExempAAA",
+        "success": true,
+        "errors": []
+      },
+      {
+        "id": "001Dn00000ExempAAB",
+        "success": true,
+        "errors": []
+      }
+    ]
+  }
+}

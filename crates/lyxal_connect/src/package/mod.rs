@@ -797,6 +797,13 @@ fn address_check(
                 }
                 _ => {}
             }
+            if position == crate::address::Position::Leading
+                && labels.get(&name).is_some_and(|l| l.source != "token")
+            {
+                refuse(format!(
+                    "{field} : début d'hôte {{{name}.*}} réservé à la source token"
+                ));
+            }
             match labels.get(&name) {
                 None => refuse(format!("{field} : étiquette non déclarée {name}")),
                 Some(label)

@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "group_id": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+    "limit": 20,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/groups/grp_bc984b3f-0386-434d-82d7-a91eb6badd71/members",
+    "query": {
+      "limit": "20",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "items": [
+          {
+            "id": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+            "fullName": "John Doe",
+            "email": "john.doe@example.com",
+            "role": "contributor"
+          }
+        ],
+        "pagination": {
+          "nextLink": "jeton-exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "group_members": [
+      {
+        "id": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+        "fullName": "John Doe",
+        "email": "john.doe@example.com",
+        "role": "contributor"
+      }
+    ]
+  }
+}

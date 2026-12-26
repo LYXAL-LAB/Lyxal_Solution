@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "lead_id": 1,
+    "user_id": "514",
+    "status": "todo"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/follow_ups",
+    "query": {
+      "lead_id": "1",
+      "user_id": "514",
+      "status": "todo"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

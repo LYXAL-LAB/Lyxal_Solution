@@ -114,6 +114,11 @@ entries = [
 headers_omitted = ["signature", "date", "digest", "x-request-id"]
 plain = ["psu_phone", "psu_phone_prefix"]
 
+# Adresse électronique du créateur : la description échappe deux fois son motif, qu'aucun moteur
+# ne compile (l'opération refusait toute valeur)
+[inputs.body_patterns]
+created_by = '^[^@\s]+@[^@\s]+$'
+
 # Listes : enveloppe JSON:API { data, links, meta } ; page suivante à l'adresse complète
 # links.next (même hôte). Les remboursements d'un paiement sont rendus entiers.
 [pagination.operations]

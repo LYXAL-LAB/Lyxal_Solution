@@ -1,0 +1,511 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur aircall (lot P2 ; plan §17.46).
+# API publique d'Aircall (téléphonie) : personnes, équipes, appels, conversations, transcriptions,
+# campagnes, messages, numéros, contacts et étiquettes.
+#
+# specs/aircall/openapi.json a été écrite pour ce connecteur d'après la référence publique
+# (chemins, noms, types et valeurs admises ; aucun texte recopié).
+#
+# Non repris : version 1 des personnes, évaluations de version 1 et transcription en direct
+# (abandon annoncé) ; création et modification d'un webhook et du réglage d'envoi d'un numéro
+# (adresse de rappel reçue, jeton rendu) ; import de contacts par fichier et export d'analyses
+# (adresses signées) ; liens courts des enregistrements ; pièce jointe d'un message (adresse
+# publique d'un fichier) ; filtre tags de la recherche d'appels (écriture de la liste non décrite).
+#
+# Écrite à la main : account_whoami (GET /v1/integrations/me, functions/aircall.surql).
+keep = ["account_whoami"]
+
+[connector]
+id = "aircall"
+version = "0.1.0"
+stability = "beta"
+categories = ["telephony"]
+documentation = "https://developers.aircall.io/api-references/"
+base_url = "https://api.aircall.io"
+
+[source]
+path = "../../specs/aircall/openapi.json"
+url = "https://developers.aircall.io/api-references/ (documentation publique lue le 2026-12-26 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Client d'Aircall : identifiant (api_id) et jeton (api_token) d'une clé d'API, en Basic.
+# Application partenaire : OAuth 2.0 par un administrateur ; le jeton n'expire pas (« Get an
+# access_token »), aucun jeton de renouvellement ; PKCE non documenté.
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://dashboard.aircall.io/oauth/authorize", token_url = "https://api.aircall.io/v1/oauth/token", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["public_api"], offered_scopes = [], whoami = { operation = "account_whoami" } },
+]
+
+# L'intégration n'existe que pour une application OAuth
+[auth.operations]
+integration_enable = "bearer"
+integration_disable = "bearer"
+
+# 120 requêtes par minute et par entreprise (« Rate limiting »)
+[rate_limit]
+per_second = 2
+level = "connection"
+
+# Le corps d'une erreur porte un texte libre : seul le statut est lu, sauf pour les campagnes, dont
+# message est un code
+[errors]
+style = "http_status"
+
+[errors.operations]
+campaign_list = { style = "json_pointer", code = "/message" }
+campaign_get = { style = "json_pointer", code = "/message" }
+campaign_create = { style = "json_pointer", code = "/message" }
+campaign_update = { style = "json_pointer", code = "/message" }
+campaign_delete = { style = "json_pointer", code = "/message" }
+campaign_duplicate = { style = "json_pointer", code = "/message" }
+campaign_launch = { style = "json_pointer", code = "/message" }
+campaign_pause = { style = "json_pointer", code = "/message" }
+campaign_resume = { style = "json_pointer", code = "/message" }
+campaign_archive = { style = "json_pointer", code = "/message" }
+campaign_stats_get = { style = "json_pointer", code = "/message" }
+campaign_contact_list = { style = "json_pointer", code = "/message" }
+campaign_contact_remove = { style = "json_pointer", code = "/message" }
+campaign_contact_import_get = { style = "json_pointer", code = "/message" }
+campaign_queue_item_list = { style = "json_pointer", code = "/message" }
+campaign_queue_item_reorder = { style = "json_pointer", code = "/message" }
+campaign_queue_item_schedule = { style = "json_pointer", code = "/message" }
+campaign_user_list = { style = "json_pointer", code = "/message" }
+campaign_user_add = { style = "json_pointer", code = "/message" }
+campaign_user_remove = { style = "json_pointer", code = "/message" }
+campaign_team_list = { style = "json_pointer", code = "/message" }
+campaign_team_add = { style = "json_pointer", code = "/message" }
+campaign_team_remove = { style = "json_pointer", code = "/message" }
+campaign_agent_list = { style = "json_pointer", code = "/message" }
+campaign_line_list = { style = "json_pointer", code = "/message" }
+campaign_eligible_number_list = { style = "json_pointer", code = "/message" }
+campaign_call_outcome_list = { style = "json_pointer", code = "/message" }
+campaign_call_outcome_set = { style = "json_pointer", code = "/message" }
+campaign_outcome_list = { style = "json_pointer", code = "/message" }
+campaign_outcome_get = { style = "json_pointer", code = "/message" }
+campaign_outcome_create = { style = "json_pointer", code = "/message" }
+campaign_outcome_update = { style = "json_pointer", code = "/message" }
+campaign_outcome_delete = { style = "json_pointer", code = "/message" }
+# Un contact refusé est rendu dans une réponse 200 : un seul contact par appel, son état est lu
+campaign_contact_add = { style = "success_code", code = "/contacts/0/status", success = "queued" }
+
+[test]
+operation = "company_get"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/users|GET /v2/users/\{id\}|POST /v2/users|PUT /v2/users/\{id\}|GET /v2/users/\{id\}/numbers|GET /v1/users/availabilities|GET /v1/users/\{id\}/availability|POST /v1/users/\{id\}/calls|POST /v1/users/\{id\}/dial)$'
+service = "users"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/teams|GET /v1/teams/\{id\}|POST /v1/teams|DELETE /v1/teams/\{id\}|POST /v1/teams/\{team_id\}/users/\{user_id\}|DELETE /v1/teams/\{team_id\}/users/\{user_id\})$'
+service = "teams"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/calls|GET /v1/calls/search|GET /v1/calls/\{id\}|POST /v1/calls/\{id\}/transfers|POST /v1/calls/\{id\}/comments|POST /v1/calls/\{id\}/tags|PUT /v1/calls/\{id\}/archive|PUT /v1/calls/\{id\}/unarchive|POST /v1/calls/\{id\}/pause_recording|POST /v1/calls/\{id\}/resume_recording|DELETE /v1/calls/\{id\}/recording|DELETE /v1/calls/\{id\}/voicemail|POST /v1/calls/\{id\}/insight_cards)$'
+service = "calls"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/conversations|GET /v1/conversations/\{id\}|GET /v1/conversations/\{id\}/engagements|POST /v1/conversations/\{id\}/close|POST /v1/conversations/\{id\}/reopen|POST /v1/conversations/\{id\}/assign|POST /v1/conversations/\{id\}/mark_as_read|POST /v1/conversations/\{id\}/mark_as_unread)$'
+service = "conversations"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/calls/\{call_id\}/transcription|GET /v1/calls/\{call_id\}/sentiments|GET /v1/calls/\{call_id\}/predicted_csat|GET /v1/calls/\{call_id\}/topics|GET /v1/calls/\{call_id\}/summary|GET /v1/calls/\{call_id\}/custom_summary_result|GET /v1/calls/\{call_id\}/action_items|GET /v1/calls/\{call_id\}/playbook_result|GET /v1/trackers|GET /v1/trackers/\{tracker_id\}|GET /v2/evaluations|GET /v2/scorecards|GET /v2/scorecards/\{scorecard_id\}/users-matrix|GET /v2/scorecards/\{scorecard_id\}/categories/average|GET /v2/scorecards/\{scorecard_id\}/trend)$'
+service = "intelligence"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/campaigns|GET /v1/campaigns/\{id\}|POST /v1/campaigns|PUT /v1/campaigns/\{id\}|DELETE /v1/campaigns/\{id\}|POST /v1/campaigns/\{id\}/duplicate|POST /v1/campaigns/\{id\}/launch|POST /v1/campaigns/\{id\}/pause|POST /v1/campaigns/\{id\}/resume|POST /v1/campaigns/\{id\}/archive|GET /v1/campaigns/\{id\}/stats|GET /v1/campaigns/\{id\}/contacts|POST /v1/campaigns/\{id\}/contacts|DELETE /v1/campaigns/\{id\}/contacts/\{phone_number\}|GET /v1/campaigns/\{id\}/contact_imports/\{import_id\}|GET /v1/campaigns/\{id\}/queue_items|POST /v1/campaigns/\{id\}/queue_items/\{queue_item_id\}/reorder|POST /v1/campaigns/\{id\}/queue_items/\{queue_item_id\}/schedule|GET /v1/campaigns/\{id\}/users|POST /v1/campaigns/\{id\}/users|DELETE /v1/campaigns/\{id\}/users/\{user_id\}|GET /v1/campaigns/\{id\}/teams|POST /v1/campaigns/\{id\}/teams|DELETE /v1/campaigns/\{id\}/teams/\{team_id\}|GET /v1/campaigns/\{id\}/agents|GET /v1/campaigns/\{id\}/lines|GET /v1/campaign_eligible_numbers|GET /v1/campaigns/\{id\}/call_outcomes|POST /v1/campaigns/\{id\}/call_outcomes|GET /v1/campaign_outcomes|GET /v1/campaign_outcomes/\{id\}|POST /v1/campaign_outcomes|PUT /v1/campaign_outcomes/\{id\}|DELETE /v1/campaign_outcomes/\{id\})$'
+service = "campaigns"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/users/\{user_id\}/dialer_campaign|POST /v1/users/\{user_id\}/dialer_campaign|DELETE /v1/users/\{user_id\}/dialer_campaign|GET /v1/users/\{user_id\}/dialer_campaign/phone_numbers|POST /v1/users/\{user_id\}/dialer_campaign/phone_numbers|DELETE /v1/users/\{user_id\}/dialer_campaign/phone_numbers/\{id\}|POST /v1/outbound-calls/agents/\{agent_id\})$'
+service = "dialer"
+
+[[services.pattern]]
+pattern = '^(?:POST /v1/numbers/\{id\}/messages/native/send|POST /v1/numbers/\{id\}/messages/group/native/send|POST /v1/messages/send/whatsapp/native|POST /v1/numbers/\{id\}/messages/send|POST /v1/numbers/\{id\}/messages/group/send|POST /v1/messages/whatsapp/send|GET /v1/sms/templates|GET /v1/numbers/\{id\}/templates|GET /v1/numbers/\{id\}/whatsapp_status|GET /v1/numbers/\{id\}/messages/configuration|DELETE /v1/numbers/\{id\}/messages/configuration)$'
+service = "messages"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/numbers|GET /v1/numbers/\{id\}|PUT /v1/numbers/\{id\}|GET /v1/numbers/\{id\}/registration_status)$'
+service = "numbers"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/contacts|GET /v1/contacts/search|GET /v1/contacts/\{id\}|POST /v1/contacts|POST /v1/contacts/\{id\}|DELETE /v1/contacts/\{id\}|POST /v1/contacts/\{id\}/phone_details|PUT /v1/contacts/\{id\}/phone_details/\{phone_number_id\}|DELETE /v1/contacts/\{id\}/phone_details/\{phone_number_id\}|POST /v1/contacts/\{id\}/email_details|PUT /v1/contacts/\{id\}/email_details/\{email_id\}|DELETE /v1/contacts/\{id\}/email_details/\{email_id\})$'
+service = "contacts"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/tags|GET /v1/tags/\{id\}|POST /v1/tags|PUT /v1/tags/\{id\}|DELETE /v1/tags/\{id\})$'
+service = "tags"
+
+[[services.pattern]]
+pattern = '^(?:GET /v1/company|POST /v1/integrations/enable|POST /v1/integrations/disable|GET /v1/webhooks|GET /v1/webhooks/\{webhook_id\}|DELETE /v1/webhooks/\{webhook_id\})$'
+service = "account"
+
+[services.labels.users]
+fr = "Personnes"
+en = "Users"
+
+[services.labels.teams]
+fr = "Équipes"
+en = "Teams"
+
+[services.labels.calls]
+fr = "Appels"
+en = "Calls"
+
+[services.labels.conversations]
+fr = "Conversations"
+en = "Conversations"
+
+[services.labels.intelligence]
+fr = "Transcriptions et analyses"
+en = "Conversation intelligence"
+
+[services.labels.campaigns]
+fr = "Campagnes d'appels"
+en = "Outbound campaigns"
+
+[services.labels.dialer]
+fr = "Liste d'appels d'une personne et agents vocaux"
+en = "Power dialer and voice agents"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.numbers]
+fr = "Numéros"
+en = "Numbers"
+
+[services.labels.contacts]
+fr = "Contacts"
+en = "Contacts"
+
+[services.labels.tags]
+fr = "Étiquettes"
+en = "Tags"
+
+[services.labels.account]
+fr = "Compte et webhooks"
+en = "Account and webhooks"
+
+# Pages : adresse complète de la suivante ({ meta: { next_page_link } }) ; jetons ailleurs
+[pagination.operations]
+user_list = { style = "next_url", next = "/meta/next_page_link" }
+user_number_list = { style = "next_url", next = "/meta/next_page_link" }
+user_availability_list = { style = "next_url", next = "/meta/next_page_link" }
+team_list = { style = "next_url", next = "/meta/next_page_link" }
+call_list = { style = "next_url", next = "/meta/next_page_link" }
+call_search = { style = "next_url", next = "/meta/next_page_link" }
+conversation_list = { style = "next_url", next = "/meta/next_page_link" }
+conversation_engagement_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_contact_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_queue_item_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_user_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_team_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_agent_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_line_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_eligible_number_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_call_outcome_list = { style = "next_url", next = "/meta/next_page_link" }
+campaign_outcome_list = { style = "next_url", next = "/meta/next_page_link" }
+number_list = { style = "next_url", next = "/meta/next_page_link" }
+contact_list = { style = "next_url", next = "/meta/next_page_link" }
+contact_search = { style = "next_url", next = "/meta/next_page_link" }
+tag_list = { style = "next_url", next = "/meta/next_page_link" }
+webhook_list = { style = "next_url", next = "/meta/next_page_link" }
+sms_template_list = { style = "page_number", param = "page", size = "input.per_page", items = "/templates", total = "/meta/total" }
+whatsapp_template_list = { style = "page_token", param = "token", next = "/pageInfo/nextToken" }
+scorecard_list = { style = "page_token", param = "token", next = "/page_info/next_token" }
+scorecard_user_score_list = { style = "page_token", param = "token", next = "/page_info/next_token" }
+
+[inputs.text_lengths]
+content = 10000
+
+# Enregistrements et messages vocaux (liens directs, page et liens courts), jeton et adresse de
+# rappel d'un webhook ou d'un numéro, fichiers joints aux messages
+[secrets]
+redact = ["recording", "voicemail", "asset", "recording_short_url", "voicemail_short_url", "token", "callbackUrl", "media_url"]
+
+[secrets.operations]
+webhook_list = ["url"]
+webhook_get = ["url"]
+conversation_engagement_list = ["media_details", "presigned_url"]
+
+[secrets.exceptions]
+"whatsapp_template_list:currentToken" = "numéro de page, pas un secret"
+
+# Appels, messages et invitations partent aussitôt ; campagnes : appels en série
+[writes]
+sensitive = ["user_create", "user_call_start", "call_transfer", "campaign_launch", "campaign_resume", "campaign_contact_add", "voice_agent_call_start", "message_send", "group_message_send", "whatsapp_message_send", "bulk_message_send", "bulk_group_message_send", "bulk_whatsapp_message_send", "integration_disable"]
+
+[cases]
+auth = "oauth2_code"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+bulk_group_message_send = "Envoyer un message de groupe hors de la boîte des agents"
+bulk_message_send = "Envoyer un SMS hors de la boîte des agents"
+bulk_whatsapp_message_send = "Envoyer un message WhatsApp hors de la boîte des agents"
+call_action_item_list = "Lister les actions à faire après un appel"
+call_archive = "Archiver un appel"
+call_comment_add = "Commenter un appel"
+call_custom_summary_get = "Lire le résumé sur mesure d'un appel"
+call_get = "Lire un appel"
+call_insight_card_add = "Afficher une fiche pendant un appel"
+call_list = "Lister les appels"
+call_playbook_result_get = "Lire le résultat du guide d'un appel"
+call_predicted_csat_get = "Lire la satisfaction estimée d'un appel"
+call_recording_delete = "Supprimer l'enregistrement d'un appel"
+call_recording_pause = "Mettre en pause l'enregistrement d'un appel"
+call_recording_resume = "Reprendre l'enregistrement d'un appel"
+call_search = "Rechercher des appels"
+call_sentiment_get = "Lire le ressenti d'un appel"
+call_summary_get = "Lire le résumé d'un appel"
+call_tag_add = "Étiqueter un appel"
+call_topic_get = "Lire les sujets d'un appel"
+call_transcription_get = "Lire la transcription d'un appel"
+call_transfer = "Transférer un appel"
+call_unarchive = "Désarchiver un appel"
+call_voicemail_delete = "Supprimer le message vocal d'un appel"
+campaign_agent_list = "Lister les agents d'une campagne d'appels"
+campaign_archive = "Archiver une campagne d'appels"
+campaign_call_outcome_list = "Lister les résultats d'appel d'une campagne"
+campaign_call_outcome_set = "Enregistrer le résultat d'un appel de campagne"
+campaign_contact_add = "Ajouter un contact à une campagne d'appels"
+campaign_contact_import_get = "Lire l'état d'un import de contacts"
+campaign_contact_list = "Lister les contacts d'une campagne d'appels"
+campaign_contact_remove = "Retirer un contact d'une campagne d'appels"
+campaign_create = "Créer une campagne d'appels"
+campaign_delete = "Supprimer une campagne d'appels"
+campaign_duplicate = "Dupliquer une campagne d'appels"
+campaign_eligible_number_list = "Lister les numéros admis pour les campagnes"
+campaign_get = "Lire une campagne d'appels"
+campaign_launch = "Lancer une campagne d'appels"
+campaign_line_list = "Lister les numéros d'une campagne d'appels"
+campaign_list = "Lister les campagnes d'appels"
+campaign_outcome_create = "Créer un résultat possible des campagnes"
+campaign_outcome_delete = "Supprimer un résultat possible des campagnes"
+campaign_outcome_get = "Lire un résultat possible des campagnes"
+campaign_outcome_list = "Lister les résultats possibles des campagnes"
+campaign_outcome_update = "Modifier un résultat possible des campagnes"
+campaign_pause = "Mettre en pause une campagne d'appels"
+campaign_queue_item_list = "Lister la file d'une campagne d'appels"
+campaign_queue_item_reorder = "Déplacer un contact dans la file d'une campagne"
+campaign_queue_item_schedule = "Programmer l'appel d'un contact de la file"
+campaign_resume = "Reprendre une campagne d'appels"
+campaign_stats_get = "Lire les statistiques d'une campagne d'appels"
+campaign_team_add = "Affecter des équipes à une campagne d'appels"
+campaign_team_list = "Lister les équipes d'une campagne d'appels"
+campaign_team_remove = "Retirer une équipe d'une campagne d'appels"
+campaign_update = "Modifier une campagne d'appels"
+campaign_user_add = "Affecter des personnes à une campagne d'appels"
+campaign_user_list = "Lister les personnes d'une campagne d'appels"
+campaign_user_remove = "Retirer une personne d'une campagne d'appels"
+company_get = "Lire l'entreprise Aircall"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_email_add = "Ajouter une adresse à un contact"
+contact_email_delete = "Supprimer une adresse d'un contact"
+contact_email_update = "Modifier une adresse d'un contact"
+contact_get = "Lire un contact"
+contact_list = "Lister les contacts"
+contact_phone_add = "Ajouter un numéro à un contact"
+contact_phone_delete = "Supprimer un numéro d'un contact"
+contact_phone_update = "Modifier un numéro d'un contact"
+contact_search = "Rechercher des contacts"
+contact_update = "Modifier un contact"
+conversation_assign = "Confier une conversation à une personne"
+conversation_close = "Fermer une conversation"
+conversation_engagement_list = "Lister les échanges d'une conversation"
+conversation_get = "Lire une conversation"
+conversation_list = "Lister les conversations"
+conversation_mark_as_read = "Marquer une conversation comme lue"
+conversation_mark_as_unread = "Marquer une conversation comme non lue"
+conversation_reopen = "Rouvrir une conversation"
+dialer_campaign_create = "Créer la liste d'appels d'une personne"
+dialer_campaign_delete = "Supprimer la liste d'appels d'une personne"
+dialer_campaign_get = "Lire la liste d'appels d'une personne"
+dialer_campaign_number_add = "Ajouter des numéros à la liste d'appels d'une personne"
+dialer_campaign_number_list = "Lister les numéros de la liste d'appels d'une personne"
+dialer_campaign_number_remove = "Retirer un numéro de la liste d'appels d'une personne"
+evaluation_list = "Lister les évaluations d'un appel"
+group_message_send = "Envoyer un message de groupe dans la conversation des agents"
+integration_disable = "Désactiver l'intégration Aircall"
+integration_enable = "Activer l'intégration Aircall"
+message_send = "Envoyer un SMS dans la conversation des agents"
+number_get = "Lire un numéro"
+number_list = "Lister les numéros"
+number_message_configuration_delete = "Supprimer le réglage d'envoi d'un numéro"
+number_message_configuration_get = "Lire le réglage d'envoi d'un numéro"
+number_registration_status_get = "Lire l'état d'enregistrement d'un numéro"
+number_update = "Modifier un numéro"
+number_whatsapp_status_get = "Lire l'état WhatsApp d'un numéro"
+scorecard_category_average_list = "Lister les moyennes par catégorie d'une grille"
+scorecard_list = "Lister les grilles d'évaluation"
+scorecard_trend_list = "Lister l'évolution des notes d'une grille"
+scorecard_user_score_list = "Lister les notes par personne d'une grille"
+sms_template_list = "Lister les modèles de SMS"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_update = "Modifier une étiquette"
+team_create = "Créer une équipe"
+team_delete = "Supprimer une équipe"
+team_get = "Lire une équipe"
+team_list = "Lister les équipes"
+team_user_add = "Ajouter une personne à une équipe"
+team_user_remove = "Retirer une personne d'une équipe"
+tracker_get = "Lire un suivi de mots-clés et ses appels"
+tracker_list = "Lister les suivis de mots-clés"
+user_availability_get = "Lire la disponibilité d'une personne"
+user_availability_list = "Lister la disponibilité des personnes"
+user_call_start = "Lancer un appel pour une personne"
+user_create = "Créer une personne"
+user_dial = "Composer un numéro sur le téléphone d'une personne"
+user_get = "Lire une personne"
+user_list = "Lister les personnes"
+user_number_list = "Lister les numéros d'une personne"
+user_update = "Modifier une personne"
+voice_agent_call_start = "Lancer un appel par un agent vocal"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+whatsapp_message_send = "Envoyer un message WhatsApp dans la conversation des agents"
+whatsapp_template_list = "Lister les modèles WhatsApp d'un numéro"
+
+# Taille de page demandée quand l'appelant n'en donne pas (elle dit si la page est pleine)
+[inputs.defaults]
+sms_template_list = { per_page = 100 }
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/calls/{id}/recording" = "call_recording_delete"
+"DELETE /v1/calls/{id}/voicemail" = "call_voicemail_delete"
+"DELETE /v1/campaign_outcomes/{id}" = "campaign_outcome_delete"
+"DELETE /v1/campaigns/{id}" = "campaign_delete"
+"DELETE /v1/campaigns/{id}/contacts/{phone_number}" = "campaign_contact_remove"
+"DELETE /v1/campaigns/{id}/teams/{team_id}" = "campaign_team_remove"
+"DELETE /v1/campaigns/{id}/users/{user_id}" = "campaign_user_remove"
+"DELETE /v1/contacts/{id}" = "contact_delete"
+"DELETE /v1/contacts/{id}/email_details/{email_id}" = "contact_email_delete"
+"DELETE /v1/contacts/{id}/phone_details/{phone_number_id}" = "contact_phone_delete"
+"DELETE /v1/numbers/{id}/messages/configuration" = "number_message_configuration_delete"
+"DELETE /v1/tags/{id}" = "tag_delete"
+"DELETE /v1/teams/{id}" = "team_delete"
+"DELETE /v1/teams/{team_id}/users/{user_id}" = "team_user_remove"
+"DELETE /v1/users/{user_id}/dialer_campaign" = "dialer_campaign_delete"
+"DELETE /v1/users/{user_id}/dialer_campaign/phone_numbers/{id}" = "dialer_campaign_number_remove"
+"DELETE /v1/webhooks/{webhook_id}" = "webhook_delete"
+"GET /v1/calls" = "call_list"
+"GET /v1/calls/search" = "call_search"
+"GET /v1/calls/{call_id}/action_items" = "call_action_item_list"
+"GET /v1/calls/{call_id}/custom_summary_result" = "call_custom_summary_get"
+"GET /v1/calls/{call_id}/playbook_result" = "call_playbook_result_get"
+"GET /v1/calls/{call_id}/predicted_csat" = "call_predicted_csat_get"
+"GET /v1/calls/{call_id}/sentiments" = "call_sentiment_get"
+"GET /v1/calls/{call_id}/summary" = "call_summary_get"
+"GET /v1/calls/{call_id}/topics" = "call_topic_get"
+"GET /v1/calls/{call_id}/transcription" = "call_transcription_get"
+"GET /v1/calls/{id}" = "call_get"
+"GET /v1/campaign_eligible_numbers" = "campaign_eligible_number_list"
+"GET /v1/campaign_outcomes" = "campaign_outcome_list"
+"GET /v1/campaign_outcomes/{id}" = "campaign_outcome_get"
+"GET /v1/campaigns" = "campaign_list"
+"GET /v1/campaigns/{id}" = "campaign_get"
+"GET /v1/campaigns/{id}/agents" = "campaign_agent_list"
+"GET /v1/campaigns/{id}/call_outcomes" = "campaign_call_outcome_list"
+"GET /v1/campaigns/{id}/contact_imports/{import_id}" = "campaign_contact_import_get"
+"GET /v1/campaigns/{id}/contacts" = "campaign_contact_list"
+"GET /v1/campaigns/{id}/lines" = "campaign_line_list"
+"GET /v1/campaigns/{id}/queue_items" = "campaign_queue_item_list"
+"GET /v1/campaigns/{id}/stats" = "campaign_stats_get"
+"GET /v1/campaigns/{id}/teams" = "campaign_team_list"
+"GET /v1/campaigns/{id}/users" = "campaign_user_list"
+"GET /v1/company" = "company_get"
+"GET /v1/contacts" = "contact_list"
+"GET /v1/contacts/search" = "contact_search"
+"GET /v1/contacts/{id}" = "contact_get"
+"GET /v1/conversations" = "conversation_list"
+"GET /v1/conversations/{id}" = "conversation_get"
+"GET /v1/conversations/{id}/engagements" = "conversation_engagement_list"
+"GET /v1/numbers" = "number_list"
+"GET /v1/numbers/{id}" = "number_get"
+"GET /v1/numbers/{id}/messages/configuration" = "number_message_configuration_get"
+"GET /v1/numbers/{id}/registration_status" = "number_registration_status_get"
+"GET /v1/numbers/{id}/templates" = "whatsapp_template_list"
+"GET /v1/numbers/{id}/whatsapp_status" = "number_whatsapp_status_get"
+"GET /v1/sms/templates" = "sms_template_list"
+"GET /v1/tags" = "tag_list"
+"GET /v1/tags/{id}" = "tag_get"
+"GET /v1/teams" = "team_list"
+"GET /v1/teams/{id}" = "team_get"
+"GET /v1/trackers" = "tracker_list"
+"GET /v1/trackers/{tracker_id}" = "tracker_get"
+"GET /v1/users/availabilities" = "user_availability_list"
+"GET /v1/users/{id}/availability" = "user_availability_get"
+"GET /v1/users/{user_id}/dialer_campaign" = "dialer_campaign_get"
+"GET /v1/users/{user_id}/dialer_campaign/phone_numbers" = "dialer_campaign_number_list"
+"GET /v1/webhooks" = "webhook_list"
+"GET /v1/webhooks/{webhook_id}" = "webhook_get"
+"GET /v2/evaluations" = "evaluation_list"
+"GET /v2/scorecards" = "scorecard_list"
+"GET /v2/scorecards/{scorecard_id}/categories/average" = "scorecard_category_average_list"
+"GET /v2/scorecards/{scorecard_id}/trend" = "scorecard_trend_list"
+"GET /v2/scorecards/{scorecard_id}/users-matrix" = "scorecard_user_score_list"
+"GET /v2/users" = "user_list"
+"GET /v2/users/{id}" = "user_get"
+"GET /v2/users/{id}/numbers" = "user_number_list"
+"POST /v1/calls/{id}/comments" = "call_comment_add"
+"POST /v1/calls/{id}/insight_cards" = "call_insight_card_add"
+"POST /v1/calls/{id}/pause_recording" = "call_recording_pause"
+"POST /v1/calls/{id}/resume_recording" = "call_recording_resume"
+"POST /v1/calls/{id}/tags" = "call_tag_add"
+"POST /v1/calls/{id}/transfers" = "call_transfer"
+"POST /v1/campaign_outcomes" = "campaign_outcome_create"
+"POST /v1/campaigns" = "campaign_create"
+"POST /v1/campaigns/{id}/archive" = "campaign_archive"
+"POST /v1/campaigns/{id}/call_outcomes" = "campaign_call_outcome_set"
+"POST /v1/campaigns/{id}/contacts" = "campaign_contact_add"
+"POST /v1/campaigns/{id}/duplicate" = "campaign_duplicate"
+"POST /v1/campaigns/{id}/launch" = "campaign_launch"
+"POST /v1/campaigns/{id}/pause" = "campaign_pause"
+"POST /v1/campaigns/{id}/queue_items/{queue_item_id}/reorder" = "campaign_queue_item_reorder"
+"POST /v1/campaigns/{id}/queue_items/{queue_item_id}/schedule" = "campaign_queue_item_schedule"
+"POST /v1/campaigns/{id}/resume" = "campaign_resume"
+"POST /v1/campaigns/{id}/teams" = "campaign_team_add"
+"POST /v1/campaigns/{id}/users" = "campaign_user_add"
+"POST /v1/contacts" = "contact_create"
+"POST /v1/contacts/{id}" = "contact_update"
+"POST /v1/contacts/{id}/email_details" = "contact_email_add"
+"POST /v1/contacts/{id}/phone_details" = "contact_phone_add"
+"POST /v1/conversations/{id}/assign" = "conversation_assign"
+"POST /v1/conversations/{id}/close" = "conversation_close"
+"POST /v1/conversations/{id}/mark_as_read" = "conversation_mark_as_read"
+"POST /v1/conversations/{id}/mark_as_unread" = "conversation_mark_as_unread"
+"POST /v1/conversations/{id}/reopen" = "conversation_reopen"
+"POST /v1/integrations/disable" = "integration_disable"
+"POST /v1/integrations/enable" = "integration_enable"
+"POST /v1/messages/send/whatsapp/native" = "whatsapp_message_send"
+"POST /v1/messages/whatsapp/send" = "bulk_whatsapp_message_send"
+"POST /v1/numbers/{id}/messages/group/native/send" = "group_message_send"
+"POST /v1/numbers/{id}/messages/group/send" = "bulk_group_message_send"
+"POST /v1/numbers/{id}/messages/native/send" = "message_send"
+"POST /v1/numbers/{id}/messages/send" = "bulk_message_send"
+"POST /v1/outbound-calls/agents/{agent_id}" = "voice_agent_call_start"
+"POST /v1/tags" = "tag_create"
+"POST /v1/teams" = "team_create"
+"POST /v1/teams/{team_id}/users/{user_id}" = "team_user_add"
+"POST /v1/users/{id}/calls" = "user_call_start"
+"POST /v1/users/{id}/dial" = "user_dial"
+"POST /v1/users/{user_id}/dialer_campaign" = "dialer_campaign_create"
+"POST /v1/users/{user_id}/dialer_campaign/phone_numbers" = "dialer_campaign_number_add"
+"POST /v2/users" = "user_create"
+"PUT /v1/calls/{id}/archive" = "call_archive"
+"PUT /v1/calls/{id}/unarchive" = "call_unarchive"
+"PUT /v1/campaign_outcomes/{id}" = "campaign_outcome_update"
+"PUT /v1/campaigns/{id}" = "campaign_update"
+"PUT /v1/contacts/{id}/email_details/{email_id}" = "contact_email_update"
+"PUT /v1/contacts/{id}/phone_details/{phone_number_id}" = "contact_phone_update"
+"PUT /v1/numbers/{id}" = "number_update"
+"PUT /v1/tags/{id}" = "tag_update"
+"PUT /v2/users/{id}" = "user_update"

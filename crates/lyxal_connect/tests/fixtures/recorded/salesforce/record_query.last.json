@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "query": "SELECT Id, Name FROM Account WHERE Name LIKE 'Atelier%' ORDER BY Name"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, Name FROM Account WHERE Name LIKE 'Atelier%' ORDER BY Name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "totalSize": 1,
+      "done": true,
+      "records": [
+        {
+          "attributes": {
+            "type": "Account",
+            "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAB"
+          },
+          "Id": "001Dn00000ExempAAB",
+          "Name": "Atelier Voisin"
+        }
+      ]
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAB"
+        },
+        "Id": "001Dn00000ExempAAB",
+        "Name": "Atelier Voisin"
+      }
+    ],
+    "total_size": 1
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "email": "contact@exemple.test",
+    "field_key": "texte",
+    "field_value": "texte"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/rows",
+    "query": {
+      "email": "contact@exemple.test",
+      "field_key": "texte",
+      "field_value": "texte"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "type": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

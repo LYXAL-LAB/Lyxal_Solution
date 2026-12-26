@@ -1,0 +1,78 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "records": [
+      {
+        "Name": "Atelier Exemple"
+      },
+      {
+        "Phone": "0100000000"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/services/data/v67.0/composite/sobjects",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "allOrNone": true,
+      "records": [
+        {
+          "attributes": {
+            "type": "Account"
+          },
+          "Name": "Atelier Exemple"
+        },
+        {
+          "attributes": {
+            "type": "Account"
+          },
+          "Phone": "0100000000"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "success": false,
+        "errors": [
+          {
+            "statusCode": "ALL_OR_NONE_OPERATION_ROLLED_BACK",
+            "message": "Record rolled back because not all records were valid.",
+            "fields": []
+          }
+        ]
+      },
+      {
+        "success": false,
+        "errors": [
+          {
+            "statusCode": "REQUIRED_FIELD_MISSING",
+            "message": "Required fields are missing: [Name]",
+            "fields": [
+              "Name"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P2 à P24 ; P1 est livré) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P3 à P24 ; P1 et P2 sont livrés) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -326,7 +326,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 |---|---|---|
 | Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro`, `dolibarr`, `odoo` | Sage, VosFactures |
 | Paiement en plusieurs fois, encaissement | `alma`, `sumup`, `stripe`, `qonto`, `fintecture` | PayPlug, Stancer, GoCardless |
-| Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `whatsapp`, `brevo` | smsmode, Aircall |
+| Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `aircall`, `whatsapp`, `brevo` | smsmode |
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
 | Prix des carburants, rappels de produits, centres de contrôle technique et leurs prix | `data_economie` (jeux lus par leur identifiant) | — |
 | Consommation et CO₂ des véhicules neufs (jeu `ademe-car-labelling`, confirmé [V]) | `data_ademe` (jeu lu par son identifiant) | — |
@@ -550,7 +550,7 @@ C'est le secteur **le mieux couvert**. Livrés : github, linear, notion, scalewa
 |---|---|---|
 | Identité, dirigeants, procédures collectives du client professionnel | `recherche_entreprises`, `insee_sirene`, `inpi_rne`, `bodacc` | Pappers (accès à demander) |
 | Signature du devoir de conseil et du contrat | `yousign` | Universign, Docusign, Goodflag |
-| Prospection, relance, téléphone | `hubspot`, `brevo`, `lemlist`, `ringover`, `whatsapp`, `calendly` | Salesforce, Aircall, noCRM, smsmode |
+| Prospection, relance, téléphone | `hubspot`, `brevo`, `lemlist`, `ringover`, `aircall`, `salesforce`, `nocrm`, `folk`, `close`, `whatsapp`, `calendly` | smsmode |
 | Prélèvement des primes, rapprochement | `stripe`, `qonto`, `bridge`, `fintecture` | GoCardless |
 | Description du bâtiment à assurer | `rnb`, `bdnb`, `geoplateforme`, `data_ademe` (DPE) | — |
 | Droit | `legifrance`, `judilibre` | — |
@@ -660,7 +660,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 **Métiers** : intérim, sécurité privée, propreté, paysagistes, location de matériel, agences de voyages (§12), centres d'appels, accueil.
 
 - **Livrés** : payfit, lucca, factorial, ringover, zendesk, freshdesk, hubspot.
-- **Planifiés** : Kizeo Forms, Synchroteam, Yuman (P6), Aircall (P2).
+- **Planifiés** : Kizeo Forms, Synchroteam, Yuman (P6). `aircall` est livré.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|

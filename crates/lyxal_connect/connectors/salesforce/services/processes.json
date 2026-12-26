@@ -1,0 +1,422 @@
+{
+  "operations": [
+    {
+      "id": "approval_process_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les processus d'approbation",
+        "en": "List approval processes"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "process",
+          "approvals"
+        ]
+      },
+      "output": {
+        "pointer": "/approvals",
+        "key": "approvals"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "approval_submit",
+      "effect": "write",
+      "labels": {
+        "fr": "Soumettre une fiche à approbation",
+        "en": "Submit a record for approval"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          },
+          "next_approver_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "submitter_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ]
+          },
+          "process": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ]
+          },
+          "skip_entry_criteria": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v67.0",
+          "process",
+          "approvals"
+        ],
+        "body": {
+          "json": {
+            "requests": [
+              {
+                "actionType": "Submit",
+                "contextId": "input.id",
+                "comments": "input.comments",
+                "nextApproverIds": "input.next_approver_ids",
+                "contextActorId": "input.submitter_id",
+                "processDefinitionNameOrId": "input.process",
+                "skipEntryCriteria": "input.skip_entry_criteria"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "results"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "approval_approve",
+      "effect": "write",
+      "labels": {
+        "fr": "Approuver une demande",
+        "en": "Approve a request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          },
+          "next_approver_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v67.0",
+          "process",
+          "approvals"
+        ],
+        "body": {
+          "json": {
+            "requests": [
+              {
+                "actionType": "Approve",
+                "contextId": "input.id",
+                "comments": "input.comments",
+                "nextApproverIds": "input.next_approver_ids"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "results"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "approval_reject",
+      "effect": "write",
+      "labels": {
+        "fr": "Rejeter une demande",
+        "en": "Reject a request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "comments": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          },
+          "next_approver_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 25
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v67.0",
+          "process",
+          "approvals"
+        ],
+        "body": {
+          "json": {
+            "requests": [
+              {
+                "actionType": "Reject",
+                "contextId": "input.id",
+                "comments": "input.comments",
+                "nextApproverIds": "input.next_approver_ids"
+              }
+            ]
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "results"
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/0/success",
+        "success": true
+      }
+    },
+    {
+      "id": "process_rule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les règles de workflow",
+        "en": "List workflow rules"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "process",
+          "rules"
+        ]
+      },
+      "output": {
+        "pointer": "/rules",
+        "key": "rules"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "process_rule_trigger",
+      "effect": "write",
+      "labels": {
+        "fr": "Déclencher les règles de workflow de fiches",
+        "en": "Trigger the workflow rules of records"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v67.0",
+          "process",
+          "rules"
+        ],
+        "body": {
+          "json": {
+            "contextIds": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "success_code",
+        "code": "/success",
+        "success": true
+      }
+    }
+  ]
+}

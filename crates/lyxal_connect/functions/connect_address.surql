@@ -39,8 +39,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_sample($url: any) -> any {
     -- fn::connect_address_urls)
     LET $place = fn::connect_address_place($url);
     LET $whole = IF $place IS NONE { $url } ELSE { string::replace($url, "{" + $place + "}", "x.example.com") };
-    RETURN string::replace($whole, <regex> "\\{[a-z0-9_]+\\}", "x");
-} COMMENT "Interne : adresse d'un gabarit dont chaque étiquette {nom} est remplacée par x, et un choix fermé d'hôtes {nom.texte} par un hôte d'exemple, pour contrôler sa forme (HTTPS, hôte déclaré) par le Core ; une valeur qui n'est pas un texte est rendue telle quelle";
+    RETURN string::replace($whole, <regex> "\\{[a-z0-9_]+(\\.\\*)?\\}", "x");
+} COMMENT "Interne : adresse d'un gabarit dont chaque étiquette {nom} ou {nom.*} est remplacée par x, et un choix fermé d'hôtes {nom.texte} par un hôte d'exemple, pour contrôler sa forme (HTTPS, hôte déclaré) par le Core ; une valeur qui n'est pas un texte est rendue telle quelle";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_urls (interne)

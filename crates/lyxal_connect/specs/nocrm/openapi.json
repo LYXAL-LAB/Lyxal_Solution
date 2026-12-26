@@ -1,0 +1,8774 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "noCRM.io (description minimale)",
+  "version": "v2",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://www.nocrm.io/api"
+ },
+ "servers": [
+  {
+   "url": "https://{subdomain}.nocrm.io/api"
+  }
+ ],
+ "tags": [
+  {
+   "name": "leads"
+  },
+  {
+   "name": "comments"
+  },
+  {
+   "name": "prospecting"
+  },
+  {
+   "name": "follow_ups"
+  },
+  {
+   "name": "clients"
+  },
+  {
+   "name": "settings"
+  },
+  {
+   "name": "users"
+  },
+  {
+   "name": "webhooks"
+  }
+ ],
+ "paths": {
+  "/v2/leads": {
+   "get": {
+    "operationId": "lead_list",
+    "summary": "List leads",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "title": {
+            "type": "string",
+            "example": "texte"
+           },
+           "pipeline": {
+            "type": "string",
+            "example": "texte"
+           },
+           "step": {
+            "type": "string",
+            "example": "texte"
+           },
+           "step_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "status": {
+            "type": "string",
+            "example": "texte"
+           },
+           "amount": {
+            "type": "number",
+            "example": 12.5
+           },
+           "probability": {
+            "type": "integer",
+            "example": 1
+           },
+           "currency": {
+            "type": "string",
+            "example": "texte"
+           },
+           "starred": {
+            "type": "boolean",
+            "example": true
+           },
+           "remind_date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "remind_time": {
+            "type": "string",
+            "example": "texte"
+           },
+           "reminder_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "reminder_duration": {
+            "type": "integer",
+            "example": 1
+           },
+           "reminder_activity_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "reminder_note": {
+            "type": "string",
+            "example": "texte"
+           },
+           "estimated_closing_date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "closed_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "text_description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "html_description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "tags": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "created_from": {
+            "type": "string",
+            "example": "texte"
+           },
+           "created_by_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "user_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "team_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "client_folder_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "client_folder_name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "comment_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "attachment_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "permalink": {
+            "type": "string",
+            "example": "texte"
+           },
+           "extended_info": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           },
+           "attachments": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "example": 1
+              },
+              "name": {
+               "type": "string",
+               "example": "texte"
+              },
+              "url": {
+               "type": "string",
+               "example": "texte"
+              },
+              "permalink": {
+               "type": "string",
+               "example": "texte"
+              },
+              "content_type": {
+               "type": "string",
+               "example": "texte"
+              },
+              "kind": {
+               "type": "string",
+               "example": "texte"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "creation_date",
+        "last_update",
+        "next_action",
+        "sale_step",
+        "amount",
+        "probability",
+        "probalized_amount",
+        "alphabetically"
+       ],
+       "example": "id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000,
+       "example": 1
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(todo|standby|won|cancelled|lost)(,(todo|standby|won|cancelled|lost)){0,4}$",
+       "example": "todo,standby"
+      }
+     },
+     {
+      "name": "step",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[^,]{1,128}(,[^,]{1,128}){0,49}$",
+       "example": "Contact,Devis"
+      }
+     },
+     {
+      "name": "starred",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+       "example": "514"
+      }
+     },
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "contact@exemple.test",
+       "format": "email"
+      }
+     },
+     {
+      "name": "field_key",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "field_value",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "updated_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+       "example": "2026-01-15 09:00:00"
+      }
+     },
+     {
+      "name": "start_date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+       "example": "2026-01-15 09:00:00"
+      }
+     },
+     {
+      "name": "end_date",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+       "example": "2026-01-15 09:00:00"
+      }
+     },
+     {
+      "name": "date_range_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "creation",
+        "update",
+        "next_action",
+        "closed"
+       ],
+       "example": "creation"
+      }
+     },
+     {
+      "name": "include_unassigned",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "lead_create",
+    "summary": "Create a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "example": [
+           "texte"
+          ]
+         },
+         "created_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "step": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "title",
+         "description"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/leads/unassigned": {
+   "get": {
+    "operationId": "unassigned_lead_list",
+    "summary": "List unassigned leads",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "title": {
+            "type": "string",
+            "example": "texte"
+           },
+           "pipeline": {
+            "type": "string",
+            "example": "texte"
+           },
+           "step": {
+            "type": "string",
+            "example": "texte"
+           },
+           "step_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "status": {
+            "type": "string",
+            "example": "texte"
+           },
+           "amount": {
+            "type": "number",
+            "example": 12.5
+           },
+           "probability": {
+            "type": "integer",
+            "example": 1
+           },
+           "currency": {
+            "type": "string",
+            "example": "texte"
+           },
+           "starred": {
+            "type": "boolean",
+            "example": true
+           },
+           "remind_date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "remind_time": {
+            "type": "string",
+            "example": "texte"
+           },
+           "reminder_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "reminder_duration": {
+            "type": "integer",
+            "example": 1
+           },
+           "reminder_activity_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "reminder_note": {
+            "type": "string",
+            "example": "texte"
+           },
+           "estimated_closing_date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "closed_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "text_description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "html_description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "tags": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "created_from": {
+            "type": "string",
+            "example": "texte"
+           },
+           "created_by_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "user_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "team_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "client_folder_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "client_folder_name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "comment_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "attachment_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "permalink": {
+            "type": "string",
+            "example": "texte"
+           },
+           "extended_info": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           },
+           "attachments": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "example": 1
+              },
+              "name": {
+               "type": "string",
+               "example": "texte"
+              },
+              "url": {
+               "type": "string",
+               "example": "texte"
+              },
+              "permalink": {
+               "type": "string",
+               "example": "texte"
+              },
+              "content_type": {
+               "type": "string",
+               "example": "texte"
+              },
+              "kind": {
+               "type": "string",
+               "example": "texte"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{id}": {
+   "get": {
+    "operationId": "lead_get",
+    "summary": "Get a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "lead_update",
+    "summary": "Update a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "append_desc": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "todo",
+           "standby",
+           "won",
+           "lost",
+           "cancelled"
+          ],
+          "example": "todo"
+         },
+         "remind_date": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         },
+         "remind_time": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):(00|15|30|45)$",
+          "example": "09:15"
+         },
+         "reminder_duration": {
+          "type": "integer",
+          "enum": [
+           0,
+           15,
+           30,
+           45,
+           60,
+           90,
+           120,
+           150,
+           180,
+           240,
+           480,
+           720
+          ],
+          "example": 0
+         },
+         "reminder_activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "reminder_note": {
+          "type": "string",
+          "example": "texte"
+         },
+         "amount": {
+          "type": "number",
+          "example": 12.5
+         },
+         "probability": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "example": 1
+         },
+         "starred": {
+          "type": "boolean",
+          "example": true
+         },
+         "step": {
+          "type": "string",
+          "example": "texte"
+         },
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "example": [
+           "texte"
+          ]
+         },
+         "created_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+          "example": "2026-01-15 09:00:00"
+         },
+         "estimated_closing_date": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         },
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "key": {
+             "type": "string",
+             "example": "texte"
+            },
+            "value": {
+             "type": "string",
+             "example": "texte"
+            }
+           },
+           "required": [
+            "key",
+            "value"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "lead_delete",
+    "summary": "Delete a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{id}/duplicate_lead": {
+   "post": {
+    "operationId": "lead_duplicate",
+    "summary": "Duplicate a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "step": {
+          "type": "string",
+          "example": "texte"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/leads/{id}/assign": {
+   "post": {
+    "operationId": "lead_assign",
+    "summary": "Assign a lead to a user",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         }
+        },
+        "required": [
+         "user_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/simple/leads/{lead_id}/assign/random": {
+   "get": {
+    "operationId": "lead_random_assign",
+    "summary": "Assign a lead randomly to a user",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "no_admin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/simple/leads/{lead_id}/assign/random_in_a_team": {
+   "get": {
+    "operationId": "lead_team_random_assign",
+    "summary": "Assign a lead randomly to a user in a team",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "team_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "no_manager",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/simple/leads/{lead_id}/assign/round_robin": {
+   "get": {
+    "operationId": "lead_round_robin_assign",
+    "summary": "Assign a lead with a round robin pattern",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "increment",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "team_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "no_manager",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     },
+     {
+      "name": "no_admin",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/simple/leads/{lead_id}/next_step": {
+   "get": {
+    "operationId": "lead_next_step_move",
+    "summary": "Move a lead to the next step",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{id}/add_to_client": {
+   "post": {
+    "operationId": "lead_client_add",
+    "summary": "Add a lead to a client folder",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "client_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        },
+        "required": [
+         "client_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/leads/{lead_id}/duplicates": {
+   "get": {
+    "operationId": "lead_duplicate_list",
+    "summary": "List the duplicates of a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "lead": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "title": {
+              "type": "string",
+              "example": "texte"
+             },
+             "pipeline": {
+              "type": "string",
+              "example": "texte"
+             },
+             "step": {
+              "type": "string",
+              "example": "texte"
+             },
+             "step_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "status": {
+              "type": "string",
+              "example": "texte"
+             },
+             "amount": {
+              "type": "number",
+              "example": 12.5
+             },
+             "probability": {
+              "type": "integer",
+              "example": 1
+             },
+             "currency": {
+              "type": "string",
+              "example": "texte"
+             },
+             "starred": {
+              "type": "boolean",
+              "example": true
+             },
+             "remind_date": {
+              "type": "string",
+              "example": "texte"
+             },
+             "remind_time": {
+              "type": "string",
+              "example": "texte"
+             },
+             "reminder_at": {
+              "type": "string",
+              "example": "texte"
+             },
+             "reminder_duration": {
+              "type": "integer",
+              "example": 1
+             },
+             "reminder_activity_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "reminder_note": {
+              "type": "string",
+              "example": "texte"
+             },
+             "estimated_closing_date": {
+              "type": "string",
+              "example": "texte"
+             },
+             "created_at": {
+              "type": "string",
+              "example": "texte"
+             },
+             "updated_at": {
+              "type": "string",
+              "example": "texte"
+             },
+             "closed_at": {
+              "type": "string",
+              "example": "texte"
+             },
+             "description": {
+              "type": "string",
+              "example": "texte"
+             },
+             "text_description": {
+              "type": "string",
+              "example": "texte"
+             },
+             "html_description": {
+              "type": "string",
+              "example": "texte"
+             },
+             "tags": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              },
+              "example": [
+               "texte"
+              ]
+             },
+             "created_from": {
+              "type": "string",
+              "example": "texte"
+             },
+             "created_by_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "user_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "team_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "client_folder_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "client_folder_name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "comment_count": {
+              "type": "integer",
+              "example": 1
+             },
+             "attachment_count": {
+              "type": "integer",
+              "example": 1
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "extended_info": {
+              "type": "object",
+              "additionalProperties": true,
+              "example": {
+               "cle": "valeur"
+              }
+             },
+             "attachments": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "id": {
+                 "type": "integer",
+                 "example": 1
+                },
+                "name": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "url": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "permalink": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "content_type": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "kind": {
+                 "type": "string",
+                 "example": "texte"
+                }
+               }
+              }
+             }
+            }
+           },
+           "fields": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": true
+            },
+            "example": [
+             {
+              "cle": "valeur"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{lead_id}/action_histories": {
+   "get": {
+    "operationId": "lead_action_list",
+    "summary": "List the action history of a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "lead_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "action_type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "action_item": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "user": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "phone": {
+              "type": "string",
+              "example": "texte"
+             },
+             "mobile_phone": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+       "example": "2026-01-15 09:00:00"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+       "example": "2026-01-15 09:00:00"
+      }
+     },
+     {
+      "name": "action_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "client_assigned",
+        "step_changed",
+        "status_changed",
+        "amount_set",
+        "user_assigned",
+        "lead_created",
+        "comment_added",
+        "email_sent"
+       ],
+       "example": "client_assigned"
+      }
+     },
+     {
+      "name": "action_value",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "user_ids",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{lead_id}/emails/send_email_from_template": {
+   "post": {
+    "operationId": "lead_email_send",
+    "summary": "Send an email to a lead from a template",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "message": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email_template_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "from_user_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        },
+        "required": [
+         "email_template_id",
+         "from_user_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/leads/{lead_id}/attachments": {
+   "get": {
+    "operationId": "lead_attachment_list",
+    "summary": "List the attachments of a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "url": {
+            "type": "string",
+            "example": "texte"
+           },
+           "content_type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "kind": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{lead_id}/attachments/{id}": {
+   "delete": {
+    "operationId": "lead_attachment_delete",
+    "summary": "Delete an attachment of a lead",
+    "tags": [
+     "leads"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{lead_id}/comments": {
+   "get": {
+    "operationId": "lead_comment_list",
+    "summary": "List the comments of a lead",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "content": {
+            "type": "string",
+            "example": "texte"
+           },
+           "raw_content": {
+            "type": "string",
+            "example": "texte"
+           },
+           "commented_item": {
+            "type": "object",
+            "properties": {
+             "item": {
+              "type": "string",
+              "example": "texte"
+             },
+             "id": {
+              "type": "integer",
+              "example": 1
+             }
+            }
+           },
+           "activity_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "is_pinned": {
+            "type": "boolean",
+            "example": true
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "user": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "phone": {
+              "type": "string",
+              "example": "texte"
+             },
+             "mobile_phone": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           },
+           "attachments": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "example": 1
+              },
+              "name": {
+               "type": "string",
+               "example": "texte"
+              },
+              "url": {
+               "type": "string",
+               "example": "texte"
+              },
+              "permalink": {
+               "type": "string",
+               "example": "texte"
+              },
+              "content_type": {
+               "type": "string",
+               "example": "texte"
+              },
+              "kind": {
+               "type": "string",
+               "example": "texte"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "lead_comment_create",
+    "summary": "Create a comment on a lead",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "raw_content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "commented_item": {
+           "type": "object",
+           "properties": {
+            "item": {
+             "type": "string",
+             "example": "texte"
+            },
+            "id": {
+             "type": "integer",
+             "example": 1
+            }
+           }
+          },
+          "activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_pinned": {
+           "type": "boolean",
+           "example": true
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         },
+         "activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "created_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,3})?Z?)?$",
+          "example": "2026-01-15 09:00:00"
+         }
+        },
+        "required": [
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/leads/{lead_id}/comments/{id}": {
+   "put": {
+    "operationId": "lead_comment_update",
+    "summary": "Update a comment on a lead",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "raw_content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "commented_item": {
+           "type": "object",
+           "properties": {
+            "item": {
+             "type": "string",
+             "example": "texte"
+            },
+            "id": {
+             "type": "integer",
+             "example": 1
+            }
+           }
+          },
+          "activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_pinned": {
+           "type": "boolean",
+           "example": true
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "is_pinned": {
+          "type": "boolean",
+          "example": true
+         }
+        },
+        "required": [
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "lead_comment_delete",
+    "summary": "Delete a comment on a lead",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/spreadsheets/{spreadsheet_id}/comments": {
+   "post": {
+    "operationId": "prospecting_list_comment_create",
+    "summary": "Create a comment on a prospecting list",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "raw_content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "commented_item": {
+           "type": "object",
+           "properties": {
+            "item": {
+             "type": "string",
+             "example": "texte"
+            },
+            "id": {
+             "type": "integer",
+             "example": 1
+            }
+           }
+          },
+          "activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_pinned": {
+           "type": "boolean",
+           "example": true
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         },
+         "activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        },
+        "required": [
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/spreadsheets/{spreadsheet_id}/rows/{prospect_id}/comments": {
+   "post": {
+    "operationId": "prospect_comment_create",
+    "summary": "Create a comment on a prospect",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "raw_content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "commented_item": {
+           "type": "object",
+           "properties": {
+            "item": {
+             "type": "string",
+             "example": "texte"
+            },
+            "id": {
+             "type": "integer",
+             "example": 1
+            }
+           }
+          },
+          "activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_pinned": {
+           "type": "boolean",
+           "example": true
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "prospect_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         },
+         "activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        },
+        "required": [
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/spreadsheets/{spreadsheet_id}/rows/{prospect_id}/comments/{id}": {
+   "put": {
+    "operationId": "prospect_comment_update",
+    "summary": "Update a comment on a prospect",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "raw_content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "commented_item": {
+           "type": "object",
+           "properties": {
+            "item": {
+             "type": "string",
+             "example": "texte"
+            },
+            "id": {
+             "type": "integer",
+             "example": 1
+            }
+           }
+          },
+          "activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_pinned": {
+           "type": "boolean",
+           "example": true
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "prospect_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "activity_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "is_pinned": {
+          "type": "boolean",
+          "example": true
+         }
+        },
+        "required": [
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/spreadsheets": {
+   "get": {
+    "operationId": "prospecting_list_list",
+    "summary": "List prospecting lists",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "title": {
+            "type": "string",
+            "example": "texte"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "column_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "column_names": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "privacy": {
+            "type": "integer",
+            "example": 1
+           },
+           "tags": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "permalink": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_archived": {
+            "type": "boolean",
+            "example": true
+           },
+           "to_qualify_row_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "total_row_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "user": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "phone": {
+              "type": "string",
+              "example": "texte"
+             },
+             "mobile_phone": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "title",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "created_at",
+        "updated_at"
+       ],
+       "example": "id"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000000,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "prospecting_list_create",
+    "summary": "Create a prospecting list",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "column_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "column_names": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "privacy": {
+           "type": "integer",
+           "example": 1
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_archived": {
+           "type": "boolean",
+           "example": true
+          },
+          "to_qualify_row_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_row_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "content": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 101,
+          "items": {
+           "type": "array",
+           "items": {}
+          },
+          "example": [
+           [
+            "Exemple SA",
+            "Camille"
+           ]
+          ]
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "example": [
+           "texte"
+          ]
+         },
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         },
+         "privacy": {
+          "type": "string",
+          "enum": [
+           "default",
+           "off"
+          ],
+          "example": "default"
+         }
+        },
+        "required": [
+         "title",
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/spreadsheets/{id}": {
+   "get": {
+    "operationId": "prospecting_list_get",
+    "summary": "Get a prospecting list",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "column_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "column_names": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "privacy": {
+           "type": "integer",
+           "example": 1
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_archived": {
+           "type": "boolean",
+           "example": true
+          },
+          "to_qualify_row_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_row_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "spreadsheet_rows": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/spreadsheets/{id}/assign": {
+   "post": {
+    "operationId": "prospecting_list_assign",
+    "summary": "Assign a prospecting list",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "column_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "column_names": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "privacy": {
+           "type": "integer",
+           "example": 1
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_archived": {
+           "type": "boolean",
+           "example": true
+          },
+          "to_qualify_row_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "total_row_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "user": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "lastname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "firstname": {
+             "type": "string",
+             "example": "texte"
+            },
+            "email": {
+             "type": "string",
+             "example": "texte"
+            },
+            "phone": {
+             "type": "string",
+             "example": "texte"
+            },
+            "mobile_phone": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         }
+        },
+        "required": [
+         "user_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/rows": {
+   "get": {
+    "operationId": "prospect_search",
+    "summary": "Search prospects",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "lead_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "is_active": {
+            "type": "boolean",
+            "example": true
+           },
+           "content": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "spreadsheet_id": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "contact@exemple.test",
+       "format": "email"
+      }
+     },
+     {
+      "name": "field_key",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "field_value",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     }
+    ]
+   }
+  },
+  "/v2/rows/called_from": {
+   "get": {
+    "operationId": "called_prospect_list",
+    "summary": "List the prospects called with a phone number",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "lead_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "is_active": {
+            "type": "boolean",
+            "example": true
+           },
+           "content": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "spreadsheet_id": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "phone_number",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[+]?[0-9 ().-]{3,30}$",
+       "example": "0123456789"
+      }
+     }
+    ]
+   }
+  },
+  "/v2/spreadsheets/{spreadsheet_id}/rows": {
+   "post": {
+    "operationId": "prospect_add",
+    "summary": "Add prospects to a prospecting list",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "lead_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "is_active": {
+            "type": "boolean",
+            "example": true
+           },
+           "content": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "spreadsheet_id": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 101,
+          "items": {
+           "type": "array",
+           "items": {}
+          },
+          "example": [
+           [
+            "Exemple SA",
+            "Camille"
+           ]
+          ]
+         }
+        },
+        "required": [
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/spreadsheets/{spreadsheet_id}/rows/{id}": {
+   "put": {
+    "operationId": "prospect_update",
+    "summary": "Update a prospect",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "lead_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "content": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "spreadsheet_id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "array",
+          "items": {},
+          "example": [
+           "Exemple SA",
+           "Camille"
+          ]
+         }
+        },
+        "required": [
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "prospect_delete",
+    "summary": "Delete a prospect",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/spreadsheets/{spreadsheet_id}/rows/{id}/update_fields": {
+   "put": {
+    "operationId": "prospect_field_update",
+    "summary": "Update fields of a prospect",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "lead_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "content": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "spreadsheet_id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "fields": {
+          "type": "object",
+          "additionalProperties": true,
+          "example": {
+           "cle": "valeur"
+          }
+         }
+        },
+        "required": [
+         "fields"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/spreadsheets/{spreadsheet_id}/rows/{id}/create_lead": {
+   "post": {
+    "operationId": "prospect_lead_create",
+    "summary": "Create a lead from a prospect",
+    "tags": [
+     "prospecting"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step": {
+           "type": "string",
+           "example": "texte"
+          },
+          "step_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "amount": {
+           "type": "number",
+           "example": 12.5
+          },
+          "probability": {
+           "type": "integer",
+           "example": 1
+          },
+          "currency": {
+           "type": "string",
+           "example": "texte"
+          },
+          "starred": {
+           "type": "boolean",
+           "example": true
+          },
+          "remind_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "remind_time": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "reminder_duration": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_activity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "reminder_note": {
+           "type": "string",
+           "example": "texte"
+          },
+          "estimated_closing_date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "closed_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "text_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "html_description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "created_from": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_by_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "team_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "client_folder_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "comment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "attachment_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "extended_info": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "attachments": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "url": {
+              "type": "string",
+              "example": "texte"
+             },
+             "permalink": {
+              "type": "string",
+              "example": "texte"
+             },
+             "content_type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "kind": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "spreadsheet_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/follow_ups": {
+   "get": {
+    "operationId": "follow_up_list",
+    "summary": "List follow ups",
+    "tags": [
+     "follow_ups"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "title": {
+            "type": "string",
+            "example": "texte"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "status": {
+            "type": "string",
+            "example": "texte"
+           },
+           "tags": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "tasks_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "tasks_done_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "next_action_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "lead_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "user_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+       "example": "514"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(todo|standby|done)(,(todo|standby|done)){0,2}$",
+       "example": "todo"
+      }
+     }
+    ]
+   }
+  },
+  "/v2/leads/{lead_id}/follow_ups/create_from_template": {
+   "post": {
+    "operationId": "follow_up_create",
+    "summary": "Create a post-sales process from a template",
+    "tags": [
+     "follow_ups"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "string"
+           },
+           "example": [
+            "texte"
+           ]
+          },
+          "tasks_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "tasks_done_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "next_action_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lead_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "tasks": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "content": {
+              "type": "string",
+              "example": "texte"
+             },
+             "position": {
+              "type": "integer",
+              "example": 1
+             },
+             "status": {
+              "type": "string",
+              "example": "texte"
+             },
+             "done_at": {
+              "type": "string",
+              "example": "texte"
+             },
+             "next_action_at": {
+              "type": "string",
+              "example": "texte"
+             },
+             "follow_up_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "user_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "created_at": {
+              "type": "string",
+              "example": "texte"
+             },
+             "updated_at": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "lead_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "post_sales_template_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        },
+        "required": [
+         "post_sales_template_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/follow_ups/{follow_up_id}/tasks/{task_id}": {
+   "put": {
+    "operationId": "follow_up_task_update",
+    "summary": "Update a post-sales task",
+    "tags": [
+     "follow_ups"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "content": {
+           "type": "string",
+           "example": "texte"
+          },
+          "position": {
+           "type": "integer",
+           "example": 1
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "done_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "next_action_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "follow_up_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "follow_up_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "todo",
+           "standby",
+           "done"
+          ],
+          "example": "todo"
+         },
+         "remind_date": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         },
+         "remind_time": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):(00|15|30|45)$",
+          "example": "09:15"
+         },
+         "reminder_duration": {
+          "type": "integer",
+          "enum": [
+           0,
+           15,
+           30,
+           45,
+           60,
+           90,
+           120,
+           150,
+           180,
+           240,
+           480,
+           720
+          ],
+          "example": 0
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/clients": {
+   "get": {
+    "operationId": "client_list",
+    "summary": "List clients",
+    "tags": [
+     "clients"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_active": {
+            "type": "boolean",
+            "example": true
+           },
+           "user_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "name",
+        "id"
+       ],
+       "example": "name"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "client_create",
+    "summary": "Create a client folder",
+    "tags": [
+     "clients"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/clients/{id}": {
+   "get": {
+    "operationId": "client_get",
+    "summary": "Get a client",
+    "tags": [
+     "clients"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "client_update",
+    "summary": "Update a client folder",
+    "tags": [
+     "clients"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "user_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "is_active": {
+          "type": "boolean",
+          "example": true
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "client_delete",
+    "summary": "Delete a client folder",
+    "tags": [
+     "clients"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/ping": {
+   "get": {
+    "operationId": "account_ping",
+    "summary": "Check the connection",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "message": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/steps": {
+   "get": {
+    "operationId": "step_list",
+    "summary": "List steps",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "position": {
+            "type": "integer",
+            "example": 1
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "pipeline_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "pipeline": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "is_default": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     }
+    ]
+   }
+  },
+  "/v2/steps/{id}": {
+   "get": {
+    "operationId": "step_get",
+    "summary": "Get a step",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "position": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "pipeline_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "pipeline": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "integer",
+             "example": 1
+            },
+            "name": {
+             "type": "string",
+             "example": "texte"
+            },
+            "is_default": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[^/@ ]{1,128}$",
+       "example": "Contact"
+      }
+     }
+    ]
+   }
+  },
+  "/v2/pipelines": {
+   "get": {
+    "operationId": "pipeline_list",
+    "summary": "List pipelines",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_default": {
+            "type": "boolean",
+            "example": true
+           },
+           "position": {
+            "type": "integer",
+            "example": 1
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/categories": {
+   "get": {
+    "operationId": "category_list",
+    "summary": "List tag categories",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "position": {
+            "type": "integer",
+            "example": 1
+           },
+           "predefined_tags": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": true
+            },
+            "example": [
+             {
+              "cle": "valeur"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "include_tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/v2/category": {
+   "post": {
+    "operationId": "category_create",
+    "summary": "Create a tag category",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/predefined_tags": {
+   "get": {
+    "operationId": "predefined_tag_list",
+    "summary": "List predefined tags",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "category": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "predefined_tag_create",
+    "summary": "Create a predefined tag",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "category_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        },
+        "required": [
+         "name",
+         "category_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/fields": {
+   "get": {
+    "operationId": "field_list",
+    "summary": "List fields",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "parent_type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "position": {
+            "type": "integer",
+            "example": 1
+           },
+           "is_key": {
+            "type": "boolean",
+            "example": true
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "lead",
+        "client"
+       ],
+       "example": "lead"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "field_create",
+    "summary": "Create a field",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "parent_type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "position": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_key": {
+           "type": "boolean",
+           "example": true
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "parent_type": {
+          "type": "string",
+          "enum": [
+           "lead",
+           "client"
+          ],
+          "example": "lead"
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "unset",
+           "email",
+           "phone",
+           "mobile",
+           "address",
+           "web",
+           "first_name",
+           "last_name",
+           "full_name",
+           "job",
+           "fax",
+           "vat",
+           "city",
+           "zipcode",
+           "state",
+           "country",
+           "company_id",
+           "custom1",
+           "custom2",
+           "custom3"
+          ],
+          "example": "unset"
+         },
+         "is_key": {
+          "type": "boolean",
+          "example": true
+         }
+        },
+        "required": [
+         "name",
+         "parent_type"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/activities": {
+   "get": {
+    "operationId": "activity_list",
+    "summary": "List activities",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "icon": {
+            "type": "string",
+            "example": "texte"
+           },
+           "parent_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "color": {
+            "type": "string",
+            "example": "texte"
+           },
+           "kind": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_disabled": {
+            "type": "boolean",
+            "example": true
+           },
+           "position": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/users": {
+   "get": {
+    "operationId": "user_list",
+    "summary": "List users",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "lastname": {
+            "type": "string",
+            "example": "texte"
+           },
+           "firstname": {
+            "type": "string",
+            "example": "texte"
+           },
+           "email": {
+            "type": "string",
+            "example": "texte"
+           },
+           "phone": {
+            "type": "string",
+            "example": "texte"
+           },
+           "mobile_phone": {
+            "type": "string",
+            "example": "texte"
+           },
+           "job_title": {
+            "type": "string",
+            "example": "texte"
+           },
+           "locale": {
+            "type": "string",
+            "example": "texte"
+           },
+           "time_zone": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_admin": {
+            "type": "boolean",
+            "example": true
+           },
+           "has_activated": {
+            "type": "boolean",
+            "example": true
+           },
+           "is_disabled": {
+            "type": "boolean",
+            "example": true
+           },
+           "permalink": {
+            "type": "string",
+            "example": "texte"
+           },
+           "avatar_url": {
+            "type": "string",
+            "example": "texte"
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "email",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "contact@exemple.test",
+       "format": "email"
+      }
+     },
+     {
+      "name": "lastname",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "firstname",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "activated",
+        "deactivated"
+       ],
+       "example": "all"
+      }
+     },
+     {
+      "name": "direction",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "role",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "admin",
+        "non-admin"
+       ],
+       "example": "all"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "user_create",
+    "summary": "Create a user",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "lastname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "phone": {
+           "type": "string",
+           "example": "texte"
+          },
+          "mobile_phone": {
+           "type": "string",
+           "example": "texte"
+          },
+          "job_title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "locale": {
+           "type": "string",
+           "example": "texte"
+          },
+          "time_zone": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_admin": {
+           "type": "boolean",
+           "example": true
+          },
+          "has_activated": {
+           "type": "boolean",
+           "example": true
+          },
+          "is_disabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "avatar_url": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "example": "contact@exemple.test",
+          "format": "email"
+         },
+         "lastname": {
+          "type": "string",
+          "example": "texte"
+         },
+         "firstname": {
+          "type": "string",
+          "example": "texte"
+         },
+         "is_admin": {
+          "type": "boolean",
+          "example": true
+         },
+         "dont_send_email": {
+          "type": "boolean",
+          "example": true
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/users/{id}": {
+   "get": {
+    "operationId": "user_get",
+    "summary": "Get a user",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "lastname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "phone": {
+           "type": "string",
+           "example": "texte"
+          },
+          "mobile_phone": {
+           "type": "string",
+           "example": "texte"
+          },
+          "job_title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "locale": {
+           "type": "string",
+           "example": "texte"
+          },
+          "time_zone": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_admin": {
+           "type": "boolean",
+           "example": true
+          },
+          "has_activated": {
+           "type": "boolean",
+           "example": true
+          },
+          "is_disabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "permalink": {
+           "type": "string",
+           "example": "texte"
+          },
+          "avatar_url": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/users/{id}/send_activation_email": {
+   "get": {
+    "operationId": "user_activation_email_send",
+    "summary": "Send the activation email to a user",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/users/{id}/disable": {
+   "put": {
+    "operationId": "user_disable",
+    "summary": "Disable a user",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "is_disabled": {
+           "type": "boolean",
+           "example": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/teams": {
+   "get": {
+    "operationId": "team_list",
+    "summary": "List teams",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "users": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "integer",
+               "example": 1
+              },
+              "lastname": {
+               "type": "string",
+               "example": "texte"
+              },
+              "firstname": {
+               "type": "string",
+               "example": "texte"
+              },
+              "email": {
+               "type": "string",
+               "example": "texte"
+              },
+              "is_manager": {
+               "type": "boolean",
+               "example": true
+              }
+             }
+            }
+           },
+           "created_at": {
+            "type": "string",
+            "example": "texte"
+           },
+           "updated_at": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "team_create",
+    "summary": "Create a team",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "users": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "is_manager": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/teams/{id}": {
+   "get": {
+    "operationId": "team_get",
+    "summary": "Get a team",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "users": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "is_manager": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[^/@ ]{1,128}$",
+       "example": "Contact"
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "team_update",
+    "summary": "Update a team",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "users": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "is_manager": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "team_delete",
+    "summary": "Delete a team",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/teams/{id}/add_member": {
+   "post": {
+    "operationId": "team_member_add",
+    "summary": "Add a team member",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "users": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "is_manager": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         },
+         "is_manager": {
+          "type": "boolean",
+          "example": true
+         }
+        },
+        "required": [
+         "user_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/teams/{id}/remove_member": {
+   "delete": {
+    "operationId": "team_member_remove",
+    "summary": "Remove a team member",
+    "tags": [
+     "users"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "users": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "integer",
+              "example": 1
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "texte"
+             },
+             "is_manager": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "user_id": {
+          "type": "string",
+          "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$",
+          "example": "514"
+         }
+        },
+        "required": [
+         "user_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/webhooks": {
+   "get": {
+    "operationId": "webhook_list",
+    "summary": "List webhooks and notifications",
+    "tags": [
+     "webhooks"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "event": {
+            "type": "string",
+            "example": "texte"
+           },
+           "target": {
+            "type": "string",
+            "example": "texte"
+           },
+           "target_type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_disabled": {
+            "type": "boolean",
+            "example": true
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/webhooks/{id}/activate": {
+   "put": {
+    "operationId": "webhook_enable",
+    "summary": "Activate a webhook",
+    "tags": [
+     "webhooks"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/webhooks/{id}": {
+   "delete": {
+    "operationId": "webhook_disable",
+    "summary": "Disable a webhook",
+    "tags": [
+     "webhooks"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/v2/webhook_events": {
+   "get": {
+    "operationId": "webhook_event_list",
+    "summary": "List webhook events",
+    "tags": [
+     "webhooks"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "event": {
+            "type": "string",
+            "example": "texte"
+           },
+           "signature": {
+            "type": "string",
+            "example": "texte"
+           },
+           "has_succeeded": {
+            "type": "boolean",
+            "example": true
+           },
+           "try_count": {
+            "type": "integer",
+            "example": 1
+           },
+           "last_returned_code": {
+            "type": "integer",
+            "example": 1
+           },
+           "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v2/webhook_events/{id}": {
+   "get": {
+    "operationId": "webhook_event_get",
+    "summary": "Get a webhook event",
+    "tags": [
+     "webhooks"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "event": {
+           "type": "string",
+           "example": "texte"
+          },
+          "signature": {
+           "type": "string",
+           "example": "texte"
+          },
+          "has_succeeded": {
+           "type": "boolean",
+           "example": true
+          },
+          "try_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "last_returned_code": {
+           "type": "integer",
+           "example": 1
+          },
+          "data": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

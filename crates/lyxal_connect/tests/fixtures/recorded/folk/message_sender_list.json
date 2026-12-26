@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 20,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/message-senders",
+    "query": {
+      "limit": "20",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "items": [
+          {
+            "id": "snd_4c3b2a19-8f7e-4d6c-9b5a-1e2f3d4c5b6a",
+            "email": "john.doe@example.com",
+            "displayName": "John Doe",
+            "provider": "custom_domain",
+            "supportsSequences": true,
+            "signature": "<p>John Doe</p><p>Head of Sales, Example Inc.</p>"
+          }
+        ],
+        "pagination": {
+          "nextLink": "jeton-exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "message_senders": [
+      {
+        "id": "snd_4c3b2a19-8f7e-4d6c-9b5a-1e2f3d4c5b6a",
+        "email": "john.doe@example.com",
+        "displayName": "John Doe",
+        "provider": "custom_domain",
+        "supportsSequences": true,
+        "signature": "<p>John Doe</p><p>Head of Sales, Example Inc.</p>"
+      }
+    ]
+  }
+}

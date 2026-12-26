@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "campaign_id": "exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "limit": 20,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/campaigns/exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/variables",
+    "query": {
+      "limit": "20",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "items": [
+          {
+            "token": "{{customFieldValues.grp_bc984b3f-0386-434d-82d7-a91eb6badd71.Deal stage}}",
+            "key": "customFieldValues.grp_bc984b3f-0386-434d-82d7-a91eb6badd71.Deal stage",
+            "label": "Deal stage",
+            "source": "customField",
+            "type": "text",
+            "group": {
+              "id": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+              "name": "Leads"
+            }
+          }
+        ],
+        "pagination": {
+          "nextLink": "jeton-exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "campaign_variables": [
+      {
+        "token": "{{customFieldValues.grp_bc984b3f-0386-434d-82d7-a91eb6badd71.Deal stage}}",
+        "key": "customFieldValues.grp_bc984b3f-0386-434d-82d7-a91eb6badd71.Deal stage",
+        "label": "Deal stage",
+        "source": "customField",
+        "type": "text",
+        "group": {
+          "id": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+          "name": "Leads"
+        }
+      }
+    ]
+  }
+}

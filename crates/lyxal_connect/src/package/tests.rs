@@ -700,6 +700,14 @@ fn address_labels_are_declared_used_and_placed() {
         "declaration",
         "address_labels.shop.pipeline"
     ));
+    // Début d'hôte {nom.*} : lu dans la réponse du point de jeton, jamais saisi
+    assert!(has(
+        &header(Box::new(
+            |h| h["base_url"] = json!("https://{shop.*}.shop.lyxal.test")
+        )),
+        "declaration",
+        "réservé à la source token"
+    ));
     // Étiquette mal placée : collée à un nom, en fin d'hôte, dans les paramètres
     for url in [
         "https://shop-{shop}.shop.lyxal.test",
