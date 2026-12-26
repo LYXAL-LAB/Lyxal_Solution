@@ -553,7 +553,7 @@ donc `[outbound] dane` avec un résolveur qui valide, ou une politique MTA-STS c
 destinataire ; sans l'un ni l'autre, ces messages restent en file puis reviennent en avis
 (`5.7.10`). Avec un relais (`[outbound.relay]`), le relais doit annoncer `REQUIRETLS`.
 
-## 4 duodecies. DAV : agendas et contacts (sous-lot 15b de `lyxal_dav`)
+## 4 duodecies. DAV : agendas et contacts (sous-lots 15b et 15c de `lyxal_dav`)
 
 Section `[dav]`, désactivée par défaut. **Aucun service n'est encore inscrit** : `lyxal_calendar` (lot
 16) et `lyxal_contacts` (lot 19) le feront par `runtime::start_with_dav` (`DavService`). D'ici là,
@@ -569,11 +569,18 @@ activer `[dav]` est possible, mais toute connexion est refusée ; le journal le 
   verrouillée donnent la même réponse `401`, et la connexion est fermée. `lyxal_auth` recontrôle la
   session à chaque requête : une révocation prend effet à la suivante.
 * **Sans mot de passe** : `OPTIONS` et `/.well-known` seulement.
-* **Adresses** : `/dav/`, `/dav/<organisation>/principals/<identité>/` et le dossier personnel de chaque
-  service permis. Toute autre adresse, celle d'une autre personne comprise, répond le même `404`.
+* **Adresses** : `/dav/`, `/dav/<organisation>/principals/<identité>/`, et tout ce qui est sous le
+  segment d'un service permis (`/dav/<organisation>/calendars/…`), rendu par son magasin. Une adresse
+  inconnue, invisible ou d'une autre organisation répond le même `404`. Les adresses fixes ne se
+  modifient pas (`403`).
+* **Moteur** : celui de `lyxal_dav`, sur un seul magasin (`src/dav/site.rs`) qui réunit les adresses
+  fixes et les magasins des services. L'annuaire de l'organisation n'est pas encore servi : une
+  recherche de personnes ne trouve rien (lot 17).
 * **Limites** : corps de 1 Mio (`413`), reçu en 30 s (`408`) ; mémoire du corps et de son analyse
   réservée avant la lecture (`503`) ; par compte, 600 requêtes par minute et 8 à la fois (`429`).
-  Une réponse de plus de 64 Kio part par morceaux et suit le rythme du client.
+  Une réponse de plus de 64 Kio s'écrit au rythme du client, par morceaux. S'il n'en demande plus la
+  suite pendant 60 s (HTTP/2, connexion gardée vivante), elle est abandonnée, sa mémoire et sa place
+  rendues, et la connexion se ferme en 30 s au plus : `hyper` ne sait pas couper une réponse seule.
 * **Journal** : méthode, modèle de route, statut, code, durée, tailles. Jamais l'adresse demandée, le
   compte ni l'adresse IP. Mêmes comptes dans `/metrics` (`mail.https`).
 * **Relevés** (`dav_measures`, client TLS, hôte non optimisé, serveur SurrealDB 3.3.4 sur la même

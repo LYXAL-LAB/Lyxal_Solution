@@ -78,6 +78,7 @@ Fichiers absents de ce tableau : écrits pour Lyxal. Chaque lot ajoute ses ligne
 | `src/webdav/grammar.rs`, `request.rs`, `report.rs` | Stalwart | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL` (AGPL) | `crates/dav-proto/src/parser/mod.rs`, `requests/propfind.rs`, `propertyupdate.rs`, `mkcol.rs`, `report.rs` | modèle : lecture d'un corps élément par élément ; bornes et refus écrits pour Lyxal | 15a |
 | `src/webdav/response.rs` | Stalwart | `3adead9` | idem | `crates/dav-proto/src/responses/multistatus.rs`, `propstat.rs`, `error.rs` | modèle : forme des réponses ; écriture au fur et à mesure | 15a |
 | `tests/webdav_headers.rs`, `tests/webdav_requests.rs` | sabre/dav | `be1d58d` | BSD-3-Clause | `tests/Sabre/DAV/GetIfConditionsTest.php`, `ServerPreconditionsTest.php`, `HTTPPreferParsingTest.php`, `Xml/Request/` ; `tests/Sabre/DAVACL/` | modèle : cas et résultats attendus, code écrit pour Lyxal | 15a |
+| `tests/engine_sabre.rs`, `tests/engine_rules.rs` | sabre/dav | `be1d58d` | BSD-3-Clause | `tests/Sabre/DAV/ServerPreconditionsTest.php`, `ServerMKCOLTest.php`, `Sync/PluginTest.php` ; `tests/Sabre/DAVACL/ExpandPropertiesTest.php`, `PrincipalPropertySearchTest.php` | modèle : cas et résultats attendus, code écrit pour Lyxal | 15c |
 
 La conversion entre versions (`src/vcard/convert.rs`) est écrite d'après les RFC 6350 et 2426. Ses
 équivalences ont été comparées, à la lecture et sans copie, à `sabre/vobject` (`VCardConverter.php`,
