@@ -107,3 +107,30 @@
         AND $refused.error.code = "CONNECT_REMOTE_REJECTED" AND $refused.error.details.provider_code = "odoo.exceptions.UserError"
         AND !fn::connect_input_check({ ids: [] }, ($op("invoice_post")).input).valid;
 };
+
+-- test: écriture : lignes d'un document et liens connus admis ; fiche liée d'un modèle interdit refusée
+-- en tant que: runner
+{
+    LET $ok = |$model: string, $values: object| fn::connect_op_odoo_v0_record_create_request({ input: { model: $model, records: [{ name: "a" }, $values] }, config: {}, language: "fr" }).path[3] = "create"
+        AND fn::connect_op_odoo_v0_record_update_request({ input: { model: $model, ids: [1], values: $values }, config: {}, language: "fr" }).path[3] = "write";
+    LET $refused = |$model: string, $values: object| fn::connect_op_odoo_v0_record_create_request({ input: { model: $model, records: [{ name: "a" }, $values] }, config: {}, language: "fr" }).path[3] IS NONE
+        AND fn::connect_op_odoo_v0_record_update_request({ input: { model: $model, ids: [1], values: $values }, config: {}, language: "fr" }).path[3] IS NONE;
+    RETURN $ok("sale.order", { order_line: [[0, 0, { product_id: 3, price_unit: 12.5, tax_ids: [[6, 0, [1, 2]]] }], [1, 8, { name: "b" }], [2, 9, 0]], tag_ids: [[4, 5]] })
+        AND $ok("account.move", { invoice_line_ids: [[0, 0, { name: "a", quantity: 1 }]] })
+        AND $ok("project.task", { user_ids: [[6, 0, [7]]] }) AND $ok("res.partner", { category_id: [[4, 2], [3, 1]], x_metiers: [[6, 0, []]], active: false, comment: NULL })
+        -- Personne liée à un contact : ni création, ni modification, ni suppression, ni lien
+        AND $refused("res.partner", { user_ids: [[1, 7, { password: "b" }]] }) AND $refused("res.partner", { user_ids: [[0, 0, { login: "b" }]] })
+        AND $refused("res.partner", { user_ids: [[2, 7, 0]] }) AND $refused("res.partner", { user_ids: [[4, 7]] })
+        AND $refused("project.task", { user_ids: [[1, 7, { login: "b" }]] }) AND $refused("res.partner", { bank_ids: [[5, 0, 0]] })
+        -- Par une ligne : champ à secret, ou fiche liée à la ligne
+        AND $refused("sale.order", { order_line: [[0, 0, { access_token: "b" }]] })
+        AND $refused("sale.order", { order_line: [[1, 8, { order_partner_id: { user_ids: [] } }]] })
+        AND $refused("sale.order", { order_line: [[1, 8, { tax_ids: [[1, 1, { name: "b" }]] }]] })
+        AND $refused("sale.order", { order_line: [[1, 8, 0]] })
+        -- Autres formes : objet, liste nue, commande inconnue, champ ajouté qui écrirait
+        AND $refused("res.partner", { parent_id: { name: "b" } }) AND $refused("sale.order", { order_line: [{ name: "b" }] })
+        AND $refused("res.partner", { category_id: [1, 2] }) AND $refused("res.partner", { category_id: [["1", 1, {}]] })
+        AND $refused("res.partner", { x_equipe: [[1, 7, { name: "b" }]] }) AND $refused("res.partner", { category_id: [[6, 0, [{ a: 1 }]]] })
+        AND fn::connect_op_odoo_v0_writable("res.partner", { name: "a" }) AND !fn::connect_op_odoo_v0_writable("res.partner", { user_ids: [[4, 7]] })
+        AND fn::connect_op_odoo_v0_write_request({ input: { model: "res.partner" }, config: {} }, "write", { ids: [1] }, [{ user_ids: [[4, 7]] }]).path[3] IS NONE;
+};

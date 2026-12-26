@@ -182,7 +182,8 @@ Compléments du lot P1 :
   extensions.
 * **Magento** : images des produits (Base64), retours, devis et comptes d'entreprise d'Adobe Commerce ;
   Adobe Commerce hébergé par Adobe (connexion par le compte Adobe) ; appels en masse.
-* **Odoo** : autres modèles et actions selon les besoins ; versions avant 19 (autre API).
+* **Odoo** : autres modèles et actions selon les besoins ; autres champs liés en écriture (lignes d'une
+  nomenclature, contacts d'une société, coordonnées bancaires), aujourd'hui refusés ; versions avant 19 (autre API).
 * Déclencheurs : aucun ; une liste triée par date de modification pourrait en servir.
 
 ## Lots C

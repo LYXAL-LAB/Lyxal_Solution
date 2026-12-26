@@ -5123,6 +5123,12 @@ Correctifs demandés à la relecture : le tri d'`odoo` est contrôlé comme les 
 (`webservices_key`, réellement rendue par la version 24 avec un tiers) ; une commande de `magento` perd le
 moyen de paiement enregistré (`vault_payment_token`) et les codes des cartes cadeaux.
 
+Correctif de la PR 353 : une écriture d'`odoo` contrôlait les noms des champs, jamais leurs valeurs ; une
+commande sur une fiche liée (`user_ids: [[1, id, { password }]]` d'un contact) passait la liste fermée des
+modèles. Les valeurs sont maintenant contrôlées en profondeur, sur des listes fermées de lignes et de liens
+relevées dans les sources d'Odoo 19 (`fn::connect_op_odoo_v0_writable`). Un champ ajouté par l'entreprise
+(`x_…`) peut lier des fiches, jamais en écrire.
+
 **Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex`,
 `fn::validation_required_string` et `fn::validation_integer` dans les fonctions propres. **Manquantes** :
 aucune. **Besoins crypto** : aucun.

@@ -2492,7 +2492,10 @@ s'il est dans un dossier. Magento demande l'adresse jusqu'à la vue de boutique 
 **Listes.** Aucune ne s'arrête trop tôt ni ne tourne sans fin :
 
 * WordPress : suite lue dans l'en-tête `Link` ;
-* Odoo : page dans le corps, tri complété par `id` ;
+* Odoo : page dans le corps, tri complété par `id` ; une écriture ne touche que la fiche, les lignes d'un
+  devis, d'un achat, d'une facture, d'un transfert ou d'une fabrication, et des liens connus (étiquettes,
+  taxes, participants…). Toute autre commande sur une fiche liée est refusée, rien n'est envoyé : elle
+  atteindrait un modèle interdit (mot de passe d'une personne par le `user_ids` d'un contact) ;
 * PrestaShop, Dolibarr et Magento : tri complété par l'identifiant ; sans lui, deux pages peuvent
   rendre la même fiche et en sauter une autre ;
 * Dolibarr rend une liste vide en `404` « No … found » selon la ressource : c'est une fin de liste ; tout

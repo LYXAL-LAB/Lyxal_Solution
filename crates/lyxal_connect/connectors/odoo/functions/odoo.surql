@@ -10,6 +10,11 @@
 --     par « id » (sans tri total, deux pages peuvent rendre la même fiche et en sauter une autre),
 --     et les champs qui portent un secret (jeton de portail d'un document, code d'une personne) ne
 --     sont ni lus, ni cherchés, ni écrits ;
+--   * écriture : une valeur est simple, ou une liste de commandes d'Odoo pour les seuls champs liés
+--     connus. Les lignes d'un document (devis, achat, facture, transfert, fabrication) se créent, se
+--     modifient et se retirent avec lui, sous les mêmes contrôles ; ailleurs, une commande ne fait que
+--     lier ou délier des fiches existantes. Sans cela, une fiche permise servirait à écrire dans une
+--     fiche liée d'un modèle interdit (mot de passe d'une personne par user_ids d'un contact) ;
 --   * user_whoami : essai et « qui suis-je ».
 -- Base (config.database, facultative) : en-tête X-Odoo-Database, exigé par un serveur à plusieurs
 -- bases.
@@ -43,6 +48,40 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_error($p: object) -> object {
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_allowed($names: array) -> bool {
     RETURN array::all($names, |$name| !type::is_string($name) OR !fn::validation_regex($name, "(?i)(?:token|passw|secret|api_?key|private_key|certificate|signup_url|access_url|(?:^|\\.)pin$)").valid);
 } COMMENT "Odoo : vrai si aucun nom de champ ($names, chemins à points compris) ne désigne un secret (jeton, mot de passe, clé, certificat, lien de portail ou d'inscription, code d'une personne)" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_writable($model: string, $values: object) -> bool {
+    -- Lignes : champ (one2many) et modèle lié, lui-même admis (sources d'Odoo 19)
+    LET $lines = {
+        "account.move": { invoice_line_ids: "account.move.line", line_ids: "account.move.line" },
+        "mrp.production": { move_raw_ids: "stock.move" },
+        "purchase.order": { order_line: "purchase.order.line" },
+        "sale.order": { order_line: "sale.order.line" },
+        "stock.picking": { move_ids: "stock.move" }
+    }[$model] ?? {};
+    -- Liens (many2many), et champs ajoutés par l'entreprise (x_…) ; user_ids : une tâche seulement,
+    -- un contact y porte ses utilisateurs
+    LET $links = ["alarm_ids", "categ_ids", "category_id", "depend_on_ids", "lot_ids", "lot_producing_ids", "partner_ids", "product_tag_ids", "project_ids", "route_ids", "supplier_taxes_id", "tag_ids", "tax_ids", "taxes_id", "type_ids", "uom_ids"];
+    RETURN fn::connect_op_odoo_v0_allowed(object::keys($values)) AND array::all(object::entries($values), |$entry| {
+        LET $name = $entry[0];
+        LET $given = $entry[1];
+        IF !type::is_array($given) { RETURN !type::is_object($given); };
+        LET $line = $lines[$name];
+        LET $linked = $line IS NOT NONE OR $name IN $links OR string::starts_with($name, "x_") OR ($name = "user_ids" AND $model = "project.task");
+        RETURN $linked AND array::all($given, |$command| {
+            IF !type::is_array($command) { RETURN false; };
+            -- 0 créer, 1 modifier : valeurs contrôlées à leur tour
+            IF $command[0] IN [0, 1] { RETURN $line IS NOT NONE AND array::len($command) = 3 AND type::is_object($command[2]) AND fn::connect_op_odoo_v0_writable($line, $command[2]); };
+            -- 2 supprimer ; 3 délier, 4 lier, 5 vider, 6 remplacer : identifiants seulement
+            RETURN ($command[0] IN [3, 4, 5, 6] OR ($command[0] = 2 AND $line IS NOT NONE)) AND array::all(array::flatten($command), |$id| type::is_int($id) OR type::is_bool($id));
+        });
+    });
+} COMMENT "Odoo : vrai si les valeurs à écrire sur une fiche de $model ne portent aucun champ à secret et ne touchent que cette fiche, ses lignes (créées, modifiées, retirées) et ses liens connus ; toute autre commande sur une fiche liée est refusée" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_write_request($p: object, $method: string, $body: object, $records: array) -> object {
+    LET $request = fn::connect_op_odoo_v0_records_request($p, $method, $body, []);
+    -- Valeur refusée : segment absent, requête refusée par Rust (CONNECT_REQUEST_INVALID)
+    RETURN IF array::all($records, |$record| fn::connect_op_odoo_v0_writable($p.input.model, $record)) { $request } ELSE { object::extend($request, { path: ["json", "2", $p.input.model, NONE] }) };
+} COMMENT "Odoo : requête d'écriture ($records : valeurs de chaque fiche, contrôlées ; une valeur refusée n'envoie rien)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_records_request($p: object, $method: string, $body: object, $names: array) -> object {
     LET $domain = $p.input.domain ?? [];
@@ -115,11 +154,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_record_name_search_request($p: 
 } COMMENT "Odoo name_search : construit la requête (nom cherché, domaine, nombre de noms)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_record_create_request($p: object) -> object {
-    RETURN fn::connect_op_odoo_v0_records_request($p, "create", { vals_list: $p.input.records }, array::flatten(array::map($p.input.records, |$record| object::keys($record))));
+    RETURN fn::connect_op_odoo_v0_write_request($p, "create", { vals_list: $p.input.records }, $p.input.records);
 } COMMENT "Odoo create : construit la requête (valeurs de chaque fiche)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_record_update_request($p: object) -> object {
-    RETURN fn::connect_op_odoo_v0_records_request($p, "write", { ids: $p.input.ids, vals: $p.input.values }, object::keys($p.input.values));
+    RETURN fn::connect_op_odoo_v0_write_request($p, "write", { ids: $p.input.ids, vals: $p.input.values }, [$p.input.values]);
 } COMMENT "Odoo write : construit la requête (identifiants et valeurs)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_record_delete_request($p: object) -> object {
