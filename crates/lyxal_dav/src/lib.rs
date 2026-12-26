@@ -6,7 +6,8 @@
 //! il lit un texte venu d'un téléphone ou d'un import, et rend des types Lyxal. Il ne range rien
 //! et ne décide d'aucun droit : cela appartient à `lyxal_calendar` et à `lyxal_contacts`.
 //!
-//! **État : sous-lots 14a (texte et iCalendar), 14b (fuseaux et récurrences) et 14c (vCard).**
+//! **État : sous-lots 14a (texte et iCalendar), 14b (fuseaux et récurrences), 14c (vCard) et 14d
+//! (XML borné).**
 //!
 //! * [`text`] : lignes logiques et leur position dans le texte reçu ([`text::Source`]),
 //!   paramètres, encodages, modification d'une seule ligne ([`text::Edit`]) ;
@@ -16,13 +17,14 @@
 //!   fichier), `VTIMEZONE` à écrire ;
 //! * [`recur`] : occurrences et alarmes d'une fenêtre, bornes d'une série ;
 //! * [`vcard`] : cartes 2.1, 3.0 et 4.0 lues, conversion vers la 3.0 ou la 4.0 à la lecture,
-//!   projection d'un contact.
+//!   projection d'un contact ;
+//! * [`xml`] : lecteur et écrivain XML bornés, sans la grammaire de WebDAV.
 //!
 //! Trois règles tenues partout :
 //!
 //! 1. **le texte reçu n'est jamais réécrit** : [`text::Source`] le rend à l'octet près, et une
 //!    édition ne change que les lignes désignées ;
-//! 2. **tout est borné** : la lecture par [`Limits`] (une borne dépassée est une erreur), le calcul
+//! 2. **tout est borné** : la lecture par [`Limits`] et [`xml::XmlLimits`] (une borne dépassée est une erreur), le calcul
 //!    des répétitions par un [`Budget`] commun à la requête (épuisé, le résultat se dit
 //!    incomplet) ;
 //! 3. **rien n'est tu** : une anomalie acceptée est rendue en [`Diagnostic`]. Ni les erreurs, ni
@@ -57,6 +59,7 @@ pub mod recur;
 pub mod text;
 pub mod tz;
 pub mod vcard;
+pub mod xml;
 
 pub use address::Address;
 pub use diagnostic::{Diagnostic, DiagnosticKind, Parsed};
