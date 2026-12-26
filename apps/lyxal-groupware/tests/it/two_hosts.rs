@@ -221,7 +221,7 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
         &config,
         groupware_database,
         bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         None,
     )
     .await
@@ -329,7 +329,7 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
         &config,
         groupware_database,
         bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         None,
     )
     .await
@@ -376,7 +376,7 @@ async fn lyxal_server_creates_the_infra_schedules_after_groupware_installed_lyxa
         &config,
         &client.clone().into(),
         bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         None,
     )
     .await
@@ -449,7 +449,7 @@ async fn groupware_beside_lyxal_server_on_a_remote_server() {
 }
 
 /// Session système d'un hôte sur le serveur d'essai : pool de trois connexions.
-async fn remote(namespace: &str, database: &str) -> Database {
+pub(crate) async fn remote(namespace: &str, database: &str) -> Database {
     let password = std::env::var("LYXAL_SURREAL_PASS").expect("LYXAL_SURREAL_PASS");
     connect_database(&DatabaseConfig {
         endpoint: std::env::var("LYXAL_SURREAL_WS_URL").expect("LYXAL_SURREAL_WS_URL"),

@@ -8,6 +8,7 @@
 
 mod binary;
 mod config;
+mod dav;
 mod http_port;
 mod imap;
 mod imaptest;

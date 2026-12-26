@@ -193,7 +193,7 @@ pub(super) async fn accept_any(
 }
 
 /// Erreurs d'acceptation sans conséquence pour l'écoute (connexion abandonnée par le client).
-fn is_transient(error: &io::Error) -> bool {
+pub(super) fn is_transient(error: &io::Error) -> bool {
     matches!(
         error.kind(),
         io::ErrorKind::ConnectionAborted

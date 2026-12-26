@@ -1,7 +1,8 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
 **État : formats livrés (lot 14) — iCalendar, fuseaux, récurrences, vCard, XML borné — et grammaire
-de WebDAV (sous-lot 15a).** À venir : le reste du socle, voir
+de WebDAV (sous-lot 15a).** L'hôte `lyxal-groupware` la sert depuis le sous-lot 15b
+([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir : le reste du socle, voir
 [`implementation_plan.md`](implementation_plan.md) et [`ROADMAP.md`](ROADMAP.md).
 
 Crate **Rust pur, sans base de données, sans réseau, sans horloge et sans logique métier**. Il ne
@@ -110,7 +111,7 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
 
 | Sujet | Ce que l'appelant doit savoir |
 | :--- | :--- |
-| Mémoire d'une requête (15b) | `DavLimits::memory_for(taille du corps)`, 20 Mio au plus, à réserver **avant la lecture**, en plus du corps |
+| Mémoire d'une requête | `DavLimits::memory_for(taille du corps)`, 20 Mio au plus, à réserver **avant la lecture**, en plus du corps |
 | Lecture du XML | `read_value` reçoit le `XmlStart` que `next` vient de rendre. L'appelant n'apprend qu'une propriété lui est inconnue qu'après son nom. `XmlValue` se range en texte par `XmlWriter::fragment`, `xml:lang` hérité compris |
 | Requête lourde | un seul `Budget` par requête, partagé par tous les objets, fuseaux compris. Épuisé : `number-of-matches-within-limits`, jamais une réponse courte sans le dire |
 | Index de la base | `SeriesBounds` n'est jamais trop étroite. « Sans fin » se range comme une date lointaine, pour rester dans l'index. `uid` est exact, sans normalisation. Toute projection se recalcule depuis le texte |

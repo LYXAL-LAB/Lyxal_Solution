@@ -8,7 +8,7 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | :--- | :--- | :--- |
 | 5 | JMAP et découverte `/.well-known/…` sur le port HTTP | lot 12 |
 | 6 | Certificats de `lyxal_secrets`, ACME, échéances, OCSP ; signal de rechargement immédiat si le besoin apparaît | lot 13 |
-| 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
+| 7 | DAV : moteur commun et découverte (15c, 15d), puis agendas (16) et contacts (19) | lots 15 à 19 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
 ## Points relevés au lot 7 (transport sûr et rapports)
@@ -25,8 +25,6 @@ décrit par `implementation_plan.md` à la racine du dépôt.
   chaque dépôt (`MAIL_REPORT_SENDER_INVALID`).
 * **Certificats de `mta-sts.<domaine>`** : déclarés à la main dans `[[tls.certificates]]`
   jusqu'aux certificats automatiques (lot 13) ; un domaine non couvert n'est pas publié.
-* **Écoute `[mta_sts]`** : pas de listes ni de limites par réseau des écoutes du courrier
-  (1 024 connexions au plus) ; à revoir avec le port HTTP public (lots 12 et 15).
 * **`[dns.publish] dmarc` sans `rua=` ni `ruf=`** : refusé au démarrage ; une politique DMARC par
   domaine (et l'adresse de rapport extérieure éventuelle) est au lot 13.
 * **Bornes de `[reports]`** : valeurs par défaut de Stalwart, tenues par les mesures du lot 7
@@ -61,8 +59,8 @@ décrit par `implementation_plan.md` à la racine du dépôt.
   (registre non relu au lot 3) ; aucun ALPN n'est annoncé sur ces écoutes. À revoir si un nom
   est enregistré.
 * **Proxys de confiance du port HTTP** (`X-Forwarded-For`, `lyxal_host::net::client_ip`) : sans
-  objet tant que les routes du port HTTP n'utilisent pas l'adresse du client ; à ajouter avec
-  les routes du DAV et de JMAP (lot 15).
+  objet tant que les routes du port HTTP n'utilisent pas l'adresse du client (JMAP, lot 12). DAV a sa
+  propre écoute, en mode TCP derrière un répartiteur.
 * **Limites partagées entre nœuds** : compteurs par réseau en mémoire et par nœud ; depuis le
   lot 5, seuls les bannissements sont partagés (liste de blocage de l'installation, décision
   S18) ; un modèle partagé des compteurs reste à décider au lot 21 selon les mesures.

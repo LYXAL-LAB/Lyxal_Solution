@@ -104,6 +104,17 @@ impl ResourcePath {
         Self::parse(if path.is_empty() { "/" } else { path })
     }
 
+    /// Collection dont voici les segments, écrits tels quels ; `None` si une adresse ne peut pas les
+    /// porter (nombre et caractères : mêmes règles que pour une adresse reçue).
+    pub fn collection<'s>(segments: impl IntoIterator<Item = &'s str>) -> Option<Self> {
+        let segments: Vec<String> = segments.into_iter().map(str::to_string).collect();
+        (segments.len() <= MAX_SEGMENTS && segments.iter().all(|segment| valid_segment(segment)))
+            .then_some(Self {
+                segments,
+                collection: true,
+            })
+    }
+
     /// Segments décodés.
     pub fn segments(&self) -> impl ExactSizeIterator<Item = &str> {
         self.segments.iter().map(String::as_str)
@@ -118,8 +129,9 @@ impl ResourcePath {
 /// `None` pour un segment vide, `.`, `..`, mal codé, ou qui cache un `/` ou un caractère de contrôle.
 fn decode_segment(segment: &str) -> Option<String> {
     let (text, well_formed) = percent::decode(segment)?;
-    let valid = well_formed
-        && !matches!(text.as_str(), "" | "." | "..")
-        && !text.contains(|c: char| c == '/' || c.is_control());
-    valid.then_some(text)
+    (well_formed && valid_segment(&text)).then_some(text)
+}
+
+fn valid_segment(segment: &str) -> bool {
+    !matches!(segment, "" | "." | "..") && !segment.contains(|c: char| c == '/' || c.is_control())
 }

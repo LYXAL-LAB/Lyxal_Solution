@@ -2,12 +2,14 @@
 
 Suite du plan d'ensemble validé
 ([`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md), §2, §3.1, §4, §8 à §12,
-décisions AG). Ce document le précise ; **ce qui s'en écarte est au §11 (HF1 à HF12), à valider**.
+décisions AG). Ce document le précise. **Ce qui s'en écarte est au §11 : HF1 à HF12, l'emplacement de la
+connexion commune (§4.2) et le commit à part dans `lyxal_auth` sont validés par le CTO (délégation du
+2026-12-26)** ; les décisions prises pendant 15b, au §11.1, sont à valider.
 
 | Sous-lot | Contenu | Où | État |
 | :- | :--- | :--- | :--- |
 | 15a | grammaire : en-têtes, corps des requêtes, réponses `207` et `DAV:error` | `lyxal_dav::webdav` | **réalisé** |
-| 15b | écoute HTTPS `[dav]`, mot de passe, limites, `OPTIONS`, `/.well-known`, principal | **`apps/lyxal-groupware`** ; retouches de `lyxal_mail::net` et `lyxal_auth` (HF1, HF2, HF4) | à faire |
+| 15b | écoute HTTPS `[dav]`, mot de passe, limites, `OPTIONS`, `/.well-known`, principal | **`apps/lyxal-groupware`** ; retouches de `lyxal_mail::net`, `lyxal_host` et `lyxal_auth` (HF1, HF2, HF4) | **réalisé** |
 | 15c | moteur commun sur un trait `DavStore`, magasin d'essai en mémoire | `lyxal_dav::webdav` | à faire |
 | 15d | SRV et TXT de découverte, essais litmus | `lyxal_mail` (SurrealQL), `apps/lyxal-groupware` | à faire |
 
@@ -20,7 +22,7 @@ décisions AG). Ce document le précise ; **ce qui s'en écarte est au §11 (HF1
 | Mots de passe d'application, protocole `dav` | `lyxal_auth::AppPasswordService`, `AppProtocol::Dav` | un seul service pour tout l'hôte |
 | Mémoire des vérifications réussies pour HTTP Basic | **déjà dans ce service** : 10 000 entrées, clé dérivée du HMAC du mot de passe, de l'identifiant, du protocole et de l'adresse, session recontrôlée en base à chaque usage | HF1 |
 | Refus traduits, client SurrealDB au nom de la personne, renouvellement du jeton | `apps/lyxal-groupware/src/login.rs` | partie commune extraite (§4.2) |
-| Écoute HTTPS supervisée, PROXY, TLS, drain | `apps/lyxal-groupware/src/net/mta_sts.rs` | généralisée (§4.1) |
+| Écoute HTTPS supervisée, PROXY, TLS, drain | `apps/lyxal-groupware/src/net/https.rs` | généralisée depuis celle de MTA-STS (§4.1) |
 | Certificats rechargés à chaud | `TlsCertificateStore`, `ListenerTls` | tel quel |
 | Service HTTP, délai d'écriture | `lyxal_host::http::serve_connection` | tel quel |
 | Limites par réseau, connexions simultanées, blocage | `IpRateLimiter`, `ConnectionLimiter`, `BlockList` | tels quels |
@@ -32,7 +34,7 @@ décisions AG). Ce document le précise ; **ce qui s'en écarte est au §11 (HF1
 ## 2. Fonctions Core
 
 * **15a et 15c** : aucune. `lyxal_dav` n'a ni base ni SurrealQL.
-* **15b**, si HF4 est retenue : `fn::validation_fields_execute`, `fn::validation_record`,
+* **15b** (HF4) : `fn::validation_fields_execute`, `fn::validation_record`,
   `fn::validation_integer`, `fn::validation_language_code`, à la place de
   `fn::validation_object_execute` dans `fn::auth_session_check`.
 * **15d** : celles qu'emploie déjà `lyxal_mail` pour sa configuration DNS
@@ -72,14 +74,15 @@ DavCondition::document() -> String                             // corps d'un 403
 * `Multistatus` écrit au fur et à mesure ; `take` retire un morceau. Un échec au milieu coupe la
   connexion, il ne termine jamais la réponse.
 
-## 4. 15b — hôte (`apps/lyxal-groupware`)
+## 4. 15b — hôte (`apps/lyxal-groupware`, réalisé)
 
 ### 4.1. Écoute
 
-`net/mta_sts.rs` devient `net/https.rs` : un seul worker (`Required`), une ou plusieurs adresses liées
+`net/https.rs` : un seul worker (`lyxal_mail:mail.https`, `Required`), une ou plusieurs adresses liées
 avant l'installation, et des **sites** choisis par le nom demandé (SNI et `Host` égaux) : la politique
-MTA-STS, et DAV. C'est ce que demande AG15 : le même port 443 sert les deux. Un nom inconnu répond
-`404`, comme aujourd'hui.
+MTA-STS, et DAV. C'est ce que demande AG15 : le même port 443 sert les deux. Le nom est contrôlé **à
+chaque requête** : en HTTP/2, une connexion ouverte sous un nom n'en sert pas un autre. Nom inconnu ou
+différent : `404`.
 
 ```toml
 [dav]
@@ -100,17 +103,14 @@ répondent `301` vers `https://<host>/dav/` ; toute autre adresse `403`, sans `W
 
 `lyxal_mail::login` reste le contrat **du courrier** : il rend un `MailStore` et nomme des protocoles
 de courrier. Le rendre commun ferait dépendre les agendas et les contacts du courrier, ou créerait un
-crate pour trois types. **Proposition : la partie commune est dans l'hôte**, seul à connaître
+crate pour trois types. **La partie commune est dans l'hôte**, seul à connaître
 `lyxal_auth` et tous les protocoles.
 
 ```rust
 // apps/lyxal-groupware/src/login.rs
-pub struct AppLogins { service: Arc<AppPasswordService<…>>, connection: Surreal<Any> }   // un par nœud
-impl AppLogins {
-    async fn open(&self, attempt: AppPasswordAttempt, permissions: &[&str]) -> Result<UserSession, LoginRefusal>;
-}
-pub struct UserSession { … }   // client SurrealDB au nom de la personne, renouvelé avant l'échéance
-impl UserSession { async fn client(&mut self) -> Result<Surreal<Any>, LoginRefusal>; }
+AppLogins::open(attempt, permissions) -> Result<UserSession, LoginRefusal>   // un AppLogins par nœud
+UserSession::session()   // organisation, identité, permissions
+UserSession::client()    // SurrealDB au nom de la personne, ouvert au premier usage, renouvelé avant l'échéance
 ```
 
 `GroupwareAuthenticator` (courrier) devient une enveloppe de ce type, sans changement pour SMTP,
@@ -141,7 +141,8 @@ Le corps est lu en 30 s au plus. `LOCK` et `UNLOCK` : `405`. `ACL` : `403`, corp
 `contacts`), vides tant qu'aucun service n'est inscrit. Une autre organisation, une autre personne ou
 une adresse inconnue : `404`, comme une adresse inexistante. Les lots 16 et 19 inscrivent leur
 service : `DavService { segment, permission, capabilities, store }`. Au moins une des permissions
-inscrites est exigée à la connexion ; au lot 15, seuls les essais en inscrivent une. Activer `[dav]`
+inscrites est exigée à la connexion ; au lot 15, seuls les essais en inscrivent une (`store` vient avec
+le moteur, 15c). Activer `[dav]`
 avant le lot 16 est donc possible, mais refuse tout le monde : le journal le dit au démarrage.
 
 ### 4.5. Erreurs
@@ -156,8 +157,8 @@ avant le lot 16 est donc possible, mais refuse tout le monde : le journal le dit
 
 `DavRequestError::OtherServer` : `502` (RFC 4918 §9.8.5), sans code Lyxal. Le client ne reçoit que le
 statut et la précondition standard. Journal et mesures : méthode, **modèle** de route, statut, durée,
-taille ; jamais l'adresse, le nom, l'identifiant ni l'adresse IP. `lyxal_host::http` écrit l'adresse du
-client au niveau `debug` : à masquer dans le même changement.
+taille ; jamais l'adresse, le nom, l'identifiant ni l'adresse IP. `lyxal_host::http` n'écrit plus que le
+réseau du client, masqué ; le code est commun à `lyxal-server`.
 
 ## 5. 15c — moteur
 
@@ -179,11 +180,18 @@ pub trait DavStore: Send + Sync {
   `current-user-principal`, `sync-token`… et les règles R1 à R3, R5 à R11, R14, R20 à R22.
 * **Droits** : le magasin rend un niveau, déjà décidé par SurrealQL ; le moteur l'écrit en privilèges.
   Il ne décide jamais. Collection invisible : `404`.
+* **`If` sur une autre ressource** : la condition est évaluée au nom de la personne. Une ressource
+  qu'elle ne voit pas se comporte comme une ressource absente : aucun état, donc condition fausse et
+  `412`, même statut, même corps. Sinon une condition dirait si l'agenda d'un autre existe, ou si son
+  `ETag` est deviné. Essai : ressource absente et ressource invisible, réponses comparées octet à octet.
 * **Synchronisation** : jeton `https://<host>/ns/sync/<opaque>`, jamais interprété par le moteur ;
   refusé : `403` et `valid-sync-token` ; tronquée : `507` sur l'adresse demandée et nouveau jeton.
 * **Écritures conditionnelles** : les conditions sont données au magasin, qui les vérifie **dans la
   transaction** d'écriture. Les contrôler avant laisserait deux téléphones s'écraser l'un l'autre.
 * `If-Unmodified-Since` est appliqué aux écritures, puisque la date est rendue.
+* **Mémoire des valeurs** : 15b réserve la lecture de la requête et quatre morceaux de réponse. Les
+  propriétés et les textes lus du magasin s'y ajoutent : le moteur les réserve page par page, avant de
+  les lire.
 * Magasin d'essai en mémoire, dans les essais seulement.
 
 ## 6. 15d — découverte
@@ -258,14 +266,14 @@ d'un principal, où il équivaut à `1`. Un agenda ne contient pas de collection
   essai ; synchronisation tirée au sort comparée à une copie complète.
 * **15d** : déclaration DNS (`tests/*.test.surql`), litmus.
 
-## 11. Écarts au plan d'ensemble, à valider
+## 11. Écarts au plan d'ensemble, validés (délégation du CTO, 2026-12-26)
 
 | N° | Écart | Raison et recommandation |
 | :- | :--- | :--- |
 | **HF1** | Pas de cache de 60 s propre à DAV (AG17) | `lyxal_auth` en a déjà un, fait pour HTTP Basic, et le recontrôle à chaque usage. Un second serait en double et retarderait une révocation d'une minute. **Recommandé : celui de `lyxal_auth`, révocation immédiate** |
 | **HF2** | `AccountLimits` passe de `lyxal_mail::imap` à `lyxal_mail::net`, et garde le compte d'une fenêtre après la dernière connexion | aujourd'hui, le compteur est effacé quand la dernière connexion se ferme. Sans effet pour IMAP ; en HTTP, des requêtes à la suite ne seraient jamais limitées |
 | **HF3** | XML : 20 000 éléments au lieu de 50 000, 50 000 attributs en tout, listes ajustées | **le plafond de 20 Mio annoncé au lot 14 était faux** : des éléments ne contenant qu'une espace en demandaient 32. Corrigé dans 15a ; pire requête trouvée : 13 Mio |
-| **HF4** | `fn::auth_session_check` contrôle ses entrées par `fn::validation_fields_execute` | exigé par §5.7.8 pour une fonction appelée souvent ; 15 ms ramenées à 2,9 ms, pour toutes les routes de `lyxal-server` aussi. Touche `lyxal_auth` : accord demandé, dans un commit à part du 15b |
+| **HF4** | `fn::auth_session_check` contrôle ses entrées par `fn::validation_fields_execute` | exigé par §5.7.8 pour une fonction appelée souvent ; 17 ms ramenées à 3 ms, pour toutes les routes de `lyxal-server` aussi. Même refus et même rapport : 605 entrées comparées. Commit à part du 15b |
 | **HF5** | 256 propriétés par requête | multipliées par chaque membre d'une collection, 50 000 noms courts dans un petit corps demanderaient des millions de lignes. Dix fois le plus grand cas du corpus |
 | **HF6** | `OPTIONS` répond sans mot de passe | comme Stalwart (`crates/http/src/request.rs`) ; sabre/dav demande le mot de passe. La réponse est la même partout sous `/dav/` et ne dit rien d'une adresse |
 | **HF7** | `PROPFIND` sans `Depth` : traité comme `infinity` (RFC 4918 §9.1), donc `403` hors d'un agenda | sabre/dav et Stalwart répondent comme pour `1`, sans dire que le reste manque. À revoir si un logiciel réel l'omet : une ligne à changer |
@@ -274,6 +282,22 @@ d'un principal, où il équivaut à `1`. Un agenda ne contient pas de collection
 | **HF10** | Aucun profil Apple au 15d | non signé, l'appareil l'affiche comme non vérifié ; la découverte par l'adresse suffit. À reprendre si la signature CMS entre un jour dans `lyxal_crypto` |
 | **HF11** | Un `ETag` sans guillemets est refusé en `400` | sabre/dav répond `412` ; dans `If-None-Match`, il l'ignore et écrit. Le refus empêche dans les deux cas d'écraser une version non lue |
 | **HF12** | Une adresse d'un `href` avec `?`, `#`, `..`, `//` ou `%2F` n'est jamais résolue | `404` pour une lecture groupée, `400` pour `Destination` et `If` |
+
+### 11.1. Décisions prises pendant 15b, à valider
+
+| N° | Décision | Raison |
+| :- | :--- | :--- |
+| **HF13** | Une connexion refusée ferme la connexion réseau | sans cela, une seule connexion essaierait des mots de passe sans fin ; ainsi, chaque essai compte dans les limites par réseau, comme en IMAP. Un premier `401`, sans mot de passe, ne ferme rien |
+| **HF14** | L'écoute HTTPS, MTA-STS compris, passe sous les limites communes du nœud (listes, cadence, connexions par réseau, mémoire, `limits.max_connections`) | elle n'avait qu'un plafond de 1 024 connexions ; noté à revoir au lot 7. Le worker `mail.mta_sts` devient `mail.https` |
+| **HF15** | Bornes des connexions HTTP exposées : en-têtes lus en 30 s, tampons de 64 Kio, 16 requêtes à la fois en HTTP/2, vérification toutes les 60 s | les réglages d'usine de `hyper` sont faits pour un réseau interne ; `lyxal-server` et le port de santé gardent les leurs |
+| **HF16** | Corps non reçu en 30 s : `408`, sans code Lyxal | la connexion n'est plus lisible, aucun logiciel ne traite un corps |
+| **HF17** | `OPTIONS` : `200` partout sous le nom DAV ; `/.well-known` redirige aussi en HTTPS | même réponse partout, donc rien d'appris ; la RFC 6764 demande la redirection |
+| **HF18** | `User-Agent` (64 caractères) va au journal des connexions de la personne | elle reconnaît son appareil ; jamais au journal du serveur |
+| **HF19** | `dav.host` ne commence pas par `mta-sts.` | ce préfixe est servi par la politique MTA-STS |
+
+**Limite connue** : en HTTP/2, un client connecté qui cesse de lire garde ses places (8 au plus, 256 Kio
+et sa requête chacune) jusqu'à la fermeture de sa connexion. La vérification périodique ne ferme que celle d'un
+client qui ne répond plus du tout.
 
 ## 12. Contrôle de la checklist §13
 
@@ -284,4 +308,6 @@ d'un principal, où il équivaut à `1`. Un agenda ne contient pas de collection
 * [x] Aucun appel sortant, aucune primitive cryptographique nouvelle.
 * [x] Codes préfixés, master data prévue (§4.5).
 * [x] Zéro dette : `mta_sts.rs` et `AccountLimits` déplacés, pas doublés ; plan supprimé à la fin du lot.
-* [ ] Validation du CTO : HF1 à HF12.
+* [x] Validation du CTO : HF1 à HF12, emplacement de la connexion commune, commit à part dans
+  `lyxal_auth` (délégation, 2026-12-26).
+* [ ] Validation du CTO : HF13 à HF19.

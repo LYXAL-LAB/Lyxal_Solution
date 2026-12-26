@@ -17,12 +17,13 @@
 use super::metrics::Refusal;
 use super::proxy::{self, PlainStream};
 use super::tls::HostTlsUpgrade;
-use super::{bind, idle_timeout, Listener, ListenerTlsMode, WRITE_STALL};
+use super::{bind, idle_timeout, Acceptance, Listener, ListenerTlsMode, WRITE_STALL};
 use crate::config::LogClientIp;
 use lyxal_host::net::{log_network, normalize_ip};
 use lyxal_mail::net::{
-    refusal_line, BoxedStream, ConnectionInfo, InFlight, IpRateLimiter, MemoryClass, NetError,
-    RefusalReason, Session, SessionEnd, SessionLimits, TlsState, TlsUpgrade, REFUSAL_WRITE_TIMEOUT,
+    refusal_line, BoxedStream, ConnectionInfo, InFlight, IpRateLimiter, MemoryClass,
+    MemoryReservation, NetError, RefusalReason, Session, SessionEnd, SessionLimits, TlsState,
+    TlsUpgrade, REFUSAL_WRITE_TIMEOUT,
 };
 use proxy_header::io::ProxiedStream;
 use std::net::{IpAddr, SocketAddr};
@@ -34,7 +35,7 @@ use tokio_io_timeout::TimeoutStream;
 use tokio_util::sync::CancellationToken;
 
 /// Connexion ouverte comptée par réseau, rendue à la libération.
-struct OpenConnection {
+pub(super) struct OpenConnection {
     limiter: Arc<IpRateLimiter>,
     ip: IpAddr,
 }
@@ -42,6 +43,47 @@ struct OpenConnection {
 impl Drop for OpenConnection {
     fn drop(&mut self) {
         self.limiter.release(self.ip, Instant::now(), 1);
+    }
+}
+
+/// Connexion admise : sa place dans les limites par réseau et sa mémoire de base.
+pub(super) struct Admission {
+    pub(super) open: Option<OpenConnection>,
+    pub(super) memory: MemoryReservation,
+}
+
+impl Acceptance {
+    /// Admet une connexion du client `ip`, pour toutes les écoutes du nœud (courrier et HTTPS) :
+    /// listes statiques et liste de blocage, limites par réseau (cadence puis connexions
+    /// ouvertes), budget mémoire.
+    pub(super) fn admit(&self, ip: IpAddr) -> Result<Admission, RefusalReason> {
+        let denied = self.deny.iter().any(|net| net.contains(ip))
+            || (!self.allow.is_empty() && !self.allow.iter().any(|net| net.contains(ip)))
+            || self.blocks.contains(ip);
+        if denied {
+            return Err(RefusalReason::Blocked);
+        }
+        let mut open = None;
+        if !self.exempt.iter().any(|net| net.contains(ip)) {
+            let now = Instant::now();
+            if !self.rate.try_add(ip, now, 1) {
+                return Err(RefusalReason::RateLimited);
+            }
+            if !self.open.try_add(ip, now, 1) {
+                return Err(RefusalReason::TooManyConnections);
+            }
+            open = Some(OpenConnection {
+                limiter: self.open.clone(),
+                ip,
+            });
+        }
+        let mut memory = self
+            .budget
+            .reservation(MemoryClass::Read, self.budget.limit());
+        if !memory.reserve_to(self.connection_base) {
+            return Err(RefusalReason::MemoryBudget);
+        }
+        Ok(Admission { open, memory })
     }
 }
 
@@ -84,37 +126,13 @@ pub(super) async fn serve(
     };
     let ip = remote.ip();
 
-    // Listes statiques
-    let denied = acceptance.deny.iter().any(|net| net.contains(ip))
-        || (!acceptance.allow.is_empty() && !acceptance.allow.iter().any(|net| net.contains(ip)))
-        || acceptance.blocks.contains(ip);
-    if denied {
-        return refuse(&listener, stream, ip, RefusalReason::Blocked).await;
-    }
-
-    // Limites par réseau
-    let mut _open = None;
-    if !acceptance.exempt.iter().any(|net| net.contains(ip)) {
-        let now = Instant::now();
-        if !acceptance.rate.try_add(ip, now, 1) {
-            return refuse(&listener, stream, ip, RefusalReason::RateLimited).await;
-        }
-        if !acceptance.open.try_add(ip, now, 1) {
-            return refuse(&listener, stream, ip, RefusalReason::TooManyConnections).await;
-        }
-        _open = Some(OpenConnection {
-            limiter: acceptance.open.clone(),
-            ip,
-        });
-    }
-
-    // Budget mémoire : base de la connexion
-    let mut memory = acceptance
-        .budget
-        .reservation(MemoryClass::Read, acceptance.budget.limit());
-    if !memory.reserve_to(acceptance.connection_base) {
-        return refuse(&listener, stream, ip, RefusalReason::MemoryBudget).await;
-    }
+    let Admission {
+        open: _open,
+        memory,
+    } = match acceptance.admit(ip) {
+        Ok(admission) => admission,
+        Err(reason) => return refuse(&listener, stream, ip, reason).await,
+    };
 
     let mut timed = TimeoutStream::new(stream);
     timed.set_write_timeout(Some(WRITE_STALL));

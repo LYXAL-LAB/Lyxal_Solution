@@ -357,6 +357,13 @@ fn addresses_are_compared_decoded_and_written_one_way() {
     assert!(ResourcePath::parse(&"/a".repeat(16)).is_ok());
     assert!(ResourcePath::parse(&"/a".repeat(17)).is_err());
     assert!(ResourcePath::parse(&format!("/{}", "a".repeat(4096))).is_err());
+    let written = ResourcePath::collection(["dav", "org", "é b"]).unwrap();
+    assert_eq!(written.to_string(), "/dav/org/%C3%A9%20b/");
+    assert_eq!(ResourcePath::parse(&written.to_string()), Ok(written));
+    for segment in ["", ".", "..", "a/b", "a\n"] {
+        assert_eq!(ResourcePath::collection(["dav", segment]), None);
+    }
+    assert_eq!(ResourcePath::collection(["a"; 17]), None);
     let resolve = |text| ResourcePath::resolve(text, "dav.example.org:443");
     assert_eq!(resolve("https://dav.example.org").unwrap().to_string(), "/");
     assert_eq!(resolve(" /a\n").unwrap().to_string(), "/a");

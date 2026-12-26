@@ -215,7 +215,7 @@ async fn smtp_starttls_is_negotiated_and_the_message_is_marked_tls() {
         &config,
         &client.clone().into(),
         lyxal_groupware::net::bind::bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         certificates_loaded,
     )
     .await
