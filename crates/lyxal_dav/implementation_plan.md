@@ -4,7 +4,7 @@ Suite du plan d'ensemble validé
 ([`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md), §2, §3.1, §4, §8 à §12,
 décisions AG). Ce document le précise. **Ce qui s'en écarte est au §11 : HF1 à HF12, l'emplacement de la
 connexion commune (§4.2) et le commit à part dans `lyxal_auth` sont validés par le CTO (délégation du
-2026-12-26)**, comme HF13 à HF19 (§11.1) ; les décisions prises pendant 15c, au §11.2, sont à valider.
+2026-12-26)**, comme HF13 à HF19 (§11.1) ; les décisions prises pendant 15c, au §11.2, aussi (HF20 à HF29, 2026-12-26, délégation).
 
 | Sous-lot | Contenu | Où | État |
 | :- | :--- | :--- | :--- |
@@ -309,7 +309,7 @@ d'un principal, où il équivaut à `1`. Un agenda ne contient pas de collection
 | **HF18** | `User-Agent` (64 caractères) va au journal des connexions de la personne | elle reconnaît son appareil ; jamais au journal du serveur |
 | **HF19** | `dav.host` ne commence pas par `mta-sts.` | ce préfixe est servi par la politique MTA-STS |
 
-### 11.2. Décisions prises pendant 15c, à valider
+### 11.2. Décisions prises pendant 15c, validées par le CTO le 2026-12-26 (délégation)
 
 | N° | Décision | Raison |
 | :- | :--- | :--- |
@@ -338,4 +338,4 @@ moteur, mais l'hôte ne trouve personne ; à reprendre avec le partage (lot 17).
 * [x] Zéro dette : `mta_sts.rs` et `AccountLimits` déplacés, pas doublés ; plan supprimé à la fin du lot.
 * [x] Validation du CTO : HF1 à HF12, emplacement de la connexion commune, commit à part dans
   `lyxal_auth` (délégation, 2026-12-26).
-* [x] Validation du CTO : HF13 à HF19, le 2026-12-26 (délégation).
+* [x] Validation du CTO : HF13 à HF29, le 2026-12-26 (délégation).
