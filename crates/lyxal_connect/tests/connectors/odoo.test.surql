@@ -131,6 +131,8 @@
         AND $refused("res.partner", { parent_id: { name: "b" } }) AND $refused("sale.order", { order_line: [{ name: "b" }] })
         AND $refused("res.partner", { category_id: [1, 2] }) AND $refused("res.partner", { category_id: [["1", 1, {}]] })
         AND $refused("res.partner", { x_equipe: [[1, 7, { name: "b" }]] }) AND $refused("res.partner", { category_id: [[6, 0, [{ a: 1 }]]] })
+        AND $refused("sale.order", { order_line: [[1, 8, { order_line: [[0, 0, { name: "b" }]] }]] }) AND $refused("sale.order", { order_line: { name: "b" } })
+        AND fn::connect_op_odoo_v0_links_only("res.partner", { category_id: [[4, 2]] }) AND !fn::connect_op_odoo_v0_links_only("sale.order", { order_line: [[2, 9, 0]] })
         AND fn::connect_op_odoo_v0_writable("res.partner", { name: "a" }) AND !fn::connect_op_odoo_v0_writable("res.partner", { user_ids: [[4, 7]] })
         AND fn::connect_op_odoo_v0_write_request({ input: { model: "res.partner" }, config: {} }, "write", { ids: [1] }, [{ user_ids: [[4, 7]] }]).path[3] IS NONE;
 };

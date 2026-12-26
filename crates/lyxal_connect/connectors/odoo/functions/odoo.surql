@@ -49,8 +49,22 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_allowed($names: array) -> bool 
     RETURN array::all($names, |$name| !type::is_string($name) OR !fn::validation_regex($name, "(?i)(?:token|passw|secret|api_?key|private_key|certificate|signup_url|access_url|(?:^|\\.)pin$)").valid);
 } COMMENT "Odoo : vrai si aucun nom de champ ($names, chemins à points compris) ne désigne un secret (jeton, mot de passe, clé, certificat, lien de portail ou d'inscription, code d'une personne)" PERMISSIONS FULL;
 
+DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_links_only($model: string, $values: object) -> bool {
+    -- Liens (many2many, sources d'Odoo 19), et champs ajoutés par l'entreprise (x_…) ; user_ids : une
+    -- tâche seulement, un contact y porte ses utilisateurs
+    LET $links = ["alarm_ids", "categ_ids", "category_id", "depend_on_ids", "lot_ids", "lot_producing_ids", "partner_ids", "product_tag_ids", "project_ids", "route_ids", "supplier_taxes_id", "tag_ids", "tax_ids", "taxes_id", "type_ids", "uom_ids"];
+    RETURN fn::connect_op_odoo_v0_allowed(object::keys($values)) AND array::all(object::entries($values), |$entry| {
+        LET $name = $entry[0];
+        LET $given = $entry[1];
+        IF !type::is_array($given) { RETURN !type::is_object($given); };
+        -- 3 délier, 4 lier, 5 vider, 6 remplacer : identifiants seulement
+        RETURN ($name IN $links OR string::starts_with($name, "x_") OR ($name = "user_ids" AND $model = "project.task"))
+            AND array::all($given, |$command| type::is_array($command) AND $command[0] IN [3, 4, 5, 6] AND array::all(array::flatten($command), |$id| type::is_int($id) OR type::is_bool($id)));
+    });
+} COMMENT "Odoo : vrai si les valeurs à écrire sur une fiche de $model ne portent aucun champ à secret et que ses champs à plusieurs fiches ne font que lier ou délier, par des liens connus" PERMISSIONS FULL;
+
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_writable($model: string, $values: object) -> bool {
-    -- Lignes : champ (one2many) et modèle lié, lui-même admis (sources d'Odoo 19)
+    -- Lignes : champ (one2many) et modèle lié, lui-même admis et sans lignes (sources d'Odoo 19)
     LET $lines = {
         "account.move": { invoice_line_ids: "account.move.line", line_ids: "account.move.line" },
         "mrp.production": { move_raw_ids: "stock.move" },
@@ -58,24 +72,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_writable($model: string, $value
         "sale.order": { order_line: "sale.order.line" },
         "stock.picking": { move_ids: "stock.move" }
     }[$model] ?? {};
-    -- Liens (many2many), et champs ajoutés par l'entreprise (x_…) ; user_ids : une tâche seulement,
-    -- un contact y porte ses utilisateurs
-    LET $links = ["alarm_ids", "categ_ids", "category_id", "depend_on_ids", "lot_ids", "lot_producing_ids", "partner_ids", "product_tag_ids", "project_ids", "route_ids", "supplier_taxes_id", "tag_ids", "tax_ids", "taxes_id", "type_ids", "uom_ids"];
-    RETURN fn::connect_op_odoo_v0_allowed(object::keys($values)) AND array::all(object::entries($values), |$entry| {
-        LET $name = $entry[0];
-        LET $given = $entry[1];
-        IF !type::is_array($given) { RETURN !type::is_object($given); };
-        LET $line = $lines[$name];
-        LET $linked = $line IS NOT NONE OR $name IN $links OR string::starts_with($name, "x_") OR ($name = "user_ids" AND $model = "project.task");
-        RETURN $linked AND array::all($given, |$command| {
+    LET $names = object::keys($lines);
+    RETURN fn::connect_op_odoo_v0_links_only($model, object::from_entries(array::filter(object::entries($values), |$e| $e[0] NOT IN $names)))
+        AND array::all(array::filter(object::entries($values), |$e| $e[0] IN $names), |$e| type::is_array($e[1]) AND array::all($e[1], |$command| {
             IF !type::is_array($command) { RETURN false; };
-            -- 0 créer, 1 modifier : valeurs contrôlées à leur tour
-            IF $command[0] IN [0, 1] { RETURN $line IS NOT NONE AND array::len($command) = 3 AND type::is_object($command[2]) AND fn::connect_op_odoo_v0_writable($line, $command[2]); };
-            -- 2 supprimer ; 3 délier, 4 lier, 5 vider, 6 remplacer : identifiants seulement
-            RETURN ($command[0] IN [3, 4, 5, 6] OR ($command[0] = 2 AND $line IS NOT NONE)) AND array::all(array::flatten($command), |$id| type::is_int($id) OR type::is_bool($id));
-        });
-    });
-} COMMENT "Odoo : vrai si les valeurs à écrire sur une fiche de $model ne portent aucun champ à secret et ne touchent que cette fiche, ses lignes (créées, modifiées, retirées) et ses liens connus ; toute autre commande sur une fiche liée est refusée" PERMISSIONS FULL;
+            -- 0 créer, 1 modifier : valeurs de la ligne contrôlées ; 2 à 6 : identifiants seulement
+            IF $command[0] IN [0, 1] { RETURN array::len($command) = 3 AND type::is_object($command[2]) AND fn::connect_op_odoo_v0_links_only($lines[$e[0]], $command[2]); };
+            RETURN $command[0] IN [2, 3, 4, 5, 6] AND array::all(array::flatten($command), |$id| type::is_int($id) OR type::is_bool($id));
+        }));
+} COMMENT "Odoo : vrai si les valeurs à écrire sur une fiche de $model ne touchent que cette fiche, ses lignes (créées, modifiées, retirées) et ses liens connus, sans champ à secret ; toute autre commande sur une fiche liée est refusée" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_odoo_v0_write_request($p: object, $method: string, $body: object, $records: array) -> object {
     LET $request = fn::connect_op_odoo_v0_records_request($p, $method, $body, []);
