@@ -5167,6 +5167,10 @@ Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P2 », « D�
 d'erreur, aucun moyen d'authentification, aucune dépendance nouveaux ; `lyxal_core` et `lyxal_crypto`
 inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
 
+**Pour reprendre.** Fait : les six connecteurs, leurs essais, les documents et les contrôles de la CI. Reste :
+validation par le CTO des décisions ci-dessous, essai `connectors_are_hosted_and_served_through_http` de
+`apps/lyxal-server` (liste mise à jour, essai non lancé), essais réels. Le lot P3 n'est pas commencé.
+
 Bilan : `salesforce` (35 opérations), `aircall` (131), `crisp` (117), `nocrm` (72), `folk` (90) et `close` (259),
 un cas enregistré par opération au moins. Catalogue : 142 connecteurs dont 8 d'essai, 21 376 opérations
 déclarées.
