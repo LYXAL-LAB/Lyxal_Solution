@@ -310,4 +310,4 @@ client qui ne répond plus du tout.
 * [x] Zéro dette : `mta_sts.rs` et `AccountLimits` déplacés, pas doublés ; plan supprimé à la fin du lot.
 * [x] Validation du CTO : HF1 à HF12, emplacement de la connexion commune, commit à part dans
   `lyxal_auth` (délégation, 2026-12-26).
-* [ ] Validation du CTO : HF13 à HF19.
+* [x] Validation du CTO : HF13 à HF19, le 2026-12-26 (délégation).
