@@ -574,8 +574,9 @@ fn an_invisible_resource_answers_exactly_like_an_absent_one() {
     };
     let empty = |_: &str| String::new();
     let event = |_: &str| EVENT.to_string();
+    type Pairs<'p> = &'p [(&'p str, &'p str)];
     type Body<'b> = &'b dyn Fn(&str) -> String;
-    let direct: &[(&str, &[(&str, &str)], Body)] = &[
+    let direct: &[(&str, Pairs, Body)] = &[
         ("PROPFIND", &[("Depth", "0")], &find),
         ("PROPFIND", &[("Depth", "1")], &empty),
         ("PROPFIND", &[], &empty),

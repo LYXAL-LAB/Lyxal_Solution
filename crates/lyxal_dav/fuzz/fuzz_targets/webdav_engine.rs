@@ -44,6 +44,8 @@ fuzz_target!(|data: &[u8]| {
     store.add("/dav/alpha/cache/", hidden);
     store.add_object("/dav/alpha/cache/tresor.ics", "SECRET\n");
     let store = Arc::new(store);
+    // Une requête peut avoir écrit le mot elle-même
+    let written = data.windows(6).any(|word| word == b"SECRET");
     for request in data.split(|byte| *byte == b'\n').take(8) {
         let [method, path, destination, depth, rest @ ..] = request else {
             continue;
@@ -71,7 +73,7 @@ fuzz_target!(|data: &[u8]| {
         let path = pick(&PATHS, *path);
         let reply = try_send(&store, method, path, &headers, &body, budget).unwrap();
         assert!((200..600).contains(&reply.status));
-        assert!(body.contains("SECRET") || !reply.body.contains("SECRET"));
+        assert!(written || !reply.body.contains("SECRET"));
         if method != "GET" && !reply.body.is_empty() {
             let mut limits = XmlLimits::default();
             limits.max_input_bytes = usize::MAX;

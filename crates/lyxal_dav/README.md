@@ -242,6 +242,9 @@ de trois passages)
 | Pires documents XML : lus ; gardés en arbre | 13 ms ; 23 ms | — |
 | `PROPFIND` de 35 propriétés lu | 17 µs | — |
 | `207` de 5 000 ressources écrit, deux propriétés chacune | 8 ms | — |
+| Collection de 10 000 objets : `PROPFIND` ; `sync-collection` (3,8 et 1,9 Mio) | 0,12 s ; 0,86 s, magasin d'essai compris | — |
+| Même collection, lecture groupée de 5 000 objets de 1 Kio (6,2 Mio) | 55 ms | — |
+| Mémoire réservée par chacune de ces réponses ; plus long morceau | 1,6 Mio ; 65 Kio | jamais la réponse entière |
 | Pire requête `PROPPATCH` trouvée | 22 ms, 13 Mio | 20 Mio |
 | Mémoire d'un arbre d'agenda ou de `REPORT` | 6 à 9 fois le texte | 10 fois |
 | Mémoire d'un arbre XML hostile | 43 fois, 13 Mio au plus | 10 fois, **non tenu** |
