@@ -5,7 +5,7 @@
 use super::{
     cursor::horizon_start,
     moment::{Context, Length, Moment, ZonedMoment},
-    series::{self, Event, Key, Master, Override, Series},
+    series::{self, whole, Edge, Event, Key, Master, Override, Series},
     starts::{contains, RuleStarts},
 };
 use crate::{
@@ -144,12 +144,21 @@ struct Found {
 
 /// Recherche en cours.
 struct Search {
-    from: i64,
-    to: i64,
+    /// Début ; la plus petite valeur s'il n'y en a pas.
+    from: Edge,
+    to: Edge,
     limit: usize,
     found: Vec<Found>,
     complete: bool,
     series: usize,
+    /// La fenêtre finit avant de commencer.
+    empty: bool,
+}
+
+/// Bord d'une fenêtre. `jiff` compte la fraction vers zéro : négative avant 1970.
+fn edge(at: Timestamp) -> Edge {
+    let fraction = at.subsec_nanosecond();
+    (at.as_second() - i64::from(fraction < 0), fraction != 0)
 }
 
 /// Décalage et durée qui s'appliquent à partir d'une date d'origine (`RANGE=THISANDFUTURE`).
@@ -168,19 +177,19 @@ struct Range {
 impl Search {
     fn new(window: &Window, limit: usize) -> Self {
         Self {
-            from: window.start.map_or(i64::MIN, Timestamp::as_second),
-            // Une fin au milieu d'une seconde inclut cette seconde.
-            to: window.end.as_second() + i64::from(window.end.subsec_nanosecond() > 0),
+            from: window.start.map_or(whole(i64::MIN), edge),
+            to: edge(window.end),
             limit,
             found: Vec::new(),
             complete: true,
             series: 0,
+            empty: window.start.is_some_and(|start| start >= window.end),
         }
     }
 
     /// Ajoute les occurrences d'une série ; s'arrête à la limite.
     fn series(&mut self, context: &mut Context<'_, '_>, series: &Series<'_>) {
-        if self.from >= self.to {
+        if self.empty {
             return;
         }
         self.series += 1;
@@ -293,7 +302,7 @@ impl Search {
                     .event
                     .length
                     .reach()
-                    .saturating_add(variant.shift.abs())
+                    .saturating_add(variant.shift.saturating_abs())
             })
             .chain(
                 master
@@ -305,12 +314,12 @@ impl Search {
             .saturating_add(2 * DAY);
         let zone = context.effective(&master.event.start.zone);
         Range {
-            lower: if self.from == i64::MIN {
+            lower: if self.from.0 == i64::MIN {
                 horizon_start()
             } else {
-                zone.local(self.from).saturating_sub(reach)
+                zone.local(self.from.0).saturating_sub(reach)
             },
-            upper: zone.local(self.to).saturating_add(reach),
+            upper: zone.local(self.to.0).saturating_add(reach),
         }
     }
 
@@ -465,7 +474,7 @@ impl Search {
     fn undated(&self, context: &mut Context<'_, '_>, component: &Component) -> Overlap {
         let from_bool = |found| if found { Overlap::Yes } else { Overlap::No };
         let instant = |name| match component.entry(&name)?.values().first()? {
-            Value::DateTime(value) => Some(crate::civil::seconds(value.local)),
+            Value::DateTime(value) => Some(whole(crate::civil::seconds(value.local))),
             _ => None,
         };
         match component.kind() {
@@ -505,7 +514,8 @@ impl Search {
                                 (start.local, end.at)
                             }
                         };
-                        found |= self.from < end && self.to > crate::civil::seconds(start);
+                        found |=
+                            self.from < whole(end) && self.to > whole(crate::civil::seconds(start));
                     }
                 }
                 from_bool(found)

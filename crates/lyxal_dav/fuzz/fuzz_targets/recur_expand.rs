@@ -27,10 +27,14 @@ fuzz_target!(|data: &[u8]| {
     let names = ["UTC", "Europe/Paris", "America/St_Johns", "Pacific/Apia"];
     let default = Zone::iana(names[usize::from(zone % 4)]).expect("fuseau connu");
     let zones = ZoneResolver::for_calendar(&calendar, &default);
+    // Un bord peut tomber au milieu d'une seconde.
+    let instant = |seconds: i64, half: bool| {
+        Timestamp::new(seconds, if half { 500_000_000 } else { 0 }).expect("date permise")
+    };
     let start = (i64::from(*year) - 70) * 31_556_952 + i64::from(*day) * 86_400;
     let window = Window {
-        start: (year % 8 != 0).then(|| Timestamp::from_second(start).expect("date permise")),
-        end: Timestamp::from_second(start + i64::from(*length) * 90_000).expect("date permise"),
+        start: (year % 8 != 0).then(|| instant(start, zone & 4 != 0)),
+        end: instant(start + i64::from(*length) * 90_000, zone & 8 != 0),
     };
 
     let mut budget = Budget::new(200_000, OCCURRENCES);
@@ -69,6 +73,16 @@ fuzz_target!(|data: &[u8]| {
     });
     if events_only && found.complete && answer != Overlap::Unknown {
         assert_eq!(answer == Overlap::Yes, !found.occurrences.is_empty());
+    }
+
+    for occurrence in &found.occurrences {
+        let kind = calendar.component(occurrence.component).map(|c| c.kind());
+        if kind == Some(&ComponentKind::VEvent) {
+            let (first, last) = (occurrence.start.timestamp, occurrence.end.timestamp);
+            assert!(first < window.end, "après la fenêtre");
+            let touches = |start| last > start || (first == last && first >= start);
+            assert!(window.start.is_none_or(touches), "avant la fenêtre");
+        }
     }
 
     let alarms = expand_alarms(
