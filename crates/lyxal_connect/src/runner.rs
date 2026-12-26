@@ -64,6 +64,8 @@ pub const RESPONSE_CODES: &[&str] = &[
     "CONNECT_SCOPE_MISSING",
     "CONNECT_RESPONSE_INVALID",
     "CONNECT_INPUT_INVALID",
+    // Liste trop longue pour être lue en entier (« qui suis-je » de SumUp)
+    "CONNECT_RESPONSE_TOO_LARGE",
     // Curseur d'un déclencheur par interrogation refusé par le fournisseur
     "CONNECT_POLL_CURSOR_INVALID",
 ];

@@ -12,7 +12,7 @@
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
     RETURN $pkg.header.id = "data_fair" AND $pkg.header.version = "0.1.0"
         AND $pkg.header.destination = "user_chosen" AND !$pkg.header.base_url AND !$pkg.header.hosts
-        AND $pkg.header.auth == [{ kind: "none", apply: "none" }, { kind: "api_key_header", apply: "api_key_header", header: "x-apiKey" }]
+        AND $pkg.header.auth == [{ kind: "none", apply: "none" }, { kind: "api_key_header", apply: "api_key_header", header: "x-apikey" }]
         AND $pkg.header.test.operation = "catalog_dataset_list" AND !$pkg.header.whoami
         AND array::len($pkg.operations) = 17
         AND array::all($pkg.operations, |$o| $o.effect = "read" AND array::slice($o.http.path, 0, 3) == ["data-fair", "api", "v1"])

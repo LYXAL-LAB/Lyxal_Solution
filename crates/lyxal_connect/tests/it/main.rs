@@ -21,6 +21,7 @@ mod session;
 mod signed;
 mod store;
 mod support;
+mod typed_address;
 mod usage;
 mod webhook;
 mod webhook_forms;

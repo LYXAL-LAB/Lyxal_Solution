@@ -442,7 +442,7 @@ async fn an_authorization_names_its_external_account() {
                 json!({ "items": [
                     access("MESSAI", "Compte d'essai", "2026-12-01T09:00:00Z"),
                     access("MK10CL2A", "Atelier", "2023-01-20T15:16:17Z"),
-                ] }),
+                ], "total_count": 2 }),
             )),
             ("MK10CL2A", "Atelier (+1)"),
         ),

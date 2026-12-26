@@ -14,7 +14,7 @@
     LET $line = { qty: 2, subprice: 12.5, tva_tx: 20 };
     LET $check = |$input: object| fn::connect_input_check($input, ($op("order_create")).input).valid;
     RETURN $pkg.header.id = "dolibarr" AND $pkg.header.destination = "user_chosen" AND $pkg.header.base_url IS NONE
-        AND $pkg.header.auth == [{ kind: "api_key_header", header: "DOLAPIKEY", apply: "api_key_header" }]
+        AND $pkg.header.auth == [{ kind: "api_key_header", header: "dolapikey", apply: "api_key_header" }]
         AND array::all(["invoice_get", "invoice_validate", "order_get", "record_list"], |$id| ($op($id)).output.redact CONTAINS "online_payment_url")
         AND ($op("ticket_get")).output.redact CONTAINS "track_id"
         AND "users" NOT IN ($op("record_list")).input.fields.resource.pipeline[0].options.allowed
