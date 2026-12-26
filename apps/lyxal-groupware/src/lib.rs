@@ -13,6 +13,7 @@
 
 pub mod bootstrap;
 pub mod config;
+pub mod dav;
 pub mod error;
 pub mod http;
 pub mod login;

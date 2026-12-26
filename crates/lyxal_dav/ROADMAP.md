@@ -9,8 +9,8 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte ; limite de 20 Mio de mémoire par requête XML | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1 et 3, réalisés |
-| 16 — CalDAV | Rapports CalDAV, propriétés Apple, restitution à l'octet près | Stalwart `dav/calendar` | lot 15 |
+| 15 — Socle WebDAV (15a et 15b réalisés, plan : [`implementation_plan.md`](implementation_plan.md)) | 15c : moteur commun (propriétés, principals, droits, synchronisation par jeton) ; 15d : découverte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1 et 3, réalisés |
+| 16 — CalDAV | Rapports et filtres CalDAV, `MKCALENDAR`, propriétés Apple, restitution à l'octet près | Stalwart `dav/calendar` | lot 15 |
 | 17 — Tâches, partage, disponibilités | Droits complets, délégation, `free-busy-query` | idem ; RustiCal | lot 16 |
 | 19 — CardDAV | Rapports CardDAV | Stalwart `dav/card` ; RustiCal `carddav` | lot 15 |
 | 21 — Durcissement et conformité | Fuzzing d'une heure par cible, suites de conformité (CalDAVTester, `caldav-server-tester`, litmus en outils externes) | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |

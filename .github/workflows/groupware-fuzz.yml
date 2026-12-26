@@ -1,0 +1,65 @@
+# Fuzzing des lecteurs de formats du courrier et des agendas (lyxal_mail_proto, lyxal_dav) : ils
+# lisent des octets venus d'Internet ou d'un téléphone. Campagne courte sur toute PR qui modifie un
+# de ces crates, campagne longue chaque semaine ou à la demande. Outillage épinglé dans
+# scripts/ci/groupware_fuzz.sh.
+name: Fuzzing courrier et agendas
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "crates/lyxal_dav/**"
+      - "crates/lyxal_mail_proto/**"
+      - "scripts/ci/groupware_fuzz.sh"
+      - ".github/workflows/groupware-fuzz.yml"
+  schedule:
+    - cron: "41 2 * * 3"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Durée par cible, en secondes"
+        required: false
+        default: "600"
+
+concurrency:
+  group: groupware-fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fuzz:
+    name: Fuzzing (${{ matrix.crate }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [lyxal_dav, lyxal_mail_proto]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Installer Rust (version de rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: fuzz-${{ matrix.crate }}
+          workspaces: crates/${{ matrix.crate }}/fuzz
+          cache-bin: true
+      - name: Campagne (30 s par cible sur une PR, 600 s sinon)
+        env:
+          DUREE: ${{ github.event_name == 'pull_request' && '30' || inputs.seconds || '600' }}
+        run: scripts/ci/groupware_fuzz.sh "${{ matrix.crate }}" "$DUREE"
+      - name: Journaux et entrées fautives
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ matrix.crate }}-${{ github.run_id }}
+          path: |
+            crates/${{ matrix.crate }}/fuzz/target/campaigns/
+            crates/${{ matrix.crate }}/fuzz/artifacts/
+          if-no-files-found: warn
+          retention-days: 30

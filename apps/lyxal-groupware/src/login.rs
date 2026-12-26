@@ -1,27 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Mots de passe d'application des protocoles du courrier (plans du lot 6, §8, et du lot 8,
-//! §5.2 ; décisions E14, E30, I6, I7) : l'hôte construit **un** service des mots de passe
-//! d'application de `lyxal_auth` (`AppPasswordService`, sur sa session système et la **clé
-//! applicative** partagée avec `lyxal-server`, lue de `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY`
-//! seulement), remis au dépôt authentifié (`submission`), à IMAP (`imap`), à POP3 (`pop3`) et à
-//! ManageSieve (`managesieve`) par le contrat commun `lyxal_mail::login`.
+//! Mots de passe d'application, communs à tous les protocoles de l'hôte (plans du lot 6, §8, et
+//! du lot 8, §5.2, de `lyxal_mail` ; plan du lot 15 de `lyxal_dav`, §4.2 ; décisions E14, E30,
+//! I6, I7) : l'hôte construit **un** service des mots de passe d'application de `lyxal_auth`
+//! (`AppPasswordService`, sur sa session système et la **clé applicative** partagée avec
+//! `lyxal-server`, lue de `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY` seulement).
 //!
-//! Une connexion réussie ouvre un client SurrealDB **au nom de l'utilisateur** : clone de la
-//! connexion fixe de la session système, authentifié par le jeton d'accès rendu (accès
+//! [`AppLogins`] vérifie un mot de passe et rend une [`UserSession`]. Le courrier (dépôt, IMAP,
+//! POP3, ManageSieve) le reçoit par le contrat `lyxal_mail::login`, dont l'authentificateur
+//! n'est qu'une enveloppe ; DAV l'appelle directement, sans rien connaître du courrier.
+//!
+//! Une session ouvre un client SurrealDB **au nom de l'utilisateur** : clone de la connexion fixe
+//! de la session système, authentifié par le jeton d'accès rendu (accès
 //! `lyxal_auth_<emplacement>`), comme les routes de `lyxal-server` ; le pool reste à la session
-//! système. Les fonctions du courrier s'y exécutent sous les droits de l'utilisateur, recalculés
+//! système. Les fonctions des modules s'y exécutent sous les droits de l'utilisateur, recalculés
 //! par la base ; le jeton est renouvelé (`AppPasswordService::renew`) avant son expiration, et
-//! la permission du protocole est contrôlée de nouveau à chaque renouvellement. Le protocole de
-//! la session est contrôlé par `lyxal_auth` contre ceux choisis à la création du mot de passe
+//! les permissions du protocole sont contrôlées de nouveau à chaque renouvellement. Le protocole
+//! de la session est contrôlé par `lyxal_auth` contre ceux choisis à la création du mot de passe
 //! (`AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED`) ; ce refus, comme celui d'un mot de passe qui n'a
 //! plus aucun droit (`AUTH_APP_PASSWORD_NO_PERMISSION`), devient `LoginRefusal::Forbidden` :
-//! même réponse qu'un mauvais mot de passe pour le client, mesure `auth_forbidden` à part.
+//! même réponse qu'un mauvais mot de passe pour le client, mesure à part.
 
 use crate::config::{GroupwareConfig, ENV_PREFIX};
 use crate::error::GroupwareError;
 use async_trait::async_trait;
-use lyxal_auth::models::ClientInfo;
+use lyxal_auth::models::{ClientInfo, SessionIssued};
 use lyxal_auth::{
     AppPasswordAttempt, AppPasswordLogin, AppPasswordService, AppProtocol, AuthError, AuthStore,
     SigningKeyService,
@@ -33,7 +36,7 @@ use lyxal_mail::login::{
 };
 use lyxal_mail::net::MailProtocol;
 use lyxal_mail::MailStore;
-use lyxal_surreal::LyxalSurrealCall;
+use lyxal_surreal::SurrealPool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use surrealdb::engine::any::Any;
@@ -44,16 +47,26 @@ const RENEW_MARGIN: Duration = Duration::from_secs(60);
 
 type Service = AppPasswordService<StaticKeyResolver>;
 
-/// Authentificateur du nœud si une écoute `submission`, `imap`, `pop3` ou `managesieve` est
-/// déclarée ; démarrage refusé sans la clé applicative (`GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6).
-pub fn authenticator(
+/// Vérification des mots de passe d'application du nœud, commune à ses protocoles.
+#[derive(Clone)]
+pub struct AppLogins {
+    service: Arc<Service>,
+    /// Connexion fixe de la session système, clonée pour chaque utilisateur.
+    connection: Surreal<Any>,
+}
+
+/// Vérification du nœud si une écoute `submission`, `imap`, `pop3` ou `managesieve` est déclarée
+/// ou si `[dav]` est actif ; démarrage refusé sans la clé applicative
+/// (`GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6).
+pub fn app_logins(
     config: &GroupwareConfig,
     database: &Database,
-) -> Result<Option<Arc<dyn MailAuthenticator>>, GroupwareError> {
+) -> Result<Option<AppLogins>, GroupwareError> {
     if !config.has_submission_listener()
         && !config.has_imap_listener()
         && !config.has_pop3_listener()
         && !config.has_managesieve_listener()
+        && !config.dav.enabled
     {
         return Ok(None);
     }
@@ -68,20 +81,109 @@ pub fn authenticator(
         config.database.database.clone(),
     ));
     tracing::info!(
-        "mots de passe d'application vérifiés par lyxal_auth (dépôt, IMAP, POP3, ManageSieve)"
+        "mots de passe d'application vérifiés par lyxal_auth (dépôt, IMAP, POP3, ManageSieve, DAV)"
     );
-    Ok(Some(Arc::new(GroupwareAuthenticator {
+    Ok(Some(AppLogins {
         service,
         connection: database.fixed().clone(),
-    })))
+    }))
 }
 
-/// Vérification des mots de passe d'application par `lyxal_auth`.
-struct GroupwareAuthenticator {
-    service: Arc<Service>,
-    /// Connexion fixe de la session système, clonée pour chaque utilisateur.
-    connection: Surreal<Any>,
+impl AppLogins {
+    /// Vérifie `attempt` ; la session doit porter **au moins une** des permissions
+    /// `permissions`.
+    ///
+    /// Un conflit de transaction (connexions simultanées d'un même mot de passe : Thunderbird en
+    /// ouvre plusieurs) est rejoué par le store de `lyxal_auth` à chaque appel
+    /// (`lyxal_surreal::ConflictReplay`).
+    pub async fn open(
+        &self,
+        attempt: AppPasswordAttempt,
+        permissions: &[&'static str],
+    ) -> Result<UserSession, LoginRefusal> {
+        let login = self.service.authenticate(attempt).await.map_err(|error| {
+            refused(
+                &error,
+                "vérification d'un mot de passe d'application en échec",
+            )
+        })?;
+        if !permitted(&login, permissions) {
+            return Err(LoginRefusal::Forbidden);
+        }
+        Ok(UserSession {
+            service: self.service.clone(),
+            connection: self.connection.clone(),
+            login,
+            permissions: permissions.to_vec(),
+            opened: None,
+        })
+    }
 }
+
+/// Session d'un utilisateur : jeton d'accès, et client SurrealDB à son nom, ouvert au premier
+/// usage.
+pub struct UserSession {
+    service: Arc<Service>,
+    connection: Surreal<Any>,
+    login: AppPasswordLogin,
+    /// Permissions du protocole, contrôlées de nouveau à chaque renouvellement.
+    permissions: Vec<&'static str>,
+    opened: Option<Opened>,
+}
+
+/// Client authentifié par le jeton de l'utilisateur, et quand renouveler ce jeton.
+struct Opened {
+    client: SurrealPool,
+    renew_at: Instant,
+}
+
+impl UserSession {
+    /// Identité, organisation et permissions de la session.
+    pub fn session(&self) -> &SessionIssued {
+        &self.login.session
+    }
+
+    /// Client SurrealDB au nom de l'utilisateur, jeton renouvelé avant son expiration. Un
+    /// renouvellement en échec sera refait au prochain appel.
+    pub async fn client(&mut self) -> Result<SurrealPool, LoginRefusal> {
+        let client = match &self.opened {
+            Some(opened) if Instant::now() < opened.renew_at => return Ok(opened.client.clone()),
+            Some(opened) => {
+                self.login = self.service.renew(&self.login).await.map_err(|error| {
+                    refused(&error, "renouvellement du jeton d'une session en échec")
+                })?;
+                if !permitted(&self.login, &self.permissions) {
+                    return Err(LoginRefusal::Forbidden);
+                }
+                opened.client.clone()
+            }
+            // Session à part, clonée de la connexion fixe : le pool reste à la session système
+            None => SurrealPool::from(self.connection.clone()),
+        };
+        client
+            .fixed()
+            .authenticate(self.login.access_token.expose_secret().to_string())
+            .await
+            .map_err(|error| {
+                tracing::warn!(error = %error, "session SurrealDB de l'utilisateur refusée");
+                LoginRefusal::Unavailable
+            })?;
+        let valid_for = Duration::from_secs(u64::try_from(self.login.expires_in).unwrap_or(0));
+        self.opened = Some(Opened {
+            client: client.clone(),
+            renew_at: Instant::now() + valid_for.saturating_sub(RENEW_MARGIN),
+        });
+        Ok(client)
+    }
+}
+
+/// Authentificateur des protocoles du courrier.
+pub fn mail_authenticator(logins: &AppLogins) -> Arc<dyn MailAuthenticator> {
+    Arc::new(GroupwareAuthenticator(logins.clone()))
+}
+
+/// Mots de passe d'application remis au courrier par le contrat `lyxal_mail::login`.
+struct GroupwareAuthenticator(AppLogins);
 
 /// Protocole de `lyxal_auth` d'une session : contrôlé contre ceux du mot de passe, noté au
 /// journal des connexions.
@@ -120,13 +222,22 @@ fn refusal(error: &AuthError) -> LoginRefusal {
     }
 }
 
-/// Vrai si la session porte la permission exigée par le protocole.
-fn permitted(login: &AppPasswordLogin, permission: &str) -> bool {
+/// Refus traduit ; une panne est écrite au journal.
+fn refused(error: &AuthError, failure: &'static str) -> LoginRefusal {
+    let refused = refusal(error);
+    if refused == LoginRefusal::Unavailable {
+        tracing::warn!(code = %error.code(), "{failure}");
+    }
+    refused
+}
+
+/// Vrai si la session porte au moins une des permissions exigées par le protocole.
+fn permitted(login: &AppPasswordLogin, permissions: &[&str]) -> bool {
     login
         .session
         .permissions
         .iter()
-        .any(|granted| granted == permission)
+        .any(|granted| permissions.contains(&granted.as_str()))
 }
 
 #[async_trait]
@@ -141,94 +252,36 @@ impl MailAuthenticator for GroupwareAuthenticator {
         // Un mot de passe d'application est en ASCII : autre chose ne peut pas correspondre
         let text = std::str::from_utf8(attempt.credentials.password())
             .map_err(|_| LoginRefusal::Invalid)?;
-        // Mot de passe trop long : refusé avant tout essai. Un conflit de transaction (connexions
-        // simultanées d'un même mot de passe d'application : Thunderbird en ouvre plusieurs) est
-        // rejoué par le store de lyxal_auth à chaque appel (lyxal_surreal::ConflictReplay)
+        // Mot de passe trop long : refusé avant tout essai
         let password = SecretString::new(text.to_string()).map_err(|_| LoginRefusal::Invalid)?;
-        let result = self
-            .service
-            .authenticate(AppPasswordAttempt {
-                username: attempt.credentials.authcid().to_string(),
-                password,
-                protocol,
-                client: ClientInfo {
-                    ip: Some(attempt.client.to_string()),
-                    user_agent: None,
+        let mut session = self
+            .0
+            .open(
+                AppPasswordAttempt {
+                    username: attempt.credentials.authcid().to_string(),
+                    password,
+                    protocol,
+                    client: ClientInfo {
+                        ip: Some(attempt.client.to_string()),
+                        user_agent: None,
+                    },
+                    client_name: attempt.client_name.clone(),
+                    secure: true,
                 },
-                client_name: attempt.client_name.clone(),
-                secure: true,
-            })
-            .await;
-        let login = match result {
-            Ok(login) => login,
-            Err(error) => {
-                let refused = refusal(&error);
-                if refused == LoginRefusal::Unavailable {
-                    tracing::warn!(code = %error.code(), "vérification d'un mot de passe d'application en échec");
-                }
-                return Err(refused);
-            }
-        };
-        if !permitted(&login, permission) {
-            return Err(LoginRefusal::Forbidden);
-        }
-        // Session à part, clonée de la connexion fixe : le pool reste à la session système
-        let mut user = GroupwareUser {
-            service: self.service.clone(),
-            store: MailStore::new(self.connection.clone()),
-            login,
-            permission,
-            renew_at: Instant::now(),
-        };
-        user.open().await?;
-        Ok(Box::new(user))
+                &[permission],
+            )
+            .await?;
+        session.client().await?;
+        Ok(Box::new(GroupwareUser(session)))
     }
 }
 
-/// Utilisateur d'une session : jeton d'accès et client SurrealDB à son nom.
-struct GroupwareUser {
-    service: Arc<Service>,
-    /// Store sur le client SurrealDB authentifié par le jeton de l'utilisateur.
-    store: MailStore,
-    login: AppPasswordLogin,
-    /// Permission du protocole de la session, contrôlée à chaque renouvellement.
-    permission: &'static str,
-    renew_at: Instant,
-}
-
-impl GroupwareUser {
-    /// Authentifie le client par le jeton courant ; note quand le renouveler.
-    async fn open(&mut self) -> Result<(), LoginRefusal> {
-        self.store
-            .surreal_client()
-            .authenticate(self.login.access_token.expose_secret().to_string())
-            .await
-            .map_err(|error| {
-                tracing::warn!(error = %error, "session SurrealDB de l'utilisateur refusée");
-                LoginRefusal::Unavailable
-            })?;
-        let valid_for = Duration::from_secs(u64::try_from(self.login.expires_in).unwrap_or(0));
-        self.renew_at = Instant::now() + valid_for.saturating_sub(RENEW_MARGIN);
-        Ok(())
-    }
-}
+/// Utilisateur d'une session de courrier.
+struct GroupwareUser(UserSession);
 
 #[async_trait]
 impl MailUser for GroupwareUser {
     async fn store(&mut self) -> Result<MailStore, LoginRefusal> {
-        if Instant::now() >= self.renew_at {
-            self.login = self.service.renew(&self.login).await.map_err(|error| {
-                let refused = refusal(&error);
-                if refused == LoginRefusal::Unavailable {
-                    tracing::warn!(code = %error.code(), "renouvellement du jeton d'une session en échec");
-                }
-                refused
-            })?;
-            if !permitted(&self.login, self.permission) {
-                return Err(LoginRefusal::Forbidden);
-            }
-            self.open().await?;
-        }
-        Ok(self.store.clone())
+        Ok(MailStore::new(self.0.client().await?))
     }
 }

@@ -43,9 +43,8 @@ use lyxal_mail_proto::sieve::Profile;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use crate::imap::AccountLimits;
 use crate::login::MailAuthenticator;
-use crate::net::{MailProtocol, Session, SessionEnd, SessionHandler};
+use crate::net::{AccountLimits, MailProtocol, Session, SessionEnd, SessionHandler};
 use session::ManageSieveSession;
 
 /// Services remis par l'hôte à ManageSieve.

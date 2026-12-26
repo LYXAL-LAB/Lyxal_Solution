@@ -173,6 +173,16 @@ impl<W: fmt::Write> XmlWriter<W> {
         }
     }
 
+    /// Éléments ouverts.
+    pub(crate) fn depth(&self) -> usize {
+        self.open.len()
+    }
+
+    /// Sortie, pour en retirer ce qui est déjà écrit.
+    pub(crate) fn output(&mut self) -> &mut W {
+        &mut self.out
+    }
+
     fn close_tag(&mut self) -> fmt::Result {
         if std::mem::take(&mut self.pending) {
             self.out.write_char('>')?;

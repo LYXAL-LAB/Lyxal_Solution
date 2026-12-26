@@ -493,10 +493,15 @@ pub struct LogGuard {
 /// avec un seul abonné inscrit, `tracing` calcule l'intérêt d'un point de journal d'après le fil
 /// qui le rencontre le premier (un autre essai, sans abonné) et le tiendrait pour muet ici.
 pub fn capture_logs() -> (Captured, LogGuard) {
+    capture_logs_at(tracing::Level::INFO)
+}
+
+/// [`capture_logs`] au niveau `level`.
+pub fn capture_logs_at(level: tracing::Level) -> (Captured, LogGuard) {
     let captured = Captured::default();
     let writer = captured.clone();
     let subscriber = tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::INFO)
+        .with_max_level(level)
         .with_ansi(false)
         .with_writer(move || writer.clone())
         .finish();

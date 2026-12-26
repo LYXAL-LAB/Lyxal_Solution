@@ -15,7 +15,8 @@
 //! * [`recur`] : occurrences et alarmes d'une fenêtre, bornes d'une série ;
 //! * [`vcard`] : cartes 2.1, 3.0 et 4.0 lues, conversion vers la 3.0 ou la 4.0 à la lecture,
 //!   projection d'un contact ;
-//! * [`xml`] : lecteur et écrivain XML bornés, sans la grammaire de WebDAV.
+//! * [`xml`] : lecteur et écrivain XML bornés ;
+//! * [`webdav`] : requêtes, en-têtes et réponses de WebDAV, lus et écrits sans rien exécuter.
 //!
 //! Trois règles tenues partout :
 //!
@@ -52,10 +53,12 @@ mod error;
 pub mod ical;
 mod limits;
 mod names;
+mod percent;
 pub mod recur;
 pub mod text;
 pub mod tz;
 pub mod vcard;
+pub mod webdav;
 pub mod xml;
 
 pub use address::Address;

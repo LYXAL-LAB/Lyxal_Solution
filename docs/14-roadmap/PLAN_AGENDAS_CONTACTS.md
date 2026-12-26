@@ -1,6 +1,8 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lot 14 réalisé, le reste à venir. Les décisions
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lot 14 et sous-lots 15a et
+15b réalisés, le reste à venir ; plan détaillé du lot 15 et écarts validés le 2026-12-26 (HF) :
+[`crates/lyxal_dav/implementation_plan.md`](../../crates/lyxal_dav/implementation_plan.md). Les décisions
 AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
 son propre plan détaillé, validé avant son code. Ce que le lot 14 donne aux suivants est dans
 [`crates/lyxal_dav/README.md`](../../crates/lyxal_dav/README.md) (« Pour les lots 15 à 19 »).
@@ -58,7 +60,7 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **14c** | vCard 2.1, 3.0 et 4.0 lus ; 3.0 et 4.0 écrits ; projections d'un contact | 14a | M |
 | **14d** | XML borné : lecteur, écrivain, noms, valeurs inconnues conservées | — | S |
 | **14e** | conformité (corpus, cas de sabre/vobject), fuzzing, mesures, documents ; reste : exports réels (P11, lot 22) | 14a à 14d | S |
-| **15a** | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
+| **15a** (réalisé) | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
 | **15b** | hôte : écoute HTTPS `[dav]`, authentification Basic, cache de session, `/.well-known`, `OPTIONS`, principals, limites | 15a | L |
 | **15c** | moteur commun : trait `DavStore`, propriétés, droits rendus, synchronisation, lecture groupée ; magasin d'essai en mémoire | 15a | M |
 | **15d** | enregistrements SRV et TXT par `lyxal_infra` ; profil Apple ; essais litmus applicables | 15b, 15c | S |
@@ -449,11 +451,9 @@ du correctif suivant de Stalwart sur les disponibilités.
 * **HTTPS obligatoire** ; en HTTP clair, `/.well-known` redirige vers HTTPS et toute autre adresse
   répond `403` sans demander le mot de passe.
 * **Session** : les logiciels renvoient le mot de passe à chaque requête et un iPhone en envoie des
-  dizaines d'affilée. Cache par nœud des identités vérifiées, 60 s, clé = HMAC de l'identifiant et
-  du mot de passe sous une clé tirée au démarrage ; une révocation prend effet au plus tard après
-  60 s (AG17). À réutiliser : le contrat d'authentification commun de l'hôte (protocole `dav`,
-  permission, clé applicative, refus identiques). Il est dans `lyxal_mail::login` : `lyxal_contacts`
-  ne doit pas en dépendre, c'est l'hôte qui l'appelle.
+  dizaines d'affilée. `lyxal_auth` garde déjà en mémoire les mots de passe vérifiés et recontrôle la
+  session à chaque usage : une révocation prend effet à la requête suivante (AG17, HF1). La connexion
+  commune à tous les protocoles est dans l'hôte (`login.rs`).
 * **Réponses** `207` écrites en flux, mémoire réservée sur le budget du nœud, délais, compression.
 * **Découverte** : SRV `_caldavs._tcp`, `_carddavs._tcp` et TXT `path=/dav/` déclarés par
   `lyxal_calendar` et `lyxal_contacts` à `lyxal_infra` (contrat public ; le type `SRV` y est déjà
@@ -637,7 +637,7 @@ code : des classes, que chaque appelant traduit.
 | **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b |
 | **AG15** | Port | écoute HTTPS propre `[dav]`, 443 en production ; un même nom peut servir la politique MTA-STS |
 | **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au 17d, par événement et sans dépendance |
-| **AG17** | Cache de session | 60 s ; révocation effective en une minute au plus |
+| **AG17** | Cache de session | celui de `lyxal_auth`, session recontrôlée à chaque requête ; révocation immédiate (HF1) |
 | **AG18** | Verrous WebDAV | non offerts |
 | **AG19** | Extensions du Core | `fn::validation_color` et `fn::validation_path_segment`, sur accord explicite ; sinon `fn::validation_regex` avec un motif unique par module en attendant |
 | **AG20** | Invitation d'un inconnu | laissée dans la boîte, jamais ajoutée seule à l'agenda |

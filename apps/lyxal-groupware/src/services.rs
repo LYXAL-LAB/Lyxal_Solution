@@ -12,6 +12,7 @@
 
 use crate::config::{GroupwareConfig, ENV_PREFIX};
 use crate::error::GroupwareError;
+use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
@@ -126,6 +127,8 @@ pub struct MailHost {
     /// Envoi des rapports émis (tâche `mail.report_send`), pour ses mesures, si `[reports]
     /// enabled` et que ce nœud a le DNS.
     pub report_sender: Option<ReportSender>,
+    /// Mots de passe d'application (DAV), si un protocole du nœud en demande.
+    pub logins: Option<AppLogins>,
     /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
     /// que ce nœud a le DNS.
     pub spam: Option<lyxal_mail::SpamEngine>,
@@ -353,8 +356,9 @@ pub fn register_services(
         }
         _ => None,
     };
-    // Mots de passe d'application : un authentificateur pour le dépôt, IMAP et POP3
-    let authenticator = crate::login::authenticator(config, database)?;
+    // Mots de passe d'application : une vérification pour tous les protocoles du nœud
+    let logins = app_logins(config, database)?;
+    let authenticator = logins.as_ref().map(mail_authenticator);
     let submission = crate::submission::submission_handler(
         config,
         database,
@@ -539,6 +543,7 @@ pub fn register_services(
         outbound,
         report_ledger: report_ledger.clone(),
         report_sender: report_sender.clone(),
+        logins,
         spam,
     };
     if let Some(ledger) = report_ledger {

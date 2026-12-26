@@ -28,7 +28,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::{TcpListener, TcpSocket, TcpStream};
 
 const USER_AGENT: &str = "lyxal-essai";
 
@@ -416,10 +416,13 @@ async fn writes_are_retried_on_429_only_and_unknown_outcomes_never_replayed() {
 
 #[tokio::test]
 async fn unreachable_services_fail_cleanly() {
-    // Port fermé : connexion impossible, rien n'est parti
-    let listener = TcpListener::bind("127.0.0.1:0").await.expect("écoute");
-    let address = listener.local_addr().expect("adresse");
-    drop(listener);
+    // Port fermé : connexion impossible, rien n'est parti. Il reste réservé, sans écoute, jusqu'à
+    // la fin : libéré, le serveur d'un essai voisin pourrait le prendre
+    let closed = TcpSocket::new_v4().expect("socket");
+    closed
+        .bind("127.0.0.1:0".parse().expect("adresse"))
+        .expect("port");
+    let address = closed.local_addr().expect("adresse");
     let url = FixedUrl::local(&format!("http://{address}/x")).expect("adresse");
     let counter = Arc::new(Counter::default());
     let http = client(fast(3)).with_observer(counter.clone());

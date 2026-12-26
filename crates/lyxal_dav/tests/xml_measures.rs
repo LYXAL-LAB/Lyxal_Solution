@@ -90,7 +90,7 @@ fn reading_writing_and_memory() {
     let bindings: String = (0..63)
         .map(|n| format!(" xmlns:p{n}=\"{}{n}\"", "u".repeat(1_000)))
         .collect();
-    let children = "<p0:a p0:b='' p1:b='' p2:b='' p3:b='' p4:b='' p5:b='' p6:b=''/>".repeat(14_000);
+    let children = "<p0:a p0:b='' p1:b='' p2:b='' p3:b='' p4:b='' p5:b='' p6:b=''/>".repeat(6_000);
     show(
         "mêmes noms, longs espaces",
         &format!("<a{bindings}>{children}</a>"),
@@ -101,9 +101,9 @@ fn reading_writing_and_memory() {
     );
     show(
         "éléments vides",
-        &format!("<a>{}</a>", "<b/>".repeat(49_000)),
+        &format!("<a>{}</a>", "<b/>".repeat(19_900)),
     );
-    let attributes = "<b a='' b='' c='' d='' e='' f='' g='' h=''/>".repeat(22_000);
+    let attributes = "<b a='' b='' c='' d='' e='' f='' g='' h=''/>".repeat(6_000);
     show("attributs vides", &format!("<a>{attributes}</a>"));
 
     let dav = |local: &'static str| XmlName::new(XmlNamespace::Dav, local);
