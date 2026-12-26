@@ -11,7 +11,7 @@ use super::{
     value::Value,
 };
 use crate::{
-    text::{decode, split_values, Edit, Head, InvalidUtf8, LineId, Param, Source},
+    text::{decode, split_values, Caret, Edit, Head, InvalidUtf8, LineId, Param, Source},
     DavFormatError, Diagnostic, DiagnosticKind, Limit, Limits, MalformedReason, Parsed,
 };
 use std::mem::{discriminant, Discriminant};
@@ -39,7 +39,7 @@ impl Calendar {
         edits: Vec<Edit>,
         limits: &Limits,
     ) -> Result<Parsed<Calendar>, DavFormatError> {
-        let text = self.source.edited(edits, limits)?;
+        let text = self.source.edited(edits, limits, Caret::Encoded)?;
         parse_calendar(text.as_bytes(), limits)
     }
 }
@@ -224,7 +224,7 @@ impl Reader<'_> {
         line: LineId,
     ) -> Result<Entry, DavFormatError> {
         let name = Property::parse(head.name());
-        let params = head.params(self.limits)?;
+        let params = head.params(self.limits, Caret::Encoded)?;
         for param in &params {
             self.count(1 + param.values().len())?;
         }

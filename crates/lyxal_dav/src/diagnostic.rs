@@ -45,7 +45,7 @@ pub enum DiagnosticKind {
     InvalidValue,
     /// Propriété permise une seule fois et présente plusieurs fois : la première compte.
     DuplicateSingleProperty,
-    /// Événement, tâche, note ou disponibilité sans `UID`.
+    /// Événement, tâche, note, disponibilité ou carte sans `UID`.
     MissingUid,
     /// `METHOD` présent : le texte est un message de planification, pas un objet d'agenda.
     MethodPresent,
@@ -79,4 +79,14 @@ pub enum DiagnosticKind {
     ExRulePresent,
     /// Exception dont la date n'est pas dans la série : rendue.
     OrphanOverride,
+    /// Carte en vCard 2.1.
+    LegacyVcard,
+    /// `VERSION` absente ou inconnue : la carte est lue comme une 3.0.
+    UnknownVersion,
+    /// `FN` absent ou vide : le nom affiché vient d'une autre propriété.
+    MissingDisplayName,
+    /// Texte encodé dont le jeu de caractères est absent, inconnu ou démenti par ses octets.
+    GuessedCharset,
+    /// Ligne convertie en UTF-8 depuis le jeu que nomme son `CHARSET` (import seulement).
+    CharsetConverted,
 }

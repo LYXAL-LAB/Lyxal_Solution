@@ -326,6 +326,34 @@ impl Source {
     }
 }
 
+impl Source {
+    /// Texte des lignes de `first` à `last` comprises, avec ses propres positions. Les numéros de
+    /// ligne restent ceux du fichier.
+    pub(crate) fn section(&self, first: LineId, last: LineId) -> Option<Self> {
+        let start = self.span(first)?.start;
+        let text = self.raw_lines(first, last)?;
+        let lines = self
+            .lines
+            .get(usize::try_from(first.0).ok()?..=usize::try_from(last.0).ok()?)?
+            .iter()
+            .map(|span| {
+                let span = span.unpack()?;
+                PackedSpan::pack(LineSpan {
+                    start: span.start - start,
+                    end: span.end - start,
+                    next: span.next - start,
+                    number: span.number,
+                })
+            })
+            .collect::<Option<Vec<_>>>()?;
+        Some(Self {
+            text: Arc::from(text),
+            lines: Arc::from(lines),
+            newline: self.newline,
+        })
+    }
+}
+
 /// Fins de ligne rencontrées.
 #[derive(Default)]
 struct Endings {

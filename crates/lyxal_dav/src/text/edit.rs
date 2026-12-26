@@ -3,7 +3,7 @@
 //! Édition ciblée du texte source : les lignes que l'on ne désigne pas gardent leurs octets
 //! (écrit pour Lyxal).
 
-use super::{write::render_param, ContentLine, Head, LineId, Param, Source};
+use super::{write::render_param, Caret, ContentLine, Head, LineId, Param, Source};
 use crate::{DavFormatError, Limits, MalformedReason};
 use std::collections::BTreeMap;
 
@@ -78,7 +78,7 @@ struct ParamEdit {
     rendered: Option<String>,
 }
 
-fn group(edits: Vec<Edit>) -> Result<BTreeMap<LineId, Change>, DavFormatError> {
+fn group(edits: Vec<Edit>, caret: Caret) -> Result<BTreeMap<LineId, Change>, DavFormatError> {
     let mut changes: BTreeMap<LineId, Change> = BTreeMap::new();
     for edit in edits {
         let change = changes.entry(edit.line).or_default();
@@ -89,7 +89,7 @@ fn group(edits: Vec<Edit>) -> Result<BTreeMap<LineId, Change>, DavFormatError> {
             }
             Action::SetParam(param) => {
                 change.params.push(ParamEdit {
-                    rendered: Some(render_param(&param)?),
+                    rendered: Some(render_param(&param, caret)?),
                     name: param.name().to_string(),
                 });
                 continue;
@@ -140,8 +140,9 @@ impl Source {
         &self,
         edits: Vec<Edit>,
         limits: &Limits,
+        caret: Caret,
     ) -> Result<String, DavFormatError> {
-        let changes = group(edits)?;
+        let changes = group(edits, caret)?;
         let text = self.as_str();
         let newline = self.newline();
         let mut out = String::with_capacity(text.len() + 128 * changes.len());
@@ -213,11 +214,11 @@ mod tests {
     }
 
     fn line(name: &str, value: &str) -> ContentLine {
-        ContentLine::compose(name, &[], value).unwrap()
+        ContentLine::compose(name, &[], value, Caret::Encoded).unwrap()
     }
 
     fn edit(text: &str, edits: Vec<Edit>) -> Result<String, DavFormatError> {
-        source(text).edited(edits, &Limits::default())
+        source(text).edited(edits, &Limits::default(), Caret::Encoded)
     }
 
     #[test]

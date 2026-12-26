@@ -9,7 +9,7 @@ use super::{
     value::Value,
 };
 use crate::{
-    text::{is_token, ContentLine, Newline},
+    text::{is_token, push_line, Caret, ContentLine},
     DavFormatError, Limit, Limits,
 };
 
@@ -57,7 +57,7 @@ impl Entry {
             }
             item.write(&mut value, separator)?;
         }
-        ContentLine::compose(self.name.as_str(), &self.params, &value)
+        ContentLine::compose(self.name.as_str(), &self.params, &value, Caret::Encoded)
     }
 }
 
@@ -88,21 +88,13 @@ fn write_component(
     if !is_token(name) {
         return Err(DavFormatError::Unwritable);
     }
-    push_line(out, &ContentLine::compose("BEGIN", &[], name)?, limits)?;
+    let boundary = |word| ContentLine::compose(word, &[], name, Caret::Encoded);
+    push_line(out, &boundary("BEGIN")?, limits)?;
     for entry in &component.entries {
         push_line(out, &entry.to_line()?, limits)?;
     }
     for child in &component.children {
         write_component(out, child, depth + 1, limits)?;
     }
-    push_line(out, &ContentLine::compose("END", &[], name)?, limits)
-}
-
-fn push_line(out: &mut String, line: &ContentLine, limits: &Limits) -> Result<(), DavFormatError> {
-    line.fold_into(out, Newline::CrLf);
-    out.push_str(Newline::CrLf.as_str());
-    if out.len() > limits.max_input_bytes {
-        return Err(DavFormatError::too_large(Limit::InputBytes));
-    }
-    Ok(())
+    push_line(out, &boundary("END")?, limits)
 }

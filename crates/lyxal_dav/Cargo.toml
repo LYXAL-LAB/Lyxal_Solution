@@ -8,7 +8,7 @@ rust-version.workspace = true
 # SOURCES.md.
 license = "AGPL-3.0-only"
 publish = false
-description = "Formats des agendas et des contacts de Lyxal OS, sans base ni logique métier (iCalendar, fuseaux, récurrences)"
+description = "Formats des agendas et des contacts de Lyxal OS, sans base ni logique métier (iCalendar, fuseaux, récurrences, vCard)"
 
 [dependencies]
 # Fins de ligne et replis (Unlicense OR MIT ; déjà dans l'arbre).
@@ -18,6 +18,8 @@ hashify = "0.3"
 # Dates civiles contrôlées et base IANA embarquée (Unlicense OR MIT ; déjà dans l'arbre). Ni les
 # fichiers du système, ni son fuseau, ne sont lus.
 jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+# Jeux de caractères des cartes anciennes ((Apache-2.0 OR MIT) AND BSD-3-Clause ; déjà dans l'arbre).
+encoding_rs = "0.8"
 thiserror.workspace = true
 
 [dev-dependencies]

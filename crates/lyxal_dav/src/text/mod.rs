@@ -14,7 +14,7 @@ pub use head::Param;
 pub use source::{LineId, Source};
 pub use write::ContentLine;
 
-pub(crate) use head::Head;
+pub(crate) use head::{Caret, Head};
 pub(crate) use source::{decode, InvalidUtf8, Newline};
 pub(crate) use value::{escape_text, split_values, unescape_text};
-pub(crate) use write::is_token;
+pub(crate) use write::{is_token, push_line};

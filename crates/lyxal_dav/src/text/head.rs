@@ -35,6 +35,14 @@ impl Param {
         }
     }
 
+    /// Paramètre à plusieurs valeurs, ou sans aucune.
+    pub(crate) fn with_values(name: impl Into<String>, values: Vec<String>) -> Self {
+        Self {
+            name: name.into(),
+            values,
+        }
+    }
+
     /// Nom tel qu'écrit.
     pub fn name(&self) -> &str {
         &self.name
@@ -49,6 +57,16 @@ impl Param {
     pub fn values(&self) -> &[String] {
         &self.values
     }
+}
+
+/// Sens de `^` dans la valeur d'un paramètre.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Caret {
+    /// `^n`, `^'` et `^^` codent un saut de ligne, un guillemet et `^` (RFC 6868) : iCalendar et
+    /// vCard 4.0.
+    Encoded,
+    /// Caractère ordinaire : vCard 2.1 et 3.0.
+    Literal,
 }
 
 /// Position d'un paramètre dans la ligne dépliée : du `;` compris à la fin de ses valeurs.
@@ -123,12 +141,17 @@ impl<'l> Head<'l> {
     }
 
     /// Paramètres décodés.
-    pub(crate) fn params(&self, limits: &Limits) -> Result<Vec<Param>, DavFormatError> {
+    pub(crate) fn params(
+        &self,
+        limits: &Limits,
+        caret: Caret,
+    ) -> Result<Vec<Param>, DavFormatError> {
         self.params
             .iter()
             .map(|raw| {
                 let (name, values) = self.name_and_values(raw);
-                let values = values.map_or(Ok(Vec::new()), |raw| decode_values(raw, limits))?;
+                let values =
+                    values.map_or(Ok(Vec::new()), |raw| decode_values(raw, limits, caret))?;
                 Ok(Param {
                     name: name.to_string(),
                     values,
@@ -172,7 +195,7 @@ impl<'l> Head<'l> {
 }
 
 /// Sépare les valeurs aux virgules hors des guillemets, puis les décode.
-fn decode_values(raw: &str, limits: &Limits) -> Result<Vec<String>, DavFormatError> {
+fn decode_values(raw: &str, limits: &Limits, caret: Caret) -> Result<Vec<String>, DavFormatError> {
     let mut values = Vec::new();
     let mut quoted = false;
     for value in raw.split(|c: char| {
@@ -182,13 +205,16 @@ fn decode_values(raw: &str, limits: &Limits) -> Result<Vec<String>, DavFormatErr
         if values.len() >= limits.max_values_per_entry {
             return Err(DavFormatError::too_large(Limit::ValuesPerEntry));
         }
-        values.push(decode_value(value));
+        values.push(decode_value(value, caret));
     }
     Ok(values)
 }
 
 /// Retire les guillemets et décode `^n`, `^'` et `^^` ; un autre `^` reste tel quel.
-fn decode_value(raw: &str) -> String {
+fn decode_value(raw: &str, caret: Caret) -> String {
+    if caret == Caret::Literal {
+        return raw.replace('"', "");
+    }
     let mut value = String::with_capacity(raw.len());
     let mut chars = raw.chars().peekable();
     while let Some(c) = chars.next() {
@@ -215,7 +241,7 @@ mod tests {
     fn params(line: &str) -> Vec<(String, Vec<String>)> {
         let limits = Limits::default();
         let head = Head::split(line, &limits).unwrap().unwrap();
-        head.params(&limits)
+        head.params(&limits, Caret::Encoded)
             .unwrap()
             .into_iter()
             .map(|p| (p.name, p.values))
@@ -281,6 +307,6 @@ mod tests {
         let line = format!("A;X={}:v", ",".repeat(5_000));
         let limits = Limits::default();
         let head = Head::split(&line, &limits).unwrap().unwrap();
-        assert!(head.params(&limits).is_err());
+        assert!(head.params(&limits, Caret::Encoded).is_err());
     }
 }

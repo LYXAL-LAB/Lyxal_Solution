@@ -63,13 +63,16 @@ pub enum DavFormatError {
     /// Le texte n'est pas un `VCALENDAR`.
     #[error("le texte n'est pas un agenda iCalendar")]
     NotCalendar,
+    /// Le texte n'est pas fait de cartes, ou n'en contient aucune.
+    #[error("le texte n'est pas une carte vCard")]
+    NotVcard,
     /// Édition d'une ligne qui n'existe pas dans ce texte.
     #[error("édition hors du texte")]
     EditOutOfRange,
     /// Deux éditions portent sur la même ligne sans pouvoir se cumuler.
     #[error("éditions qui se chevauchent")]
     EditOverlap,
-    /// Contenu qu'aucune ligne iCalendar ne peut porter (caractère de contrôle, nom invalide…).
+    /// Contenu qu'aucune ligne ne peut porter (caractère de contrôle, nom invalide…).
     #[error("contenu impossible à écrire")]
     Unwritable,
 }

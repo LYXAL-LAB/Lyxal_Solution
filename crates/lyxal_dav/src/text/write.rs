@@ -4,8 +4,8 @@
 //!
 //! Le repli suit Stalwart `crates/calcard/src/common/writer.rs` ; réécrit sans son tampon.
 
-use super::{Newline, Param};
-use crate::DavFormatError;
+use super::{Caret, Newline, Param};
+use crate::{DavFormatError, Limit, Limits};
 use std::fmt;
 
 const MAX_LINE_BYTES: usize = 75;
@@ -37,22 +37,37 @@ impl ContentLine {
         name: &str,
         params: &[Param],
         value: &str,
+        caret: Caret,
     ) -> Result<Self, DavFormatError> {
         if !is_token(name) {
             return Err(DavFormatError::Unwritable);
         }
-        let mut line = String::with_capacity(name.len() + value.len() + 1);
-        line.push_str(name);
         for param in params {
-            line.push(';');
-            line.push_str(&render_param(param)?);
+            check_param(param, caret)?;
         }
-        line.push(':');
-        line.push_str(value);
-        if line.chars().any(|c| c.is_ascii_control() && c != '\t') {
+        let line = assemble(name, params, value, caret);
+        if line.chars().any(is_forbidden) {
             return Err(DavFormatError::Unwritable);
         }
         Ok(Self(line))
+    }
+
+    /// Ligne faite d'une ligne reçue, dans une autre version du format : jamais refusée. Les noms
+    /// passent tels quels ; les caractères de contrôle, que la norme interdit, sont retirés.
+    pub(crate) fn converted(name: &str, params: &[Param], value: &str, caret: Caret) -> Self {
+        let mut line = assemble(name, params, value, caret);
+        if line.bytes().any(|byte| is_forbidden(char::from(byte))) {
+            line.retain(|c| !is_forbidden(c));
+        }
+        Self(line)
+    }
+
+    /// Ligne précédée d'un nom de groupe (`item1.TEL`, vCard).
+    pub(crate) fn in_group(self, group: &str) -> Result<Self, DavFormatError> {
+        if !is_token(group) {
+            return Err(DavFormatError::Unwritable);
+        }
+        Ok(Self(format!("{group}.{}", self.0)))
     }
 
     /// Ligne reçue dont seul un paramètre a changé : ses autres caractères de contrôle, déjà
@@ -83,12 +98,64 @@ impl ContentLine {
     }
 }
 
-/// Écrit `NOM=valeur,valeur` avec les guillemets et l'accent circonflexe nécessaires.
-pub(crate) fn render_param(param: &Param) -> Result<String, DavFormatError> {
-    if !is_token(param.name()) {
-        return Err(DavFormatError::Unwritable);
+/// Ajoute une ligne et sa fin (`CRLF`) à un texte créé, dans la borne de taille.
+pub(crate) fn push_line(
+    out: &mut String,
+    line: &ContentLine,
+    limits: &Limits,
+) -> Result<(), DavFormatError> {
+    line.fold_into(out, Newline::CrLf);
+    out.push_str(Newline::CrLf.as_str());
+    if out.len() > limits.max_input_bytes {
+        return Err(DavFormatError::too_large(Limit::InputBytes));
     }
-    let mut out = param.name().to_string();
+    Ok(())
+}
+
+/// Caractère de contrôle interdit dans une ligne.
+fn is_forbidden(c: char) -> bool {
+    c.is_ascii_control() && c != '\t'
+}
+
+fn assemble(name: &str, params: &[Param], value: &str, caret: Caret) -> String {
+    let mut line = String::with_capacity(name.len() + value.len() + 1);
+    line.push_str(name);
+    for param in params {
+        line.push(';');
+        push_param(&mut line, param, caret);
+    }
+    line.push(':');
+    line.push_str(value);
+    line
+}
+
+/// Refuse ce qu'un paramètre ne peut pas porter : nom invalide, caractère de contrôle, et, sans
+/// accent circonflexe, guillemet ou saut de ligne.
+fn check_param(param: &Param, caret: Caret) -> Result<(), DavFormatError> {
+    let writable = |c: char| match c {
+        '"' | '\n' => caret == Caret::Encoded,
+        c => !is_forbidden(c),
+    };
+    let values = param.values();
+    if is_token(param.name()) && values.iter().all(|value| value.chars().all(writable)) {
+        Ok(())
+    } else {
+        Err(DavFormatError::Unwritable)
+    }
+}
+
+/// Écrit `NOM=valeur,valeur` avec les guillemets et l'accent circonflexe nécessaires.
+pub(crate) fn render_param(param: &Param, caret: Caret) -> Result<String, DavFormatError> {
+    check_param(param, caret)?;
+    let mut out = String::new();
+    push_param(&mut out, param, caret);
+    Ok(out)
+}
+
+/// Sans accent circonflexe, un guillemet devient une apostrophe et un saut de ligne une espace :
+/// la vCard 3.0 n'a aucun moyen de les écrire.
+fn push_param(out: &mut String, param: &Param, caret: Caret) {
+    out.push_str(param.name());
     for (index, value) in param.values().iter().enumerate() {
         out.push(if index == 0 { '=' } else { ',' });
         let quoted = value.contains([',', ':', ';', '=', ' ']);
@@ -96,19 +163,19 @@ pub(crate) fn render_param(param: &Param) -> Result<String, DavFormatError> {
             out.push('"');
         }
         for c in value.chars() {
-            match c {
-                '^' => out.push_str("^^"),
-                '"' => out.push_str("^'"),
-                '\n' => out.push_str("^n"),
-                c if c.is_ascii_control() && c != '\t' => return Err(DavFormatError::Unwritable),
-                c => out.push(c),
+            match (c, caret) {
+                ('^', Caret::Encoded) => out.push_str("^^"),
+                ('"', Caret::Encoded) => out.push_str("^'"),
+                ('\n', Caret::Encoded) => out.push_str("^n"),
+                ('"', Caret::Literal) => out.push('\''),
+                ('\n', Caret::Literal) => out.push(' '),
+                _ => out.push(c),
             }
         }
         if quoted {
             out.push('"');
         }
     }
-    Ok(out)
 }
 
 #[cfg(test)]
@@ -117,7 +184,7 @@ mod tests {
 
     #[test]
     fn long_lines_are_folded_between_characters() {
-        let line = ContentLine::compose("SUMMARY", &[], &"é".repeat(100)).unwrap();
+        let line = ContentLine::compose("SUMMARY", &[], &"é".repeat(100), Caret::Encoded).unwrap();
         let mut out = String::new();
         line.fold_into(&mut out, Newline::CrLf);
         assert!(out.split("\r\n").all(|part| part.len() <= 75));
@@ -127,22 +194,36 @@ mod tests {
 
     #[test]
     fn parameters_are_quoted_and_encoded() {
-        let render = |value: &str| render_param(&Param::new("CN", value)).unwrap();
+        let render = |value: &str| render_param(&Param::new("CN", value), Caret::Encoded).unwrap();
         assert_eq!(render("Alice"), "CN=Alice");
         assert_eq!(render("Martin, Alice"), "CN=\"Martin, Alice\"");
         assert_eq!(render("a\"b\nc^"), "CN=a^'b^nc^^");
-        assert!(render_param(&Param::new("CN", "a\u{0}")).is_err());
-        assert!(render_param(&Param::new("C N", "a")).is_err());
+        let refused = |name: &str, value: &str, caret| {
+            render_param(&Param::new(name, value), caret) == Err(DavFormatError::Unwritable)
+        };
+        assert!(refused("CN", "a\u{0}", Caret::Encoded));
+        assert!(refused("C N", "a", Caret::Encoded));
+        assert!(refused("CN", "a\"b", Caret::Literal));
+        assert!(refused("CN", "a\nb", Caret::Literal));
+        assert!(!refused("CN", "a^nb", Caret::Literal));
+    }
+
+    #[test]
+    fn a_converted_line_is_never_refused() {
+        let params = [Param::new("X_Y", "a\"b\nc^")];
+        let line = |caret| ContentLine::converted("X_Z", &params, "v\r\u{0}w\t", caret).0;
+        assert_eq!(line(Caret::Literal), "X_Z;X_Y=a'b c^:vw\t");
+        assert_eq!(line(Caret::Encoded), "X_Z;X_Y=a^'b^nc^^:vw\t");
     }
 
     #[test]
     fn a_line_cannot_be_injected() {
         for value in ["x\r\nATTENDEE:y", "x\ny", "x\u{7f}"] {
             assert_eq!(
-                ContentLine::compose("URL", &[], value),
+                ContentLine::compose("URL", &[], value, Caret::Encoded),
                 Err(DavFormatError::Unwritable)
             );
         }
-        assert!(ContentLine::compose("U:RL", &[], "x").is_err());
+        assert!(ContentLine::compose("U:RL", &[], "x", Caret::Encoded).is_err());
     }
 }

@@ -21,7 +21,6 @@ mod split;
 mod value;
 mod write;
 
-pub use address::Address;
 pub use model::{Calendar, Component, ComponentId, Entry};
 pub use names::{Classification, ComponentKind, Property, Status, ValueType};
 pub use parse::{parse_calendar, parse_calendar_import};

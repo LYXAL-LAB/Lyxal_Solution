@@ -8,75 +8,7 @@
 //! Noms des composants et des propriétés, types de valeur (RFC 5545, 7808, 7953, 7986, 9073,
 //! 9074, 9253). Un nom inconnu est gardé tel qu'écrit.
 
-use std::fmt;
-
-macro_rules! open_names {
-    ($(#[$meta:meta])* $name:ident { $($variant:ident => $text:tt,)* }) => {
-        $(#[$meta])*
-        #[derive(Clone, PartialEq, Eq, Hash)]
-        #[non_exhaustive]
-        pub enum $name {
-            $(#[doc = concat!("`", $text, "`.")] $variant,)*
-            /// Nom inconnu, tel qu'écrit.
-            Other(Box<str>),
-        }
-
-        impl $name {
-            /// Lit un nom, sans casse.
-            pub fn parse(name: &str) -> Self {
-                hashify::fnc_map_ignore_case!(name.as_bytes(),
-                    $($text => Self::$variant,)*
-                    _ => Self::Other(Box::from(name)),
-                )
-            }
-
-            /// Nom normalisé, ou nom inconnu tel qu'écrit.
-            pub fn as_str(&self) -> &str {
-                match self {
-                    $(Self::$variant => $text,)*
-                    Self::Other(name) => name,
-                }
-            }
-        }
-
-        /// Un nom inconnu peut venir d'une ligne mal coupée : seule sa longueur est écrite.
-        impl fmt::Debug for $name {
-            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                match self {
-                    Self::Other(name) => write!(f, "Other({} octets)", name.len()),
-                    known => f.write_str(known.as_str()),
-                }
-            }
-        }
-    };
-}
-
-macro_rules! closed_names {
-    ($(#[$meta:meta])* $name:ident { $($variant:ident => $text:tt,)* }) => {
-        $(#[$meta])*
-        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-        pub enum $name {
-            $(#[doc = concat!("`", $text, "`.")] $variant,)*
-        }
-
-        impl $name {
-            /// Lit un nom, sans casse ; `None` s'il est inconnu.
-            pub fn parse(name: &str) -> Option<Self> {
-                hashify::fnc_map_ignore_case!(name.as_bytes(),
-                    $($text => Some(Self::$variant),)*
-                    _ => None,
-                )
-            }
-
-            /// Nom normalisé.
-            pub fn as_str(self) -> &'static str {
-                match self {
-                    $(Self::$variant => $text,)*
-                }
-            }
-        }
-    };
-}
+use crate::names::{closed_names, open_names};
 
 open_names! {
     /// Sorte de composant.

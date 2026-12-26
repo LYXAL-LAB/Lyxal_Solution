@@ -3,7 +3,6 @@
 //! Ce que la base range à côté du texte (écrit pour Lyxal) : aucun titre, lieu ni note.
 
 use super::{
-    address::Address,
     model::{Calendar, Component},
     names::{Classification, ComponentKind, Property, Status},
     resource::{check, ResourceError, ResourceKind},
@@ -12,7 +11,7 @@ use super::{
 use crate::{
     recur::{series_bounds, SeriesBounds},
     tz::ZoneResolver,
-    Budget,
+    Address, Budget,
 };
 use std::fmt;
 
