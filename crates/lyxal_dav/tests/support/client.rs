@@ -4,8 +4,7 @@
 
 use super::memory_store::{path, MemoryStore};
 use lyxal_dav::webdav::{
-    DavBody, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMemory, DavMethod,
-    DavRequestError, ResourcePath,
+    DavBody, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMemory, DavMethod, DavReply, DavRequestError, ResourcePath,
 };
 use std::{
     future::Future,
@@ -94,6 +93,34 @@ pub fn send(
     .unwrap()
 }
 
+/// Réponse du moteur, corps pas encore écrit ; `Err` : statut d'une requête illisible.
+pub fn ask(
+    store: &Arc<MemoryStore>,
+    method: &str,
+    address: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+    budget: &mut Budget,
+) -> Result<Result<DavReply, u16>, DavFailure> {
+    let read = headers
+        .iter()
+        .map(|(name, value)| (*name, value.as_bytes()));
+    let Ok(headers) = DavHeaders::read(read, HOST) else {
+        return Ok(Err(400));
+    };
+    let method = DavMethod::parse(method);
+    let limits = DavLimits::default();
+    let call = match method.read(&headers, body.as_bytes().to_vec(), &limits) {
+        Ok(call) => call,
+        Err(DavRequestError::MediaType) => return Ok(Err(415)),
+        Err(_) => return Ok(Err(400)),
+    };
+    let Ok(address) = ResourcePath::parse(address) else {
+        return Ok(Err(404));
+    };
+    now(engine(store.clone()).answer(&address, &headers, call, budget)).map(Ok)
+}
+
 pub fn try_send(
     store: &Arc<MemoryStore>,
     method: &str,
@@ -102,45 +129,30 @@ pub fn try_send(
     body: &str,
     budget: &mut Budget,
 ) -> Result<Reply, DavFailure> {
-    let refused = |status| {
-        Ok(Reply {
-            status,
-            headers: Vec::new(),
-            body: String::new(),
-        })
-    };
-    let read = headers
-        .iter()
-        .map(|(name, value)| (*name, value.as_bytes()));
-    let Ok(headers) = DavHeaders::read(read, HOST) else {
-        return refused(400);
-    };
-    let limits = DavLimits::default();
-    let method = DavMethod::parse(method);
-    let call = match method.read(&headers, body.as_bytes().to_vec(), &limits) {
-        Ok(call) => call,
-        Err(DavRequestError::MediaType) => return refused(415),
-        Err(_) => return refused(400),
-    };
-    let Ok(address) = ResourcePath::parse(address) else {
-        return refused(404);
-    };
-    let reply = now(engine(store.clone()).answer(&address, &headers, call, budget))?;
-    let body = match reply.body {
-        DavBody::Empty | DavBody::Length(_) => String::new(),
-        DavBody::Document(text) => text,
-        DavBody::Content(bytes) => String::from_utf8(bytes).unwrap(),
-        DavBody::Listing(mut listing) => {
-            let mut all = String::new();
-            while let Some(chunk) = now(listing.next(budget))? {
-                all.push_str(&chunk);
-            }
-            all
+    let reply = match ask(store, method, address, headers, body, budget)? {
+        Ok(reply) => reply,
+        Err(status) => {
+            return Ok(Reply {
+                status,
+                headers: Vec::new(),
+                body: String::new(),
+            })
         }
     };
+    let mut text = String::new();
+    match reply.body {
+        DavBody::Empty | DavBody::Length(_) => {}
+        DavBody::Document(document) => text = document,
+        DavBody::Content(bytes) => text = String::from_utf8_lossy(&bytes).into_owned(),
+        DavBody::Listing(mut listing) => {
+            while let Some(chunk) = now(listing.next(budget))? {
+                text.push_str(&chunk);
+            }
+        }
+    }
     Ok(Reply {
         status: reply.status,
         headers: reply.headers,
-        body,
+        body: text,
     })
 }

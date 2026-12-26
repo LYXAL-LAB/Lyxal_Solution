@@ -10,14 +10,22 @@
 
 use lyxal_dav::{
     webdav::{
-        parse_propfind, parse_proppatch, parse_report, DavLimits, DavStatus, Multistatus,
+        parse_propfind, parse_proppatch, parse_report, DavBody, DavLimits, DavStatus, Multistatus,
         ResourcePath,
     },
     xml::{XmlName, XmlNamespace},
 };
+mod support;
+
 use std::{
     hint::black_box,
+    sync::Arc,
     time::{Duration, Instant},
+};
+
+use support::{
+    client::{ask, now, Budget},
+    memory_store::{MemoryStore, Node, NodeKind},
 };
 
 /// 95ᵉ centile de `runs` essais.
@@ -129,4 +137,50 @@ fn requests_and_responses() {
         black_box(all.finish(None).unwrap());
     });
     println!("207 de 5 000 ressources : {write:?}");
+}
+
+/// Collection de 10 000 objets de 1 Kio : liste, synchronisation et lecture groupée, écrites
+/// morceau par morceau. Le pic compte la réponse, pas le magasin, rempli avant.
+#[test]
+#[ignore = "mesure, en version optimisée"]
+fn ten_thousand_objects() {
+    const CAL: &str = "/dav/alpha/calendars/jean/pro/";
+    let store = MemoryStore::new();
+    store.add(CAL, Node::new(NodeKind::Calendar { id: 1 }));
+    for index in 0..10_000 {
+        store.add_object(&format!("{CAL}{index}.ics"), &"x".repeat(1_023));
+    }
+    let store = Arc::new(store);
+    let addresses: String = (0..5_000)
+        .map(|index| format!("<href xmlns=\"DAV:\">{CAL}{index}.ics</href>"))
+        .collect();
+    let multiget = format!("<c:calendar-multiget xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><prop xmlns=\"DAV:\"><getetag/><c:calendar-data/></prop>{addresses}</c:calendar-multiget>");
+    let sync = "<sync-collection xmlns=\"DAV:\"><sync-token/><sync-level>1</sync-level><prop><getetag/></prop></sync-collection>";
+    for (name, method, body) in [
+        ("PROPFIND Depth: 1", "PROPFIND", ""),
+        ("sync-collection", "REPORT", sync),
+        ("calendar-multiget de 5 000", "REPORT", &multiget),
+    ] {
+        let mut budget = Budget::unlimited();
+        let (mut length, mut longest, mut first) = (0, 0, None);
+        let before = peak_kib();
+        let start = Instant::now();
+        let headers = [("Depth", if body.is_empty() { "1" } else { "0" })];
+        let reply = ask(&store, method, CAL, &headers, body, &mut budget);
+        let DavBody::Listing(mut listing) = reply.unwrap().unwrap().body else {
+            panic!("réponse 207");
+        };
+        while let Some(chunk) = now(listing.next(&mut budget)).unwrap() {
+            first.get_or_insert_with(|| start.elapsed());
+            length += chunk.len();
+            longest = longest.max(chunk.len());
+        }
+        println!(
+            "{name} : {length} octets en {:?}, premier morceau en {:?}, plus long {longest} octets, réservé {} Kio, pic +{} Kio",
+            start.elapsed(),
+            first.unwrap(),
+            budget.held / 1024,
+            peak_kib() - before,
+        );
+    }
 }

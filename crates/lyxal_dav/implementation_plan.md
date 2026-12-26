@@ -4,13 +4,13 @@ Suite du plan d'ensemble validé
 ([`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md), §2, §3.1, §4, §8 à §12,
 décisions AG). Ce document le précise. **Ce qui s'en écarte est au §11 : HF1 à HF12, l'emplacement de la
 connexion commune (§4.2) et le commit à part dans `lyxal_auth` sont validés par le CTO (délégation du
-2026-12-26)** ; les décisions prises pendant 15b, au §11.1, sont à valider.
+2026-12-26)**, comme HF13 à HF19 (§11.1) ; les décisions prises pendant 15c, au §11.2, sont à valider.
 
 | Sous-lot | Contenu | Où | État |
 | :- | :--- | :--- | :--- |
 | 15a | grammaire : en-têtes, corps des requêtes, réponses `207` et `DAV:error` | `lyxal_dav::webdav` | **réalisé** |
 | 15b | écoute HTTPS `[dav]`, mot de passe, limites, `OPTIONS`, `/.well-known`, principal | **`apps/lyxal-groupware`** ; retouches de `lyxal_mail::net`, `lyxal_host` et `lyxal_auth` (HF1, HF2, HF4) | **réalisé** |
-| 15c | moteur commun sur un trait `DavStore`, magasin d'essai en mémoire | `lyxal_dav::webdav` | à faire |
+| 15c | moteur commun sur un trait `DavStore`, magasin d'essai en mémoire, magasin du site, client qui ne lit plus | `lyxal_dav::webdav::engine`, `apps/lyxal-groupware` | **réalisé** |
 | 15d | SRV et TXT de découverte, essais litmus | `lyxal_mail` (SurrealQL), `apps/lyxal-groupware` | à faire |
 
 ---
@@ -130,8 +130,9 @@ IMAP, POP3 et ManageSieve ; DAV est l'autre. Traduction des refus et renouvellem
    annoncée, la réservation du corps croît avec lui, puis celle de l'arbre est prise avant de le
    lire. Refusée : `503`, `Retry-After`. Une requête ordinaire (600 octets) réserve un granule de
    64 Kio, la plus grosse 21 Mio ;
-7. lecture hors de la boucle asynchrone au-delà de 64 Kio, puis réponse par morceaux de 64 Kio dans un
-   canal de deux places : un client lent arrête la production, le délai d'écriture existant coupe.
+7. lecture hors de la boucle asynchrone au-delà de 64 Kio, puis réponse du moteur. Une liste s'écrit
+   quand la connexion demande la suite, par morceaux de 64 Kio : un client lent arrête la production.
+   En HTTP/1.1, le délai d'écriture de 30 s coupe ; en HTTP/2, voir HF26.
 
 Le corps est lu en 30 s au plus. `LOCK` et `UNLOCK` : `405`. `ACL` : `403`, corps non lu.
 
@@ -140,9 +141,10 @@ Le corps est lu en 30 s au plus. `LOCK` et `UNLOCK` : `405`. `ACL` : `403`, corp
 `/dav/`, `/dav/<organisation>/principals/<identité>/` et les deux dossiers personnels (`calendars`,
 `contacts`), vides tant qu'aucun service n'est inscrit. Une autre organisation, une autre personne ou
 une adresse inconnue : `404`, comme une adresse inexistante. Les lots 16 et 19 inscrivent leur
-service : `DavService { segment, permission, capabilities, store }`. Au moins une des permissions
-inscrites est exigée à la connexion ; au lot 15, seuls les essais en inscrivent une (`store` vient avec
-le moteur, 15c). Activer `[dav]`
+service : `DavService { segment, permission, capabilities, home, store }`. Au moins une des permissions
+inscrites est exigée à la connexion ; au lot 15, seuls les essais en inscrivent une. `store` ouvre le magasin
+au premier besoin, avec la session SurrealDB de la personne ; `dav/site.rs` réunit ces magasins et les
+adresses fixes en un seul, le seul que voie le moteur. Activer `[dav]`
 avant le lot 16 est donc possible, mais refuse tout le monde : le journal le dit au démarrage.
 
 ### 4.5. Erreurs
@@ -162,16 +164,21 @@ réseau du client, masqué ; le code est commun à `lyxal-server`.
 
 ## 5. 15c — moteur
 
-Un moteur, un trait ; les agendas et les contacts n'écrivent que le magasin.
+Un moteur, un trait ; les agendas et les contacts n'écrivent que le magasin (`engine/store.rs`, le
+contrat complet y est documenté) :
 
 ```rust
+#[async_trait]
 pub trait DavStore: Send + Sync {
-    type Error;
-    fn describe(&self, path: &ResourcePath) -> impl Future<Output = Result<Option<DavResource>, …>> + Send;
-    fn members(&self, collection: &ResourcePath, after: Option<&str>) -> … Result<MemberPage, …>;     // par pages
-    fn read_many(&self, paths: &[ResourcePath], query: &PropertyQuery) -> … Result<Vec<Option<DavResource>>, …>;
-    fn changes(&self, collection: &ResourcePath, token: Option<&str>, limit: u32) -> … Result<SyncPage, …>;
-    fn put(…), delete(…), relocate(…), create_collection(…), update_properties(…);
+    // Lectures, bornées en octets : le début de ce qui est demandé, une ressource au moins.
+    async fn read(&self, paths, query, max_bytes) -> Result<Vec<Option<DavResource>>, DavFailure>;
+    async fn content(&self, path) -> Result<Option<Content>, DavFailure>;
+    async fn members(&self, collection, after, query, max_bytes) -> Result<MemberPage, DavFailure>;
+    async fn changes(&self, collection, since, limit, query, max_bytes) -> Result<Option<SyncPage>, DavFailure>;
+    fn searchable(&self) -> Vec<(XmlName, &'static str)>;
+    async fn search(&self, search, query, limit) -> Result<Vec<DavResource>, DavFailure>;
+    // Écritures : `expected` est recontrôlé dans la transaction.
+    async fn put(…) ; delete(…) ; relocate(…) ; create_collection(…) ; update_properties(…);
 }
 ```
 
@@ -186,13 +193,17 @@ pub trait DavStore: Send + Sync {
   `ETag` est deviné. Essai : ressource absente et ressource invisible, réponses comparées octet à octet.
 * **Synchronisation** : jeton `https://<host>/ns/sync/<opaque>`, jamais interprété par le moteur ;
   refusé : `403` et `valid-sync-token` ; tronquée : `507` sur l'adresse demandée et nouveau jeton.
-* **Écritures conditionnelles** : les conditions sont données au magasin, qui les vérifie **dans la
-  transaction** d'écriture. Les contrôler avant laisserait deux téléphones s'écraser l'un l'autre.
+* **Écritures conditionnelles** : le moteur juge les conditions sur un état lu, puis donne cet état au
+  magasin, qui le recontrôle **dans la transaction** d'écriture (`WriteRefusal::Changed`). Les
+  contrôler seulement avant laisserait deux téléphones s'écraser l'un l'autre (HF21).
 * `If-Unmodified-Since` est appliqué aux écritures, puisque la date est rendue.
-* **Mémoire des valeurs** : 15b réserve la lecture de la requête et quatre morceaux de réponse. Les
-  propriétés et les textes lus du magasin s'y ajoutent : le moteur les réserve page par page, avant de
-  les lire.
-* Magasin d'essai en mémoire, dans les essais seulement.
+* **Mémoire** : le moteur réserve une page (256 Kio, plus une ressource entière) avant de la lire, et
+  la place d'une ressource avant de l'écrire, `&amp;` compris. Aucune liste n'est entière en mémoire.
+* Magasin d'essai en mémoire (`tests/support/`), dans les essais seulement ; l'hôte et le fuzzing
+  l'incluent par son chemin.
+* **Pour les lots 16 et 19** : `changes` garde dans son jeton la borne haute de la première page, sinon
+  une écriture faite pendant une réponse y serait rendue deux fois ; `Stored::etag` seulement si le
+  texte rangé est le texte reçu (R14).
 
 ## 6. 15d — découverte
 
@@ -229,13 +240,15 @@ trajet complet.
 | Corps XML | 1 Mio | 15a, hôte |
 | Éléments ; attributs en tout | 20 000 ; 50 000 (HF3) | 15a |
 | Mémoire d'un arbre, comptée avant la lecture | 48 fois le corps, 20 Mio au plus | 15a, hôte |
-| Propriétés nommées par une requête | 256 (HF5) | 15a |
+| Propriétés nommées par une requête | 256 (HF5), 32 Kio de noms (HF27) | 15a, 15c |
 | Adresses d'une lecture groupée | 5 000 | 15a |
 | Imbrication de `expand-property` | 4 | 15a |
 | Conditions de `If` | 64 | 15a |
-| Adresse d'une ressource | 4 Kio, 16 segments | 15a |
+| Adresse d'une ressource | 4 Kio, reçue comme écrite (`%XX` compté), 16 segments | 15a |
+| Personnes trouvées ; ressources lues par `expand-property` | 100 ; 1 000 | 15c |
 | Requêtes par compte | 600 par minute, 8 à la fois | hôte |
-| Morceau de réponse ; en attente | 64 Kio ; deux | hôte |
+| Page lue du magasin ; morceau de réponse | 256 Kio ; 64 Kio | 15c |
+| Réponse longue que la connexion ne demande plus | 60 s | hôte |
 | Lecture d'un corps | 30 s | hôte |
 
 `Depth: infinity` sur `PROPFIND` : `403` et `propfind-finite-depth` hors d'un agenda, d'un carnet ou
@@ -283,7 +296,7 @@ d'un principal, où il équivaut à `1`. Un agenda ne contient pas de collection
 | **HF11** | Un `ETag` sans guillemets est refusé en `400` | sabre/dav répond `412` ; dans `If-None-Match`, il l'ignore et écrit. Le refus empêche dans les deux cas d'écraser une version non lue |
 | **HF12** | Une adresse d'un `href` avec `?`, `#`, `..`, `//` ou `%2F` n'est jamais résolue | `404` pour une lecture groupée, `400` pour `Destination` et `If` |
 
-### 11.1. Décisions prises pendant 15b, à valider
+### 11.1. Décisions prises pendant 15b, validées (délégation du CTO, 2026-12-26)
 
 | N° | Décision | Raison |
 | :- | :--- | :--- |
@@ -295,9 +308,23 @@ d'un principal, où il équivaut à `1`. Un agenda ne contient pas de collection
 | **HF18** | `User-Agent` (64 caractères) va au journal des connexions de la personne | elle reconnaît son appareil ; jamais au journal du serveur |
 | **HF19** | `dav.host` ne commence pas par `mta-sts.` | ce préfixe est servi par la politique MTA-STS |
 
-**Limite connue** : en HTTP/2, un client connecté qui cesse de lire garde ses places (8 au plus, 256 Kio
-et sa requête chacune) jusqu'à la fermeture de sa connexion. La vérification périodique ne ferme que celle d'un
-client qui ne répond plus du tout.
+### 11.2. Décisions prises pendant 15c, à valider
+
+| N° | Décision | Raison |
+| :- | :--- | :--- |
+| **HF20** | `DavStore` par `async-trait` et `Arc<dyn DavStore>`, erreur concrète `DavFailure` | l'hôte réunit des magasins de types différents ; `async-trait` est déjà dans l'arbre |
+| **HF21** | Le moteur juge les conditions, le magasin recontrôle l'état lu ; trois essais, puis `412` | une seule lecture de `If`, écrite une fois ; aucune écriture sur un état périmé |
+| **HF22** | Trois niveaux de droits : disponibilités, lecture, écriture. « Répondre » vaut lecture, « gérer » et propriétaire valent écriture | ce que la RFC 3744 exprime utilement ; à revoir au lot 17 (partage) |
+| **HF23** | Statuts : ressource absente avant ses conditions (`404`, pas `412`) ; `PUT` sur une collection `405` ; `HEAD` d'une collection `200` ; rapport non offert `403` et `supported-report` | RFC 9110 §13.2.1 ; sabre/dav répond `412`, `409`, `200` et `415`. Il note que refuser `HEAD` casse des logiciels |
+| **HF24** | `expand-property` et `principal-match` à `Depth: 0` seulement ; `acl-principal-prop-set` refusé (`need-privileges`, `read-acl`) | la liste des droits ne se lit pas ; aucun logiciel lu ne demande une autre portée |
+| **HF25** | Toute propriété de `DAV:` sauf `displayname` est protégée | aucune autre n'a de sens rangée telle quelle ; les propriétés des autres espaces le sont (R22) |
+| **HF26** | Une réponse longue dont la connexion ne demande plus la suite en 60 s est abandonnée (mémoire et place du compte rendues), et la connexion se ferme : 30 s pour ses autres réponses | hyper n'interroge plus le corps quand la fenêtre HTTP/2 est fermée, et ne sait pas couper une seule requête de l'extérieur. Un client doit donc lire 64 Kio par minute |
+| **HF27** | 32 Kio de noms de propriétés par requête | chaque nom inconnu est réécrit pour **chaque** membre : 1 Mio de noms sur 10 000 objets ferait 10 Gio |
+| **HF28** | Le jeton est `https://<host>/ns/sync/…` et non `urn:lyxal:dav:…` (plan d'ensemble §6.4) | déjà écrit au §5 ; les deux contiennent le `:` qu'attendent des logiciels |
+| **HF29** | HF4 étendu à trois fonctions de `lyxal_auth` (mot de passe d'application : vérification, renouvellement, échec noté) | validé dans son principe ; 949 entrées, aucune différence avec l'ancienne version ; vérification au 50ᵉ centile 45 → 24 ms |
+
+**Limite** : l'annuaire de l'organisation n'est pas servi. `principal-property-search` est essayé dans le
+moteur, mais l'hôte ne trouve personne ; à reprendre avec le partage (lot 17).
 
 ## 12. Contrôle de la checklist §13
 
