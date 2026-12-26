@@ -148,11 +148,34 @@ pub(super) async fn respond(
     Ok((Body::from_stream(Streamed(answer)), None))
 }
 
+/// Corps d'une réponse déjà entière en mémoire, au-delà d'un morceau : comptée et suivie comme une
+/// liste jusqu'à ce que la connexion ait tout pris.
+pub(super) fn whole(
+    bytes: Bytes,
+    memory: RequestMemory,
+    guard: AccountGuard,
+    mut record: Record,
+    answers: &Answers,
+) -> Body {
+    record.interrupted = true;
+    let answer = Arc::new(Mutex::new(Some(Answer {
+        ready: bytes,
+        step: Step::Whole(memory),
+        unasked: Some(Instant::now()),
+        record,
+        _guard: guard,
+    })));
+    answers.add(&answer);
+    Body::from_stream(Streamed(answer))
+}
+
 type Written = Box<(DavListing, RequestMemory)>;
 type Shared = Mutex<Option<Answer>>;
 type Writing = dyn Future<Output = (Result<Option<String>, DavFailure>, Written)> + Send;
 
 enum Step {
+    /// Rien à écrire de plus que le texte prêt, compté par cette réserve.
+    Whole(#[allow(dead_code)] RequestMemory),
     Idle(Written),
     Writing(Pin<Box<Writing>>),
     Finished,
@@ -175,10 +198,16 @@ impl Answer {
         loop {
             if !self.ready.is_empty() {
                 let length = self.ready.len().min(CHUNK);
-                return Poll::Ready(Ok(Some(self.ready.split_to(length))));
+                let chunk = self.ready.split_to(length);
+                if self.ready.is_empty() && matches!(self.step, Step::Whole(_)) {
+                    // HTTP/1.1 connaît la longueur : il ne demandera pas la fin
+                    self.step = Step::Finished;
+                    self.record.interrupted = false;
+                }
+                return Poll::Ready(Ok(Some(chunk)));
             }
             self.step = match std::mem::replace(&mut self.step, Step::Finished) {
-                Step::Finished => return Poll::Ready(Ok(None)),
+                Step::Finished | Step::Whole(_) => return Poll::Ready(Ok(None)),
                 Step::Idle(mut written) => Step::Writing(Box::pin(async move {
                     let (listing, memory) = &mut *written;
                     (listing.next(memory).await, written)
@@ -261,6 +290,9 @@ impl Answers {
             let unasked = answer.as_ref().and_then(|answer| answer.unasked);
             let stalled = unasked.is_some_and(|since| since.elapsed() >= limit);
             if stalled {
+                if let Some(answer) = answer.as_mut() {
+                    answer.record.interrupted = true;
+                }
                 *answer = None;
                 found = true;
             }
@@ -289,6 +321,9 @@ mod tests {
     };
     use lyxal_mail::net::AccountLimits;
     use tokio_util::sync::CancellationToken;
+
+    /// Taille de l'objet d'essai : plus que ce que la connexion garde d'avance.
+    const OBJECT: usize = 1024 * 1024;
 
     /// Longue réponse sur une connexion HTTP/2 en mémoire, sous une horloge simulée.
     struct Long {
@@ -361,6 +396,16 @@ mod tests {
                     return "court".into_response();
                 }
                 let guard = limits.acquire("jean").unwrap();
+                if request.uri().path() == "/objet" {
+                    let mut memory = RequestMemory {
+                        reservation: kept.reservation(MemoryClass::Read, kept.limit()),
+                        body: 0,
+                    };
+                    assert!(memory.hold(OBJECT));
+                    let record = Record::new(counted, &Method::GET);
+                    let bytes = Bytes::from(vec![b'x'; OBJECT]);
+                    return Response::new(whole(bytes, memory, guard, record, &answers));
+                }
                 Response::new(long(&kept, guard, counted, &answers).await.unwrap())
             });
             let (client, server) = tokio::io::duplex(1 << 20);
@@ -416,6 +461,27 @@ mod tests {
         assert!(axum::body::to_bytes(Body::new(unread), 8 << 20)
             .await
             .is_err());
+    }
+
+    /// Un objet lu entier garde lui aussi sa mémoire et la place du compte jusqu'au bout.
+    #[tokio::test(start_paused = true)]
+    async fn a_large_object_stays_counted_until_it_is_read_or_abandoned() {
+        let mut long = Long::start().await;
+        let read = Body::new(long.get("https://a.test/objet").await);
+        assert!(long.budget.used() >= OBJECT as u64);
+        assert!(long.accounts.acquire("jean").is_none());
+        let bytes = axum::body::to_bytes(read, 2 * OBJECT).await.unwrap();
+        assert_eq!(bytes.len(), OBJECT);
+        assert_eq!((long.budget.used(), long.interrupted()), (0, None));
+        let unread = long.get("https://a.test/objet").await;
+        tokio::time::sleep(Duration::from_secs(55)).await;
+        assert!(long.budget.used() >= OBJECT as u64);
+        assert!(long.accounts.acquire("jean").is_none());
+        tokio::time::sleep(Duration::from_secs(12)).await;
+        assert_eq!((long.budget.used(), long.interrupted()), (0, Some(1)));
+        assert!(long.accounts.acquire("jean").is_some());
+        let unread = axum::body::to_bytes(Body::new(unread), 2 * OBJECT).await;
+        assert!(unread.is_err());
     }
 
     #[tokio::test(start_paused = true)]

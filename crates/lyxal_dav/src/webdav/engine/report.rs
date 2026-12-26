@@ -6,7 +6,7 @@ use super::{
     hold,
     listing::{Source, PAGE_ITEMS},
     properties::{addresses, written_bound, Expanded, Expansion},
-    store::{DavFailure, DavResource},
+    store::{DavFailure, DavResource, MemberPage},
     DavBody, DavEngine, DavMemory, DavReply, PAGE_BYTES,
 };
 use crate::{
@@ -73,7 +73,7 @@ impl DavEngine {
                 DavReply::forbidden(&DavCondition::NeedPrivileges(missing))
             }
             Report::PrincipalMatch(wanted) => self.principal_match(target, headers, wanted).await,
-            Report::PrincipalSearch(search) => self.search(headers, search).await,
+            Report::PrincipalSearch(search) => self.search(headers, search, memory).await,
             _ => Ok(DavReply::document(200, self.searchable()?)),
         }
     }
@@ -149,13 +149,16 @@ impl DavEngine {
         &self,
         headers: &DavHeaders,
         search: PrincipalSearch,
+        memory: &mut dyn DavMemory,
     ) -> Result<DavReply, DavFailure> {
         let query = PropertyQuery::Named(search.properties.clone());
-        let found = self.store.search(&search, &query, MAX_MATCHES + 1).await?;
-        if found.len() > MAX_MATCHES {
+        hold(memory, PAGE_BYTES + DavResource::MAX_WEIGHT)?;
+        let found = self.store.search(&search, &query, MAX_MATCHES, PAGE_BYTES);
+        let MemberPage { members, more } = found.await?;
+        if more {
             return DavReply::forbidden(&DavCondition::MatchesWithinLimits);
         }
-        self.listing(headers, query, found, Source::Finished(None))
+        self.listing(headers, query, members, Source::Finished(None))
     }
 
     /// Corps de `principal-search-property-set` (RFC 3744 §9.5).

@@ -261,8 +261,12 @@ impl DavStore for Site {
         _search: &PrincipalSearch,
         _query: &PropertyQuery,
         _limit: usize,
-    ) -> Result<Vec<DavResource>, DavFailure> {
-        Ok(Vec::new())
+        _max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure> {
+        Ok(MemberPage {
+            members: Vec::new(),
+            more: false,
+        })
     }
 
     async fn put(

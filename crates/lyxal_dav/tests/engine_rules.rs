@@ -5,6 +5,7 @@
 
 mod support;
 
+use lyxal_dav::webdav::{DavFailure, DavResource};
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use std::sync::Arc;
 use support::{
@@ -554,6 +555,54 @@ fn a_write_judged_on_an_old_state_is_judged_again() {
         412
     );
     assert_eq!(store.text(&new).unwrap(), "toujours\n");
+}
+
+/// Une collection n'a pas d'`ETag` : c'est sa date que le magasin recontrôle.
+#[test]
+fn a_date_condition_holds_until_the_write() {
+    let store = store();
+    let find = prop("<d:getlastmodified/>");
+    let reply = send(&store, "PROPFIND", CAL, &[("Depth", "0")], &find);
+    let (_, date) = reply.body.split_once("<d:getlastmodified>").unwrap();
+    let (date, _) = date.split_once('<').unwrap();
+    let rival = || Node::new(NodeKind::Calendar { id: 7 }).named("Autre");
+    let patch = "<d:propertyupdate xmlns:d=\"DAV:\"><d:set><d:prop><d:displayname>x</d:displayname></d:prop></d:set></d:propertyupdate>";
+    for (method, body) in [("PROPPATCH", patch), ("DELETE", "")] {
+        store.rival_node(CAL, rival());
+        let condition = [("If-Unmodified-Since", date)];
+        let reply = send(&store, method, CAL, &condition, body);
+        assert_eq!(reply.status, 412, "{method}");
+    }
+    let reply = send(
+        &store,
+        "PROPFIND",
+        CAL,
+        &[("Depth", "0")],
+        &prop("<d:displayname/>"),
+    );
+    assert!(reply.body.contains("Autre"));
+}
+
+/// Page des personnes trouvées : réservée avant d'être lue, et bornée en octets.
+#[test]
+fn a_search_reserves_its_page_and_stops_at_its_weight() {
+    let store = store();
+    let people = "/dav/alpha/principals/";
+    let search = "<d:principal-property-search xmlns:d=\"DAV:\"><d:property-search><d:prop><d:displayname/></d:prop><d:match>essai</d:match></d:property-search><d:prop><d:displayname/></d:prop></d:principal-property-search>";
+    let mut small = Budget {
+        limit: DavResource::MAX_WEIGHT,
+        held: 0,
+    };
+    let refused = try_send(&store, "REPORT", people, &[], search, &mut small);
+    assert_eq!(refused.err(), Some(DavFailure::Memory));
+    let long = format!("Essai {}", "x".repeat(64 * 1024));
+    for index in 0..30 {
+        let address = format!("{people}p{index}/");
+        store.add(&address, Node::new(NodeKind::Principal).named(&long));
+    }
+    let reply = send(&store, "REPORT", people, &[], search);
+    assert_eq!(reply.status, 403);
+    assert!(reply.body.contains("number-of-matches-within-limits"));
 }
 
 /// Ressource d'un autre et ressource inventée : réponses comparées en entier.

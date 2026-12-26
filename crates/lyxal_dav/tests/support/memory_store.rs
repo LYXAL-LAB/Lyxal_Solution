@@ -53,7 +53,7 @@ struct State {
     deleted: BTreeMap<Key, u64>,
     clock: u64,
     /// Écrit par « un autre » juste avant la prochaine écriture.
-    rival: Vec<(ResourcePath, Vec<u8>)>,
+    rival: Vec<(ResourcePath, Node)>,
 }
 
 /// Magasin.
@@ -235,8 +235,8 @@ impl State {
 
     /// Avant chaque écriture : le rival passe, puis les états attendus sont recontrôlés.
     fn begin(&mut self, expected: &[ExpectedState]) -> Result<(), WriteRefusal> {
-        if let Some((path, content)) = self.rival.pop() {
-            self.insert(key(&path), Node::new(NodeKind::Object { content }));
+        if let Some((path, node)) = self.rival.pop() {
+            self.insert(key(&path), node);
         }
         for ExpectedState { path, state } in expected {
             let nothing = PropertyQuery::Named(Vec::new());
@@ -248,6 +248,7 @@ impl State {
                         _ => None,
                     };
                     (state.etag.is_none() || state.etag == now.etag)
+                        && (state.modified.is_none() || state.modified == now.modified)
                         && (state.sync_token.is_none() || state.sync_token == token)
                 }
                 _ => false,
@@ -328,8 +329,13 @@ impl MemoryStore {
 
     /// Fait écrire `content` par un autre juste avant la prochaine écriture.
     pub fn rival(&self, address: &str, content: &str) {
-        let write = (path(address), content.as_bytes().to_vec());
-        self.lock().rival.push(write);
+        let content = content.as_bytes().to_vec();
+        self.rival_node(address, Node::new(NodeKind::Object { content }));
+    }
+
+    /// Le même, avec une ressource quelconque.
+    pub fn rival_node(&self, address: &str, node: Node) {
+        self.lock().rival.push((path(address), node));
     }
 
     /// Texte rangé.
@@ -454,8 +460,8 @@ impl DavStore for MemoryStore {
         let mut state = self.lock();
         // Un autre écrit entre deux pages d'une même réponse.
         if since.is_some_and(|token| token.split('-').count() == 3) {
-            if let Some((path, content)) = state.rival.pop() {
-                state.insert(key(&path), Node::new(NodeKind::Object { content }));
+            if let Some((path, node)) = state.rival.pop() {
+                state.insert(key(&path), node);
             }
         }
         let parent = key(collection);
@@ -531,7 +537,8 @@ impl DavStore for MemoryStore {
         search: &PrincipalSearch,
         query: &PropertyQuery,
         limit: usize,
-    ) -> Result<Vec<DavResource>, DavFailure> {
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure> {
         let state = self.lock();
         let matches = |node: &Node| {
             let mut criteria = search.criteria.iter().map(|criterion| {
@@ -555,10 +562,12 @@ impl DavStore for MemoryStore {
                     .is_some_and(|organization| organization == "alpha")
                 && matches(node)
         });
-        Ok(people
-            .filter_map(|(key, _)| state.describe(key, query))
-            .take(limit)
-            .collect())
+        let found = people.filter_map(|(key, _)| state.describe(key, query));
+        let mut members: Vec<_> = found.take(limit + 1).collect();
+        let cut = self.cut(&mut members, max_bytes, DavResource::weight);
+        let more = cut || members.len() > limit;
+        members.truncate(limit);
+        Ok(MemberPage { members, more })
     }
 
     async fn put(

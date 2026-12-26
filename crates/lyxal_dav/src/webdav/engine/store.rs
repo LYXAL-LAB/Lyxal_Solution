@@ -88,14 +88,15 @@ pub trait DavStore: Send + Sync {
     /// Propriétés que [`DavStore::search`] sait chercher, et leur nom en français.
     fn searchable(&self) -> Vec<(XmlName, &'static str)>;
 
-    /// Personnes de l'organisation, au plus `limit`, si la personne connectée a le droit de les
+    /// Personnes de l'organisation, au plus `limit` et `max_bytes`, si la personne connectée a le droit de les
     /// chercher ; sinon elle seule, ou aucune.
     async fn search(
         &self,
         search: &PrincipalSearch,
         query: &PropertyQuery,
         limit: usize,
-    ) -> Result<Vec<DavResource>, DavFailure>;
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure>;
 
     /// Écrit un objet. `expected` est recontrôlé **dans la transaction** de l'écriture, ici et
     /// ci-dessous ([`WriteRefusal::Changed`]).
@@ -339,6 +340,9 @@ pub struct ExpectedState {
 pub struct ResourceState {
     /// `ETag`.
     pub etag: Option<ETag>,
+    /// Date de modification, à la précision du magasin : donnée quand le client en dépend, car une
+    /// collection n'a pas d'`ETag`.
+    pub modified: Option<Timestamp>,
     /// Jeton de la collection, sans préfixe.
     pub sync_token: Option<String>,
 }

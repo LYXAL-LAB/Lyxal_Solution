@@ -106,13 +106,15 @@ impl DavEngine {
                 named.unwrap_or(path).is_same(resource) && matches!(state, IfState::Token(_))
             })
         };
-        let expected = |path: &ResourcePath, resource: Option<&DavResource>| ExpectedState {
-            path: path.clone(),
+        let dated = headers.if_match.is_none() && headers.if_unmodified_since.is_some();
+        let expected = |named: &ResourcePath, resource: Option<&DavResource>| ExpectedState {
+            path: named.clone(),
             state: resource.map(|resource| ResourceState {
                 etag: resource.etag.clone(),
+                modified: resource.modified.filter(|_| dated && named.is_same(path)),
                 sync_token: resource
                     .sync_token()
-                    .filter(|_| names_token(path))
+                    .filter(|_| names_token(named))
                     .map(str::to_string),
             }),
         };

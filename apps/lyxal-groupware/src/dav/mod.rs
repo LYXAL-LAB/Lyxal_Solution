@@ -289,6 +289,11 @@ impl DavSite {
                 };
             }
         };
+        if body.len() > CHUNK {
+            headers.insert(header::CONTENT_LENGTH, HeaderValue::from(body.len()));
+            *response.body_mut() = body::whole(body, sent.memory, sent.guard, record, sent.answers);
+            return response;
+        }
         record.sent = body.len() as u64;
         *response.body_mut() = Body::from(body);
         response

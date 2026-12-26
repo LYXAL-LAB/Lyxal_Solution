@@ -194,11 +194,14 @@ pub trait DavStore: Send + Sync {
 * **Synchronisation** : jeton `https://<host>/ns/sync/<opaque>`, jamais interprété par le moteur ;
   refusé : `403` et `valid-sync-token` ; tronquée : `507` sur l'adresse demandée et nouveau jeton.
 * **Écritures conditionnelles** : le moteur juge les conditions sur un état lu, puis donne cet état au
-  magasin, qui le recontrôle **dans la transaction** d'écriture (`WriteRefusal::Changed`). Les
+  magasin, qui le recontrôle **dans la transaction** d'écriture (`WriteRefusal::Changed`). Avec
+  `If-Unmodified-Since`, cet état porte la date : une collection n'a pas d'`ETag`. Les
   contrôler seulement avant laisserait deux téléphones s'écraser l'un l'autre (HF21).
 * `If-Unmodified-Since` est appliqué aux écritures, puisque la date est rendue.
 * **Mémoire** : le moteur réserve une page (256 Kio, plus une ressource entière) avant de la lire, et
   la place d'une ressource avant de l'écrire, `&amp;` compris. Aucune liste n'est entière en mémoire.
+  Une recherche de personnes tient dans une page ; au-delà, elle est refusée. Un objet rendu par `GET`
+  garde sa réserve et la place du compte jusqu'à ce que la connexion ait tout pris (HF26).
 * Magasin d'essai en mémoire (`tests/support/`), dans les essais seulement ; l'hôte et le fuzzing
   l'incluent par son chemin.
 * **Pour les lots 16 et 19** : `changes` garde dans son jeton la borne haute de la première page, sinon
