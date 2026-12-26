@@ -3602,3 +3602,23 @@ IF !record::exists(i18n_translation:["connect.aircall.events", "fr", "installati
 IF !record::exists(i18n_translation:["connect.aircall.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.aircall.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.events⟩, locale: i18n_locale:⟨en⟩, text: "Aircall event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'Aircall"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.crisp.name⟩) THEN (
+    CREATE i18n_key:⟨connect.crisp.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "crisp.name", full_key: "connect.crisp.name", description: "Nom du connecteur crisp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.name⟩, locale: i18n_locale:⟨fr⟩, text: "Crisp", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Crisp"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.name⟩, locale: i18n_locale:⟨en⟩, text: "Crisp", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Crisp"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.crisp.description⟩) THEN (
+    CREATE i18n_key:⟨connect.crisp.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "crisp.description", full_key: "connect.crisp.description", description: "Description du connecteur crisp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.description⟩, locale: i18n_locale:⟨fr⟩, text: "Messagerie et support Crisp : conversations, messages, profils, visiteurs, centre d'aide et modèles de campagne (jeton de l'espace de travail)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie et support Crisp : conversations, messages, profils, visiteurs, centre d'aide et modèles de campagne (jeton de l'espace de travail)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.description⟩, locale: i18n_locale:⟨en⟩, text: "Crisp messaging and support: conversations, messages, people profiles, visitors, helpdesk and campaign templates (workspace token)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie et support Crisp : conversations, messages, profils, visiteurs, centre d'aide et modèles de campagne (jeton de l'espace de travail)"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -771,6 +771,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "chorus_pro",
             "clickup",
             "close",
+            "crisp",
             "data_ademe",
             "data_economie",
             "data_fair",

@@ -444,6 +444,9 @@ pub const FOLK: EmbeddedPackage = embedded!("folk");
 /// Connecteur Aircall (téléphonie, API publique : personnes, équipes, appels, conversations,
 /// transcriptions, campagnes, messages, numéros, contacts et étiquettes).
 pub const AIRCALL: EmbeddedPackage = embedded!("aircall");
+/// Connecteur Crisp (messagerie de site et support, API REST : conversations, messages, profils,
+/// visiteurs, opérateurs, centre d'aide, modèles de campagne et réglages d'un espace de travail).
+pub const CRISP: EmbeddedPackage = embedded!("crisp");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -582,6 +585,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     CLOSE,
     FOLK,
     AIRCALL,
+    CRISP,
 ];
 
 /// Module `lyxal_connect`.
