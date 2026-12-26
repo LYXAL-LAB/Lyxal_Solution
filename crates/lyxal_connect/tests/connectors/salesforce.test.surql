@@ -137,6 +137,7 @@
     RETURN fn::connect_op_salesforce_v0_compact({ a: 1, b: NONE }) == { a: 1 }
         AND array::sort(fn::connect_op_salesforce_v0_names({ Name: "A", Owner: { "Code__c": "7" } })) == ["Code__c", "Name", "Owner"]
         AND fn::connect_op_salesforce_v0_request("GET", ["limits"], true, { query: NONE }) == { method: "GET", path: ["v67.0", "limits"], auth: "default" }
+        AND (fn::connect_op_salesforce_v0_record_count_list_request({ input: { objects: ["Account", "Contact"] } })).query == { sObjects: "Account,Contact" }
         AND (fn::connect_op_salesforce_v0_request("GET", ["limits"], false, {})).path == $refused
         AND (fn::connect_op_salesforce_v0_write({ input: { record: { Name: "A" } } }, "POST", ["sobjects"], NONE)).body == { json: { Name: "A" } }
         AND (fn::connect_op_salesforce_v0_write({ input: { record: { Contacts: { records: [] } } } }, "POST", ["sobjects"], NONE)).path == $refused

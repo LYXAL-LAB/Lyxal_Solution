@@ -70,6 +70,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_salesforce_v0_collection($p: object, $m
     RETURN fn::connect_op_salesforce_v0_request($method, $path, $sound, { body: { json: { allOrNone: true, records: array::map($records, |$r| object::extend($r, { attributes: $type })) } } });
 } COMMENT "Salesforce : écriture de plusieurs fiches d'un même objet, tout ou rien" PERMISSIONS FULL;
 
+DEFINE FUNCTION OVERWRITE fn::connect_op_salesforce_v0_record_count_list_request($p: object) -> object {
+    RETURN fn::connect_op_salesforce_v0_request("GET", ["limits", "recordCount"], true, { query: { sObjects: array::join($p.input.objects, ",") } });
+} COMMENT "Salesforce GET limits/recordCount : construit la requête (objets séparés par des virgules)" PERMISSIONS FULL;
+
 -- ----------------------------------------------------------------------------
 -- Fiches
 -- ----------------------------------------------------------------------------
