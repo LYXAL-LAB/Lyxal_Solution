@@ -3522,3 +3522,23 @@ IF !record::exists(i18n_translation:["connect.magento.description", "fr", "insta
 IF !record::exists(i18n_translation:["connect.magento.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.magento.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.magento.description⟩, locale: i18n_locale:⟨en⟩, text: "Orders, products, stock and customers of a Magento 2 store, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.close.name⟩) THEN (
+    CREATE i18n_key:⟨connect.close.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "close.name", full_key: "connect.close.name", description: "Nom du connecteur close", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.close.name⟩, locale: i18n_locale:⟨fr⟩, text: "Close", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Close"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.close.name⟩, locale: i18n_locale:⟨en⟩, text: "Close", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Close"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.close.description⟩) THEN (
+    CREATE i18n_key:⟨connect.close.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "close.description", full_key: "connect.close.description", description: "Description du connecteur close", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.close.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM commercial Close : pistes, contacts, affaires, activités, tâches, séquences et rapports.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM commercial Close : pistes, contacts, affaires, activités, tâches, séquences et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.close.description⟩, locale: i18n_locale:⟨en⟩, text: "Close sales CRM: leads, contacts, opportunities, activities, tasks, sequences and reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM commercial Close : pistes, contacts, affaires, activités, tâches, séquences et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;

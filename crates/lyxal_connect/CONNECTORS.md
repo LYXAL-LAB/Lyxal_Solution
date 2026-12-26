@@ -1203,7 +1203,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 * **Entrées** converties en règles de `lyxal_core` (§5) : longueurs, `pattern` → `regex`,
   formats `email`, `uri`, `date`, `date-time`, `ipv4`/`ipv6`, `byte`, bornes, `enum`, tableaux,
   objets imbriqués jusqu'à 4 niveaux (`[inputs] max_depth`) puis `max_serialized_length` (aussi pour un objet dont toutes les propriétés sont en lecture seule), `allOf`/`oneOf`/`anyOf` (une
-  seule forme : retenue ; formes d'objets : la plus large, `max_serialized_length` ; formes
+  seule forme : retenue ; jour ou jour et heure, `date` et `date-time` au choix (lot P2, Close) : les
+  deux écritures admises par un motif ; formes d'objets : la plus large, `max_serialized_length` ; formes
   mêlées dont un scalaire, ou types déclarés ensemble `type: [string, object]` dont un scalaire : `allowed_types`, types admis seulement ; signalé), identifiants propres (`iban`, `siret` par la clé de Luhn sur 14 chiffres, `phone`…) déduits du nom et
   signalés ; un format `uuid`, `date` ou `date-time` contredit par l'exemple de la spécification est écarté et noté. Un `oneOf` de `const` est lu comme une énumération. Une règle absente du Core est notée dans le rapport, jamais ajoutée (ainsi un UUID en
   texte passe par `regex`, la règle `uuid` n'acceptant qu'un UUID natif).

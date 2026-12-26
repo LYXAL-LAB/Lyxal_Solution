@@ -436,6 +436,8 @@ pub const DOLIBARR: EmbeddedPackage = embedded!("dolibarr");
 pub const WORDPRESS: EmbeddedPackage = embedded!("wordpress");
 /// Connecteur Magento (boutique Magento 2 à l'adresse saisie, API REST).
 pub const MAGENTO: EmbeddedPackage = embedded!("magento");
+/// Connecteur Close (CRM commercial, lot P2).
+pub const CLOSE: EmbeddedPackage = embedded!("close");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -571,6 +573,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     DOLIBARR,
     WORDPRESS,
     MAGENTO,
+    CLOSE,
 ];
 
 /// Module `lyxal_connect`.

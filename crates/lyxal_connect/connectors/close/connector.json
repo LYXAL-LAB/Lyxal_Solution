@@ -1,0 +1,203 @@
+{
+  "id": "close",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.close.name",
+    "description": "connect.close.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.close.com/",
+  "hosts": {
+    "exact": [
+      "api.close.com",
+      "app.close.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.close.com/api/v1",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://app.close.com/oauth2/authorize/",
+      "token_url": "https://api.close.com/oauth2/token/",
+      "revoke_url": "https://api.close.com/oauth2/revoke/",
+      "client_auth": "client_secret_post",
+      "offered_scopes": [],
+      "token_fields": {
+        "account_id": "/organization_id",
+        "user_id": "/user_id"
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "me_get"
+  },
+  "services": [
+    {
+      "id": "leads",
+      "labels": {
+        "fr": "Pistes",
+        "en": "Leads"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "opportunities",
+      "labels": {
+        "fr": "Affaires",
+        "en": "Opportunities"
+      }
+    },
+    {
+      "id": "tasks",
+      "labels": {
+        "fr": "Tâches",
+        "en": "Tasks"
+      }
+    },
+    {
+      "id": "custom_objects",
+      "labels": {
+        "fr": "Objets personnalisés",
+        "en": "Custom objects"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "activities",
+      "labels": {
+        "fr": "Activités",
+        "en": "Activities"
+      }
+    },
+    {
+      "id": "notes",
+      "labels": {
+        "fr": "Notes",
+        "en": "Notes"
+      }
+    },
+    {
+      "id": "calls",
+      "labels": {
+        "fr": "Appels",
+        "en": "Calls"
+      }
+    },
+    {
+      "id": "emails",
+      "labels": {
+        "fr": "Courriels",
+        "en": "Emails"
+      }
+    },
+    {
+      "id": "messages",
+      "labels": {
+        "fr": "SMS et WhatsApp",
+        "en": "SMS and WhatsApp"
+      }
+    },
+    {
+      "id": "meetings",
+      "labels": {
+        "fr": "Réunions et rendez-vous",
+        "en": "Meetings and scheduling"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    },
+    {
+      "id": "events",
+      "labels": {
+        "fr": "Journal des événements",
+        "en": "Event log"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche et vues",
+        "en": "Search and views"
+      }
+    },
+    {
+      "id": "reports",
+      "labels": {
+        "fr": "Rapports et exports",
+        "en": "Reports and exports"
+      }
+    },
+    {
+      "id": "sequences",
+      "labels": {
+        "fr": "Séquences",
+        "en": "Sequences"
+      }
+    },
+    {
+      "id": "bulk_actions",
+      "labels": {
+        "fr": "Actions groupées",
+        "en": "Bulk actions"
+      }
+    },
+    {
+      "id": "custom_fields",
+      "labels": {
+        "fr": "Champs personnalisés",
+        "en": "Custom fields"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Pipelines, statuts et formulaires",
+        "en": "Pipelines, statuses and forms"
+      }
+    },
+    {
+      "id": "phone_numbers",
+      "labels": {
+        "fr": "Numéros de téléphone",
+        "en": "Phone numbers"
+      }
+    },
+    {
+      "id": "organization",
+      "labels": {
+        "fr": "Organisation et membres",
+        "en": "Organization and members"
+      }
+    }
+  ]
+}
