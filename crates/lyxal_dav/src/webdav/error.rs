@@ -23,6 +23,9 @@ pub enum DavRequestError {
     /// En-tête illisible, ou répété alors qu'il est unique : `400`.
     #[error("en-tête illisible : {0:?}")]
     Header(DavHeader),
+    /// `MKCOL` dont le corps n'est pas annoncé comme du XML : `415` (RFC 4918 §9.3).
+    #[error("corps d'un type non pris en charge")]
+    MediaType,
     /// `Destination` sur un autre serveur : `502` (RFC 4918 §9.8.5).
     #[error("destination sur un autre serveur")]
     OtherServer,

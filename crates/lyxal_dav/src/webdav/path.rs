@@ -73,10 +73,25 @@ impl ResourcePath {
         if segments.len() > MAX_SEGMENTS {
             return Err(PathError::Invalid);
         }
-        Ok(Self {
+        let path = Self {
             segments,
             collection,
-        })
+        };
+        path.bounded().ok_or(PathError::Invalid)
+    }
+
+    /// Borne aussi l'adresse écrite, où `%XX` tient plus de place qu'à la réception : une adresse
+    /// rendue au client se relit toujours.
+    fn bounded(self) -> Option<Self> {
+        struct Room(usize);
+        impl fmt::Write for Room {
+            fn write_str(&mut self, text: &str) -> fmt::Result {
+                self.0 = self.0.checked_sub(text.len()).ok_or(fmt::Error)?;
+                Ok(())
+            }
+        }
+        let written = fmt::write(&mut Room(MAX_BYTES), format_args!("{self}"));
+        written.is_ok().then_some(self)
     }
 
     /// Adresse écrite par le client dans un `DAV:href` ou un en-tête : chemin absolu, ou adresse
@@ -113,6 +128,17 @@ impl ResourcePath {
                 segments,
                 collection: true,
             })
+            .and_then(Self::bounded)
+    }
+
+    /// Même ressource que `other`, ou placée sous elle. La barre finale ne compte pas.
+    pub fn is_within(&self, other: &Self) -> bool {
+        self.segments.starts_with(&other.segments)
+    }
+
+    /// Même ressource : la barre finale ne compte pas (RFC 4918 §5.2).
+    pub fn is_same(&self, other: &Self) -> bool {
+        self.segments == other.segments
     }
 
     /// Segments décodés.

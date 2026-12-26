@@ -3,7 +3,9 @@
 //! Mesures et journal des requêtes DAV : méthode, **modèle** de route, statut, durée et tailles.
 //! Jamais l'adresse, le nom, l'identifiant ni l'adresse IP.
 
+use crate::error::DAV_UNAVAILABLE;
 use axum::http::Method;
+use lyxal_dav::webdav::DavFailure;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Instant;
@@ -19,6 +21,10 @@ pub(super) enum Route {
     Principal,
     /// Dossier personnel d'un service.
     Home,
+    /// Agenda ou carnet.
+    Collection,
+    /// Ce qu'il contient.
+    Object,
     /// Toute autre adresse, ou requête refusée avant de la lire.
     Other,
 }
@@ -30,6 +36,8 @@ impl Route {
             Self::Root => "root",
             Self::Principal => "principal",
             Self::Home => "home",
+            Self::Collection => "collection",
+            Self::Object => "object",
             Self::Other => "other",
         }
     }
@@ -132,6 +140,14 @@ impl Record {
             received: 0,
             sent: 0,
             interrupted: false,
+        }
+    }
+
+    /// Réponse coupée par cet échec.
+    pub(super) fn fail(&mut self, failure: DavFailure) {
+        self.code = Some(DAV_UNAVAILABLE.code);
+        if failure == DavFailure::Memory {
+            self.metrics.count("limited.memory", 1);
         }
     }
 }

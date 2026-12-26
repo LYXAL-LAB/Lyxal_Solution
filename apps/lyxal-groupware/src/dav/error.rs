@@ -33,12 +33,12 @@ pub(super) enum DavError {
     Timeout,
     /// Adresse inconnue, ou que la personne ne peut pas voir.
     NotFound,
-    /// Méthode sans effet ici.
-    MethodNotAllowed,
+    /// Corps d'un type non pris en charge.
+    MediaType,
     /// Destination sur un autre serveur (RFC 4918 §9.8.5).
     OtherServer,
-    /// Refus de la norme : `403`, et la précondition s'il y en a une.
-    Forbidden(Option<DavCondition>),
+    /// Trop d'adresses demandées : `403` et `number-of-matches-within-limits`.
+    TooManyAddresses,
 }
 
 impl DavError {
@@ -48,15 +48,9 @@ impl DavError {
             Self::BadRequest => Some(DAV_BAD_REQUEST),
             Self::Unauthorized => Some(DAV_UNAUTHORIZED),
             Self::RateLimited(_) => Some(DAV_RATE_LIMITED),
-            Self::TooLarge | Self::Forbidden(Some(DavCondition::MatchesWithinLimits)) => {
-                Some(DAV_TOO_LARGE)
-            }
+            Self::TooLarge | Self::TooManyAddresses => Some(DAV_TOO_LARGE),
             Self::Unavailable => Some(DAV_UNAVAILABLE),
-            Self::Timeout
-            | Self::NotFound
-            | Self::MethodNotAllowed
-            | Self::OtherServer
-            | Self::Forbidden(_) => None,
+            Self::Timeout | Self::NotFound | Self::MediaType | Self::OtherServer => None,
         }
     }
 
@@ -69,9 +63,9 @@ impl DavError {
             Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
             Self::Timeout => StatusCode::REQUEST_TIMEOUT,
             Self::NotFound => StatusCode::NOT_FOUND,
-            Self::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
+            Self::MediaType => StatusCode::UNSUPPORTED_MEDIA_TYPE,
             Self::OtherServer => StatusCode::BAD_GATEWAY,
-            Self::Forbidden(_) => StatusCode::FORBIDDEN,
+            Self::TooManyAddresses => StatusCode::FORBIDDEN,
         }
     }
 }
@@ -80,9 +74,8 @@ impl From<DavRequestError> for DavError {
     fn from(error: DavRequestError) -> Self {
         match error {
             DavRequestError::OtherServer => Self::OtherServer,
-            DavRequestError::TooLarge(DavLimit::Addresses) => {
-                Self::Forbidden(Some(DavCondition::MatchesWithinLimits))
-            }
+            DavRequestError::MediaType => Self::MediaType,
+            DavRequestError::TooLarge(DavLimit::Addresses) => Self::TooManyAddresses,
             _ => Self::BadRequest,
         }
     }
@@ -105,10 +98,7 @@ impl IntoResponse for DavError {
             Self::Unavailable => {
                 headers.insert(header::RETRY_AFTER, retry_after(RETRY_UNAVAILABLE));
             }
-            Self::MethodNotAllowed => {
-                headers.insert(header::ALLOW, HeaderValue::from_static(super::ALLOW));
-            }
-            Self::Forbidden(Some(condition)) => match condition.document() {
+            Self::TooManyAddresses => match DavCondition::MatchesWithinLimits.document() {
                 Ok(document) => {
                     headers.insert(
                         header::CONTENT_TYPE,

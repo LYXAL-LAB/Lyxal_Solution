@@ -3,7 +3,7 @@
 //! Grammaire de WebDAV : en-têtes, corps des requêtes et réponses `207` (RFC 4918, 3253, 3744, 5689,
 //! 6578, 8144, 9110 pour les `ETag`).
 //!
-//! Rien n'est exécuté ici : une requête devient un type, une réponse devient du texte.
+//! Une requête devient un type, une réponse devient du texte.
 //!
 //! * [`DavHeaders::read`] : `Depth`, `Destination`, `Overwrite`, `If`, `If-Match`,
 //!   `If-None-Match`, `Prefer` et `Brief` d'une requête, en une fois ;
@@ -11,11 +11,15 @@
 //!   requêtes. Éléments et attributs inconnus ignorés, ordre libre (RFC 4918 §17) ; élément
 //!   obligatoire absent, répété ou en trop : refus ;
 //! * [`Multistatus`] : réponse `207` écrite au fur et à mesure, retirée par morceaux ;
-//! * [`ResourcePath`] : adresse décodée, comparée segment par segment.
+//! * [`ResourcePath`] : adresse décodée, comparée segment par segment ;
+//! * [`DavEngine`] : exécute une requête sur un magasin ([`DavStore`]). Les agendas et les contacts
+//!   n'écrivent que ce magasin.
 //!
 //! Les filtres de CalDAV et de CardDAV arrivent avec leurs lots (16 et 19).
 
 mod condition;
+mod date;
+mod engine;
 mod error;
 mod etag;
 mod grammar;
@@ -26,6 +30,12 @@ mod request;
 mod response;
 
 pub use condition::{IfHeader, IfState};
+pub use engine::{
+    Collection, Content, DavBody, DavCall, DavContext, DavEngine, DavFailure, DavKind, DavListing,
+    DavMemory, DavMethod, DavProperty, DavReply, DavResource, DavStore, ExpectedState, MemberPage,
+    NewCollection, Object, Privilege, PropertyRefusal, PropertyValue, Relocation, RelocationMode,
+    ResourceState, Rights, Stored, SyncChange, SyncPage, WriteRefusal, METHODS,
+};
 pub use error::{DavHeader, DavLimit, DavRequestError};
 pub use etag::{ETag, ETagCondition, ETagOutcome};
 pub use grammar::{DavLimits, RequestedProperty};

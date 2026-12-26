@@ -9,7 +9,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 15 — Socle WebDAV (15a et 15b réalisés, plan : [`implementation_plan.md`](implementation_plan.md)) | 15c : moteur commun (propriétés, principals, droits, synchronisation par jeton) ; 15d : découverte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1 et 3, réalisés |
+| 15 — Socle WebDAV (15a à 15c réalisés, plan : [`implementation_plan.md`](implementation_plan.md)) | 15d : découverte, essais litmus | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1 et 3, réalisés |
 | 16 — CalDAV | Rapports et filtres CalDAV, `MKCALENDAR`, propriétés Apple, restitution à l'octet près | Stalwart `dav/calendar` | lot 15 |
 | 17 — Tâches, partage, disponibilités | Droits complets, délégation, `free-busy-query` | idem ; RustiCal | lot 16 |
 | 19 — CardDAV | Rapports CardDAV | Stalwart `dav/card` ; RustiCal `carddav` | lot 15 |

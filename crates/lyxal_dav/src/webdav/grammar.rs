@@ -18,20 +18,23 @@ pub struct DavLimits {
     /// Bornes du document XML.
     pub xml: XmlLimits,
     /// Propriétés nommées, imbriquées comprises. Une collection en rend autant par membre : c'est
-    /// cette borne qui empêche une petite requête de demander une réponse immense.
+    /// cette borne, avec la suivante, qui empêche une requête de demander une réponse immense.
     pub max_properties: usize,
+    /// Octets de leurs noms et de leurs espaces de noms, en tout.
+    pub max_name_bytes: usize,
     /// Adresses d'une lecture groupée.
     pub max_addresses: usize,
     /// Imbrication de `expand-property`.
     pub max_expansion_depth: usize,
 }
 
-/// 256 propriétés, 5 000 adresses, 4 niveaux d'expansion.
+/// 256 propriétés, dont les noms tiennent en 32 Kio, 5 000 adresses, 4 niveaux d'expansion.
 impl Default for DavLimits {
     fn default() -> Self {
         Self {
             xml: XmlLimits::default(),
             max_properties: 256,
+            max_name_bytes: 32 * 1024,
             max_addresses: 5_000,
             max_expansion_depth: 4,
         }
@@ -70,6 +73,7 @@ pub(super) struct Body<'x> {
     reader: XmlReader<'x>,
     pub(super) limits: &'x DavLimits,
     properties: usize,
+    name_bytes: usize,
 }
 
 impl<'x> Body<'x> {
@@ -79,6 +83,7 @@ impl<'x> Body<'x> {
             reader: XmlReader::new(body, limits.xml.clone())?,
             limits,
             properties: 0,
+            name_bytes: 0,
         };
         match body.reader.next()? {
             Some(XmlEvent::Start(root)) => Ok((body, root)),
@@ -131,9 +136,12 @@ impl<'x> Body<'x> {
     }
 
     /// Compte une propriété nommée.
-    pub(super) fn count_property(&mut self) -> Result<()> {
+    pub(super) fn count_property(&mut self, name: &XmlName) -> Result<()> {
         self.properties += 1;
-        if self.properties > self.limits.max_properties {
+        self.name_bytes += name.local().len() + name.namespace().uri().len();
+        if self.properties > self.limits.max_properties
+            || self.name_bytes > self.limits.max_name_bytes
+        {
             return Err(DavRequestError::TooLarge(DavLimit::Properties));
         }
         Ok(())
@@ -143,7 +151,7 @@ impl<'x> Body<'x> {
     pub(super) fn requested(&mut self) -> Result<Vec<RequestedProperty>> {
         let mut found: Vec<RequestedProperty> = Vec::new();
         while let Some(start) = self.child()? {
-            self.count_property()?;
+            self.count_property(&start.name)?;
             let name = start.name.clone();
             let detailed = name.is(&XmlNamespace::CalDav, "calendar-data")
                 || name.is(&XmlNamespace::CardDav, "address-data");
@@ -164,7 +172,7 @@ impl<'x> Body<'x> {
     pub(super) fn values(&mut self) -> Result<Vec<XmlValue>> {
         let mut found = Vec::new();
         while let Some(start) = self.child()? {
-            self.count_property()?;
+            self.count_property(&start.name)?;
             found.push(self.reader.read_value(start)?);
         }
         Ok(found)

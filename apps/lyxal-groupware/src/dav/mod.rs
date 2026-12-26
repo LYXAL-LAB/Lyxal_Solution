@@ -14,32 +14,38 @@
 
 mod body;
 mod error;
-mod fixed;
 mod metrics;
+mod site;
+
+#[cfg(test)]
+#[allow(dead_code, clippy::unwrap_used)]
+#[path = "../../../../crates/lyxal_dav/tests/support/memory_store.rs"]
+mod memory_store;
 
 use crate::config::DavSection;
 use crate::login::{AppLogins, UserSession};
-use axum::body::Body;
+use axum::body::{Body, Bytes};
 use axum::extract::Request;
-use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
+use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use body::CHUNK;
+pub(crate) use body::Answers;
+use body::{RequestMemory, CHUNK};
 use error::DavError;
-use fixed::{Fixed, Person, ROOT};
 use lyxal_auth::models::ClientInfo;
 use lyxal_auth::services::{AppPasswordAttempt, AppProtocol};
 use lyxal_crypto::{SecretBytes, SecretString};
 use lyxal_dav::webdav::{
-    parse_propfind, parse_report, DavCondition, DavHeaders, DavLimits, Depth, ResourcePath,
-    ReturnPreference,
+    DavBody, DavCall, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMethod,
+    DavReply, DavStore, ResourcePath, METHODS,
 };
 use lyxal_dav::xml::XmlName;
 use lyxal_mail::login::LoginRefusal;
 use lyxal_mail::net::{AccountGuard, AccountLimits, MemoryBudget};
-use lyxal_surreal::ToSql;
+use lyxal_surreal::{SurrealPool, ToSql};
 use metrics::{DavMetrics, Record, Route};
+use site::{Site, ROOT};
 use std::collections::BTreeMap;
 use std::net::IpAddr;
 use std::sync::Arc;
@@ -47,8 +53,6 @@ use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
 const XML_CONTENT: &str = "application/xml; charset=utf-8";
-/// Méthodes des ressources fixes.
-const ALLOW: &str = "OPTIONS, PROPFIND, REPORT";
 /// En-tête `Authorization` le plus long : un identifiant de 254 octets et un mot de passe
 /// d'application tiennent dans moins.
 const MAX_AUTHORIZATION: usize = 2 * 1024;
@@ -67,6 +71,22 @@ pub struct DavService {
     pub capabilities: &'static [&'static str],
     /// Propriété de la personne qui donne l'adresse du dossier personnel.
     pub home: XmlName,
+    /// Magasin de tout ce qui est sous son segment.
+    pub store: OpenStore,
+}
+
+/// Ouvre le magasin d'un service pour la session SurrealDB d'une personne.
+pub type OpenStore = Arc<dyn Fn(SurrealPool) -> Arc<dyn DavStore> + Send + Sync>;
+
+/// Connexion qui porte une requête.
+#[derive(Clone)]
+pub(crate) struct Link {
+    /// Adresse réelle du client.
+    pub(crate) remote: IpAddr,
+    /// Ferme la connexion après les réponses en cours.
+    pub(crate) close: CancellationToken,
+    /// Ses réponses longues.
+    pub(crate) answers: Answers,
 }
 
 /// Site DAV du nœud.
@@ -76,7 +96,9 @@ pub(crate) struct DavSite {
     budget: MemoryBudget,
     limits: DavLimits,
     accounts: Arc<AccountLimits>,
-    services: Vec<DavService>,
+    services: Vec<Arc<DavService>>,
+    /// Début des jetons de synchronisation.
+    sync_prefix: String,
     /// En-tête `DAV`.
     capabilities: HeaderValue,
     metrics: Arc<DavMetrics>,
@@ -110,7 +132,8 @@ impl DavSite {
                 section.concurrent_requests_per_account,
                 section.requests_per_minute_per_account,
             )),
-            services,
+            services: services.into_iter().map(Arc::new).collect(),
+            sync_prefix: format!("https://{host}/ns/sync/"),
             capabilities: HeaderValue::from_str(&capabilities).ok()?,
             metrics: Arc::new(DavMetrics::default()),
         })
@@ -126,29 +149,26 @@ impl DavSite {
         self.metrics.snapshot()
     }
 
-    /// Réponse à une requête en HTTPS pour ce site. `authority` : nom demandé, avec son port ;
-    /// `close` : ferme la connexion après la réponse.
+    /// Réponse à une requête en HTTPS pour ce site. `authority` : nom demandé, avec son port.
     pub(crate) async fn respond(
         self: Arc<Self>,
         request: Request,
-        remote: IpAddr,
         authority: &str,
-        close: &CancellationToken,
+        link: &Link,
     ) -> Response {
         let mut record = Record::new(self.metrics.clone(), request.method());
         if is_well_known(request.uri().path()) {
             record.route = Route::WellKnown;
             return finish(moved(&format!("/{ROOT}/")), record);
         }
-        let method = request.method().as_str().to_string();
-        if method == "OPTIONS" {
+        if request.method() == Method::OPTIONS {
             let mut response = StatusCode::OK.into_response();
             let headers = response.headers_mut();
             headers.insert("dav", self.capabilities.clone());
-            headers.insert(header::ALLOW, HeaderValue::from_static(ALLOW));
+            headers.insert(header::ALLOW, HeaderValue::from_static(METHODS));
             return finish(response, record);
         }
-        let (session, guard) = match self.admit(request.headers(), remote, close).await {
+        let (session, guard) = match self.admit(request.headers(), link).await {
             Ok(admitted) => admitted,
             Err(error) => return refuse(error, record),
         };
@@ -156,44 +176,129 @@ impl DavSite {
             None => ResourcePath::parse(request.uri().path()).ok(),
             Some(_) => None,
         };
-        let issued = session.session();
-        let services = self
-            .services
-            .iter()
-            .filter(|service| issued.permissions.iter().any(|p| p == service.permission))
-            .collect();
-        let Some(person) = Person::new(
-            issued.organization.as_ref(),
-            issued.identity.as_ref(),
-            services,
-        ) else {
+        let permissions = &session.session().permissions;
+        let services = self.services.iter();
+        let services =
+            services.filter(|service| permissions.iter().any(|p| p == service.permission));
+        let services = services.cloned().collect();
+        let Some((path, site)) = path.zip(Site::new(session, services)) else {
             return refuse(DavError::NotFound, record);
         };
-        let Some(resource) = path.and_then(|path| Fixed::find(&path, &person)) else {
-            return refuse(DavError::NotFound, record);
-        };
-        record.route = resource.route();
-        match method.as_str() {
-            "PROPFIND" => {
-                self.propfind(request, authority, resource, &person, guard, record)
-                    .await
+        let route = site.route(&path);
+        let method = DavMethod::parse(request.method().as_str());
+        let answered = self.answer(request, method, authority, &path, site, &mut record);
+        match answered.await {
+            Ok((reply, memory)) => {
+                if reply.status != StatusCode::NOT_FOUND {
+                    record.route = route;
+                }
+                let sent = Sent {
+                    memory,
+                    guard,
+                    record,
+                    answers: &link.answers,
+                };
+                self.reply(reply, method, sent).await
             }
-            "REPORT" => {
-                let error = self.report(request, &mut record).await;
+            Err(error) => {
+                record.route = route;
                 refuse(error, record)
             }
-            // Droits modifiés dans l'application seulement ; corps non lu
-            "ACL" => refuse(DavError::Forbidden(None), record),
-            _ => refuse(DavError::MethodNotAllowed, record),
         }
+    }
+
+    /// Lit la requête, puis l'exécute.
+    async fn answer(
+        &self,
+        request: Request,
+        method: DavMethod,
+        authority: &str,
+        path: &ResourcePath,
+        site: Site,
+        record: &mut Record,
+    ) -> Result<(DavReply, RequestMemory), DavError> {
+        let headers = dav_headers(request.headers(), authority)?;
+        let (call, mut memory) = self.read(request, method, &headers, record).await?;
+        let context = DavContext {
+            principal: site.principal.clone(),
+            principals: site.principals.clone(),
+            authority: authority.to_string(),
+            sync_prefix: self.sync_prefix.clone(),
+        };
+        let engine = DavEngine::new(Arc::new(site), context);
+        let reply = engine.answer(path, &headers, call, &mut memory).await;
+        Ok((reply.map_err(|failure| self.failed(failure))?, memory))
+    }
+
+    /// Le magasin a déjà écrit son échec au journal.
+    fn failed(&self, failure: DavFailure) -> DavError {
+        if failure == DavFailure::Memory {
+            self.metrics.count("limited.memory", 1);
+        }
+        DavError::Unavailable
+    }
+
+    /// Réponse HTTP du moteur.
+    async fn reply(&self, reply: DavReply, method: DavMethod, sent: Sent<'_>) -> Response {
+        let mut record = sent.record;
+        // Statuts choisis par le moteur, tous valides
+        let status = StatusCode::from_u16(reply.status);
+        let status = status.unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+        record.status = status.as_u16();
+        let mut response = Response::new(Body::empty());
+        *response.status_mut() = status;
+        let headers = response.headers_mut();
+        for (name, value) in reply.headers {
+            match HeaderValue::from_str(&value) {
+                Ok(value) => {
+                    headers.insert(name, value);
+                }
+                Err(_) => tracing::warn!(name, "DAV : en-tête illisible non rendu"),
+            }
+        }
+        // Une adresse illisible, refusée avant le moteur, rend la même réponse qu'une absente
+        if method == DavMethod::Propfind && status != StatusCode::NOT_FOUND {
+            headers.insert("dav", self.capabilities.clone());
+        }
+        if matches!(reply.body, DavBody::Content(_) | DavBody::Length(_)) {
+            // Texte d'une personne : jamais interprété par un navigateur ni gardé par un relais
+            let nosniff = HeaderValue::from_static("nosniff");
+            headers.insert(header::X_CONTENT_TYPE_OPTIONS, nosniff);
+            let private = HeaderValue::from_static("private, no-cache");
+            headers.insert(header::CACHE_CONTROL, private);
+        }
+        if matches!(reply.body, DavBody::Document(_) | DavBody::Listing(_)) {
+            headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(XML_CONTENT));
+        }
+        let body = match reply.body {
+            DavBody::Empty => return response,
+            DavBody::Length(length) => {
+                headers.insert(header::CONTENT_LENGTH, HeaderValue::from(length));
+                return response;
+            }
+            DavBody::Content(bytes) => Bytes::from(bytes),
+            DavBody::Document(text) => Bytes::from(text),
+            DavBody::Listing(listing) => {
+                let (memory, guard) = (sent.memory, sent.guard);
+                return match body::respond(*listing, memory, guard, record, sent.answers).await {
+                    Ok((body, _record)) => {
+                        *response.body_mut() = body;
+                        response
+                    }
+                    Err((failure, record)) => refuse(self.failed(failure), record),
+                };
+            }
+        };
+        record.sent = body.len() as u64;
+        *response.body_mut() = Body::from(body);
+        response
     }
 
     /// Connexion par le mot de passe d'application de la requête, puis limites du compte.
     async fn admit(
         &self,
         headers: &HeaderMap,
-        remote: IpAddr,
-        close: &CancellationToken,
+        link: &Link,
     ) -> Result<(UserSession, AccountGuard), DavError> {
         let mut presented = headers.get_all(header::AUTHORIZATION).iter();
         let Some(authorization) = presented.next() else {
@@ -208,7 +313,7 @@ impl DavSite {
                     password,
                     protocol: AppProtocol::Dav,
                     client: ClientInfo {
-                        ip: Some(remote.to_string()),
+                        ip: Some(link.remote.to_string()),
                         user_agent: None,
                     },
                     client_name: client_name(headers),
@@ -231,7 +336,7 @@ impl DavSite {
             if refusal == LoginRefusal::Unavailable {
                 return DavError::Unavailable;
             }
-            close.cancel();
+            link.close.cancel();
             DavError::Unauthorized
         })?;
         let Some(identity) = session.session().identity.as_ref().map(ToSql::to_sql) else {
@@ -249,94 +354,40 @@ impl DavSite {
         Ok((session, guard))
     }
 
-    async fn propfind(
+    /// Lit le corps, puis l'analyse, hors de la boucle asynchrone s'il est long.
+    async fn read(
         &self,
         request: Request,
-        authority: &str,
-        resource: Fixed<'_>,
-        person: &Person<'_>,
-        guard: AccountGuard,
-        mut record: Record,
-    ) -> Response {
-        let written = async {
-            let headers = dav_headers(request.headers(), authority)?;
-            let minimal = headers.prefer.returns == Some(ReturnPreference::Minimal);
-            // Absent, `Depth` vaut `infinity` (RFC 4918 §9.1)
-            if matches!(headers.depth, None | Some(Depth::Infinity)) {
-                return Err(DavError::Forbidden(Some(DavCondition::FiniteDepth)));
-            }
-            let (query, memory) = self.read(request, &mut record, parse_propfind).await?;
-            let document = resource.propfind(person, &query, minimal)?;
-            Ok((document, memory, minimal))
-        }
-        .await;
-        let (document, memory, minimal) = match written {
-            Ok(written) => written,
-            Err(error) => return refuse(error, record),
-        };
-        record.status = StatusCode::MULTI_STATUS.as_u16();
-        let write = |out: body::Output| async move {
-            // Client parti : rien à lui dire
-            let _: Result<(), body::Gone> = out.send(document).await;
-            Ok(())
-        };
-        let (body, _record) = match body::respond(write, memory, guard, record).await {
-            Ok(response) => response,
-            Err((error, record)) => return refuse(error, record),
-        };
-        let mut response = Response::new(body);
-        *response.status_mut() = StatusCode::MULTI_STATUS;
-        let headers = response.headers_mut();
-        headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(XML_CONTENT));
-        headers.insert("dav", self.capabilities.clone());
-        headers.insert(header::VARY, HeaderValue::from_static("Brief, Prefer"));
-        if minimal {
-            headers.insert(
-                "preference-applied",
-                HeaderValue::from_static("return=minimal"),
-            );
-        }
-        response
-    }
-
-    /// Aucun rapport ne porte sur les ressources fixes : une demande lisible est refusée avec la
-    /// précondition de la norme, une demande illisible comme telle.
-    async fn report(&self, request: Request, record: &mut Record) -> DavError {
-        match self.read(request, record, parse_report).await {
-            Ok(_) => DavError::Forbidden(Some(DavCondition::SupportedReport)),
-            Err(error) => error,
-        }
-    }
-
-    /// Lit le corps, puis l'analyse par `parse`, hors de la boucle asynchrone s'il est long.
-    async fn read<T: Send + 'static>(
-        &self,
-        request: Request,
+        method: DavMethod,
+        headers: &DavHeaders,
         record: &mut Record,
-        parse: fn(&[u8], &DavLimits) -> Result<T, lyxal_dav::webdav::DavRequestError>,
-    ) -> Result<(T, lyxal_mail::net::MemoryReservation), DavError> {
-        let received = match body::receive(request, &self.budget, &self.limits).await {
-            Ok(received) => received,
-            Err(error) => {
-                if matches!(error, DavError::Unavailable) {
-                    self.metrics.count("limited.memory", 1);
-                }
-                return Err(error);
-            }
-        };
-        record.received = received.bytes.len() as u64;
-        if received.bytes.len() <= CHUNK {
-            return Ok((parse(&received.bytes, &self.limits)?, received.memory));
+    ) -> Result<(DavCall, RequestMemory), DavError> {
+        let received = body::receive(request, method, &self.budget, &self.limits).await;
+        if matches!(received, Err(DavError::Unavailable)) {
+            self.metrics.count("limited.memory", 1);
         }
-        let limits = self.limits.clone();
+        let (bytes, memory) = received?;
+        record.received = bytes.len() as u64;
+        if bytes.len() <= CHUNK || !method.has_document() {
+            return Ok((method.read(headers, bytes, &self.limits)?, memory));
+        }
+        let (headers, limits) = (headers.clone(), self.limits.clone());
         // La réservation suit la lecture : une requête abandonnée la garde jusqu'à sa fin
-        tokio::task::spawn_blocking(move || Ok((parse(&received.bytes, &limits)?, received.memory)))
+        tokio::task::spawn_blocking(move || Ok((method.read(&headers, bytes, &limits)?, memory)))
             .await
             .unwrap_or_else(|error| {
                 tracing::error!(%error, "DAV : lecture d'une requête interrompue");
                 Err(DavError::Unavailable)
             })
     }
+}
+
+/// Ce qui accompagne une réponse jusqu'à sa fin.
+struct Sent<'a> {
+    memory: RequestMemory,
+    guard: AccountGuard,
+    record: Record,
+    answers: &'a Answers,
 }
 
 /// Adresse HTTP en clair : `/.well-known` renvoie vers HTTPS ; tout le reste est refusé, sans
