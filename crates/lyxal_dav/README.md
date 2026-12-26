@@ -1,7 +1,7 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
-**État : sous-lots 14a (texte et iCalendar), 14b (fuseaux et récurrences), 14c (vCard) et 14d (XML
-borné) réalisés.** À venir : conformité (14e), socle WebDAV (lot 15) — voir [`ROADMAP.md`](ROADMAP.md).
+**État : formats livrés (lot 14) : iCalendar, fuseaux, récurrences, vCard et XML borné.** À venir :
+socle WebDAV (lot 15) — voir [`ROADMAP.md`](ROADMAP.md).
 
 Crate **Rust pur, sans base de données, sans réseau, sans horloge et sans logique métier**. Il ne
 range rien et ne décide d'aucun droit : les données et les règles sont dans
@@ -15,7 +15,7 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | :--- | :--- |
 | `text` | `Source` : texte reçu, à l'octet près, et position de chaque ligne. `Edit` : remplacer, insérer ou retirer une ligne, changer un paramètre ; les autres lignes gardent leurs octets. `Param` (RFC 6868), `ContentLine` (ligne contrôlée, aucun saut de ligne injecté) |
 | `ical` | `parse_calendar` (dépôt : UTF-8 exigé) et `parse_calendar_import` (octets invalides remplacés et signalés) ; `Calendar::apply` (éditions, puis relecture) ; `check_resource` (RFC 4791 §4.1) ; `split_by_uid` (un objet par `UID`, avec ses fuseaux, écrit à la demande) ; `CalendarProjection` ; `write_calendar` pour les seuls textes créés par le serveur |
-| `tz` | `ZoneResolver` : fuseau que nomme un `TZID` — base IANA embarquée, noms dérivés, noms de Windows, puis `VTIMEZONE` du fichier (`CustomZone`), enfin fuseau de l'agenda, signalé. `time_zone_component` : `VTIMEZONE` d'un texte créé par le serveur |
+| `tz` | `ZoneResolver` : fuseau que nomme un `TZID` — base IANA embarquée, noms dérivés, noms de Windows, `VTIMEZONE` du fichier (`CustomZone`), numéro d'Exchange, décalage écrit dans le nom (`UTC-04:00`), enfin fuseau de l'agenda, signalé. `time_zone_component` : `VTIMEZONE` d'un texte créé par le serveur |
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
 | `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 50 000 éléments, 64 attributs, 64 espaces de noms, 256 Kio de texte par élément. Aucune grammaire de WebDAV |
@@ -71,6 +71,11 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
   reste donc juste quand la personne change de fuseau.
 * **Non pris en charge**, et signalé : les calendriers non grégoriens (`RSCALE=CHINESE`…), dont
   seule la première date est rendue ; les règles et les fuseaux propres hors des années 1900 à 2200.
+* Une fenêtre se compare à la fraction de seconde près : un événement sans durée à 10:00:00 n'est pas
+  dans une fenêtre qui commence à 10:00:00,5.
+* `TRIGGER:P`, qu'écrit Outlook, est lu comme une durée nulle et signalé : l'alarme n'est pas perdue.
+* Une adresse web d'une carte est lue sans ses échappements (`http\://` de Google) ; le texte reçu ne
+  change pas.
 * **Une carte convertie n'est jamais rangée** : le texte reçu reste la référence. Ce qui n'a pas
   d'équivalent dans l'autre version est copié tel quel ; seuls un guillemet et un saut de ligne dans
   un *paramètre* se perdent vers la 3.0, qui ne sait pas les écrire. Une carte 2.1 ne se modifie
@@ -91,70 +96,124 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
   8 Mio (deux millions de propriétés vides) atteint 380 Mio avant les bornes : l'appelant limite le
   nombre d'imports simultanés.
 
+## Pour les lots 15 à 19
+
+| Sujet | Ce que l'appelant doit savoir |
+| :--- | :--- |
+| Mémoire du XML (lot 15) | `read_value` peut demander **20 Mio pour une requête** de 1 Mio (attributs ou éléments vides). Limite à compter par requête ; objectif de 10 fois le texte non tenu, accepté par le CTO |
+| Lecture du XML | `read_value` reçoit le `XmlStart` que `next` vient de rendre. L'appelant n'apprend qu'une propriété lui est inconnue qu'après son nom. `XmlValue` se range en texte par `XmlWriter::fragment`, `xml:lang` hérité compris |
+| Requête lourde | un seul `Budget` par requête, partagé par tous les objets, fuseaux compris. Épuisé : `number-of-matches-within-limits`, jamais une réponse courte sans le dire |
+| Index de la base | `SeriesBounds` n'est jamais trop étroite. « Sans fin » se range comme une date lointaine, pour rester dans l'index. `uid` est exact, sans normalisation. Toute projection se recalcule depuis le texte |
+| Occurrences | non rangées une à une : le calcul par fenêtre est assez rapide (relevés). `Occurrence::recurrence_id` est la date d'origine |
+| Partage | `CLASS` d'une série : la plus restrictive du maître et des exceptions, valeur inconnue = `PRIVATE`. Une série est transparente si toutes ses occurrences écrites le sont |
+| Événement modifié | `Calendar::apply` et `Vcard::apply` rendent l'objet relu ; une ligne en plusieurs éditions contradictoires est refusée (`EditOverlap`) |
+| Import | `split_by_uid`, puis `UidGroup::render`, un objet à la fois ; `METHOD` retiré ; un groupe par composant sans `UID` |
+
+Les classes d'erreur n'ont pas de code Lyxal : chaque appelant les traduit.
+
+| Classe | Code | Réponse HTTP |
+| :--- | :--- | :--- |
+| `TooLarge` (taille) | `CALENDAR_OBJECT_TOO_LARGE` | `403`, `max-resource-size` |
+| `TooLarge` (autre), `Malformed`, `NotCalendar` | `CALENDAR_INVALID_PARAMETERS` | `403`, `valid-calendar-data` |
+| `ResourceError` | `CALENDAR_INVALID_PARAMETERS`, `CALENDAR_COMPONENT_NOT_SUPPORTED` | `403`, `valid-calendar-object-resource`, `supported-calendar-component` |
+| `NotVcard` | `CONTACTS_INVALID_PARAMETERS` | `403`, `valid-address-data` |
+| `XmlError` | `GROUPWARE_DAV_BAD_REQUEST` | `400` |
+| budget épuisé | `GROUPWARE_DAV_TOO_LARGE` | `403`, `number-of-matches-within-limits` |
+
 ## Essais
 
 | Essai | Commande |
 | :--- | :--- |
-| Normes, cas connus, bornes, propriétés tirées au sort | `cargo test -p lyxal_dav` |
+| Normes, cas connus, cas de sabre/vobject, bornes, propriétés tirées au sort | `cargo test -p lyxal_dav` |
 | Corpus CalDAVTester (hors dépôt) | `scripts/sources/fetch_sources.sh caldavtester`, puis `cargo test -p lyxal_dav --test ical_corpus --test vcard_corpus -- --ignored --nocapture` |
 | Corpus XML (hors dépôt) | `LYXAL_DAV_CORPUS=<répertoire> cargo test -p lyxal_dav --test xml_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
 | Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test xml_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
 
-Relevés du 25 décembre 2026 (sous-lot 14a) :
+### Relevés des 25 et 26 décembre 2026
 
-* **Corpus** : 1 975 fichiers, 1 970 lus et rendus à l'octet près ; 5 refusés, tous à raison (2 ne
-  sont pas de l'UTF-8, 2 agendas vides, 1 sans `VCALENDAR`). Les dates illisibles signalées sont
-  les variables `$now` du banc d'Apple.
-* **Fuzzing** : de deux à `recur_expand` et `tz_custom`, deux à trois minutes chacune, aucun défaut du crate.
-* **Mesures** (machine partagée, 95ᵉ centile) : objet de 1,3 Kio lu et projeté en 13 µs ; fichier de
-  865 Kio lu en 6,4 ms ; import de 10 000 événements (17 Mio) lu et découpé en 0,23 s ; une ligne
-  éditée dans 10 Kio en 76 µs, relecture comprise (objectif de 50 µs non tenu).
+**Normes et propriétés**
 
-Relevés du 25 décembre 2026 (sous-lot 14b) :
+* Tous les exemples de règles de la RFC 5545 §3.8.5.3, date par date ; seul écart, la règle toutes
+  les trois heures, dont la fin est fausse dans la norme (erratum 3883).
+* 1 100 000 séries tirées au sort : une fenêtre rend toujours ce que donne la série entière, tout est
+  dans les bornes, deux moitiés font le tout.
+* Chaque fuseau de la base IANA écrit en `VTIMEZONE`, relu et comparé de 1995 à 2050.
+* 512 cartes tirées au sort par essai : un aller et retour entre versions ne perd rien.
 
-* **Normes** : tous les exemples de règles de la RFC 5545 §3.8.5.3, date par date ; seul écart, la
-  règle toutes les trois heures, dont la fin est fausse dans la norme (erratum 3883).
-* **Propriétés** : 1 100 000 séries tirées au sort ; une fenêtre rend toujours ce que donne la série
-  entière, tout est dans les bornes, deux moitiés font le tout.
-* **Fuseaux** : chaque fuseau de la base IANA écrit en `VTIMEZONE`, relu et comparé de 1995 à 2050.
-* **Oracles** : 108 222 règles tirées au sort et comparées à `python-dateutil` 4.0.0 ; 2 163 écarts (2 %), de
-  quatre sortes, tous du côté de `dateutil` : `BYWEEKNO` sans jour (il rend la semaine entière, la
-  norme le jour du début), jours avec et sans rang mêlés (`MO,1TU` : il ne rend rien), `BYSETPOS`
-  d'une première semaine entamée, dernière semaine d'une année finissant en janvier ou première
-  commençant en décembre. Un calcul jour par jour écrit d'après la norme seule
-  (`tests/oracle/recur_direct.py`, 89 493 règles d'un jour ou plus) est d'accord partout. Environ
-  12 000 autres règles n'ont pas été comparées : trop lentes pour `dateutil`, ou refusées par lui.
-* **Corpus** : 1 936 ressources développées sur cent ans avec le budget d'une seule requête. 162 séries
-  sans fin s'arrêtent à 3 000 occurrences et le disent.
-* **Fuzzing** : `recur_expand` et `tz_custom`, deux à trois minutes chacune, aucun défaut.
-* **Mesures** (machine partagée, 95ᵉ centile) : un mois d'une série hebdomadaire en 6 à 9 µs, d'une
-  quotidienne de 30 ans en 14 à 23 µs (0,3 à 0,4 ms avec `COUNT`) ; 650 objets sur un mois en 3 ms ; un an
-  avec un `VTIMEZONE` propre en 45 à 56 µs ; règle hostile arrêtée par le budget en 36 ms.
+**Comparaison avec d'autres logiciels**
 
-Relevés du 26 décembre 2026 (sous-lot 14c) :
+* `sabre/vobject` (`tests/vobject.rs`, en CI) : 93 règles, 18 séries avec exceptions, présence dans une
+  fenêtre, alarmes, fuseaux, cartes. Quatre défauts d'ici corrigés. Les écarts gardés sont écrits
+  dans l'essai, avec leur raison : heure sautée au printemps rendue à 03:00, et non retirée ;
+  `BYYEARDAY=-366` les années bissextiles seulement ; `BYWEEKNO=-20`, faux d'une semaine chez sabre ;
+  `BYYEARDAY` et `BYWEEKNO` d'une règle quotidienne appliqués et signalés ; règle illisible réduite à
+  son début et signalée, et non refusée.
+* `python-dateutil` 4.0.0 : 108 222 règles tirées au sort ; 2 163 écarts (2 %), de quatre sortes, tous
+  du côté de `dateutil` : `BYWEEKNO` sans jour (il rend la semaine entière, la norme le jour du
+  début), jours avec et sans rang mêlés (`MO,1TU` : il ne rend rien), `BYSETPOS` d'une première
+  semaine entamée, dernière semaine d'une année finissant en janvier ou première commençant en
+  décembre. Un calcul jour par jour écrit d'après la norme seule (`tests/oracle/recur_direct.py`,
+  89 493 règles d'un jour ou plus) est d'accord partout. Environ 12 000 autres règles n'ont pas été
+  comparées : trop lentes pour `dateutil`, ou refusées par lui.
+* expat, sur 1 221 fichiers XML de CalDAVTester et 3 078 de la suite du W3C (`xmlts20130923`) : les
+  seuls documents qu'il lit et que ce lecteur refuse ont un `DOCTYPE` (988) ou un autre encodage que
+  l'UTF-8 (39). Les 18 qu'il refuse et qui sont lus ici emploient des caractères de nom permis depuis
+  la 5ᵉ édition de la norme.
 
-* **Corpus** : 162 fichiers, 171 cartes lues et converties dans les deux versions, avec la même
-  projection ; 1 fichier refusé à raison (`END` d'un autre nom).
-* **Propriétés** : 512 cartes tirées au sort par essai ; un aller et retour ne perd rien, une carte
-  quelconque se convertit en une carte lisible.
-* **Fuzzing** : `vcard_parse` et `vcard_convert`, cent secondes chacune, aucun défaut.
-* **Mesures** (machine partagée, 95ᵉ centile) : carte de 1 Kio lue et projetée en 29 µs, lue et
-  convertie en 35 µs ; avec une photo de 500 Kio, 2,3 et 3,2 ms ; import de 10 000 cartes (9,2 Mio)
-  lu en 0,22 s ; pires cartes de 5 000 lignes, 3 ms au plus.
+**Fichiers**
 
-Relevés du 26 décembre 2026 (sous-lot 14d) :
+* CalDAVTester, agendas : 1 975 fichiers, 1 970 lus et rendus à l'octet près ; 5 refusés, tous à raison
+  (2 ne sont pas de l'UTF-8, 2 agendas vides, 1 sans `VCALENDAR`). 1 936 ressources développées sur
+  cent ans avec le budget d'une seule requête ; 162 séries sans fin s'arrêtent à 3 000 occurrences et
+  le disent.
+* CalDAVTester, cartes : 162 fichiers, 171 cartes lues et converties dans les deux versions, avec la
+  même projection ; 1 fichier refusé à raison (`END` d'un autre nom).
+* 51 fichiers des suites d'essais ouvertes portant la signature d'un logiciel (agenda et contacts
+  d'Apple pour la plupart, puis Evolution, Mozilla, Google Agenda, eM Client) : tous lus.
+* **Non vérifié** : aucun export récent d'iCloud, de Google, d'Outlook, d'un téléphone Android ou de
+  Thunderbird n'a été lu. Pour Outlook et Android, aucun fichier entier n'a été trouvé, même public :
+  seuls des fichiers écrits ici à leur image le sont. À faire avec les moyens P11 (`ROADMAP.md`).
 
-* **Corpus** : 1 221 fichiers XML de CalDAVTester et 3 078 de la suite de conformité du W3C
-  (`xmlts20130923`), comparés à expat. Les seuls documents qu'expat lit et que ce lecteur refuse ont
-  un `DOCTYPE` (988) ou un autre encodage que l'UTF-8 (39). Les 18 qu'il lit et qu'expat refuse
-  emploient des caractères de nom permis depuis la 5ᵉ édition de la norme. Tout document lu se
-  réécrit et se relit à l'identique.
-* **Fuzzing** : `xml_read`, deux minutes, 1,9 million de documents, aucun défaut.
-* **Mesures** (machine partagée, 95ᵉ centile) : `REPORT` de 5 000 adresses (376 Kio) lu en 2 à 7 ms ;
-  réponse de 5 000 ressources écrite en 3 ms ; pires documents de 1 Mio lus en 46 ms, gardés en arbre
-  en 62 ms. Arbre : 8 fois le texte pour ce `REPORT`, 20 Mio au plus pour un document hostile.
+**Fuzzing** (un processus à la fois, 2 Gio de mémoire au plus, contrôles de débordement et
+d'adresses actifs, textes de 8 Kio au plus) : quinze minutes par cible, aucun défaut au dernier
+passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste à faire au lot 21.
+
+| Cible | Essais | Cible | Essais |
+| :--- | -: | :--- | -: |
+| `ical_parse` | 1,7 million | `tz_custom` | 1,3 million |
+| `ical_roundtrip` | 3,7 millions | `vcard_parse` | 1,6 million |
+| `ical_edit` | 3 millions | `vcard_convert` | 0,7 million |
+| `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
+
+Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
+d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
+Un fichier de nombres extrêmes est maintenant parmi les graines, avec un dictionnaire. Ils ont aussitôt
+montré une requête hostile de 0,4 s, corrigée.
+
+**Mesures** (version optimisée, 4 cœurs partagés avec d'autres travaux ; 95ᵉ centile, le plus haut
+de trois passages)
+
+| Mesure | Relevé | Objectif |
+| :--- | -: | -: |
+| Événement de 1,3 Kio, lu et projeté | 21 µs | 100 µs |
+| Fichier de 865 Kio lu | 7,3 ms | 20 ms |
+| Import de 10 000 événements (17 Mio), lu et découpé | 0,23 s | 2 s |
+| Une ligne éditée dans 10 Kio, relecture comprise | 71 µs | 50 µs, **non tenu** |
+| Un mois d'une série hebdomadaire | 10 µs | 50 µs |
+| Un mois d'une série quotidienne de 30 ans | 24 µs (0,36 ms avec `COUNT`) | 100 µs |
+| 650 objets sur un mois | 3,3 ms | 50 ms |
+| Règle hostile, arrêtée par le budget | 78 ms | 100 ms |
+| Un an, `VTIMEZONE` propre | 57 µs | 100 µs |
+| Carte de 1 Kio lue ; lue et convertie | 26 µs ; 53 µs | 50 µs pour la lecture |
+| Carte avec photo de 500 Kio lue ; lue et convertie | 2,8 ms ; 4 ms | 5 ms |
+| Import de 10 000 cartes (9,2 Mio) | 0,29 s | — |
+| `REPORT` de 5 000 adresses (376 Kio) lu | 2 ms | 20 ms |
+| Réponse de 5 000 ressources écrite | 3 ms | — |
+| Pires documents XML de 1 Mio : lus ; gardés en arbre | 28 ms ; 48 ms | — |
+| Mémoire d'un arbre d'agenda ou de `REPORT` | 6 à 9 fois le texte | 10 fois |
+| Mémoire d'un arbre XML hostile | 21 à 24 fois, 20 Mio au plus | 10 fois, **non tenu** |
 
 ## Licence
 
@@ -163,21 +222,19 @@ non la licence `MIT OR Apache-2.0` du workspace : son code est porté de crates 
 (`dav-proto`, `dav/common`, `dav/principal`, `calcard` dans sa version du dépôt Stalwart),
 publiés sous `AGPL-3.0-only OR LicenseRef-SEL` — option AGPL retenue ; le code de RustiCal
 (`AGPL-3.0-or-later`) s'y combine ; les parties reprises de sabre/dav (BSD-3-Clause) gardent
-leurs mentions. Les parties de Stalwart sous `LicenseRef-SEL` seule (propriétaire) ne sont
+leurs mentions. Des cas d'essai viennent de sabre/vobject (BSD-3-Clause, texte dans `LICENSES/`). Les parties de Stalwart sous `LicenseRef-SEL` seule (propriétaire) ne sont
 jamais utilisées (décision F5). La table des noms de fuseaux de Windows contient des données du
 CLDR d'Unicode (licence `Unicode-3.0`, texte dans `LICENSES/`). Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 
-## Lots du programme qui le construisent
+## Lots à venir
 
 | Lot | Apport à ce crate |
 | :- | :--- |
-| 14 — Formats agenda et contact | Création du crate ; iCalendar, vCard, récurrences bornées, fuseaux, XML borné |
 | 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte |
 | 16, 17, 19 | Compléments demandés par CalDAV, le partage et CardDAV |
 | 21 — Durcissement | Fuzzing (XML hostile, fichiers d'agenda hors norme) |
 
-Les lots 14 et 15 ne dépendent pas du courrier : le CTO peut les avancer après le lot 3
-(décision P9).
+Le lot 15 ne dépend pas du courrier.
 
 ## Dépendances
 
@@ -191,6 +248,5 @@ décision P3). Aucun crate existant ne dépend de ce crate, et `lyxal-server` ne
 ## Documents
 
 * [`SOURCES.md`](SOURCES.md) — provenance : sources figées, tri du code propriétaire, éléments portés.
-* [`implementation_plan.md`](implementation_plan.md) — plan du lot 14, supprimé à la fin du lot.
 * [`ROADMAP.md`](ROADMAP.md) — lots à venir, essais réels à faire.
 * Étude des sources : [`crates/lyxal_calendar/RECHERCHE_SOURCES.md`](../lyxal_calendar/RECHERCHE_SOURCES.md).

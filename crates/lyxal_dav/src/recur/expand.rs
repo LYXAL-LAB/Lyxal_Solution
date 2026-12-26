@@ -19,6 +19,9 @@ use std::collections::HashSet;
 
 /// Occurrences rendues pour un agenda.
 const MAX_OCCURRENCES: usize = 3_000;
+/// Travail compté en plus pour une date lue puis exclue, ou placée hors de la fenêtre : elle coûte
+/// plus qu'un pas de règle. Une série ordinaire n'en a presque pas.
+const DATE_FOR_NOTHING: u64 = 5;
 
 /// Fenêtre de temps, fin exclue.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -242,6 +245,7 @@ impl Search {
                 context.budget,
             );
             while let Some(local) = starts.next(context.budget) {
+                context.budget.spend(DATE_FOR_NOTHING);
                 skipped.exact.insert(if start.is_floating() {
                     local
                 } else {
@@ -362,7 +366,7 @@ impl Search {
         };
         let end = context.after(&start, length, end_zone);
         if !self.meets(event, &start, &end) {
-            return true;
+            return context.budget.spend(DATE_FOR_NOTHING);
         }
         let origin = master.recurring.then_some(origin);
         self.push(context, event, key, origin, &start, &end)
