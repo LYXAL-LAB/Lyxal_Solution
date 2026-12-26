@@ -424,8 +424,10 @@ mod tests {
         let mut slow = Body::new(long.get("https://a.test/long").await).into_data_stream();
         let mut text = Vec::new();
         while let Some(chunk) = slow.next().await {
-            text.extend_from_slice(&chunk.unwrap());
-            tokio::time::sleep(Duration::from_secs(10)).await;
+            let chunk = chunk.unwrap();
+            text.extend_from_slice(&chunk);
+            // 2 Kio par seconde
+            tokio::time::sleep(Duration::from_secs(1) * chunk.len() as u32 / 2_048).await;
         }
         assert!(text.len() > 600_000 && text.ends_with(b"</d:multistatus>"));
         assert_eq!((long.budget.used(), long.interrupted()), (0, None));
