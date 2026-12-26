@@ -52,9 +52,9 @@ SendGrid et de Typeform ; corps renvoyé avec les pages suivantes), le **lot C10
 Zoho CRM, Mailgun et Chargebee), le **lot C11 a** (connecteurs Pipedrive, Klaviyo, Figma, Grist et
 PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR), le
 **lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey), les **environnements de
-test** de quatorze connecteurs (production par défaut) et le **lot P1** (sept logiciels à l'adresse
-saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento) ; la
-suite est dans
+test** de quinze connecteurs (production par défaut), le **lot P1** (sept logiciels à l'adresse
+saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento) et le
+**lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -2343,7 +2343,7 @@ et eux seuls ; la prochaine génération reprendra les mêmes réglages.
 
 ## Environnements de test (bacs à sable)
 
-Quatorze connecteurs offrent l'environnement de test officiel de leur éditeur. La personne n'a rien à
+Quinze connecteurs offrent l'environnement de test officiel de leur éditeur. La personne n'a rien à
 choisir pour travailler : sans choix, la connexion parle à la **production**. Pour un essai, elle donne
 `environment` à la création de la connexion (par clé : `config` de `POST /api/v1/connect/connections` ;
 OAuth : `config` de `POST /api/v1/connect/oauth/start`). La valeur est fixée ensuite : pour passer en
@@ -2365,6 +2365,7 @@ production, on crée une autre connexion.
 | `boxtal` | `sandbox` | `api.boxtal.build` | sans objet | description « API v3 » de Boxtal |
 | `legifrance` | `sandbox` | `sandbox-api.piste.gouv.fr` | `sandbox-oauth.piste.gouv.fr` | foire aux questions de l'API, legifrance.gouv.fr |
 | `inpi_rne` | `sandbox` | `registre-national-entreprises-pprod.inpi.fr` | connexion au même hôte | documentation technique de l'INPI, « Url d'accès en test » |
+| `salesforce` | `sandbox` | `<entreprise>--<bac>.sandbox.my.salesforce.com`, rendu avec le jeton | `test.salesforce.com` | developer.salesforce.com, « OAuth Endpoints » |
 
 * **Étanchéité.** Les hôtes de chaque environnement sont écrits dans le paquet (choix fermé d'hôtes,
   [`CONNECTORS.md`](CONNECTORS.md) §3.1). Appels, « qui suis-je », pages suivantes, abonnements de webhook,
@@ -2467,6 +2468,105 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 `tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
+
+## Connecteurs du lot P2 : vente, téléphonie et messagerie
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
+API appelée avec une clé : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `salesforce` | Écrit à la main d'après la documentation de l'API REST (v67.0) | OAuth 2.0 par code avec PKCE ; `environment` `production` ou `sandbox` ; adresse de l'entreprise rendue avec le jeton | 35, dont 23 lectures : fiches, requête SOQL, recherche, vues, approbations, règles, fichiers |
+| `aircall` | Description écrite par Lyxal d'après la référence publique (`specs/aircall/`) | clé d'API en `Basic`, ou OAuth 2.0 par code | 131, dont 60 lectures ; `account_whoami` écrit à la main |
+| `crisp` | Description écrite par Lyxal d'après la référence de l'API v1 (`specs/crisp/`) | jeton d'un site (« Website Token ») en `Basic` ; `website_id` en étiquette d'adresse | 117, dont 62 lectures |
+| `nocrm` | Description écrite par Lyxal d'après la référence publique (`specs/nocrm/`) | clé d'API en en-tête `X-API-KEY` ; `subdomain` en étiquette d'adresse | 72, dont 29 lectures |
+| `folk` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 90, dont 40 lectures ; 18 exclues |
+| `close` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API en `Basic`, ou OAuth 2.0 par code | 259, dont 145 lectures ; 11 écrites à la main (corps à champs personnalisés) ; 49 exclues |
+
+**Une écriture n'atteint que la fiche nommée.** Une valeur saisie peut désigner une autre fiche. Chaque
+corps libre est donc contrôlé en profondeur, et une valeur refusée arrête l'appel avant tout envoi
+(`CONNECT_REQUEST_INVALID`) :
+
+* **Salesforce** : l'objet écrit est d'une liste fermée (fiches de vente, de service, de catalogue, notes et
+  fichiers) ou un objet propre à l'entreprise (`…__c`). Un champ n'a qu'une valeur simple : ni liste, ni
+  fiche imbriquée (`records`), ni `attributes`. Seule exception : désigner une fiche liée par **un**
+  identifiant externe. La suppression par lot n'est pas offerte : elle ne nomme pas l'objet touché.
+* **Close** : un contact donné avec un `id` dans une piste modifierait un autre contact. Seuls les champs
+  documentés passent, et l'`id` est refusé. Les champs personnalisés (`custom.…`) n'ont que des valeurs
+  simples. Les 44 opérations dont Close ne décrit pas le corps (« Any type ») ne sont pas reprises :
+  rôles, actions en masse, séquences, modèles, définition des champs.
+* **folk** et **noCRM.io** : leurs champs libres ne font que citer une autre fiche (`id`, adresse) ou remplir
+  la ligne nommée ; aucun ne modifie une autre fiche.
+
+**Requête SOQL de Salesforce.** La personne écrit la requête (8 à 6 000 caractères). Elle ne peut que lire :
+`SELECT` seulement, sans `FOR UPDATE`, `FOR VIEW`, `FOR REFERENCE` ni `UPDATE`. Un nom qui porte un secret
+(jeton, mot de passe, clé, code, carte, lien public ou signé…) est refusé **partout dans le texte** : champs,
+relations, sous-requêtes, filtre et tri. `FIELDS()` est refusé : il rendrait ces champs sans les nommer. Même
+contrôle sur les noms d'objets et de champs des autres lectures.
+
+**Adresse de l'entreprise (Salesforce).** Le point de jeton rend `instance_url`. Lyxal n'en garde que le
+début, contrôlé, et refuse tout autre domaine que `my.salesforce.com` avant de ranger le jeton
+(`{instance.*}`, `CONNECTORS.md` §3.1).
+
+**Listes.** Close et noCRM.io : par rang ; folk, Aircall et Salesforce : adresse ou jeton de la page suivante.
+Crisp met le numéro de page dans le chemin : l'appelant le donne. Aircall ne rend jamais plus de 10 000
+éléments d'une même recherche : au-delà, réduire la période.
+
+**Refus rendus dans un succès.** Salesforce : écritures par lot en tout ou rien (`allOrNone`), refus lu dans la
+première réponse ; `300` d'un identifiant externe porté par plusieurs fiches lu comme un refus. Aircall :
+un contact par appel dans une campagne, pour lire son refus.
+
+| Connecteur | Retirés des réponses | Opérations exclues |
+| :--- | :--- | :--- |
+| `salesforce` | noms à secret, refusés dès la demande et retirés à la lecture | mots de passe, utilisateurs et droits, code, connexions, liens publics, journaux, requêtes composées, chargement en masse |
+| `aircall` | enregistrement, messagerie vocale et leurs liens courts, pièces jointes, jetons, adresses de rappel | création de webhook, transcription en direct, exports, adresses de médias |
+| `crisp` | identifiant et clé des sessions d'agent, mot de passe et secret du centre d'aide | jetons de session, clés, navigation et appels en direct, dépôt signé, abonnement |
+| `nocrm` | adresses des pièces jointes, adresse des webhooks, signature des événements | jeton d'une personne, routes des partenaires, création de webhook, carte de visite |
+| `folk` | secret de signature, adresse des webhooks | création de webhook, traitements par lot, opérations dépréciées |
+| `close` | enregistrements d'appels, liens de réunion, adresses des pièces jointes, clé de signature, réglages IMAP et SMTP | création de webhook, exports, dépôt de fichiers, corps non décrits |
+
+**Écritures sensibles.** Nommées dans `coverage.md` : suppressions, envois (message, courriel, SMS, campagne),
+appels, membres. Pour `salesforce`, écrit à la main : suppressions, approbations et déclenchement
+des règles. Aucune n'est rejouée, sauf chez folk, qui offre `Idempotency-Key`.
+
+**Déclencheurs.** `folk` (norme « Standard Webhooks ») et `aircall` (jeton recopié dans l'alerte). Les autres
+manquent d'une signature que le format sache vérifier (« Signalé » au plan §17.46) ; Salesforce n'envoie que
+du SOAP.
+
+**Comparaison avec des projets ouverts** (n8n, Activepieces, Pipedream, Airbyte, Nango ; faits seulement) :
+
+| Connecteur | Ce qui a changé ou été confirmé |
+| :--- | :--- |
+| `salesforce` | n8n choisit l'hôte de connexion selon l'environnement : repris ; il demande `full`, nous `api` seulement, et son SOQL n'est pas contrôlé ; Activepieces utilise PKCE : repris |
+| `aircall` | Airbyte et Nango suivent l'adresse de la page suivante : repris ; Airbyte découpe par date à cause des 10 000 éléments |
+| `crisp` | Activepieces envoie `X-Crisp-Tier: plugin` avec un jeton d'extension ; nous `website`, qu'une personne crée seule |
+| `nocrm` | Pipedream et Airbyte : même clé, mêmes listes par rang |
+| `folk` | Activepieces : clé d'idempotence, et attente lue dans l'erreur `429` ; Nango essaie la même adresse de compte |
+| `close` | Activepieces et Airbyte : même clé en `Basic`, même rang ; Airbyte demande 1 000 fiches, au-delà du maximum documenté (200) |
+
+**Non confirmé sans compte réel** : Salesforce — domaines des offres d'essai (`develop.my…`), forme de
+l'adresse de compte, création de l'application ; Aircall — forme de l'échange du code, offre qui ouvre l'API ;
+Crisp — chemins encodés du centre d'aide, durée des adresses de fichiers d'une conversation ; noCRM.io — corps
+d'une suppression (retrait d'un membre d'équipe) ; folk — offre qui ouvre l'API ; Close — portées de
+l'application OAuth.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p2`), un fichier SurrealQL par connecteur (dont « une écriture
+n'atteint que la fiche nommée »), `tests/it/environments.rs` (parcours OAuth de Salesforce en production et en
+bac à sable, adresse d'un autre domaine refusée).
+
+## Décisions prises au lot P2, absentes du plan (à valider par le CTO)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Format, `{nom.*}` | Début d'hôte tiré d'une adresse rendue par le point de jeton : Salesforce ne rend pas l'adresse autrement. Source `token` seulement, un à trois labels, suffixe fixe |
+| Générateur, dates | Une entrée décrite « date ou date et heure » accepte les deux formes ; elle refusait la date seule |
+| CI, règles d'entrée | `test_lyxal_modules.py` fait lire par `lyxal_core` chaque règle d'entrée de chaque connecteur : une règle mal écrite n'était vue que par Rust (30 secondes) |
+| Salesforce, SOQL | Offert, en lecture seule, noms à secret refusés partout ; le texte n'est jamais réécrit |
+| Salesforce, écritures | Liste fermée d'objets et objets `…__c`, valeurs simples, lots en tout ou rien, pas de suppression par lot |
+| Close | Corps décrits seulement ; 11 opérations écrites à la main pour les champs personnalisés |
+| Crisp | Jeton de site seulement ; page donnée par l'appelant |
+| Aircall | Un contact par appel dans une campagne |
+| noCRM.io | Une suppression à la fois ; routes des partenaires et jeton d'une personne non repris |
 
 ## Connecteurs du lot P1 : logiciels à l'adresse saisie
 
@@ -3778,8 +3878,6 @@ Services étudiés au lot C7 quinquies **reportés** (ROADMAP, « Compléments d
 
 | Service | Raison du report |
 | :--- | :--- |
-| Aircall | Référence de l'API (`developer.aircall.io/api-references/`) rendue en pages HTML ; aucune description lisible par machine trouvée sans compte |
-| Crisp | Référence de l'API REST v1 (`docs.crisp.chat/references/rest-api/v1/`) en pages HTML ; aucune description lisible par machine |
 | Mention | Documentation de l'API (`dev.mention.com`) en pages HTML ; aucune description lisible par machine |
 | Batch | Documentation en pages GitBook (Markdown) ; aucune description OpenAPI publiée |
 | Agorapulse, compléments | Médias d'une publication (adresse de téléversement signée : chemin Rust à écrire) ; webhooks `PUBLISHING_POST` et `INBOX_ITEM` (signature HMAC-SHA256 dans `X-Hook-Signature`, vérifiable par la vérification `hmac` existante) : la description ne décrit aucun point d'abonnement, déclencheur à écrire quand la forme est connue |
@@ -3810,7 +3908,7 @@ pagination sans liste d'éléments désignée.
 
 | Point | Décision |
 | :--- | :--- |
-| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Aircall, Crisp, Mention et Batch n'ont aucune description lisible par machine, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
+| Périmètre du lot | Trois connecteurs livrés (Agorapulse, Mailjet, Front) sur dix services étudiés ; Mention et Batch n'ont aucune description lisible par machine, Aircall et Crisp sont livrés au lot P2, Livestorm est livré au lot C7 septies, lemlist et Algolia au lot C7 sexies |
 | Catégories | Aucune catégorie nouvelle : `marketing` et `communication` (Agorapulse), `email` et `marketing` (Mailjet), `communication` (Front) |
 | Corrections du lot C7 quater | Faites par les réglages des trois connecteurs, versions gardées en `0.1.0` ; heuristiques du générateur corrigées dans un lot propre (lot F3) |
 | Générateur, cas d'une liste déclarée | Quand `[output.operations]` déclare le pointeur d'une liste paginée et que l'exemple de réponse n'y porte pas une liste (Infomaniak : `data` booléen), le cas enregistré y met une liste (l'objet d'exemple, sinon vide), noté dans le rapport ; essai unitaire ; aucun autre connecteur concerné |
@@ -4199,7 +4297,6 @@ Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »)
 | Finalcad | Documentation Postman, sans OpenAPI ; offre Entreprise |
 | Archireport | Service joignable (`api.archireport.com`, version 6.40.0), toute documentation derrière un jeton (`401`) |
 | Divalto | Aucun portail de développeur public joignable ; API sur partenariat |
-| noCRM.io | Documentation HTML seulement : connecteur à écrire à la main (clé `X-API-KEY`, sous-domaine du compte en étiquette d'adresse), non fait à ce lot |
 | Cegid, EBP, EBP Bâtiment, Sage | Portails partenaires sur inscription (descriptions non publiques) |
 
 ## Décisions prises au lot C7, absentes du plan (validées par le CTO le 2026-12-23 (délégation))
@@ -4662,7 +4759,7 @@ Services du lot C1 **reportés** (inventaire, colonne « Lot » ; ROADMAP) : pla
 (norme AFNOR XP Z12-013 payante), Chorus Pro et annuaire du portail public de facturation
 (descriptions sur PISTE seulement, comptes nécessaires), Cegid et EBP (portails sur inscription),
 Sage (portail inaccessible, Sage 50 et 100 sans API publique),
-noCRM.io (documentation HTML seulement), Sellsy (449 opérations, OAuth 2.0 PKCE : lot suivant) et
+Sellsy (449 opérations, OAuth 2.0 PKCE : lot suivant) et
 Procore (plus de 3 000 opérations : PR propre).
 
 ## Décisions prises au lot C1, absentes du plan (validées par le CTO le 2026-12-21, délégation)

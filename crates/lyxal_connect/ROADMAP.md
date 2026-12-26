@@ -170,7 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1 est réalisé (README, « Connecteurs du lot P1 »).
+lots C ci-dessous y sont repris. P1 et P2 sont réalisés (README,
+« Connecteurs du lot P1 » et « du lot P2 »).
 
 Compléments du lot P1 :
 
@@ -184,6 +185,19 @@ Compléments du lot P1 :
   Adobe Commerce hébergé par Adobe (connexion par le compte Adobe) ; appels en masse.
 * **Odoo** : autres modèles et actions selon les besoins ; versions avant 19 (autre API).
 * Déclencheurs : aucun ; une liste triée par date de modification pourrait en servir.
+
+Compléments du lot P2 :
+
+* **Salesforce** : chargement en masse, rapports, flux et actions rapides, connexion d'application, suppression
+  par lot (à condition de nommer l'objet) ; déclencheurs (événements de changement).
+* **Close** : les 44 opérations au corps non décrit, quand Close le publiera ; déclencheur (clé de signature en
+  hexadécimal, à admettre dans le format).
+* **Crisp** : jeton d'extension (offre Lyxal sur leur place de marché) ; déclencheur (signature sur
+  `[horodatage;corps]`, à admettre).
+* **noCRM.io** : déclencheur (signature SHA-1 sans clé HMAC : relecture de la fiche plutôt que signature) ;
+  dépôt de fichiers ; suppression par lot.
+* **Aircall** : exports et transcription en direct.
+* **folk** : traitements par lot, dont chaque ligne a son propre résultat.
 
 ## Lots C
 
@@ -469,8 +483,6 @@ Compléments du lot C7 :
   qu'aucun style de pagination ne lit : style à ajouter d'abord (lot de format : contrôle Rust,
   lecture SurrealQL, générateur), puis connecteur généré ; hôtes par région (`client-api.us` et
   `client-api.eu.fieldwire.com` : étiquette d'adresse).
-* noCRM.io (reporté) : documentation HTML seulement ; connecteur à écrire à la main (clé
-  `X-API-KEY`, sous-domaine du compte en étiquette d'adresse `{subdomain}.nocrm.io`).
 * PlanRadar (description servie dans l'application seulement, `401` sans compte), MyUnisoft
   (documentation Postman ; clé de partenaire `X-Third-Party-Secret` jointe à un jeton saisi :
   en-têtes joints à étendre au moyen `bearer`, ou moyen `composite_key`, à lire avec un compte
@@ -710,7 +722,7 @@ Compléments du lot C7 quinquies :
   interrogation des événements ; à confirmer aux essais réels : adresses des pages suivantes
   sous `<entreprise>.api.frontapp.com`, réponse du point de jeton (`expires_at`), débit par
   palier (le format ne déclare qu'un débit par seconde : 1 déclaré pour 50 par minute).
-* Reportés : Aircall, Crisp et Mention (références en pages HTML, aucune description lisible
+* Reportés : Mention (référence en pages HTML, aucune description lisible
   par machine), Batch (pages GitBook) ; lemlist et Algolia livrés au lot C7 sexies, Livestorm au
   lot C7 septies.
 * Corrections apportées aux connecteurs du lot C7 quater (README, « Corrections du lot C7 quinquies ») ;
@@ -927,8 +939,7 @@ d'instruction non publiés sauf mention contraire).
 5. **C7 — BTP, ERP, comptabilité** : réalisé en partie (README, « Connecteurs du lot C7 » :
    Procore, périmètre du cœur d'un chantier, et Inqom). Reste, listé ci-dessus (« Compléments
    du lot C7 ») : reste de l'API de Procore, Fieldwire (style de pagination par en-têtes à
-   ajouter d'abord), noCRM.io
-   (écrit à la main), PlanRadar, MyUnisoft, Finalcad, Archireport, Divalto, Cegid, EBP et EBP
+   ajouter d'abord), PlanRadar, MyUnisoft, Finalcad, Archireport, Divalto, Cegid, EBP et EBP
    Bâtiment, Sage (France). Batappli, Obat, Tolteck, Graneet, Onaya et
    Extrabat : aucune documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient.
    À demander : inscription de Lyxal aux portails partenaires de Cegid, EBP, Sage et MyUnisoft
@@ -955,7 +966,7 @@ d'instruction non publiés sauf mention contraire).
    À demander : comptes et clés des hébergeurs, compte de service OVHcloud et sa politique IAM.
 9. **Lot C7 quinquies — relation client et communication** : réalisé en partie (README, « Connecteurs du
    lot C7 quinquies » : Agorapulse, Mailjet, Front). Reste, listé ci-dessus (« Compléments du lot C7 quinquies ») :
-   Aircall, Crisp, Mention et Batch
+   Mention et Batch
    (aucune description lisible par machine). À demander : comptes et clés d'essai des trois
    éditeurs livrés.
 10. **Lot C7 sexies — prospection et recherche** : réalisé en partie (README, « Connecteurs du
@@ -991,7 +1002,7 @@ d'instruction non publiés sauf mention contraire).
     d'essai chez les cinq éditeurs, une application OAuth chez Pipedrive, Klaviyo, Figma et Grist.
 19. **Lot C11 b — prospection, support interne, bases, formulaires, réunions et personnel** : réalisé
     (README, « Connecteurs du lot C11 b » : Hunter, Freshservice, Baserow, Tally, Fathom, BambooHR). Reste
-    du lot C11 : Mattermost, Okta, Discourse, NocoDB, Salesforce. À demander : un compte d'essai et une clé
+    du lot C11 : Mattermost, Okta, Discourse, NocoDB. À demander : un compte d'essai et une clé
     chez les six éditeurs.
 20. **Lot C12 a — rendez-vous, relation client, documents à signer, liens courts et enquêtes** : réalisé
     (README, « Connecteurs du lot C12 a » : Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey). Restent

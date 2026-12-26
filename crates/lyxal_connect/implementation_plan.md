@@ -5160,6 +5160,74 @@ existants, aucun message du fournisseur recopié. Événements, cryptographie : 
 versions `0.1.0`. Validation CTO : obtenue le 2026-12-26 (délégation) pour les
 décisions ci-dessus.
 
+### 17.46. Lot P2 : Salesforce, Aircall, Crisp, noCRM.io, folk et Close (fait) — décisions hors plan à valider par le CTO
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P2 », « Décisions prises au lot P2 »),
+`CONNECTORS.md` (§3.1, §11, §13, §14) et `ROADMAP.md` (« Compléments du lot P2 »). Aucune table, aucun code
+d'erreur, aucun moyen d'authentification, aucune dépendance nouveaux ; `lyxal_core` et `lyxal_crypto`
+inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
+
+Bilan : `salesforce` (35 opérations), `aircall` (131), `crisp` (117), `nocrm` (72), `folk` (90) et `close` (259),
+un cas enregistré par opération au moins. Catalogue : 142 connecteurs dont 8 d'essai, 21 376 opérations
+déclarées.
+
+Décisions hors plan, **à valider par le CTO** :
+
+1. **Format, `{nom.*}`** : Salesforce rend l'adresse de l'entreprise avec le jeton (`instance_url`). Rust en garde
+   les un à trois labels qui précèdent le nom fixe (`my.salesforce.com`), les fait vérifier par les règles
+   déclarées, puis remplit le gabarit. Toute autre adresse est refusée avant le rangement du jeton
+   (`CONNECT_ADDRESS_LABEL_INVALID`). Source `token` seulement ; contrôlé par `ConnectorPackage`.
+2. **Générateur** : une entrée `date` ou `date-time` au choix devient un motif qui accepte les deux.
+3. **CI** : `scripts/ci/test_lyxal_modules.py` donne chaque règle d'entrée distincte de chaque connecteur à
+   `fn::validation_object_execute` et nomme l'opération, le champ et le code refusés (30 secondes).
+4. **Salesforce** : écrit à la main, aucune description publique complète. SOQL en lecture seule, borné à 6 000
+   caractères ; un nom à secret est refusé partout dans le texte, `FIELDS()` aussi. Écritures sur une liste
+   fermée d'objets et sur les objets `…__c`, à valeurs simples ; une fiche liée se désigne par un seul
+   identifiant externe. Lots en tout ou rien. Suppression par lot non offerte.
+5. **Close** : 44 opérations au corps non décrit retirées. 11 opérations à corps libre passent par des
+   fonctions propres : champs documentés, `custom.…` à valeurs simples, contacts sans `id`.
+6. **Aircall** : un contact par appel dans une campagne, pour lire son refus. Filtre par étiquette, liens courts
+   et adresses de médias non repris.
+7. **Crisp** : jeton de site, qu'une personne crée seule ; page donnée par l'appelant, car elle est dans le chemin.
+8. **noCRM.io** : ni jeton d'une personne, ni routes des partenaires, ni suppression par lot.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex` dans
+les fonctions de Salesforce. **Manquantes** : une règle qui contrôle les clés libres d'un objet par motif
+(utile à Close ; aujourd'hui dans la fonction propre). **Besoins crypto** : ci-dessous.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_salesforce_v0_*` | noms permis, valeurs simples, requêtes des fiches, SOQL et recherche |
+| `fn::connect_op_close_v0_*` | corps à champs personnalisés contrôlé champ par champ, 11 requêtes |
+| `fn::connect_op_aircall_v0_*` | « qui suis-je » du compte et erreurs |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** : signatures d'alerte non offertes — Close (`close-sig-hash` : clé écrite en
+hexadécimal), Crisp (HMAC-SHA256 de `[horodatage;corps]`), noCRM.io (SHA-1 simple d'un identifiant et d'une clé
+privée, sans HMAC).
+
+**Risques** : trois descriptions écrites peuvent s'écarter du service ; une entreprise peut nommer un champ
+secret d'un nom que rien ne trahit (Salesforce, Close) ; données personnelles nombreuses.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : les paquets sont lus par les tables existantes |
+| Objets imbriqués | Lus en entrée par les fonctions, qui en refusent toute valeur imbriquée non prévue |
+
+**Essais.** Un fichier SurrealQL par connecteur ; l'essai « une écriture n'atteint que la fiche nommée » de
+Salesforce et celui des corps de Close échouent sans le contrôle ; cas rejoués ; `tests/it/environments.rs`
+(autorisation de Salesforce en production et en bac à sable, adresse d'un autre domaine refusée) ; format
+(`address.rs`, `package/tests.rs`, `adresses.test.surql`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : étiquette `{nom.*}` et constantes des paquets, aucun `panic!`. Erreurs : codes existants,
+aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
+Validation CTO : à obtenir pour les décisions ci-dessus.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique
