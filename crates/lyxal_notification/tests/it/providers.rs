@@ -261,10 +261,13 @@ async fn responses_are_classified_without_following_redirects() {
 
 #[tokio::test]
 async fn an_unreachable_provider_is_a_transient_failure() {
-    // Port fermé de la boucle locale
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("port");
-    let port = listener.local_addr().expect("adresse").port();
-    drop(listener);
+    // Port fermé de la boucle locale, réservé sans écoute : libéré, le serveur d'un essai voisin
+    // pourrait le prendre
+    let closed = tokio::net::TcpSocket::new_v4().expect("socket");
+    closed
+        .bind("127.0.0.1:0".parse().expect("adresse"))
+        .expect("port");
+    let port = closed.local_addr().expect("adresse").port();
     let providers =
         EmailProviders::for_local_tests(&format!("http://127.0.0.1:{port}")).expect("fournisseurs");
     let error = providers
