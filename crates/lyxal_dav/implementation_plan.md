@@ -792,7 +792,7 @@ d'unités : une requête hostile l'épuise en 36 ms, tout le corpus y tient sans
 **Laissé à 14e** : essais transposés de `sabre-io/vobject`, une heure de fuzzing par cible, exports
 réels (P11).
 
-## 19. Sous-lot 14c : décisions hors plan, à valider
+## 19. Sous-lot 14c : décisions hors plan, validées par le CTO le 2026-12-26 (délégation)
 
 | N° | Point | Choix fait |
 | :- | :--- | :--- |
@@ -822,7 +822,7 @@ réels (P11).
 
 ---
 
-## 20. Sous-lot 14d : décisions hors plan, à valider
+## 20. Sous-lot 14d : décisions hors plan, validées par le CTO le 2026-12-26 (délégation)
 
 | Réf. | Sujet | Décision |
 | :- | :--- | :--- |
