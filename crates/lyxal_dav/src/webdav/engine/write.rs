@@ -179,7 +179,7 @@ impl DavEngine {
             }
             match self.attempt(path, &write, &expected).await? {
                 Err(WriteRefusal::Changed) => {}
-                Ok(stored) => return Ok(done(&write, headers, path, stored)?),
+                Ok(stored) => return done(&write, headers, path, stored),
                 Err(refusal) => return self.refused(path, headers, &write, refusal).await,
             }
         }

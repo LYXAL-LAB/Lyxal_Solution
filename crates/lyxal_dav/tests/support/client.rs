@@ -4,7 +4,8 @@
 
 use super::memory_store::{path, MemoryStore};
 use lyxal_dav::webdav::{
-    DavBody, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMemory, DavMethod, DavReply, DavRequestError, ResourcePath,
+    DavBody, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMemory, DavMethod,
+    DavReply, DavRequestError, ResourcePath,
 };
 use std::{
     future::Future,

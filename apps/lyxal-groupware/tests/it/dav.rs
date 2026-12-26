@@ -448,7 +448,11 @@ async fn a_person_signs_in_and_finds_their_addresses() {
         .contains("<d:resourcetype><d:collection/></d:resourcetype>"));
     let names = "<propfind xmlns=\"DAV:\"><propname/></propfind>";
     let reply = host.request("PROPFIND", &home, "Depth: 0\r\n", names).await;
-    assert!(reply.body.contains("<d:supported-report-set/>"), "{}", reply.body);
+    assert!(
+        reply.body.contains("<d:supported-report-set/>"),
+        "{}",
+        reply.body
+    );
 
     // Autre personne, autre organisation, service non inscrit, adresse inconnue ou illisible :
     // une seule réponse
@@ -714,9 +718,7 @@ async fn a_large_answer_follows_a_slow_client_and_ends_with_the_node() {
     let answered = "requests.PROPFIND.collection.207";
 
     // Entière pour un client qui lit
-    let reply = host
-        .request("PROPFIND", &agenda, "Depth: 1\r\n", "")
-        .await;
+    let reply = host.request("PROPFIND", &agenda, "Depth: 1\r\n", "").await;
     assert_eq!(reply.status, 207);
     assert_eq!(reply.header("transfer-encoding"), Some("chunked"));
     assert!(reply.body.len() > 800_000);
@@ -772,7 +774,10 @@ async fn an_agenda_is_written_read_and_hidden() {
     let address = format!("{home}pro/a.ics");
     let new = "If-None-Match: *\r\n";
     let reply = host.request("PUT", &address, new, event).await;
-    assert_eq!((reply.status, reply.header("content-length")), (201, Some("0")));
+    assert_eq!(
+        (reply.status, reply.header("content-length")),
+        (201, Some("0"))
+    );
     let tag = reply.header("etag").expect("ETag").to_string();
     assert_eq!(host.request("PUT", &address, new, event).await.status, 412);
     let reply = host.request("GET", &address, "", "").await;
@@ -793,28 +798,56 @@ async fn an_agenda_is_written_read_and_hidden() {
     connection.send("HEAD", &address, &password, "").await;
     let mut head = vec![0; 600];
     let read = connection.0.read(&mut head).await.unwrap();
+    drop(connection);
     let head = String::from_utf8(head[..read].to_vec()).unwrap();
-    assert!(head.starts_with("HTTP/1.1 200 ") && head.ends_with("\r\n\r\n"), "{head}");
+    assert!(
+        head.starts_with("HTTP/1.1 200 ") && head.ends_with("\r\n\r\n"),
+        "{head}"
+    );
     assert!(head.contains("content-length: 32\r\n"), "{head}");
     let unchanged = format!("If-None-Match: {tag}\r\n");
-    assert_eq!(host.request("GET", &address, &unchanged, "").await.status, 304);
+    assert_eq!(
+        host.request("GET", &address, &unchanged, "").await.status,
+        304
+    );
 
     let sync = "<sync-collection xmlns=\"DAV:\"><sync-token/><sync-level>1</sync-level><prop><getetag/></prop></sync-collection>";
-    let reply = host.request("REPORT", &format!("{home}pro/"), "", sync).await;
+    let reply = host
+        .request("REPORT", &format!("{home}pro/"), "", sync)
+        .await;
     assert_eq!(reply.status, 207);
     let token = format!("<d:sync-token>https://{HOST}/ns/sync/1-");
-    assert!(reply.body.contains(&token) && reply.body.contains(&address), "{}", reply.body);
-    assert_eq!(host.request("MKCOL", &format!("{home}n/"), "", "").await.status, 201);
+    assert!(
+        reply.body.contains(&token) && reply.body.contains(&address),
+        "{}",
+        reply.body
+    );
+    assert_eq!(
+        host.request("MKCOL", &format!("{home}n/"), "", "")
+            .await
+            .status,
+        201
+    );
     let xml = "Content-Type: text/plain\r\n";
-    assert_eq!(host.request("MKCOL", &format!("{home}m/"), xml, "a").await.status, 415);
+    assert_eq!(
+        host.request("MKCOL", &format!("{home}m/"), xml, "a")
+            .await
+            .status,
+        415
+    );
     let to = format!("Destination: https://{HOST}{home}n/b.ics\r\n");
     assert_eq!(host.request("MOVE", &address, &to, "").await.status, 201);
     let elsewhere = "Destination: https://autre.test/a\r\n";
-    assert_eq!(host.request("COPY", &address, elsewhere, "").await.status, 502);
+    assert_eq!(
+        host.request("COPY", &address, elsewhere, "").await.status,
+        502
+    );
 
     // Adresses fixes : rien ne s'y écrit, et la personne n'y voit qu'elle-même
     let principal = host.principal();
-    let reply = host.request("PROPFIND", "/dav/alpha/principals/", "Depth: 1\r\n", "").await;
+    let reply = host
+        .request("PROPFIND", "/dav/alpha/principals/", "Depth: 1\r\n", "")
+        .await;
     assert_eq!(reply.body.matches("<d:response>").count(), 2);
     assert!(reply.body.contains(&principal));
     let update = "<propertyupdate xmlns=\"DAV:\"><set><prop><displayname>x</displayname></prop></set></propertyupdate>";
@@ -839,8 +872,10 @@ async fn an_agenda_is_written_read_and_hidden() {
     let mut hidden = Node::new(NodeKind::Calendar { id: 2 });
     hidden.hidden = true;
     host.store.add("/dav/alpha/calendars/paul/prive/", hidden);
-    host.store.add_object("/dav/alpha/calendars/paul/prive/s.ics", event);
-    host.store.add("/dav/alpha/calendars/autre/", Node::new(NodeKind::Folder));
+    host.store
+        .add_object("/dav/alpha/calendars/paul/prive/s.ics", event);
+    host.store
+        .add("/dav/alpha/calendars/autre/", Node::new(NodeKind::Folder));
     let targets = [
         "/dav/alpha/calendars/paul/prive/s.ics",
         "/dav/alpha/calendars/paul/prive/n.ics",
@@ -867,7 +902,10 @@ async fn an_agenda_is_written_read_and_hidden() {
             let reply = host.request(method, target, headers, body).await;
             replies.push((reply.status, reply.head, reply.body));
         }
-        assert!(replies.iter().all(|reply| *reply == replies[0]), "{method} {replies:?}");
+        assert!(
+            replies.iter().all(|reply| *reply == replies[0]),
+            "{method} {replies:?}"
+        );
     }
     assert_eq!(path(home).segments().count(), 4);
     eventually("budget rendu", || host.memory() == 0).await;

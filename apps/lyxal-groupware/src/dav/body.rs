@@ -332,13 +332,16 @@ mod tests {
             detail: None,
         }]);
         let call = DavCall::Propfind(query);
-        let reply = engine.answer(&path("/dav/a/"), &headers, call, &mut memory);
-        let DavBody::Listing(listing) = reply.await?.body else {
+        let address = path("/dav/a/");
+        let reply = engine.answer(&address, &headers, call, &mut memory).await?;
+        let DavBody::Listing(listing) = reply.body else {
             panic!("réponse 207");
         };
         let record = Record::new(metrics, &Method::GET);
         let answered = respond(*listing, memory, guard, record, answers).await;
-        answered.map(|(body, _)| body).map_err(|(failure, _)| failure)
+        answered
+            .map(|(body, _)| body)
+            .map_err(|(failure, _)| failure)
     }
 
     impl Long {
@@ -410,7 +413,9 @@ mod tests {
         tokio::time::sleep(Duration::from_secs(31)).await;
         assert!(long.served.is_finished());
         // Jamais une réponse finie à tort
-        assert!(axum::body::to_bytes(Body::new(unread), 8 << 20).await.is_err());
+        assert!(axum::body::to_bytes(Body::new(unread), 8 << 20)
+            .await
+            .is_err());
     }
 
     #[tokio::test(start_paused = true)]
