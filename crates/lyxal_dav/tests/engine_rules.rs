@@ -639,8 +639,8 @@ fn an_invisible_resource_answers_exactly_like_an_absent_one() {
             assert!(hidden_reply.status != 500);
         };
         for (method, headers, body) in direct {
-            // `MKCOL` et `PUT` à la place de l'agenda lui-même : son dossier est visible, il se
-            // crée donc ; un magasin réel range l'agenda d'un autre dans un dossier invisible.
+            // `MKCOL` et `PUT` à la place de l'agenda lui-même : son dossier est modifiable, le
+            // refus se voit donc ; un magasin réel ne range rien d'invisible à cet endroit.
             if matches!(*method, "MKCOL" | "PUT") && hidden.ends_with("prive/") {
                 continue;
             }
@@ -749,4 +749,29 @@ fn memory_is_asked_for_before_reading() {
         "{}",
         budget.held
     );
+}
+
+/// Trouvé par le fuzzing : `COPY` remplaçait un agenda que la personne ne voyait pas.
+#[test]
+fn nothing_invisible_is_replaced_or_deleted() {
+    let store = MemoryStore::new();
+    store.add("/dav/a/", Node::new(NodeKind::Calendar { id: 1 }));
+    store.add_object("/dav/a/x.ics", "x\n");
+    let mut hidden = Node::new(NodeKind::Calendar { id: 2 });
+    hidden.hidden = true;
+    store.add("/dav/d/cache/", hidden);
+    store.add_object("/dav/d/cache/s.ics", "s\n");
+    let store = Arc::new(store);
+    let onto = |to| [("Destination", to)];
+    for (method, address, headers) in [
+        ("COPY", "/dav/a/", onto("/dav/d/cache/")),
+        ("MOVE", "/dav/a/", onto("/dav/d/")),
+        ("MOVE", "/dav/d/", onto("/dav/e/")),
+        ("DELETE", "/dav/d/", onto("/dav/d/")),
+        ("MKCOL", "/dav/d/cache/", onto("/dav/d/")),
+    ] {
+        let reply = send(&store, method, address, &headers, "");
+        assert_eq!(reply.status, 403, "{method} {address}");
+    }
+    assert!(store.text("/dav/d/cache/s.ics").is_some() && store.text("/dav/a/x.ics").is_some());
 }

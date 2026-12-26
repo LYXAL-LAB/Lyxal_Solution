@@ -203,7 +203,8 @@ pub trait DavStore: Send + Sync {
   l'incluent par son chemin.
 * **Pour les lots 16 et 19** : `changes` garde dans son jeton la borne haute de la première page, sinon
   une écriture faite pendant une réponse y serait rendue deux fois ; `Stored::etag` seulement si le
-  texte rangé est le texte reçu (R14).
+  texte rangé est le texte reçu (R14) ; rien d'invisible n'est rangé dans une collection où la
+  personne peut écrire, ni jamais remplacé ou supprimé avec elle.
 
 ## 6. 15d — découverte
 

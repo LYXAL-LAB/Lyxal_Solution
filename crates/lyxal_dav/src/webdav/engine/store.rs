@@ -387,6 +387,11 @@ pub struct NewCollection {
 }
 
 /// Écriture refusée ; rien n'a été écrit.
+///
+/// Une ressource que la personne ne voit pas n'est jamais remplacée ni supprimée, même avec la
+/// collection qui la contient : l'écriture est refusée ([`WriteRefusal::Denied`]). Ce refus se
+/// distingue d'une création : un magasin ne range donc aucune ressource invisible dans une
+/// collection où la personne peut écrire.
 pub enum WriteRefusal {
     /// Une des ressources d'`expected` a changé : le moteur relit et juge de nouveau.
     Changed,

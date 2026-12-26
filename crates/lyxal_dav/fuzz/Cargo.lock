@@ -9,6 +9,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
 
 [[package]]
+name = "async-trait"
+version = "0.1.92"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "cc"
 version = "1.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -163,6 +174,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 name = "lyxal_dav"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "encoding_rs",
  "hashify",
  "jiff",
@@ -175,6 +187,7 @@ dependencies = [
 name = "lyxal_dav-fuzz"
 version = "0.0.0"
 dependencies = [
+ "async-trait",
  "jiff",
  "libfuzzer-sys",
  "lyxal_dav",

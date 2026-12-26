@@ -265,7 +265,20 @@ impl State {
         match self.visible(parent).filter(|node| node.is_collection()) {
             None => Err(WriteRefusal::NoParent),
             Some(node) if node.read_only => Err(denied(parent, Privilege::Bind)),
-            Some(_) => Ok(()),
+            // Nom pris par une ressource qu'elle ne voit pas
+            Some(_) if self.nodes.get(key).is_some_and(|node| node.hidden) => {
+                Err(denied(parent, Privilege::Bind))
+            }
+            Some(_) => self.removable(key),
+        }
+    }
+
+    /// Rien d'invisible ne disparaît avec `key`.
+    fn removable(&self, key: &[String]) -> Result<(), WriteRefusal> {
+        let mut under = self.under(key).into_iter();
+        match under.find(|key| self.nodes[key].hidden) {
+            Some(_) => Err(denied(key, Privilege::Unbind)),
+            None => Ok(()),
         }
     }
 }
@@ -618,6 +631,7 @@ impl DavStore for MemoryStore {
             if node.read_only || state.visible(parent).is_none_or(|node| node.read_only) {
                 return Err(denied(parent, Privilege::Unbind));
             }
+            state.removable(&key)?;
             state.remove(&key);
             Ok(())
         };
@@ -641,6 +655,9 @@ impl DavStore for MemoryStore {
                 return Err(denied(&from[..from.len() - 1], Privilege::Unbind));
             }
             state.receive(&to)?;
+            if relocation.mode == RelocationMode::Move {
+                state.removable(&from)?;
+            }
             let created = !state.nodes.contains_key(&to);
             if !created && !relocation.overwrite {
                 return Err(WriteRefusal::Exists);
