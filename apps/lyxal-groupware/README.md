@@ -584,8 +584,8 @@ activer `[dav]` est possible, mais toute connexion est refusée ; le journal le 
 * **Journal** : méthode, modèle de route, statut, code, durée, tailles. Jamais l'adresse demandée, le
   compte ni l'adresse IP. Mêmes comptes dans `/metrics` (`mail.https`).
 * **Relevés** (`dav_measures`, client TLS, hôte non optimisé, serveur SurrealDB 3.3.4 sur la même
-  machine, 400 requêtes) : `PROPFIND` connecté, médiane 3,7 ms, 95ᵉ centile 7,5 ms (objectif : 10 ms).
-  Refus : 40 ms en médiane, compte inconnu ou mauvais mot de passe, sans écart entre les deux.
+  machine, 400 requêtes) : `PROPFIND` connecté, médiane 4,9 ms, 95ᵉ centile 6,9 ms (objectif : 10 ms).
+  Refus : 22 ms en médiane, compte inconnu ou mauvais mot de passe, sans écart entre les deux.
 
 Code : `src/net/https.rs`, `src/dav/`, `src/login.rs` (connexion commune à tous les protocoles).
 
