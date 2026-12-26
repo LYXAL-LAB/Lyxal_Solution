@@ -4,10 +4,12 @@
 
 use super::{
     condition::IfHeader,
+    date,
     error::{DavHeader, DavRequestError},
     etag::{self, ETag, ETagCondition, ETagOutcome},
     path::{PathError, ResourcePath},
 };
+use jiff::Timestamp;
 
 /// `Depth`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,8 +91,17 @@ pub struct DavHeaders {
     pub if_match: Option<ETagCondition>,
     /// `If-None-Match`.
     pub if_none_match: Option<ETagCondition>,
+    /// `If-Modified-Since`, sans effet à côté d'`If-None-Match`. Une date illisible est ignorée,
+    /// comme l'exige la RFC 9110 §13.1.3.
+    pub if_modified_since: Option<Timestamp>,
+    /// `If-Unmodified-Since`, sans effet à côté d'`If-Match` ; date illisible ignorée (§13.1.4).
+    pub if_unmodified_since: Option<Timestamp>,
     /// `Prefer` et `Brief`.
     pub prefer: Prefer,
+    /// `Content-Type`.
+    pub content_type: Option<String>,
+    /// `Content-Range` est présent : un `PUT` partiel, refusé (RFC 9110 §14.5).
+    pub partial: bool,
 }
 
 impl DavHeaders {
@@ -106,6 +117,9 @@ impl DavHeaders {
         let mut condition = None;
         let mut prefer = Prefer::default();
         let mut brief = false;
+        let (mut if_modified_since, mut if_unmodified_since) = (None, None);
+        let mut content_type = None;
+        let mut partial = false;
         let (mut if_match, mut if_none_match) = (String::new(), String::new());
         let (mut has_match, mut has_none_match) = (false, false);
         for (name, value) in headers {
@@ -147,6 +161,14 @@ impl DavHeaders {
                     has_none_match = true;
                     join(&mut if_none_match, DavHeader::IfNoneMatch, text.ok())?;
                 }
+                "if-modified-since" => {
+                    if_modified_since = text.ok().and_then(date::parse);
+                }
+                "if-unmodified-since" => {
+                    if_unmodified_since = text.ok().and_then(date::parse);
+                }
+                "content-type" => content_type = text.ok().map(str::to_string),
+                "content-range" => partial = true,
                 "prefer" => prefer.add(text.unwrap_or_default()),
                 "brief" => brief |= text.is_ok_and(|text| text.trim().eq_ignore_ascii_case("t")),
                 _ => {}
@@ -167,7 +189,11 @@ impl DavHeaders {
             condition,
             if_match: tags(has_match, &if_match, DavHeader::IfMatch)?,
             if_none_match: tags(has_none_match, &if_none_match, DavHeader::IfNoneMatch)?,
+            if_modified_since,
+            if_unmodified_since,
             prefer,
+            content_type,
+            partial,
         })
     }
 

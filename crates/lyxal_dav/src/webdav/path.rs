@@ -115,6 +115,28 @@ impl ResourcePath {
             })
     }
 
+    /// Membre de cette collection ; `None` pour un nom qu'une adresse ne peut pas porter.
+    pub fn child(&self, name: &str, collection: bool) -> Option<Self> {
+        (self.segments.len() < MAX_SEGMENTS && valid_segment(name)).then(|| {
+            let mut segments = self.segments.clone();
+            segments.push(name.to_string());
+            Self {
+                segments,
+                collection,
+            }
+        })
+    }
+
+    /// Même ressource que `other`, ou placée sous elle. La barre finale ne compte pas.
+    pub fn is_within(&self, other: &Self) -> bool {
+        self.segments.starts_with(&other.segments)
+    }
+
+    /// Même ressource : la barre finale ne compte pas (RFC 4918 §5.2).
+    pub fn is_same(&self, other: &Self) -> bool {
+        self.segments == other.segments
+    }
+
     /// Segments décodés.
     pub fn segments(&self) -> impl ExactSizeIterator<Item = &str> {
         self.segments.iter().map(String::as_str)

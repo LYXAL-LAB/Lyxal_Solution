@@ -286,7 +286,6 @@ fn expand(body: &mut Body<'_>) -> Result<Vec<ExpandedProperty>> {
     loop {
         match body.child()? {
             Some(start) if start.name.is(&XmlNamespace::Dav, "property") => {
-                body.count_property()?;
                 if levels.len() > body.limits.max_expansion_depth {
                     return Err(DavRequestError::TooLarge(DavLimit::Expansion));
                 }
@@ -297,6 +296,7 @@ fn expand(body: &mut Body<'_>) -> Result<Vec<ExpandedProperty>> {
                     XmlNamespace::from_uri(namespace),
                     Cow::Owned(local.to_string()),
                 );
+                body.count_property(&name)?;
                 let property = ExpandedProperty {
                     name: body.required(Some(name).filter(XmlName::is_valid))?,
                     nested: Vec::new(),
