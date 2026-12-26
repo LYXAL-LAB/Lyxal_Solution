@@ -1,0 +1,466 @@
+{
+  "operations": [
+    {
+      "id": "sale_order_confirm",
+      "effect": "write",
+      "labels": {
+        "fr": "Confirmer des devis",
+        "en": "Confirm quotations"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "json",
+          "2",
+          "sale.order",
+          "action_confirm"
+        ],
+        "headers": {
+          "x-odoo-database": "config.database"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids",
+            "context": {
+              "$optional": {
+                "lang": "input.lang",
+                "allowed_company_ids": "input.company_ids"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "access_token",
+          "access_url",
+          "signup_token",
+          "signup_url",
+          "password",
+          "pin"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "sale_order_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler des commandes clients",
+        "en": "Cancel sales orders"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "json",
+          "2",
+          "sale.order",
+          "action_cancel"
+        ],
+        "headers": {
+          "x-odoo-database": "config.database"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids",
+            "context": {
+              "$optional": {
+                "lang": "input.lang",
+                "allowed_company_ids": "input.company_ids"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "access_token",
+          "access_url",
+          "signup_token",
+          "signup_url",
+          "password",
+          "pin"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "invoice_post",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider des factures ou des pièces comptables",
+        "en": "Post invoices or journal entries"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "json",
+          "2",
+          {
+            "$value": "account.move"
+          },
+          "action_post"
+        ],
+        "headers": {
+          "x-odoo-database": "config.database"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids",
+            "context": {
+              "$optional": {
+                "lang": "input.lang",
+                "allowed_company_ids": "input.company_ids"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "access_token",
+          "access_url",
+          "signup_token",
+          "signup_url",
+          "password",
+          "pin"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "opportunity_mark_won",
+      "effect": "write",
+      "labels": {
+        "fr": "Marquer des opportunités comme gagnées",
+        "en": "Mark opportunities as won"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "json",
+          "2",
+          "crm.lead",
+          "action_set_won"
+        ],
+        "headers": {
+          "x-odoo-database": "config.database"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids",
+            "context": {
+              "$optional": {
+                "lang": "input.lang",
+                "allowed_company_ids": "input.company_ids"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "access_token",
+          "access_url",
+          "signup_token",
+          "signup_url",
+          "password",
+          "pin"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    }
+  ]
+}

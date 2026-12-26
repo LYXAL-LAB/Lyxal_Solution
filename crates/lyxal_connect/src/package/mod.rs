@@ -1117,16 +1117,18 @@ fn operation_check(
                 "errors.code : pointeur des styles json_pointer et success_code seulement".into(),
             );
         }
-        // Code rendu dans un succès : pointeur non vide et valeur de réussite littérale
+        // Code rendu dans un succès : valeur de réussite littérale ; pointeur vide (la réponse
+        // entière) pour une réponse qui n'est qu'un booléen (faux : refus)
         let success = errors.success.as_ref().is_some_and(|v| match v {
             Value::String(text) => !text.is_empty() && text.len() <= 128,
             Value::Number(_) | Value::Bool(_) => true,
             _ => false,
         });
         if errors.style == "success_code" {
-            if !success || errors.code.as_deref().is_some_and(str::is_empty) {
+            let whole = errors.code.as_deref().is_some_and(str::is_empty);
+            if !success || (whole && errors.success != Some(Value::Bool(true))) {
                 refuse(
-                    "errors success_code : pointeur code non vide et valeur success (texte, nombre ou booléen)"
+                    "errors success_code : pointeur code (vide : la réponse entière, avec success true seulement) et valeur success (texte, nombre ou booléen)"
                         .into(),
                 );
             }

@@ -207,13 +207,13 @@ IF !record::exists(error_definition:CONNECT_RESPONSE_TOO_LARGE) THEN (
         translations: {
             fr: {
                 label: "Réponse trop volumineuse",
-                description: "La réponse du service extérieur dépasse la taille permise (4 Mio par défaut).",
-                resolution: "Demandez moins d'éléments par page."
+                description: "La réponse du service extérieur dépasse la taille permise (4 Mio par défaut), ou la liste des comptes de la personne ne tient pas dans une page.",
+                resolution: "Demandez moins d'éléments par page. À la connexion : utilisez une clé d'API du compte voulu, ou une personne qui a moins de comptes."
             },
             en: {
                 label: "Remote response too large",
-                description: "The remote service's answer exceeds the allowed size (4 MiB by default).",
-                resolution: "Ask for fewer items per page."
+                description: "The remote service's answer exceeds the allowed size (4 MiB by default), or the person's account list does not fit in one page.",
+                resolution: "Ask for fewer items per page. When connecting: use an API key of the wanted account, or a person with fewer accounts."
             }
         }
     }

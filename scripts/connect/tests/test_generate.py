@@ -3120,6 +3120,15 @@ class LotC9A(unittest.TestCase):
         self.assertEqual({case["config"]["base_url"] for case in cases.values()}, {"https://boutique.example"})
         self.refused(MINIMAL, settings.replace("user_chosen", "libre"))
         self.refused(MINIMAL, settings.replace("https://boutique.example", "https://{shop}.example"))
+        # [paths] prefix : chemin de l'API sous l'adresse du site, noms et clés inchangés
+        prefixed = settings + '\n[paths]\nprefix = "/api/v1"\n'
+        names = lambda text: {o["id"]: o["http"]["path"] for o in self.generated(MINIMAL, text)[1].values()}
+        self.assertEqual(names(prefixed), {name: ["api", "v1", *path] for name, path in names(settings).items()})
+        path = lambda text: self.generated(MINIMAL, text)[2]["widget_list.json"]["request"]["path"]
+        self.assertEqual(path(prefixed), "/api/v1" + path(settings))
+        for wrong in ("api/v1", "/api/v1/", "/api/{v}", "/../v1"):
+            self.refused(MINIMAL, prefixed.replace('"/api/v1"', f'"{wrong}"'))
+        self.refused(MINIMAL, SETTINGS + '\n[paths]\nprefix = "/api/v1"\n')
 
     def test_interval_filters_and_identifier_example(self):
         """`Date<` et `Date>` (Twilio) : deux entrées ; exemple d'un identifiant à préfixe."""

@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "root_category_id": 1,
+    "depth": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/V1/categories",
+    "query": {
+      "rootCategoryId": "1",
+      "depth": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1,
+      "parent_id": 1,
+      "name": "texte",
+      "is_active": true,
+      "position": 1,
+      "level": 1,
+      "product_count": 1,
+      "children_data": [
+        {
+          "cle": "valeur"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": 1,
+    "parent_id": 1,
+    "name": "texte",
+    "is_active": true,
+    "position": 1,
+    "level": 1,
+    "product_count": 1,
+    "children_data": [
+      {
+        "cle": "valeur"
+      }
+    ]
+  }
+}

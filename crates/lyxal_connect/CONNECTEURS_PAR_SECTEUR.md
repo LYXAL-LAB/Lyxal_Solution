@@ -1,6 +1,6 @@
 # Connecteurs par secteur d'activité
 
-Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P1 à P24) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
+Étude faite le 2026-12-25, pour que chaque métier français ait une réponse. Elle complète [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) (lots P2 à P24 ; P1 est livré) sans le remplacer : ce qui est déjà planifié y reste, ce document dit **ce qui manque encore, métier par métier**.
 
 **Marques.** **[V]** : page ou fichier ouvert pendant l'étude. **[S]** : supposé, vu seulement dans un résumé de recherche ou connu par ailleurs ; à confirmer avant d'écrire le connecteur.
 
@@ -19,7 +19,7 @@
 - Les **22 sections** de la nouvelle nomenclature ont une réponse, découpées en 28 fiches de métiers.
 - **114 services** avec une source technique ouverte manquent aux lots P1 à P24, dont **27 indispensables** à leur métier, plus une quarantaine pour l'agriculture, l'automobile et l'assurance (dont 14 indispensables, quelques-uns communs aux deux comptes). Quelques-uns étaient déjà cités dans les accès à demander ou la deuxième vague, sans source vérifiée.
 - **Le vrai blocage français** : coiffure, pharmacie, notaires, syndics, crèches, aide à domicile, campings et industrie travaillent avec des logiciels **sans documentation publique**. Là, il faut des accords, pas du code.
-- **Meilleur gain immédiat** : un connecteur Opendatasoft générique, puis Wedof, Apimo, Billetweb, BeezUP et Trackdéchets.
+- **Meilleur gain immédiat** : Wedof, Apimo, Billetweb, BeezUP et Trackdéchets.
 
 ## 1. Le cadre : la nomenclature de l'Insee
 
@@ -62,7 +62,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Besoin | Livré | Planifié | Encore bloqué |
 |---|---|---|---|
 | Messagerie, agenda, fichiers | google, microsoft, slack, zoom, dropbox, box, discord | Mattermost, Nextcloud (P19) | — |
-| Vente et relation client | hubspot, pipedrive, zoho_crm, sellsy, axonaut, attio, brevo | P1, P2, P18 | — |
+| Vente et relation client | hubspot, pipedrive, zoho_crm, sellsy, axonaut, attio, brevo, odoo, dolibarr | P2, P18 | — |
 | Comptabilité et facturation | pennylane, evoliz, abby, inqom, quickbooks, axonaut | P4 | Cegid, EBP, Sage 50/100, Tiime |
 | Facturation électronique | chorus_pro, pennylane, evoliz, abby | connecteur générique XP Z12-013 | fichiers AFNOR |
 | Paie, RH, recrutement | payfit, lucca, factorial, bamboohr, taleez | P8 | **Silae**, Skello, Combo, Swile, Edenred |
@@ -76,8 +76,6 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
-| **Opendatasoft générique** (adresse du portail saisie) | 0/5 | Tous. Le même logiciel sert déjà 7 de nos connecteurs ; il sert aussi l'éducation, le sport, l'Assurance Maladie, l'énergie, les finances locales et de nombreuses villes et régions | [V] même API Explore v2.1 que `data_economie` ; portails ouverts : data.education.gouv.fr (342 jeux), data.ameli.fr (51), ODRÉ (184), data.ofgl.fr (96), caisse des dépôts (89), dgal.opendatasoft.com (1) | aucune ; clé facultative selon le portail [S] | 7 op. (déjà écrites) | Rien : adresse saisie, déjà livrée avec WooCommerce | I |
-| **Data Fair générique** (adresse saisie) | 0/5 | Énergie, collectivités. Même logiciel que `data_ademe` et `data_laposte` | [V] opendata.enedis.fr, opendata.agenceore.fr | aucune | 17 op. (déjà écrites) | Rien | U |
 | **data.gouv.fr** | 0/5 | Tous : listes officielles déposées en fichiers (organismes de formation, RNCP, FINESS, ventes immobilières, copropriétés…) | [V] `www.data.gouv.fr/api/1/datasets/…` répond en JSON ; description complète non relevée | [S] aucune en lecture | à compter | Les gros fichiers se téléchargent en entier : hors format | U |
 | **VIES** (TVA européenne) | 0/5 | Tous : contrôler le numéro de TVA d'un client européen | [V] `ec.europa.eu/assets/taxud/vow-information/swagger_publicVAT.yaml` | aucune | 3 op. | Rien | U |
 | **OpenProject** (libre) | 0/5 | Projets, installé chez le client ; aucun chiffre trouvé | [V] `community.openproject.org/api/v3/spec.json` | Basic avec clé | 350 op. | Fichier en OpenAPI 3.2 : lecture par notre générateur à vérifier | U |
@@ -108,7 +106,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | Empreinte environnementale des aliments (AGRIBALYSE) | `data_ademe` (jeu lu par son identifiant) | — |
 | Rappels de produits | `data_economie` | — |
 | Vente directe, encaissement, expédition | `shopify`, `woocommerce`, `sumup`, `stripe`, `sendcloud`, `boxtal`, `ankorstore` | PayPlug, Mapotempo |
-| Compta, factures, associations et coopératives | `pennylane`, `inqom`, `evoliz`, `helloasso` | MyUnisoft, Dolibarr, Odoo |
+| Compta, factures, associations et coopératives | `pennylane`, `inqom`, `evoliz`, `helloasso`, `dolibarr`, `odoo` | MyUnisoft |
 | Paie, saisonniers | `payfit`, `factorial` | voir lots RH |
 | Météo officielle | — | Météo-France (compte gratuit déjà en liste) |
 | Saisies de terrain | — | Kizeo Forms |
@@ -138,7 +136,7 @@ Ce que toute entreprise utilise. Il est déjà bien couvert : c'est la suite des
 | **Open-Meteo** | absent des sources | Prévisions, dont modèles de Météo-France ; utile aussi au BTP | [V] `open-meteo.com/en/docs/meteofrance-api` | [V] aucune | ~10 op. [S] | Description à écrire ; conditions d'usage commercial à vérifier |
 | **OpenWeather** | 5/7 (AB MK n8n NG PD) | Météo la plus reprise par les projets ouverts | [V] `openweathermap.org/api` | [S] clé dans l'adresse | non compté | Description à écrire |
 | **Sentinelle phyto (Amacunia)** | absent des sources | Produits phytosanitaires autorisés | [V] `phyto.amacunia.fr/openapi.json` | [V] aucune | 4 op. | Acteur privé : préférer le fichier E-Phy de l'Anses, lu par data.gouv.fr tabulaire |
-| **Enseignement agricole**, **ZABAL** | absent des sources | Données publiques agricoles | [V] portails Opendatasoft | [V] aucune | même modèle que nos portails livrés | Rien ; intérêt limité |
+| **Enseignement agricole**, **ZABAL** | absent des sources | Données publiques agricoles | [V] portails Opendatasoft | [V] aucune | connecteur `opendatasoft`, livré | Rien ; intérêt limité |
 
 Données publiques lues par **data.gouv.fr tabulaire** (tableau de l'automobile, §10) : E-Phy (produits phytosanitaires), surfaces et cheptels bio.
 
@@ -175,7 +173,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 **Métiers** : fabrication, mécanique, agroalimentaire, textile, bois, boulangerie industrielle, imprimerie, maintenance d'atelier.
 
 - **Livrés utiles** : le socle, sendcloud, boxtal, data_ademe (Base Carbone).
-- **Planifiés** : Odoo et Dolibarr (P1, avec leurs modules de fabrication), Business Central (P24), Akeneo (P23).
+- **Livrés** : `odoo`, `dolibarr` (ordres de fabrication lus). **Planifiés** : Business Central (P24), Akeneo (P23).
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -199,8 +197,8 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 | Mobility Work, DimoMaint, Carl | GMAO françaises | [V] sites ouverts, pas de documentation publique |
 | Realisaprint, Exaprint | Imprimeurs en ligne pour revendeurs | Page `/api/` de Realisaprint vide ; Exaprint en erreur |
 
-- **Logiciels libres du métier** : Odoo, Dolibarr et ERPNext (fabrication), openMAINT (maintenance), InvenTree (stock de pièces). Commencer par Dolibarr et Odoo, déjà en P1.
-- **Ordre** : Odoo et Dolibarr → demande à Forterro → MaintainX → Katana. **Constat franc** : la GPAO française est presque entièrement fermée.
+- **Logiciels libres du métier** : Odoo, Dolibarr et ERPNext (fabrication), openMAINT (maintenance), InvenTree (stock de pièces). Dolibarr et Odoo sont livrés (P1).
+- **Ordre** : demande à Forterro → MaintainX → Katana. **Constat franc** : la GPAO française est presque entièrement fermée.
 
 ## 6. D — Énergie
 
@@ -265,8 +263,8 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 **Métiers** : boutique de quartier, boulangerie, fleuriste, opticien (§23), pharmacie (§23), grande distribution, grossiste, vente en ligne.
 
-- **Livrés** : woocommerce, shopify, ankorstore, stripe, sumup, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
-- **Planifiés** : PrestaShop, Magento (P1), Square (P3), Lightspeed (P10), Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
+- **Livrés** : woocommerce, prestashop, magento, shopify, ankorstore, stripe, sumup, alma, sendcloud, boxtal, klaviyo, brevo, algolia.
+- **Planifiés** : Square (P3), Lightspeed (P10), Lengow, eBay, Back Market (P11), avis clients (P13), Akeneo, Amazon, Etsy, Wix (P23).
 - **Déjà dans les accès à demander** : Hiboutik, Cashpad, Mirakl, Cdiscount, leboncoin, ManoMano.
 
 **Caisse, stock, fidélité**
@@ -306,7 +304,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 - **Données publiques** : RappelConso (rappels de produits) et prix des carburants sont **déjà accessibles** avec notre connecteur `data_economie` [V, 19 554 rappels]. À montrer aux clients, sans rien écrire.
 - **Boulangerie et fleuriste** : aucun logiciel propre au métier avec une API publique. La réponse est : caisse (Loyverse, SumUp, Square, Lightspeed), livraison (§13) et socle.
-- **Ordre** : P1 PrestaShop → P3 et P10 (caisses) → BeezUP → Octopia → Loyverse → fidélité.
+- **Ordre** : P3 et P10 (caisses) → BeezUP → Octopia → Loyverse → fidélité.
 
 ## 10. G — Commerce et réparation automobiles
 
@@ -326,7 +324,7 @@ Sans documentation publique trouvée : Javelot, Aptimiz, Samsys, Hygo, xFarm, Cr
 
 | Besoin | Livré | Prévu |
 |---|---|---|
-| Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro` | Dolibarr, Odoo, Sage, VosFactures |
+| Clients, devis, factures, comptabilité | `axonaut`, `sellsy`, `abby`, `evoliz`, `pennylane`, `inqom`, `chorus_pro`, `dolibarr`, `odoo` | Sage, VosFactures |
 | Paiement en plusieurs fois, encaissement | `alma`, `sumup`, `stripe`, `qonto`, `fintecture` | PayPlug, Stancer, GoCardless |
 | Rendez-vous, rappels, téléphone | `google`, `microsoft`, `calendly`, `ringover`, `whatsapp`, `brevo` | smsmode, Aircall |
 | Signature du bon de commande ou du contrat de location | `yousign` | Universign, Docusign, Goodflag |
@@ -471,7 +469,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 | Yokitup, Melba, Adoria, Inpulse | Achats et recettes | [V] pas de documentation publique |
 | Ma Cantine (État) | Déclaration annuelle de la restauration collective | [V] page « développement et API » ; accès restreint |
 
-- **Données publiques** : Alim'confiance (contrôles d'hygiène) par le connecteur Opendatasoft générique [V].
+- **Données publiques** : Alim'confiance (contrôles d'hygiène) par le connecteur `opendatasoft`, livré [V].
 - **Logiciels libres** : TastyIgniter (commande et réservation).
 - **Ordre** : P10 → Koust → Deliverect (un seul connecteur, plusieurs plateformes) → Deliveroo → demandes Zelty, L'Addition, Zenchef.
 
@@ -480,7 +478,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 **Métiers** : presse, radio, podcast, vidéo, musique, édition de livres, photographes.
 
 - **Livrés** : google (YouTube et ses statistiques compris), mailchimp, brevo, webflow, figma, posthog, bitly.
-- **Planifiés** : WordPress (P1), Mention, Buffer, Pinterest (P13), Canva (P20).
+- **Livré** : `wordpress`. **Planifiés** : Mention, Buffer, Pinterest (P13), Canva (P20).
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -500,7 +498,7 @@ Sans documentation publique trouvée, à ne traiter que si un client le demande 
 | Dilicom, Electre | Commandes de livres entre libraires et éditeurs | Dilicom injoignable d'ici ; Electre non regardé |
 
 - **Données publiques** : Gallica et catalogue de la BnF ([V] `api.bnf.fr`), TMDB (cinéma, 152 op. [V]), MusicBrainz [V].
-- **Ordre** : P1 WordPress et P13 → Dailymotion → Ausha → Criteo. Meta et TikTok restent liés à l'ajout A5.
+- **Ordre** : P13 → Dailymotion → Ausha → Criteo. Meta et TikTok restent liés à l'ajout A5.
 
 ## 15. K — Télécommunications, informatique, conseil
 
@@ -575,7 +573,7 @@ C'est le secteur **le mieux couvert**. Livrés : github, linear, notion, scalewa
 | **Qover** | absent des sources | Assurance intégrée, belge, présent en Europe | [V] `docs.qover.com`, collection Postman publiée ; bac à sable | [S] clé d'API ou Bearer | 14 requêtes | Contrat ; conversion (A9) |
 | **Seyna** | absent des sources | Assureur français des courtiers grossistes et délégataires | [V] `developers.seyna.eu` et `docs.seyna.eu` ouverts, fichiers refusés (403) | non relevée | non compté | Accès à demander |
 | **ClimaScore** | absent des sources | Risque climatique d'une adresse | [V] `climascore.fr/api/v2/openapi.json` | [V] compte | 6 op. | Passer après Géorisques |
-| **data.ameli.fr** | absent des sources | Statistiques de santé de l'Assurance maladie | [V] portail Opendatasoft | [V] aucune | même modèle que nos portails livrés | Rien ; sert surtout la santé |
+| **data.ameli.fr** | absent des sources | Statistiques de santé de l'Assurance maladie | [V] portail Opendatasoft | [V] aucune | connecteur `opendatasoft`, livré | Rien ; sert surtout la santé |
 
 ### Accès à demander
 
@@ -852,7 +850,7 @@ Sans documentation publique trouvée, ou site injoignable : Assurevo, Weenova, S
 
 ## 27. T — Associations
 
-- **Livré** : helloasso. **Planifié** : Dolibarr (P1). AssoConnect : 30 000 à 40 000 associations (éditeur), pas de documentation trouvée.
+- **Livrés** : helloasso, dolibarr. AssoConnect : 30 000 à 40 000 associations (éditeur), pas de documentation trouvée.
 
 | Service | Présence | Métier, usage en France | Source technique | Authentification | Taille | Ce qui bloque | Rang |
 |---|---|---|---|---|---|---|---|
@@ -905,8 +903,8 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 
 | Rang | Secteur | Pourquoi | Premier travail |
 |---|---|---|---|
-| 1 | **Socle, connecteurs génériques** (§2) | Déjà presque écrits ; servent une dizaine de secteurs | Opendatasoft et Data Fair génériques, VIES |
-| 2 | **Commerce** (§9) | Le plus gros manque mesuré (PrestaShop, 19,3 % des boutiques), beaucoup de sources ouvertes | P1, P3, P10, puis BeezUP, Octopia, Loyverse |
+| 1 | **Socle, connecteurs génériques** (§2) | Déjà presque écrits ; servent une dizaine de secteurs | Opendatasoft et Data Fair livrés ; reste VIES |
+| 2 | **Commerce** (§9) | PrestaShop (19,3 % des boutiques) livré ; beaucoup de sources ouvertes | P3, P10, puis BeezUP, Octopia, Loyverse |
 | 3 | **Formation** (§22) | Demandé par le CTO ; Wedof ouvre les dossiers CPF | P7, Wedof ; demande CFADock |
 | 4 | **Immobilier** (§18) | Apimo est faisable tout de suite, contrairement à ce qu'on pensait | Apimo, DossierFacile |
 | 5 | **Restauration** (§13) | Rien de livré ; Koust et Deliverect documentés | P10, Koust, Deliverect |
@@ -923,7 +921,7 @@ L'ordre est un **jugement** fondé sur trois critères : ce qui est faisable **s
 | 16 | **Beauté et sport** (§26, §28) | Leaders français fermés | Demandes Planity, Resamania ; SimplyBook.me, Mindbody |
 | 17 | **Énergie** (§6) | Contrats longs : demander tôt, coder plus tard | Demandes Enedis, GRDF, RTE |
 | 18 | **Droit, chiffre, finance, médias** (§14, §16, §19) | Bien servis par le socle ; logiciels de métier fermés | Creditsafe, Dailymotion ; demandes Septeo |
-| 19 | **Industrie** (§5) | GPAO française fermée | Odoo, Dolibarr (P1), MaintainX |
+| 19 | **Industrie** (§5) | GPAO française fermée ; Odoo et Dolibarr livrés | MaintainX |
 | 20 | **Santé et social** (§23, §24) | Besoin fort, mais bloqué par la décision HDS et les habilitations | Décision HDS ; Annuaire Santé |
 | — | Informatique (§15), mines (§4), ménages (§29), extraterritorial (§30) | Pas de lot propre | — |
 

@@ -1,0 +1,76 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://erp.example",
+    "database": "atelier"
+  },
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/json/2/res.company/search_read",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-odoo-database": "atelier",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "domain": [],
+      "fields": [
+        "name",
+        "parent_id",
+        "currency_id",
+        "country_id",
+        "vat",
+        "email",
+        "phone"
+      ],
+      "order": "id"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": [
+      {
+        "id": 1,
+        "name": "Atelier Exemple",
+        "parent_id": false,
+        "currency_id": [
+          125,
+          "EUR"
+        ],
+        "country_id": [
+          75,
+          "France"
+        ],
+        "vat": false,
+        "email": false,
+        "phone": false
+      }
+    ]
+  },
+  "output": {
+    "companies": [
+      {
+        "id": 1,
+        "name": "Atelier Exemple",
+        "parent_id": false,
+        "currency_id": [
+          125,
+          "EUR"
+        ],
+        "country_id": [
+          75,
+          "France"
+        ],
+        "vat": false,
+        "email": false,
+        "phone": false
+      }
+    ]
+  }
+}

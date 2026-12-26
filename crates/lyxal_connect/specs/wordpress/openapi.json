@@ -1,0 +1,5145 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "WordPress REST (wp/v2) (description minimale)",
+  "version": "6.9",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://developer.wordpress.org/rest-api/reference/"
+ },
+ "servers": [
+  {
+   "url": "https://site.example"
+  }
+ ],
+ "tags": [
+  {
+   "name": "posts"
+  },
+  {
+   "name": "comments"
+  },
+  {
+   "name": "taxonomies"
+  },
+  {
+   "name": "media"
+  },
+  {
+   "name": "site"
+  }
+ ],
+ "paths": {
+  "/wp-json/wp/v2/posts": {
+   "get": {
+    "operationId": "post_list",
+    "summary": "List posts",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "date_gmt": {
+            "type": "string",
+            "example": "texte"
+           },
+           "modified_gmt": {
+            "type": "string",
+            "example": "texte"
+           },
+           "slug": {
+            "type": "string",
+            "example": "texte"
+           },
+           "status": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "link": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "title": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           },
+           "content": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             },
+             "protected": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           },
+           "excerpt": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             },
+             "protected": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           },
+           "author": {
+            "type": "integer",
+            "example": 1
+           },
+           "featured_media": {
+            "type": "integer",
+            "example": 1
+           },
+           "password": {
+            "type": "string",
+            "example": "texte"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           },
+           "categories": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            },
+            "example": [
+             1
+            ]
+           },
+           "tags": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            },
+            "example": [
+             1
+            ]
+           },
+           "sticky": {
+            "type": "boolean",
+            "example": true
+           },
+           "format": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "modified_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "modified_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "author_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "author",
+        "date",
+        "id",
+        "include",
+        "modified",
+        "relevance",
+        "slug",
+        "title"
+       ],
+       "example": "author"
+      }
+     },
+     {
+      "name": "categories",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "categories_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "tags",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "tags_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "sticky",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "post_create",
+    "summary": "Create a post",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "categories": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "sticky": {
+           "type": "boolean",
+           "example": true
+          },
+          "format": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "excerpt": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "publish",
+           "future",
+           "draft",
+           "pending",
+           "private"
+          ],
+          "example": "publish"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "date_gmt": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "author": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "featured_media": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "comment_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "ping_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "template": {
+          "type": "string",
+          "example": "texte"
+         },
+         "categories": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "sticky": {
+          "type": "boolean",
+          "example": true
+         },
+         "format": {
+          "type": "string",
+          "enum": [
+           "standard",
+           "aside",
+           "chat",
+           "gallery",
+           "link",
+           "image",
+           "quote",
+           "status",
+           "video",
+           "audio"
+          ],
+          "example": "standard"
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wp/v2/posts/{id}": {
+   "get": {
+    "operationId": "post_get",
+    "summary": "Get a post",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "categories": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "sticky": {
+           "type": "boolean",
+           "example": true
+          },
+          "format": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "post_update",
+    "summary": "Update a post",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "categories": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "sticky": {
+           "type": "boolean",
+           "example": true
+          },
+          "format": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "excerpt": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "publish",
+           "future",
+           "draft",
+           "pending",
+           "private"
+          ],
+          "example": "publish"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "date_gmt": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "author": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "featured_media": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "comment_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "ping_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "template": {
+          "type": "string",
+          "example": "texte"
+         },
+         "categories": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "sticky": {
+          "type": "boolean",
+          "example": true
+         },
+         "format": {
+          "type": "string",
+          "enum": [
+           "standard",
+           "aside",
+           "chat",
+           "gallery",
+           "link",
+           "image",
+           "quote",
+           "status",
+           "video",
+           "audio"
+          ],
+          "example": "standard"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "post_delete",
+    "summary": "Delete a post",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "categories": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "tags": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "sticky": {
+           "type": "boolean",
+           "example": true
+          },
+          "format": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/pages": {
+   "get": {
+    "operationId": "page_list",
+    "summary": "List pages",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "date_gmt": {
+            "type": "string",
+            "example": "texte"
+           },
+           "modified_gmt": {
+            "type": "string",
+            "example": "texte"
+           },
+           "slug": {
+            "type": "string",
+            "example": "texte"
+           },
+           "status": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "link": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "title": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           },
+           "content": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             },
+             "protected": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           },
+           "excerpt": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             },
+             "protected": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           },
+           "author": {
+            "type": "integer",
+            "example": 1
+           },
+           "featured_media": {
+            "type": "integer",
+            "example": 1
+           },
+           "password": {
+            "type": "string",
+            "example": "texte"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           },
+           "parent": {
+            "type": "integer",
+            "example": 1
+           },
+           "menu_order": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "modified_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "modified_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "author_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "author",
+        "date",
+        "id",
+        "include",
+        "modified",
+        "relevance",
+        "slug",
+        "title",
+        "menu_order",
+        "parent"
+       ],
+       "example": "author"
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent_exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   },
+   "post": {
+    "operationId": "page_create",
+    "summary": "Create a page",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "menu_order": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "excerpt": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "publish",
+           "future",
+           "draft",
+           "pending",
+           "private"
+          ],
+          "example": "publish"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "date_gmt": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "author": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "featured_media": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "comment_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "ping_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "template": {
+          "type": "string",
+          "example": "texte"
+         },
+         "parent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "menu_order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wp/v2/pages/{id}": {
+   "get": {
+    "operationId": "page_get",
+    "summary": "Get a page",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "menu_order": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "page_update",
+    "summary": "Update a page",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "menu_order": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "excerpt": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "publish",
+           "future",
+           "draft",
+           "pending",
+           "private"
+          ],
+          "example": "publish"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "date": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "date_gmt": {
+          "type": "string",
+          "example": "2026-01-15T09:00:00",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+         },
+         "author": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "featured_media": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "comment_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "ping_status": {
+          "type": "string",
+          "enum": [
+           "open",
+           "closed"
+          ],
+          "example": "open"
+         },
+         "template": {
+          "type": "string",
+          "example": "texte"
+         },
+         "parent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "menu_order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "page_delete",
+    "summary": "Delete a page",
+    "tags": [
+     "posts"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "date_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "modified_gmt": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "excerpt": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            },
+            "protected": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "featured_media": {
+           "type": "integer",
+           "example": 1
+          },
+          "password": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "menu_order": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/comments": {
+   "get": {
+    "operationId": "comment_list",
+    "summary": "List comments",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "post": {
+            "type": "integer",
+            "example": 1
+           },
+           "parent": {
+            "type": "integer",
+            "example": 1
+           },
+           "author": {
+            "type": "integer",
+            "example": 1
+           },
+           "author_name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "content": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           },
+           "date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "status": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "link": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "date",
+        "date_gmt",
+        "id",
+        "include",
+        "post",
+        "parent",
+        "type"
+       ],
+       "example": "date"
+      }
+     },
+     {
+      "name": "post",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "approve",
+        "hold",
+        "spam",
+        "trash",
+        "all"
+       ],
+       "example": "approve"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "comment_create",
+    "summary": "Create a comment",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "post": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "author_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "post": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "parent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "approve",
+           "hold"
+          ],
+          "example": "approve"
+         }
+        },
+        "required": [
+         "post",
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wp/v2/comments/{id}": {
+   "get": {
+    "operationId": "comment_get",
+    "summary": "Get a comment",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "post": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "author_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "comment_update",
+    "summary": "Update a comment",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "post": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "author_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "content": {
+          "type": "string",
+          "example": "texte"
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "approve",
+           "hold",
+           "spam",
+           "trash"
+          ],
+          "example": "approve"
+         },
+         "author_name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "author_url": {
+          "type": "string",
+          "example": "https://exemple.test/page",
+          "format": "uri"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "comment_delete",
+    "summary": "Delete a comment",
+    "tags": [
+     "comments"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "post": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "author": {
+           "type": "integer",
+           "example": 1
+          },
+          "author_name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "content": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/categories": {
+   "get": {
+    "operationId": "category_list",
+    "summary": "List categories",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "count": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "slug": {
+            "type": "string",
+            "example": "texte"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "parent": {
+            "type": "integer",
+            "example": 1
+           },
+           "link": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "slug",
+        "description",
+        "count"
+       ],
+       "example": "id"
+      }
+     },
+     {
+      "name": "hide_empty",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     },
+     {
+      "name": "post",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "category_create",
+    "summary": "Create a category",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "count": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "parent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wp/v2/categories/{id}": {
+   "get": {
+    "operationId": "category_get",
+    "summary": "Get a category",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "count": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "category_update",
+    "summary": "Update a category",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "count": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "parent": {
+           "type": "integer",
+           "example": 1
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "parent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "category_delete",
+    "summary": "Delete a category",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "deleted": {
+           "type": "boolean",
+           "example": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/tags": {
+   "get": {
+    "operationId": "tag_list",
+    "summary": "List tags",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "count": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "slug": {
+            "type": "string",
+            "example": "texte"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "link": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "slug",
+        "description",
+        "count"
+       ],
+       "example": "id"
+      }
+     },
+     {
+      "name": "hide_empty",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     },
+     {
+      "name": "post",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   },
+   "post": {
+    "operationId": "tag_create",
+    "summary": "Create a tag",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "count": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/wp-json/wp/v2/tags/{id}": {
+   "get": {
+    "operationId": "tag_get",
+    "summary": "Get a tag",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "count": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "tag_update",
+    "summary": "Update a tag",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "count": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "tag_delete",
+    "summary": "Delete a tag",
+    "tags": [
+     "taxonomies"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "deleted": {
+           "type": "boolean",
+           "example": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/media": {
+   "get": {
+    "operationId": "media_item_list",
+    "summary": "List media items",
+    "tags": [
+     "media"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "date": {
+            "type": "string",
+            "example": "texte"
+           },
+           "slug": {
+            "type": "string",
+            "example": "texte"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "link": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "title": {
+            "type": "object",
+            "properties": {
+             "rendered": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           },
+           "alt_text": {
+            "type": "string",
+            "example": "texte"
+           },
+           "media_type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "mime_type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "source_url": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "post": {
+            "type": "integer",
+            "example": 1
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "modified_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "modified_before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "2026-01-15T09:00:00",
+       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "author",
+        "date",
+        "id",
+        "include",
+        "modified",
+        "relevance",
+        "slug",
+        "title"
+       ],
+       "example": "author"
+      }
+     },
+     {
+      "name": "media_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "image",
+        "video",
+        "text",
+        "application",
+        "audio"
+       ],
+       "example": "image"
+      }
+     },
+     {
+      "name": "mime_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "parent",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/media/{id}": {
+   "get": {
+    "operationId": "media_item_get",
+    "summary": "Get a media item",
+    "tags": [
+     "media"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "alt_text": {
+           "type": "string",
+           "example": "texte"
+          },
+          "media_type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "mime_type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "source_url": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "post": {
+           "type": "integer",
+           "example": 1
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "media_item_update",
+    "summary": "Update a media item",
+    "tags": [
+     "media"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "date": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "title": {
+           "type": "object",
+           "properties": {
+            "rendered": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "alt_text": {
+           "type": "string",
+           "example": "texte"
+          },
+          "media_type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "mime_type": {
+           "type": "string",
+           "example": "texte"
+          },
+          "source_url": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "post": {
+           "type": "integer",
+           "example": 1
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "example": "texte"
+         },
+         "alt_text": {
+          "type": "string",
+          "example": "texte"
+         },
+         "caption": {
+          "type": "string",
+          "example": "texte"
+         },
+         "description": {
+          "type": "string",
+          "example": "texte"
+         },
+         "slug": {
+          "type": "string",
+          "example": "texte"
+         },
+         "post": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         },
+         "author": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "example": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "media_item_delete",
+    "summary": "Delete a media item",
+    "tags": [
+     "media"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "deleted": {
+           "type": "boolean",
+           "example": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "force",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "boolean",
+       "example": true
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/users": {
+   "get": {
+    "operationId": "user_list",
+    "summary": "List users",
+    "tags": [
+     "site"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "slug": {
+            "type": "string",
+            "example": "texte"
+           },
+           "link": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "meta": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+             "cle": "valeur"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "search",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "order",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "orderby",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "id",
+        "include",
+        "name",
+        "registered_date",
+        "slug",
+        "email",
+        "url"
+       ],
+       "example": "id"
+      }
+     },
+     {
+      "name": "roles",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "slug",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/users/{id}": {
+   "get": {
+    "operationId": "user_get",
+    "summary": "Get a user",
+    "tags": [
+     "site"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "description": {
+           "type": "string",
+           "example": "texte"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/users/me": {
+   "get": {
+    "operationId": "current_user_get",
+    "summary": "Get a current user",
+    "tags": [
+     "site"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "slug": {
+           "type": "string",
+           "example": "texte"
+          },
+          "link": {
+           "type": "string",
+           "example": "https://exemple.test/page",
+           "format": "uri"
+          },
+          "meta": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/search": {
+   "get": {
+    "operationId": "content_search",
+    "summary": "Search content",
+    "tags": [
+     "site"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "title": {
+            "type": "string",
+            "example": "texte"
+           },
+           "url": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "subtype": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "search",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "per_page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "post",
+        "term",
+        "post-format"
+       ],
+       "example": "post"
+      }
+     },
+     {
+      "name": "subtype",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "example": [
+        "texte"
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "exclude",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       },
+       "example": [
+        1
+       ]
+      },
+      "style": "form",
+      "explode": false
+     }
+    ]
+   }
+  },
+  "/wp-json/wp/v2/types": {
+   "get": {
+    "operationId": "content_type_list",
+    "summary": "List content types",
+    "tags": [
+     "site"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "post": {
+           "type": "object",
+           "properties": {
+            "name": {
+             "type": "string",
+             "example": "texte"
+            },
+            "slug": {
+             "type": "string",
+             "example": "texte"
+            },
+            "rest_base": {
+             "type": "string",
+             "example": "texte"
+            },
+            "hierarchical": {
+             "type": "boolean",
+             "example": true
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "context",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "view",
+        "edit"
+       ],
+       "example": "view"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

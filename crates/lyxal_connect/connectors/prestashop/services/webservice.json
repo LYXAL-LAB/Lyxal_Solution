@@ -1,0 +1,210 @@
+{
+  "operations": [
+    {
+      "id": "webservice_access_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les ressources ouvertes à la clé du webservice",
+        "en": "List the resources open to the webservice key"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "webservice_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches d'une ressource du webservice",
+        "en": "List the records of a webservice resource"
+      },
+      "input": {
+        "fields": {
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "addresses",
+                    "carriers",
+                    "carts",
+                    "cart_rules",
+                    "categories",
+                    "combinations",
+                    "countries",
+                    "currencies",
+                    "customers",
+                    "groups",
+                    "languages",
+                    "manufacturers",
+                    "order_carriers",
+                    "order_cart_rules",
+                    "order_details",
+                    "order_histories",
+                    "order_invoices",
+                    "orders",
+                    "order_payments",
+                    "order_returns",
+                    "order_slip",
+                    "order_states",
+                    "product_customization_fields",
+                    "product_feature_values",
+                    "product_features",
+                    "product_option_values",
+                    "product_options",
+                    "product_suppliers",
+                    "products",
+                    "shop_groups",
+                    "shops",
+                    "specific_price_rules",
+                    "specific_prices",
+                    "states",
+                    "stock_availables",
+                    "stock_movements",
+                    "stores",
+                    "suppliers",
+                    "tags",
+                    "tax_rule_groups",
+                    "tax_rules",
+                    "taxes",
+                    "zones"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object_values_type",
+                "options": {
+                  "expected_type": "string",
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z][a-z0-9_]{0,63}_(?:ASC|DESC)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          },
+          "language_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "passwd",
+          "reset_password_token",
+          "reset_password_validity",
+          "secure_key"
+        ]
+      },
+      "max_pages": 50
+    }
+  ]
+}

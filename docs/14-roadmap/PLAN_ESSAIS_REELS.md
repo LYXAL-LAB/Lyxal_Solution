@@ -16,8 +16,8 @@ relevés le **25 décembre 2026** : ils peuvent changer, l'écran du service a t
 
 ## Mode d'emploi en une page
 
-**Ce qu'il y a à faire.** Lyxal sait parler à 121 services extérieurs (les « connecteurs »). Pour
-vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 22 n'en demandent pas.
+**Ce qu'il y a à faire.** Lyxal sait parler à 128 services extérieurs (les « connecteurs »). Pour
+vérifier que tout marche en vrai, il faut un compte d'essai chez chacun. 24 n'en demandent pas.
 
 **L'ordre.**
 
@@ -65,13 +65,13 @@ d'identité, RIB), et toute condition d'usage à signer au nom de l'entreprise.
 
 | Vague | Pour qui | Connecteurs |
 | :--- | :--- | :-: |
-| A — rien à créer | Claude seul | 22 |
-| B — compte gratuit, simple clé | apprenti | 28 |
+| A — rien à créer | Claude seul | 24 |
+| B — compte gratuit, simple clé | apprenti | 33 |
 | C — compte gratuit, application à déclarer | apprenti | 20 |
 | D — bac à sable ou compte développeur | apprenti | 15 |
 | E — essai limité ⏳ | apprenti, sur ordre | 20 |
 | F — payant ou accès à demander 💶 ✉️ | apprenti pour les demandes, CTO pour le reste | 16 |
-| **Total** | | **121** |
+| **Total** | | **128** |
 
 En plus : **86 lignes d'accès** pour les prochains connecteurs (§7.H), dont 8 à la décision du CTO.
 
@@ -374,7 +374,7 @@ liste exacte au moment de l'essai.
 **Attention, deux comptes différents malgré un air de famille** : Freshdesk et Freshservice ;
 Twilio et SendGrid ; Mailgun et Mailjet.
 
-### 7.A Rien à créer — Claude les teste seul (22)
+### 7.A Rien à créer — Claude les teste seul (24)
 
 Services publics ouverts, sans inscription ni coût. L'apprenti n'a rien à faire. Descriptions relues
 dans le projet le 25/12/2026.
@@ -403,8 +403,10 @@ dans le projet le 25/12/2026.
 | A20 | **Séries de l'INSEE (indices)** `insee_series` | un indice connu |
 | A21 | **Connecteur générique (n'importe quelle API)** `http` | une API publique, puis un petit serveur d'essai de Claude pour chaque sorte de clé |
 | A22 | **Réception générique d'alertes** `webhook` | une alerte envoyée par Claude au serveur d'essai, avec bonne puis mauvaise signature |
+| A23 | **Tout portail Opendatasoft** `opendatasoft` | l'adresse de deux portails publics (éducation, énergie) : liste, recherche, page suivante |
+| A24 | **Toute instance Data Fair** `data_fair` | l'adresse d'un portail public : jeux de données, lignes, page suivante |
 
-### 7.B Compte gratuit et simple clé (28)
+### 7.B Compte gratuit et simple clé (33)
 
 S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 
@@ -438,6 +440,11 @@ S'inscrire, créer la clé, la ranger. À faire dès que la vague 0 est finie.
 | B26 | **Cal.com** `cal_com` | Un compte [Cal.com](https://app.cal.com/signup) sur l'adresse mondiale `app.cal.com` (pas l'européenne : non proposée), puis une clé d'API | `API key`, et plus tard le secret du webhook | aucun choix à faire | 1 type de rendez-vous, 1 réservation avec la boîte 0.2 | oui : adresse à coller chez le service | gratuit (1 utilisateur) | ✔ 25/12/2026 |
 | B27 | **Attio** `attio` | Un espace [Attio](https://app.attio.com/welcome/sign-in), puis une clé d'API de l'espace | `API key`, et plus tard le secret du webhook | tous les droits proposés, en lecture et écriture | 3 contacts, 1 entreprise | oui : adresse à coller chez le service | gratuit (3 utilisateurs) | ✔ 25/12/2026 |
 | B28 | **Bitly** `bitly` | Un compte [Bitly](https://bitly.com/a/sign_up), puis un jeton | `Access token` | aucun choix à faire : le jeton a tous les droits du compte | 2 liens courts vers une page publique | non | gratuit : 5 liens par mois | ✔ 25/12/2026 |
+| B29 | **Odoo** `odoo` | **Claude installe Odoo 19** sur le serveur d'essai et range l'adresse, l'identifiant et le mot de passe. Se connecter, cliquer sur son nom en haut à droite → Mon profil → Sécurité du compte → « Nouvelle clé API » ([aide](https://www.odoo.com/documentation/19.0/developer/reference/external_api.html)). Donner une durée de 3 mois : c'est le maximum | `Clé API`, adresse du site, date de fin de la clé | aucun choix à faire | 3 clients, 3 produits, 2 devis, 1 facture | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
+| B30 | **PrestaShop** `prestashop` | **Claude installe PrestaShop 9** et range les accès. **Deux clés, dans cet ordre.** ① Paramètres avancés → « API d'administration » → créer un accès : le secret ne s'affiche **qu'une fois**. ② Paramètres avancés → Webservice → l'activer, « Ajouter une clé », « Générer » | ① `Client ID`, `Client Secret` ; ② `Clé du webservice` ; adresse de la boutique | ① produits, catalogue, clients : lecture et écriture ; ② **lecture seule** (colonne GET) | les produits de démonstration, 2 clients, 2 commandes | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
+| B31 | **Dolibarr** `dolibarr` | **Claude installe Dolibarr**, active le module « API / services web REST » et range les accès. Accueil → Utilisateurs → ouvrir l'utilisateur d'essai → Modifier → « Clé pour l'API » → générer, puis enregistrer | `Clé pour l'API`, adresse du site | ceux de l'utilisateur d'essai : tiers, produits, devis, commandes, factures | 3 clients, 3 produits, 1 devis, 1 facture en brouillon | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
+| B32 | **WordPress** `wordpress` | Le site installé pour B5. Se connecter → Comptes → Profil → tout en bas « Mots de passe d'application » → donner le nom `lyxal-essais` → « Ajouter ». Il ne s'affiche **qu'une fois** ; ce n'est pas le mot de passe du site | `Identifiant`, `Mot de passe d'application`, adresse du site | ceux du compte : éditeur ou administrateur | 3 articles, 1 page, 2 commentaires, 1 image | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
+| B33 | **Magento** `magento` | **Claude installe Magento 2.4** et range les accès. Système → Intégrations → « Ajouter une nouvelle intégration » → nom `lyxal-essais` → onglet API : choisir les droits → enregistrer → « Activer » → « Autoriser ». Quatre valeurs s'affichent : **seule** la troisième, « Access Token », sert | `Access Token`, adresse donnée par Claude (elle finit par `/rest/default`) | **toutes les ressources** (boutique d'essai seulement) | 3 produits, 2 clients, 2 commandes | non | gratuit (compris dans la vague 0) | à vérifier : libellés des écrans |
 
 ### 7.C Compte gratuit et application à déclarer (20)
 
@@ -815,6 +822,11 @@ s'ajoutent au parcours commun)
 | INPI | durée de la connexion ; ce qui se passe à la deuxième connexion ; noms des filtres de date |
 | Scaleway | le droit de lire IAM suffit ; forme des erreurs ; taille des pages |
 | WooCommerce | la requête de contrôle envoyée à la création du webhook ; effets des extensions |
+| Odoo | nom de la base ; ce que rendent les actions (confirmer, valider) ; fin des listes |
+| PrestaShop | forme des droits demandés avec la première clé ; stock ; erreur quand un droit manque |
+| Dolibarr | listes vides ; dates ; numéro d'une facture validée ; document PDF d'une facture |
+| WordPress | liens de la page suivante ; suppression à la corbeille ou définitive |
+| Magento | option « standalone Bearer tokens », à activer par Claude ; écriture dans une vue ou dans toutes ; annulation refusée |
 | OVHcloud | connexion par compte de service ; politique IAM nécessaire ; durée de la connexion |
 | Infomaniak | limite de 60 appels par minute ; fin des listes ; forme de trois listes ; droits du jeton |
 | Mailgun | formulaires simples acceptés |
@@ -965,6 +977,8 @@ remarque si besoin.
 | A20 Séries de l'INSEE (indices) `insee_series` | ☐ | | |
 | A21 Connecteur générique (n'importe quelle API) `http` | ☐ | | |
 | A22 Réception générique d'alertes `webhook` | ☐ | | |
+| A23 Tout portail Opendatasoft `opendatasoft` | ☐ | | |
+| A24 Toute instance Data Fair `data_fair` | ☐ | | |
 
 ### Vague B — compte gratuit et clé
 
@@ -997,6 +1011,11 @@ Déjà suivis plus haut avec leur compte commun : B1 Brevo (ligne 2.1), B4 Scale
 | B26 Cal.com `cal_com` | ☐ | | ☐ | ☐ | ☐ |  |
 | B27 Attio `attio` | ☐ | | ☐ | ☐ | ☐ |  |
 | B28 Bitly `bitly` | ☐ | | ☐ | ☐ | ☐ |  |
+| B29 Odoo `odoo` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
+| B30 PrestaShop `prestashop` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
+| B31 Dolibarr `dolibarr` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
+| B32 WordPress `wordpress` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
+| B33 Magento `magento` | ☐ | | ☐ | — | ☐ | installé par Claude : ☐ |
 
 ### Vague C — application à déclarer
 

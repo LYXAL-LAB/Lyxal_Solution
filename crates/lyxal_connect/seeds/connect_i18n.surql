@@ -3382,3 +3382,143 @@ IF !record::exists(i18n_translation:["connect.hubspot.events", "fr", "installati
 IF !record::exists(i18n_translation:["connect.hubspot.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.hubspot.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.events⟩, locale: i18n_locale:⟨en⟩, text: "HubSpot event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement HubSpot"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.opendatasoft.name⟩) THEN (
+    CREATE i18n_key:⟨connect.opendatasoft.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "opendatasoft.name", full_key: "connect.opendatasoft.name", description: "Nom du connecteur opendatasoft", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.name⟩, locale: i18n_locale:⟨fr⟩, text: "Opendatasoft", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Opendatasoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.name⟩, locale: i18n_locale:⟨en⟩, text: "Opendatasoft", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Opendatasoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.opendatasoft.description⟩) THEN (
+    CREATE i18n_key:⟨connect.opendatasoft.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "opendatasoft.description", full_key: "connect.opendatasoft.description", description: "Description du connecteur opendatasoft", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.description⟩, locale: i18n_locale:⟨fr⟩, text: "Portail de données Opendatasoft (Huwise) à l'adresse saisie : jeux de données, enregistrements et facettes, en lecture.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Portail de données Opendatasoft (Huwise) à l'adresse saisie : jeux de données, enregistrements et facettes, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.opendatasoft.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.opendatasoft.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.opendatasoft.description⟩, locale: i18n_locale:⟨en⟩, text: "Opendatasoft (Huwise) data portal at the address entered: datasets, records and facets, read only.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Portail de données Opendatasoft (Huwise) à l'adresse saisie : jeux de données, enregistrements et facettes, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.data_fair.name⟩) THEN (
+    CREATE i18n_key:⟨connect.data_fair.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "data_fair.name", full_key: "connect.data_fair.name", description: "Nom du connecteur data_fair", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.name⟩, locale: i18n_locale:⟨fr⟩, text: "Data Fair", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Data Fair"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.name⟩, locale: i18n_locale:⟨en⟩, text: "Data Fair", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Data Fair"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.data_fair.description⟩) THEN (
+    CREATE i18n_key:⟨connect.data_fair.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "data_fair.description", full_key: "connect.data_fair.description", description: "Description du connecteur data_fair", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.description⟩, locale: i18n_locale:⟨fr⟩, text: "Instance Data Fair (Koumoul) à l'adresse saisie : jeux de données, lignes et agrégations, en lecture.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Instance Data Fair (Koumoul) à l'adresse saisie : jeux de données, lignes et agrégations, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.data_fair.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.data_fair.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.data_fair.description⟩, locale: i18n_locale:⟨en⟩, text: "Data Fair (Koumoul) instance at the address entered: datasets, lines and aggregations, read only.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Instance Data Fair (Koumoul) à l'adresse saisie : jeux de données, lignes et agrégations, en lecture."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.odoo.name⟩) THEN (
+    CREATE i18n_key:⟨connect.odoo.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "odoo.name", full_key: "connect.odoo.name", description: "Nom du connecteur odoo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.name⟩, locale: i18n_locale:⟨fr⟩, text: "Odoo", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Odoo"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.name⟩, locale: i18n_locale:⟨en⟩, text: "Odoo", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Odoo"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.odoo.description⟩) THEN (
+    CREATE i18n_key:⟨connect.odoo.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "odoo.description", full_key: "connect.odoo.description", description: "Description du connecteur odoo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.description⟩, locale: i18n_locale:⟨fr⟩, text: "Contacts, devis, factures, stocks et fiches d'un serveur Odoo, à l'adresse de votre entreprise", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Contacts, devis, factures, stocks et fiches d'un serveur Odoo, à l'adresse de votre entreprise"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.odoo.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.odoo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.odoo.description⟩, locale: i18n_locale:⟨en⟩, text: "Contacts, quotations, invoices, stock and records of an Odoo server, at your company's address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Contacts, devis, factures, stocks et fiches d'un serveur Odoo, à l'adresse de votre entreprise"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.prestashop.name⟩) THEN (
+    CREATE i18n_key:⟨connect.prestashop.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "prestashop.name", full_key: "connect.prestashop.name", description: "Nom du connecteur prestashop", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.name⟩, locale: i18n_locale:⟨fr⟩, text: "PrestaShop", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PrestaShop"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.name⟩, locale: i18n_locale:⟨en⟩, text: "PrestaShop", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PrestaShop"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.prestashop.description⟩) THEN (
+    CREATE i18n_key:⟨connect.prestashop.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "prestashop.description", full_key: "connect.prestashop.description", description: "Description du connecteur prestashop", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.description⟩, locale: i18n_locale:⟨fr⟩, text: "Produits, stocks, clients et commandes d'une boutique PrestaShop 9, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Produits, stocks, clients et commandes d'une boutique PrestaShop 9, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.prestashop.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.prestashop.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.prestashop.description⟩, locale: i18n_locale:⟨en⟩, text: "Products, stock, customers and orders of a PrestaShop 9 store, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Produits, stocks, clients et commandes d'une boutique PrestaShop 9, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dolibarr.name⟩) THEN (
+    CREATE i18n_key:⟨connect.dolibarr.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "dolibarr.name", full_key: "connect.dolibarr.name", description: "Nom du connecteur dolibarr", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.name⟩, locale: i18n_locale:⟨fr⟩, text: "Dolibarr", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dolibarr"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.name⟩, locale: i18n_locale:⟨en⟩, text: "Dolibarr", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dolibarr"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dolibarr.description⟩) THEN (
+    CREATE i18n_key:⟨connect.dolibarr.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "dolibarr.description", full_key: "connect.dolibarr.description", description: "Description du connecteur dolibarr", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.description⟩, locale: i18n_locale:⟨fr⟩, text: "Tiers, devis, commandes, factures, stock et interventions d'une instance Dolibarr, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tiers, devis, commandes, factures, stock et interventions d'une instance Dolibarr, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dolibarr.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dolibarr.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dolibarr.description⟩, locale: i18n_locale:⟨en⟩, text: "Third parties, proposals, orders, invoices, stock and interventions of a Dolibarr instance, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Tiers, devis, commandes, factures, stock et interventions d'une instance Dolibarr, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.wordpress.name⟩) THEN (
+    CREATE i18n_key:⟨connect.wordpress.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "wordpress.name", full_key: "connect.wordpress.name", description: "Nom du connecteur wordpress", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.name⟩, locale: i18n_locale:⟨fr⟩, text: "WordPress", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WordPress"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.name⟩, locale: i18n_locale:⟨en⟩, text: "WordPress", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WordPress"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.wordpress.description⟩) THEN (
+    CREATE i18n_key:⟨connect.wordpress.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "wordpress.description", full_key: "connect.wordpress.description", description: "Description du connecteur wordpress", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.description⟩, locale: i18n_locale:⟨fr⟩, text: "Articles, pages, commentaires et médias d'un site WordPress, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Articles, pages, commentaires et médias d'un site WordPress, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.wordpress.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.wordpress.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.description⟩, locale: i18n_locale:⟨en⟩, text: "Posts, pages, comments and media of a WordPress site, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Articles, pages, commentaires et médias d'un site WordPress, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.magento.name⟩) THEN (
+    CREATE i18n_key:⟨connect.magento.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "magento.name", full_key: "connect.magento.name", description: "Nom du connecteur magento", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.magento.name⟩, locale: i18n_locale:⟨fr⟩, text: "Magento", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Magento"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.magento.name⟩, locale: i18n_locale:⟨en⟩, text: "Magento", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Magento"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.magento.description⟩) THEN (
+    CREATE i18n_key:⟨connect.magento.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "magento.description", full_key: "connect.magento.description", description: "Description du connecteur magento", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.magento.description⟩, locale: i18n_locale:⟨fr⟩, text: "Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.magento.description⟩, locale: i18n_locale:⟨en⟩, text: "Orders, products, stock and customers of a Magento 2 store, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;

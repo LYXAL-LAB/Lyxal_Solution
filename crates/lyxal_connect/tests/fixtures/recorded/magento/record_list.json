@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://boutique.example/rest/default"
+  },
+  "input": {
+    "resource": "orders",
+    "filters": [
+      {
+        "field": "updated_at",
+        "condition": "gteq",
+        "value": "2026-01-15 09:00:00"
+      }
+    ],
+    "fields": [
+      "entity_id",
+      "status"
+    ],
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/default/V1/orders",
+    "query": {
+      "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+      "searchCriteria[filter_groups][0][filters][0][value]": "2026-01-15 09:00:00",
+      "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+      "fields": "items[entity_id,status],total_count",
+      "searchCriteria[sortOrders][0][field]": "entity_id",
+      "searchCriteria[sortOrders][0][direction]": "ASC",
+      "searchCriteria[pageSize]": "1",
+      "searchCriteria[currentPage]": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "entity_id": 1,
+          "status": "processing"
+        }
+      ],
+      "total_count": 2
+    }
+  },
+  "output": {
+    "records": [
+      {
+        "entity_id": 1,
+        "status": "processing"
+      }
+    ],
+    "total": 2
+  },
+  "next": {
+    "page": 2
+  }
+}

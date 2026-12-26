@@ -25,17 +25,18 @@ use lyxal_connect::{
     AGORAPULSE, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO,
     ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITLY, BOAMP, BODACC, BOX, BOXTAL, BREVO,
     BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHORUS_PRO, CLICKUP, DATA_ADEME, DATA_ECONOMIE,
-    DATA_LAPOSTE, DISCORD, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE,
-    FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GOOGLE, GRIST, HELLOASSO, HTTP, HUBSPOT,
-    HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES,
-    INSEE_SERIES, INSEE_SIRENE, INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE,
-    KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAILCHIMP,
-    MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOTION, OPEN_URSSAF, OVHCLOUD,
-    PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PROCORE, QONTO, QUICKBOOKS,
-    RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
-    SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY,
-    TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO,
-    TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE,
+    DATA_FAIR, DATA_LAPOSTE, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EVOLIZ, FACTORIAL, FATHOM,
+    FIGMA, FINTECTURE, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME, GITHUB, GOOGLE, GRIST,
+    HELLOASSO, HTTP, HUBSPOT, HUNTER, IADVIZE, INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM,
+    INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JOTFORM,
+    JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST,
+    LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY,
+    MON_ENTREPRISE, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE,
+    PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER,
+    RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP,
+    SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM,
+    URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS,
     YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
@@ -259,6 +260,9 @@ const HOSTS: &[&str] = &[
     "api.eu.surveymonkey.com",
     "atelier-essai.ilucca-test.net",
     "atelier-essai.ilucca-demo.net",
+    "portail.example",
+    "erp.example",
+    "site.example",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1827,6 +1831,15 @@ const REPLAY_GROUPS: &[&[&str]] = &[
     ],
     &["bitly", "attio", "pandadoc", "cal_com", "surveymonkey"],
     &[
+        "opendatasoft",
+        "data_fair",
+        "odoo",
+        "prestashop",
+        "dolibarr",
+        "wordpress",
+        "magento",
+    ],
+    &[
         "http",
         "test_shop",
         "test_region",
@@ -1960,6 +1973,13 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "pandadoc" => PANDADOC,
         "cal_com" => CAL_COM,
         "surveymonkey" => SURVEYMONKEY,
+        "magento" => MAGENTO,
+        "wordpress" => WORDPRESS,
+        "dolibarr" => DOLIBARR,
+        "prestashop" => PRESTASHOP,
+        "odoo" => ODOO,
+        "data_fair" => DATA_FAIR,
+        "opendatasoft" => OPENDATASOFT,
         "test_shop" => TEST_SHOP,
         "test_region" => TEST_REGION,
         "test_openapi" => TEST_OPENAPI,
@@ -2169,8 +2189,13 @@ async fn recorded_cases_lot_c12_a() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p1() {
     replay_group(36).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(37).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.
@@ -2181,7 +2206,7 @@ async fn replay_group(index: usize) {
     let user = marie(&world).await;
     run(
         &world.bench.client,
-        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example'], suffixes: [] } };",
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'boutique.example', 'erp.example', 'portail.example', 'site.example'], suffixes: [] } };",
     )
     .await;
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");
@@ -2358,6 +2383,17 @@ async fn replay_group(index: usize) {
                             run(
                                 &world.bench.client,
                                 &format!("UPDATE {made} SET app = {app};"),
+                            )
+                            .await;
+                        }
+                        // Adresse choisie par la personne (`destination: user_chosen`)
+                        if let Some(base_url) = case["config"]["base_url"].as_str() {
+                            run(
+                                &world.bench.client,
+                                &format!(
+                                    "UPDATE {made} SET config = {};",
+                                    json!({ "base_url": base_url })
+                                ),
                             )
                             .await;
                         }

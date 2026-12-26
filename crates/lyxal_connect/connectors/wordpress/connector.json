@@ -1,0 +1,64 @@
+{
+  "id": "wordpress",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.wordpress.name",
+    "description": "connect.wordpress.description"
+  },
+  "categories": [
+    "marketing"
+  ],
+  "stability": "beta",
+  "documentation": "https://developer.wordpress.org/rest-api/reference/",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 3,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "current_user_get"
+  },
+  "services": [
+    {
+      "id": "posts",
+      "labels": {
+        "fr": "Articles et pages",
+        "en": "Posts and pages"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "taxonomies",
+      "labels": {
+        "fr": "Catégories et étiquettes",
+        "en": "Categories and tags"
+      }
+    },
+    {
+      "id": "media",
+      "labels": {
+        "fr": "Médias",
+        "en": "Media"
+      }
+    },
+    {
+      "id": "site",
+      "labels": {
+        "fr": "Personnes, contenus et recherche",
+        "en": "People, content types and search"
+      }
+    }
+  ]
+}

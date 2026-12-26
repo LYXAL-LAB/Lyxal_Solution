@@ -904,6 +904,58 @@ mod tests {
         }
     }
 
+    /// Site à l'adresse saisie dont le certificat est signé par lui-même : la poignée de main de la
+    /// configuration de production échoue, la requête (et son secret) n'est jamais envoyée.
+    #[tokio::test]
+    async fn a_self_signed_certificate_receives_no_request() {
+        use lyxal_crypto::rustls::{ServerConnection, StreamOwned};
+        use lyxal_crypto::{
+            tls_server_config, SecretBytes, TlsCertificateStore, TlsCertifiedKey, TlsServerOptions,
+        };
+        use std::io::Read;
+
+        const CHAIN: &[u8] =
+            include_bytes!("../../lyxal_crypto/tests/fixtures/tls_test_only/selfsigned.chain.pem");
+        const KEY: &[u8] =
+            include_bytes!("../../lyxal_crypto/tests/fixtures/tls_test_only/selfsigned.key.pem");
+        let key = TlsCertifiedKey::from_pem(CHAIN, SecretBytes::new(KEY.to_vec()).expect("clé"))
+            .expect("certificat");
+        let config = tls_server_config(
+            TlsCertificateStore::new(Some(key)),
+            &TlsServerOptions::default(),
+        )
+        .expect("serveur TLS");
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("écoute");
+        let address = listener.local_addr().expect("adresse");
+        let server = std::thread::spawn(move || {
+            let (socket, _) = listener.accept().expect("connexion");
+            let session = ServerConnection::new(config).expect("session");
+            let mut stream = StreamOwned::new(session, socket);
+            let mut received = [0_u8; 1];
+            stream.read(&mut received).unwrap_or(0)
+        });
+
+        let settings = HttpSettings::default();
+        let client = OutboundClient::new("lyxal-essai", settings).expect("client");
+        let pinned = http_client(
+            &client.tls,
+            "lyxal-essai",
+            &client.settings,
+            true,
+            false,
+            Some(("site.example", &[address])),
+        )
+        .expect("client épinglé");
+        let error = pinned
+            .get(format!("https://site.example:{}/", address.port()))
+            .header("authorization", "Bearer jeton-exemple")
+            .send()
+            .await
+            .expect_err("certificat refusé");
+        assert!(error.is_connect(), "échec de connexion (Failure::Connect)");
+        assert_eq!(server.join().expect("serveur"), 0, "aucun octet de requête");
+    }
+
     #[test]
     fn a_wait_header_is_read_in_its_unit() {
         let now = UNIX_EPOCH + Duration::from_secs(1_700_000_000);

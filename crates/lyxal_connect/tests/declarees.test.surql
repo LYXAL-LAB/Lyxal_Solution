@@ -386,6 +386,7 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
 {
     LET $errors = { style: "success_code", code: "/codeRetour", success: 0 };
     LET $fail = |$status: int, $headers: object, $body: any| fn::connect_declared_failure($errors, { status: $status, headers: $headers, body: $body });
+    LET $whole = |$body: any| fn::connect_declared_failure({ style: "success_code", code: "", success: true }, { status: 200, headers: {}, body: $body });
     LET $text = |$body: any| fn::connect_declared_failure({ style: "success_code", code: "/status", success: "OK" }, { status: 200, headers: {}, body: $body });
     RETURN $fail(200, {}, { codeRetour: 0, libelle: "TRA_MSG_00.000" }) IS NONE
         AND $fail(200, {}, { liste: [] }) IS NONE AND $fail(204, {}, NONE) IS NONE AND $fail(200, {}, { codeRetour: NULL }) IS NONE
@@ -395,6 +396,8 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["spreadshee
         AND $fail(429, { "retry-after": "3" }, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429, retry_after: "3" } }
         AND ($fail(503, {}, "panne")).code = "CONNECT_REMOTE_UNAVAILABLE" AND ($fail(401, {}, {})).code = "CONNECT_REMOTE_AUTH_FAILED"
         AND $fail(400, {}, { codeRetour: 20001 }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 400, provider_code: "20001" } }
+        -- Réponse qui n'est qu'un booléen (pointeur vide, Magento) : faux est un refus
+        AND $whole(true) IS NONE AND $whole(false) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "false" } }
         -- Valeur de réussite en texte ; code trop long ou structuré : refus sans code
         AND $text({ status: "OK" }) IS NONE
         AND $text({ status: "KO" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "KO" } }

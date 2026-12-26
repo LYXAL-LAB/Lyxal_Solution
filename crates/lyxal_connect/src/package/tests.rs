@@ -235,10 +235,12 @@ fn declaration_rules() {
         },
         "pagination.stop_on_empty",
     );
-    // Code rendu dans un succès : pointeur non vide et valeur de réussite littérale
+    // Code rendu dans un succès : valeur de réussite littérale ; réponse entière (pointeur vide)
+    // avec la seule valeur vrai
     for refused_errors in [
         json!({ "style": "success_code", "code": "/codeRetour" }),
         json!({ "style": "success_code", "code": "", "success": 0 }),
+        json!({ "style": "success_code", "code": "", "success": false }),
         json!({ "style": "success_code", "success": 0 }),
         json!({ "style": "success_code", "code": "/codeRetour", "success": [0] }),
         json!({ "style": "success_code", "code": "/codeRetour", "success": null }),
@@ -263,6 +265,12 @@ fn declaration_rules() {
         });
         ConnectorPackage::check(files, Some("test_echo")).expect("code de réussite accepté");
     }
+    let mut files = echo_files();
+    edit_service(&mut files, |s| {
+        s["operations"][2]["errors"] =
+            json!({ "style": "success_code", "code": "", "success": true });
+    });
+    ConnectorPackage::check(files, Some("test_echo")).expect("réponse booléenne acceptée");
     check(
         &|s| s["operations"][2]["max_pages"] = json!(500),
         "max_pages",

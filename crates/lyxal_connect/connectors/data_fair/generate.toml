@@ -1,0 +1,176 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur data_fair (lot P1 ; plan
+# §17.45). Toute instance de Data Fair (logiciel de Koumoul), à l'adresse saisie par la personne :
+# catalogue, métadonnées, lignes et agrégations des jeux de données, en lecture. Même description sur
+# chaque instance : comparée le 2026-12-25 sur opendata.enedis.fr, opendata.agenceore.fr, koumoul.com
+# et data.ademe.fr (version 6.25.0), seules l'adresse et le nom de l'instance changent. Les instances
+# livrées à part (data_ademe, data_laposte) gardent leur connecteur : hôte déclaré.
+#
+# Description sans licence déclarée : non recopiée dans le dépôt (empreinte notée dans
+# coverage.md). Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/data_fair --spec <fichier>.json
+
+[connector]
+id = "data_fair"
+version = "0.1.0"
+stability = "beta"
+categories = ["public_data"]
+documentation = "https://koumoul.com/data-fair/api/v1/api-docs.json"
+base_url = "https://portail.example"
+destination = "user_chosen"
+
+[source]
+url = "https://koumoul.com/data-fair/api/v1/api-docs.json (version 6.25.0, téléchargée le 2026-12-25, non recopiée)"
+download = "https://koumoul.com/data-fair/api/v1/api-docs.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# La personne donne l'adresse de l'instance (https://opendata.exemple.fr), sans chemin
+[paths]
+prefix = "/data-fair/api/v1"
+
+# Jeux publics sans clé ; jeux privés : clé d'API créée dans les paramètres de la personne ou de son
+# organisation, dans l'en-tête x-apiKey
+[auth]
+entries = [
+    { kind = "none", apply = "none" },
+    { kind = "api_key_header", apply = "api_key_header", header = "x-apikey" },
+]
+
+[scope]
+reason = "administration de l'instance, applications ou compte Data Fair (clé d'API, session ou OAuth 2.0 d'un compte : lecture seule au lot P1)"
+
+[[scope.rules]]
+path = "/(datasets|catalog/datasets|vocabulary|projections)"
+methods = ["GET"]
+service = "catalog"
+
+[[scope.rules]]
+path = "/datasets/\\{id\\}(/schema|/safe-schema|/data-files)?"
+methods = ["GET"]
+service = "datasets"
+
+[[scope.rules]]
+path = "/datasets/\\{id\\}/(lines|lines/\\{lineId\\}|values/\\{field\\}|values-labels/\\{field\\}|values_agg|metric_agg|simple_metrics_agg|words_agg|geo_agg)"
+methods = ["GET"]
+service = "lines"
+
+[[scope.rules]]
+path = "/datasets/\\{id\\}/(raw|convert|full|data-files/\\{filePath\\}|attachments/\\{attachmentId\\}|metadata-attachments/\\{attachmentId\\}|thumbnail)"
+methods = ["GET"]
+keep = false
+reason = "fichier entier ou image (au-delà de la taille de réponse permise, 4 Mio) : lignes lues par pages par line_list"
+
+[[scope.rules]]
+path = "/datasets/\\{id\\}/master-data/.*"
+keep = false
+reason = "recherches des données de référence : opérations modèles de la description (paramètre de chemin singleSearchId ou bulkSearchId non déclaré ; recherche en masse en NDJSON ou CSV) ; mêmes données par line_list"
+
+[[scope.rules]]
+path = "/datasets(/.*)?"
+methods = ["POST", "PUT", "PATCH", "DELETE"]
+keep = false
+reason = "écriture d'un jeu de données : clé d'API ou jeton d'un compte Data Fair (lecture seule au lot P1)"
+
+[[scope.rules]]
+path = "/datasets/\\{id\\}/(revisions|lines/\\{lineId\\}/revisions|journal|permissions|read-api-key|private-api-docs.json|own/.*)"
+keep = false
+reason = "historique, droits, clé de lecture ou lignes propres d'un compte : compte Data Fair (lecture seule au lot P1)"
+
+[[scope.rules]]
+path = "/datasets/\\{id\\}/api-docs.json|/api-docs.json|/ping|/platform/ping"
+keep = false
+reason = "description de l'API ou sonde de l'instance : sans usage pour un appelant"
+
+[services.labels.catalog]
+fr = "Catalogue des jeux de données"
+en = "Dataset catalog"
+
+[services.labels.datasets]
+fr = "Métadonnées d'un jeu de données"
+en = "Dataset metadata"
+
+[services.labels.lines]
+fr = "Lignes et agrégations d'un jeu de données"
+en = "Dataset lines and aggregations"
+
+# Lignes : la réponse porte l'adresse complète de la page suivante (next, paramètre after déjà
+# posé), pas le seul curseur
+[pagination.operations]
+line_list = { style = "next_url", next = "/next" }
+
+[pagination]
+# Data Fair : (page - 1) × size + size au-delà de 10 000 refusé ; liste signalée incomplète (lot F5)
+max_rank = 10000
+
+# Agrégation géographique : JSON, tableur ou tuile selon l'entrée format (lot F5)
+[output.formats]
+geo_aggregate = "any"
+
+# Essai : liste du catalogue (aucune entrée, première page) ; clé inconnue : 401
+[test]
+operation = "catalog_dataset_list"
+
+[inputs]
+# Listes de requête écrites « a,b,c » dans un seul paramètre (description sans explode)
+comma_lists = true
+comma_enums = true
+
+[cases]
+auth = "none"
+
+[labels_fr]
+dataset_list = "Rechercher les jeux de données de l'instance"
+catalog_dataset_list = "Lister le catalogue des jeux de données (format DCAT)"
+vocabulary_get = "Lire le vocabulaire des concepts des colonnes"
+projection_list = "Lister les projections cartographiques"
+dataset_get = "Lire les métadonnées d'un jeu de données"
+dataset_schema_get = "Lire le schéma d'un jeu de données"
+dataset_safe_schema_get = "Lire le schéma public d'un jeu de données"
+dataset_data_file_list = "Lister les fichiers de données d'un jeu"
+line_list = "Rechercher les lignes d'un jeu de données (filtres, tri, recherche)"
+line_get = "Lire une ligne d'un jeu de données"
+value_list = "Lister les valeurs distinctes d'une colonne"
+value_label_list = "Lister les valeurs et libellés d'une colonne"
+values_aggregate = "Agréger les lignes par valeurs d'une colonne"
+metric_aggregate = "Calculer une mesure sur une colonne (somme, moyenne, minimum…)"
+simple_metrics_aggregate = "Calculer les mesures simples des colonnes"
+words_aggregate = "Agréger les mots les plus fréquents d'une colonne"
+geo_aggregate = "Agréger les lignes par zone géographique"
+
+[labels_en]
+dataset_list = "Search the datasets of the instance"
+catalog_dataset_list = "List the dataset catalog (DCAT format)"
+vocabulary_get = "Read the vocabulary of column concepts"
+projection_list = "List cartographic projections"
+dataset_get = "Read the metadata of a dataset"
+dataset_schema_get = "Read the schema of a dataset"
+dataset_safe_schema_get = "Read the public schema of a dataset"
+dataset_data_file_list = "List the data files of a dataset"
+line_list = "Search the lines of a dataset (filters, sorting, search)"
+line_get = "Read a line of a dataset"
+value_list = "List the distinct values of a column"
+value_label_list = "List the values and labels of a column"
+values_aggregate = "Aggregate lines by the values of a column"
+metric_aggregate = "Compute a metric on a column (sum, average, minimum…)"
+simple_metrics_aggregate = "Compute simple metrics of the columns"
+words_aggregate = "Aggregate the most frequent words of a column"
+geo_aggregate = "Aggregate lines by geographical area"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"GET /catalog/datasets" = "catalog_dataset_list"
+"GET /datasets" = "dataset_list"
+"GET /datasets/{id}" = "dataset_get"
+"GET /datasets/{id}/data-files" = "dataset_data_file_list"
+"GET /datasets/{id}/geo_agg" = "geo_aggregate"
+"GET /datasets/{id}/lines" = "line_list"
+"GET /datasets/{id}/lines/{lineId}" = "line_get"
+"GET /datasets/{id}/metric_agg" = "metric_aggregate"
+"GET /datasets/{id}/safe-schema" = "dataset_safe_schema_get"
+"GET /datasets/{id}/schema" = "dataset_schema_get"
+"GET /datasets/{id}/simple_metrics_agg" = "simple_metrics_aggregate"
+"GET /datasets/{id}/values-labels/{field}" = "value_label_list"
+"GET /datasets/{id}/values/{field}" = "value_list"
+"GET /datasets/{id}/values_agg" = "values_aggregate"
+"GET /datasets/{id}/words_agg" = "words_aggregate"
+"GET /projections" = "projection_list"
+"GET /vocabulary" = "vocabulary_get"

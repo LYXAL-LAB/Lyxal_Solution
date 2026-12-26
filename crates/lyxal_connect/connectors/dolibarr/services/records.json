@@ -1,0 +1,160 @@
+{
+  "operations": [
+    {
+      "id": "record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches d'une ressource (tiers, produits, devis, commandes, factures…)",
+        "en": "List the records of a resource (third parties, products, proposals, orders, invoices…)"
+      },
+      "input": {
+        "fields": {
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "agendaevents",
+                    "bankaccounts",
+                    "boms",
+                    "categories",
+                    "contacts",
+                    "contracts",
+                    "expensereports",
+                    "holidays",
+                    "interventions",
+                    "invoices",
+                    "members",
+                    "mos",
+                    "orders",
+                    "products",
+                    "projects",
+                    "proposals",
+                    "receptions",
+                    "shipments",
+                    "stockmovements",
+                    "supplierinvoices",
+                    "supplierorders",
+                    "supplierproposals",
+                    "tasks",
+                    "thirdparties",
+                    "tickets",
+                    "warehouses"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2000
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "ASC"
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "output": {
+        "redact": [
+          "api_key",
+          "online_payment_url",
+          "pass",
+          "pass_crypted",
+          "pass_indatabase",
+          "pass_indatabase_crypted",
+          "token",
+          "track_id",
+          "webservices_key"
+        ]
+      },
+      "max_pages": 50
+    }
+  ]
+}

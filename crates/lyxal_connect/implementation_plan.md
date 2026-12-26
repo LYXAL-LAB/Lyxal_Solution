@@ -5082,6 +5082,84 @@ cas enregistrés (dont `401` et plusieurs marchands), tests SurrealQL des répon
 à `COMMENT`. Rust : aucun `panic!`, HTTP par `lyxal_outbound`. Erreurs : codes existants, aucun contenu du
 fournisseur recopié. Zéro dette : opérations d'essai remplacées, aucun ancien format gardé.
 
+### 17.45. Lot P1 : sept logiciels à l'adresse saisie (fait) — décisions hors plan validées par le CTO le 2026-12-26 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P1 », « Décisions prises au lot P1 »),
+`CONNECTORS.md` (§5, §11, §13) et `ROADMAP.md` (« Compléments du lot P1 »). Aucune table, aucun code
+d'erreur, aucun moyen d'authentification, aucune dépendance nouveaux ; `lyxal_core` et `lyxal_crypto`
+inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
+
+Bilan : `opendatasoft` (7 opérations), `data_fair` (17), `odoo` (15), `prestashop` (47), `dolibarr` (71),
+`wordpress` (34) et `magento` (41), un cas enregistré par opération au moins. Catalogue : 136 connecteurs
+dont 8 d'essai, 20 672 opérations déclarées.
+
+Décisions hors plan, **validées par le CTO le 2026-12-26 (délégation)** :
+
+1. **Portails** : les neuf connecteurs du lot C2 restent (rien à saisir) ; les génériques servent tous les
+   autres portails. Clé facultative, documentée par les deux éditeurs.
+2. **Odoo** : aucune description lisible par machine ; opérations génériques écrites à la main sur une liste
+   fermée de modèles. Un champ qui porte un secret (jeton de portail, code) n'est ni lu, ni cherché, ni écrit.
+3. **PrestaShop** : deux moyens, un par API. L'Admin API lit et écrit ; le webservice est seulement lu, car
+   ses écritures sont en XML. Commandes et paiements n'existent que dans le webservice. Une permission
+   absente, rendue en `401`, est un refus et non une clé périmée.
+4. **Dolibarr** : description écrite depuis la documentation et les routes de la version 24, faits seulement.
+   Liste vide rendue en `404` lue comme une fin de liste sur son message, jamais un autre `404`. Prix et taux
+   de TVA exigés sur chaque ligne. Ligne de contrat exclue (refus sans raison dans un `200`).
+5. **WordPress** : ni création de compte, ni champs `meta`, ni mot de passe d'un article ; en-tête
+   `cache-control: no-cache` toujours envoyé.
+6. **Magento** : périmètre fixé à ce qu'un ERP, une comptabilité ou un transporteur échange. Adresse saisie
+   jusqu'à la vue de boutique, car elle décide où une écriture s'applique. Tri fixé sur l'identifiant.
+7. **Format** : `success_code` accepte le pointeur vide avec la seule valeur `true`. La réponse de Magento est
+   alors le booléen lui-même ; sans cela, `false` passait pour un succès. Contrôlé par `ConnectorPackage`.
+8. **Générateur** : `[paths] prefix`, ajouté aux chemins quand l'adresse saisie est la racine du site.
+9. **SumUp** : le « qui suis-je » ne suit pas de pagination et l'ordre des accès n'est pas garanti. Au-delà de
+   25 accès, ou si le total est illisible, la connexion est refusée (`CONNECT_RESPONSE_TOO_LARGE`) : jamais un
+   compte choisi au hasard. Aucune autre identité stable n'est documentée. Ce code entre dans la
+   liste fermée des codes qu'une fonction de réponse peut rendre (`RESPONSE_CODES`).
+10. **Banc des cas** : une connexion d'application rejouée reçoit `base_url`, comme les connexions par clé.
+
+Correctifs demandés à la relecture : le tri d'`odoo` est contrôlé comme les champs lus ; toute fiche de
+`dolibarr` perd les mots de passe, clés d'API, jetons et la clé du webservice d'un fournisseur
+(`webservices_key`, réellement rendue par la version 24 avec un tiers) ; une commande de `magento` perd le
+moyen de paiement enregistré (`vault_payment_token`) et les codes des cartes cadeaux.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées ; `fn::validation_regex`,
+`fn::validation_required_string` et `fn::validation_integer` dans les fonctions propres. **Manquantes** :
+aucune. **Besoins crypto** : aucun.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_odoo_v0_*` | requêtes et réponses des fiches, « qui suis-je », erreurs |
+| `fn::connect_op_prestashop_v0_client_whoami_response`, `…_webservice_access_get_response`, `…_webservice_record_list_request`, `…_response` | accès de l'Admin API, essai de la clé, fiches du webservice |
+| `fn::connect_op_dolibarr_v0_record_list_request`, `…_response` | fiches d'une ressource |
+| `fn::connect_op_magento_v0_record_list_request`, `…_response` | fiches d'une ressource |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** : dépôt d'un fichier (WordPress, Dolibarr, images de Magento) ; corps XML
+(écritures du webservice de PrestaShop) ; déclencheurs.
+
+**Risques** : une description écrite peut s'écarter du logiciel ; les versions et les extensions changent
+d'une installation à l'autre ; données personnelles nombreuses (clients, commandes).
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : les paquets sont lus par les tables existantes |
+| Objets imbriqués | Utilisés en constantes dans les fonctions : chemin et identifiant de chaque ressource |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués ; `tests/it/typed_address.rs` (réseau interne
+refusé, jeton demandé à la boutique saisie) ; `lyxal_outbound` (certificat signé par lui-même : rien n'est
+envoyé) ; format (`package/tests.rs`, `declarees.test.surql`).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et un contrôle assoupli, aucun `panic!`. Erreurs : codes
+existants, aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette :
+versions `0.1.0`. Validation CTO : obtenue le 2026-12-26 (délégation) pour les
+décisions ci-dessus.
+
 ## Annexe A — Décisions L1 à L32 en vigueur
 
 Validées par le CTO le 2026-11-30 (L31 et L32 après la PR 1) ; textes complets dans l'historique
