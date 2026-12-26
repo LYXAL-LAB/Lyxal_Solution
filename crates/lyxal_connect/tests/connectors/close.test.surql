@@ -101,6 +101,7 @@
         AND (fn::connect_op_close_v0_custom_object_update_request({ input: { id: "co_1", body: { lead_id: "lead_2" } } })).path == [NONE]
         AND (fn::connect_op_close_v0_task_create_request({ input: { body: { "_type": "lead", lead_id: "lead_1", text: "Rappeler" } } })).path == ["task"]
         AND (fn::connect_op_close_v0_task_create_request({ input: { body: { "_type": "lead", lead: { name: "A" } } } })).path == [NONE]
+        AND (fn::connect_op_close_v0_write({ input: { body: { a: 1 } } }, "POST", ["lead"], ["a"], [])).path == ["lead"]
         AND fn::connect_op_close_v0_items(NONE, ["a"]) AND !fn::connect_op_close_v0_items("x", ["a"]) AND !fn::connect_op_close_v0_person("x")
         AND fn::connect_op_close_v0_plain({ a: 1 }, ["a"]) AND !fn::connect_op_close_v0_sound({ b: 1 }, ["a"], []);
 };

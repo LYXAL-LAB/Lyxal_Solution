@@ -129,3 +129,19 @@
         AND $last.ok AND $last.data.next IS NONE
         AND ($read("related_record_list", { Name: "Atelier" })).data.next IS NONE;
 };
+
+-- test: aides : champs absents retirés, noms écrits, requête refusée sans chemin, écriture et lot, requête SOQL
+-- en tant que: runner
+{
+    LET $refused = ["v67.0", NONE];
+    RETURN fn::connect_op_salesforce_v0_compact({ a: 1, b: NONE }) == { a: 1 }
+        AND array::sort(fn::connect_op_salesforce_v0_names({ Name: "A", Owner: { "Code__c": "7" } })) == ["Code__c", "Name", "Owner"]
+        AND fn::connect_op_salesforce_v0_request("GET", ["limits"], true, { query: NONE }) == { method: "GET", path: ["v67.0", "limits"], auth: "default" }
+        AND (fn::connect_op_salesforce_v0_request("GET", ["limits"], false, {})).path == $refused
+        AND (fn::connect_op_salesforce_v0_write({ input: { record: { Name: "A" } } }, "POST", ["sobjects"], NONE)).body == { json: { Name: "A" } }
+        AND (fn::connect_op_salesforce_v0_write({ input: { record: { Contacts: { records: [] } } } }, "POST", ["sobjects"], NONE)).path == $refused
+        AND (fn::connect_op_salesforce_v0_collection({ input: { object: "Account", records: [{ Name: "A" }] } }, "POST", ["composite", "sobjects"])).body.json
+            == { allOrNone: true, records: [{ Name: "A", attributes: { type: "Account" } }] }
+        AND (fn::connect_op_salesforce_v0_soql({ input: { query: "SELECT Id FROM Account", batch_size: 200 } }, "query")).headers == { "sforce-query-options": "batchSize=200" }
+        AND (fn::connect_op_salesforce_v0_soql({ input: { query: "DELETE FROM Account" } }, "query")).path == $refused;
+};
