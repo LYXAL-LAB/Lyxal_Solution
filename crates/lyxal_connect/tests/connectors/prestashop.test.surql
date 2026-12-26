@@ -25,15 +25,15 @@
 -- en tant que: runner
 {
     LET $list = array::find(fn::test_connector_prestashop().operations, |$o| $o.id = "product_list");
-    LET $input = { limit: 2, filters_enabled: 1, order_by: "productId" };
-    LET $request = fn::connect_declared_request($list, { input: $input, config: {}, account: {}, language: "fr" });
+    LET $asked = { limit: 2, filters_enabled: 1, order_by: "productId" };
+    LET $request = fn::connect_declared_request($list, { input: $asked, config: {}, account: {}, language: "fr" });
     LET $call = |$input: object, $page: any, $items: array| fn::connect_declared_response($list, { response: { status: 200, headers: {}, body: { totalItems: 5, limit: 2, items: $items } }, input: $input, page: $page, language: "fr" }).data;
     RETURN $request.path == ["admin-api", "products"] AND $request.auth = "bearer"
         AND $request.query == { limit: "2", "filters[enabled]": "1", orderBy: "productId" }
-        AND ($call($input, NONE, [{ productId: 1 }, { productId: 2 }])) == { output: { items: [{ productId: 1 }, { productId: 2 }] }, next: { offset: 2 } }
+        AND ($call($asked, NONE, [{ productId: 1 }, { productId: 2 }])) == { output: { items: [{ productId: 1 }, { productId: 2 }] }, next: { offset: 2 } }
         AND ($call({ limit: 2, offset: 10 }, NONE, [{ productId: 1 }, { productId: 2 }])).next == { offset: 12 }
-        AND ($call($input, { offset: 4 }, [{ productId: 5 }])).next IS NONE
-        AND ($call($input, { offset: 6 }, [])) == { output: { items: [] } }
+        AND ($call($asked, { offset: 4 }, [{ productId: 5 }])).next IS NONE
+        AND ($call($asked, { offset: 6 }, [])) == { output: { items: [] } }
         AND fn::connect_input_check({}, $list.input).value.limit = 50
         AND !fn::connect_input_check({ limit: 101 }, $list.input).valid;
 };

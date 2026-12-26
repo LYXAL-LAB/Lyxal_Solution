@@ -33,10 +33,10 @@
 -- en tant que: runner
 {
     LET $op = array::find(fn::test_connector_odoo().operations, |$o| $o.id = "record_list");
-    LET $input = { model: "sale.order", fields: ["name"], domain: [["state", "=", "sale"]], order: "date_order desc", limit: 2, company_ids: [1, 2], include_archived: true };
-    LET $request = fn::connect_op_odoo_v0_record_list_request({ input: $input, config: { base_url: "https://erp.example", database: "atelier" }, account: {}, language: "fr" });
+    LET $asked = { model: "sale.order", fields: ["name"], domain: [["state", "=", "sale"]], order: "date_order desc", limit: 2, company_ids: [1, 2], include_archived: true };
+    LET $request = fn::connect_op_odoo_v0_record_list_request({ input: $asked, config: { base_url: "https://erp.example", database: "atelier" }, account: {}, language: "fr" });
     LET $second = fn::connect_op_odoo_v0_record_list_request({ input: { model: "sale.order", fields: ["name"], domain: [], limit: 2 }, config: {}, account: {}, page: { offset: 2 }, language: "fr" });
-    LET $call = |$body: any, $page: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: $body }, input: $input, page: $page, language: "fr" });
+    LET $call = |$body: any, $page: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: $body }, input: $asked, page: $page, language: "fr" });
     RETURN $request.method = "POST" AND $request.path == ["json", "2", "sale.order", "search_read"]
         AND $request.headers == { "x-odoo-database": "atelier" }
         AND $request.body.json == { domain: [["state", "=", "sale"]], fields: ["name"], order: "date_order desc, id", limit: 2, offset: 0, context: { allowed_company_ids: [1, 2], active_test: false } }

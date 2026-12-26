@@ -72,8 +72,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_magento_v0_record_list_response($p: obj
     IF !type::is_array($items) OR !type::is_int($total) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: 200 }); };
     LET $page = $p.page.page ?? $p.input.page ?? 1;
     -- Page après la dernière demandée par l'appelant : Magento rend la dernière, déjà lue
-    LET $before = ($page - 1) * $p.input.page_size;
-    LET $output = { records: IF $before >= $total { [] } ELSE { $items }, total: $total };
-    IF array::len($items) = 0 OR $before + $p.input.page_size >= $total { RETURN fn::result_ok({ output: $output }); };
+    LET $previous = ($page - 1) * $p.input.page_size;
+    LET $output = { records: IF $previous >= $total { [] } ELSE { $items }, total: $total };
+    IF array::len($items) = 0 OR $previous + $p.input.page_size >= $total { RETURN fn::result_ok({ output: $output }); };
     RETURN fn::result_ok({ output: $output, next: { page: $page + 1 } });
 } COMMENT "Magento, liste d'une ressource : lit la réponse (fiches et nombre total ; page suivante tant que le total n'est pas atteint ; page après la dernière rendue vide)" PERMISSIONS FULL;
