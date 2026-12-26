@@ -434,6 +434,8 @@ pub const PRESTASHOP: EmbeddedPackage = embedded!("prestashop");
 pub const DOLIBARR: EmbeddedPackage = embedded!("dolibarr");
 /// Connecteur WordPress (site WordPress à l'adresse saisie, API REST wp/v2).
 pub const WORDPRESS: EmbeddedPackage = embedded!("wordpress");
+/// Connecteur Magento (boutique Magento 2 à l'adresse saisie, API REST).
+pub const MAGENTO: EmbeddedPackage = embedded!("magento");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -568,6 +570,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     PRESTASHOP,
     DOLIBARR,
     WORDPRESS,
+    MAGENTO,
 ];
 
 /// Module `lyxal_connect`.

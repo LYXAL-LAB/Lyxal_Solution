@@ -1,0 +1,3914 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Magento REST (description minimale)",
+  "version": "2.4.9",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://developer.adobe.com/commerce/webapi/rest/"
+ },
+ "servers": [
+  {
+   "url": "https://boutique.example"
+  }
+ ],
+ "tags": [
+  {
+   "name": "orders"
+  },
+  {
+   "name": "documents"
+  },
+  {
+   "name": "catalog"
+  },
+  {
+   "name": "inventory"
+  },
+  {
+   "name": "customers"
+  },
+  {
+   "name": "marketing"
+  },
+  {
+   "name": "store"
+  }
+ ],
+ "paths": {
+  "/V1/orders/{id}": {
+   "get": {
+    "operationId": "order_get",
+    "summary": "Get an order",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "entity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "increment_id": {
+           "type": "string",
+           "example": "texte"
+          },
+          "state": {
+           "type": "string",
+           "example": "texte"
+          },
+          "status": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "customer_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "customer_email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "order_currency_code": {
+           "type": "string",
+           "example": "texte"
+          },
+          "grand_total": {
+           "type": "number",
+           "example": 12.5
+          },
+          "total_paid": {
+           "type": "number",
+           "example": 12.5
+          },
+          "total_due": {
+           "type": "number",
+           "example": 12.5
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "billing_address": {
+           "type": "object",
+           "additionalProperties": true,
+           "example": {
+            "cle": "valeur"
+           }
+          },
+          "payment": {
+           "type": "object",
+           "properties": {
+            "method": {
+             "type": "string",
+             "example": "texte"
+            },
+            "additional_information": {
+             "type": "object",
+             "additionalProperties": true,
+             "example": {
+              "cle": "valeur"
+             }
+            },
+            "cc_number_enc": {
+             "type": "string",
+             "example": "texte"
+            },
+            "cc_debug_request_body": {
+             "type": "string",
+             "example": "texte"
+            },
+            "cc_debug_response_body": {
+             "type": "string",
+             "example": "texte"
+            },
+            "cc_debug_response_serialized": {
+             "type": "string",
+             "example": "texte"
+            },
+            "cc_secure_verify": {
+             "type": "string",
+             "example": "texte"
+            },
+            "echeck_routing_number": {
+             "type": "string",
+             "example": "texte"
+            },
+            "echeck_account_name": {
+             "type": "string",
+             "example": "texte"
+            },
+            "additional_data": {
+             "type": "string",
+             "example": "texte"
+            }
+           }
+          },
+          "extension_attributes": {
+           "type": "object",
+           "properties": {
+            "payment_additional_info": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            },
+            "shipping_assignments": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            }
+           }
+          },
+          "protect_code": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/orders/{id}/statuses": {
+   "get": {
+    "operationId": "order_status_get",
+    "summary": "Get an order status",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "string",
+         "example": "texte"
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/orders/{id}/comments": {
+   "get": {
+    "operationId": "order_comment_list",
+    "summary": "List order comments",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "entity_id": {
+              "type": "integer",
+              "example": 1
+             },
+             "comment": {
+              "type": "string",
+              "example": "texte"
+             },
+             "status": {
+              "type": "string",
+              "example": "texte"
+             },
+             "created_at": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          },
+          "total_count": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "order_comment_add",
+    "summary": "Add an order comment",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "statusHistory": {
+          "type": "object",
+          "properties": {
+           "comment": {
+            "type": "string",
+            "example": "texte"
+           },
+           "parent_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "is_customer_notified": {
+            "type": "integer",
+            "enum": [
+             0,
+             1
+            ],
+            "example": 0
+           },
+           "is_visible_on_front": {
+            "type": "integer",
+            "enum": [
+             0,
+             1
+            ],
+            "example": 0
+           },
+           "status": {
+            "type": "string",
+            "example": "texte"
+           }
+          },
+          "required": [
+           "comment",
+           "parent_id",
+           "is_customer_notified",
+           "is_visible_on_front"
+          ]
+         }
+        },
+        "required": [
+         "statusHistory"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/orders/{id}/cancel": {
+   "post": {
+    "operationId": "order_cancel",
+    "summary": "Cancel an order",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/orders/{id}/hold": {
+   "post": {
+    "operationId": "order_hold",
+    "summary": "Hold an order",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/orders/{id}/unhold": {
+   "post": {
+    "operationId": "order_unhold",
+    "summary": "Unhold an order",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/order/{orderId}/invoice": {
+   "post": {
+    "operationId": "order_invoice",
+    "summary": "Invoice an order",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "orderId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "capture": {
+          "type": "boolean",
+          "example": true
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "order_item_id": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "qty": {
+             "type": "number",
+             "example": 12.5
+            }
+           },
+           "required": [
+            "order_item_id",
+            "qty"
+           ]
+          }
+         },
+         "notify": {
+          "type": "boolean",
+          "example": true
+         },
+         "appendComment": {
+          "type": "boolean",
+          "example": true
+         },
+         "comment": {
+          "type": "object",
+          "properties": {
+           "comment": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_visible_on_front": {
+            "type": "integer",
+            "enum": [
+             0,
+             1
+            ],
+            "example": 0
+           }
+          },
+          "required": [
+           "comment",
+           "is_visible_on_front"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/order/{orderId}/ship": {
+   "post": {
+    "operationId": "order_ship",
+    "summary": "Ship an order",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "orderId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "order_item_id": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "qty": {
+             "type": "number",
+             "example": 12.5
+            }
+           },
+           "required": [
+            "order_item_id",
+            "qty"
+           ]
+          }
+         },
+         "notify": {
+          "type": "boolean",
+          "example": true
+         },
+         "appendComment": {
+          "type": "boolean",
+          "example": true
+         },
+         "comment": {
+          "type": "object",
+          "properties": {
+           "comment": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_visible_on_front": {
+            "type": "integer",
+            "enum": [
+             0,
+             1
+            ],
+            "example": 0
+           }
+          },
+          "required": [
+           "comment",
+           "is_visible_on_front"
+          ]
+         },
+         "tracks": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "track_number": {
+             "type": "string",
+             "example": "texte"
+            },
+            "title": {
+             "type": "string",
+             "example": "texte"
+            },
+            "carrier_code": {
+             "type": "string",
+             "example": "texte"
+            }
+           },
+           "required": [
+            "track_number",
+            "title",
+            "carrier_code"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/order/{orderId}/refund": {
+   "post": {
+    "operationId": "order_refund",
+    "summary": "Refund an order offline",
+    "tags": [
+     "orders"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "orderId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "order_item_id": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "qty": {
+             "type": "number",
+             "example": 12.5
+            }
+           },
+           "required": [
+            "order_item_id",
+            "qty"
+           ]
+          }
+         },
+         "notify": {
+          "type": "boolean",
+          "example": true
+         },
+         "appendComment": {
+          "type": "boolean",
+          "example": true
+         },
+         "comment": {
+          "type": "object",
+          "properties": {
+           "comment": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_visible_on_front": {
+            "type": "integer",
+            "enum": [
+             0,
+             1
+            ],
+            "example": 0
+           }
+          },
+          "required": [
+           "comment",
+           "is_visible_on_front"
+          ]
+         },
+         "arguments": {
+          "type": "object",
+          "properties": {
+           "shipping_amount": {
+            "type": "number",
+            "example": 12.5
+           },
+           "adjustment_positive": {
+            "type": "number",
+            "example": 12.5
+           },
+           "adjustment_negative": {
+            "type": "number",
+            "example": 12.5
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/invoices/{id}": {
+   "get": {
+    "operationId": "invoice_get",
+    "summary": "Get an invoice",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "entity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "increment_id": {
+           "type": "string",
+           "example": "texte"
+          },
+          "order_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "grand_total": {
+           "type": "number",
+           "example": 12.5
+          },
+          "state": {
+           "type": "integer",
+           "example": 1
+          },
+          "transaction_id": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/invoices/{id}/capture": {
+   "post": {
+    "operationId": "invoice_capture",
+    "summary": "Capture an invoice",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/invoice/{invoiceId}/refund": {
+   "post": {
+    "operationId": "invoice_refund",
+    "summary": "Refund an invoice",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "integer",
+         "example": 1
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "invoiceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "isOnline": {
+          "type": "boolean",
+          "example": true
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "order_item_id": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 2147483647,
+             "example": 1
+            },
+            "qty": {
+             "type": "number",
+             "example": 12.5
+            }
+           },
+           "required": [
+            "order_item_id",
+            "qty"
+           ]
+          }
+         },
+         "notify": {
+          "type": "boolean",
+          "example": true
+         },
+         "appendComment": {
+          "type": "boolean",
+          "example": true
+         },
+         "comment": {
+          "type": "object",
+          "properties": {
+           "comment": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_visible_on_front": {
+            "type": "integer",
+            "enum": [
+             0,
+             1
+            ],
+            "example": 0
+           }
+          },
+          "required": [
+           "comment",
+           "is_visible_on_front"
+          ]
+         },
+         "arguments": {
+          "type": "object",
+          "properties": {
+           "shipping_amount": {
+            "type": "number",
+            "example": 12.5
+           },
+           "adjustment_positive": {
+            "type": "number",
+            "example": 12.5
+           },
+           "adjustment_negative": {
+            "type": "number",
+            "example": 12.5
+           }
+          }
+         }
+        },
+        "required": [
+         "isOnline"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/shipment/{id}": {
+   "get": {
+    "operationId": "shipment_get",
+    "summary": "Get a shipment",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "entity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "increment_id": {
+           "type": "string",
+           "example": "texte"
+          },
+          "order_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "tracks": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/shipment/track": {
+   "post": {
+    "operationId": "shipment_track_add",
+    "summary": "Add a shipment track",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "entity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "order_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "track_number": {
+           "type": "string",
+           "example": "texte"
+          },
+          "title": {
+           "type": "string",
+           "example": "texte"
+          },
+          "carrier_code": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "entity": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "parent_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "weight": {
+            "type": "number",
+            "example": 12.5
+           },
+           "qty": {
+            "type": "number",
+            "example": 12.5
+           },
+           "description": {
+            "type": "string",
+            "example": "texte"
+           },
+           "track_number": {
+            "type": "string",
+            "example": "texte"
+           },
+           "title": {
+            "type": "string",
+            "example": "texte"
+           },
+           "carrier_code": {
+            "type": "string",
+            "example": "texte"
+           }
+          },
+          "required": [
+           "order_id",
+           "parent_id",
+           "weight",
+           "qty",
+           "description",
+           "track_number",
+           "title",
+           "carrier_code"
+          ]
+         }
+        },
+        "required": [
+         "entity"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/creditmemo/{id}": {
+   "get": {
+    "operationId": "credit_memo_get",
+    "summary": "Get a credit memo",
+    "tags": [
+     "documents"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "entity_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "increment_id": {
+           "type": "string",
+           "example": "texte"
+          },
+          "order_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "grand_total": {
+           "type": "number",
+           "example": 12.5
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/products/{sku}": {
+   "get": {
+    "operationId": "product_get",
+    "summary": "Get a product",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "sku": {
+           "type": "string",
+           "example": "texte"
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "attribute_set_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "price": {
+           "type": "number",
+           "example": 12.5
+          },
+          "status": {
+           "type": "integer",
+           "example": 1
+          },
+          "visibility": {
+           "type": "integer",
+           "example": 1
+          },
+          "type_id": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "weight": {
+           "type": "number",
+           "example": 12.5
+          },
+          "extension_attributes": {
+           "type": "object",
+           "properties": {
+            "website_ids": {
+             "type": "array",
+             "items": {
+              "type": "integer"
+             },
+             "example": [
+              1
+             ]
+            },
+            "category_links": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            },
+            "downloadable_product_links": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            },
+            "downloadable_product_samples": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            }
+           }
+          },
+          "media_gallery_entries": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "tier_prices": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "storeId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "product_update",
+    "summary": "Update a product",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "sku": {
+           "type": "string",
+           "example": "texte"
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "attribute_set_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "price": {
+           "type": "number",
+           "example": 12.5
+          },
+          "status": {
+           "type": "integer",
+           "example": 1
+          },
+          "visibility": {
+           "type": "integer",
+           "example": 1
+          },
+          "type_id": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "weight": {
+           "type": "number",
+           "example": 12.5
+          },
+          "extension_attributes": {
+           "type": "object",
+           "properties": {
+            "website_ids": {
+             "type": "array",
+             "items": {
+              "type": "integer"
+             },
+             "example": [
+              1
+             ]
+            },
+            "category_links": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            },
+            "downloadable_product_links": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            },
+            "downloadable_product_samples": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            }
+           }
+          },
+          "media_gallery_entries": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "tier_prices": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "product": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "attribute_set_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "price": {
+            "type": "number",
+            "example": 12.5
+           },
+           "status": {
+            "type": "integer",
+            "enum": [
+             1,
+             2
+            ],
+            "example": 1
+           },
+           "visibility": {
+            "type": "integer",
+            "enum": [
+             1,
+             2,
+             3,
+             4
+            ],
+            "example": 1
+           },
+           "type_id": {
+            "type": "string",
+            "enum": [
+             "simple",
+             "virtual",
+             "configurable",
+             "grouped",
+             "bundle",
+             "downloadable"
+            ],
+            "example": "simple"
+           },
+           "weight": {
+            "type": "number",
+            "example": 12.5
+           },
+           "extension_attributes": {
+            "type": "object",
+            "properties": {
+             "website_ids": {
+              "type": "array",
+              "items": {
+               "type": "integer"
+              },
+              "example": [
+               1
+              ]
+             },
+             "category_links": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "category_id": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "position": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 2147483647,
+                 "example": 1
+                }
+               },
+               "required": [
+                "category_id"
+               ]
+              }
+             },
+             "stock_item": {
+              "type": "object",
+              "properties": {
+               "qty": {
+                "type": "number",
+                "example": 12.5
+               },
+               "is_in_stock": {
+                "type": "boolean",
+                "example": true
+               }
+              }
+             }
+            }
+           },
+           "custom_attributes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "attribute_code": {
+               "type": "string",
+               "example": "texte"
+              },
+              "value": {
+               "type": "string",
+               "example": "texte"
+              }
+             },
+             "required": [
+              "attribute_code",
+              "value"
+             ]
+            }
+           }
+          }
+         }
+        },
+        "required": [
+         "product"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "product_delete",
+    "summary": "Delete a product",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     }
+    ]
+   }
+  },
+  "/V1/products": {
+   "post": {
+    "operationId": "product_create",
+    "summary": "Create a product",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "sku": {
+           "type": "string",
+           "example": "texte"
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "attribute_set_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "price": {
+           "type": "number",
+           "example": 12.5
+          },
+          "status": {
+           "type": "integer",
+           "example": 1
+          },
+          "visibility": {
+           "type": "integer",
+           "example": 1
+          },
+          "type_id": {
+           "type": "string",
+           "example": "texte"
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "weight": {
+           "type": "number",
+           "example": 12.5
+          },
+          "extension_attributes": {
+           "type": "object",
+           "properties": {
+            "website_ids": {
+             "type": "array",
+             "items": {
+              "type": "integer"
+             },
+             "example": [
+              1
+             ]
+            },
+            "category_links": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            },
+            "downloadable_product_links": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            },
+            "downloadable_product_samples": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": true
+             },
+             "example": [
+              {
+               "cle": "valeur"
+              }
+             ]
+            }
+           }
+          },
+          "media_gallery_entries": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "tier_prices": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "product": {
+          "type": "object",
+          "properties": {
+           "sku": {
+            "type": "string",
+            "example": "texte"
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "attribute_set_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "price": {
+            "type": "number",
+            "example": 12.5
+           },
+           "status": {
+            "type": "integer",
+            "enum": [
+             1,
+             2
+            ],
+            "example": 1
+           },
+           "visibility": {
+            "type": "integer",
+            "enum": [
+             1,
+             2,
+             3,
+             4
+            ],
+            "example": 1
+           },
+           "type_id": {
+            "type": "string",
+            "enum": [
+             "simple",
+             "virtual",
+             "configurable",
+             "grouped",
+             "bundle",
+             "downloadable"
+            ],
+            "example": "simple"
+           },
+           "weight": {
+            "type": "number",
+            "example": 12.5
+           },
+           "extension_attributes": {
+            "type": "object",
+            "properties": {
+             "website_ids": {
+              "type": "array",
+              "items": {
+               "type": "integer"
+              },
+              "example": [
+               1
+              ]
+             },
+             "category_links": {
+              "type": "array",
+              "items": {
+               "type": "object",
+               "properties": {
+                "category_id": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "position": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 2147483647,
+                 "example": 1
+                }
+               },
+               "required": [
+                "category_id"
+               ]
+              }
+             },
+             "stock_item": {
+              "type": "object",
+              "properties": {
+               "qty": {
+                "type": "number",
+                "example": 12.5
+               },
+               "is_in_stock": {
+                "type": "boolean",
+                "example": true
+               }
+              }
+             }
+            }
+           },
+           "custom_attributes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "attribute_code": {
+               "type": "string",
+               "example": "texte"
+              },
+              "value": {
+               "type": "string",
+               "example": "texte"
+              }
+             },
+             "required": [
+              "attribute_code",
+              "value"
+             ]
+            }
+           }
+          },
+          "required": [
+           "sku",
+           "name",
+           "attribute_set_id",
+           "price"
+          ]
+         }
+        },
+        "required": [
+         "product"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/products/{sku}/media": {
+   "get": {
+    "operationId": "product_media_list",
+    "summary": "List the media of a product",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "media_type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "label": {
+            "type": "string",
+            "example": "texte"
+           },
+           "position": {
+            "type": "integer",
+            "example": 1
+           },
+           "disabled": {
+            "type": "boolean",
+            "example": true
+           },
+           "types": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            },
+            "example": [
+             "texte"
+            ]
+           },
+           "file": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     }
+    ]
+   }
+  },
+  "/V1/categories": {
+   "get": {
+    "operationId": "category_tree_get",
+    "summary": "Get a category tree",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "position": {
+           "type": "integer",
+           "example": 1
+          },
+          "level": {
+           "type": "integer",
+           "example": 1
+          },
+          "product_count": {
+           "type": "integer",
+           "example": 1
+          },
+          "children_data": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "rootCategoryId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     },
+     {
+      "name": "depth",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 20,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "category_create",
+    "summary": "Create a category",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "position": {
+           "type": "integer",
+           "example": 1
+          },
+          "level": {
+           "type": "integer",
+           "example": 1
+          },
+          "path": {
+           "type": "string",
+           "example": "texte"
+          },
+          "include_in_menu": {
+           "type": "boolean",
+           "example": true
+          },
+          "children": {
+           "type": "string",
+           "example": "texte"
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "parent_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "is_active": {
+            "type": "boolean",
+            "example": true
+           },
+           "include_in_menu": {
+            "type": "boolean",
+            "example": true
+           },
+           "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "custom_attributes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "attribute_code": {
+               "type": "string",
+               "example": "texte"
+              },
+              "value": {
+               "type": "string",
+               "example": "texte"
+              }
+             },
+             "required": [
+              "attribute_code",
+              "value"
+             ]
+            }
+           }
+          },
+          "required": [
+           "name"
+          ]
+         }
+        },
+        "required": [
+         "category"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/categories/{categoryId}": {
+   "get": {
+    "operationId": "category_get",
+    "summary": "Get a category",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "position": {
+           "type": "integer",
+           "example": 1
+          },
+          "level": {
+           "type": "integer",
+           "example": 1
+          },
+          "path": {
+           "type": "string",
+           "example": "texte"
+          },
+          "include_in_menu": {
+           "type": "boolean",
+           "example": true
+          },
+          "children": {
+           "type": "string",
+           "example": "texte"
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "categoryId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "storeId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "category_delete",
+    "summary": "Delete a category",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "categoryId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/categories/{id}": {
+   "put": {
+    "operationId": "category_update",
+    "summary": "Update a category",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "parent_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "is_active": {
+           "type": "boolean",
+           "example": true
+          },
+          "position": {
+           "type": "integer",
+           "example": 1
+          },
+          "level": {
+           "type": "integer",
+           "example": 1
+          },
+          "path": {
+           "type": "string",
+           "example": "texte"
+          },
+          "include_in_menu": {
+           "type": "boolean",
+           "example": true
+          },
+          "children": {
+           "type": "string",
+           "example": "texte"
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "object",
+          "properties": {
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "is_active": {
+            "type": "boolean",
+            "example": true
+           },
+           "include_in_menu": {
+            "type": "boolean",
+            "example": true
+           },
+           "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "custom_attributes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "attribute_code": {
+               "type": "string",
+               "example": "texte"
+              },
+              "value": {
+               "type": "string",
+               "example": "texte"
+              }
+             },
+             "required": [
+              "attribute_code",
+              "value"
+             ]
+            }
+           }
+          }
+         }
+        },
+        "required": [
+         "category"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/categories/{categoryId}/products": {
+   "post": {
+    "operationId": "category_product_add",
+    "summary": "Add a category product",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "categoryId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "productLink": {
+          "type": "object",
+          "properties": {
+           "sku": {
+            "type": "string",
+            "example": "texte"
+           },
+           "category_id": {
+            "type": "string",
+            "example": "texte"
+           },
+           "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           }
+          },
+          "required": [
+           "sku",
+           "category_id"
+          ]
+         }
+        },
+        "required": [
+         "productLink"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/categories/{categoryId}/products/{sku}": {
+   "delete": {
+    "operationId": "category_product_remove",
+    "summary": "Remove a category product",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "categoryId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     }
+    ]
+   }
+  },
+  "/V1/inventory/source-items": {
+   "post": {
+    "operationId": "stock_quantity_set",
+    "summary": "Set stock quantities",
+    "tags": [
+     "inventory"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "sourceItems": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "sku": {
+             "type": "string",
+             "example": "texte"
+            },
+            "source_code": {
+             "type": "string",
+             "example": "texte"
+            },
+            "quantity": {
+             "type": "number",
+             "example": 12.5
+            },
+            "status": {
+             "type": "integer",
+             "enum": [
+              0,
+              1
+             ],
+             "example": 0
+            }
+           },
+           "required": [
+            "sku",
+            "source_code",
+            "quantity",
+            "status"
+           ]
+          }
+         }
+        },
+        "required": [
+         "sourceItems"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/inventory/get-product-salable-quantity/{sku}/{stockId}": {
+   "get": {
+    "operationId": "salable_quantity_get",
+    "summary": "Get the salable quantity of a product",
+    "tags": [
+     "inventory"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "number",
+         "example": 12.5
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "stockId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/customers/{customerId}": {
+   "get": {
+    "operationId": "customer_get",
+    "summary": "Get a customer",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "group_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "store_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "website_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "addresses": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "confirmation": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "put": {
+    "operationId": "customer_update",
+    "summary": "Update a customer",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "group_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "store_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "website_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "addresses": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "confirmation": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "customer": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "email": {
+            "type": "string",
+            "example": "contact@exemple.test",
+            "format": "email"
+           },
+           "firstname": {
+            "type": "string",
+            "example": "texte"
+           },
+           "lastname": {
+            "type": "string",
+            "example": "texte"
+           },
+           "website_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "store_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "group_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "middlename": {
+            "type": "string",
+            "example": "texte"
+           },
+           "prefix": {
+            "type": "string",
+            "example": "texte"
+           },
+           "suffix": {
+            "type": "string",
+            "example": "texte"
+           },
+           "dob": {
+            "type": "string",
+            "example": "2026-01-15",
+            "format": "date"
+           },
+           "taxvat": {
+            "type": "string",
+            "example": "texte"
+           },
+           "gender": {
+            "type": "integer",
+            "enum": [
+             1,
+             2,
+             3
+            ],
+            "example": 1
+           },
+           "custom_attributes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "attribute_code": {
+               "type": "string",
+               "example": "texte"
+              },
+              "value": {
+               "type": "string",
+               "example": "texte"
+              }
+             },
+             "required": [
+              "attribute_code",
+              "value"
+             ]
+            }
+           }
+          },
+          "required": [
+           "id",
+           "email",
+           "firstname",
+           "lastname",
+           "website_id"
+          ]
+         }
+        },
+        "required": [
+         "customer"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "customer_delete",
+    "summary": "Delete a customer",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/customers": {
+   "post": {
+    "operationId": "customer_create",
+    "summary": "Create a customer",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "integer",
+           "example": 1
+          },
+          "group_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "email": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastname": {
+           "type": "string",
+           "example": "texte"
+          },
+          "store_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "website_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "created_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "updated_at": {
+           "type": "string",
+           "example": "texte"
+          },
+          "addresses": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "custom_attributes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": true
+           },
+           "example": [
+            {
+             "cle": "valeur"
+            }
+           ]
+          },
+          "confirmation": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "customer": {
+          "type": "object",
+          "properties": {
+           "email": {
+            "type": "string",
+            "example": "contact@exemple.test",
+            "format": "email"
+           },
+           "firstname": {
+            "type": "string",
+            "example": "texte"
+           },
+           "lastname": {
+            "type": "string",
+            "example": "texte"
+           },
+           "website_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "store_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "group_id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "middlename": {
+            "type": "string",
+            "example": "texte"
+           },
+           "prefix": {
+            "type": "string",
+            "example": "texte"
+           },
+           "suffix": {
+            "type": "string",
+            "example": "texte"
+           },
+           "dob": {
+            "type": "string",
+            "example": "2026-01-15",
+            "format": "date"
+           },
+           "taxvat": {
+            "type": "string",
+            "example": "texte"
+           },
+           "gender": {
+            "type": "integer",
+            "enum": [
+             1,
+             2,
+             3
+            ],
+            "example": 1
+           },
+           "custom_attributes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "attribute_code": {
+               "type": "string",
+               "example": "texte"
+              },
+              "value": {
+               "type": "string",
+               "example": "texte"
+              }
+             },
+             "required": [
+              "attribute_code",
+              "value"
+             ]
+            }
+           },
+           "addresses": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "firstname": {
+               "type": "string",
+               "example": "texte"
+              },
+              "lastname": {
+               "type": "string",
+               "example": "texte"
+              },
+              "street": {
+               "type": "array",
+               "items": {
+                "type": "string"
+               },
+               "example": [
+                "texte"
+               ]
+              },
+              "city": {
+               "type": "string",
+               "example": "texte"
+              },
+              "postcode": {
+               "type": "string",
+               "example": "texte"
+              },
+              "country_id": {
+               "type": "string",
+               "example": "texte"
+              },
+              "telephone": {
+               "type": "string",
+               "example": "texte"
+              },
+              "company": {
+               "type": "string",
+               "example": "texte"
+              },
+              "vat_id": {
+               "type": "string",
+               "example": "texte"
+              },
+              "region": {
+               "type": "object",
+               "properties": {
+                "region_code": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "region": {
+                 "type": "string",
+                 "example": "texte"
+                },
+                "region_id": {
+                 "type": "integer",
+                 "minimum": 0,
+                 "maximum": 2147483647,
+                 "example": 1
+                }
+               }
+              },
+              "default_shipping": {
+               "type": "boolean",
+               "example": true
+              },
+              "default_billing": {
+               "type": "boolean",
+               "example": true
+              }
+             },
+             "required": [
+              "firstname",
+              "lastname",
+              "street",
+              "city",
+              "country_id",
+              "telephone"
+             ]
+            }
+           }
+          },
+          "required": [
+           "email",
+           "firstname",
+           "lastname",
+           "website_id"
+          ]
+         }
+        },
+        "required": [
+         "customer"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/coupons/{couponId}": {
+   "get": {
+    "operationId": "coupon_get",
+    "summary": "Get a coupon",
+    "tags": [
+     "marketing"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "coupon_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "rule_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "code": {
+           "type": "string",
+           "example": "texte"
+          },
+          "usage_limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "usage_per_customer": {
+           "type": "integer",
+           "example": 1
+          },
+          "times_used": {
+           "type": "integer",
+           "example": 1
+          },
+          "expiration_date": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "couponId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "coupon_delete",
+    "summary": "Delete a coupon",
+    "tags": [
+     "marketing"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "boolean",
+         "example": true
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "couponId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/V1/coupons": {
+   "post": {
+    "operationId": "coupon_create",
+    "summary": "Create a coupon",
+    "tags": [
+     "marketing"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "coupon_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "rule_id": {
+           "type": "integer",
+           "example": 1
+          },
+          "code": {
+           "type": "string",
+           "example": "texte"
+          },
+          "usage_limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "usage_per_customer": {
+           "type": "integer",
+           "example": 1
+          },
+          "times_used": {
+           "type": "integer",
+           "example": 1
+          },
+          "expiration_date": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "coupon": {
+          "type": "object",
+          "properties": {
+           "rule_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "code": {
+            "type": "string",
+            "example": "texte"
+           },
+           "usage_limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "usage_per_customer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "example": 1
+           },
+           "expiration_date": {
+            "type": "string",
+            "example": "2026-01-15T09:00:00",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+           }
+          },
+          "required": [
+           "rule_id",
+           "code"
+          ]
+         }
+        },
+        "required": [
+         "coupon"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/store/storeViews": {
+   "get": {
+    "operationId": "store_view_list",
+    "summary": "List store views",
+    "tags": [
+     "store"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "code": {
+            "type": "string",
+            "example": "texte"
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "website_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "store_group_id": {
+            "type": "integer",
+            "example": 1
+           },
+           "is_active": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/store/websites": {
+   "get": {
+    "operationId": "website_list",
+    "summary": "List websites",
+    "tags": [
+     "store"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "integer",
+            "example": 1
+           },
+           "code": {
+            "type": "string",
+            "example": "texte"
+           },
+           "name": {
+            "type": "string",
+            "example": "texte"
+           },
+           "default_group_id": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/V1/directory/countries": {
+   "get": {
+    "operationId": "country_list",
+    "summary": "List countries",
+    "tags": [
+     "store"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "example": "texte"
+           },
+           "two_letter_abbreviation": {
+            "type": "string",
+            "example": "texte"
+           },
+           "full_name_locale": {
+            "type": "string",
+            "example": "texte"
+           },
+           "available_regions": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": true
+            },
+            "example": [
+             {
+              "cle": "valeur"
+             }
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

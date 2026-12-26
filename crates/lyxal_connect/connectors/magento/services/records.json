@@ -1,0 +1,224 @@
+{
+  "operations": [
+    {
+      "id": "record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches d'une ressource (commandes, produits, clients, stock…)",
+        "en": "List the records of a resource (orders, products, customers, stock…)"
+      },
+      "input": {
+        "fields": {
+          "resource": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "attribute_sets",
+                    "attributes",
+                    "cart_price_rules",
+                    "categories",
+                    "cms_blocks",
+                    "cms_pages",
+                    "coupons",
+                    "credit_memos",
+                    "customer_groups",
+                    "customers",
+                    "invoices",
+                    "orders",
+                    "products",
+                    "shipments",
+                    "source_items",
+                    "sources",
+                    "stocks"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "field": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "condition": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "eq",
+                                      "neq",
+                                      "gt",
+                                      "gteq",
+                                      "lt",
+                                      "lteq",
+                                      "moreq",
+                                      "like",
+                                      "nlike",
+                                      "in",
+                                      "nin",
+                                      "finset",
+                                      "nfinset",
+                                      "from",
+                                      "to",
+                                      "null",
+                                      "notnull"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ASC",
+                    "DESC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "ASC"
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 300
+                }
+              }
+            ],
+            "default": 50
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      },
+      "max_pages": 100,
+      "output": {
+        "redact": [
+          "additional_data",
+          "additional_information",
+          "cc_debug_request_body",
+          "cc_debug_response_body",
+          "cc_debug_response_serialized",
+          "cc_number_enc",
+          "cc_secure_verify",
+          "confirmation",
+          "downloadable_product_links",
+          "downloadable_product_samples",
+          "echeck_account_name",
+          "echeck_routing_number",
+          "payment_additional_info",
+          "protect_code"
+        ]
+      }
+    }
+  ]
+}

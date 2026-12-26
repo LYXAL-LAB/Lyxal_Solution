@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "coupon": {
+      "rule_id": 1,
+      "code": "texte",
+      "usage_limit": 1,
+      "usage_per_customer": 1,
+      "expiration_date": "2026-01-15T09:00:00"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/V1/coupons",
+    "query": {},
+    "body_json": {
+      "coupon": {
+        "rule_id": 1,
+        "code": "texte",
+        "usage_limit": 1,
+        "usage_per_customer": 1,
+        "expiration_date": "2026-01-15T09:00:00"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,231 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur magento (lot P1 ; plan
+# §17.45). API REST de Magento Open Source et d'Adobe Commerce installé chez le marchand, en
+# version 2.4, à l'adresse saisie.
+#
+# Périmètre fixé et motivé : commandes, factures, expéditions, avoirs, produits, catégories, stock
+# par entrepôt, clients, codes de réduction et lectures de la boutique (ce qu'un ERP, une compta ou
+# un transporteur échange). Le reste des 493 chemins de la description d'Adobe n'est pas repris :
+# mots de passe, jetons et second facteur ; paniers (parcours de l'acheteur) ; paiement (Braintree,
+# PayPal) ; intégrations et webhooks (secrets) ; modules payants d'Adobe (B2B, retours, devis) ;
+# envoi d'images (Base64 lourd) ; appels en masse (résultat rendu plus tard).
+#
+# specs/magento/openapi.json a été écrite pour ce connecteur d'après la documentation publique
+# (chemins, noms, types et valeurs admises ; aucun texte recopié).
+#
+# Adresse saisie jusqu'à la vue de boutique : https://boutique/rest/default, ou /rest/all pour
+# écrire dans toutes les vues ; /V1 y est ajouté (destination user_chosen, config base_url).
+
+# Liste d'une ressource par critères de recherche, écrite à la main
+keep = ["record_list"]
+
+[connector]
+id = "magento"
+version = "0.1.0"
+stability = "beta"
+categories = ["ecommerce"]
+documentation = "https://developer.adobe.com/commerce/webapi/rest/"
+base_url = "https://boutique.example"
+destination = "user_chosen"
+
+[source]
+path = "../../specs/magento/openapi.json"
+url = "https://adobe-commerce.redoc.ly/2.4.9-admin/ (documentation publique lue le 2026-12-26 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Jeton d'accès d'une intégration (Système > Intégrations), option « standalone Bearer tokens »
+[auth]
+entries = [{ kind = "bearer", apply = "bearer" }]
+
+# Aucune limite documentée : débit prudent pour une boutique qui sert aussi ses clients
+[rate_limit]
+per_second = 3
+level = "connection"
+
+# Erreurs : { message, parameters } sans code ; le message n'est pas recopié
+[errors]
+style = "http_status"
+
+# Réponse qui n'est qu'un booléen : false est un refus
+[errors.operations]
+order_comment_add = { style = "success_code", code = "", success = true }
+order_cancel = { style = "success_code", code = "", success = true }
+order_hold = { style = "success_code", code = "", success = true }
+order_unhold = { style = "success_code", code = "", success = true }
+invoice_capture = { style = "success_code", code = "", success = true }
+product_delete = { style = "success_code", code = "", success = true }
+category_delete = { style = "success_code", code = "", success = true }
+category_product_add = { style = "success_code", code = "", success = true }
+category_product_remove = { style = "success_code", code = "", success = true }
+customer_delete = { style = "success_code", code = "", success = true }
+coupon_delete = { style = "success_code", code = "", success = true }
+
+[test]
+operation = "store_view_list"
+
+[[services.pattern]]
+pattern = '^(?:GET /V1/orders/\{id\}|GET /V1/orders/\{id\}/statuses|GET /V1/orders/\{id\}/comments|POST /V1/orders/\{id\}/comments|POST /V1/orders/\{id\}/cancel|POST /V1/orders/\{id\}/hold|POST /V1/orders/\{id\}/unhold|POST /V1/order/\{orderId\}/invoice|POST /V1/order/\{orderId\}/ship|POST /V1/order/\{orderId\}/refund)$'
+service = "orders"
+
+[[services.pattern]]
+pattern = '^(?:GET /V1/invoices/\{id\}|POST /V1/invoices/\{id\}/capture|POST /V1/invoice/\{invoiceId\}/refund|GET /V1/shipment/\{id\}|POST /V1/shipment/track|GET /V1/creditmemo/\{id\})$'
+service = "documents"
+
+[[services.pattern]]
+pattern = '^(?:GET /V1/products/\{sku\}|POST /V1/products|PUT /V1/products/\{sku\}|DELETE /V1/products/\{sku\}|GET /V1/products/\{sku\}/media|GET /V1/categories|GET /V1/categories/\{categoryId\}|POST /V1/categories|PUT /V1/categories/\{id\}|DELETE /V1/categories/\{categoryId\}|POST /V1/categories/\{categoryId\}/products|DELETE /V1/categories/\{categoryId\}/products/\{sku\})$'
+service = "catalog"
+
+[[services.pattern]]
+pattern = '^(?:POST /V1/inventory/source-items|GET /V1/inventory/get-product-salable-quantity/\{sku\}/\{stockId\})$'
+service = "inventory"
+
+[[services.pattern]]
+pattern = '^(?:GET /V1/customers/\{customerId\}|POST /V1/customers|PUT /V1/customers/\{customerId\}|DELETE /V1/customers/\{customerId\})$'
+service = "customers"
+
+[[services.pattern]]
+pattern = '^(?:GET /V1/coupons/\{couponId\}|POST /V1/coupons|DELETE /V1/coupons/\{couponId\})$'
+service = "marketing"
+
+[[services.pattern]]
+pattern = '^(?:GET /V1/store/storeViews|GET /V1/store/websites|GET /V1/directory/countries)$'
+service = "store"
+
+[services.labels.orders]
+fr = "Commandes"
+en = "Orders"
+
+[services.labels.documents]
+fr = "Factures, expéditions et avoirs"
+en = "Invoices, shipments and credit memos"
+
+[services.labels.catalog]
+fr = "Produits et catégories"
+en = "Products and categories"
+
+[services.labels.inventory]
+fr = "Stock par entrepôt"
+en = "Stock by source"
+
+[services.labels.customers]
+fr = "Clients"
+en = "Customers"
+
+[services.labels.marketing]
+fr = "Codes de réduction"
+en = "Coupons"
+
+[services.labels.store]
+fr = "Boutiques et pays"
+en = "Stores and countries"
+
+[services.labels.records]
+fr = "Fiches d'une ressource"
+en = "Records of a resource"
+
+[pagination.operations]
+order_comment_list = { style = "none" }
+product_media_list = { style = "none" }
+store_view_list = { style = "none" }
+website_list = { style = "none" }
+country_list = { style = "none" }
+
+[inputs]
+# "" efface une valeur
+empty_strings = true
+# Téléphones écrits librement
+plain = ["telephone"]
+
+# Données de carte et de prestataire de paiement, code qui ouvre une commande sans compte, clé de
+# confirmation d'un compte, fichiers vendus
+[secrets]
+redact = ["additional_data", "additional_information", "cc_debug_request_body", "cc_debug_response_body", "cc_debug_response_serialized", "cc_number_enc", "cc_secure_verify", "confirmation", "downloadable_product_links", "downloadable_product_samples", "echeck_account_name", "echeck_routing_number", "payment_additional_info", "protect_code"]
+
+# Écritures à relire avant d'ouvrir. product_create : un sku déjà pris est modifié, sans refus
+[writes]
+sensitive = ["order_cancel", "order_invoice", "order_ship", "order_refund", "invoice_capture", "invoice_refund", "product_create", "product_update", "stock_quantity_set", "customer_create", "customer_update", "coupon_create"]
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+category_create = "Créer une catégorie"
+category_delete = "Supprimer une catégorie"
+category_get = "Lire une catégorie"
+category_product_add = "Ajouter un produit à une catégorie"
+category_product_remove = "Retirer un produit d'une catégorie"
+category_tree_get = "Lire l'arbre des catégories"
+category_update = "Modifier une catégorie"
+country_list = "Lister les pays"
+coupon_create = "Créer un code de réduction"
+coupon_delete = "Supprimer un code de réduction"
+coupon_get = "Lire un code de réduction"
+credit_memo_get = "Lire un avoir"
+customer_create = "Créer un client"
+customer_delete = "Supprimer un client"
+customer_get = "Lire un client"
+customer_update = "Modifier un client"
+invoice_capture = "Encaisser une facture"
+invoice_get = "Lire une facture"
+invoice_refund = "Rembourser une facture"
+order_cancel = "Annuler une commande"
+order_comment_add = "Ajouter un commentaire à une commande"
+order_comment_list = "Lister les commentaires d'une commande"
+order_get = "Lire une commande"
+order_hold = "Mettre une commande en attente"
+order_invoice = "Facturer une commande"
+order_refund = "Rembourser une commande hors ligne"
+order_ship = "Expédier une commande"
+order_status_get = "Lire l'état d'une commande"
+order_unhold = "Reprendre une commande en attente"
+product_create = "Créer un produit"
+product_delete = "Supprimer un produit"
+product_get = "Lire un produit"
+product_media_list = "Lister les images d'un produit"
+product_update = "Modifier un produit"
+salable_quantity_get = "Lire la quantité vendable d'un produit"
+shipment_get = "Lire une expédition"
+shipment_track_add = "Ajouter un numéro de suivi à une expédition"
+stock_quantity_set = "Fixer des quantités en stock"
+store_view_list = "Lister les vues de boutique"
+website_list = "Lister les sites"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /V1/categories/{categoryId}" = "category_delete"
+"DELETE /V1/categories/{categoryId}/products/{sku}" = "category_product_remove"
+"DELETE /V1/coupons/{couponId}" = "coupon_delete"
+"DELETE /V1/customers/{customerId}" = "customer_delete"
+"DELETE /V1/products/{sku}" = "product_delete"
+"GET /V1/categories" = "category_tree_get"
+"GET /V1/categories/{categoryId}" = "category_get"
+"GET /V1/coupons/{couponId}" = "coupon_get"
+"GET /V1/creditmemo/{id}" = "credit_memo_get"
+"GET /V1/customers/{customerId}" = "customer_get"
+"GET /V1/directory/countries" = "country_list"
+"GET /V1/inventory/get-product-salable-quantity/{sku}/{stockId}" = "salable_quantity_get"
+"GET /V1/invoices/{id}" = "invoice_get"
+"GET /V1/orders/{id}" = "order_get"
+"GET /V1/orders/{id}/comments" = "order_comment_list"
+"GET /V1/orders/{id}/statuses" = "order_status_get"
+"GET /V1/products/{sku}" = "product_get"
+"GET /V1/products/{sku}/media" = "product_media_list"
+"GET /V1/shipment/{id}" = "shipment_get"
+"GET /V1/store/storeViews" = "store_view_list"
+"GET /V1/store/websites" = "website_list"
+"POST /V1/categories" = "category_create"
+"POST /V1/categories/{categoryId}/products" = "category_product_add"
+"POST /V1/coupons" = "coupon_create"
+"POST /V1/customers" = "customer_create"
+"POST /V1/inventory/source-items" = "stock_quantity_set"
+"POST /V1/invoice/{invoiceId}/refund" = "invoice_refund"
+"POST /V1/invoices/{id}/capture" = "invoice_capture"
+"POST /V1/order/{orderId}/invoice" = "order_invoice"
+"POST /V1/order/{orderId}/refund" = "order_refund"
+"POST /V1/order/{orderId}/ship" = "order_ship"
+"POST /V1/orders/{id}/cancel" = "order_cancel"
+"POST /V1/orders/{id}/comments" = "order_comment_add"
+"POST /V1/orders/{id}/hold" = "order_hold"
+"POST /V1/orders/{id}/unhold" = "order_unhold"
+"POST /V1/products" = "product_create"
+"POST /V1/shipment/track" = "shipment_track_add"
+"PUT /V1/categories/{id}" = "category_update"
+"PUT /V1/customers/{customerId}" = "customer_update"
+"PUT /V1/products/{sku}" = "product_update"

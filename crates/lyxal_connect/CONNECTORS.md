@@ -326,7 +326,7 @@ pour `success_code`). Sinon un code de la liste fermée
 | `meta` | `error.code` (Graph API de Meta) | codes 4, 17, 32, 613, 80007, 130429, 131048, 131056 : débit ; 190 : identifiants refusés ; 10 et 200 à 299 : portée manquante |
 | `hubspot` | `category` | `RATE_LIMITS` : débit ; `MISSING_SCOPES` : portée manquante |
 | `json_pointer` | valeur au pointeur `code` | règles de `http_status` |
-| `success_code` (lot F1) | valeur au pointeur `code` (128 caractères au plus ; jamais le libellé) | « code dans un succès » (`codeRetour` de Chorus Pro) : dans une réponse 2xx, une valeur au pointeur `code` autre que `success` (texte, nombre ou booléen, comparé sans conversion) est un refus `CONNECT_REMOTE_REJECTED`, jamais repris ; pointeur sans valeur : succès ; hors 2xx : règles de `http_status` |
+| `success_code` (lot F1) | valeur au pointeur `code` (128 caractères au plus ; jamais le libellé) | « code dans un succès » (`codeRetour` de Chorus Pro) : dans une réponse 2xx, une valeur au pointeur `code` autre que `success` (texte, nombre ou booléen, comparé sans conversion) est un refus `CONNECT_REMOTE_REJECTED`, jamais repris ; pointeur sans valeur : succès ; `code: ""` avec `success: true` seulement (lot P1) : réponse qui n'est qu'un booléen, `false` est un refus (Magento) ; hors 2xx : règles de `http_status` |
 
 Dans tous les styles : 429 donne le débit (`retry_after` lu dans `Retry-After`), 5xx
 l'indisponibilité, 401 les identifiants refusés.

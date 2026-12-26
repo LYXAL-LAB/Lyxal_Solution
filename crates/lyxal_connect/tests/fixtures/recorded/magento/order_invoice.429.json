@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "order_id": 1,
+    "capture": true,
+    "notify": true,
+    "append_comment": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/V1/order/1/invoice",
+    "query": {},
+    "body_json": {
+      "capture": true,
+      "notify": true,
+      "appendComment": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

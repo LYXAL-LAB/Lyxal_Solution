@@ -3502,3 +3502,23 @@ IF !record::exists(i18n_translation:["connect.wordpress.description", "fr", "ins
 IF !record::exists(i18n_translation:["connect.wordpress.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.wordpress.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.wordpress.description⟩, locale: i18n_locale:⟨en⟩, text: "Posts, pages, comments and media of a WordPress site, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Articles, pages, commentaires et médias d'un site WordPress, à son adresse"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.magento.name⟩) THEN (
+    CREATE i18n_key:⟨connect.magento.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "magento.name", full_key: "connect.magento.name", description: "Nom du connecteur magento", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.magento.name⟩, locale: i18n_locale:⟨fr⟩, text: "Magento", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Magento"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.magento.name⟩, locale: i18n_locale:⟨en⟩, text: "Magento", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Magento"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.magento.description⟩) THEN (
+    CREATE i18n_key:⟨connect.magento.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "magento.description", full_key: "connect.magento.description", description: "Description du connecteur magento", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.magento.description⟩, locale: i18n_locale:⟨fr⟩, text: "Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.magento.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.magento.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.magento.description⟩, locale: i18n_locale:⟨en⟩, text: "Orders, products, stock and customers of a Magento 2 store, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
