@@ -176,6 +176,9 @@ Les classes d'erreur n'ont pas de code Lyxal : chaque appelant les traduit.
   Thunderbird n'a été lu. Pour Outlook et Android, aucun fichier entier n'a été trouvé, même public :
   seuls des fichiers écrits ici à leur image le sont. À faire avec les moyens P11 (`ROADMAP.md`).
 
+**Fuzzing en CI** (`scripts/ci/groupware_fuzz.sh lyxal_dav`) : toutes les cibles, 30 s chacune sur une
+demande qui touche le crate, 600 s chaque semaine ; une entrée de plus de 5 s est un échec.
+
 **Fuzzing** (un processus à la fois, 2 Gio de mémoire au plus, contrôles de débordement et
 d'adresses actifs, textes de 8 Kio au plus) : quinze minutes par cible, aucun défaut au dernier
 passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste à faire au lot 21.
