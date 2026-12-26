@@ -213,7 +213,7 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `ical_roundtrip` | 3,7 millions | `vcard_parse` | 1,6 million |
 | `ical_edit` | 3 millions | `vcard_convert` | 0,7 million |
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
-| `webdav_request` | 11,7 millions | | |
+| `webdav_request` | 11,7 millions | `webdav_engine` | 2,8 millions |
 
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
