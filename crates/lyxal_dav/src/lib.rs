@@ -6,15 +6,12 @@
 //! il lit un texte venu d'un téléphone ou d'un import, et rend des types Lyxal. Il ne range rien
 //! et ne décide d'aucun droit : cela appartient à `lyxal_calendar` et à `lyxal_contacts`.
 //!
-//! **État : sous-lots 14a (texte et iCalendar), 14b (fuseaux et récurrences), 14c (vCard) et 14d
-//! (XML borné).**
-//!
 //! * [`text`] : lignes logiques et leur position dans le texte reçu ([`text::Source`]),
 //!   paramètres, encodages, modification d'une seule ligne ([`text::Edit`]) ;
 //! * [`ical`] : modèle, lecture bornée, écriture, règles d'une ressource CalDAV, découpage d'un
 //!   import par `UID`, projection ;
 //! * [`tz`] : fuseau que nomme un `TZID` (base IANA embarquée, noms de Windows, `VTIMEZONE` du
-//!   fichier), `VTIMEZONE` à écrire ;
+//!   fichier, décalage écrit dans le nom), `VTIMEZONE` à écrire ;
 //! * [`recur`] : occurrences et alarmes d'une fenêtre, bornes d'une série ;
 //! * [`vcard`] : cartes 2.1, 3.0 et 4.0 lues, conversion vers la 3.0 ou la 4.0 à la lecture,
 //!   projection d'un contact ;
