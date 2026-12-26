@@ -303,7 +303,8 @@ fn read_duration(text: &str) -> Option<Read<Duration>> {
     };
     let mut in_time = false;
     let mut last_rank = 0;
-    let mut dangling = false;
+    // Outlook écrit `P` pour une durée nulle.
+    let mut dangling = rest.is_empty();
     while !rest.is_empty() {
         if let Some(time) = rest.strip_prefix(['T', 't']).filter(|_| !in_time) {
             in_time = true;
@@ -330,7 +331,7 @@ fn read_duration(text: &str) -> Option<Read<Duration>> {
         dangling = false;
         rest = tail.as_str();
     }
-    (last_rank > 0).then_some(Read {
+    Some(Read {
         value,
         strict: !dangling,
     })
@@ -527,8 +528,6 @@ mod tests {
             assert_eq!(Value::read(ValueType::Duration, &written(&value)).0, value);
         }
         for raw in [
-            "P",
-            "PT",
             "P15M",
             "15M",
             "PT5",
@@ -541,6 +540,8 @@ mod tests {
             unreadable(ValueType::Duration, raw, DiagnosticKind::InvalidDateValue);
         }
         check(ValueType::Duration, "P1DT", "P1D", DATE);
+        check(ValueType::Duration, "P", "PT0S", DATE);
+        check(ValueType::Duration, "-PT", "-PT0S", DATE);
         for raw in [
             "19970101T180000Z/19970102T070000Z",
             "19970101T180000Z/PT5H30M",

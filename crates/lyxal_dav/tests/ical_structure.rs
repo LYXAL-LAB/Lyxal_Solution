@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Refus et bornes de la lecture iCalendar (plan du lot 14, §5.1 et §6).
+//! Refus et bornes de la lecture iCalendar.
 
 use lyxal_dav::{
     ical::{parse_calendar, write_calendar, ComponentDraft, ComponentKind, Entry, Property, Value},

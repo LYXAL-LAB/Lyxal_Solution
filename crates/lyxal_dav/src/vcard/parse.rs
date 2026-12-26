@@ -11,7 +11,7 @@ use super::{
     encoding, media,
     model::{Entry, Vcard},
     names::{Dialect, Property, ValueType},
-    value::{is_uri, Binary, Value},
+    value::{is_uri, unescape_uri, Binary, Value},
 };
 use crate::{
     text::{decode, Caret, Edit, Head, InvalidUtf8, LineId, Param, Source},
@@ -587,10 +587,11 @@ impl<'s> Reader<'s> {
         Ok(match kind {
             ValueType::Uri | ValueType::Binary => {
                 // Une photo en `data:` se lit dans toute version, une adresse sans `VALUE` aussi.
-                if let Some(binary) = Binary::from_data_uri(raw).filter(|_| name.is_media()) {
+                let uri = unescape_uri(raw);
+                if let Some(binary) = Binary::from_data_uri(&uri).filter(|_| name.is_media()) {
                     Value::Binary(binary)
-                } else if kind == ValueType::Uri || is_uri(raw) {
-                    Value::Uri(raw.to_string())
+                } else if kind == ValueType::Uri || is_uri(&uri) {
+                    Value::Uri(uri.into_owned())
                 } else {
                     Binary::new(media.as_deref(), raw).map_or_else(
                         || self.unreadable(raw, DiagnosticKind::InvalidValue, line),

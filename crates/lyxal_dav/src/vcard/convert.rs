@@ -208,8 +208,11 @@ impl<'c> Converter<'c> {
     }
 
     /// Valeur telle que reçue. Celle d'une carte 2.1, ou d'un texte encodé, est réécrite : ses
-    /// échappements ne sont pas ceux de la 3.0 et de la 4.0.
+    /// échappements ne sont pas ceux de la 3.0 et de la 4.0. Une adresse est écrite sans échappement.
     fn raw_value(&self, entry: &Entry) -> String {
+        if let Value::Uri(uri) = &entry.value {
+            return uri.clone();
+        }
         let encoded = entry.params.iter().any(|param| param.is("ENCODING"));
         let source = &self.card.source;
         let line = entry.line().filter(|_| !encoded);

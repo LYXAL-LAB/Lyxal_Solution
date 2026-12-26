@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Règles tirées au sort et dates qu'en donne `python-dateutil`, pour `tests/recur_oracle.rs`.
 
-Hors CI (plan, FA12). Environnement jetable :
+Hors CI (décision FA12). Environnement jetable :
 
     python3 -m venv /tmp/oracle && /tmp/oracle/bin/pip install python-dateutil
     /tmp/oracle/bin/python tests/oracle/recur_dateutil.py 100000 1 > /tmp/oracle/regles.txt

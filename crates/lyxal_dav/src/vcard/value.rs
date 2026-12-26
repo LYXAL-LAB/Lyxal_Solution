@@ -4,7 +4,7 @@
 
 use super::names::{Dialect, Shape};
 use crate::text::{escape_text, split_values, unescape_text};
-use std::fmt;
+use std::{borrow::Cow, fmt};
 
 /// Valeur d'une propriété, décodée. `Debug` n'écrit que des tailles.
 #[derive(Clone, PartialEq, Eq)]
@@ -147,6 +147,19 @@ pub(super) fn is_uri(text: &str) -> bool {
     })
 }
 
+/// Adresse sans les échappements d'un texte : Google et d'anciens carnets écrivent `http\://`. Une
+/// barre oblique inverse n'est jamais permise dans une adresse (RFC 3986).
+pub(super) fn unescape_uri(raw: &str) -> Cow<'_, str> {
+    if !raw.contains('\\') {
+        return raw.into();
+    }
+    let mut text = raw.replace("\\:", ":");
+    for (escaped, plain) in [("\\,", ","), ("\\;", ";")] {
+        text = text.replace(escaped, plain);
+    }
+    text.into()
+}
+
 /// Fichier inclus dans une carte, gardé en base64 : ni décodé, ni lu, ni recompressé.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Binary {
@@ -190,7 +203,7 @@ impl Binary {
             return None;
         }
         let (header, data) = rest.split_once(',')?;
-        let mut params = header.split(';').map(|part| part.trim_end_matches('\\'));
+        let mut params = header.split(';');
         let (media_type, encoding) = (params.next(), params.next()?);
         let plain = encoding.eq_ignore_ascii_case("base64") && params.next().is_none();
         plain.then(|| Self::new(media_type, data))?
@@ -270,7 +283,11 @@ mod tests {
             "data:image/jpeg;base64,Zm9vYmE=",
             r"DATA:image/jpeg\;base64\,Zm9vYmE=",
         ] {
-            assert_eq!(Binary::from_data_uri(uri), Some(binary.clone()), "{uri}");
+            assert_eq!(
+                Binary::from_data_uri(&unescape_uri(uri)),
+                Some(binary.clone()),
+                "{uri}"
+            );
         }
         assert_eq!(
             Binary::from_data_uri("data:;base64,Zm9v")

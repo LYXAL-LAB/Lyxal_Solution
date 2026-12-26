@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Édition ciblée : les usages prévus par le plan du lot 14 (§4.2).
+//! Édition ciblée : les usages prévus des lots 16 à 18.
 
 use lyxal_dav::{
     ical::{parse_calendar, Calendar, Component, ComponentKind, Entry, Property, Value},

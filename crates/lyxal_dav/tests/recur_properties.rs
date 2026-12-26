@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Propriétés 4 à 6 du plan (§11.3) et écriture d'un `VTIMEZONE`.
+//! Propriétés du calcul par fenêtre, tirées au sort, et écriture d'un `VTIMEZONE`.
 
 mod common;
 

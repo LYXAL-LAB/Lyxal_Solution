@@ -10,6 +10,7 @@ use crate::{
     ical::{Calendar, Component, ComponentId, ComponentKind, Property, Value},
     Budget, DiagnosticKind,
 };
+use jiff::tz::Offset;
 use std::{collections::HashMap, fmt};
 
 /// Fuseaux d'un agenda : ses `VTIMEZONE`, et le fuseau de l'agenda pour ce qui n'en a pas.
@@ -50,6 +51,8 @@ pub enum ZoneOrigin {
     Windows,
     /// `VTIMEZONE` du fichier.
     File,
+    /// Décalage écrit dans le nom (`UTC-04:00`).
+    Offset,
     /// Fuseau par défaut de l'agenda : le nom est inconnu.
     Default,
 }
@@ -79,7 +82,8 @@ impl<'c> ZoneResolver<'c> {
     }
 
     /// Fuseau nommé `tzid` : nom IANA, puis nom IANA dérivé, puis nom de Windows, puis
-    /// `VTIMEZONE` du fichier (calculé sur `budget`), sinon fuseau par défaut.
+    /// `VTIMEZONE` du fichier (calculé sur `budget`), puis numéro d'Exchange, puis décalage écrit
+    /// dans le nom, sinon fuseau par défaut.
     pub fn resolve(&self, tzid: &str, budget: &mut Budget) -> ZoneMatch {
         let name = tzid.trim_end();
         let mut diagnostics = Vec::new();
@@ -91,18 +95,17 @@ impl<'c> ZoneResolver<'c> {
         let known = Zone::iana(name)
             .map(|zone| (zone, ZoneOrigin::Iana))
             .or_else(|| Some((alias(name, component)?, ZoneOrigin::Alias)))
-            .or_else(|| Some((windows(name, component)?, ZoneOrigin::Windows)));
+            .or_else(|| Some((windows(name)?, ZoneOrigin::Windows)))
+            .or_else(|| {
+                let zone = CustomZone::read(self.calendar, id?, budget)?;
+                diagnostics.push(DiagnosticKind::CustomTimeZone);
+                Some((Zone::Custom(zone), ZoneOrigin::File))
+            })
+            .or_else(|| Some((exchange(component?)?, ZoneOrigin::Windows)))
+            .or_else(|| Some((utc_offset(name)?, ZoneOrigin::Offset)));
         let (zone, origin) = known.unwrap_or_else(|| {
-            match id.and_then(|id| CustomZone::read(self.calendar, id, budget)) {
-                Some(zone) => {
-                    diagnostics.push(DiagnosticKind::CustomTimeZone);
-                    (Zone::Custom(zone), ZoneOrigin::File)
-                }
-                None => {
-                    diagnostics.push(DiagnosticKind::UnknownTimeZone);
-                    (self.default.clone(), ZoneOrigin::Default)
-                }
-            }
+            diagnostics.push(DiagnosticKind::UnknownTimeZone);
+            (self.default.clone(), ZoneOrigin::Default)
         });
         ZoneMatch {
             zone,
@@ -144,9 +147,8 @@ fn alias(name: &str, component: Option<&Component>) -> Option<Zone> {
     })
 }
 
-/// Nom de Windows, au besoin précédé de son décalage (`(UTC+01:00) Berlin`), ou numéro
-/// d'Exchange.
-fn windows(name: &str, component: Option<&Component>) -> Option<Zone> {
+/// Nom de Windows, au besoin précédé de son décalage (`(UTC+01:00) Berlin`).
+fn windows(name: &str) -> Option<Zone> {
     let shown = name
         .strip_prefix("(UTC")
         .or_else(|| name.strip_prefix("(GMT"))
@@ -154,22 +156,45 @@ fn windows(name: &str, component: Option<&Component>) -> Option<Zone> {
         .map(|(_, shown)| shown.trim());
     names::windows_name(name)
         .or_else(|| names::windows_name(shown?))
-        .or_else(|| {
-            let number = component?
-                .entries()
-                .iter()
-                .find(|entry| {
-                    let name = entry.name().as_str();
-                    name.eq_ignore_ascii_case("X-MICROSOFT-CDO-TZID")
-                })
-                .and_then(|entry| match entry.values().first()? {
-                    Value::Text(text) => text.trim().parse().ok(),
-                    Value::Integer(number) => u8::try_from(*number).ok(),
-                    _ => None,
-                })?;
-            names::exchange_number(number)
-        })
         .and_then(Zone::iana)
+}
+
+/// Numéro d'Exchange d'un `VTIMEZONE` qui ne définit rien. Une définition lisible l'emporte : le
+/// même numéro 2 désigne Lisbonne ou Sarajevo selon les fichiers.
+fn exchange(component: &Component) -> Option<Zone> {
+    let entry = component.entries().iter().find(|entry| {
+        let name = entry.name().as_str();
+        name.eq_ignore_ascii_case("X-MICROSOFT-CDO-TZID")
+    })?;
+    let number = match entry.values().first()? {
+        Value::Text(text) => text.trim().parse().ok(),
+        Value::Integer(number) => u8::try_from(*number).ok(),
+        _ => None,
+    }?;
+    names::exchange_number(number).and_then(Zone::iana)
+}
+
+/// Décalage fixe écrit `UTC-04:00`, `UTC-0400` ou `GMT-0400`, et rien d'autre.
+fn utc_offset(name: &str) -> Option<Zone> {
+    let (prefix, rest) = name.split_at_checked(3)?;
+    if !prefix.eq_ignore_ascii_case("UTC") && !prefix.eq_ignore_ascii_case("GMT") {
+        return None;
+    }
+    let (sign, digits) = match rest.strip_prefix('-') {
+        Some(digits) => (-1, digits),
+        None => (1, rest.strip_prefix('+')?),
+    };
+    let (hours, minutes) = digits
+        .split_once(':')
+        .or_else(|| digits.split_at_checked(2))?;
+    let two = |text: &str, most: i32| {
+        let digits = text.len() == 2 && text.bytes().all(|byte| byte.is_ascii_digit());
+        text.parse()
+            .ok()
+            .filter(|number: &i32| digits && *number <= most)
+    };
+    let seconds = sign * (two(hours, 23)? * 3600 + two(minutes, 59)? * 60);
+    Offset::from_seconds(seconds).ok().map(Zone::Fixed)
 }
 
 /// Le `VTIMEZONE` nommé `tzid` contredit-il `zone` à cet instant ? Faux s'il n'y en a pas.
@@ -218,7 +243,7 @@ mod tests {
         for name in ["", "Etc/Unknown", "Paris", "/", "//", "/a/b/c/d", "é"] {
             assert!(Zone::iana(name).is_none(), "{name}");
             assert!(alias(name, None).is_none(), "{name}");
-            assert!(windows(name, None).is_none(), "{name}");
+            assert!(windows(name).is_none(), "{name}");
         }
     }
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Cas connus des logiciels d'agenda (plan du lot 14, §11.2) : fichiers écrits pour Lyxal, sans
+//! Cas connus des logiciels d'agenda : fichiers écrits pour Lyxal, sans
 //! aucune donnée réelle. Ici, ce qui vaut sans fuseau ni récurrence (sous-lot 14a).
 
 use lyxal_dav::{

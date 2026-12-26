@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Mesures du plan (§12), lancées à la demande :
+//! Mesures (objectifs et relevés au `README.md`), lancées à la demande :
 //!
 //! ```text
 //! cargo test -p lyxal_dav --release --test xml_measures -- --ignored --nocapture
