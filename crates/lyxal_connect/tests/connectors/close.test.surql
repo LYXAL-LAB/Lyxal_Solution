@@ -45,11 +45,11 @@
     LET $ops = fn::test_connector_close().operations;
     LET $search = array::find($ops, |$o| $o.id = "data_search");
     LET $events = array::find($ops, |$o| $o.id = "event_list");
-    LET $input = { query: { type: "match_all" }, limit: 50 };
-    LET $second = fn::connect_declared_request($search, { input: $input, page: { cursor: "suite" }, config: {}, account: {}, language: "fr" });
+    LET $asked = { query: { type: "match_all" }, limit: 50 };
+    LET $second = fn::connect_declared_request($search, { input: $asked, page: { cursor: "suite" }, config: {}, account: {}, language: "fr" });
     RETURN $second.body.json == { "_limit": 50, cursor: "suite", query: { type: "match_all" } }
-        AND (fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { data: [], cursor: "suite" } }, input: $input, language: "fr" })).data.next == { cursor: "suite" }
-        AND (fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { data: [], cursor: NULL } }, input: $input, language: "fr" })).data.next = NONE
+        AND (fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { data: [], cursor: "suite" } }, input: $asked, language: "fr" })).data.next == { cursor: "suite" }
+        AND (fn::connect_declared_response($search, { response: { status: 200, headers: {}, body: { data: [], cursor: NULL } }, input: $asked, language: "fr" })).data.next = NONE
         AND (fn::connect_declared_response($events, { response: { status: 200, headers: {}, body: { data: [], cursor_next: "suite" } }, input: {}, language: "fr" })).data.next == { "_cursor": "suite" };
 };
 

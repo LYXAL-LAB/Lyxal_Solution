@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Aircall Public API (description minimale), version `1` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:f9d4ec65bbe68efc4ffc302413a341194083cea0e646939b41b087c429d99fff`
+* Empreinte de la spécification : `sha256:6d344c43004fd66d25a078a41c3f6c9c6cc956485935838513ac420041e0eb0b`
 * Source : https://developers.aircall.io/api-references/ (documentation publique lue le 2026-12-26 : description écrite d'après elle)
 * Licence de la spécification : description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate
 * Version du connecteur : `0.1.0`

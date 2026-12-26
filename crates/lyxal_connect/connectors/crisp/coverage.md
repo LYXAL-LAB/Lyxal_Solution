@@ -4,7 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Crisp REST API (description minimale), version `1` (OpenAPI 3.0.3)
-* Empreinte de la spécification : `sha256:e668927a4ebbb576d4487d99c9fa54f6bd04b3de6e8988afb84bd04a2ef0ecc3`
+* Empreinte de la spécification : `sha256:965d55b5a41c85fd5b56d1a347b4552407af83d78e1639c515355513acab03c6`
 * Source : https://docs.crisp.chat/references/rest-api/v1/ (documentation publique lue le 2026-12-26 : description écrite d'après elle)
 * Licence de la spécification : description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate
 * Version du connecteur : `0.1.0`
