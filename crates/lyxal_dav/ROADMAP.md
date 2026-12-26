@@ -1,6 +1,6 @@
 # Feuille de route — `lyxal_dav`
 
-Évolutions à venir du crate (à créer). Son objet est décrit par le [`README.md`](README.md), la
+Évolutions à venir du crate. Son objet et son état sont décrits par le [`README.md`](README.md), la
 provenance de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
 `implementation_plan.md` à la racine du dépôt ; chaque lot a son propre plan, validé par le CTO
 avant toute ligne de code (`.agents/AGENTS.md` §3).
@@ -9,8 +9,8 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 14 — Formats agenda et contact | Création du crate (`Cargo.toml` sous `AGPL-3.0-only`, exception nommée dans `deny.toml`) ; iCalendar, vCard, récurrences bornées, fuseaux | Stalwart `calcard` | lot 0 |
-| 15 — Socle WebDAV | XML, propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1, 3, 14 |
+| 14e — Conformité | Corpus et oracle, fuzzing long, mesures | CalDAVTester, sabre/vobject | — |
+| 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1, 3, 14 |
 | 16 — CalDAV | Rapports CalDAV, propriétés Apple, restitution à l'octet près | Stalwart `dav/calendar` | lot 15 |
 | 17 — Tâches, partage, disponibilités | Droits complets, délégation, `free-busy-query` | idem ; RustiCal | lot 16 |
 | 19 — CardDAV | Rapports CardDAV | Stalwart `dav/card` ; RustiCal `carddav` | lot 15 |
@@ -26,7 +26,7 @@ qui concernent le courrier.
 
 ## Après le programme
 
-Stockage de fichiers WebDAV (Stalwart `dav/file`), sur `lyxal_storage` ; WebDAV-Push
+Calendriers non grégoriens (`RSCALE`, RFC 7529), si un besoin réel apparaît. Stockage de fichiers WebDAV (Stalwart `dav/file`), sur `lyxal_storage` ; WebDAV-Push
 (brouillon) ; service de fuseaux RFC 7808.
 
 ## Essais réels à faire

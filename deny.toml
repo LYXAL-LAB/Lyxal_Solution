@@ -81,15 +81,15 @@ exceptions = [
     { allow = ["MPL-2.0"], crate = "dtoa-short" },
 
     # --- Programme courrier, agendas et contacts (décisions F4 et P2) ---
-    # Les six éléments ci-dessous déclareront `license = "AGPL-3.0-only"` dans leur propre
-    # `Cargo.toml` : ils seront dérivés de code AGPL (Stalwart, RustiCal). Ils n'existent pas
-    # encore comme paquets Cargo (dossiers sans `Cargo.toml` au lot 0) : chaque exception est
+    # Les six éléments ci-dessous déclarent ou déclareront `license = "AGPL-3.0-only"` dans leur propre
+    # `Cargo.toml` : ils sont dérivés de code AGPL (Stalwart, RustiCal). Ceux en commentaire
+    # n'existent pas encore comme paquets Cargo (dossiers sans `Cargo.toml`) : chaque exception est
     # décommentée par le lot qui crée le paquet, pas avant (cargo-deny signale une exception
     # sans paquet). Aucun autre paquet du workspace ne doit recevoir cette exception :
     # `lyxal-server` et les crates existants ne lient aucun crate AGPL (décision P3).
     { allow = ["AGPL-3.0-only"], crate = "lyxal_mail_proto" },     # lot 4
     { allow = ["AGPL-3.0-only"], crate = "lyxal_mail" },           # lot 3 (squelette), lot 4
-    # { allow = ["AGPL-3.0-only"], crate = "lyxal_dav" },          # lot 14
+    { allow = ["AGPL-3.0-only"], crate = "lyxal_dav" },            # lot 14
     # { allow = ["AGPL-3.0-only"], crate = "lyxal_calendar" },     # lot 16
     # { allow = ["AGPL-3.0-only"], crate = "lyxal_contacts" },     # lot 19
     { allow = ["AGPL-3.0-only"], crate = "lyxal-groupware" },      # lot 3 (hôte)
