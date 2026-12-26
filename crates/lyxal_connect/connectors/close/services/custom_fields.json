@@ -70,45 +70,6 @@
       }
     },
     {
-      "id": "custom_field_activity_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un champ personnalisé des activités",
-        "en": "Create a new Activity Custom Field"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_field",
-          "activity"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_field_activity_get",
       "effect": "read",
       "labels": {
@@ -153,58 +114,6 @@
         "trailing_slash": true,
         "query": {
           "_fields": "input.fields"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_activity_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un champ personnalisé des activités",
-        "en": "Update an Activity Custom Field"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field",
-          "activity",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -320,45 +229,6 @@
       }
     },
     {
-      "id": "custom_field_contact_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un champ personnalisé des contacts",
-        "en": "Create a new Contact Custom Field"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_field",
-          "contact"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_field_contact_get",
       "effect": "read",
       "labels": {
@@ -403,58 +273,6 @@
         "trailing_slash": true,
         "query": {
           "_fields": "input.fields"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_contact_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un champ personnalisé des contacts",
-        "en": "Update a Contact Custom Field"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field",
-          "contact",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -525,45 +343,6 @@
       }
     },
     {
-      "id": "custom_field_custom_object_type_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un champ des objets personnalisés",
-        "en": "Create a new Custom Object Custom Field"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_field",
-          "custom_object_type"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_field_custom_object_type_get",
       "effect": "read",
       "labels": {
@@ -595,58 +374,6 @@
           "input.id"
         ],
         "trailing_slash": true
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_custom_object_type_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un champ des objets personnalisés",
-        "en": "Update a Custom Object Custom Field"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field",
-          "custom_object_type",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",
@@ -761,45 +488,6 @@
       }
     },
     {
-      "id": "custom_field_lead_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un champ personnalisé des pistes",
-        "en": "Create a new Lead Custom Field"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_field",
-          "lead"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_field_lead_get",
       "effect": "read",
       "labels": {
@@ -844,58 +532,6 @@
         "trailing_slash": true,
         "query": {
           "_fields": "input.fields"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_lead_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un champ personnalisé des pistes",
-        "en": "Update a Lead Custom Field"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field",
-          "lead",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -1011,45 +647,6 @@
       }
     },
     {
-      "id": "custom_field_opportunity_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un champ personnalisé des affaires",
-        "en": "Create a new Opportunity Custom Field"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_field",
-          "opportunity"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_field_opportunity_get",
       "effect": "read",
       "labels": {
@@ -1094,58 +691,6 @@
         "trailing_slash": true,
         "query": {
           "_fields": "input.fields"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_opportunity_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un champ personnalisé des affaires",
-        "en": "Update an Opportunity Custom Field"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field",
-          "opportunity",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -1231,45 +776,6 @@
       }
     },
     {
-      "id": "custom_field_shared_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un champ personnalisé partagé",
-        "en": "Create a new Shared Custom Field"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_field",
-          "shared"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_field_shared_get",
       "effect": "read",
       "labels": {
@@ -1322,58 +828,6 @@
       }
     },
     {
-      "id": "custom_field_shared_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un champ personnalisé partagé",
-        "en": "Update a Shared Custom Field"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field",
-          "shared",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_field_shared_delete",
       "effect": "write",
       "labels": {
@@ -1405,59 +859,6 @@
           "input.id"
         ],
         "trailing_slash": true
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_shared_association_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Relier un champ partagé à un type d'objet",
-        "en": "Associate a Shared Custom Field with an object type"
-      },
-      "input": {
-        "fields": {
-          "scf_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_field",
-          "shared",
-          "input.scf_id",
-          "association"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",
@@ -1510,72 +911,6 @@
           "input.object_type"
         ],
         "trailing_slash": true
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_shared_association_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier le lien d'un champ partagé avec un type d'objet",
-        "en": "Update an existing Shared Custom Field Association"
-      },
-      "input": {
-        "fields": {
-          "scf_id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "object_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field",
-          "shared",
-          "input.scf_id",
-          "association",
-          "input.object_type"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",
@@ -1665,57 +1000,6 @@
           "input.object_type"
         ],
         "trailing_slash": true
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "custom_field_schema_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier l'ordre des champs d'un type d'objet",
-        "en": "Update a custom field schema"
-      },
-      "input": {
-        "fields": {
-          "object_type": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_field_schema",
-          "input.object_type"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",

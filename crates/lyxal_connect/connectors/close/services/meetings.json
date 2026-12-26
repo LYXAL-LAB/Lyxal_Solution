@@ -1570,83 +1570,6 @@
       }
     },
     {
-      "id": "scheduling_link_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un lien de prise de rendez-vous",
-        "en": "Create a User Scheduling Link"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "scheduling_link"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "scheduling_link_integration_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer ou modifier un lien de rendez-vous d'une intégration",
-        "en": "Create or update a Scheduling Link via OAuth"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "scheduling_link",
-          "integration"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "scheduling_link_integration_delete",
       "effect": "write",
       "labels": {
@@ -1722,57 +1645,6 @@
       }
     },
     {
-      "id": "scheduling_link_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un lien de prise de rendez-vous",
-        "en": "Update a User Scheduling Link"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "scheduling_link",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "scheduling_link_delete",
       "effect": "write",
       "labels": {
@@ -1833,44 +1705,6 @@
       }
     },
     {
-      "id": "shared_scheduling_link_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un lien de rendez-vous partagé",
-        "en": "Create a Shared Scheduling Link"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "shared_scheduling_link"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "shared_scheduling_link_get",
       "effect": "read",
       "labels": {
@@ -1908,57 +1742,6 @@
       }
     },
     {
-      "id": "shared_scheduling_link_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un lien de rendez-vous partagé",
-        "en": "Update a Shared Scheduling Link"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "shared_scheduling_link",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "shared_scheduling_link_delete",
       "effect": "write",
       "labels": {
@@ -1989,83 +1772,6 @@
           "input.id"
         ],
         "trailing_slash": true
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "shared_scheduling_link_association_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Associer un lien de rendez-vous partagé",
-        "en": "Map a Shared Scheduling Link"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "shared_scheduling_link_association"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "shared_scheduling_link_association_delete",
-      "effect": "write",
-      "labels": {
-        "fr": "Dissocier un lien de rendez-vous partagé",
-        "en": "Unmap a Shared Scheduling Link"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "shared_scheduling_link_association",
-          "unmap"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",

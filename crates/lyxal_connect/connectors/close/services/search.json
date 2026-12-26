@@ -306,44 +306,6 @@
       }
     },
     {
-      "id": "saved_search_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une vue enregistrée",
-        "en": "Create a Smart View"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "saved_search"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "saved_search_get",
       "effect": "read",
       "labels": {
@@ -374,57 +336,6 @@
           "input.id"
         ],
         "trailing_slash": true
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "saved_search_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier une vue enregistrée",
-        "en": "Update a Smart View"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "saved_search",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",

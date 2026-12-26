@@ -73,45 +73,6 @@
       }
     },
     {
-      "id": "bulk_action_delete_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une suppression groupée",
-        "en": "Initiate a new bulk delete"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "bulk_action",
-          "delete"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "bulk_action_delete_get",
       "effect": "read",
       "labels": {
@@ -229,45 +190,6 @@
       "output": {
         "pointer": "/data",
         "key": "edit"
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "bulk_action_edit_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une modification groupée",
-        "en": "Initiate a new bulk edit"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "bulk_action",
-          "edit"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",
@@ -412,45 +334,6 @@
       }
     },
     {
-      "id": "bulk_action_email_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un envoi groupé de courriels",
-        "en": "Initiate a new bulk email"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "bulk_action",
-          "email"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "bulk_action_email_get",
       "effect": "read",
       "labels": {
@@ -568,45 +451,6 @@
       "output": {
         "pointer": "/data",
         "key": "sequence_subscription"
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "bulk_action_sequence_subscription_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une inscription groupée à une séquence",
-        "en": "Initiate a new bulk sequence subscription"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "bulk_action",
-          "sequence_subscription"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",

@@ -85,61 +85,6 @@
       }
     },
     {
-      "id": "contact_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un contact",
-        "en": "Create a new contact"
-      },
-      "input": {
-        "fields": {
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "contact"
-        ],
-        "trailing_slash": true,
-        "query": {
-          "_fields": "input.fields"
-        },
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "contact_get",
       "effect": "read",
       "labels": {
@@ -184,6 +129,88 @@
         "query": {
           "_fields": "input.fields"
         }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact",
+        "en": "Delete a contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contact",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact",
+        "en": "Create a new contact"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
       },
       "errors": {
         "style": "json_pointer",
@@ -239,56 +266,8 @@
         },
         "unknown_keys": "reject"
       },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "contact",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "query": {
-          "_fields": "input.fields"
-        },
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "contact_delete",
-      "effect": "write",
-      "labels": {
-        "fr": "Supprimer un contact",
-        "en": "Delete a contact"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "DELETE",
-        "path": [
-          "contact",
-          "input.id"
-        ],
-        "trailing_slash": true
+      "functions": {
+        "request": true
       },
       "errors": {
         "style": "json_pointer",

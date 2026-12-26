@@ -490,67 +490,6 @@
       }
     },
     {
-      "id": "opportunity_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une affaire",
-        "en": "Create an opportunity"
-      },
-      "input": {
-        "fields": {
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "opportunity"
-        ],
-        "trailing_slash": true,
-        "query": {
-          "_fields": "input.fields"
-        },
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "output": {
-        "redact": [
-          "/**/attachments/*/url",
-          "thumbnail_url"
-        ]
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "opportunity_get",
       "effect": "read",
       "labels": {
@@ -595,6 +534,94 @@
         "query": {
           "_fields": "input.fields"
         }
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/url",
+          "thumbnail_url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "opportunity_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une affaire",
+        "en": "Delete an opportunity"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "opportunity",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "opportunity_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une affaire",
+        "en": "Create an opportunity"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
       },
       "output": {
         "redact": [
@@ -656,62 +683,14 @@
         },
         "unknown_keys": "reject"
       },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "opportunity",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "query": {
-          "_fields": "input.fields"
-        },
-        "body": {
-          "json": "input.body"
-        }
+      "functions": {
+        "request": true
       },
       "output": {
         "redact": [
           "/**/attachments/*/url",
           "thumbnail_url"
         ]
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "opportunity_delete",
-      "effect": "write",
-      "labels": {
-        "fr": "Supprimer une affaire",
-        "en": "Delete an opportunity"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "DELETE",
-        "path": [
-          "opportunity",
-          "input.id"
-        ],
-        "trailing_slash": true
       },
       "errors": {
         "style": "json_pointer",

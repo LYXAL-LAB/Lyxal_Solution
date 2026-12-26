@@ -1108,48 +1108,6 @@
       }
     },
     {
-      "id": "activity_custom_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une activité personnalisée",
-        "en": "Create a new Custom Activity instance"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "activity",
-          "custom"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "activity_custom_get",
       "effect": "read",
       "labels": {
@@ -1194,61 +1152,6 @@
         "trailing_slash": true,
         "query": {
           "_fields": "input.fields"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "activity_custom_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier une activité personnalisée",
-        "en": "Updating a Custom Activity instance"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "is_object"
-              },
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "activity",
-          "custom",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -2882,46 +2785,6 @@
       }
     },
     {
-      "id": "activity_status_change_lead_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un changement de statut d'une piste",
-        "en": "Create a new LeadStatusChange activity"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "activity",
-          "status_change",
-          "lead"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "activity_status_change_lead_get",
       "effect": "read",
       "labels": {
@@ -3340,46 +3203,6 @@
       "output": {
         "pointer": "/data",
         "key": "opportunity"
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "activity_status_change_opportunity_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un changement de statut d'une affaire",
-        "en": "Create a new OpportunityStatusChange activity"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "activity",
-          "status_change",
-          "opportunity"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
       },
       "errors": {
         "style": "json_pointer",
@@ -3911,44 +3734,6 @@
       }
     },
     {
-      "id": "custom_activity_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un type d'activité personnalisée",
-        "en": "Create new Custom Activity Type"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "custom_activity"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_activity_get",
       "effect": "read",
       "labels": {
@@ -3986,57 +3771,6 @@
       }
     },
     {
-      "id": "custom_activity_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un type d'activité personnalisée",
-        "en": "Update existing Custom Activity Type"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "custom_activity",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "custom_activity_delete",
       "effect": "write",
       "labels": {
@@ -4067,6 +3801,86 @@
           "input.id"
         ],
         "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "activity_custom_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une activité personnalisée",
+        "en": "Create a new Custom Activity instance"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "activity_custom_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une activité personnalisée",
+        "en": "Updating a Custom Activity instance"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
       },
       "errors": {
         "style": "json_pointer",

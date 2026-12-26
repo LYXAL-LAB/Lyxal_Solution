@@ -1927,58 +1927,6 @@
       }
     },
     {
-      "id": "email_template_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer un modèle de courriel",
-        "en": "Create an email template"
-      },
-      "input": {
-        "fields": {
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "email_template"
-        ],
-        "trailing_slash": true,
-        "query": {
-          "_fields": "input.fields"
-        },
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "email_template_get",
       "effect": "read",
       "labels": {
@@ -2030,71 +1978,6 @@
         "query": {
           "_fields": "input.fields",
           "include_embedded": "input.include_embedded"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "email_template_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier un modèle de courriel",
-        "en": "Update an email template"
-      },
-      "input": {
-        "fields": {
-          "id": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ],
-            "required": true
-          },
-          "fields": {
-            "pipeline": [
-              {
-                "rule": "required_string",
-                "options": {
-                  "min_length": 1,
-                  "max_length": 4096
-                }
-              }
-            ]
-          },
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "PUT",
-        "path": [
-          "email_template",
-          "input.id"
-        ],
-        "trailing_slash": true,
-        "query": {
-          "_fields": "input.fields"
-        },
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
@@ -2440,44 +2323,6 @@
       }
     },
     {
-      "id": "send_as_create",
-      "effect": "write",
-      "labels": {
-        "fr": "Créer une autorisation d'envoi au nom d'un autre",
-        "en": "Create a Send As Association"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "send_as"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
       "id": "send_as_user_delete",
       "effect": "write",
       "labels": {
@@ -2520,45 +2365,6 @@
         "query": {
           "allowed_user_id": "input.allowed_user_id",
           "allowing_user_id": "input.allowing_user_id"
-        }
-      },
-      "errors": {
-        "style": "json_pointer",
-        "code": "/error_code"
-      }
-    },
-    {
-      "id": "send_as_bulk_update",
-      "effect": "write",
-      "labels": {
-        "fr": "Modifier plusieurs autorisations d'envoi",
-        "en": "Edit Send As Associations in bulk"
-      },
-      "input": {
-        "fields": {
-          "body": {
-            "pipeline": [
-              {
-                "rule": "max_serialized_length",
-                "options": {
-                  "max_length": 65536
-                }
-              }
-            ],
-            "required": true
-          }
-        },
-        "unknown_keys": "reject"
-      },
-      "http": {
-        "method": "POST",
-        "path": [
-          "send_as",
-          "bulk"
-        ],
-        "trailing_slash": true,
-        "body": {
-          "json": "input.body"
         }
       },
       "errors": {
