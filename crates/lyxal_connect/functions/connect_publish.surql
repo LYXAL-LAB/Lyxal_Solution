@@ -484,7 +484,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
     };
     -- Chaque opération déclarée a été enregistrée dans la même transaction
     LET $declared = array::sort($p.operations.id);
-    LET $registered = array::sort((SELECT VALUE operation FROM connect_operation WHERE connector = $p.connector AND version = $p.version AND installed_at IS NOT NONE));
+    LET $connector = $p.connector;
+    LET $version = $p.version;
+    LET $registered = array::sort((SELECT VALUE operation FROM connect_operation:[$connector, $version, NONE]..[$connector, $version, ..] WHERE installed_at IS NOT NONE));
     IF $registered != $declared {
         RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, version: $p.version, fields: { operations: ["CONNECT_OPERATION_NOT_FOUND"] } });
     };

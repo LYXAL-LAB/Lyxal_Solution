@@ -80,6 +80,7 @@ DEFINE FIELD OVERWRITE input ON TABLE connect_operation TYPE option<object> FLEX
 DEFINE FIELD OVERWRITE declaration ON TABLE connect_operation TYPE option<object> FLEXIBLE COMMENT "Déclaration (http, pagination, output, errors, functions, scopes_any, idempotency_header, max_pages), écrite à l'installation de la version ; NONE tant qu'elle n'est pas installée";
 DEFINE FIELD OVERWRITE installed_at ON TABLE connect_operation TYPE option<datetime> COMMENT "Installation de la version";
 
-DEFINE INDEX OVERWRITE connect_operation_listed ON TABLE connect_operation FIELDS connector, major, listed;
-DEFINE INDEX OVERWRITE connect_operation_version ON TABLE connect_operation FIELDS connector, version;
+-- Pas d'index sur (connector, version) : l'identifiant [connector, version, operation] se lit par
+-- plage, et un index composé alourdit l'enregistrement en masse (2 600 lignes, 3.3.4 : 2,6 s avec
+-- les deux index, 1,9 s sans)
 DEFINE INDEX OVERWRITE connect_operation_search ON TABLE connect_operation FIELDS search FULLTEXT ANALYZER connect_search BM25;
