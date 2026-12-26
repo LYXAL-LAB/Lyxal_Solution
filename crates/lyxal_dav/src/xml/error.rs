@@ -44,7 +44,7 @@ pub enum XmlLimit {
     Depth,
     /// Nombre d'éléments.
     Elements,
-    /// Attributs d'un élément.
+    /// Attributs d'un élément, ou de tout le document.
     Attributes,
     /// Espaces de noms déclarés à la fois.
     Namespaces,

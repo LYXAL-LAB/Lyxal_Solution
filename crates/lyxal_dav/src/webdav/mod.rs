@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Grammaire de WebDAV : en-têtes, corps des requêtes et réponses `207` (RFC 4918, 3253, 3744, 5689,
+//! 6578, 8144, 9110 pour les `ETag`).
+//!
+//! Rien n'est exécuté ici : une requête devient un type, une réponse devient du texte.
+//!
+//! * [`DavHeaders::read`] : `Depth`, `Destination`, `Overwrite`, `If`, `If-Match`,
+//!   `If-None-Match`, `Prefer` et `Brief` d'une requête, en une fois ;
+//! * [`parse_propfind`], [`parse_proppatch`], [`parse_mkcol`], [`parse_report`] : corps des
+//!   requêtes. Éléments et attributs inconnus ignorés, ordre libre (RFC 4918 §17) ; élément
+//!   obligatoire absent, répété ou en trop : refus ;
+//! * [`Multistatus`] : réponse `207` écrite au fur et à mesure, retirée par morceaux ;
+//! * [`ResourcePath`] : adresse décodée, comparée segment par segment.
+//!
+//! Les filtres de CalDAV et de CardDAV arrivent avec leurs lots (16 et 19).
+
+mod condition;
+mod error;
+mod etag;
+mod grammar;
+mod headers;
+mod path;
+mod report;
+mod request;
+mod response;
+
+pub use condition::{IfHeader, IfState};
+pub use error::{DavHeader, DavLimit, DavRequestError};
+pub use etag::{ETag, ETagCondition, ETagOutcome};
+pub use grammar::{DavLimits, RequestedProperty};
+pub use headers::{DavHeaders, Depth, Prefer, ReturnPreference};
+pub use path::{PathError, ResourcePath};
+pub use report::{
+    parse_report, ExpandedProperty, Multiget, PrincipalMatch, PrincipalSearch, PropertySearch,
+    Report, SyncCollection, SyncLevel,
+};
+pub use request::{parse_mkcol, parse_propfind, parse_proppatch, PropertyChange, PropertyQuery};
+pub use response::{
+    property_statuses, DavCondition, DavStatus, Multistatus, PropertyStatuses, ResponseWriter,
+};

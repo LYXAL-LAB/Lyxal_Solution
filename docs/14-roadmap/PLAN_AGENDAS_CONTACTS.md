@@ -1,6 +1,8 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lot 14 réalisé, le reste à venir. Les décisions
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lot 14 et sous-lot 15a
+réalisés, le reste à venir ; plan détaillé du lot 15 et écarts à valider (HF) :
+[`crates/lyxal_dav/implementation_plan.md`](../../crates/lyxal_dav/implementation_plan.md). Les décisions
 AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
 son propre plan détaillé, validé avant son code. Ce que le lot 14 donne aux suivants est dans
 [`crates/lyxal_dav/README.md`](../../crates/lyxal_dav/README.md) (« Pour les lots 15 à 19 »).
@@ -58,7 +60,7 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **14c** | vCard 2.1, 3.0 et 4.0 lus ; 3.0 et 4.0 écrits ; projections d'un contact | 14a | M |
 | **14d** | XML borné : lecteur, écrivain, noms, valeurs inconnues conservées | — | S |
 | **14e** | conformité (corpus, cas de sabre/vobject), fuzzing, mesures, documents ; reste : exports réels (P11, lot 22) | 14a à 14d | S |
-| **15a** | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
+| **15a** (réalisé) | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
 | **15b** | hôte : écoute HTTPS `[dav]`, authentification Basic, cache de session, `/.well-known`, `OPTIONS`, principals, limites | 15a | L |
 | **15c** | moteur commun : trait `DavStore`, propriétés, droits rendus, synchronisation, lecture groupée ; magasin d'essai en mémoire | 15a | M |
 | **15d** | enregistrements SRV et TXT par `lyxal_infra` ; profil Apple ; essais litmus applicables | 15b, 15c | S |
