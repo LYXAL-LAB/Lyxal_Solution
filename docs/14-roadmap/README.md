@@ -12,7 +12,7 @@ Ce dossier regroupe les feuilles de route stratégiques et d'intégration transv
    - [`PLAN_AGENDAS_CONTACTS.md`](./PLAN_AGENDAS_CONTACTS.md) — Plan d'ensemble des lots 14 à 19 (agendas et contacts, CalDAV et CardDAV), à valider par le CTO.
    - [`crates/lyxal_mail_proto/ROADMAP.md`](../../crates/lyxal_mail_proto/ROADMAP.md) — Syntaxes du courrier (créé au lot 4 : lecture MIME) : lots du programme, essais réels.
    - [`crates/lyxal_mail/ROADMAP.md`](../../crates/lyxal_mail/ROADMAP.md) — Serveur de courrier (à créer) : lots du programme, chiffrement des boîtes (niveaux A, B, C), webmail et alias à venir, essais réels.
-   - [`crates/lyxal_dav/ROADMAP.md`](../../crates/lyxal_dav/ROADMAP.md) — Formats des agendas et des contacts, puis socle WebDAV (sous-lots 14a et 14b réalisés : iCalendar, fuseaux et récurrences) : lots du programme, essais réels.
+   - [`crates/lyxal_dav/ROADMAP.md`](../../crates/lyxal_dav/ROADMAP.md) — Formats des agendas et des contacts, puis socle WebDAV (sous-lots 14a à 14c réalisés : iCalendar, fuseaux, récurrences et vCard) : lots du programme, essais réels.
    - [`crates/lyxal_calendar/ROADMAP.md`](../../crates/lyxal_calendar/ROADMAP.md) — Agendas et CalDAV (à créer) : lots du programme, essais réels.
    - [`crates/lyxal_contacts/ROADMAP.md`](../../crates/lyxal_contacts/ROADMAP.md) — Contacts et CardDAV (à créer) : lots du programme, essais réels.
    - [`crates/lyxal_core/ROADMAP.md`](../../crates/lyxal_core/ROADMAP.md) — Bibliothèque standard SurrealQL (aucune étape prévue).

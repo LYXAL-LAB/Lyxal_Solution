@@ -16,7 +16,7 @@ validation du CTO (décision P14).
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `stalwart` | Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/dav-proto`, `crates/dav/src/common`, `crates/dav/src/principal`, `crates/calcard` |
 | `rustical` | RustiCal 0.19.1 | <https://github.com/lennart-k/rustical> | `0698bb6b89b51207652eb60973a86364c3446ecb` | `AGPL-3.0-or-later` | Complément : `crates/dav`, `crates/xml` |
-| `caldavtester` | CalDAVTester | <https://github.com/apple/ccs-caldavtester> | `bed21e5924275552c1561febc8203a9f194cf737` | Apache-2.0 | Corpus d'essai lu à la demande par `tests/ical_corpus.rs`, jamais versé (décision FA13) |
+| `caldavtester` | CalDAVTester | <https://github.com/apple/ccs-caldavtester> | `bed21e5924275552c1561febc8203a9f194cf737` | Apache-2.0 | Corpus d'essai lu à la demande par `tests/ical_corpus.rs` et `tests/vcard_corpus.rs`, jamais versé (décision FA13) |
 | `sabre_dav` | sabre/dav | <https://github.com/sabre-io/dav> | `be1d58d6bce7ca33313b02909f9088c93c35db02` | BSD-3-Clause | Complément : `lib/DAV`, `lib/DAVACL` (modèle et tests) |
 
 ## 2. Code propriétaire de Stalwart : jamais utilisé (décisions F5 et C3)
@@ -66,13 +66,21 @@ Fichiers absents de ce tableau : écrits pour Lyxal. Chaque lot ajoute ses ligne
 | `src/tz/names.rs` | Stalwart, données d'Unicode (CLDR `windowsZones`) et numéros `CdoTimeZoneId` d'Exchange | `3adead9` | idem ; données CLDR sous `Unicode-3.0` (`LICENSES/Unicode-3.0.txt`) | `crates/calcard/src/common/timezone.rs` | porté : 303 noms et 75 numéros de fuseaux | 14b |
 | `src/tz/resolve.rs`, `src/tz/custom.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/timezone.rs`, `crates/calcard/src/icalendar/timezone.rs` | modèle : ordre des recherches d'un `TZID`, fuseau propre | 14b |
 | `src/recur/` | Stalwart | `3adead9` | idem | `crates/calcard/src/icalendar/dates.rs`, `crates/calcard/src/datecalc/` | modèle : maîtres, exceptions, `RANGE=THISANDFUTURE` ; le calcul des règles est écrit pour Lyxal | 14b |
+| `src/vcard/names.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/vcard/types.rs` | porté : noms des propriétés et types par défaut ; types de la 3.0 et noms d'Apple ajoutés | 14c |
+| `src/vcard/media.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/vcard/media_type.rs` | porté : noms courts des types de fichiers | 14c |
+| `src/vcard/parse.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/vcard/parser.rs` | modèle : paramètres sans nom, base64 et QUOTED-PRINTABLE sans repli | 14c |
+| `src/vcard/encoding.rs` | Stalwart | `3adead9` | idem | `crates/calcard/src/common/decode.rs` | modèle : jeu de caractères supposé | 14c |
+
+La conversion entre versions (`src/vcard/convert.rs`) est écrite d'après les RFC 6350 et 2426. Ses
+équivalences ont été comparées, à la lecture et sans copie, à `sabre/vobject` (`VCardConverter.php`,
+BSD-3-Clause), à Evolution (`e-vcard.c`, LGPL) et à ez-vcard.
 
 `src/civil.rs` suit les algorithmes de calendrier publiés par Howard Hinnant (domaine public), écrits
 ici en Rust. La base IANA vient de `jiff-tzdb` (domaine public). `python-dateutil` (BSD-3-Clause ou
 Apache-2.0) sert d'oracle hors du dépôt : aucun code n'en est repris.
 
-Les fichiers `tests/fixtures/ical/*.ics` sont écrits pour Lyxal : ils imitent la forme des
-fichiers d'Apple, d'Outlook, d'Exchange, de Google et d'Evolution, avec des noms fictifs
+Les fichiers `tests/fixtures/ical/*.ics` et `tests/fixtures/vcard/*.vcf` sont écrits pour Lyxal : ils imitent la forme des
+fichiers d'Apple, d'Android, d'Outlook, d'Exchange, de Google et d'Evolution, avec des noms fictifs
 (`example.org`).
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. Les

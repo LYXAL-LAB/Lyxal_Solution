@@ -1,7 +1,7 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
-**État : sous-lots 14a (texte et iCalendar) et 14b (fuseaux et récurrences) réalisés.** À venir :
-vCard (14c), XML (14d), conformité (14e), socle WebDAV (lot 15) — voir [`ROADMAP.md`](ROADMAP.md).
+**État : sous-lots 14a (texte et iCalendar), 14b (fuseaux et récurrences) et 14c (vCard)
+réalisés.** À venir : XML (14d), conformité (14e), socle WebDAV (lot 15) — voir [`ROADMAP.md`](ROADMAP.md).
 
 Crate **Rust pur, sans base de données, sans réseau, sans horloge et sans logique métier**. Il ne
 range rien et ne décide d'aucun droit : les données et les règles sont dans
@@ -17,6 +17,7 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `ical` | `parse_calendar` (dépôt : UTF-8 exigé) et `parse_calendar_import` (octets invalides remplacés et signalés) ; `Calendar::apply` (éditions, puis relecture) ; `check_resource` (RFC 4791 §4.1) ; `split_by_uid` (un objet par `UID`, avec ses fuseaux, écrit à la demande) ; `CalendarProjection` ; `write_calendar` pour les seuls textes créés par le serveur |
 | `tz` | `ZoneResolver` : fuseau que nomme un `TZID` — base IANA embarquée, noms dérivés, noms de Windows, puis `VTIMEZONE` du fichier (`CustomZone`), enfin fuseau de l'agenda, signalé. `time_zone_component` : `VTIMEZONE` d'un texte créé par le serveur |
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
+| `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
 | `Budget` | Travail et occurrences permis à **une requête**, partagés par tous ses objets |
 | `Limits` | Bornes appliquées pendant la lecture : `default()` pour un objet (1 Mio), `import()` pour un fichier d'import (32 Mio) |
 | `Diagnostic` | Anomalies acceptées : sorte et ligne, jamais le contenu |
@@ -38,6 +39,13 @@ let zones = ZoneResolver::for_calendar(&calendar, &Zone::iana("Europe/Paris").ok
 let mut budget = Budget::default(); // un par requête
 let found = expand(&calendar, &Window { start: Some(from), end: to }, &zones, &mut budget);
 if !found.complete { /* le dire à l'appelant : des occurrences manquent */ }
+```
+
+Exemple : la carte dans la version que demande le téléphone.
+
+```rust
+let card = &parse_vcards(stored, &Limits::default())?.value[0];
+let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 3.0
 ```
 
 ## Règles à connaître
@@ -62,6 +70,13 @@ if !found.complete { /* le dire à l'appelant : des occurrences manquent */ }
   reste donc juste quand la personne change de fuseau.
 * **Non pris en charge**, et signalé : les calendriers non grégoriens (`RSCALE=CHINESE`…), dont
   seule la première date est rendue ; les règles et les fuseaux propres hors des années 1900 à 2200.
+* **Une carte convertie n'est jamais rangée** : le texte reçu reste la référence. Ce qui n'a pas
+  d'équivalent dans l'autre version est copié tel quel ; seuls un guillemet et un saut de ligne dans
+  un *paramètre* se perdent vers la 3.0, qui ne sait pas les écrire. Une carte 2.1 ne se modifie
+  pas : elle se convertit d'abord.
+* Une photo est gardée en base64, ni décodée, ni contrôlée : son type est celui qu'elle annonce.
+* `MemberRef::Uid` est sans `urn:uuid:`, alors que `ContactProjection::uid` est tel qu'écrit :
+  l'appelant compare les deux sans ce préfixe.
 * `STATUS:CANCELLED` et `ACKNOWLEDGED` sont laissés à l'appelant. L'horloge n'est jamais lue.
 * Aucun `Debug` ni aucune erreur n'écrit un titre, un nom, une adresse ou un `UID`.
 * Les lectures de plus de 64 Kio s'exécutent hors de la boucle asynchrone.
@@ -74,10 +89,10 @@ if !found.complete { /* le dire à l'appelant : des occurrences manquent */ }
 | Essai | Commande |
 | :--- | :--- |
 | Normes, cas connus, bornes, propriétés tirées au sort | `cargo test -p lyxal_dav` |
-| Corpus CalDAVTester (hors dépôt) | `scripts/sources/fetch_sources.sh caldavtester`, puis `cargo test -p lyxal_dav --test ical_corpus -- --ignored --nocapture` |
+| Corpus CalDAVTester (hors dépôt) | `scripts/sources/fetch_sources.sh caldavtester`, puis `cargo test -p lyxal_dav --test ical_corpus --test vcard_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
-| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier |
+| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures -- --ignored --nocapture` |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier |
 
 Relevés du 25 décembre 2026 (sous-lot 14a) :
 
@@ -110,6 +125,17 @@ Relevés du 25 décembre 2026 (sous-lot 14b) :
   quotidienne de 30 ans en 14 à 23 µs (0,3 à 0,4 ms avec `COUNT`) ; 650 objets sur un mois en 3 ms ; un an
   avec un `VTIMEZONE` propre en 45 à 56 µs ; règle hostile arrêtée par le budget en 36 ms.
 
+Relevés du 26 décembre 2026 (sous-lot 14c) :
+
+* **Corpus** : 162 fichiers, 171 cartes lues et converties dans les deux versions, avec la même
+  projection ; 1 fichier refusé à raison (`END` d'un autre nom).
+* **Propriétés** : 512 cartes tirées au sort par essai ; un aller et retour ne perd rien, une carte
+  quelconque se convertit en une carte lisible.
+* **Fuzzing** : `vcard_parse` et `vcard_convert`, cent secondes chacune, aucun défaut.
+* **Mesures** (machine partagée, 95ᵉ centile) : carte de 1 Kio lue et projetée en 29 µs, lue et
+  convertie en 35 µs ; avec une photo de 500 Kio, 2,3 et 3,2 ms ; import de 10 000 cartes (9,2 Mio)
+  lu en 0,22 s ; pires cartes de 5 000 lignes, 3 ms au plus.
+
 ## Licence
 
 Le crate déclare `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et
@@ -136,8 +162,8 @@ Les lots 14 et 15 ne dépendent pas du courrier : le CTO peut les avancer après
 ## Dépendances
 
 Aucun crate Lyxal. Externes, toutes déjà dans l'arbre : `memchr`, `hashify`, `jiff` (avec sa
-base IANA embarquée), `thiserror` (et `proptest` pour les essais). `quick-xml` et `encoding_rs`
-arrivent avec les sous-lots qui s'en servent.
+base IANA embarquée), `encoding_rs`, `thiserror` (et `proptest` pour les essais). `quick-xml` arrive
+avec le sous-lot 14d.
 
 Consommateurs à venir : `lyxal_calendar`, `lyxal_contacts`, et `apps/lyxal-groupware` (hôte dédié,
 décision P3). Aucun crate existant ne dépend de ce crate, et `lyxal-server` ne le lie pas.

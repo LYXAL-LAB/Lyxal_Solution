@@ -1,8 +1,8 @@
 # Plan d'implémentation — lot 14 : formats agenda et contact (`lyxal_dav`)
 
 **État : validé** (`.agents/AGENTS.md` §3). Décisions FA1 à FA15 (§15) validées par le CTO le 2026-12-25 (délégation).
-**Sous-lots 14a et 14b réalisés** ; 14c à 14e à venir. Écarts et décisions hors plan : 14a au §17,
-validés ; 14b au §18, validés. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
+**Sous-lots 14a à 14c réalisés** ; 14d et 14e à venir. Écarts et décisions hors plan : 14a au §17,
+validés ; 14b au §18, validés ; 14c au §19, **à valider**. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4).
 
 Crate touché : `lyxal_dav` (créé au 14a, `AGPL-3.0-only`). Fichiers du dépôt touchés : `Cargo.toml`
 (membre), `deny.toml` (exception déjà préparée en commentaire), `scripts/sources/fetch_sources.sh`
@@ -210,7 +210,7 @@ pub enum DiagnosticKind {
     InvalidLine, BareLineFeed, ControlCharacter, InvalidUtf8Replaced, TrailingSpaceInTzid,
     UnknownTimeZone, CustomTimeZone, TimeZoneMismatch, InvalidDateValue, EndBeforeStart,
     StartOutsideRule, MultipleRules, ExRulePresent, UnsupportedScale, OrphanOverride,
-    MethodPresent, DuplicateSingleProperty, LegacyVcard, YearlessDateConverted,
+    MethodPresent, DuplicateSingleProperty, LegacyVcard,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -790,3 +790,31 @@ d'unités : une requête hostile l'épuise en 36 ms, tout le corpus y tient sans
 
 **Laissé à 14e** : essais transposés de `sabre-io/vobject`, une heure de fuzzing par cible, exports
 réels (P11).
+
+## 19. Sous-lot 14c : décisions hors plan, à valider
+
+| N° | Point | Choix fait |
+| :- | :--- | :--- |
+| **HC1** | Contrat du §7 | `render` rend un texte (`Cow<str>`, emprunté quand rien n'est converti) ; `emails` porte des `Address`, comme `organizer` d'un agenda ; `Address` est à la racine du crate. Ajoutés : `parse_vcards_import`, `Vcard::apply`, `Entry::to_line`, `write_vcard`, `Vcard::label` |
+| **HC2** | Diagnostics | ajoutés : `UnknownVersion`, `MissingDisplayName`, `GuessedCharset`, `CharsetConverted` ; `YearlessDateConverted` retiré : la conversion ne perd rien |
+| **HC3** | `VERSION` absente ou inconnue | lue comme une 3.0, signalée ; demandée en 3.0, elle est rendue telle que reçue, donc sans `VERSION` |
+| **HC4** | Fichier de plusieurs cartes | chaque carte a son texte, de `BEGIN` à `END` ; ce qui est entre deux cartes est signalé et n'appartient à aucune. Une carte seule garde tout le texte |
+| **HC5** | Accent circonflexe (RFC 6868) | décodé et écrit en 4.0 seulement : la norme ne complète que la RFC 6350. En 3.0, un guillemet devient une apostrophe et un saut de ligne une espace dans un **paramètre** : seule perte connue d'une conversion |
+| **HC6** | QUOTED-PRINTABLE sans `CHARSET` | UTF-8 si les octets en sont, sinon Windows-1252, comme Stalwart ; signalé. Les fichiers en UTF-16 ne sont pas lus |
+| **HC7** | Coupures de la 2.1 | base64 sans repli accepté jusqu'à une ligne vide ou une autre propriété ; `=` final suivi d'une ligne avec ou sans repli |
+| **HC8** | `AGENT` de la 2.1 | la carte imbriquée est gardée en texte ; ni lue, ni comptée comme un contact |
+| **HC9** | Édition | refusée (`Unwritable`) pour une 2.1 ou une carte aux valeurs non repliées : elle se convertit d'abord |
+| **HC10** | `FN` ou `N` absent d'une carte convertie | `FN` ajouté depuis le nom de la projection s'il n'est pas vide ; `N:;;;;` ajouté en 3.0, qui l'exige |
+| **HC11** | `KIND` | `org` ↔ `X-ABShowAs:COMPANY` (comme sabre) ; les autres sortes ↔ `X-ADDRESSBOOKSERVER-KIND`. Si la carte a déjà les deux formes, aucune n'est touchée |
+| **HC12** | `ANNIVERSARY` | en 3.0 : `X-ANNIVERSARY` et `X-ABDATE` avec son libellé, comme sabre. Au retour, une seule ; une seconde date différente reste telle quelle |
+| **HC13** | `RELATED` | en texte seulement, et pour quatre relations (époux, enfant, parent, ami) ↔ `X-ABRELATEDNAMES` avec libellé ; les autres libellés d'Apple restent des groupes |
+| **HC14** | `GENDER` ↔ `X-GENDER` | seulement si la valeur a la forme de la norme (`M`, `F`, `O`, `N`, `U` ou rien, puis un texte) |
+| **HC15** | `IMPP` | inchangé, contre le §7 : la RFC 4770 le définit pour la 3.0 |
+| **HC16** | `LABEL` de la 3.0 ↔ paramètre `LABEL` d'`ADR` | seulement si l'étiquette suit son adresse, avec le même groupe et les mêmes `TYPE` |
+| **HC17** | `NAME`, `MAILER`, `CLASS`, `AGENT`, `SORT-STRING`, `PREF` autre que 1, dates incomplètes en 3.0 | copiés tels quels, là où sabre les retire : la carte convertie n'est alors pas strictement conforme, mais rien n'est perdu |
+| **HC18** | Type des photos | liste réduite aux formats courants ; un type sans nom court s'écrit en entier (`TYPE=image/x-truc`), un type inconnu en `application/octet-stream` |
+| **HC19** | Nom affiché | `FN`, sinon civilité, prénom, autres prénoms, nom et suffixe de `N`, sinon organisation, adresse, numéro ; vide s'il n'y a rien |
+
+**Objectifs du §12 mesurés à 14c** : tenus (relevés au `README.md`).
+
+**Laissé à 14e** : exports réels (P11), et l'effet sur un téléphone des propriétés gardées par HC17.
