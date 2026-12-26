@@ -15,9 +15,11 @@
 //! * valeur dans le chemin : caractères non réservés (`[A-Za-z0-9._~-]`), 255 au plus, jamais
 //!   `.` ni `..` (un domaine de locataire Microsoft `contoso.onmicrosoft.com` y est permis) ;
 //! * étiquette à **choix fermé d'hôtes** (lot M4) : `{nom.texte}` occupe tout l'hôte
-//!   (`https://{region.api}/v1`) ; la personne ne choisit qu'une valeur courte (`eu`), les hôtes
-//!   complets de chaque valeur sont écrits dans le paquet et remis par SurrealQL ; les adresses
-//!   suivies par un appel restent alors sur l'hôte de la connexion ([`call_hosts`]) ;
+//!   (`https://{region.api}/v1`), ou tout ce qui suit des étiquettes ordinaires
+//!   (`https://{account}.{environment.domaine}`, Lucca) ; la personne ne choisit qu'une valeur
+//!   courte (`eu`), les hôtes complets de chaque valeur sont écrits dans le paquet et remis par
+//!   SurrealQL ; les adresses suivies par un appel restent alors sur l'hôte de la connexion
+//!   ([`call_hosts`]), adresse de base propre à une opération comprise ([`own_base`]) ;
 //! * étiquette sans valeur, ou valeur refusée : `CONNECT_ADDRESS_LABEL_INVALID` (le nom de
 //!   l'étiquette, jamais sa valeur) ; hôte obtenu hors des hôtes déclarés :
 //!   `CONNECT_DESTINATION_FORBIDDEN`.
@@ -40,7 +42,8 @@ pub enum Position {
     Host,
     /// Segment entier du chemin.
     Path,
-    /// Hôte entier, pris dans un choix fermé : nom du texte d'hôte (`api` de `{region.api}`).
+    /// Hôte (entier, ou après des étiquettes ordinaires) pris dans un choix fermé : nom du texte
+    /// d'hôte (`api` de `{region.api}`).
     Choice(String),
 }
 
@@ -58,19 +61,23 @@ pub fn template_labels(template: &str) -> Result<Vec<(String, Position)>, String
         return Err("étiquette hors de l'hôte et du chemin".into());
     }
     let mut found = Vec::new();
-    // Choix fermé d'hôtes : `{nom.texte}` occupe tout l'hôte
-    let (choice, authority) = match choice(authority) {
-        Some((name, text)) => (Some((name, Position::Choice(text))), ""),
-        None => (None, authority),
-    };
-    found.extend(choice);
-    let labels: Vec<&str> = authority.split('.').collect();
-    for (index, label) in labels.iter().enumerate() {
-        if let Some(name) = placeholder(label)? {
-            if index + 1 == labels.len() {
-                return Err("étiquette en fin d'hôte : un nom fixe doit la suivre".into());
-            }
+    if let Some((before, name, text)) = choice(authority) {
+        // Choix fermé d'hôtes : `{nom.texte}` termine l'hôte, après des étiquettes ordinaires
+        for label in before {
+            let name = placeholder(label)?
+                .ok_or("choix fermé d'hôtes : seules des étiquettes {nom} peuvent le précéder")?;
             found.push((name, Position::Host));
+        }
+        found.push((name, Position::Choice(text)));
+    } else {
+        let labels: Vec<&str> = authority.split('.').collect();
+        for (index, label) in labels.iter().enumerate() {
+            if let Some(name) = placeholder(label)? {
+                if index + 1 == labels.len() {
+                    return Err("étiquette en fin d'hôte : un nom fixe doit la suivre".into());
+                }
+                found.push((name, Position::Host));
+            }
         }
     }
     for segment in path.split('/') {
@@ -81,13 +88,60 @@ pub fn template_labels(template: &str) -> Result<Vec<(String, Position)>, String
     Ok(found)
 }
 
-/// Choix fermé d'hôtes `{nom.texte}` occupant tout l'hôte : nom de l'étiquette et du texte.
-fn choice(authority: &str) -> Option<(String, String)> {
-    let (name, text) = authority
-        .strip_prefix('{')?
-        .strip_suffix('}')?
-        .split_once('.')?;
-    (snake_case(name) && snake_case(text)).then(|| (name.to_string(), text.to_string()))
+/// Choix fermé d'hôtes `{nom.texte}` qui termine l'hôte : labels qui le précèdent, nom de
+/// l'étiquette et du texte.
+fn choice(authority: &str) -> Option<(Vec<&str>, String, String)> {
+    let (before, last) = authority.split_at(authority.rfind('{')?);
+    let (name, text) = last.strip_prefix('{')?.strip_suffix('}')?.split_once('.')?;
+    let before = match before {
+        "" => Vec::new(),
+        labels => labels.strip_suffix('.')?.split('.').collect(),
+    };
+    (snake_case(name) && snake_case(text)).then(|| (before, name.to_string(), text.to_string()))
+}
+
+/// Choix fermé d'hôtes (étiquette, texte) pris par le gabarit `template` ; `None` sans choix.
+pub fn chosen(template: &str) -> Option<(String, String)> {
+    template_labels(template)
+        .unwrap_or_default()
+        .into_iter()
+        .find_map(|(name, position)| match position {
+            Position::Choice(text) => Some((name, text)),
+            Position::Host | Position::Path => None,
+        })
+}
+
+/// Hôte en minuscules d'une adresse (vide si elle est illisible).
+pub fn host_of(url: &str) -> String {
+    lyxal_outbound::Url::parse(url)
+        .ok()
+        .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
+        .unwrap_or_default()
+}
+
+/// Adresse de base propre à une opération (`http.base_url` de sa déclaration) prise dans un choix
+/// fermé d'hôtes (`https://{environment.compte}/v1`) : remplacée dans `declaration` par l'adresse
+/// de la connexion, dont l'hôte est ajouté à `call` (hôtes permis à l'appel). Déclaration absente,
+/// sans adresse propre ou à adresse écrite : inchangée.
+pub fn own_base(
+    declaration: Option<&mut Value>,
+    values: &Map<String, Value>,
+    hosts: &HostList,
+    call: &mut HostList,
+) -> ConnectResult<()> {
+    let Some(base) = declaration.and_then(|d| d.pointer_mut("/http/base_url")) else {
+        return Ok(());
+    };
+    let Some(template) = base.as_str().filter(|url| url.contains('{')) else {
+        return Ok(());
+    };
+    let url = resolve(template, values, hosts)?;
+    let host = host_of(&url);
+    if !call.exact.contains(&host) {
+        call.exact.push(host);
+    }
+    *base = Value::String(url);
+    Ok(())
 }
 
 /// Nom d'une étiquette `{nom}` occupant tout `part` ; `None` sans accolade ; `Err` si une
@@ -191,19 +245,11 @@ pub fn resolve(
 /// (`hosts`), ou le seul hôte de cette adresse quand son gabarit prend un choix fermé d'hôtes
 /// (`{region.api}`) : une page suivante ne mène jamais le jeton d'une région vers une autre.
 pub fn call_hosts(template: &str, base_url: &str, hosts: &HostList) -> HostList {
-    let chosen = template_labels(template)
-        .unwrap_or_default()
-        .iter()
-        .any(|(_, position)| matches!(position, Position::Choice(_)));
-    if !chosen {
+    if chosen(template).is_none() {
         return hosts.clone();
     }
     HostList {
-        exact: lyxal_outbound::Url::parse(base_url)
-            .ok()
-            .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
-            .into_iter()
-            .collect(),
+        exact: vec![host_of(base_url)],
         suffixes: Vec::new(),
     }
 }
@@ -304,6 +350,8 @@ mod tests {
         for refused in [
             "https://{region.api}.exemple.test",
             "https://www.{region.api}",
+            "https://{compte}{region.api}",
+            "https://{autre.api}.{region.api}",
             "https://{region.}/v1",
             "https://{region.api.eu}",
             "https://x.test/{region.api}",
@@ -355,6 +403,26 @@ mod tests {
                 ADDRESS_LABEL_INVALID
             );
         }
+        // Choix fermé après une étiquette ordinaire (Lucca) : l'hôte de la connexion seul
+        let tail = "https://{account}.{environment.domaine}/api";
+        assert_eq!(
+            template_labels(tail).expect("forme"),
+            vec![
+                ("account".to_string(), Position::Host),
+                (
+                    "environment".to_string(),
+                    Position::Choice("domaine".to_string())
+                )
+            ]
+        );
+        let tenants = hosts(&[], &["exemple.net", "exemple-test.net"]);
+        let test =
+            values(json!({ "account": "lyxal", "environment": { "domaine": "exemple-test.net" } }));
+        let base = resolve(tail, &test, &tenants).expect("adresse");
+        assert_eq!(base, "https://lyxal.exemple-test.net/api");
+        let call = call_hosts(tail, &base, &tenants);
+        assert_eq!(call.exact, vec!["lyxal.exemple-test.net"]);
+        assert!(call.suffixes.is_empty());
         // Une étiquette ordinaire ne lit jamais un objet
         assert!(resolve(
             "https://{region}.exemple.test",
@@ -362,6 +430,39 @@ mod tests {
             &all
         )
         .is_err());
+    }
+
+    #[test]
+    fn an_operation_base_follows_the_choice_of_the_connection() {
+        let all = hosts(&["api.exemple.test", "compte.exemple.test"], &[]);
+        let environment = values(json!({ "environment": {
+            "api": "api.exemple.test", "compte": "compte.exemple.test"
+        } }));
+        let mut call = hosts(&["api.exemple.test"], &[]);
+        let mut declaration =
+            json!({ "http": { "method": "GET", "base_url": "https://{environment.compte}/v1" } });
+        own_base(Some(&mut declaration), &environment, &all, &mut call).expect("adresse propre");
+        assert_eq!(
+            declaration["http"]["base_url"],
+            "https://compte.exemple.test/v1"
+        );
+        assert_eq!(call.exact, vec!["api.exemple.test", "compte.exemple.test"]);
+        // Sans adresse propre, ou à adresse écrite : rien ne change
+        for unchanged in [
+            json!({ "http": { "method": "GET" } }),
+            json!({ "http": { "base_url": "https://autre.exemple.test" } }),
+        ] {
+            let mut declaration = unchanged.clone();
+            own_base(Some(&mut declaration), &environment, &all, &mut call).expect("inchangée");
+            assert_eq!(declaration, unchanged);
+        }
+        own_base(None, &environment, &all, &mut call).expect("sans déclaration");
+        assert_eq!(call.exact.len(), 2);
+        // Valeur absente ou hôte non déclaré : refusés
+        let mut declaration = json!({ "http": { "base_url": "https://{environment.compte}" } });
+        assert!(own_base(Some(&mut declaration), &Map::new(), &all, &mut call).is_err());
+        let few = hosts(&["api.exemple.test"], &[]);
+        assert!(own_base(Some(&mut declaration), &environment, &few, &mut call).is_err());
     }
 
     #[test]

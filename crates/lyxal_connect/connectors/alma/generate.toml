@@ -33,7 +33,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["payment"]
 documentation = "https://docs.almapay.com/reference"
-base_url = "https://api.getalma.eu"
+base_url = "https://{environment.api}"
 
 [source]
 url = "https://docs.almapay.com/reference (blocs OpenAPI des pages de la référence, extraits le 2026-12-22 ; non recopiés)"
@@ -66,8 +66,8 @@ en = "Balance transactions"
 "POST /v2/orders/{order_id}/status" = "dépréciée par sa page de référence (remplacée par l'envoi du statut d'une commande d'un paiement, payment_order_status_send)"
 
 # Clé d'API du marchand (tableau de bord d'Alma), envoyée dans « Authorization: Alma-Auth <clé> »
-# (page Authentification). Bac à sable (api.sandbox.getalma.eu, clés sk_test_…) : autre hôte, non
-# déclaré.
+# (page Authentification). Production ou bac à sable, chacun sa clé
+# (étiquette environment de connector.json).
 [auth]
 entries = [
     { kind = "bearer", apply = "bearer", token_template = "Alma-Auth {token}" },

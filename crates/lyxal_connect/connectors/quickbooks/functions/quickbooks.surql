@@ -7,7 +7,7 @@
 -- XSD du SDK Java, https://github.com/intuit/QuickBooks-V3-Java-SDK, et les appels de la ligne
 -- de commande officielle, https://github.com/intuit/intuit-cli-for-quickbooks). Ici, ce qui ne
 -- se déclare pas :
---   * user_whoami : « qui suis-je » (OpenID Connect userinfo, servi par un autre hôte) ; seuls
+--   * user_whoami : réponse du « qui suis-je » (OpenID Connect userinfo) ; seuls
 --     l'identifiant et l'adresse électronique (libellé) de la personne sont rendus ;
 --   * record_list : liste d'une sorte de fiche par le langage de requête de QuickBooks
 --     (SELECT … STARTPOSITION … MAXRESULTS …), dont le texte se compose et dont la réponse
@@ -37,10 +37,6 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_quickbooks_v0_error($p: object) -> obje
 -- ----------------------------------------------------------------------------
 -- user_whoami : « qui suis-je »
 -- ----------------------------------------------------------------------------
-
-DEFINE FUNCTION OVERWRITE fn::connect_op_quickbooks_v0_user_whoami_request($p: object) -> object {
-    RETURN { method: "GET", url: "https://accounts.platform.intuit.com/v1/openid_connect/userinfo", auth: "default" };
-} COMMENT "QuickBooks GET /v1/openid_connect/userinfo : construit la requête (aucune entrée)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_quickbooks_v0_user_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_quickbooks_v0_error($p); };

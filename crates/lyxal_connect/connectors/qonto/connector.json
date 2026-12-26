@@ -12,24 +12,56 @@
   "documentation": "https://docs.qonto.com/api-reference/business-api/introduction",
   "hosts": {
     "exact": [
+      "oauth-sandbox.staging.qonto.co",
       "oauth.qonto.com",
+      "thirdparty-sandbox.staging.qonto.co",
       "thirdparty.qonto.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://thirdparty.qonto.com",
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "thirdparty.qonto.com",
+          "oauth": "oauth.qonto.com"
+        },
+        "sandbox": {
+          "api": "thirdparty-sandbox.staging.qonto.co",
+          "oauth": "oauth-sandbox.staging.qonto.co"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "oauth2_code",
       "apply": "bearer",
-      "authorize_url": "https://oauth.qonto.com/oauth2/auth",
-      "token_url": "https://oauth.qonto.com/oauth2/token",
+      "authorize_url": "https://{environment.oauth}/oauth2/auth",
+      "token_url": "https://{environment.oauth}/oauth2/token",
       "pkce": "none",
       "client_auth": "client_secret_post",
       "scope_separator": " ",
       "default_scopes": [
         "offline_access",
         "organization.read"
+      ],
+      "parts": [
+        "staging_token"
+      ],
+      "headers": [
+        {
+          "name": "x-qonto-staging-token",
+          "template": "{staging_token}",
+          "hosts": [
+            "thirdparty-sandbox.staging.qonto.co",
+            "oauth-sandbox.staging.qonto.co"
+          ],
+          "token_request": true
+        }
       ],
       "offered_scopes": [
         "attachment.read"
@@ -40,12 +72,20 @@
       "apply": "composite_key",
       "parts": [
         "login",
-        "secret_key"
+        "secret_key",
+        "staging_token"
       ],
       "headers": [
         {
           "name": "authorization",
           "template": "{login}:{secret_key}"
+        },
+        {
+          "name": "x-qonto-staging-token",
+          "template": "{staging_token}",
+          "hosts": [
+            "thirdparty-sandbox.staging.qonto.co"
+          ]
         }
       ]
     }

@@ -1,0 +1,64 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "host": "www.ankorstore.com",
+      "body_contains": [
+        "grant_type=client_credentials"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/brands/me",
+    "host": "www.ankorstore.com",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.api+json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/vnd.api+json"
+    },
+    "body": {
+      "jsonapi": {
+        "version": "1.0"
+      },
+      "data": [
+        {
+          "type": "brands",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "attributes": {
+            "name": "Marque Exemple",
+            "automationMode": "automatic-brand_control",
+            "marketplaceStockLocation": "brand",
+            "images": {},
+            "link": null
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "account_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "account_label": "Marque Exemple"
+  }
+}

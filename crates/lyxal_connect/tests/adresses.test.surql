@@ -437,3 +437,12 @@ RETURN fn::connect_app_discard({ app: (SELECT VALUE code FROM ONLY passe:g) }).e
     RETURN $purged.ok AND !record::exists(connect_app:abandonnee) AND record::exists(connect_app:recente)
         AND record::exists(<record> (SELECT VALUE code FROM ONLY passe:g));
 };
+
+-- test: clé d'un compte extérieur : le même compte à deux environnements ou deux entreprises, deux connexions
+{
+    LET $key = |$address: any| fn::connect_account_key(auth_organization:alpha, "quickbooks", "personne-1", $address);
+    LET $keys = [$key(NONE), $key({ environment: "production", realm_id: "1" }), $key({ environment: "sandbox", realm_id: "1" }), $key({ environment: "sandbox", realm_id: "2" })];
+    RETURN $key({}) = "alpha|quickbooks|personne-1" AND $keys[0] = $key({})
+        AND array::len(array::distinct($keys)) = 4 AND array::all($keys, |$k| string::starts_with($k, "alpha|quickbooks|personne-1"))
+        AND $keys[2] = $key({ realm_id: "1", environment: "sandbox" });
+};

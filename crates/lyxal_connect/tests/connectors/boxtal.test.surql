@@ -11,8 +11,10 @@
 {
     LET $pkg = fn::test_connector_boxtal();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "boxtal" AND $pkg.header.base_url = "https://api.boxtal.com"
-        AND $pkg.header.hosts == { exact: ["api.boxtal.com"], suffixes: [] }
+    RETURN $pkg.header.id = "boxtal" AND $pkg.header.base_url = "https://{environment.api}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "api.boxtal.com" }, sandbox: { api: "api.boxtal.build" } } }
+        AND $pkg.header.hosts == { exact: ["api.boxtal.build", "api.boxtal.com"], suffixes: [] }
         AND $pkg.header.categories == ["logistics"]
         AND $pkg.header.auth == [{ kind: "basic", apply: "basic" }]
         AND $pkg.header.test.operation = "content_category_list" AND $pkg.header.whoami IS NONE

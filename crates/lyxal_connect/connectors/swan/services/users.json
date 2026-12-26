@@ -1050,6 +1050,33 @@
       "errors": {
         "style": "graphql_errors"
       }
+    },
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne Swan connectée (qui suis-je)",
+        "en": "Read the connected Swan user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalUserWhoami { user { id fullName } }",
+            "operation_name": "LyxalUserWhoami"
+          }
+        }
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

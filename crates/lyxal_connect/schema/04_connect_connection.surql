@@ -9,7 +9,7 @@
 -- organization (titulaires de connect.connection.use / .read), roles (titulaires de l'un des
 -- rôles listés) ; connect.connection.manage voit et gère tout. Une connexion supprimée garde sa
 -- ligne (état deleted) et note la destruction de son secret (secret_destroyed_at) ; account_key n'est renseignée que hors de cet état, sous un index
--- unique : un compte extérieur n'a qu'une connexion vivante par organisation et connecteur.
+-- unique : un compte extérieur n'a qu'une connexion vivante par organisation, connecteur et adresse.
 -- La réservation de renouvellement (claim_*) suit le motif des baux : génération croissante,
 -- écriture refusée à une génération dépassée (CONNECT_REFRESH_FENCED).
 
@@ -96,7 +96,7 @@ DEFINE FIELD OVERWRITE account_id ON TABLE connect_connection TYPE option<string
 DEFINE FIELD OVERWRITE account_label ON TABLE connect_connection TYPE option<string> COMMENT "Libellé du compte extérieur (jamais dans un événement)";
 DEFINE FIELD OVERWRITE account_key ON TABLE connect_connection
     TYPE option<string>
-    COMMENT "<organisation>|<connecteur>|<compte> hors de l'état deleted (index unique)";
+    COMMENT "<organisation>|<connecteur>|<compte>, puis |<adresse> si la connexion en choisit une (fn::connect_account_key), hors de l'état deleted (index unique)";
 
 DEFINE FIELD OVERWRITE config ON TABLE connect_connection
     TYPE object

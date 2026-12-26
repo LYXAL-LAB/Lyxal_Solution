@@ -43,7 +43,7 @@ database = "{database}"
 connect_timeout_seconds = 5
 
 [runtime]
-module_install_timeout_seconds = 60
+module_install_timeout_seconds = 120
 module_start_timeout_seconds = 10
 module_stop_timeout_seconds = 45
 

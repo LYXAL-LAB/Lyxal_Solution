@@ -76,8 +76,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_register($params: object) {
     LET $search = fn::connect_definition_search($connector, $p.header);
     -- Opérations : celles d'une version jamais installée retirées, celles d'une version installée
     -- plus montrées (la version en service s'exécute jusqu'à son remplacement)
-    DELETE connect_operation WHERE connector = $connector AND major = $major AND version != $version AND installed_at IS NONE;
-    UPDATE connect_operation SET listed = false WHERE connector = $connector AND major = $major AND version != $version AND listed = true;
+    DELETE connect_operation:[$connector, NONE]..[$connector, ..] WHERE major = $major AND version != $version AND installed_at IS NONE;
+    UPDATE connect_operation:[$connector, NONE]..[$connector, ..] SET listed = false WHERE major = $major AND version != $version AND listed = true;
     -- Une instruction INSERT pour tout le paquet ; une ligne déjà là (version publiée à chaud,
     -- installée avant d'être enregistrée) a le même contenu : même numéro, même empreinte
     LET $rows = array::map($operations, |$o| {

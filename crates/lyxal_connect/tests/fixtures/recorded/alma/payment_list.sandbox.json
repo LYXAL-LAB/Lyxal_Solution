@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "environment": "sandbox"
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/payments",
+    "host": "api.sandbox.getalma.eu",
+    "query": {},
+    "headers": {
+      "authorization": "Alma-Auth jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "object_1"
+        },
+        {
+          "id": "object_2"
+        }
+      ],
+      "has_more": true
+    }
+  },
+  "output": {
+    "payments": [
+      {
+        "id": "object_1"
+      },
+      {
+        "id": "object_2"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "object_2"
+  }
+}

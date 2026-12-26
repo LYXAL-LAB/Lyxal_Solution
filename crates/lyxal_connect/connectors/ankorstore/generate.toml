@@ -10,9 +10,8 @@
 # un numéro de carte remplacées (jeton-exemple, carte-exemple). Régénérer :
 #   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/ankorstore
 #
-# Périmètre : production (www.ankorstore.com). Le bac à sable est un autre domaine
-# (www.public.ankorstore-sandbox.com) : reporté (ROADMAP). Opérations dépréciées écartées par le
-# générateur.
+# Adresse : production, ou bac à sable (étiquette environment de connector.json). Opérations
+# dépréciées écartées par le générateur.
 
 # Opération écrite à la main (functions/ankorstore.surql)
 keep = ["brand_whoami"]
@@ -22,7 +21,7 @@ id = "ankorstore"
 version = "0.1.0"
 stability = "beta"
 categories = ["ecommerce"]
-base_url = "https://www.ankorstore.com"
+base_url = "https://{environment.api}"
 documentation = "https://ankorstore.github.io/api-docs/"
 
 [source]
@@ -81,7 +80,7 @@ en = "Applications and webhooks"
 # documentation ; jeton d'une heure (60 demandes de jeton par heure au plus)
 [auth]
 entries = [
-    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://www.ankorstore.com/oauth/token", client_auth = "client_secret_post", default_scopes = ["*"] },
+    { kind = "oauth2_client_credentials", apply = "bearer", token_url = "https://{environment.api}/oauth/token", client_auth = "client_secret_post", default_scopes = ["*"] },
 ]
 
 # 600 requêtes par minute, 24 000 par heure (documentation « Rate Limiting ») : débit tenu sur la

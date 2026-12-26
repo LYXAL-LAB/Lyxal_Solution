@@ -1,0 +1,55 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth2/token",
+      "host": "api.helloasso.com",
+      "body_contains": [
+        "grant_type=client_credentials"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v5/values/organization/categories",
+    "host": "api.helloasso.com",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "label": "exemple",
+        "shortLabel": "exemple"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "label": "exemple",
+      "shortLabel": "exemple"
+    }
+  ]
+}

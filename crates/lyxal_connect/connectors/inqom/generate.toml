@@ -15,8 +15,13 @@
 # derniers sont retenus. Les API de facturation, de paiement et d'analytique d'Inqom ont leurs
 # propres descriptions (autres chemins de base, autres portées) : reportées (ROADMAP).
 #
-# Production (api.inqom.com, auth.inqom.com) seulement ; la préproduction est servie par
-# d'autres hôtes (api-staging.inqom.com, auth-staging.inqom.com) : reportée (ROADMAP).
+# Adresse : production, ou recette d'Inqom (étiquette environment de connector.json).
+
+# Opération écrite à la main (functions/inqom.surql), gardée par la régénération : « qui
+# suis-je » (point userinfo d'OpenID Connect du serveur d'identité, personne en compte
+# extérieur ; la description ne décrit aucune lecture de la personne du jeton). L'essai reste une
+# lecture de l'API de comptabilité
+keep = ["user_whoami"]
 
 [connector]
 id = "inqom"
@@ -24,7 +29,7 @@ version = "0.1.0"
 stability = "beta"
 categories = ["accounting"]
 documentation = "https://api.inqom.com/api/documentation"
-base_url = "https://api.inqom.com"
+base_url = "https://{environment.api}"
 
 [source]
 url = "https://api.inqom.com/api/documentation (« Fred Api », version v1, description extraite de la page le 2026-12-23, non recopiée)"
@@ -86,7 +91,7 @@ en = "Entries, entry lines and letterings"
 
 [auth]
 entries = [
-    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.inqom.com/identity/connect/authorize", token_url = "https://auth.inqom.com/identity/connect/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["openid", "email", "offline_access", "apidata", "accountingdocumentsapi"] },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://{environment.auth}/identity/connect/authorize", token_url = "https://{environment.auth}/identity/connect/token", pkce = "none", client_auth = "client_secret_post", scope_separator = " ", default_scopes = ["openid", "email", "offline_access", "apidata", "accountingdocumentsapi"] },
 ]
 
 [errors]
@@ -120,6 +125,9 @@ sensitive = ["folder_archived_delete", "folder_archive", "company_folder_migrate
 
 [test]
 operation = "user_internal_access_list"
+
+[whoami]
+operation = "user_whoami"
 
 [cases]
 auth = "oauth2_code"

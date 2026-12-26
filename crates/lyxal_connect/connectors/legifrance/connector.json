@@ -13,16 +13,34 @@
   "hosts": {
     "exact": [
       "api.piste.gouv.fr",
-      "oauth.piste.gouv.fr"
+      "oauth.piste.gouv.fr",
+      "sandbox-api.piste.gouv.fr",
+      "sandbox-oauth.piste.gouv.fr"
     ],
     "suffixes": []
   },
-  "base_url": "https://api.piste.gouv.fr/dila/legifrance/lf-engine-app",
+  "base_url": "https://{environment.api}/dila/legifrance/lf-engine-app",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.piste.gouv.fr",
+          "oauth": "oauth.piste.gouv.fr"
+        },
+        "sandbox": {
+          "api": "sandbox-api.piste.gouv.fr",
+          "oauth": "sandbox-oauth.piste.gouv.fr"
+        }
+      }
+    }
+  },
   "auth": [
     {
       "kind": "oauth2_client_credentials",
       "apply": "bearer",
-      "token_url": "https://oauth.piste.gouv.fr/api/oauth/token",
+      "token_url": "https://{environment.oauth}/api/oauth/token",
       "client_auth": "client_secret_post",
       "default_scopes": [
         "openid"

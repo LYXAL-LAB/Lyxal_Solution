@@ -769,7 +769,9 @@ impl ConnectClient {
     /// Compte extérieur d'une autorisation OAuth par l'opération « qui suis-je » de la version
     /// en service (`whoami` des données), appelée avec le jeton d'accès qui vient d'être obtenu
     /// (la connexion n'existe pas encore) et signée par la clé de l'application `app` quand le
-    /// moyen le déclare. `None` : le connecteur ne déclare pas d'opération « qui suis-je ».
+    /// moyen le déclare, avec les en-têtes secrets que le moyen joint à son jeton pour l'hôte
+    /// appelé (parties rangées dans `app_secret`, secret de l'application). `None` : le connecteur
+    /// ne déclare pas d'opération « qui suis-je ».
     pub async fn whoami_with_token(
         &self,
         connector: &str,
@@ -777,6 +779,7 @@ impl ConnectClient {
         token: &SecretString,
         address: &Map<String, Value>,
         app: &str,
+        app_secret: &SecretBytes,
     ) -> ConnectResult<Option<Account>> {
         let mode = self
             .system
@@ -800,7 +803,7 @@ impl ConnectClient {
             address,
             &hosts,
         )?;
-        let call_hosts = address::call_hosts(
+        let mut call_hosts = address::call_hosts(
             mode.base_url.as_deref().unwrap_or_default(),
             &base_url,
             &hosts,
@@ -827,7 +830,8 @@ impl ConnectClient {
             apply: &apply,
             secret_headers: &secret_headers,
         };
-        let declaration = whoami.declaration.into_json_value();
+        let mut declaration = whoami.declaration.into_json_value();
+        address::own_base(Some(&mut declaration), address, &hosts, &mut call_hosts)?;
         let redaction = redaction_of(Some(&declaration))?;
         let format = ResponseFormat::of_declaration(Some(&declaration))?;
         let declared = |function: &str| {
@@ -844,7 +848,11 @@ impl ConnectClient {
                 &rules,
             )
             .await?;
-        let credentials = CallCredentials::Token(crate::credentials::copy(token)?);
+        let called = declared_base(&declaration).unwrap_or(&base_url);
+        let parts = composite::joined_for(&auth, &address::host_of(called))
+            .map(|_| crate::credentials::joined_parts(app_secret, &auth))
+            .transpose()?;
+        let credentials = CallCredentials::of(crate::credentials::copy(token)?, parts);
         let target = Target {
             base_url: &base_url,
             hosts: &call_hosts,
@@ -1039,7 +1047,29 @@ impl ConnectClient {
         }
         let language = options.language.clone().unwrap_or_else(|| "fr".to_string());
         let base_url = base_url_of(&prepared).map_err(|error| remote(error, &definition))?;
-        let hosts = call_hosts_of(&prepared, &base_url);
+        let mut hosts = call_hosts_of(&prepared, &base_url);
+        let first = Functions::of(
+            &prepared.request_function,
+            &prepared.response_function,
+            prepared.declaration.clone(),
+            &prepared,
+            &mut hosts,
+        )
+        .map_err(|error| remote(error, &definition))?;
+        let continuation = prepared
+            .continuation
+            .clone()
+            .map(|next| {
+                Functions::of(
+                    &next.request_function,
+                    &next.response_function,
+                    Some(next.declaration),
+                    &prepared,
+                    &mut hosts,
+                )
+            })
+            .transpose()
+            .map_err(|error| remote(error, &definition))?;
         let region = region_of(&prepared, &auth).map_err(|error| remote(error, &definition))?;
         let signer = self
             .signer(&auth, prepared.app.as_ref().map(ToSql::to_sql).as_deref())
@@ -1060,24 +1090,6 @@ impl ConnectClient {
             .clamp(1, MAX_PAGES)
             .min(u32::try_from(prepared.max_pages.max(1)).unwrap_or(1));
         let budget = self.http.settings().retry.attempts.max(1);
-        let first = Functions::of(
-            &prepared.request_function,
-            &prepared.response_function,
-            prepared.declaration.clone(),
-        )
-        .map_err(|error| remote(error, &definition))?;
-        let continuation = prepared
-            .continuation
-            .clone()
-            .map(|next| {
-                Functions::of(
-                    &next.request_function,
-                    &next.response_function,
-                    Some(next.declaration),
-                )
-            })
-            .transpose()
-            .map_err(|error| remote(error, &definition))?;
         let mut page = options.page.clone();
         let mut pages = Vec::new();
         let mut next_page = None;
@@ -1500,16 +1512,21 @@ impl ConnectClient {
         if !composite::joined(&auth) {
             return Ok((None, 0));
         }
-        let own = prepared
+        let mut declaration = prepared
             .declaration
             .clone()
-            .map(lyxal_surreal::Value::into_json_value)
-            .and_then(|d| d.pointer("/http/base_url")?.as_str().map(str::to_string));
-        let base_url = match own {
-            Some(base_url) => base_url,
+            .map(lyxal_surreal::Value::into_json_value);
+        address::own_base(
+            declaration.as_mut(),
+            &address::values_of(prepared.address.as_ref()),
+            &prepared.hosts,
+            &mut HostList::default(),
+        )?;
+        let base_url = match declaration.as_ref().and_then(declared_base) {
+            Some(base_url) => base_url.to_string(),
             None => base_url_of(prepared)?,
         };
-        if composite::joined_for(&auth, &host_of(&base_url)).is_none() {
+        if composite::joined_for(&auth, &address::host_of(&base_url)).is_none() {
             return Ok((None, 0));
         }
         let connection = prepared.connection.to_sql();
@@ -1585,6 +1602,7 @@ impl ConnectClient {
                 Some("client_secret_post") => ClientAuth::Post,
                 _ => ClientAuth::Basic,
             },
+            headers: &[],
         };
         // Champs que le fournisseur exige en plus dans le formulaire (`token_params` : valeur
         // tirée de l'identifiant du client seulement) ; déclaration illisible : rien n'est envoyé
@@ -2162,7 +2180,7 @@ impl ConnectClient {
             .headers(headers)
             .max_attempts(sending.attempts);
         if description.authenticated {
-            if let Some(auth) = apply(target, credentials, &host_of(&url))? {
+            if let Some(auth) = apply(target, credentials, &address::host_of(&url))? {
                 request = request.auth(auth);
             }
             // Signature de la requête, calculée par le transport à chaque essai
@@ -2411,12 +2429,11 @@ fn base_url_of(prepared: &OperationPrepared) -> ConnectResult<String> {
     )
 }
 
-/// Hôte en minuscules d'une adresse (vide si elle est illisible : aucun en-tête joint).
-fn host_of(url: &str) -> String {
-    Url::parse(url)
-        .ok()
-        .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
-        .unwrap_or_default()
+/// Adresse de base propre à l'opération `declaration`, si elle en déclare une.
+fn declared_base(declaration: &Value) -> Option<&str> {
+    declaration
+        .pointer("/http/base_url")
+        .and_then(Value::as_str)
 }
 
 /// Hôtes permis à l'appel préparé, adresses de page suivante comprises ([`address::call_hosts`]).
@@ -2464,7 +2481,9 @@ fn apply<'a>(
     Ok(Some(match target.apply {
         "composite_key" => match credentials {
             CallCredentials::Static(StaticCredentials::Composite(parts)) => {
-                let composed = composite::compose_headers(auth, parts)
+                // En-têtes réservés à d'autres hôtes : ni posés, ni leurs parties exigées
+                let key = composite::key_for(auth, host).ok_or_else(missing)?;
+                let composed = composite::compose_headers(&key, parts)
                     .map_err(|_| OutboundError::credentials("clé composée incomplète"))?;
                 let mut headers = Vec::with_capacity(composed.len());
                 for (name, value) in composed {
@@ -2659,12 +2678,22 @@ struct Functions {
 }
 
 impl Functions {
+    /// Fonctions et déclaration d'une opération de l'appel `prepared` ; son adresse de base propre
+    /// prise dans un choix fermé d'hôtes suit la connexion, son hôte est ajouté à `hosts`.
     fn of(
         request: &str,
         response: &str,
         declaration: Option<lyxal_surreal::Value>,
+        prepared: &OperationPrepared,
+        hosts: &mut HostList,
     ) -> ConnectResult<Self> {
-        let declaration = declaration.map(lyxal_surreal::Value::into_json_value);
+        let mut declaration = declaration.map(lyxal_surreal::Value::into_json_value);
+        address::own_base(
+            declaration.as_mut(),
+            &address::values_of(prepared.address.as_ref()),
+            &prepared.hosts,
+            hosts,
+        )?;
         Ok(Self {
             request: request.to_string(),
             response: response.to_string(),

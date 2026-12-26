@@ -589,6 +589,31 @@ class SeveralFiles(unittest.TestCase):
         generator.host_defaults = {"region": "eu"}
         self.assertEqual(generator.case_base(), "https://api.eu.essai.lyxal.test/v1")
 
+    def test_a_closed_choice_may_follow_an_account_label(self):
+        generator = generate.Generator.__new__(generate.Generator)
+        generator.base = "https://{account}.{environment.domain}/v1"
+        generator.settings = {"cases": {"config": {"account": "atelier"}}}
+        generator.host_choices = {"environment": {"production": {"domain": "essai.lyxal.test"}, "test": {"domain": "essai-test.lyxal.test"}}}
+        generator.host_defaults = {"environment": "production"}
+        self.assertEqual(generator.case_base(), "https://{account}.essai.lyxal.test/v1")
+        for host in ("atelier.essai.lyxal.test", "atelier.essai-test.lyxal.test"):
+            self.assertIsNone(generator.operation_base({"servers": [{"url": f"https://{host}/v1"}]}))
+        for host in ("essai.lyxal.test", "a.b.essai.lyxal.test", "atelier.autre.lyxal.test"):
+            self.assertEqual(generator.operation_base({"servers": [{"url": f"https://{host}/v1"}]}), f"https://{host}/v1")
+
+    def test_headers_kept_to_the_test_host_follow_the_case(self):
+        generator = generate.Generator.__new__(generate.Generator)
+        generator.base = "https://{environment.api}/v2"
+        generator.host_choices = {"environment": {"production": {"api": "api.essai.lyxal.test"}, "sandbox": {"api": "bac.essai.lyxal.test"}}}
+        generator.host_defaults = {"environment": "production"}
+        auth = {"kind": "composite_key", "parts": ["cle", "bac"], "headers": [
+            {"name": "authorization", "template": "{cle}"},
+            {"name": "x-bac", "template": "{bac}", "hosts": ["bac.essai.lyxal.test"]}]}
+        generator.settings = {}
+        self.assertEqual(sorted(generator.joined_headers(auth, generator.case_host({}))), ["authorization"])
+        generator.settings = {"cases": {"config": {"environment": "sandbox"}}}
+        self.assertEqual(sorted(generator.joined_headers(auth, generator.case_host({}))), ["authorization", "x-bac"])
+
     def test_hosts_of_a_closed_choice_are_exact_hosts(self):
         settings = SETTINGS.replace('categories = ["test"]', 'categories = ["test"]\nbase_url = "https://{region.api}/v1"')
         settings = settings.replace("[test]", '[cases]\nconfig = { region = "eu" }\n\n[test]')

@@ -1,0 +1,61 @@
+{
+  "connection": "application",
+  "auth_mode": "oauth2_client_credentials",
+  "token": {
+    "request": {
+      "method": "POST",
+      "path": "/oauth/token",
+      "host": "login.procore.com",
+      "body_contains": [
+        "grant_type=client_credentials"
+      ]
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-essai",
+        "token_type": "Bearer",
+        "expires_in": 3600
+      }
+    }
+  },
+  "input": {
+    "owners_company_id": 99
+  },
+  "request": {
+    "method": "GET",
+    "path": "/rest/v1.0/me",
+    "host": "api.procore.com",
+    "query": {
+      "owners_company_id": "99"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 160586,
+      "login": "carl.contractor@exemple.test",
+      "name": "Carl Contractor",
+      "first_name": "Carl",
+      "last_name": "Contractor",
+      "owners_user_id": 11999888
+    }
+  },
+  "output": {
+    "id": 160586,
+    "login": "carl.contractor@exemple.test",
+    "name": "Carl Contractor",
+    "first_name": "Carl",
+    "last_name": "Contractor",
+    "owners_user_id": 11999888
+  }
+}

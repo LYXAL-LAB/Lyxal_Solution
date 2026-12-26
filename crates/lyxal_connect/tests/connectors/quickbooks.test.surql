@@ -16,9 +16,11 @@
         AND array::len($pkg.operations) = 51 AND array::len($pkg.header.services) = 8
         AND array::len(array::filter($pkg.operations, |$o| $o.effect = "read")) = 18
         AND $pkg.header.test.operation = "company_info_get" AND $pkg.header.whoami.operation = "user_whoami"
-        AND ($op("user_whoami")).functions == { request: true, response: true } AND ($op("user_whoami")).http IS NONE
+        AND ($op("user_whoami")).functions == { response: true }
         AND $pkg.header.auth.kind == ["oauth2_code"] AND $pkg.header.auth[0].default_scopes == ["com.intuit.quickbooks.accounting", "openid", "email"]
-        AND $pkg.header.base_url = "https://quickbooks.api.intuit.com/v3/company/{realm_id}" AND $pkg.header.address_labels.realm_id.source = "config"
+        AND $pkg.header.base_url = "https://{environment.api}/v3/company/{realm_id}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "quickbooks.api.intuit.com", userinfo: "accounts.platform.intuit.com" }, sandbox: { api: "sandbox-quickbooks.api.intuit.com", userinfo: "sandbox-accounts.platform.intuit.com" } } } AND $pkg.header.address_labels.realm_id.source = "config"
         AND $pkg.header.triggers[0].signature == { header: "intuit-signature", encoding: "base64" } AND $pkg.header.triggers[0].secret = "supplied"
         -- Lien de paiement, identifiants fiscaux, comptes bancaires, cartes, adresses temporaires
         AND array::all($pkg.operations, |$o| $o.id = "user_whoami" OR $o.output.redact CONTAINSALL ["InvoiceLink", "SSN", "TaxIdentifier", "BusinessNumber", "GSTIN", "EmployerId", "BankAccountNumber", "BankBranchIdentifier", "BankNum", "/**/CheckPayment/AcctNum", "/**/CheckDetail/AcctNum", "CreditChargeInfo", "TempDownloadUri"])
@@ -78,8 +80,9 @@
 {
     LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_quickbooks_v0_user_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
     LET $doc = |$id: any, $name: any| { sub: $id, email: $name, givenName: "Camille" };
-    RETURN fn::connect_op_quickbooks_v0_user_whoami_request({ input: {}, config: {}, account: {}, language: "fr" })
-            == { method: "GET", url: "https://accounts.platform.intuit.com/v1/openid_connect/userinfo", auth: "default" }
+    LET $whoami = array::find(fn::test_connector_quickbooks().operations, |$o| $o.id = "user_whoami");
+    RETURN $whoami.http.base_url = "https://{environment.userinfo}"
+        AND fn::connect_declared_request($whoami, { input: {}, config: {}, account: {}, language: "fr" }).path == ["v1", "openid_connect", "userinfo"]
         AND ($call(200, {}, $doc("AAAA", "Camille Exemple"))).data == { output: { account_id: "AAAA", account_label: "Camille Exemple" } }
         AND ($call(200, {}, $doc("AAAA", NONE))).data.output.account_label = "AAAA"
         AND ($call(200, {}, $doc("AAAA", string::repeat("x", 201)))).data.output.account_label = "AAAA"

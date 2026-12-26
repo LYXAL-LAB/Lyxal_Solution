@@ -13,10 +13,12 @@
     LET $pkg = fn::test_connector_inpi_rne();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
     LET $means = $pkg.header.auth[0];
-    RETURN $pkg.header.id = "inpi_rne" AND $pkg.header.base_url = "https://registre-national-entreprises.inpi.fr/api"
-        AND $pkg.header.hosts == { exact: ["registre-national-entreprises.inpi.fr"], suffixes: [] }
+    RETURN $pkg.header.id = "inpi_rne" AND $pkg.header.base_url = "https://{environment.api}/api"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "registre-national-entreprises.inpi.fr" }, sandbox: { api: "registre-national-entreprises-pprod.inpi.fr" } } }
+        AND $pkg.header.hosts == { exact: ["registre-national-entreprises-pprod.inpi.fr", "registre-national-entreprises.inpi.fr"], suffixes: [] }
         AND $pkg.header.auth.kind == ["session"] AND $means.apply = "bearer" AND $means.parts == ["username", "password"]
-        AND $means.login.url = "https://registre-national-entreprises.inpi.fr/api/sso/login"
+        AND $means.login.url = "https://{environment.api}/api/sso/login"
         AND $means.login.body == { json: { username: "secret.username", password: "secret.password" } }
         AND $means.login.token = "/token" AND $means.login.ttl_seconds = 3600 AND $means.logout IS NONE
         AND $pkg.header.test.operation = "service_check" AND $pkg.header.whoami IS NONE

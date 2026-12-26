@@ -6,12 +6,6 @@ connecteur est livré (décrit alors par le `README.md` et `CONNECTORS.md`). L'i
 [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md) ; le plan **par secteur d'activité** (22 sections de la NAF 2025, services manquants
 aux lots ci-dessous, ordre des secteurs) est dans [`CONNECTEURS_PAR_SECTEUR.md`](CONNECTEURS_PAR_SECTEUR.md).
 
-**Avant P1** :
-
-1. **Bacs à sable** : environnement de test, quand l'éditeur en a un, pour Qonto, Urssaf Tiers de
-   prestation, Lucca, Factorial, Spendesk, HelloAsso, QuickBooks, Procore, Inqom, Fintecture, Alma,
-   Ankorstore, Boxtal, Légifrance et INPI, qui ne parlent aujourd'hui qu'au vrai service.
-
 **Méthode de chaque lot** : comparer aux projets cités les traitements faits avant l'appel et après la
 réponse ; la documentation du service tranche ; tout s'écrit dans l'architecture Lyxal. Aucun essai réel
 d'API n'a encore été fait pour ces services.

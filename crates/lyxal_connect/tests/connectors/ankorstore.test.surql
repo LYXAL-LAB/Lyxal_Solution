@@ -14,10 +14,12 @@
 {
     LET $pkg = fn::test_connector_ankorstore();
     LET $op = |$id: string| array::find($pkg.operations, |$o| $o.id = $id);
-    RETURN $pkg.header.id = "ankorstore" AND $pkg.header.base_url = "https://www.ankorstore.com"
-        AND $pkg.header.hosts == { exact: ["www.ankorstore.com"], suffixes: [] }
+    RETURN $pkg.header.id = "ankorstore" AND $pkg.header.base_url = "https://{environment.api}"
+        -- Production par défaut ; environnement de test : hôtes écrits dans le paquet
+        AND $pkg.header.address_labels.environment == { source: "config", default: "production", hosts: { production: { api: "www.ankorstore.com" }, sandbox: { api: "www.public.ankorstore-sandbox.com" } } }
+        AND $pkg.header.hosts == { exact: ["www.ankorstore.com", "www.public.ankorstore-sandbox.com"], suffixes: [] }
         AND $pkg.header.categories == ["ecommerce"]
-        AND $pkg.header.auth == [{ kind: "oauth2_client_credentials", apply: "bearer", token_url: "https://www.ankorstore.com/oauth/token", client_auth: "client_secret_post", default_scopes: ["*"] }]
+        AND $pkg.header.auth == [{ kind: "oauth2_client_credentials", apply: "bearer", token_url: "https://{environment.api}/oauth/token", client_auth: "client_secret_post", default_scopes: ["*"] }]
         AND $pkg.header.rate_limit == { per_second: 6, level: "connection" }
         AND $pkg.header.test.operation = "brand_whoami" AND $pkg.header.whoami.operation = "brand_whoami"
         AND $pkg.header.triggers == [{ id: "events", kind: "webhook_manual", verification: "hmac", signature: { header: "signature" }, secret: "supplied", event_id: "/meta/event/id", event_type: "/meta/event/type", labels: { name: "connect.ankorstore.events" } }]

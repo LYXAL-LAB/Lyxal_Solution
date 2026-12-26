@@ -5,7 +5,8 @@
 //!   L42, hôte contrôlé contre les hôtes déclarés) : ils viennent d'une version contrôlée et
 //!   publiée, jamais d'une personne, et sont appelés par `lyxal_outbound` en régime fixe (HTTPS
 //!   seulement, aucune redirection). Les essais remplacent l'hôte déclaré par un faux service sur
-//!   la boucle locale ([`Endpoints::local`]), comme `lyxal_infra` et `lyxal_notification` ;
+//!   la boucle locale ([`Endpoints::local`]), comme `lyxal_infra` et `lyxal_notification`, ou
+//!   gardent cet hôte, que leur résolveur mène au faux service ([`Endpoints::named`]) ;
 //! * **saisis** par une personne (connecteur HTTP générique, application propre à une connexion,
 //!   plan §5.2) : adresses déjà vérifiées en SurrealQL (HTTPS, hôtes permis par
 //!   `http_allowed_hosts`, non refusés), appelées par `lyxal_outbound` en destination choisie
@@ -94,21 +95,37 @@ fn chosen_url(url: &str) -> ConnectResult<Url> {
 /// Façon de transformer une adresse déclarée en adresse appelée.
 #[derive(Debug, Clone)]
 pub struct Endpoints {
-    local: Option<String>,
+    mode: Mode,
+}
+
+#[derive(Debug, Clone)]
+enum Mode {
+    Production,
+    Local(String),
+    Named,
 }
 
 impl Endpoints {
     /// Production : l'adresse déclarée, en HTTPS.
     pub fn production() -> Self {
-        Self { local: None }
+        Self {
+            mode: Mode::Production,
+        }
     }
 
     /// Essais : chaque adresse déclarée est appelée sur le faux service `base`
     /// (`http://127.0.0.1:<port>`), même chemin et mêmes paramètres.
     pub fn local(base: impl Into<String>) -> Self {
         Self {
-            local: Some(base.into()),
+            mode: Mode::Local(base.into()),
         }
+    }
+
+    /// Essais : chaque adresse déclarée garde son hôte et passe par le résolveur de noms
+    /// (`StaticResolver` d'un client `for_local_tests`), qui la mène au faux service : l'hôte
+    /// appelé (région, environnement de test) est alors reçu et contrôlé par l'essai.
+    pub fn named() -> Self {
+        Self { mode: Mode::Named }
     }
 
     /// Point OAuth appelé pour l'adresse `url` d'un moyen d'authentification : gabarit déclaré
@@ -133,9 +150,14 @@ impl Endpoints {
                 host: vec![host],
             });
         }
-        Ok(OAuthPoint::Fixed(
-            self.fixed(&crate::address::resolve(url, values, hosts)?)?,
-        ))
+        let url = crate::address::resolve(url, values, hosts)?;
+        if matches!(self.mode, Mode::Named) {
+            return Ok(OAuthPoint::Chosen {
+                host: vec![crate::address::host_of(&url)],
+                url,
+            });
+        }
+        Ok(OAuthPoint::Fixed(self.fixed(&url)?))
     }
 
     /// Adresse d'autorisation où envoyer le navigateur : gabarit déclaré rempli (hôte contrôlé ;
@@ -159,9 +181,11 @@ impl Endpoints {
         let invalid = |detail: &str| {
             ConnectError::refused(DEFINITION_INVALID, format!("adresse OAuth : {detail}"))
         };
-        match &self.local {
-            None => FixedUrl::production(declared).map_err(|error| invalid(error.detail)),
-            Some(base) => {
+        match &self.mode {
+            Mode::Production | Mode::Named => {
+                FixedUrl::production(declared).map_err(|error| invalid(error.detail))
+            }
+            Mode::Local(base) => {
                 let url = Url::parse(declared).map_err(|_| invalid("illisible"))?;
                 let mut target = format!("{}{}", base.trim_end_matches('/'), url.path());
                 if let Some(query) = url.query() {

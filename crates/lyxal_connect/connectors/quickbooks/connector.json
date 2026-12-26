@@ -15,16 +15,32 @@
   "documentation": "https://developer.intuit.com/app/developer/qbo/docs/develop",
   "hosts": {
     "exact": [
-      "quickbooks.api.intuit.com",
       "accounts.platform.intuit.com",
       "appcenter.intuit.com",
+      "developer.api.intuit.com",
       "oauth.platform.intuit.com",
-      "developer.api.intuit.com"
+      "quickbooks.api.intuit.com",
+      "sandbox-accounts.platform.intuit.com",
+      "sandbox-quickbooks.api.intuit.com"
     ],
     "suffixes": []
   },
-  "base_url": "https://quickbooks.api.intuit.com/v3/company/{realm_id}",
+  "base_url": "https://{environment.api}/v3/company/{realm_id}",
   "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "quickbooks.api.intuit.com",
+          "userinfo": "accounts.platform.intuit.com"
+        },
+        "sandbox": {
+          "api": "sandbox-quickbooks.api.intuit.com",
+          "userinfo": "sandbox-accounts.platform.intuit.com"
+        }
+      }
+    },
     "realm_id": {
       "source": "config",
       "pipeline": [
