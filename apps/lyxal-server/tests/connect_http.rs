@@ -744,6 +744,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "activecampaign",
             "acuity",
             "agorapulse",
+            "aircall",
             "airtable",
             "algolia",
             "alma",

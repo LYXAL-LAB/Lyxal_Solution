@@ -3572,3 +3572,33 @@ IF !record::exists(i18n_translation:["connect.folk.events", "fr", "installation"
 IF !record::exists(i18n_translation:["connect.folk.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.folk.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.folk.events⟩, locale: i18n_locale:⟨en⟩, text: "folk event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de folk"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.aircall.name⟩) THEN (
+    CREATE i18n_key:⟨connect.aircall.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "aircall.name", full_key: "connect.aircall.name", description: "Nom du connecteur aircall", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.name⟩, locale: i18n_locale:⟨fr⟩, text: "Aircall", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.name⟩, locale: i18n_locale:⟨en⟩, text: "Aircall", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.aircall.description⟩) THEN (
+    CREATE i18n_key:⟨connect.aircall.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "aircall.description", full_key: "connect.aircall.description", description: "Description du connecteur aircall", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.description⟩, locale: i18n_locale:⟨fr⟩, text: "Téléphonie Aircall : appels, transcriptions, campagnes, messages, numéros, contacts et équipes (clé d'API ou OAuth 2.0)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie Aircall : appels, transcriptions, campagnes, messages, numéros, contacts et équipes (clé d'API ou OAuth 2.0)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.description⟩, locale: i18n_locale:⟨en⟩, text: "Aircall phone system: calls, transcripts, campaigns, messages, numbers, contacts and teams (API key or OAuth 2.0)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie Aircall : appels, transcriptions, campagnes, messages, numéros, contacts et équipes (clé d'API ou OAuth 2.0)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.aircall.events⟩) THEN (
+    CREATE i18n_key:⟨connect.aircall.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "aircall.events", full_key: "connect.aircall.events", description: "Déclencheur events de aircall", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'Aircall", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.events⟩, locale: i18n_locale:⟨en⟩, text: "Aircall event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;

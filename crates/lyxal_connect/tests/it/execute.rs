@@ -22,7 +22,7 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource,
-    ABBY, ACTIVECAMPAIGN, ACUITY, AGORAPULSE, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE,
+    ABBY, ACTIVECAMPAIGN, ACUITY, AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE,
     ANNUAIRE_ADMINISTRATION, API_CARTO, API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB,
     BITLY, BOAMP, BODACC, BOX, BOXTAL, BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHORUS_PRO,
     CLICKUP, CLOSE, DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD, DOLIBARR,
@@ -266,6 +266,8 @@ const HOSTS: &[&str] = &[
     "site.example",
     "api.close.com",
     "api.folk.app",
+    "api.aircall.io",
+    "dashboard.aircall.io",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1842,7 +1844,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "wordpress",
         "magento",
     ],
-    &["close", "folk"],
+    &["close", "folk", "aircall"],
     &[
         "http",
         "test_shop",
@@ -1977,6 +1979,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "pandadoc" => PANDADOC,
         "cal_com" => CAL_COM,
         "surveymonkey" => SURVEYMONKEY,
+        "aircall" => AIRCALL,
         "folk" => FOLK,
         "close" => CLOSE,
         "magento" => MAGENTO,

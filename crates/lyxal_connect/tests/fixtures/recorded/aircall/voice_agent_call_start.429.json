@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "agent_id": "3f2a1b4c-0000-4000-8000-000000000001",
+    "contact_phone": "+33123456789",
+    "idempotency_key": "texte",
+    "context": {
+      "fr-FR": "texte"
+    },
+    "expiration_seconds": 60
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/outbound-calls/agents/3f2a1b4c-0000-4000-8000-000000000001",
+    "query": {},
+    "body_json": {
+      "contact_phone": "+33123456789",
+      "idempotency_key": "texte",
+      "context": {
+        "fr-FR": "texte"
+      },
+      "expiration_seconds": 60
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

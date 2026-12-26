@@ -1,0 +1,1252 @@
+{
+  "operations": [
+    {
+      "id": "call_action_item_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les actions à faire après un appel",
+        "en": "List the action items of a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "action_items"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_custom_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé sur mesure d'un appel",
+        "en": "Get the custom summary of a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "custom_summary_result"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_playbook_result_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résultat du guide d'un appel",
+        "en": "Get the playbook result of a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "fetch_playbook": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "playbook_result"
+        ],
+        "query": {
+          "fetch_playbook": "input.fetch_playbook"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_predicted_csat_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la satisfaction estimée d'un appel",
+        "en": "Get the predicted CSAT of a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "predicted_csat"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_sentiment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le ressenti d'un appel",
+        "en": "Get the sentiments of a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "sentiments"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé d'un appel",
+        "en": "Get the summary of a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "summary"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_topic_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les sujets d'un appel",
+        "en": "Get the topics of a call"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "topics"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "call_transcription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la transcription d'un appel",
+        "en": "Get a call transcription"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "async",
+                    "realtime"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "calls",
+          "input.call_id",
+          "transcription"
+        ],
+        "query": {
+          "mode": "input.mode"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracker_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les suivis de mots-clés",
+        "en": "List trackers"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "trackers"
+        ]
+      },
+      "output": {
+        "pointer": "/trackers",
+        "key": "trackers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tracker_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un suivi de mots-clés et ses appels",
+        "en": "Get a tracker"
+      },
+      "input": {
+        "fields": {
+          "tracker_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbound",
+                    "outbound"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "agent_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "line_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "next_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "trackers",
+          "input.tracker_id"
+        ],
+        "query": {
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "direction": "input.direction",
+          "agent_ids": "input.agent_ids",
+          "line_ids": "input.line_ids",
+          "next_token": "input.next_token",
+          "limit": "input.limit"
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "evaluation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les évaluations d'un appel",
+        "en": "List evaluations"
+      },
+      "input": {
+        "fields": {
+          "call_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "evaluations"
+        ],
+        "query": {
+          "call_id": "input.call_id"
+        }
+      },
+      "output": {
+        "pointer": "/evaluations",
+        "key": "evaluations"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scorecard_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les grilles d'évaluation",
+        "en": "List scorecards"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "is_published": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "has_evaluations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "reviewee_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AGENT",
+                    "VIRTUAL_AGENT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "token": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "scorecards"
+        ],
+        "query": {
+          "id": "input.id",
+          "is_published": "input.is_published",
+          "has_evaluations": "input.has_evaluations",
+          "reviewee_type": "input.reviewee_type",
+          "token": "input.token",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "token",
+        "next": "/page_info/next_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "scorecards"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scorecard_category_average_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les moyennes par catégorie d'une grille",
+        "en": "List a scorecard's category averages"
+      },
+      "input": {
+        "fields": {
+          "scorecard_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_updated_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "to_updated_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "from_call_started_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "to_call_started_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "ai_voice_agent_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,]{1,128}(,[^,]{1,128}){0,99}$"
+                }
+              }
+            ]
+          },
+          "number_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "call_directions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(INBOUND|OUTBOUND)(,(INBOUND|OUTBOUND))?$"
+                }
+              }
+            ]
+          },
+          "reviewed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ai_generated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "call_tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "reviewee_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AGENT",
+                    "VIRTUAL_AGENT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "scorecards",
+          "input.scorecard_id",
+          "categories",
+          "average"
+        ],
+        "query": {
+          "from_updated_at": "input.from_updated_at",
+          "to_updated_at": "input.to_updated_at",
+          "from_call_started_at": "input.from_call_started_at",
+          "to_call_started_at": "input.to_call_started_at",
+          "user_ids": "input.user_ids",
+          "ai_voice_agent_ids": "input.ai_voice_agent_ids",
+          "number_ids": "input.number_ids",
+          "call_directions": "input.call_directions",
+          "reviewed": "input.reviewed",
+          "ai_generated": "input.ai_generated",
+          "call_tags": "input.call_tags",
+          "reviewee_type": "input.reviewee_type"
+        }
+      },
+      "output": {
+        "pointer": "/categories",
+        "key": "average"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scorecard_trend_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'évolution des notes d'une grille",
+        "en": "List a scorecard's score trend"
+      },
+      "input": {
+        "fields": {
+          "scorecard_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "interval": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DAY",
+                    "WEEK",
+                    "MONTH"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "from_call_started_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_call_started_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "ai_voice_agent_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,]{1,128}(,[^,]{1,128}){0,99}$"
+                }
+              }
+            ]
+          },
+          "number_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "call_directions": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(INBOUND|OUTBOUND)(,(INBOUND|OUTBOUND))?$"
+                }
+              }
+            ]
+          },
+          "reviewed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "ai_generated": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "call_tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "reviewee_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AGENT",
+                    "VIRTUAL_AGENT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "scorecards",
+          "input.scorecard_id",
+          "trend"
+        ],
+        "query": {
+          "interval": "input.interval",
+          "from_call_started_at": "input.from_call_started_at",
+          "to_call_started_at": "input.to_call_started_at",
+          "user_ids": "input.user_ids",
+          "ai_voice_agent_ids": "input.ai_voice_agent_ids",
+          "number_ids": "input.number_ids",
+          "call_directions": "input.call_directions",
+          "reviewed": "input.reviewed",
+          "ai_generated": "input.ai_generated",
+          "call_tags": "input.call_tags",
+          "reviewee_type": "input.reviewee_type"
+        }
+      },
+      "output": {
+        "pointer": "/periods",
+        "key": "trend"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "scorecard_user_score_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les notes par personne d'une grille",
+        "en": "List a scorecard's scores by user"
+      },
+      "input": {
+        "fields": {
+          "scorecard_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_updated_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "to_updated_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "from_call_started_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "to_call_started_at": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "user_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "ai_voice_agent_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^,]{1,128}(,[^,]{1,128}){0,99}$"
+                }
+              }
+            ]
+          },
+          "reviewed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "min_normalized_score": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "max_normalized_score": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "call_tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,18}(,[0-9]{1,18}){0,99}$"
+                }
+              }
+            ]
+          },
+          "token": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "scorecards",
+          "input.scorecard_id",
+          "users-matrix"
+        ],
+        "query": {
+          "from_updated_at": "input.from_updated_at",
+          "to_updated_at": "input.to_updated_at",
+          "from_call_started_at": "input.from_call_started_at",
+          "to_call_started_at": "input.to_call_started_at",
+          "user_ids": "input.user_ids",
+          "ai_voice_agent_ids": "input.ai_voice_agent_ids",
+          "reviewed": "input.reviewed",
+          "min_normalized_score": "input.min_normalized_score",
+          "max_normalized_score": "input.max_normalized_score",
+          "call_tags": "input.call_tags",
+          "token": "input.token",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "token",
+        "next": "/page_info/next_token"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "users_matrix"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

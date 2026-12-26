@@ -441,6 +441,9 @@ pub const CLOSE: EmbeddedPackage = embedded!("close");
 /// Connecteur folk (CRM, API REST 2025-06-09 : personnes, entreprises, groupes, affaires, notes,
 /// interactions, tâches, campagnes, vues et tableaux de bord).
 pub const FOLK: EmbeddedPackage = embedded!("folk");
+/// Connecteur Aircall (téléphonie, API publique : personnes, équipes, appels, conversations,
+/// transcriptions, campagnes, messages, numéros, contacts et étiquettes).
+pub const AIRCALL: EmbeddedPackage = embedded!("aircall");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -578,6 +581,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     MAGENTO,
     CLOSE,
     FOLK,
+    AIRCALL,
 ];
 
 /// Module `lyxal_connect`.

@@ -1,0 +1,78 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "3f2a1b4c-0000-4000-8000-000000000001",
+    "country_code": "FR",
+    "position": "top",
+    "contacts": [
+      {
+        "phone_number": "+33123456789",
+        "first_name": "texte",
+        "last_name": "texte",
+        "email": "contact@exemple.test",
+        "company_name": "texte",
+        "note": "texte",
+        "aiva_variables": {
+          "fr-FR": "texte"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/campaigns/3f2a1b4c-0000-4000-8000-000000000001/contacts",
+    "query": {},
+    "body_json": {
+      "country_code": "FR",
+      "position": "top",
+      "contacts": [
+        {
+          "phone_number": "+33123456789",
+          "first_name": "texte",
+          "last_name": "texte",
+          "email": "contact@exemple.test",
+          "company_name": "texte",
+          "note": "texte",
+          "aiva_variables": {
+            "fr-FR": "texte"
+          }
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "queued_count": 1,
+      "rejected_count": 1,
+      "contacts": [
+        {
+          "status": "queued",
+          "queue_item_id": "texte",
+          "phone_number": "texte",
+          "reason": "texte"
+        }
+      ]
+    }
+  },
+  "output": {
+    "queued_count": 1,
+    "rejected_count": 1,
+    "contacts": [
+      {
+        "status": "queued",
+        "queue_item_id": "texte",
+        "phone_number": "texte",
+        "reason": "texte"
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "scorecard_id": 1,
+    "from_updated_at": 1,
+    "to_updated_at": 1,
+    "from_call_started_at": 1,
+    "to_call_started_at": 1,
+    "user_ids": "123,456",
+    "ai_voice_agent_ids": "agent-1",
+    "number_ids": "123,456",
+    "call_directions": "INBOUND",
+    "reviewed": true,
+    "ai_generated": true,
+    "call_tags": "123,456",
+    "reviewee_type": "AGENT"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/scorecards/1/categories/average",
+    "query": {
+      "from_updated_at": "1",
+      "to_updated_at": "1",
+      "from_call_started_at": "1",
+      "to_call_started_at": "1",
+      "user_ids": "123,456",
+      "ai_voice_agent_ids": "agent-1",
+      "number_ids": "123,456",
+      "call_directions": "INBOUND",
+      "reviewed": "true",
+      "ai_generated": "true",
+      "call_tags": "123,456",
+      "reviewee_type": "AGENT"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "categories": [
+        {
+          "cle": "valeur"
+        }
+      ]
+    }
+  },
+  "output": {
+    "average": [
+      {
+        "cle": "valeur"
+      }
+    ]
+  }
+}
