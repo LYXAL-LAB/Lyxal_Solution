@@ -1,0 +1,1124 @@
+{
+  "operations": [
+    {
+      "id": "whatsapp_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message WhatsApp dans la conversation des agents",
+        "en": "Send a WhatsApp message in the agent conversation"
+      },
+      "input": {
+        "fields": {
+          "line_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "external_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([+]?[0-9][0-9 ().-]{3,30}|[A-Z]{2}[.][0-9A-Za-z]{1,64})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template_params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "buttons": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "messages",
+          "send",
+          "whatsapp",
+          "native"
+        ],
+        "body": {
+          "json": {
+            "lineId": "input.line_id",
+            "externalNumber": "input.external_number",
+            "agentId": "input.agent_id",
+            "text": "input.text",
+            "templateParams": "input.template_params"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "media_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bulk_whatsapp_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message WhatsApp hors de la boîte des agents",
+        "en": "Send a WhatsApp message outside the agent inbox"
+      },
+      "input": {
+        "fields": {
+          "line_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([+]?[0-9][0-9 ().-]{3,30}|[A-Z]{2}[.][0-9A-Za-z]{1,64})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "template_params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "body": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "buttons": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "key": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "messages",
+          "whatsapp",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "lineId": "input.line_id",
+            "to": "input.to",
+            "text": "input.text",
+            "templateParams": "input.template_params"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "media_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_message_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le réglage d'envoi d'un numéro",
+        "en": "Get the message configuration of a number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "messages",
+          "configuration"
+        ]
+      },
+      "output": {
+        "redact": [
+          "callbackUrl",
+          "token"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_message_configuration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le réglage d'envoi d'un numéro",
+        "en": "Delete the message configuration of a number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "messages",
+          "configuration"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "group_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message de groupe dans la conversation des agents",
+        "en": "Send a group message in the agent conversation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "messages",
+          "group",
+          "native",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "participants": "input.participants",
+            "body": "input.body",
+            "agentId": "input.agent_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "media_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bulk_group_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un message de groupe hors de la boîte des agents",
+        "en": "Send a group message outside the agent inbox"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "messages",
+          "group",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "participants": "input.participants",
+            "body": "input.body"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "media_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS dans la conversation des agents",
+        "en": "Send a text message in the agent conversation"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[+]?[0-9][0-9 ().-]{3,30}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "messages",
+          "native",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "to": "input.to",
+            "body": "input.body",
+            "agentId": "input.agent_id"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "media_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "bulk_message_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS hors de la boîte des agents",
+        "en": "Send a text message outside the agent inbox"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[+]?[0-9][0-9 ().-]{3,30}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "messages",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "to": "input.to",
+            "body": "input.body"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "media_url"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "whatsapp_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles WhatsApp d'un numéro",
+        "en": "List the WhatsApp templates of a number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "category": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "UTILITY",
+                    "MARKETING",
+                    "AUTHENTICATION"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "token": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "templates"
+        ],
+        "query": {
+          "status": "input.status",
+          "category": "input.category",
+          "token": "input.token",
+          "limit": "input.limit",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "token",
+        "next": "/pageInfo/nextToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/templates",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_whatsapp_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état WhatsApp d'un numéro",
+        "en": "Get the WhatsApp status of a number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "whatsapp_status"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "sms_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles de SMS",
+        "en": "List SMS templates"
+      },
+      "input": {
+        "fields": {
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "sms",
+          "templates"
+        ],
+        "query": {
+          "search": "input.search",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page",
+        "items": "/templates",
+        "total": "/meta/total"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/templates",
+        "key": "templates"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

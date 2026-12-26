@@ -1,0 +1,37 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "line_id": 1,
+    "external_number": "+33123456789",
+    "agent_id": 1,
+    "text": "texte"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages/send/whatsapp/native",
+    "query": {},
+    "body_json": {
+      "lineId": 1,
+      "externalNumber": "+33123456789",
+      "agentId": 1,
+      "text": "texte"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -8,7 +8,7 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | :--- | :--- | :--- |
 | 5 | JMAP et découverte `/.well-known/…` sur le port HTTP | lot 12 |
 | 6 | Certificats de `lyxal_secrets`, ACME, échéances, OCSP ; signal de rechargement immédiat si le besoin apparaît | lot 13 |
-| 7 | DAV : moteur commun et découverte (15c, 15d), puis agendas (16) et contacts (19) | lots 15 à 19 |
+| 7 | DAV : découverte (15d), puis agendas (16) et contacts (19) | lots 15 à 19 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
 ## Points relevés au lot 7 (transport sûr et rapports)

@@ -1,0 +1,278 @@
+{
+  "operations": [
+    {
+      "id": "contact_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les contacts",
+        "en": "List contacts"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "skip": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 15000
+                }
+              }
+            ]
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "lead_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contact"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "_limit": "input.limit",
+          "_skip": "input.skip",
+          "_fields": "input.fields",
+          "lead_id": "input.lead_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "_skip",
+        "size": "input.limit",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "contact"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "contact_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un contact",
+        "en": "Fetch a single contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contact",
+          "input.id"
+        ],
+        "trailing_slash": true,
+        "query": {
+          "_fields": "input.fields"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "contact_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un contact",
+        "en": "Delete a contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contact",
+          "input.id"
+        ],
+        "trailing_slash": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "contact_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un contact",
+        "en": "Create a new contact"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    },
+    {
+      "id": "contact_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un contact",
+        "en": "Update an existing contact"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error_code"
+      }
+    }
+  ]
+}

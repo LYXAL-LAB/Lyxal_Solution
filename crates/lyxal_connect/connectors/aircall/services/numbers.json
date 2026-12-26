@@ -1,0 +1,308 @@
+{
+  "operations": [
+    {
+      "id": "number_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les numéros",
+        "en": "List numbers"
+      },
+      "input": {
+        "fields": {
+          "from": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 8640000000000
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "numbers"
+        ],
+        "query": {
+          "from": "input.from",
+          "to": "input.to",
+          "order": "input.order",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_link"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/numbers",
+        "key": "numbers"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un numéro",
+        "en": "Get a number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un numéro",
+        "en": "Update a number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "priority": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "messages": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "welcome": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ]
+                      },
+                      "waiting": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ]
+                      },
+                      "ivr": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ]
+                      },
+                      "voicemail": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ]
+                      },
+                      "after_hours": {
+                        "pipeline": [
+                          {
+                            "rule": "url",
+                            "options": {
+                              "max_length": 2048
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "priority": "input.priority",
+            "messages": "input.messages"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "number_registration_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'enregistrement d'un numéro",
+        "en": "Get the registration status of a number"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "numbers",
+          "input.id",
+          "registration_status"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

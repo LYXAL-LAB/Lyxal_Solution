@@ -1,0 +1,289 @@
+{
+  "operations": [
+    {
+      "id": "team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes",
+        "en": "List teams"
+      },
+      "input": {
+        "fields": {
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 50
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "teams"
+        ],
+        "query": {
+          "order": "input.order",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/meta/next_page_link"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/teams",
+        "key": "teams"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une équipe",
+        "en": "Create a team"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "teams"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une équipe",
+        "en": "Get a team"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "teams",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une équipe",
+        "en": "Delete a team"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "teams",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_user_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une personne à une équipe",
+        "en": "Add a user to a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "teams",
+          "input.team_id",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "team_user_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une personne d'une équipe",
+        "en": "Remove a user from a team"
+      },
+      "input": {
+        "fields": {
+          "team_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "teams",
+          "input.team_id",
+          "users",
+          "input.user_id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

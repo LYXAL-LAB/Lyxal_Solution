@@ -1,0 +1,1094 @@
+{
+  "operations": [
+    {
+      "id": "company_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les entreprises",
+        "en": "List companies"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "companies"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "company_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une entreprise",
+        "en": "Create a company"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "funding_raised": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_funding_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "industry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "foundation_year": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "employee_range": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1-10",
+                    "11-50",
+                    "51-200",
+                    "201-500",
+                    "501-1000",
+                    "1001-5000",
+                    "5001-10000",
+                    "10000+"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 40,
+                                    "max_length": 40
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 500
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 30
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "urls": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "companies"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "fundingRaised": "input.funding_raised",
+            "lastFundingDate": "input.last_funding_date",
+            "industry": "input.industry",
+            "foundationYear": "input.foundation_year",
+            "employeeRange": "input.employee_range",
+            "groups": "input.groups",
+            "addresses": "input.addresses",
+            "emails": "input.emails",
+            "phones": "input.phones",
+            "urls": "input.urls",
+            "customFieldValues": "input.custom_field_values"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "company"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "company_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des entreprises",
+        "en": "Search for companies"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          },
+          "combinator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "and",
+                    "or"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "companies",
+          "search"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "combinator": "input.combinator",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "company_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entreprise",
+        "en": "Get a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "companies",
+          "input.company_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "company"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "company_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une entreprise",
+        "en": "Update a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "funding_raised": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "last_funding_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "industry": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "foundation_year": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "decimal",
+                    "float",
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "employee_range": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1-10",
+                    "11-50",
+                    "51-200",
+                    "201-500",
+                    "501-1000",
+                    "1001-5000",
+                    "5001-10000",
+                    "10000+"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 40,
+                                    "max_length": 40
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 500
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 30
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "urls": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "companies",
+          "input.company_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "fundingRaised": "input.funding_raised",
+            "lastFundingDate": "input.last_funding_date",
+            "industry": "input.industry",
+            "foundationYear": "input.foundation_year",
+            "employeeRange": "input.employee_range",
+            "groups": "input.groups",
+            "addresses": "input.addresses",
+            "emails": "input.emails",
+            "phones": "input.phones",
+            "urls": "input.urls",
+            "customFieldValues": "input.custom_field_values"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "company"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "company_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une entreprise",
+        "en": "Delete a company"
+      },
+      "input": {
+        "fields": {
+          "company_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "companies",
+          "input.company_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "company"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "company_research_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les recherches sur des entreprises",
+        "en": "List researches of companies"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "company-researches"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "company_researches"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "company_research_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer une recherche sur des entreprises",
+        "en": "Research companies"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 200,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 40,
+                        "max_length": 40
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "company-researches"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "ids": "input.ids"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/items",
+        "key": "company_researches"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "company_research_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une recherche sur des entreprises",
+        "en": "Get a research of companies"
+      },
+      "input": {
+        "fields": {
+          "research_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "company-researches",
+          "input.research_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "company_researches"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

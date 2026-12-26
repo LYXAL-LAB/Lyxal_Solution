@@ -1,0 +1,161 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "group_id": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+    "entity_type": "person",
+    "limit": 20,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/groups/grp_bc984b3f-0386-434d-82d7-a91eb6badd71/custom-fields/person",
+    "query": {
+      "limit": "20",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "items": [
+          {
+            "name": "Status",
+            "type": "singleSelect",
+            "options": [
+              {
+                "id": "gcfo_bc984b3f-0386-434d-82d7-a91eb6badd71",
+                "label": "Active",
+                "color": "#ffffff"
+              },
+              {
+                "id": "gcfo_28cf7f0a-fb0a-4b6b-9d47-3f5f2e3f1a3f",
+                "label": "Inactive",
+                "color": "#000000"
+              }
+            ]
+          },
+          {
+            "name": "Total Revenue",
+            "type": "numericField",
+            "config": {
+              "format": "currency",
+              "currency": "USD"
+            }
+          },
+          {
+            "name": "Details",
+            "type": "textField"
+          },
+          {
+            "name": "Tags",
+            "type": "multipleSelect",
+            "options": [
+              {
+                "id": "grpo_bc984b3f-0386-434d-82d7-a91eb6badd71",
+                "label": "Tag 1",
+                "color": "#ffffff"
+              },
+              {
+                "id": "grpo_bc984b3f-0386-434d-82d7-a91eb6badd72",
+                "label": "Tag 2",
+                "color": "#000000"
+              }
+            ]
+          },
+          {
+            "name": "Relationships",
+            "type": "contactField"
+          },
+          {
+            "name": "Date",
+            "type": "dateField"
+          },
+          {
+            "name": "Assigned to",
+            "type": "userField"
+          },
+          {
+            "name": "Deals",
+            "type": "objectField"
+          }
+        ],
+        "pagination": {
+          "nextLink": "jeton-exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "group_custom_fields": [
+      {
+        "name": "Status",
+        "type": "singleSelect",
+        "options": [
+          {
+            "id": "gcfo_bc984b3f-0386-434d-82d7-a91eb6badd71",
+            "label": "Active",
+            "color": "#ffffff"
+          },
+          {
+            "id": "gcfo_28cf7f0a-fb0a-4b6b-9d47-3f5f2e3f1a3f",
+            "label": "Inactive",
+            "color": "#000000"
+          }
+        ]
+      },
+      {
+        "name": "Total Revenue",
+        "type": "numericField",
+        "config": {
+          "format": "currency",
+          "currency": "USD"
+        }
+      },
+      {
+        "name": "Details",
+        "type": "textField"
+      },
+      {
+        "name": "Tags",
+        "type": "multipleSelect",
+        "options": [
+          {
+            "id": "grpo_bc984b3f-0386-434d-82d7-a91eb6badd71",
+            "label": "Tag 1",
+            "color": "#ffffff"
+          },
+          {
+            "id": "grpo_bc984b3f-0386-434d-82d7-a91eb6badd72",
+            "label": "Tag 2",
+            "color": "#000000"
+          }
+        ]
+      },
+      {
+        "name": "Relationships",
+        "type": "contactField"
+      },
+      {
+        "name": "Date",
+        "type": "dateField"
+      },
+      {
+        "name": "Assigned to",
+        "type": "userField"
+      },
+      {
+        "name": "Deals",
+        "type": "objectField"
+      }
+    ]
+  }
+}

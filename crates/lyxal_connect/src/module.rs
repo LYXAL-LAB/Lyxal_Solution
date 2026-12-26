@@ -436,6 +436,21 @@ pub const DOLIBARR: EmbeddedPackage = embedded!("dolibarr");
 pub const WORDPRESS: EmbeddedPackage = embedded!("wordpress");
 /// Connecteur Magento (boutique Magento 2 à l'adresse saisie, API REST).
 pub const MAGENTO: EmbeddedPackage = embedded!("magento");
+/// Connecteur Close (CRM commercial, lot P2).
+pub const CLOSE: EmbeddedPackage = embedded!("close");
+/// Connecteur folk (CRM, API REST 2025-06-09 : personnes, entreprises, groupes, affaires, notes,
+/// interactions, tâches, campagnes, vues et tableaux de bord).
+pub const FOLK: EmbeddedPackage = embedded!("folk");
+/// Connecteur Aircall (téléphonie, API publique : personnes, équipes, appels, conversations,
+/// transcriptions, campagnes, messages, numéros, contacts et étiquettes).
+pub const AIRCALL: EmbeddedPackage = embedded!("aircall");
+/// Connecteur Crisp (messagerie de site et support, API REST : conversations, messages, profils,
+/// visiteurs, opérateurs, centre d'aide, modèles de campagne et réglages d'un espace de travail).
+pub const CRISP: EmbeddedPackage = embedded!("crisp");
+/// Connecteur noCRM.io (API publique, clé d'API du compte).
+pub const NOCRM: EmbeddedPackage = embedded!("nocrm");
+/// Connecteur Salesforce (API REST v67.0, adresse de l'organisation rendue par le point de jeton).
+pub const SALESFORCE: EmbeddedPackage = embedded!("salesforce");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -571,6 +586,12 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     DOLIBARR,
     WORDPRESS,
     MAGENTO,
+    CLOSE,
+    FOLK,
+    AIRCALL,
+    CRISP,
+    NOCRM,
+    SALESFORCE,
 ];
 
 /// Module `lyxal_connect`.

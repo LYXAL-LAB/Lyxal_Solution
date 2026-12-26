@@ -1,0 +1,428 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Ce que le moteur demande à un magasin.
+
+use crate::{
+    webdav::{
+        DavCondition, DavStatus, ETag, PrincipalSearch, PropertyChange, PropertyQuery, ResourcePath,
+    },
+    xml::{XmlName, XmlNode, XmlValue},
+};
+use async_trait::async_trait;
+use jiff::Timestamp;
+
+/// Requête interrompue : ni la faute du client, ni une réponse à lui expliquer. `503` si rien n'est
+/// parti, sinon la connexion est coupée.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum DavFailure {
+    /// Le magasin n'a pas répondu, ou a répondu n'importe quoi. Il écrit la cause au journal, sans
+    /// donnée personnelle.
+    #[error("magasin indisponible")]
+    Store,
+    /// Plus assez de mémoire pour lire la suite.
+    #[error("mémoire épuisée")]
+    Memory,
+    /// Une valeur du magasin ne peut pas s'écrire en XML.
+    #[error("réponse impossible à écrire")]
+    Unwritable,
+}
+
+impl From<std::fmt::Error> for DavFailure {
+    fn from(_: std::fmt::Error) -> Self {
+        Self::Unwritable
+    }
+}
+
+/// Magasin d'un service, ouvert au nom d'**une** personne.
+///
+/// * **Droits** : lui seul en décide. Une ressource que la personne ne voit pas est absente
+///   (`None`, [`WriteRefusal::NotFound`], [`WriteRefusal::NoParent`]) : rien ne doit distinguer les
+///   deux.
+/// * **Adresses** : complètes, depuis la racine du site. La barre finale ne compte pas à la lecture ;
+///   le magasin l'écrit sur une collection.
+/// * **Pages** : une page s'arrête avant de dépasser `max_bytes` ([`DavResource::weight`]), sauf si
+///   sa première ressource le dépasse à elle seule. Une ressource pèse au plus
+///   [`DavResource::MAX_WEIGHT`].
+/// * **Propriétés** : le magasin rend les siennes parmi celles de `query` ; celles que le moteur
+///   calcule sont sans effet. Pour [`PropertyQuery::Names`], toutes, valeur ignorée ; pour
+///   [`PropertyQuery::All`], `displayname`, les propriétés inconnues rangées, et celles
+///   d'`include`.
+#[async_trait]
+pub trait DavStore: Send + Sync {
+    /// Ressources à ces adresses, dans l'ordre : toutes, ou les premières si la page est pleine
+    /// (une au moins).
+    async fn read(
+        &self,
+        paths: &[ResourcePath],
+        query: &PropertyQuery,
+        max_bytes: usize,
+    ) -> Result<Vec<Option<DavResource>>, DavFailure>;
+
+    /// Objet et son texte, lus ensemble ; `None` si l'adresse n'en porte pas.
+    async fn content(&self, path: &ResourcePath) -> Result<Option<Content>, DavFailure>;
+
+    /// Membres directs que la personne voit, triés par leur dernier segment, après `after`.
+    async fn members(
+        &self,
+        collection: &ResourcePath,
+        after: Option<&str>,
+        query: &PropertyQuery,
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure>;
+
+    /// Membres changés depuis `since` (jeton sans son préfixe ; `None` : tous), au plus `limit`.
+    /// `None` : jeton inconnu, trop vieux ou d'une autre collection.
+    ///
+    /// Une page incomplète rend un jeton valable, qui mène à la suite. La borne haute, fixée à la
+    /// première page, y est gardée : une même adresse n'apparaît donc pas deux fois dans une
+    /// réponse, et un changement fait entre deux pages attend la synchronisation suivante.
+    async fn changes(
+        &self,
+        collection: &ResourcePath,
+        since: Option<&str>,
+        limit: usize,
+        query: &PropertyQuery,
+        max_bytes: usize,
+    ) -> Result<Option<SyncPage>, DavFailure>;
+
+    /// Propriétés que [`DavStore::search`] sait chercher, et leur nom en français.
+    fn searchable(&self) -> Vec<(XmlName, &'static str)>;
+
+    /// Personnes de l'organisation, au plus `limit` et `max_bytes`, si la personne connectée a le droit de les
+    /// chercher ; sinon elle seule, ou aucune.
+    async fn search(
+        &self,
+        search: &PrincipalSearch,
+        query: &PropertyQuery,
+        limit: usize,
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure>;
+
+    /// Écrit un objet. `expected` est recontrôlé **dans la transaction** de l'écriture, ici et
+    /// ci-dessous ([`WriteRefusal::Changed`]).
+    async fn put(
+        &self,
+        path: &ResourcePath,
+        content: &[u8],
+        content_type: Option<&str>,
+        expected: &[ExpectedState],
+    ) -> Result<Result<Stored, WriteRefusal>, DavFailure>;
+
+    /// Supprime une ressource et ce qu'elle contient.
+    async fn delete(
+        &self,
+        path: &ResourcePath,
+        expected: &[ExpectedState],
+    ) -> Result<Result<(), WriteRefusal>, DavFailure>;
+
+    /// Copie ou déplace une ressource.
+    async fn relocate(
+        &self,
+        relocation: &Relocation,
+        expected: &[ExpectedState],
+    ) -> Result<Result<Stored, WriteRefusal>, DavFailure>;
+
+    /// Crée une collection, avec toutes ses propriétés ou pas du tout.
+    async fn create_collection(
+        &self,
+        collection: &NewCollection,
+        expected: &[ExpectedState],
+    ) -> Result<Result<(), WriteRefusal>, DavFailure>;
+
+    /// Modifie des propriétés, dans l'ordre, toutes ou aucune.
+    async fn update_properties(
+        &self,
+        path: &ResourcePath,
+        changes: &[PropertyChange],
+        expected: &[ExpectedState],
+    ) -> Result<Result<(), WriteRefusal>, DavFailure>;
+}
+
+/// Ressource que la personne voit.
+#[derive(Clone)]
+pub struct DavResource {
+    /// Adresse, telle qu'elle est rendue aux logiciels.
+    pub path: ResourcePath,
+    /// Sorte.
+    pub kind: DavKind,
+    /// Droits de la personne sur elle.
+    pub rights: Rights,
+    /// Personne à qui elle appartient.
+    pub owner: Option<ResourcePath>,
+    /// `getetag`. Un objet en a toujours un.
+    pub etag: Option<ETag>,
+    /// `getlastmodified`.
+    pub modified: Option<Timestamp>,
+    /// `creationdate`.
+    pub created: Option<Timestamp>,
+    /// Propriétés du magasin, parmi celles demandées.
+    pub properties: Vec<DavProperty>,
+}
+
+/// Sorte d'une ressource.
+#[derive(Clone)]
+pub enum DavKind {
+    /// Collection.
+    Collection(Collection),
+    /// Personne (RFC 3744 §4) : pas une collection.
+    Principal,
+    /// Objet : un rendez-vous, un contact.
+    Object(Object),
+}
+
+/// Ce que le moteur doit savoir d'une collection.
+#[derive(Clone, Default)]
+pub struct Collection {
+    /// Types en plus de `collection` (`calendar`, `addressbook`).
+    pub types: Vec<XmlName>,
+    /// Rapports qu'elle accepte ; `expand-property` et `sync-collection` sont ajoutés par le
+    /// moteur.
+    pub reports: Vec<XmlName>,
+    /// Jeton de son état, sans préfixe ; `None` si elle ne se synchronise pas. Il contient de quoi
+    /// reconnaître sa collection.
+    pub sync_token: Option<String>,
+    /// Ne contient aucune collection : `Depth: infinity` y vaut `1`.
+    pub leaf: bool,
+}
+
+/// Ce que le moteur doit savoir d'un objet.
+#[derive(Clone)]
+pub struct Object {
+    /// `getcontenttype`.
+    pub content_type: String,
+    /// `getcontentlength`.
+    pub length: u64,
+}
+
+/// Objet lu avec son texte.
+pub struct Content {
+    /// Objet, sans propriété du magasin.
+    pub resource: DavResource,
+    /// Texte, à l'octet près : [`DavResource::MAX_WEIGHT`] au plus.
+    pub bytes: Vec<u8>,
+}
+
+/// Droits de la personne sur une ressource, déjà décidés : ils ne servent qu'à écrire
+/// `current-user-privilege-set`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rights {
+    /// Occupé ou libre seulement.
+    FreeBusy,
+    /// Lire.
+    Read,
+    /// Lire et écrire.
+    Write,
+}
+
+/// Privilège, dans `current-user-privilege-set` et dans un refus `need-privileges`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Privilege {
+    /// `CALDAV:read-free-busy`.
+    ReadFreeBusy,
+    /// `read`.
+    Read,
+    /// `read-current-user-privilege-set`.
+    ReadPrivileges,
+    /// `write`, qui réunit les quatre suivants.
+    Write,
+    /// `write-content` : remplacer un objet.
+    WriteContent,
+    /// `write-properties`.
+    WriteProperties,
+    /// `bind` : ajouter un membre.
+    Bind,
+    /// `unbind` : retirer un membre.
+    Unbind,
+}
+
+/// Propriété du magasin.
+#[derive(Clone)]
+pub struct DavProperty {
+    /// Nom.
+    pub name: XmlName,
+    /// Valeur.
+    pub value: PropertyValue,
+}
+
+/// Valeur d'une propriété.
+#[derive(Clone)]
+pub enum PropertyValue {
+    /// Texte.
+    Text(String),
+    /// Adresses, chacune dans un `href` : ressources du site, ou `mailto:`. `expand-property` les
+    /// développe.
+    Addresses(Vec<String>),
+    /// Élément entier, tel qu'il a été reçu ou construit ; son nom est celui de la propriété.
+    Element(XmlValue),
+}
+
+impl DavResource {
+    /// Poids le plus grand d'une ressource : un objet de 1 Mio et ses propriétés.
+    pub const MAX_WEIGHT: usize = 1024 * 1024 + 256 * 1024;
+
+    /// Poids en mémoire, compté de la même façon par le magasin et par le moteur.
+    pub fn weight(&self) -> usize {
+        let path = |path: &ResourcePath| path.segments().map(|s| s.len() + 24).sum::<usize>();
+        let properties = self.properties.iter().map(DavProperty::weight);
+        let own = size_of::<Self>() + path(&self.path) + self.owner.as_ref().map_or(0, path);
+        properties.fold(own, usize::saturating_add)
+    }
+
+    /// Jeton d'une collection synchronisée.
+    pub(super) fn sync_token(&self) -> Option<&str> {
+        match &self.kind {
+            DavKind::Collection(collection) => collection.sync_token.as_deref(),
+            _ => None,
+        }
+    }
+}
+
+impl DavProperty {
+    pub(super) fn weight(&self) -> usize {
+        let value = match &self.value {
+            PropertyValue::Text(text) => text.len(),
+            PropertyValue::Addresses(all) => all.iter().map(|one| one.len() + 24).sum(),
+            PropertyValue::Element(value) => element_weight(value),
+        };
+        size_of::<Self>() + value
+    }
+}
+
+fn element_weight(value: &XmlValue) -> usize {
+    let attributes = value.start.attributes.iter();
+    let attributes = attributes.map(|a| size_of_val(a) + a.name.local().len() + a.value.len());
+    let children = value.children.iter().map(|child| match child {
+        XmlNode::Element(child) => size_of::<XmlNode>() + element_weight(child),
+        XmlNode::Text(text) => size_of::<XmlNode>() + text.len(),
+    });
+    value.start.name.local().len() + attributes.chain(children).sum::<usize>()
+}
+
+/// Page de membres.
+pub struct MemberPage {
+    /// Membres ; un au moins si `more`.
+    pub members: Vec<DavResource>,
+    /// Il en reste.
+    pub more: bool,
+}
+
+/// Page de changements.
+pub struct SyncPage {
+    /// Changements ; un au moins si `more`.
+    pub changes: Vec<SyncChange>,
+    /// Jeton de l'état atteint, sans préfixe. Une adresse peut le porter.
+    pub token: String,
+    /// Il en reste.
+    pub more: bool,
+}
+
+/// Membre changé.
+pub struct SyncChange {
+    /// Adresse.
+    pub path: ResourcePath,
+    /// `None` : supprimé, même s'il a aussi été créé depuis le jeton (RFC 6578 §3.5.2).
+    pub resource: Option<DavResource>,
+}
+
+/// État lu par le moteur, sur lequel les conditions du client ont été jugées. Si la ressource n'est
+/// plus dans cet état au moment d'écrire, le magasin n'écrit rien et rend
+/// [`WriteRefusal::Changed`].
+#[derive(Clone)]
+pub struct ExpectedState {
+    /// Ressource.
+    pub path: ResourcePath,
+    /// Son état ; `None` : absente.
+    pub state: Option<ResourceState>,
+}
+
+/// État d'une ressource présente. Un champ vide n'est pas comparé.
+#[derive(Clone)]
+pub struct ResourceState {
+    /// `ETag`.
+    pub etag: Option<ETag>,
+    /// Date de modification, à la précision du magasin : donnée quand le client en dépend, car une
+    /// collection n'a pas d'`ETag`.
+    pub modified: Option<Timestamp>,
+    /// Jeton de la collection, sans préfixe.
+    pub sync_token: Option<String>,
+}
+
+/// Objet écrit.
+pub struct Stored {
+    /// Créé, et non remplacé.
+    pub created: bool,
+    /// `ETag`, seulement si le texte rangé est celui qui a été reçu, à l'octet près
+    /// (RFC 4791 §5.3.4).
+    pub etag: Option<ETag>,
+}
+
+/// Copie ou déplacement.
+pub struct Relocation {
+    /// Source.
+    pub from: ResourcePath,
+    /// Destination, hors de la source.
+    pub to: ResourcePath,
+    /// Copie ou déplacement.
+    pub mode: RelocationMode,
+    /// Remplacer une destination existante ; sinon [`WriteRefusal::Exists`].
+    pub overwrite: bool,
+}
+
+/// Ce que [`DavStore::relocate`] fait de la source.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RelocationMode {
+    /// `MOVE`.
+    Move,
+    /// `COPY`, avec ce que contient une collection.
+    Copy,
+    /// `COPY` avec `Depth: 0` : une collection sans ses membres.
+    CopyAlone,
+}
+
+/// Collection à créer.
+pub struct NewCollection {
+    /// Adresse.
+    pub path: ResourcePath,
+    /// Types demandés en plus de `collection`. Un type inconnu est refusé
+    /// ([`WriteRefusal::Properties`], `valid-resourcetype`).
+    pub types: Vec<XmlName>,
+    /// Propriétés, sans `resourcetype`.
+    pub properties: Vec<XmlValue>,
+}
+
+/// Écriture refusée ; rien n'a été écrit.
+///
+/// Une ressource que la personne ne voit pas n'est jamais remplacée ni supprimée, même avec la
+/// collection qui la contient : l'écriture est refusée ([`WriteRefusal::Denied`]). Ce refus se
+/// distingue d'une création : un magasin ne range donc aucune ressource invisible dans une
+/// collection où la personne peut écrire.
+pub enum WriteRefusal {
+    /// Une des ressources d'`expected` a changé : le moteur relit et juge de nouveau.
+    Changed,
+    /// Ressource absente ou invisible.
+    NotFound,
+    /// La collection qui doit recevoir la ressource est absente ou invisible.
+    NoParent,
+    /// La destination existe déjà.
+    Exists,
+    /// Cette opération n'a pas de sens sur cette sorte de ressource.
+    NotAllowed,
+    /// Droits manquants, sur des ressources que la personne voit.
+    Denied(Vec<(ResourcePath, Privilege)>),
+    /// Précondition de la norme.
+    Condition(DavCondition),
+    /// Propriétés refusées, une au moins.
+    Properties(Vec<PropertyRefusal>),
+    /// Quota ou taille dépassés.
+    Full,
+}
+
+/// Propriété refusée.
+pub struct PropertyRefusal {
+    /// Nom.
+    pub name: XmlName,
+    /// Statut.
+    pub status: DavStatus,
+    /// Précondition.
+    pub condition: Option<DavCondition>,
+}

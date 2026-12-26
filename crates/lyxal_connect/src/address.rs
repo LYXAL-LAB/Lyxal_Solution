@@ -20,6 +20,11 @@
 //!   courte (`eu`), les hôtes complets de chaque valeur sont écrits dans le paquet et remis par
 //!   SurrealQL ; les adresses suivies par un appel restent alors sur l'hôte de la connexion
 //!   ([`call_hosts`]), adresse de base propre à une opération comprise ([`own_base`]) ;
+//! * étiquette à **début d'hôte** (lot P2) : `{nom.*}` en tête de l'hôte
+//!   (`https://{instance.*}.my.salesforce.com`), source `token` seulement ; le point de jeton
+//!   rend l'adresse complète du compte (`https://acme--dev.sandbox.my.salesforce.com`), dont
+//!   [`leading_labels`] garde les 1 à 3 labels qui précèdent le nom fixe : l'adresse rendue n'est
+//!   jamais appelée telle quelle ;
 //! * étiquette sans valeur, ou valeur refusée : `CONNECT_ADDRESS_LABEL_INVALID` (le nom de
 //!   l'étiquette, jamais sa valeur) ; hôte obtenu hors des hôtes déclarés :
 //!   `CONNECT_DESTINATION_FORBIDDEN`.
@@ -42,6 +47,8 @@ pub enum Position {
     Host,
     /// Segment entier du chemin.
     Path,
+    /// Début de l'hôte, un à trois labels, lu dans l'adresse rendue par le point de jeton.
+    Leading,
     /// Hôte (entier, ou après des étiquettes ordinaires) pris dans un choix fermé : nom du texte
     /// d'hôte (`api` de `{region.api}`).
     Choice(String),
@@ -61,7 +68,9 @@ pub fn template_labels(template: &str) -> Result<Vec<(String, Position)>, String
         return Err("étiquette hors de l'hôte et du chemin".into());
     }
     let mut found = Vec::new();
-    if let Some((before, name, text)) = choice(authority) {
+    if let Some((name, _)) = leading(authority) {
+        found.push((name, Position::Leading));
+    } else if let Some((before, name, text)) = choice(authority) {
         // Choix fermé d'hôtes : `{nom.texte}` termine l'hôte, après des étiquettes ordinaires
         for label in before {
             let name = placeholder(label)?
@@ -88,6 +97,42 @@ pub fn template_labels(template: &str) -> Result<Vec<(String, Position)>, String
     Ok(found)
 }
 
+/// Début d'hôte `{nom.*}` : nom de l'étiquette et nom fixe qui la suit.
+fn leading(authority: &str) -> Option<(String, &str)> {
+    let (name, fixed) = authority.strip_prefix('{')?.split_once(".*}.")?;
+    (snake_case(name) && host_name(fixed)).then(|| (name.to_string(), fixed))
+}
+
+/// Valeur de l'étiquette de début d'hôte `name` du gabarit `template`, lue dans l'adresse `url`
+/// rendue par le point de jeton : labels qui précèdent le nom fixe du gabarit. `None` si le
+/// gabarit n'a pas cette étiquette ; `Err` si l'adresse n'est pas une adresse HTTPS nue (ni
+/// chemin, ni port, ni identifiant) sous ce nom fixe.
+pub fn leading_labels(template: &str, name: &str, url: &str) -> ConnectResult<Option<String>> {
+    let authority = template
+        .strip_prefix("https://")
+        .and_then(|rest| rest.split('/').next())
+        .unwrap_or_default();
+    let Some((_, fixed)) = leading(authority).filter(|(found, _)| found == name) else {
+        return Ok(None);
+    };
+    url.strip_prefix("https://")
+        .map(|host| host.strip_suffix('/').unwrap_or(host).to_ascii_lowercase())
+        .and_then(|host| host.strip_suffix(&format!(".{fixed}")).map(str::to_string))
+        .filter(|labels| leading_value(labels))
+        .map(Some)
+        .ok_or_else(|| {
+            ConnectError::refused(
+                ADDRESS_LABEL_INVALID,
+                format!("étiquette {name} : adresse rendue par le point de jeton refusée"),
+            )
+        })
+}
+
+/// Vrai si `value` est fait d'un à trois labels DNS.
+fn leading_value(value: &str) -> bool {
+    value.split('.').count() <= 3 && value.split('.').all(host_label)
+}
+
 /// Choix fermé d'hôtes `{nom.texte}` qui termine l'hôte : labels qui le précèdent, nom de
 /// l'étiquette et du texte.
 fn choice(authority: &str) -> Option<(Vec<&str>, String, String)> {
@@ -107,7 +152,7 @@ pub fn chosen(template: &str) -> Option<(String, String)> {
         .into_iter()
         .find_map(|(name, position)| match position {
             Position::Choice(text) => Some((name, text)),
-            Position::Host | Position::Path => None,
+            Position::Host | Position::Leading | Position::Path => None,
         })
 }
 
@@ -211,6 +256,7 @@ pub fn resolve(
                 given.and_then(|hosts| hosts.get(text)),
                 format!("{{{name}.{text}}}"),
             ),
+            Position::Leading => (given, format!("{{{name}.*}}")),
             Position::Host | Position::Path => (given, format!("{{{name}}}")),
         };
         let value = value
@@ -218,6 +264,7 @@ pub fn resolve(
             .ok_or_else(|| invalid(format!("étiquette {name} sans valeur")))?;
         let accepted = match position {
             Position::Host => host_label(value),
+            Position::Leading => leading_value(value),
             Position::Path => path_segment(value),
             Position::Choice(_) => host_name(value),
         };
@@ -335,6 +382,69 @@ mod tests {
         ] {
             assert!(template_labels(refused).is_err(), "{refused}");
         }
+    }
+
+    #[test]
+    fn a_leading_label_is_read_in_the_address_of_the_token_answer() {
+        let template = "https://{instance.*}.my.exemple.com/services";
+        assert_eq!(
+            template_labels(template).expect("forme"),
+            vec![("instance".to_string(), Position::Leading)]
+        );
+        for refused in [
+            "https://{instance.*}",
+            "https://{instance.*}.com",
+            "https://x.{instance.*}.my.exemple.com",
+            "https://{instance.*}.{autre}.exemple.com",
+            "https://exemple.com/{instance.*}",
+        ] {
+            assert!(template_labels(refused).is_err(), "{refused}");
+        }
+        let hosts = hosts(&[], &["my.exemple.com"]);
+        for (url, value) in [
+            ("https://acme.my.exemple.com", "acme"),
+            (
+                "https://Acme--Dev.sandbox.my.exemple.com/",
+                "acme--dev.sandbox",
+            ),
+        ] {
+            let read = leading_labels(template, "instance", url).expect("adresse");
+            assert_eq!(read.as_deref(), Some(value));
+            assert_eq!(
+                resolve(template, &values(json!({ "instance": value })), &hosts).expect("adresse"),
+                format!("https://{value}.my.exemple.com/services")
+            );
+        }
+        for url in [
+            "http://acme.my.exemple.com",
+            "https://acme.my.exemple.com/chemin",
+            "https://acme.my.exemple.com:8443",
+            "https://a@acme.my.exemple.com",
+            "https://pirate.test/.my.exemple.com",
+            "https://pirate.test",
+            "https://my.exemple.com",
+            "https://.my.exemple.com",
+            "https://a.b.c.d.my.exemple.com",
+            "",
+        ] {
+            assert_eq!(
+                leading_labels(template, "instance", url)
+                    .expect_err(url)
+                    .code(),
+                ADDRESS_LABEL_INVALID
+            );
+        }
+        // Une étiquette d'une autre forme garde le texte rendu
+        assert_eq!(
+            leading_labels("https://{shop}.exemple.com", "shop", "a").expect("texte"),
+            None
+        );
+        assert!(resolve(
+            template,
+            &values(json!({ "instance": "a.pirate.test/" })),
+            &hosts
+        )
+        .is_err());
     }
 
     #[test]

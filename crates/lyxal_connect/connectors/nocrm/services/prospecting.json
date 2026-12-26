@@ -1,0 +1,832 @@
+{
+  "operations": [
+    {
+      "id": "prospect_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher des prospects",
+        "en": "Search prospects"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "field_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "field_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "rows"
+        ],
+        "query": {
+          "email": "input.email",
+          "field_key": "input.field_key",
+          "field_value": "input.field_value"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "called_prospect_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les prospects appelés à un numéro",
+        "en": "List the prospects called with a phone number"
+      },
+      "input": {
+        "fields": {
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[+]?[0-9 ().-]{3,30}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "rows",
+          "called_from"
+        ],
+        "query": {
+          "phone_number": "input.phone_number"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospecting_list_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers de prospection",
+        "en": "List prospecting lists"
+      },
+      "input": {
+        "fields": {
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "id",
+                    "created_at",
+                    "updated_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 100
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 1000000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "spreadsheets"
+        ],
+        "query": {
+          "title": "input.title",
+          "order": "input.order",
+          "direction": "input.direction",
+          "limit": "input.limit",
+          "offset": "input.offset"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit",
+        "items": ""
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospecting_list_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un fichier de prospection",
+        "en": "Create a prospecting list"
+      },
+      "input": {
+        "fields": {
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 101,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "array"
+                    },
+                    {
+                      "rule": "array_length",
+                      "options": {
+                        "max_length": 1000
+                      }
+                    },
+                    {
+                      "rule": "each",
+                      "options": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "decimal",
+                                "float",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20000
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$"
+                }
+              }
+            ]
+          },
+          "privacy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "default",
+                    "off"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "spreadsheets"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "content": "input.content",
+            "description": "input.description",
+            "tags": "input.tags",
+            "user_id": "input.user_id",
+            "privacy": "input.privacy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospecting_list_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fichier de prospection",
+        "en": "Get a prospecting list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "spreadsheets",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospecting_list_assign",
+      "effect": "write",
+      "labels": {
+        "fr": "Confier un fichier de prospection à une personne",
+        "en": "Assign a prospecting list"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^([0-9]{1,18}|[^@ ]{1,64}@[^@ ]{1,190})$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "spreadsheets",
+          "input.id",
+          "assign"
+        ],
+        "body": {
+          "json": {
+            "user_id": "input.user_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospect_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des prospects",
+        "en": "Add prospects to a prospecting list"
+      },
+      "input": {
+        "fields": {
+          "spreadsheet_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 101,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "array"
+                    },
+                    {
+                      "rule": "array_length",
+                      "options": {
+                        "max_length": 1000
+                      }
+                    },
+                    {
+                      "rule": "each",
+                      "options": {
+                        "pipeline": [
+                          {
+                            "rule": "allowed_types",
+                            "options": {
+                              "allowed_types": [
+                                "array",
+                                "bool",
+                                "decimal",
+                                "float",
+                                "int",
+                                "object",
+                                "string"
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "spreadsheets",
+          "input.spreadsheet_id",
+          "rows"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospect_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer les colonnes d'un prospect",
+        "en": "Update a prospect"
+      },
+      "input": {
+        "fields": {
+          "spreadsheet_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "allowed_types",
+                      "options": {
+                        "allowed_types": [
+                          "array",
+                          "bool",
+                          "decimal",
+                          "float",
+                          "int",
+                          "object",
+                          "string"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "spreadsheets",
+          "input.spreadsheet_id",
+          "rows",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospect_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un prospect",
+        "en": "Delete a prospect"
+      },
+      "input": {
+        "fields": {
+          "spreadsheet_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "spreadsheets",
+          "input.spreadsheet_id",
+          "rows",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospect_lead_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un lead depuis un prospect",
+        "en": "Create a lead from a prospect"
+      },
+      "input": {
+        "fields": {
+          "spreadsheet_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "spreadsheets",
+          "input.spreadsheet_id",
+          "rows",
+          "input.id",
+          "create_lead"
+        ]
+      },
+      "output": {
+        "redact": [
+          "/**/attachments/*/permalink",
+          "/**/attachments/*/url"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "prospect_field_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier des colonnes d'un prospect",
+        "en": "Update fields of a prospect"
+      },
+      "input": {
+        "fields": {
+          "spreadsheet_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "spreadsheets",
+          "input.spreadsheet_id",
+          "rows",
+          "input.id",
+          "update_fields"
+        ],
+        "body": {
+          "json": {
+            "fields": "input.fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

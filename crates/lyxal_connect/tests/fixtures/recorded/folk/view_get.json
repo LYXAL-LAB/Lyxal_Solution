@@ -1,0 +1,96 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "view_id": "exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/views/exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "viw_3f1c9a2e-0386-434d-82d7-a91eb6badd71",
+        "groupId": "grp_92ab3f1c-0386-434d-82d7-a91eb6badd71",
+        "name": "Hot leads",
+        "entityType": "person",
+        "filter": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "field": "interactionMetadata.workspace.lastInteractedAt",
+              "operator": "gt",
+              "value": "30-days-ago"
+            }
+          ]
+        },
+        "visibleFields": [
+          "jobTitle",
+          "companies",
+          "emails"
+        ],
+        "position": {
+          "after": "viw_1b2c3d4e-0386-434d-82d7-a91eb6badd71"
+        },
+        "createdAt": "2025-07-17T09:00:00.000Z",
+        "createdBy": {
+          "id": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+          "fullName": "John Doe",
+          "email": "john.doe@example.com"
+        },
+        "type": "table",
+        "sort": {
+          "field": "interactionMetadata.user.lastInteractedAt",
+          "direction": "desc"
+        }
+      }
+    }
+  },
+  "output": {
+    "view": {
+      "id": "viw_3f1c9a2e-0386-434d-82d7-a91eb6badd71",
+      "groupId": "grp_92ab3f1c-0386-434d-82d7-a91eb6badd71",
+      "name": "Hot leads",
+      "entityType": "person",
+      "filter": {
+        "combinator": "and",
+        "conditions": [
+          {
+            "field": "interactionMetadata.workspace.lastInteractedAt",
+            "operator": "gt",
+            "value": "30-days-ago"
+          }
+        ]
+      },
+      "visibleFields": [
+        "jobTitle",
+        "companies",
+        "emails"
+      ],
+      "position": {
+        "after": "viw_1b2c3d4e-0386-434d-82d7-a91eb6badd71"
+      },
+      "createdAt": "2025-07-17T09:00:00.000Z",
+      "createdBy": {
+        "id": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+        "fullName": "John Doe",
+        "email": "john.doe@example.com"
+      },
+      "type": "table",
+      "sort": {
+        "field": "interactionMetadata.user.lastInteractedAt",
+        "direction": "desc"
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "id": "001Dn00000ExempAAA",
+    "comments": "À valider",
+    "next_approver_ids": [
+      "005Dn00000ExempAAA"
+    ],
+    "process": "Validation",
+    "skip_entry_criteria": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/services/data/v67.0/process/approvals",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "requests": [
+        {
+          "actionType": "Submit",
+          "contextId": "001Dn00000ExempAAA",
+          "comments": "À valider",
+          "nextApproverIds": [
+            "005Dn00000ExempAAA"
+          ],
+          "processDefinitionNameOrId": "Validation",
+          "skipEntryCriteria": false
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "entityId": "001Dn00000ExempAAA",
+        "errors": null,
+        "instanceId": "04gDn00000ExempAAA",
+        "instanceStatus": "Pending",
+        "newWorkitemIds": [],
+        "success": true
+      }
+    ]
+  },
+  "output": {
+    "results": [
+      {
+        "entityId": "001Dn00000ExempAAA",
+        "errors": null,
+        "instanceId": "04gDn00000ExempAAA",
+        "instanceStatus": "Pending",
+        "newWorkitemIds": [],
+        "success": true
+      }
+    ]
+  }
+}

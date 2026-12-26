@@ -1,0 +1,1154 @@
+{
+  "operations": [
+    {
+      "id": "person_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les personnes",
+        "en": "List people"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "people"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "people"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "person_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une personne",
+        "en": "Create a person"
+      },
+      "input": {
+        "fields": {
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "birthday": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Male",
+                    "Female",
+                    "Unknown",
+                    "Other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 40,
+                                    "max_length": 40
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "companies": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 500
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 30
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "urls": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "people"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "fullName": "input.full_name",
+            "description": "input.description",
+            "birthday": "input.birthday",
+            "gender": "input.gender",
+            "jobTitle": "input.job_title",
+            "groups": "input.groups",
+            "companies": "input.companies",
+            "addresses": "input.addresses",
+            "emails": "input.emails",
+            "phones": "input.phones",
+            "urls": "input.urls",
+            "customFieldValues": "input.custom_field_values"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "person"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "person_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des personnes",
+        "en": "Search for people"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          },
+          "combinator": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "and",
+                    "or"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "people",
+          "search"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "combinator": "input.combinator",
+            "filter": "input.filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "people"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "person_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une personne",
+        "en": "Get a person"
+      },
+      "input": {
+        "fields": {
+          "person_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "people",
+          "input.person_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "person"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "person_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une personne",
+        "en": "Update a person"
+      },
+      "input": {
+        "fields": {
+          "person_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "first_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "last_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "full_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 5000
+                }
+              }
+            ]
+          },
+          "birthday": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "nullable": true
+          },
+          "gender": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "Male",
+                    "Female",
+                    "Unknown",
+                    "Other"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "job_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 40,
+                                    "max_length": 40
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "companies": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 500
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "emails": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "phones": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 30
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "urls": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 2048
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "custom_field_values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "people",
+          "input.person_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "firstName": "input.first_name",
+            "lastName": "input.last_name",
+            "fullName": "input.full_name",
+            "description": "input.description",
+            "birthday": "input.birthday",
+            "gender": "input.gender",
+            "jobTitle": "input.job_title",
+            "groups": "input.groups",
+            "companies": "input.companies",
+            "addresses": "input.addresses",
+            "emails": "input.emails",
+            "phones": "input.phones",
+            "urls": "input.urls",
+            "customFieldValues": "input.custom_field_values"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "person"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "person_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une personne",
+        "en": "Delete a person"
+      },
+      "input": {
+        "fields": {
+          "person_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "people",
+          "input.person_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "person"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "person_enrichment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les enrichissements de personnes",
+        "en": "List enrichments of people"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "person-enrichments"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "person_enrichments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "person_enrichment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Enrichir des personnes",
+        "en": "Enrich people"
+      },
+      "input": {
+        "fields": {
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "emails",
+                          "phones"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 40,
+                        "max_length": 40
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "person-enrichments"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "fields": "input.fields",
+            "ids": "input.ids"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/items",
+        "key": "person_enrichments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "person_enrichment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un enrichissement de personnes",
+        "en": "Get an enrichment of people"
+      },
+      "input": {
+        "fields": {
+          "enrichment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "person-enrichments",
+          "input.enrichment_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "person_enrichments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

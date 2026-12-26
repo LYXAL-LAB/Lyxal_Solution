@@ -1,0 +1,60 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "id": "001Dn00000ExempAAA",
+    "relationship": "Contacts",
+    "fields": [
+      "Name"
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "path": "/services/data/v67.0/sobjects/Account/001Dn00000ExempAAA/Contacts",
+    "query": {
+      "fields": "Name"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": {
+      "done": true,
+      "totalSize": 1,
+      "records": [
+        {
+          "attributes": {
+            "type": "Contact",
+            "url": "/services/data/v67.0/sobjects/Contact/003Dn00000ExempAAA"
+          },
+          "Name": "Camille Exemple"
+        }
+      ]
+    }
+  },
+  "output": {
+    "done": true,
+    "totalSize": 1,
+    "records": [
+      {
+        "attributes": {
+          "type": "Contact",
+          "url": "/services/data/v67.0/sobjects/Contact/003Dn00000ExempAAA"
+        },
+        "Name": "Camille Exemple"
+      }
+    ]
+  }
+}

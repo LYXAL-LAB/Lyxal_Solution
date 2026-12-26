@@ -6,7 +6,7 @@
 //! Réponses `207`, statuts et préconditions (RFC 4918 §13, §14 et §16).
 
 use super::{grammar::dav, path::ResourcePath};
-use crate::xml::{XmlName, XmlNamespace, XmlWriter};
+use crate::xml::{XmlName, XmlNamespace, XmlValue, XmlWriter};
 use std::fmt;
 
 /// Statut écrit dans une réponse `207`.
@@ -230,6 +230,12 @@ impl<'w> PropertyStatuses<'w> {
         self.xml.end()
     }
 
+    /// Propriété rangée telle qu'elle a été reçue, langue comprise (RFC 4918 §4.3).
+    pub fn stored(&mut self, value: &XmlValue) -> fmt::Result {
+        self.open_found()?;
+        self.xml.value(value)
+    }
+
     /// Propriété sans valeur à rendre, et pourquoi. Avec `return=minimal`, une propriété absente
     /// n'est pas nommée (RFC 8144 §2.1).
     pub fn refused(&mut self, name: XmlName, status: DavStatus, condition: Option<DavCondition>) {
@@ -302,7 +308,11 @@ fn write_status(
     condition.map_or(Ok(()), |condition| condition.write(xml))
 }
 
-fn text_element(xml: &mut XmlWriter<String>, name: &'static str, text: &str) -> fmt::Result {
+pub(super) fn text_element(
+    xml: &mut XmlWriter<String>,
+    name: &'static str,
+    text: &str,
+) -> fmt::Result {
     xml.start(&dav(name), &[])?;
     xml.text(text)?;
     xml.end()

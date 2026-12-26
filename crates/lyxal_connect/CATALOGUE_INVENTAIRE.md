@@ -270,7 +270,7 @@ site de l'éditeur et par recherche ; les autres datent du 2026-12-01.
 | Sendcloud | Transport, expédition, flotte | OAuth2 client_credentials / Basic | https://sendcloud.dev/api/v3 | doc | OpenAPI 3.1, 34 fichiers (`sendcloud.dev/.openapi/v3/<domaine>/openapi.yaml`, Apache 2.0) | webhooks signés (HMAC-SHA256 hexadécimal du corps, `Sendcloud-Signature`) | connecteur `sendcloud` (lot C7 bis) |
 | HelloAsso | Paiement, encaissement | OAuth2 client_credentials | https://dev.helloasso.com/ | doc | Swagger publié (à confirmer) | notifications | associations |
 | Weezevent | Événements, webinaires, billetterie | OAuth2 client_credentials | https://docapi.weezevent.com/ | doc | OpenAPI 3.1 par API (WeezTicket, WeezAccess, WeezPay ; Apache 2.0) | webhooks créés par Weezevent, signés par PBKDF2-HMAC-SHA256 (`SIGNATURE_256`) | billetterie, contrôle d'accès, paiement sans espèces ; connecteur `weezevent` (lot C7 bis) |
-| noCRM.io | CRM, ventes, prospection | clé | https://www.nocrm.io/api | doc | à confirmer | webhooks | CRM français |
+| noCRM.io | CRM, ventes, prospection | clé | https://www.nocrm.io/api | doc | à confirmer | webhooks | CRM français ; livré (`nocrm`) |
 | Axeptio | Marketing, e-mailing, SMS | à vérifier | https://www.axept.io/ | nj | aucune description publique trouvée (404 le 2026-12-23) | webhooks | consentement (RGPD) ; reporté au lot C7 ter |
 | Didomi | Marketing, e-mailing, SMS | clé d'API échangée contre un jeton d'une heure (`POST /v1/sessions`) | https://developers.didomi.io/ | doc | OpenAPI 3.0.2 publique (`api.didomi.io/docs`, sans licence), inexacte (listes, pagination, schémas manquants) | webhooks | consentement (RGPD) ; reporté au lot C7 ter (description à corriger à la main) |
 | Sarbacane | Marketing, e-mailing, SMS | clé | https://developers.sarbacane.com/ | doc | référence en pages HTML, aucune description lisible par machine | webhooks | e-mailing français ; reporté au lot C7 ter |
@@ -475,7 +475,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 148 | EBP | Comptabilité, trésorerie, dépenses | OAuth2 | à confirmer | à vérifier | 0 : — |  | très fort | C7 reporté (portail partenaire : inscription de Lyxal) |
 | 149 | Odoo | ERP, gestion commerciale | OAuth2 / clé/jeton / deux étapes / personnalisée | JSON-RPC et API JSON-2 (pas d'OpenAPI ; modèles lus par l'API) | actions automatisées (webhooks sortants) | 5 : AP MK N8 NG PD |  | très fort | P1 (livré) |
 | 150 | Sage (France : Sage 50, 100, Generation Experts) | Comptabilité, trésorerie, dépenses | OAuth2 | OpenAPI par produit (à confirmer) | à vérifier | 0 : — |  | très fort | C7 reporté (portail inaccessible ; Sage 50 et 100 sans API publique) |
-| 151 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | C7 reporté (écrit à la main : aucune description) |
+| 151 | noCRM.io | CRM, ventes, prospection | clé/jeton | documentation HTML seulement | webhooks | 4 : MK NG PD ZP | 636 | très fort | lot P2 livré (nocrm : 72 opérations) |
 | 152 | Procore | BTP, chantier, terrain | OAuth2 | OpenAPI 3.0 complète (`full_oas`, 3 463 opérations, 687 étiquettes) | webhooks | 4 : MK NG PD ZP | 819 | très fort | C7 (procore : 574 opérations du cœur d'un chantier, périmètre [scope] ; reste reporté) |
 | 153 | Dolibarr | ERP, gestion commerciale | clé (DOLAPIKEY) | Swagger intégré à chaque instance (/api/index.php/explorer), aucune description statique | déclencheurs (modules) | 2 : MK PD |  | très fort | P1 (livré) |
 | 154 | Fieldwire | BTP, chantier, terrain | jeton d'API échangé contre un jeton d'accès | 634 blocs OpenAPI de la référence | webhooks | 1 : MK |  | très fort | C7 reporté (suite des listes dans des en-têtes de réponse : style de pagination à ajouter) |
@@ -596,7 +596,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 269 | Pipedrive | CRM, ventes, prospection | OAuth2 / clé/jeton | [openapi](https://developers.pipedrive.com/docs/api/v1) ✓ (sans licence) | `Basic` envoyé dans `Authorization` | 5 : AP N8 NG PD ZP | 47 | fort | lot C11 a livré (pipedrive : 262 opérations) |
 | 270 | NocoDB | Bureautique, notes, tableurs, bases | clé/jeton / personnalisée | — | décl. PD 3 | 6 : AP MK N8 NG PD ZP | 2292 | fort | C11 |
 | 271 | Tally | Formulaires, sondages | clé/jeton | [OpenAPI](https://developers.tally.so/) ✓ (licence nommée sans texte, non recopiée) | HMAC-SHA256 (Base64) | 5 : AP MK NG PD ZP | 63 | fort | lot C11 b a livré (tally : 29 opérations) |
-| 272 | Salesforce | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes | — | décl. N8, AP 9 ; webhooks (NG) | 5 : AP MK N8 NG ZP | 30 | fort | C11 (salesforce) |
+| 272 | Salesforce | CRM, ventes, prospection | OAuth2 / OAuth2 client_credentials / clé/jeton / deux étapes | — | décl. N8, AP 9 ; webhooks (NG) | 5 : AP MK N8 NG ZP | 30 | fort | lot P2 livré (salesforce : 35 opérations) |
 | 273 | Klaviyo | Marketing, e-mailing, SMS | OAuth2 / clé/jeton | [klaviyo/openapi](https://github.com/klaviyo/openapi) ✓ (MIT, recopiée) | HMAC-SHA256 (corps + horodatage en date HTTP) | 5 : AP MK NG PD ZP | 64 | fort | lot C11 a livré (klaviyo : 234 opérations) |
 | 274 | Fathom | Messagerie, chat, visio | OAuth2 / clé/jeton | [OpenAPI](https://developers.fathom.ai/) ✓ (sans licence) | Svix | 5 : AP MK NG PD ZP | 76 | fort | lot C11 b a livré (fathom : 8 opérations) |
 | 275 | Smartsheet | Bureautique, notes, tableurs, bases | OAuth2 / clé/jeton | — | décl. AP 4, PD 4 | 5 : AP MK NG PD ZP | 129 | fort | C12 |
@@ -636,7 +636,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 309 | Resend | Marketing, e-mailing, SMS | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 384 | fort | C14 |
 | 310 | PDFMonkey | Fichiers, documents, GED | clé/jeton | — | décl. AP 1, PD 1 | 5 : AP MK NG PD ZP | 367 | fort | C14 |
 | 311 | Demio | Événements, webinaires, billetterie | Basic / clé/jeton | — | décl. PD 1 | 5 : MK N8 NG PD ZP | 375 | fort | C14 |
-| 312 | Aircall | Téléphonie, SMS, centre d'appels | Basic / OAuth2 | — | décl. AP 5, PD 5 | 5 : AP MK NG PD ZP | 402 | fort | C14 |
+| 312 | Aircall | Téléphonie, SMS, centre d'appels | Basic / OAuth2 | — | décl. AP 5, PD 5 | 5 : AP MK NG PD ZP | 402 | fort | lot P2 livré (aircall : 131 opérations) |
 | 313 | Wrike | Projets, tâches, temps | OAuth2 | — | décl. AP 3, PD 3 | 5 : AP MK NG PD ZP | 453 | fort | C14 |
 | 314 | Canva | Fichiers, documents, GED | OAuth2 / clé/jeton | — | — | 5 : AP MK NG PD ZP | 413 | fort | C14 |
 | 315 | Ashby | Paie, RH, temps, recrutement | Basic / personnalisée | — | — | 5 : AP MK NG PD ZP | 478 | fort | C14 |
@@ -651,7 +651,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 324 | Affinity | CRM, ventes, prospection | Basic / clé/jeton | — | décl. N8 ; webhooks (NG) | 5 : MK N8 NG PD ZP | 558 | fort | C15 |
 | 325 | Sendy | Marketing, e-mailing, SMS | clé/jeton / personnalisée | — | — | 5 : AP MK N8 PD ZP | 623 | fort | C15 |
 | 326 | Missive | CRM, ventes, prospection | clé/jeton | — | décl. AP 5, PD 2 | 5 : AP MK NG PD ZP | 662 | fort | C15 |
-| 327 | Crisp | Support client | Basic / personnalisée | — | décl. AP 2, PD 3 | 5 : AP MK NG PD ZP | 647 | fort | C15 |
+| 327 | Crisp | Support client | Basic / personnalisée | — | décl. AP 2, PD 3 | 5 : AP MK NG PD ZP | 647 | fort | lot P2 livré (crisp : 117 opérations) |
 | 328 | Agile CRM | CRM, ventes, prospection | Basic / clé/jeton | — | décl. PD 3 | 5 : MK N8 NG PD ZP | 799 | fort | C15 |
 | 329 | NeverBounce | CRM, ventes, prospection | clé/jeton | — | — | 5 : AP MK NG PD ZP | 609 | fort | C15 |
 | 330 | FreeAgent | Comptabilité, trésorerie, dépenses | OAuth2 | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 645 | fort | C15 |
@@ -682,7 +682,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 355 | Manychat | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 4 : AP MK PD ZP | 94 | fort | C17 |
 | 356 | Circle | CRM, ventes, prospection | clé/jeton | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 97 | fort | C17 |
 | 357 | Supabase | Fichiers, documents, GED | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 2 | 5 : AP MK N8 NG PD |  | fort | C17 |
-| 358 | Close | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 3, PD 4 | 4 : AP NG PD ZP | 105 | fort | C17 |
+| 358 | Close | CRM, ventes, prospection | OAuth2 / clé/jeton | — | décl. AP 3, PD 4 | 4 : AP NG PD ZP | 105 | fort | lot P2 livré (close : 259 opérations) |
 | 359 | Postmark | Marketing, e-mailing, SMS | clé/jeton | [APIs.guru : postmarkapp.com:account](https://api.apis.guru/v2/specs/postmarkapp.com/account/0.9.0/swagger.json) | décl. N8, PD 4 | 5 : AP MK N8 NG PD |  | fort | C17 |
 | 360 | CallRail | Téléphonie, SMS, centre d'appels | clé/jeton | — | décl. PD 3 | 4 : MK NG PD ZP | 118 | fort | C17 |
 | 361 | Confluence | Fichiers, documents, GED | Basic / OAuth2 / personnalisée | [swagger-v3](https://developer.atlassian.com/cloud/confluence/swagger.v3.json) | décl. AP 5, PD 3 | 5 : AP MK N8 NG PD |  | fort | C17 (atlassian) |
@@ -767,7 +767,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 440 | HTML/CSS to Image | Fichiers, documents, GED | Basic | — | — | 4 : MK NG PD ZP | 585 | fort | C21 |
 | 441 | Docparser | Fichiers, documents, GED | Basic | — | décl. PD 1 | 4 : MK NG PD ZP | 606 | fort | C21 |
 | 442 | Finmo | CRM, ventes, prospection | Basic | — | — | 4 : MK NG PD ZP | 571 | fort | C21 |
-| 443 | Folk | CRM, ventes, prospection | clé/jeton | — | décl. AP 8 ; webhooks (NG) | 4 : AP MK NG ZP | 590 | fort | C21 |
+| 443 | Folk | CRM, ventes, prospection | clé/jeton | — | décl. AP 8 ; webhooks (NG) | 4 : AP MK NG ZP | 590 | fort | lot P2 livré (folk : 90 opérations) |
 | 444 | CleverReach | Marketing, e-mailing, SMS | OAuth2 | — | décl. PD 2 | 4 : MK NG PD ZP | 642 | fort | C21 |
 | 445 | Tremendous | Paiement, encaissement | OAuth2 | — | — | 4 : MK NG PD ZP | 660 | fort | C21 |
 | 446 | Salesmate | CRM, ventes, prospection | clé/jeton | — | décl. PD 2 | 4 : MK N8 PD ZP | 648 | fort | C21 |

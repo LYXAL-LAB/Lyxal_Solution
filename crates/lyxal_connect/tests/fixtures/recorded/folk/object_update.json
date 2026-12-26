@@ -1,0 +1,150 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "group_id": "grp_bc984b3f-0386-434d-82d7-a91eb6badd71",
+    "object_type": "Deals",
+    "object_id": "exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "name": "Project Alpha",
+    "companies": [
+      {
+        "id": "com_92346499-30bf-4278-ae8e-4aa3ae2ace2c"
+      }
+    ],
+    "people": [
+      {
+        "id": "per_5fa60242-0756-4e31-8cca-30c2c5ff1ac2"
+      }
+    ],
+    "custom_field_values": {
+      "Status": "Qualified",
+      "Deal value": "42000",
+      "Close date": "2021-01-01",
+      "Assignee": [
+        {
+          "id": "usr_c3606e3b-0a92-4849-90e5-88a8d3f388d6"
+        },
+        {
+          "email": "jane@example.com"
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/groups/grp_bc984b3f-0386-434d-82d7-a91eb6badd71/Deals/exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "query": {},
+    "body_json": {
+      "name": "Project Alpha",
+      "companies": [
+        {
+          "id": "com_92346499-30bf-4278-ae8e-4aa3ae2ace2c"
+        }
+      ],
+      "people": [
+        {
+          "id": "per_5fa60242-0756-4e31-8cca-30c2c5ff1ac2"
+        }
+      ],
+      "customFieldValues": {
+        "Status": "Qualified",
+        "Deal value": "42000",
+        "Close date": "2021-01-01",
+        "Assignee": [
+          {
+            "id": "usr_c3606e3b-0a92-4849-90e5-88a8d3f388d6"
+          },
+          {
+            "email": "jane@example.com"
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "id": "obj_183ed5cc-3182-45de-84d1-d520f2604810",
+        "name": "Project Alpha",
+        "companies": [
+          {
+            "id": "com_92346499-30bf-4278-ae8e-4aa3ae2ace2c",
+            "name": "Tech Corp"
+          }
+        ],
+        "people": [
+          {
+            "id": "per_5fa60242-0756-4e31-8cca-30c2c5ff1ac2",
+            "fullName": "John Doe"
+          }
+        ],
+        "createdAt": "2021-01-01T00:00:00.000Z",
+        "createdBy": {
+          "id": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+          "fullName": "John Doe",
+          "email": "john.doe@example.com"
+        },
+        "customFieldValues": {
+          "Status": "Qualified",
+          "Deal value": "42000",
+          "Close date": "2021-01-01",
+          "Assignee": [
+            {
+              "id": "usr_c3606e3b-0a92-4849-90e5-88a8d3f388d6",
+              "fullName": "Jane Doe",
+              "email": "jane@example.com"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "object": {
+      "id": "obj_183ed5cc-3182-45de-84d1-d520f2604810",
+      "name": "Project Alpha",
+      "companies": [
+        {
+          "id": "com_92346499-30bf-4278-ae8e-4aa3ae2ace2c",
+          "name": "Tech Corp"
+        }
+      ],
+      "people": [
+        {
+          "id": "per_5fa60242-0756-4e31-8cca-30c2c5ff1ac2",
+          "fullName": "John Doe"
+        }
+      ],
+      "createdAt": "2021-01-01T00:00:00.000Z",
+      "createdBy": {
+        "id": "usr_bc984b3f-0386-434d-82d7-a91eb6badd71",
+        "fullName": "John Doe",
+        "email": "john.doe@example.com"
+      },
+      "customFieldValues": {
+        "Status": "Qualified",
+        "Deal value": "42000",
+        "Close date": "2021-01-01",
+        "Assignee": [
+          {
+            "id": "usr_c3606e3b-0a92-4849-90e5-88a8d3f388d6",
+            "fullName": "Jane Doe",
+            "email": "jane@example.com"
+          }
+        ]
+      }
+    }
+  }
+}

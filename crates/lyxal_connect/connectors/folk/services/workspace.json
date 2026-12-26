@@ -1,0 +1,571 @@
+{
+  "operations": [
+    {
+      "id": "credit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les crédits restants",
+        "en": "Get credits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "credits"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "credits"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs",
+        "en": "List users"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "users"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "user_me_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'utilisateur connecté",
+        "en": "Get the current user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "users",
+          "me"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "user"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "user_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un utilisateur",
+        "en": "Get a user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "users",
+          "input.user_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "user"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les webhooks",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "webhooks"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "cursor": "input.cursor"
+        },
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/data/pagination/nextLink"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/items",
+        "key": "webhooks",
+        "redact": [
+          "redactedSigningSecret",
+          "targetUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un webhook",
+        "en": "Get a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "webhooks",
+          "input.webhook_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "webhook",
+        "redact": [
+          "redactedSigningSecret",
+          "targetUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un webhook",
+        "en": "Update a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "subscribed_events": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 30,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "eventType": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "person.created",
+                                      "person.updated",
+                                      "person.deleted",
+                                      "person.groups_updated",
+                                      "person.workspace_interaction_metadata_updated",
+                                      "company.created",
+                                      "company.updated",
+                                      "company.deleted",
+                                      "company.groups_updated",
+                                      "object.created",
+                                      "object.updated",
+                                      "object.deleted",
+                                      "note.created",
+                                      "note.updated",
+                                      "note.deleted",
+                                      "reminder.created",
+                                      "reminder.updated",
+                                      "reminder.deleted",
+                                      "reminder.triggered",
+                                      "task.created",
+                                      "task.updated",
+                                      "task.deleted",
+                                      "task.completed",
+                                      "person_enrichment.finished",
+                                      "company_research.finished"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "filter": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "groupId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "objectType": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "path": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_of_strings",
+                                              "options": {
+                                                "allow_empty": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 3
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 255
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "inactive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "webhooks",
+          "input.webhook_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subscribedEvents": "input.subscribed_events",
+            "status": "input.status"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "webhook",
+        "redact": [
+          "redactedSigningSecret",
+          "targetUrl"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un webhook",
+        "en": "Delete a webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "webhooks",
+          "input.webhook_id"
+        ],
+        "headers": {
+          "x-api-version": "2025-06-09"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "webhook"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    }
+  ]
+}

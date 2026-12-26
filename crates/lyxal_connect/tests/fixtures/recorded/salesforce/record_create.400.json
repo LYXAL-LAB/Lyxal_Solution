@@ -1,0 +1,45 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "api",
+    "refresh_token"
+  ],
+  "config": {
+    "instance": "exemple"
+  },
+  "input": {
+    "object": "Account",
+    "record": {
+      "Phone": "0100000000"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/services/data/v67.0/sobjects/Account",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "Phone": "0100000000"
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json;charset=UTF-8"
+    },
+    "body": [
+      {
+        "message": "Required fields are missing: [Name]",
+        "errorCode": "REQUIRED_FIELD_MISSING",
+        "fields": [
+          "Name"
+        ]
+      }
+    ]
+  },
+  "error": "CONNECT_REMOTE_REJECTED",
+  "provider_code": "REQUIRED_FIELD_MISSING"
+}

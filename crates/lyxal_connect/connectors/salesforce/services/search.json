@@ -1,0 +1,461 @@
+{
+  "operations": [
+    {
+      "id": "record_query",
+      "effect": "read",
+      "labels": {
+        "fr": "Lancer une requête SOQL",
+        "en": "Run a SOQL query"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 8,
+                  "max_length": 6000
+                }
+              }
+            ],
+            "required": true
+          },
+          "batch_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 200,
+                  "max_value": 2000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "/records",
+        "key": "records",
+        "keep": {
+          "total_size": "/totalSize"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/nextRecordsUrl",
+        "items": "/records"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "record_query_all",
+      "effect": "read",
+      "labels": {
+        "fr": "Lancer une requête SOQL, corbeille comprise",
+        "en": "Run a SOQL query, recycle bin included"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 8,
+                  "max_length": 6000
+                }
+              }
+            ],
+            "required": true
+          },
+          "batch_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 200,
+                  "max_value": 2000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "/records",
+        "key": "records",
+        "keep": {
+          "total_size": "/totalSize"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/nextRecordsUrl",
+        "items": "/records"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "record_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher un texte dans les fiches",
+        "en": "Search records by text"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ALL",
+                    "NAME",
+                    "EMAIL",
+                    "PHONE",
+                    "SIDEBAR"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "objects": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "array"
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}(?:\\.[A-Za-z][A-Za-z0-9_]{0,79}){0,4}$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "where": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4000
+                                  }
+                                }
+                              ]
+                            },
+                            "limit": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 1,
+                                    "max_value": 2000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "/searchRecords",
+        "key": "records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "recent_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fiches consultées récemment",
+        "en": "List recently viewed records"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 200
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "recent"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "records"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "list_view_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les vues de liste d'un objet",
+        "en": "List the list views of an object"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "listviews"
+        ]
+      },
+      "output": {
+        "pointer": "/listviews",
+        "key": "list_views"
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/nextRecordsUrl",
+        "items": "/listviews"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "list_view_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une vue de liste",
+        "en": "Get a list view"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "listviews",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    },
+    {
+      "id": "list_view_describe",
+      "effect": "read",
+      "labels": {
+        "fr": "Décrire une vue de liste et sa requête",
+        "en": "Describe a list view and its query"
+      },
+      "input": {
+        "fields": {
+          "object": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v67.0",
+          "sobjects",
+          "input.object",
+          "listviews",
+          "input.id",
+          "describe"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/0/errorCode"
+      }
+    }
+  ]
+}

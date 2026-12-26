@@ -115,6 +115,7 @@ MAX_OFFERED_SCOPES = 500
 MAX_SCOPE_SETS = 50
 UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 # Forme attendue de l'exemple d'un format : un exemple qui la contredit fait écarter le format
+DATE_OR_DATETIME_PATTERN = r"^\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:?\d{2})?)?$"
 FORMAT_SHAPES = {"uuid": UUID_PATTERN, "date": r"^\d{4}-\d{2}-\d{2}$", "date-time": r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}"}
 NAMES_MARKER = "# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---"
 TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai", "session": "jeton-session-essai"}
@@ -2588,6 +2589,10 @@ class Spec:
                         # identifiant) : chaque élément prend l'une des formes
                         schema["items"] = {"anyOf": [form for b in real for form in ((b.get("items") or {}).get("anyOf") or (b.get("items") or {}).get("oneOf") or [b.get("items") or {}])]}
                         notes.append(f"{key} : listes d'éléments de types différents, tous admis")
+                    elif kinds == {"string"} and {b.get("format") for b in real} == {"date", "date-time"} and not any("enum" in b for b in real):
+                        # Jour seul ou jour et heure (lot P2, Close) : les deux écritures admises
+                        schema = {"type": "string", "pattern": DATE_OR_DATETIME_PATTERN, "example": "2026-01-15", **rest}
+                        notes.append(f"{key} : jour, ou jour et heure, admis")
                     elif len(real) > 1:
                         notes.append(f"{key} : première forme retenue")
                 elif len(real) == 1:

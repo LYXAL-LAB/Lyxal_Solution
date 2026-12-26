@@ -1,0 +1,472 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur crisp (lot P2 ; plan §17.46).
+# API REST de Crisp (messagerie de site et support) : conversations, messages, profils, visiteurs,
+# opérateurs, centre d'aide, modèles de campagne et réglages d'un espace de travail.
+#
+# specs/crisp/openapi.json a été écrite pour ce connecteur d'après la référence publique
+# (chemins, noms, types et valeurs admises ; aucun texte recopié).
+#
+# Non repris : opérations réservées aux jetons d'extension ou de personne (extensions, seaux,
+# journal d'audit, appel d'outil) ; clé de vérification d'identité (secret rendu) ; navigation
+# partagée et appels en direct (jeton rendu, échanges en temps réel) ; recherche d'une session par
+# son jeton ; adresses du flux en temps réel ; adresse de dépôt d'un fichier (signée) ; abonnement
+# payant (hors de l'adresse de l'espace de travail) ; écriture des traductions liées (clés libres) ;
+# vérifications d'existence en HEAD (la lecture en GET les remplace).
+
+[connector]
+id = "crisp"
+version = "0.1.0"
+stability = "beta"
+categories = ["communication", "crm"]
+documentation = "https://docs.crisp.chat/references/rest-api/v1/"
+base_url = "https://api.crisp.chat/v1/website/{website_id}"
+
+[source]
+path = "../../specs/crisp/openapi.json"
+url = "https://docs.crisp.chat/references/rest-api/v1/ (documentation publique lue le 2026-12-26 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Jeton de l'espace de travail (« Website Token ») : identifiant et clé, en Basic
+[auth]
+entries = [
+    { kind = "basic", apply = "basic" },
+]
+
+# Sorte de jeton (« Authentication Headers ») : jeton d'un seul espace de travail
+[headers]
+x-crisp-tier = "website"
+
+# 10 000 requêtes par jour pour un jeton d'espace de travail ; 429 et 420 au-delà des limites
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Erreurs : { error: true, reason } ; reason est un code
+[errors]
+style = "json_pointer"
+code = "/reason"
+
+[test]
+operation = "website_get"
+
+[[services.pattern]]
+pattern = '^(?:GET /|POST /analytics/generate|GET /inboxes/list/\{page_number\}|GET /inbox/\{inbox_id\}|GET /settings|PATCH /settings|GET /verify/settings|PATCH /verify/settings)$'
+service = "workspace"
+
+[[services.pattern]]
+pattern = '^(?:GET /conversations/\{page_number\}|GET /conversations/suggest/segments/\{page_number\}|DELETE /conversations/suggest/segment|GET /conversations/suggest/data/\{page_number\}|DELETE /conversations/suggest/data|POST /conversation|GET /conversation/\{session_id\}|DELETE /conversation/\{session_id\}|POST /conversation/\{session_id\}/initiate|PATCH /conversation/\{session_id\}/open|GET /conversation/\{session_id\}/routing|PATCH /conversation/\{session_id\}/routing|PATCH /conversation/\{session_id\}/inbox|GET /conversation/\{session_id\}/meta|PATCH /conversation/\{session_id\}/meta|GET /conversation/\{session_id\}/pages/\{page_number\}|GET /conversation/\{session_id\}/events/\{page_number\}|GET /conversation/\{session_id\}/files/\{page_number\}|GET /conversation/\{session_id\}/state|PATCH /conversation/\{session_id\}/state|GET /conversation/\{session_id\}/relations|GET /conversation/\{session_id\}/participants|PUT /conversation/\{session_id\}/participants|GET /conversation/\{session_id\}/block|PATCH /conversation/\{session_id\}/block|GET /conversation/\{session_id\}/lock|PATCH /conversation/\{session_id\}/lock|GET /conversation/\{session_id\}/verify|PATCH /conversation/\{session_id\}/verify|POST /conversation/\{session_id\}/verify/identity|POST /conversation/\{session_id\}/transcript|POST /conversation/\{session_id\}/purge|POST /conversation/\{session_id\}/feedback|POST /conversation/\{session_id\}/reminder|POST /conversation/\{session_id\}/report)$'
+service = "conversations"
+
+[[services.pattern]]
+pattern = '^(?:GET /conversation/\{session_id\}/messages|POST /conversation/\{session_id\}/message|GET /conversation/\{session_id\}/message/\{fingerprint\}|PATCH /conversation/\{session_id\}/message/\{fingerprint\}|DELETE /conversation/\{session_id\}/message/\{fingerprint\}|PATCH /conversation/\{session_id\}/compose|PATCH /conversation/\{session_id\}/read|PATCH /conversation/\{session_id\}/unread|PATCH /conversation/\{session_id\}/delivered|GET /conversation/\{session_id\}/original/\{original_id\})$'
+service = "messages"
+
+[[services.pattern]]
+pattern = '^(?:GET /people/stats|GET /people/suggest/segments/\{page_number\}|DELETE /people/suggest/segment|GET /people/suggest/data/\{page_number\}|DELETE /people/suggest/data|GET /people/suggest/events/\{page_number\}|DELETE /people/suggest/event|GET /people/profiles/\{page_number\}|POST /people/profile|GET /people/profile/\{people_id\}|PUT /people/profile/\{people_id\}|PATCH /people/profile/\{people_id\}|DELETE /people/profile/\{people_id\}|GET /people/conversations/\{people_id\}/list/\{page_number\}|POST /people/events/\{people_id\}|GET /people/events/\{people_id\}/list/\{page_number\}|GET /people/data/\{people_id\}|PUT /people/data/\{people_id\}|PATCH /people/data/\{people_id\}|GET /people/subscription/\{people_id\}|PATCH /people/subscription/\{people_id\})$'
+service = "people"
+
+[[services.pattern]]
+pattern = '^(?:GET /visitors/count|GET /visitors/list/\{page_number\}|GET /visitors/map)$'
+service = "visitors"
+
+[[services.pattern]]
+pattern = '^(?:GET /availability/status|GET /availability/operators|GET /operators/list|GET /operators/active|POST /operators/email|GET /operator/\{user_id\}|GET /teams/list/\{page_number\}|GET /team/\{team_id\})$'
+service = "team"
+
+[[services.pattern]]
+pattern = '^(?:GET /helpdesk|GET /helpdesk/locales/\{page_number\}|POST /helpdesk/locale|GET /helpdesk/locale/\{locale\}|DELETE /helpdesk/locale/\{locale\}|GET /helpdesk/feedback/ratings/\{locale\}/\{type\}|GET /helpdesk/feedback/list/\{locale\}/\{type\}/\{page_number\}|GET /helpdesk/page/list/\{locale\}/\{type\}/\{page_number\}|GET /helpdesk/page/entity/\{locale\}/\{type\}/\{entity_id\}|GET /helpdesk/tree/list/\{locale\}/\{type\}/\{page_number\}|POST /helpdesk/tree/path/\{locale\}/\{type\}/\{path\}|GET /helpdesk/tree/path/\{locale\}/\{type\}/\{path\}|PATCH /helpdesk/tree/path/\{locale\}/\{type\}/\{path\}|DELETE /helpdesk/tree/path/\{locale\}/\{type\}/\{path\}|GET /helpdesk/tree/content/\{locale\}/\{type\}/\{path\}|PUT /helpdesk/tree/content/\{locale\}/\{type\}/\{path\}|GET /helpdesk/tree/metadata/\{locale\}/\{type\}/\{path\}|PATCH /helpdesk/tree/metadata/\{locale\}/\{type\}/\{path\}|GET /helpdesk/tree/alternates/\{locale\}/\{type\}/\{path\}|GET /helpdesk/tree/page/\{locale\}/\{type\}/\{path\}|GET /helpdesk/redirections/\{page_number\}|POST /helpdesk/redirection|GET /helpdesk/redirection/\{redirection_id\}|DELETE /helpdesk/redirection/\{redirection_id\}|GET /helpdesk/settings|PATCH /helpdesk/settings)$'
+service = "helpdesk"
+
+[[services.pattern]]
+pattern = '^(?:GET /campaigns/templates/\{page_number\}|POST /campaigns/template|GET /campaigns/template/\{template_id\}|PUT /campaigns/template/\{template_id\}|PATCH /campaigns/template/\{template_id\}|DELETE /campaigns/template/\{template_id\})$'
+service = "campaigns"
+
+[services.labels.conversations]
+fr = "Conversations"
+en = "Conversations"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.people]
+fr = "Profils"
+en = "People profiles"
+
+[services.labels.visitors]
+fr = "Visiteurs"
+en = "Visitors"
+
+[services.labels.team]
+fr = "Équipe et disponibilité"
+en = "Operators and availability"
+
+[services.labels.helpdesk]
+fr = "Centre d'aide"
+en = "Helpdesk"
+
+[services.labels.campaigns]
+fr = "Modèles de campagne"
+en = "Campaign templates"
+
+[services.labels.workspace]
+fr = "Espace de travail et statistiques"
+en = "Workspace and analytics"
+
+# Le numéro de page est dans le chemin : l'appelant demande la page voulue (page_number), jusqu'à
+# une page vide
+[pagination]
+default = { style = "none" }
+
+[inputs.defaults]
+campaign_template_list = { page_number = 1 }
+conversation_data_key_list = { page_number = 1 }
+conversation_event_list = { page_number = 1 }
+conversation_file_list = { page_number = 1 }
+conversation_list = { page_number = 1 }
+conversation_page_list = { page_number = 1 }
+conversation_segment_list = { page_number = 1 }
+helpdesk_feedback_list = { page_number = 1 }
+helpdesk_locale_list = { page_number = 1 }
+helpdesk_page_list = { page_number = 1 }
+helpdesk_redirection_list = { page_number = 1 }
+helpdesk_tree_list = { page_number = 1 }
+inbox_list = { page_number = 1 }
+people_data_key_list = { page_number = 1 }
+people_event_name_list = { page_number = 1 }
+people_segment_list = { page_number = 1 }
+profile_conversation_list = { page_number = 1 }
+profile_event_list = { page_number = 1 }
+profile_list = { page_number = 1 }
+team_list = { page_number = 1 }
+visitor_list = { page_number = 1 }
+
+# Réponses { error, reason, data } : data seul est rendu
+[output.operations]
+active_operator_list = { pointer = "/data", key = "active_operators" }
+availability_get = { pointer = "/data" }
+campaign_template_get = { pointer = "/data" }
+campaign_template_list = { pointer = "/data", key = "campaign_templates" }
+conversation_block_get = { pointer = "/data" }
+conversation_data_key_list = { pointer = "/data", key = "data_keys" }
+conversation_event_list = { pointer = "/data", key = "events" }
+conversation_file_list = { pointer = "/data", key = "files" }
+conversation_get = { pointer = "/data" }
+conversation_list = { pointer = "/data", key = "conversations" }
+conversation_lock_get = { pointer = "/data" }
+conversation_meta_get = { pointer = "/data" }
+conversation_page_list = { pointer = "/data", key = "pages" }
+conversation_participant_get = { pointer = "/data" }
+conversation_relation_get = { pointer = "/data" }
+conversation_routing_get = { pointer = "/data" }
+conversation_segment_list = { pointer = "/data", key = "segments" }
+conversation_state_get = { pointer = "/data" }
+conversation_verify_get = { pointer = "/data" }
+helpdesk_alternate_get = { pointer = "/data" }
+helpdesk_content_get = { pointer = "/data" }
+helpdesk_entry_get = { pointer = "/data" }
+helpdesk_entry_page_get = { pointer = "/data" }
+helpdesk_feedback_list = { pointer = "/data", key = "helpdesk_feedbacks" }
+helpdesk_get = { pointer = "/data" }
+helpdesk_locale_get = { pointer = "/data" }
+helpdesk_locale_list = { pointer = "/data", key = "helpdesk_locales" }
+helpdesk_metadata_get = { pointer = "/data" }
+helpdesk_page_get = { pointer = "/data" }
+helpdesk_page_list = { pointer = "/data", key = "helpdesk_pages" }
+helpdesk_rating_get = { pointer = "/data" }
+helpdesk_redirection_get = { pointer = "/data" }
+helpdesk_redirection_list = { pointer = "/data", key = "helpdesk_redirections" }
+helpdesk_settings_get = { pointer = "/data" }
+helpdesk_tree_list = { pointer = "/data", key = "entries" }
+inbox_get = { pointer = "/data" }
+inbox_list = { pointer = "/data", key = "inboxes" }
+message_get = { pointer = "/data" }
+message_list = { pointer = "/data", key = "messages" }
+operator_availability_list = { pointer = "/data", key = "operator_availabilities" }
+operator_get = { pointer = "/data" }
+operator_list = { pointer = "/data", key = "operators" }
+original_message_get = { pointer = "/data" }
+people_data_key_list = { pointer = "/data", key = "people_data_keys" }
+people_event_name_list = { pointer = "/data", key = "people_event_names" }
+people_segment_list = { pointer = "/data", key = "people_segments" }
+people_stats_get = { pointer = "/data" }
+profile_conversation_list = { pointer = "/data", key = "conversations" }
+profile_data_get = { pointer = "/data" }
+profile_event_list = { pointer = "/data", key = "events" }
+profile_get = { pointer = "/data" }
+profile_list = { pointer = "/data", key = "profiles" }
+profile_subscription_get = { pointer = "/data" }
+team_get = { pointer = "/data" }
+team_list = { pointer = "/data", key = "teams" }
+verify_settings_get = { pointer = "/data" }
+visitor_count = { pointer = "/data" }
+visitor_list = { pointer = "/data", key = "visitors" }
+visitor_map_get = { pointer = "/data" }
+website_get = { pointer = "/data" }
+website_settings_get = { pointer = "/data" }
+
+# Mot de passe du centre d'aide : jamais saisi ici
+[inputs.body_omitted]
+"PATCH /helpdesk/settings" = ["access/password"]
+
+[inputs.text_lengths]
+content = 100000
+
+# Invitation d'un opérateur (identifiant et clé), mot de passe et clé de signature du centre d'aide
+[secrets.operations]
+operator_list = ["identifier", "key"]
+helpdesk_settings_get = ["password", "jwt_secret"]
+
+[secrets.exceptions]
+"helpdesk_settings_get:jwt_auth_url" = "adresse de la page de connexion du site du client, pas un jeton"
+
+# Messages et courriels partis aussitôt ; données effacées ou remplacées en entier
+[writes]
+sensitive = ["message_send", "operator_email_send", "conversation_transcript_send", "conversation_identity_request", "conversation_feedback_request", "conversation_report", "helpdesk_settings_update", "website_settings_update"]
+
+# Calcul de statistiques en POST : une lecture
+[effects]
+"POST /analytics/generate" = "read"
+
+[cases]
+auth = "basic"
+config = { website_id = "3f2a1b4c-0000-4000-8000-000000000001" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+active_operator_list = "Lister les derniers opérateurs actifs"
+analytics_generate = "Calculer des statistiques"
+availability_get = "Dire si l'espace de travail est joignable"
+campaign_template_create = "Créer un modèle de campagne"
+campaign_template_delete = "Supprimer un modèle de campagne"
+campaign_template_get = "Lire un modèle de campagne"
+campaign_template_list = "Lister les modèles de campagne"
+campaign_template_replace = "Remplacer un modèle de campagne"
+campaign_template_update = "Modifier un modèle de campagne"
+conversation_block_get = "Dire si une conversation est bloquée"
+conversation_block_update = "Bloquer ou débloquer une conversation"
+conversation_chatbox_purge = "Détacher la conversation du navigateur du visiteur"
+conversation_create = "Créer une conversation"
+conversation_data_key_delete = "Supprimer une clé de données des conversations"
+conversation_data_key_list = "Lister les clés de données des conversations"
+conversation_delete = "Supprimer une conversation"
+conversation_event_list = "Lister les événements d'une conversation"
+conversation_feedback_request = "Demander l'avis du visiteur"
+conversation_file_list = "Lister les fichiers d'une conversation"
+conversation_get = "Lire une conversation"
+conversation_identity_request = "Demander au visiteur de vérifier son identité"
+conversation_inbox_update = "Changer la boîte d'une conversation"
+conversation_initiate = "Ouvrir une conversation avec une session existante"
+conversation_list = "Lister les conversations"
+conversation_lock_get = "Dire si une conversation est verrouillée"
+conversation_lock_update = "Verrouiller ou déverrouiller une conversation"
+conversation_mark_as_unread = "Marquer une conversation comme non lue"
+conversation_meta_get = "Lire les renseignements d'une conversation"
+conversation_meta_update = "Modifier les renseignements d'une conversation"
+conversation_open_set = "Dire si une conversation est ouverte par un opérateur"
+conversation_page_list = "Lister les pages vues pendant une conversation"
+conversation_participant_get = "Lire les participants d'une conversation"
+conversation_participant_update = "Remplacer les participants d'une conversation"
+conversation_relation_get = "Lire les conversations liées"
+conversation_reminder_create = "Programmer un rappel pour une conversation"
+conversation_report = "Signaler une conversation indésirable"
+conversation_routing_get = "Lire la personne chargée d'une conversation"
+conversation_routing_update = "Confier une conversation à une personne"
+conversation_segment_delete = "Supprimer un segment des conversations"
+conversation_segment_list = "Lister les segments des conversations"
+conversation_state_get = "Lire l'état d'une conversation"
+conversation_state_update = "Changer l'état d'une conversation"
+conversation_transcript_send = "Envoyer une conversation par courriel"
+conversation_verify_get = "Dire si l'identité d'une conversation est vérifiée"
+conversation_verify_update = "Déclarer vérifiée l'identité d'une conversation"
+helpdesk_alternate_get = "Lire les traductions liées à un article"
+helpdesk_content_get = "Lire le contenu d'un article"
+helpdesk_content_update = "Remplacer le contenu d'un article"
+helpdesk_entry_create = "Créer une entrée du centre d'aide"
+helpdesk_entry_delete = "Supprimer une entrée du centre d'aide"
+helpdesk_entry_get = "Lire une entrée du centre d'aide"
+helpdesk_entry_page_get = "Lire l'adresse publique d'un article"
+helpdesk_entry_update = "Déplacer ou classer une entrée du centre d'aide"
+helpdesk_feedback_list = "Lister les avis du centre d'aide"
+helpdesk_get = "Lire le centre d'aide"
+helpdesk_locale_create = "Ajouter une langue au centre d'aide"
+helpdesk_locale_delete = "Supprimer une langue du centre d'aide"
+helpdesk_locale_get = "Lire une langue du centre d'aide"
+helpdesk_locale_list = "Lister les langues du centre d'aide"
+helpdesk_metadata_get = "Lire la fiche d'un article"
+helpdesk_metadata_update = "Modifier la fiche d'un article"
+helpdesk_page_get = "Lire une page du centre d'aide"
+helpdesk_page_list = "Lister les pages du centre d'aide"
+helpdesk_rating_get = "Compter les avis du centre d'aide"
+helpdesk_redirection_create = "Créer une redirection du centre d'aide"
+helpdesk_redirection_delete = "Supprimer une redirection du centre d'aide"
+helpdesk_redirection_get = "Lire une redirection du centre d'aide"
+helpdesk_redirection_list = "Lister les redirections du centre d'aide"
+helpdesk_settings_get = "Lire les réglages du centre d'aide"
+helpdesk_settings_update = "Modifier les réglages du centre d'aide"
+helpdesk_tree_list = "Lister l'arborescence du centre d'aide"
+inbox_get = "Lire une boîte de réception"
+inbox_list = "Lister les boîtes de réception"
+message_compose = "Signaler qu'un message est en cours d'écriture"
+message_delete = "Supprimer un message"
+message_get = "Lire un message"
+message_list = "Lister les messages d'une conversation"
+message_mark_as_delivered = "Marquer des messages comme remis"
+message_mark_as_read = "Marquer des messages comme lus"
+message_send = "Envoyer un message dans une conversation"
+message_update = "Modifier un message"
+operator_availability_list = "Lister la disponibilité des opérateurs"
+operator_email_send = "Envoyer un courriel aux opérateurs"
+operator_get = "Lire un opérateur"
+operator_list = "Lister les opérateurs"
+original_message_get = "Lire la version d'origine d'un message"
+people_data_key_delete = "Supprimer une clé de données des profils"
+people_data_key_list = "Lister les clés de données des profils"
+people_event_name_delete = "Supprimer un nom d'événement des profils"
+people_event_name_list = "Lister les noms d'événements des profils"
+people_segment_delete = "Supprimer un segment des profils"
+people_segment_list = "Lister les segments des profils"
+people_stats_get = "Compter les profils"
+profile_conversation_list = "Lister les conversations d'un profil"
+profile_create = "Créer un profil"
+profile_data_get = "Lire les données d'un profil"
+profile_data_replace = "Remplacer les données d'un profil"
+profile_data_update = "Modifier les données d'un profil"
+profile_delete = "Supprimer un profil"
+profile_event_create = "Ajouter un événement à un profil"
+profile_event_list = "Lister les événements d'un profil"
+profile_get = "Lire un profil"
+profile_list = "Lister les profils"
+profile_replace = "Remplacer un profil"
+profile_subscription_get = "Dire si un profil accepte les courriels"
+profile_subscription_update = "Changer l'accord d'un profil pour les courriels"
+profile_update = "Modifier un profil"
+team_get = "Lire une équipe"
+team_list = "Lister les équipes"
+verify_settings_get = "Lire le réglage de vérification d'identité"
+verify_settings_update = "Modifier le réglage de vérification d'identité"
+visitor_count = "Compter les visiteurs"
+visitor_list = "Lister les visiteurs"
+visitor_map_get = "Situer les visiteurs sur une carte"
+website_get = "Lire l'espace de travail Crisp"
+website_settings_get = "Lire les réglages de l'espace de travail"
+website_settings_update = "Modifier les réglages de l'espace de travail"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /campaigns/template/{template_id}" = "campaign_template_delete"
+"DELETE /conversation/{session_id}" = "conversation_delete"
+"DELETE /conversation/{session_id}/message/{fingerprint}" = "message_delete"
+"DELETE /conversations/suggest/data" = "conversation_data_key_delete"
+"DELETE /conversations/suggest/segment" = "conversation_segment_delete"
+"DELETE /helpdesk/locale/{locale}" = "helpdesk_locale_delete"
+"DELETE /helpdesk/redirection/{redirection_id}" = "helpdesk_redirection_delete"
+"DELETE /helpdesk/tree/path/{locale}/{type}/{path}" = "helpdesk_entry_delete"
+"DELETE /people/profile/{people_id}" = "profile_delete"
+"DELETE /people/suggest/data" = "people_data_key_delete"
+"DELETE /people/suggest/event" = "people_event_name_delete"
+"DELETE /people/suggest/segment" = "people_segment_delete"
+"GET /" = "website_get"
+"GET /availability/operators" = "operator_availability_list"
+"GET /availability/status" = "availability_get"
+"GET /campaigns/template/{template_id}" = "campaign_template_get"
+"GET /campaigns/templates/{page_number}" = "campaign_template_list"
+"GET /conversation/{session_id}" = "conversation_get"
+"GET /conversation/{session_id}/block" = "conversation_block_get"
+"GET /conversation/{session_id}/events/{page_number}" = "conversation_event_list"
+"GET /conversation/{session_id}/files/{page_number}" = "conversation_file_list"
+"GET /conversation/{session_id}/lock" = "conversation_lock_get"
+"GET /conversation/{session_id}/message/{fingerprint}" = "message_get"
+"GET /conversation/{session_id}/messages" = "message_list"
+"GET /conversation/{session_id}/meta" = "conversation_meta_get"
+"GET /conversation/{session_id}/original/{original_id}" = "original_message_get"
+"GET /conversation/{session_id}/pages/{page_number}" = "conversation_page_list"
+"GET /conversation/{session_id}/participants" = "conversation_participant_get"
+"GET /conversation/{session_id}/relations" = "conversation_relation_get"
+"GET /conversation/{session_id}/routing" = "conversation_routing_get"
+"GET /conversation/{session_id}/state" = "conversation_state_get"
+"GET /conversation/{session_id}/verify" = "conversation_verify_get"
+"GET /conversations/suggest/data/{page_number}" = "conversation_data_key_list"
+"GET /conversations/suggest/segments/{page_number}" = "conversation_segment_list"
+"GET /conversations/{page_number}" = "conversation_list"
+"GET /helpdesk" = "helpdesk_get"
+"GET /helpdesk/feedback/list/{locale}/{type}/{page_number}" = "helpdesk_feedback_list"
+"GET /helpdesk/feedback/ratings/{locale}/{type}" = "helpdesk_rating_get"
+"GET /helpdesk/locale/{locale}" = "helpdesk_locale_get"
+"GET /helpdesk/locales/{page_number}" = "helpdesk_locale_list"
+"GET /helpdesk/page/entity/{locale}/{type}/{entity_id}" = "helpdesk_page_get"
+"GET /helpdesk/page/list/{locale}/{type}/{page_number}" = "helpdesk_page_list"
+"GET /helpdesk/redirection/{redirection_id}" = "helpdesk_redirection_get"
+"GET /helpdesk/redirections/{page_number}" = "helpdesk_redirection_list"
+"GET /helpdesk/settings" = "helpdesk_settings_get"
+"GET /helpdesk/tree/alternates/{locale}/{type}/{path}" = "helpdesk_alternate_get"
+"GET /helpdesk/tree/content/{locale}/{type}/{path}" = "helpdesk_content_get"
+"GET /helpdesk/tree/list/{locale}/{type}/{page_number}" = "helpdesk_tree_list"
+"GET /helpdesk/tree/metadata/{locale}/{type}/{path}" = "helpdesk_metadata_get"
+"GET /helpdesk/tree/page/{locale}/{type}/{path}" = "helpdesk_entry_page_get"
+"GET /helpdesk/tree/path/{locale}/{type}/{path}" = "helpdesk_entry_get"
+"GET /inbox/{inbox_id}" = "inbox_get"
+"GET /inboxes/list/{page_number}" = "inbox_list"
+"GET /operator/{user_id}" = "operator_get"
+"GET /operators/active" = "active_operator_list"
+"GET /operators/list" = "operator_list"
+"GET /people/conversations/{people_id}/list/{page_number}" = "profile_conversation_list"
+"GET /people/data/{people_id}" = "profile_data_get"
+"GET /people/events/{people_id}/list/{page_number}" = "profile_event_list"
+"GET /people/profile/{people_id}" = "profile_get"
+"GET /people/profiles/{page_number}" = "profile_list"
+"GET /people/stats" = "people_stats_get"
+"GET /people/subscription/{people_id}" = "profile_subscription_get"
+"GET /people/suggest/data/{page_number}" = "people_data_key_list"
+"GET /people/suggest/events/{page_number}" = "people_event_name_list"
+"GET /people/suggest/segments/{page_number}" = "people_segment_list"
+"GET /settings" = "website_settings_get"
+"GET /team/{team_id}" = "team_get"
+"GET /teams/list/{page_number}" = "team_list"
+"GET /verify/settings" = "verify_settings_get"
+"GET /visitors/count" = "visitor_count"
+"GET /visitors/list/{page_number}" = "visitor_list"
+"GET /visitors/map" = "visitor_map_get"
+"PATCH /campaigns/template/{template_id}" = "campaign_template_update"
+"PATCH /conversation/{session_id}/block" = "conversation_block_update"
+"PATCH /conversation/{session_id}/compose" = "message_compose"
+"PATCH /conversation/{session_id}/delivered" = "message_mark_as_delivered"
+"PATCH /conversation/{session_id}/inbox" = "conversation_inbox_update"
+"PATCH /conversation/{session_id}/lock" = "conversation_lock_update"
+"PATCH /conversation/{session_id}/message/{fingerprint}" = "message_update"
+"PATCH /conversation/{session_id}/meta" = "conversation_meta_update"
+"PATCH /conversation/{session_id}/open" = "conversation_open_set"
+"PATCH /conversation/{session_id}/read" = "message_mark_as_read"
+"PATCH /conversation/{session_id}/routing" = "conversation_routing_update"
+"PATCH /conversation/{session_id}/state" = "conversation_state_update"
+"PATCH /conversation/{session_id}/unread" = "conversation_mark_as_unread"
+"PATCH /conversation/{session_id}/verify" = "conversation_verify_update"
+"PATCH /helpdesk/settings" = "helpdesk_settings_update"
+"PATCH /helpdesk/tree/metadata/{locale}/{type}/{path}" = "helpdesk_metadata_update"
+"PATCH /helpdesk/tree/path/{locale}/{type}/{path}" = "helpdesk_entry_update"
+"PATCH /people/data/{people_id}" = "profile_data_update"
+"PATCH /people/profile/{people_id}" = "profile_update"
+"PATCH /people/subscription/{people_id}" = "profile_subscription_update"
+"PATCH /settings" = "website_settings_update"
+"PATCH /verify/settings" = "verify_settings_update"
+"POST /analytics/generate" = "analytics_generate"
+"POST /campaigns/template" = "campaign_template_create"
+"POST /conversation" = "conversation_create"
+"POST /conversation/{session_id}/feedback" = "conversation_feedback_request"
+"POST /conversation/{session_id}/initiate" = "conversation_initiate"
+"POST /conversation/{session_id}/message" = "message_send"
+"POST /conversation/{session_id}/purge" = "conversation_chatbox_purge"
+"POST /conversation/{session_id}/reminder" = "conversation_reminder_create"
+"POST /conversation/{session_id}/report" = "conversation_report"
+"POST /conversation/{session_id}/transcript" = "conversation_transcript_send"
+"POST /conversation/{session_id}/verify/identity" = "conversation_identity_request"
+"POST /helpdesk/locale" = "helpdesk_locale_create"
+"POST /helpdesk/redirection" = "helpdesk_redirection_create"
+"POST /helpdesk/tree/path/{locale}/{type}/{path}" = "helpdesk_entry_create"
+"POST /operators/email" = "operator_email_send"
+"POST /people/events/{people_id}" = "profile_event_create"
+"POST /people/profile" = "profile_create"
+"PUT /campaigns/template/{template_id}" = "campaign_template_replace"
+"PUT /conversation/{session_id}/participants" = "conversation_participant_update"
+"PUT /helpdesk/tree/content/{locale}/{type}/{path}" = "helpdesk_content_update"
+"PUT /people/data/{people_id}" = "profile_data_replace"
+"PUT /people/profile/{people_id}" = "profile_replace"

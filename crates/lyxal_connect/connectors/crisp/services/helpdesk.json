@@ -1,0 +1,2819 @@
+{
+  "operations": [
+    {
+      "id": "helpdesk_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le centre d'aide",
+        "en": "Resolve helpdesk"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_feedback_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les avis du centre d'aide",
+        "en": "List helpdesk locale feedbacks"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          },
+          "filter_date_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "filter_date_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "feedback",
+          "list",
+          "input.locale",
+          "input.type",
+          "input.page_number"
+        ],
+        "query": {
+          "filter_date_start": "input.filter_date_start",
+          "filter_date_end": "input.filter_date_end"
+        },
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "helpdesk_feedbacks"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_rating_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les avis du centre d'aide",
+        "en": "Map helpdesk locale feedback ratings"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "filter_date_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "filter_date_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "feedback",
+          "ratings",
+          "input.locale",
+          "input.type"
+        ],
+        "query": {
+          "filter_date_start": "input.filter_date_start",
+          "filter_date_end": "input.filter_date_end"
+        },
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_locale_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter une langue au centre d'aide",
+        "en": "Add helpdesk locale"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "helpdesk",
+          "locale"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "locale": "input.locale"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_locale_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une langue du centre d'aide",
+        "en": "Resolve helpdesk locale"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "locale",
+          "input.locale"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_locale_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une langue du centre d'aide",
+        "en": "Delete helpdesk locale"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "helpdesk",
+          "locale",
+          "input.locale"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_locale_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les langues du centre d'aide",
+        "en": "List helpdesk locales"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "locales",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "helpdesk_locales"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_page_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une page du centre d'aide",
+        "en": "Resolve helpdesk page entity"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "entity_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "page",
+          "entity",
+          "input.locale",
+          "input.type",
+          "input.entity_id"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_page_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pages du centre d'aide",
+        "en": "List helpdesk pages"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "page",
+          "list",
+          "input.locale",
+          "input.type",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "helpdesk_pages"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_redirection_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une redirection du centre d'aide",
+        "en": "Add helpdesk redirection"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "helpdesk",
+          "redirection"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "path": "input.path",
+            "target": "input.target"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_redirection_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une redirection du centre d'aide",
+        "en": "Resolve helpdesk redirection"
+      },
+      "input": {
+        "fields": {
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "redirection",
+          "input.redirection_id"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_redirection_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une redirection du centre d'aide",
+        "en": "Delete helpdesk redirection"
+      },
+      "input": {
+        "fields": {
+          "redirection_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "helpdesk",
+          "redirection",
+          "input.redirection_id"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_redirection_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les redirections du centre d'aide",
+        "en": "List helpdesk redirections"
+      },
+      "input": {
+        "fields": {
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "redirections",
+          "input.page_number"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "helpdesk_redirections"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_settings_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages du centre d'aide",
+        "en": "Resolve helpdesk settings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "settings"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "redact": [
+          "jwt_secret",
+          "password"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_settings_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages du centre d'aide",
+        "en": "Save helpdesk settings"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "appearance": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "color": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "chatbox",
+                                            "auto",
+                                            "light",
+                                            "dark"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "mode_changeable": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "logos": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "favicon": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "header": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "header_inverted": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "footer": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "banner": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "design": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "default"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "animations": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "disabled",
+                                "enabled",
+                                "forced"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "categories": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "cards": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "simple",
+                                            "previews"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "footer": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "buttons": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_objects",
+                                        "options": {
+                                          "allow_empty_objects": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "type": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "chat",
+                                                              "email",
+                                                              "link"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "urls": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "labels": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "popular_searches": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "localization": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "writing_locale": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "translated_automatic": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "translated_locales_readonly": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "section": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "articles": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "automatic",
+                                "enabled",
+                                "disabled",
+                                "hidden"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "guides": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "automatic",
+                                "enabled",
+                                "disabled",
+                                "hidden"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "references": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "automatic",
+                                "enabled",
+                                "disabled",
+                                "hidden"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "news": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "automatic",
+                                "enabled",
+                                "disabled",
+                                "hidden"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "behavior": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "frequently_read": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "show_category_images": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "show_chatbox": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "ask_feedback": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "serve_markdown": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "agent_copy_button": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "table_of_contents": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "locale_picker": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "refer_link": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "forbid_indexing": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "status_health_dead": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "service": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mcp_server": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "html": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "scripts": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "title": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "enabled": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "code": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "styles": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "title": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "enabled": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "code": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "access": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "restrict_mode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "none",
+                                "password",
+                                "jwt"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "jwt_auth_url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "helpdesk",
+          "settings"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "appearance": "input.appearance",
+            "localization": "input.localization",
+            "section": "input.section",
+            "behavior": "input.behavior",
+            "service": "input.service",
+            "include": "input.include",
+            "access": "input.access"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_alternate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les traductions liées à un article",
+        "en": "List helpdesk tree alternates"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "tree",
+          "alternates",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le contenu d'un article",
+        "en": "Resolve helpdesk tree content"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "tree",
+          "content",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_content_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer le contenu d'un article",
+        "en": "Save helpdesk tree content"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "helpdesk",
+          "tree",
+          "content",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "content": "input.content"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_tree_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'arborescence du centre d'aide",
+        "en": "List helpdesk tree"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "page_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 10000
+                }
+              }
+            ],
+            "default": 1
+          },
+          "sub_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "search_filter_status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "visible",
+                    "hidden",
+                    "draft",
+                    "featured"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filter_date_start": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          },
+          "filter_date_end": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "tree",
+          "list",
+          "input.locale",
+          "input.type",
+          "input.page_number"
+        ],
+        "query": {
+          "sub_path": "input.sub_path",
+          "search_title": "input.search_title",
+          "search_filter_status": "input.search_filter_status",
+          "filter_date_start": "input.filter_date_start",
+          "filter_date_end": "input.filter_date_end"
+        },
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_metadata_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la fiche d'un article",
+        "en": "Resolve helpdesk tree metadata"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "tree",
+          "metadata",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_metadata_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la fiche d'un article",
+        "en": "Update helpdesk tree metadata"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "categories",
+                    "sections"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "published": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "hidden": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "featured": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "author": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "user_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "color": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "image": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "icon": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "helpdesk",
+          "tree",
+          "metadata",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "format": "input.format",
+            "title": "input.title",
+            "description": "input.description",
+            "state": "input.state",
+            "author": "input.author",
+            "color": "input.color",
+            "image": "input.image",
+            "icon": "input.icon"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_entry_page_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'adresse publique d'un article",
+        "en": "Resolve helpdesk tree page"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "tree",
+          "page",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_entry_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une entrée du centre d'aide",
+        "en": "Resolve helpdesk tree path"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "helpdesk",
+          "tree",
+          "path",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "output": {
+        "pointer": "/data"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_entry_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une entrée du centre d'aide",
+        "en": "Create helpdesk tree path"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "helpdesk",
+          "tree",
+          "path",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_entry_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Déplacer ou classer une entrée du centre d'aide",
+        "en": "Update helpdesk tree path"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "move",
+                    "order"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "body_path": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "helpdesk",
+          "tree",
+          "path",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        },
+        "body": {
+          "json": {
+            "action": "input.action",
+            "path": "input.body_path",
+            "position": "input.position"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    },
+    {
+      "id": "helpdesk_entry_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une entrée du centre d'aide",
+        "en": "Delete helpdesk tree path"
+      },
+      "input": {
+        "fields": {
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "articles",
+                    "guides",
+                    "references",
+                    "news"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "helpdesk",
+          "tree",
+          "path",
+          "input.locale",
+          "input.type",
+          "input.path"
+        ],
+        "headers": {
+          "x-crisp-tier": "website"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/reason"
+      }
+    }
+  ]
+}

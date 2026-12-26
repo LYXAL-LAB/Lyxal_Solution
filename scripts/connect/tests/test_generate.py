@@ -749,6 +749,11 @@ class SeveralFiles(unittest.TestCase):
         self.assertEqual(steps[0]["rule"], "regex")
         # Énumération écrite en oneOf de const : enum
         spec = generate.Spec({"openapi": "3.1.0", "paths": {}})
+        # Jour, ou jour et heure : les deux écritures admises (lot P2, Close)
+        either, _, _ = spec.flatten({"oneOf": [{"type": "string", "format": "date-time"}, {"type": "string", "format": "date"}]})
+        self.assertNotIn("format", either)
+        for text, fits in (("2026-01-15", True), ("2026-01-15T09:00:00Z", True), ("2026-01-15T09:00:00.5+02:00", True), ("demain", False), ("2026-01-15 x", False)):
+            self.assertEqual(bool(re.search(either["pattern"], text)), fits, text)
         flat, _, notes = spec.flatten({"type": "string", "oneOf": [{"const": "A"}, {"const": "B", "description": "b"}]})
         self.assertEqual((flat.get("enum"), flat.get("type"), notes), (["A", "B"], "string", []))
         # Période « 01-2023 » déclarée en date : format écarté

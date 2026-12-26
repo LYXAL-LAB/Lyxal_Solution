@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 20,
+    "cursor": "jeton-exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/webhooks",
+    "query": {
+      "limit": "20",
+      "cursor": "jeton-exemple"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-version": "2025-06-09"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "items": [
+          {
+            "id": "wbk_8c18c158-d49e-4ad4-90d4-2b197688bac7",
+            "name": "My app integration",
+            "targetUrl": "https://my-app.com/webhook",
+            "subscribedEvents": [
+              {
+                "eventType": "person.created",
+                "filter": {}
+              }
+            ],
+            "redactedSigningSecret": "whs_fx**********************oVMa",
+            "status": "active",
+            "createdAt": "2025-07-17T09:00:00.000Z"
+          }
+        ],
+        "pagination": {
+          "nextLink": "jeton-exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "webhooks": [
+      {
+        "id": "wbk_8c18c158-d49e-4ad4-90d4-2b197688bac7",
+        "name": "My app integration",
+        "subscribedEvents": [
+          {
+            "eventType": "person.created",
+            "filter": {}
+          }
+        ],
+        "status": "active",
+        "createdAt": "2025-07-17T09:00:00.000Z"
+      }
+    ]
+  }
+}

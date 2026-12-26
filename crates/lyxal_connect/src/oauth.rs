@@ -451,7 +451,14 @@ impl OAuthFlow {
                         ),
                     )
                 })?;
-            from_token.insert(label.name.clone(), Value::String(value.to_string()));
+            // Étiquette de début d'hôte ({instance.*}) : lue dans l'adresse rendue
+            let value = address::leading_labels(
+                mode.base_url.as_deref().unwrap_or_default(),
+                &label.name,
+                value,
+            )?
+            .unwrap_or_else(|| value.to_string());
+            from_token.insert(label.name.clone(), Value::String(value));
         }
         if !consumed.token_labels.is_empty() {
             self.system

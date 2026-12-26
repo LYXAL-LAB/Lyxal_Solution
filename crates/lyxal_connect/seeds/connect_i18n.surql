@@ -3522,3 +3522,143 @@ IF !record::exists(i18n_translation:["connect.magento.description", "fr", "insta
 IF !record::exists(i18n_translation:["connect.magento.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.magento.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.magento.description⟩, locale: i18n_locale:⟨en⟩, text: "Orders, products, stock and customers of a Magento 2 store, at its own address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Commandes, produits, stock et clients d'une boutique Magento 2, à son adresse"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.close.name⟩) THEN (
+    CREATE i18n_key:⟨connect.close.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "close.name", full_key: "connect.close.name", description: "Nom du connecteur close", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.close.name⟩, locale: i18n_locale:⟨fr⟩, text: "Close", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Close"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.close.name⟩, locale: i18n_locale:⟨en⟩, text: "Close", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Close"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.close.description⟩) THEN (
+    CREATE i18n_key:⟨connect.close.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "close.description", full_key: "connect.close.description", description: "Description du connecteur close", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.close.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM commercial Close : pistes, contacts, affaires, activités, tâches, séquences et rapports.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM commercial Close : pistes, contacts, affaires, activités, tâches, séquences et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.close.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.close.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.close.description⟩, locale: i18n_locale:⟨en⟩, text: "Close sales CRM: leads, contacts, opportunities, activities, tasks, sequences and reports.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM commercial Close : pistes, contacts, affaires, activités, tâches, séquences et rapports."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.folk.name⟩) THEN (
+    CREATE i18n_key:⟨connect.folk.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "folk.name", full_key: "connect.folk.name", description: "Nom du connecteur folk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.folk.name⟩, locale: i18n_locale:⟨fr⟩, text: "folk", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("folk"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.folk.name⟩, locale: i18n_locale:⟨en⟩, text: "folk", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("folk"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.folk.description⟩) THEN (
+    CREATE i18n_key:⟨connect.folk.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "folk.description", full_key: "connect.folk.description", description: "Description du connecteur folk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.folk.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM folk : personnes, entreprises, groupes, affaires, notes, tâches, campagnes et tableaux de bord (clé d'API)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM folk : personnes, entreprises, groupes, affaires, notes, tâches, campagnes et tableaux de bord (clé d'API)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.folk.description⟩, locale: i18n_locale:⟨en⟩, text: "folk CRM: people, companies, groups, deals, notes, tasks, campaigns and dashboards (API key)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM folk : personnes, entreprises, groupes, affaires, notes, tâches, campagnes et tableaux de bord (clé d'API)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.folk.events⟩) THEN (
+    CREATE i18n_key:⟨connect.folk.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "folk.events", full_key: "connect.folk.events", description: "Déclencheur events de folk", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.folk.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement de folk", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de folk"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.folk.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.folk.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.folk.events⟩, locale: i18n_locale:⟨en⟩, text: "folk event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement de folk"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.aircall.name⟩) THEN (
+    CREATE i18n_key:⟨connect.aircall.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "aircall.name", full_key: "connect.aircall.name", description: "Nom du connecteur aircall", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.name⟩, locale: i18n_locale:⟨fr⟩, text: "Aircall", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.name⟩, locale: i18n_locale:⟨en⟩, text: "Aircall", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.aircall.description⟩) THEN (
+    CREATE i18n_key:⟨connect.aircall.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "aircall.description", full_key: "connect.aircall.description", description: "Description du connecteur aircall", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.description⟩, locale: i18n_locale:⟨fr⟩, text: "Téléphonie Aircall : appels, transcriptions, campagnes, messages, numéros, contacts et équipes (clé d'API ou OAuth 2.0)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie Aircall : appels, transcriptions, campagnes, messages, numéros, contacts et équipes (clé d'API ou OAuth 2.0)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.description⟩, locale: i18n_locale:⟨en⟩, text: "Aircall phone system: calls, transcripts, campaigns, messages, numbers, contacts and teams (API key or OAuth 2.0)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléphonie Aircall : appels, transcriptions, campagnes, messages, numéros, contacts et équipes (clé d'API ou OAuth 2.0)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.aircall.events⟩) THEN (
+    CREATE i18n_key:⟨connect.aircall.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "aircall.events", full_key: "connect.aircall.events", description: "Déclencheur events de aircall", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'Aircall", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.aircall.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.aircall.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.aircall.events⟩, locale: i18n_locale:⟨en⟩, text: "Aircall event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'Aircall"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.crisp.name⟩) THEN (
+    CREATE i18n_key:⟨connect.crisp.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "crisp.name", full_key: "connect.crisp.name", description: "Nom du connecteur crisp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.name⟩, locale: i18n_locale:⟨fr⟩, text: "Crisp", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Crisp"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.name⟩, locale: i18n_locale:⟨en⟩, text: "Crisp", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Crisp"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.crisp.description⟩) THEN (
+    CREATE i18n_key:⟨connect.crisp.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "crisp.description", full_key: "connect.crisp.description", description: "Description du connecteur crisp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.description⟩, locale: i18n_locale:⟨fr⟩, text: "Messagerie et support Crisp : conversations, messages, profils, visiteurs, centre d'aide et modèles de campagne (jeton de l'espace de travail)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie et support Crisp : conversations, messages, profils, visiteurs, centre d'aide et modèles de campagne (jeton de l'espace de travail)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.crisp.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.crisp.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.description⟩, locale: i18n_locale:⟨en⟩, text: "Crisp messaging and support: conversations, messages, people profiles, visitors, helpdesk and campaign templates (workspace token)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie et support Crisp : conversations, messages, profils, visiteurs, centre d'aide et modèles de campagne (jeton de l'espace de travail)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.nocrm.name⟩) THEN (
+    CREATE i18n_key:⟨connect.nocrm.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "nocrm.name", full_key: "connect.nocrm.name", description: "Nom du connecteur nocrm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.name⟩, locale: i18n_locale:⟨fr⟩, text: "noCRM.io", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("noCRM.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.name⟩, locale: i18n_locale:⟨en⟩, text: "noCRM.io", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("noCRM.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.nocrm.description⟩) THEN (
+    CREATE i18n_key:⟨connect.nocrm.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "nocrm.description", full_key: "connect.nocrm.description", description: "Description du connecteur nocrm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM de prospection noCRM.io : leads, commentaires, fichiers de prospection, suivis après-vente, dossiers clients, personnes et équipes.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM de prospection noCRM.io : leads, commentaires, fichiers de prospection, suivis après-vente, dossiers clients, personnes et équipes."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.description⟩, locale: i18n_locale:⟨en⟩, text: "noCRM.io prospecting CRM: leads, comments, prospecting lists, post-sales, client folders, users and teams.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM de prospection noCRM.io : leads, commentaires, fichiers de prospection, suivis après-vente, dossiers clients, personnes et équipes."), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.salesforce.name⟩) THEN (
+    CREATE i18n_key:⟨connect.salesforce.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "salesforce.name", full_key: "connect.salesforce.name", description: "Nom du connecteur salesforce", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.name⟩, locale: i18n_locale:⟨fr⟩, text: "Salesforce", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Salesforce"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.name⟩, locale: i18n_locale:⟨en⟩, text: "Salesforce", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Salesforce"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.salesforce.description⟩) THEN (
+    CREATE i18n_key:⟨connect.salesforce.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "salesforce.description", full_key: "connect.salesforce.description", description: "Description du connecteur salesforce", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.salesforce.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.salesforce.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.description⟩, locale: i18n_locale:⟨en⟩, text: "Salesforce CRM: records, queries, search, approvals and files", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -1,0 +1,437 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur folk (lot P2 ; plan §17.46).
+# API REST de folk (CRM : personnes, entreprises, groupes, affaires, notes, tâches, campagnes),
+# générée depuis la description OpenAPI publiée par folk, puis relue (plan §6.3).
+#
+# Aucune licence déclarée : non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/folk --spec <fichier>
+
+[connector]
+id = "folk"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm"]
+documentation = "https://developer.folk.app/api-reference/overview"
+base_url = "https://api.folk.app"
+
+[source]
+download = "https://developer.folk.app/schemas/2025-06-09.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 3bd5681a639185674eee3df0b563e35fcf579c4e3d5cd02004435c258b2394c2, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Clé d'API d'une personne de l'espace de travail (« Authentication »)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Version datée de l'API, sans quoi la plus récente répond (« Versioning »)
+[headers]
+x-api-version = "2025-06-09"
+
+# 600 requêtes par minute et 20 par 2 secondes, pour toutes les clés d'une personne
+[rate_limit]
+per_second = 8
+level = "connection"
+
+[errors]
+style = "json_pointer"
+code = "/error/code"
+
+[exclude]
+"POST /v1/webhooks" = "rend le secret de signature du webhook : à créer dans folk"
+"POST /v1/people/batch/create" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/people/batch/update" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/people/batch/delete" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/companies/batch/create" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/companies/batch/update" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/companies/batch/delete" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/groups/{groupId}/{objectType}/batch/create" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/groups/{groupId}/{objectType}/batch/update" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/groups/{groupId}/{objectType}/batch/delete" = "lot : une fiche refusée est rendue dans une réponse 200 ; employer l'opération sur une fiche"
+"POST /v1/campaigns/{campaignId}/messages/batch/update" = "lot : un message refusé est rendu dans une réponse 200 ; employer l'opération sur un message"
+
+[effects]
+"POST /v1/people/search" = "read"
+"POST /v1/companies/search" = "read"
+"POST /v1/groups/{groupId}/{objectType}/search" = "read"
+
+# Filtre à noms de champs libres (filter[champ][opérateur]) : donné aux opérations de recherche,
+# dans le corps ; jamais repris dans l'adresse des listes
+[inputs]
+query_omitted = ["filter", "combinator"]
+
+[inputs.body_omitted]
+"PATCH /v1/webhooks/{webhookId}" = ["targetUrl"]
+
+# Listes : { data: { items, pagination: { nextLink } } } ; suite par l'adresse complète
+[pagination]
+default = { style = "next_url", next = "/data/pagination/nextLink" }
+
+[pagination.operations]
+campaign_get = { style = "none" }
+campaign_message_get = { style = "none" }
+company_get = { style = "none" }
+dashboard_get = { style = "none" }
+dashboard_chart_get = { style = "none" }
+group_custom_field_get = { style = "none" }
+object_get = { style = "none" }
+interaction_get = { style = "none" }
+note_get = { style = "none" }
+person_get = { style = "none" }
+task_get = { style = "none" }
+user_me_get = { style = "none" }
+user_get = { style = "none" }
+view_get = { style = "none" }
+webhook_get = { style = "none" }
+
+# Réponses : { data, deprecations } ; seul data est rendu
+[output.operations]
+campaign_delete = { pointer = "/data", key = "campaign" }
+campaign_recipient_delete = { pointer = "/data", key = "campaign_recipient" }
+company_delete = { pointer = "/data", key = "company" }
+dashboard_delete = { pointer = "/data", key = "dashboard" }
+dashboard_chart_delete = { pointer = "/data", key = "dashboard_chart" }
+group_member_delete = { pointer = "/data", key = "group_member" }
+object_delete = { pointer = "/data", key = "object" }
+interaction_delete = { pointer = "/data", key = "interaction" }
+note_delete = { pointer = "/data", key = "note" }
+person_delete = { pointer = "/data", key = "person" }
+task_delete = { pointer = "/data", key = "task" }
+view_delete = { pointer = "/data", key = "view" }
+webhook_delete = { pointer = "/data", key = "webhook" }
+campaign_list = { pointer = "/data/items", key = "campaigns" }
+campaign_get = { pointer = "/data", key = "campaign" }
+campaign_message_list = { pointer = "/data/items", key = "campaign_messages" }
+campaign_message_get = { pointer = "/data", key = "campaign_message" }
+campaign_variable_list = { pointer = "/data/items", key = "campaign_variables" }
+company_list = { pointer = "/data/items", key = "companies" }
+company_get = { pointer = "/data", key = "company" }
+company_research_list = { pointer = "/data/items", key = "company_researches" }
+company_research_get = { pointer = "/data/items", key = "company_researches" }
+credit_get = { pointer = "/data/items", key = "credits" }
+dashboard_list = { pointer = "/data/items", key = "dashboards" }
+dashboard_get = { pointer = "/data", key = "dashboard" }
+dashboard_chart_get = { pointer = "/data", key = "dashboard_chart" }
+group_list = { pointer = "/data/items", key = "groups" }
+group_custom_field_list = { pointer = "/data/items", key = "group_custom_fields" }
+group_custom_field_get = { pointer = "/data", key = "group_custom_field" }
+group_member_list = { pointer = "/data/items", key = "group_members" }
+object_list = { pointer = "/data/items", key = "objects" }
+object_get = { pointer = "/data", key = "object" }
+interaction_list = { pointer = "/data/items", key = "interactions" }
+interaction_get = { pointer = "/data", key = "interaction" }
+message_sender_list = { pointer = "/data/items", key = "message_senders" }
+note_list = { pointer = "/data/items", key = "notes" }
+note_get = { pointer = "/data", key = "note" }
+person_list = { pointer = "/data/items", key = "people" }
+person_get = { pointer = "/data", key = "person" }
+person_enrichment_list = { pointer = "/data/items", key = "person_enrichments" }
+person_enrichment_get = { pointer = "/data/items", key = "person_enrichments" }
+task_list = { pointer = "/data/items", key = "tasks" }
+task_get = { pointer = "/data", key = "task" }
+user_list = { pointer = "/data/items", key = "users" }
+user_me_get = { pointer = "/data", key = "user" }
+user_get = { pointer = "/data", key = "user" }
+view_list = { pointer = "/data/items", key = "views" }
+view_get = { pointer = "/data", key = "view" }
+webhook_list = { pointer = "/data/items", key = "webhooks" }
+webhook_get = { pointer = "/data", key = "webhook" }
+campaign_update = { pointer = "/data", key = "campaign" }
+campaign_message_update = { pointer = "/data", key = "campaign_message" }
+company_update = { pointer = "/data", key = "company" }
+dashboard_update = { pointer = "/data", key = "dashboard" }
+dashboard_chart_update = { pointer = "/data", key = "dashboard_chart" }
+group_update = { pointer = "/data", key = "group" }
+group_custom_field_update = { pointer = "/data", key = "group_custom_field" }
+group_member_update = { pointer = "/data", key = "group_member" }
+object_update = { pointer = "/data", key = "object" }
+interaction_update = { pointer = "/data", key = "interaction" }
+note_update = { pointer = "/data", key = "note" }
+person_update = { pointer = "/data", key = "person" }
+task_update = { pointer = "/data", key = "task" }
+view_update = { pointer = "/data", key = "view" }
+webhook_update = { pointer = "/data", key = "webhook" }
+campaign_create = { pointer = "/data", key = "campaign" }
+campaign_cancel_schedule = { pointer = "/data", key = "campaign" }
+campaign_draft = { pointer = "/data", key = "campaign" }
+campaign_launch = { pointer = "/data", key = "campaign" }
+campaign_review = { pointer = "/data", key = "campaign" }
+campaign_stop = { pointer = "/data", key = "campaign" }
+company_create = { pointer = "/data", key = "company" }
+company_search = { pointer = "/data/items", key = "companies" }
+company_research_create = { pointer = "/data/items", key = "company_researches" }
+dashboard_create = { pointer = "/data", key = "dashboard" }
+dashboard_chart_create = { pointer = "/data", key = "dashboard_chart" }
+group_create = { pointer = "/data", key = "group" }
+group_custom_field_create = { pointer = "/data", key = "group_custom_field" }
+group_member_create = { pointer = "/data", key = "group_member" }
+object_create = { pointer = "/data", key = "object" }
+object_search = { pointer = "/data/items", key = "objects" }
+interaction_create = { pointer = "/data", key = "interaction" }
+note_create = { pointer = "/data", key = "note" }
+person_create = { pointer = "/data", key = "person" }
+person_search = { pointer = "/data/items", key = "people" }
+person_enrichment_create = { pointer = "/data/items", key = "person_enrichments" }
+task_create = { pointer = "/data", key = "task" }
+task_mark_as_done = { pointer = "/data", key = "task" }
+task_mark_as_todo = { pointer = "/data", key = "task" }
+view_create = { pointer = "/data", key = "view" }
+
+# Adresse de rappel d'un webhook, son secret (même masqué)
+[secrets]
+redact = ["redactedSigningSecret", "targetUrl"]
+
+[secrets.exceptions]
+"campaign_variable_list:token" = "texte à écrire dans un courriel pour y placer une variable, pas un secret"
+
+[writes]
+idempotency_header = "Idempotency-Key"
+# Campagne : envoi de courriels, sans retour ; enrichissement et recherche : crédits dépensés ;
+# accès à un groupe
+sensitive = ["campaign_launch", "person_enrichment_create", "company_research_create", "group_member_create", "group_member_update"]
+
+[test]
+operation = "user_me_get"
+
+[cases]
+auth = "bearer"
+
+[services.map]
+"People" = "people"
+"Person enrichments" = "people"
+"Companies" = "companies"
+"Company researches" = "companies"
+"Custom objects" = "objects"
+"Groups" = "groups"
+"Group members" = "groups"
+"Group custom fields" = "groups"
+"Notes" = "notes"
+"Interactions" = "notes"
+"Tasks" = "tasks"
+"Reminders" = "tasks"
+"Campaigns" = "campaigns"
+"Views" = "views"
+"Dashboards" = "views"
+"Users" = "workspace"
+"Credits" = "workspace"
+"Webhooks" = "workspace"
+
+[services.labels.people]
+fr = "Personnes"
+en = "People"
+
+[services.labels.companies]
+fr = "Entreprises"
+en = "Companies"
+
+[services.labels.objects]
+fr = "Affaires et objets d'un groupe"
+en = "Deals and group objects"
+
+[services.labels.groups]
+fr = "Groupes et champs"
+en = "Groups and fields"
+
+[services.labels.notes]
+fr = "Notes et interactions"
+en = "Notes and interactions"
+
+[services.labels.tasks]
+fr = "Tâches"
+en = "Tasks"
+
+[services.labels.campaigns]
+fr = "Campagnes"
+en = "Campaigns"
+
+[services.labels.views]
+fr = "Vues et tableaux de bord"
+en = "Views and dashboards"
+
+[services.labels.workspace]
+fr = "Espace de travail"
+en = "Workspace"
+
+[labels_fr]
+campaign_cancel_schedule = "Annuler l'envoi programmé d'une campagne"
+campaign_create = "Créer une campagne"
+campaign_delete = "Supprimer une campagne"
+campaign_draft = "Remettre une campagne en brouillon"
+campaign_get = "Lire une campagne"
+campaign_launch = "Envoyer ou programmer une campagne"
+campaign_list = "Lister les campagnes"
+campaign_message_get = "Lire un message d'une campagne"
+campaign_message_list = "Lister les messages d'une campagne"
+campaign_message_update = "Modifier un message d'une campagne"
+campaign_recipient_delete = "Retirer un destinataire d'une campagne"
+campaign_review = "Préparer les messages d'une campagne pour relecture"
+campaign_stop = "Arrêter une campagne"
+campaign_update = "Modifier une campagne"
+campaign_variable_list = "Lister les variables d'une campagne"
+company_create = "Créer une entreprise"
+company_delete = "Supprimer une entreprise"
+company_get = "Lire une entreprise"
+company_list = "Lister les entreprises"
+company_research_create = "Lancer une recherche sur des entreprises"
+company_research_get = "Lire une recherche sur des entreprises"
+company_research_list = "Lister les recherches sur des entreprises"
+company_search = "Rechercher des entreprises"
+company_update = "Modifier une entreprise"
+credit_get = "Lire les crédits restants"
+dashboard_chart_create = "Créer un graphique d'un tableau de bord"
+dashboard_chart_delete = "Supprimer un graphique d'un tableau de bord"
+dashboard_chart_get = "Lire un graphique d'un tableau de bord"
+dashboard_chart_update = "Modifier un graphique d'un tableau de bord"
+dashboard_create = "Créer un tableau de bord"
+dashboard_delete = "Supprimer un tableau de bord"
+dashboard_get = "Lire un tableau de bord"
+dashboard_list = "Lister les tableaux de bord"
+dashboard_update = "Modifier un tableau de bord"
+group_create = "Créer un groupe"
+group_custom_field_create = "Créer un champ personnalisé d'un groupe"
+group_custom_field_get = "Lire un champ personnalisé d'un groupe"
+group_custom_field_list = "Lister les champs personnalisés d'un groupe"
+group_custom_field_update = "Modifier un champ personnalisé d'un groupe"
+group_list = "Lister les groupes"
+group_member_create = "Ajouter un membre à un groupe"
+group_member_delete = "Retirer un membre d'un groupe"
+group_member_list = "Lister les membres d'un groupe"
+group_member_update = "Modifier l'accès d'un membre à un groupe"
+group_update = "Modifier un groupe"
+interaction_create = "Créer une interaction"
+interaction_delete = "Supprimer une interaction"
+interaction_get = "Lire une interaction"
+interaction_list = "Lister les interactions"
+interaction_update = "Modifier une interaction"
+message_sender_list = "Lister les expéditeurs possibles d'une campagne"
+note_create = "Créer une note"
+note_delete = "Supprimer une note"
+note_get = "Lire une note"
+note_list = "Lister les notes"
+note_update = "Modifier une note"
+object_create = "Créer une affaire ou un objet d'un groupe"
+object_delete = "Supprimer une affaire ou un objet d'un groupe"
+object_get = "Lire une affaire ou un objet d'un groupe"
+object_list = "Lister les affaires ou objets d'un groupe"
+object_search = "Rechercher des affaires ou objets d'un groupe"
+object_update = "Modifier une affaire ou un objet d'un groupe"
+person_create = "Créer une personne"
+person_delete = "Supprimer une personne"
+person_enrichment_create = "Enrichir des personnes"
+person_enrichment_get = "Lire un enrichissement de personnes"
+person_enrichment_list = "Lister les enrichissements de personnes"
+person_get = "Lire une personne"
+person_list = "Lister les personnes"
+person_search = "Rechercher des personnes"
+person_update = "Modifier une personne"
+task_create = "Créer une tâche"
+task_delete = "Supprimer une tâche"
+task_get = "Lire une tâche"
+task_list = "Lister les tâches"
+task_mark_as_done = "Marquer une tâche comme faite"
+task_mark_as_todo = "Marquer une tâche comme à faire"
+task_update = "Modifier une tâche"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_me_get = "Lire l'utilisateur connecté"
+view_create = "Créer une vue"
+view_delete = "Supprimer une vue"
+view_get = "Lire une vue"
+view_list = "Lister les vues"
+view_update = "Modifier une vue"
+webhook_delete = "Supprimer un webhook"
+webhook_get = "Lire un webhook"
+webhook_list = "Lister les webhooks"
+webhook_update = "Modifier un webhook"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/campaigns/{campaignId}" = "campaign_delete"
+"DELETE /v1/campaigns/{campaignId}/recipients/{contactId}" = "campaign_recipient_delete"
+"DELETE /v1/companies/{companyId}" = "company_delete"
+"DELETE /v1/dashboards/{dashboardId}" = "dashboard_delete"
+"DELETE /v1/dashboards/{dashboardId}/charts/{chartId}" = "dashboard_chart_delete"
+"DELETE /v1/groups/{groupId}/members/{userId}" = "group_member_delete"
+"DELETE /v1/groups/{groupId}/{objectType}/{objectId}" = "object_delete"
+"DELETE /v1/interactions/{interactionId}" = "interaction_delete"
+"DELETE /v1/notes/{noteId}" = "note_delete"
+"DELETE /v1/people/{personId}" = "person_delete"
+"DELETE /v1/tasks/{taskId}" = "task_delete"
+"DELETE /v1/views/{viewId}" = "view_delete"
+"DELETE /v1/webhooks/{webhookId}" = "webhook_delete"
+"GET /v1/campaigns" = "campaign_list"
+"GET /v1/campaigns/{campaignId}" = "campaign_get"
+"GET /v1/campaigns/{campaignId}/messages" = "campaign_message_list"
+"GET /v1/campaigns/{campaignId}/messages/{messageId}" = "campaign_message_get"
+"GET /v1/campaigns/{campaignId}/variables" = "campaign_variable_list"
+"GET /v1/companies" = "company_list"
+"GET /v1/companies/{companyId}" = "company_get"
+"GET /v1/company-researches" = "company_research_list"
+"GET /v1/company-researches/{researchId}" = "company_research_get"
+"GET /v1/credits" = "credit_get"
+"GET /v1/dashboards" = "dashboard_list"
+"GET /v1/dashboards/{dashboardId}" = "dashboard_get"
+"GET /v1/dashboards/{dashboardId}/charts/{chartId}" = "dashboard_chart_get"
+"GET /v1/groups" = "group_list"
+"GET /v1/groups/{groupId}/custom-fields/{entityType}" = "group_custom_field_list"
+"GET /v1/groups/{groupId}/custom-fields/{entityType}/{customFieldName}" = "group_custom_field_get"
+"GET /v1/groups/{groupId}/members" = "group_member_list"
+"GET /v1/groups/{groupId}/{objectType}" = "object_list"
+"GET /v1/groups/{groupId}/{objectType}/{objectId}" = "object_get"
+"GET /v1/interactions" = "interaction_list"
+"GET /v1/interactions/{interactionId}" = "interaction_get"
+"GET /v1/message-senders" = "message_sender_list"
+"GET /v1/notes" = "note_list"
+"GET /v1/notes/{noteId}" = "note_get"
+"GET /v1/people" = "person_list"
+"GET /v1/people/{personId}" = "person_get"
+"GET /v1/person-enrichments" = "person_enrichment_list"
+"GET /v1/person-enrichments/{enrichmentId}" = "person_enrichment_get"
+"GET /v1/tasks" = "task_list"
+"GET /v1/tasks/{taskId}" = "task_get"
+"GET /v1/users" = "user_list"
+"GET /v1/users/me" = "user_me_get"
+"GET /v1/users/{userId}" = "user_get"
+"GET /v1/views" = "view_list"
+"GET /v1/views/{viewId}" = "view_get"
+"GET /v1/webhooks" = "webhook_list"
+"GET /v1/webhooks/{webhookId}" = "webhook_get"
+"PATCH /v1/campaigns/{campaignId}" = "campaign_update"
+"PATCH /v1/campaigns/{campaignId}/messages/{messageId}" = "campaign_message_update"
+"PATCH /v1/companies/{companyId}" = "company_update"
+"PATCH /v1/dashboards/{dashboardId}" = "dashboard_update"
+"PATCH /v1/dashboards/{dashboardId}/charts/{chartId}" = "dashboard_chart_update"
+"PATCH /v1/groups/{groupId}" = "group_update"
+"PATCH /v1/groups/{groupId}/custom-fields/{entityType}/{customFieldName}" = "group_custom_field_update"
+"PATCH /v1/groups/{groupId}/members/{userId}" = "group_member_update"
+"PATCH /v1/groups/{groupId}/{objectType}/{objectId}" = "object_update"
+"PATCH /v1/interactions/{interactionId}" = "interaction_update"
+"PATCH /v1/notes/{noteId}" = "note_update"
+"PATCH /v1/people/{personId}" = "person_update"
+"PATCH /v1/tasks/{taskId}" = "task_update"
+"PATCH /v1/views/{viewId}" = "view_update"
+"PATCH /v1/webhooks/{webhookId}" = "webhook_update"
+"POST /v1/campaigns" = "campaign_create"
+"POST /v1/campaigns/{campaignId}/cancel-schedule" = "campaign_cancel_schedule"
+"POST /v1/campaigns/{campaignId}/draft" = "campaign_draft"
+"POST /v1/campaigns/{campaignId}/launch" = "campaign_launch"
+"POST /v1/campaigns/{campaignId}/review" = "campaign_review"
+"POST /v1/campaigns/{campaignId}/stop" = "campaign_stop"
+"POST /v1/companies" = "company_create"
+"POST /v1/companies/search" = "company_search"
+"POST /v1/company-researches" = "company_research_create"
+"POST /v1/dashboards" = "dashboard_create"
+"POST /v1/dashboards/{dashboardId}/charts" = "dashboard_chart_create"
+"POST /v1/groups" = "group_create"
+"POST /v1/groups/{groupId}/custom-fields/{entityType}" = "group_custom_field_create"
+"POST /v1/groups/{groupId}/members" = "group_member_create"
+"POST /v1/groups/{groupId}/{objectType}" = "object_create"
+"POST /v1/groups/{groupId}/{objectType}/search" = "object_search"
+"POST /v1/interactions" = "interaction_create"
+"POST /v1/notes" = "note_create"
+"POST /v1/people" = "person_create"
+"POST /v1/people/search" = "person_search"
+"POST /v1/person-enrichments" = "person_enrichment_create"
+"POST /v1/tasks" = "task_create"
+"POST /v1/tasks/{taskId}/mark-as-done" = "task_mark_as_done"
+"POST /v1/tasks/{taskId}/mark-as-todo" = "task_mark_as_todo"
+"POST /v1/views" = "view_create"
