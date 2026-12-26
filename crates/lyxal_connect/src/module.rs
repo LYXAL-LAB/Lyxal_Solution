@@ -447,6 +447,8 @@ pub const AIRCALL: EmbeddedPackage = embedded!("aircall");
 /// Connecteur Crisp (messagerie de site et support, API REST : conversations, messages, profils,
 /// visiteurs, opérateurs, centre d'aide, modèles de campagne et réglages d'un espace de travail).
 pub const CRISP: EmbeddedPackage = embedded!("crisp");
+/// Connecteur noCRM.io (API publique, clé d'API du compte).
+pub const NOCRM: EmbeddedPackage = embedded!("nocrm");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -586,6 +588,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     FOLK,
     AIRCALL,
     CRISP,
+    NOCRM,
 ];
 
 /// Module `lyxal_connect`.

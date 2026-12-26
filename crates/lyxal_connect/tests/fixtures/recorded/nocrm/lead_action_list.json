@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "lead_id": 1,
+    "from": "2026-01-15 09:00:00",
+    "to": "2026-01-15 09:00:00",
+    "action_type": "client_assigned",
+    "action_value": "texte",
+    "user_ids": "texte",
+    "direction": "asc",
+    "limit": 1,
+    "offset": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/leads/1/action_histories",
+    "query": {
+      "from": "2026-01-15 09:00:00",
+      "to": "2026-01-15 09:00:00",
+      "action_type": "client_assigned",
+      "action_value": "texte",
+      "user_ids": "texte",
+      "direction": "asc",
+      "limit": "1",
+      "offset": "1"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "lead_id": 1,
+        "action_type": "texte",
+        "action_item": {
+          "cle": "valeur"
+        },
+        "created_at": "texte",
+        "user": {
+          "id": 1,
+          "lastname": "texte",
+          "firstname": "texte",
+          "email": "texte",
+          "phone": "texte",
+          "mobile_phone": "texte"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "lead_id": 1,
+      "action_type": "texte",
+      "action_item": {
+        "cle": "valeur"
+      },
+      "created_at": "texte",
+      "user": {
+        "id": 1,
+        "lastname": "texte",
+        "firstname": "texte",
+        "email": "texte",
+        "phone": "texte",
+        "mobile_phone": "texte"
+      }
+    }
+  ],
+  "next": {
+    "offset": 2
+  }
+}

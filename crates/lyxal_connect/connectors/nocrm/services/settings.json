@@ -1,0 +1,448 @@
+{
+  "operations": [
+    {
+      "id": "activity_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les activités",
+        "en": "List activities"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "activities"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "category_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les catégories d'étiquettes",
+        "en": "List tag categories"
+      },
+      "input": {
+        "fields": {
+          "include_tags": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "categories"
+        ],
+        "query": {
+          "include_tags": "input.include_tags"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "category_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une catégorie d'étiquettes",
+        "en": "Create a tag category"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "category"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs",
+        "en": "List fields"
+      },
+      "input": {
+        "fields": {
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lead",
+                    "client"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "fields"
+        ],
+        "query": {
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "field_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un champ",
+        "en": "Create a field"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lead",
+                    "client"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "unset",
+                    "email",
+                    "phone",
+                    "mobile",
+                    "address",
+                    "web",
+                    "first_name",
+                    "last_name",
+                    "full_name",
+                    "job",
+                    "fax",
+                    "vat",
+                    "city",
+                    "zipcode",
+                    "state",
+                    "country",
+                    "company_id",
+                    "custom1",
+                    "custom2",
+                    "custom3"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "is_key": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "fields"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "parent_type": "input.parent_type",
+            "type": "input.type",
+            "is_key": "input.is_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "account_ping",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier la connexion au compte",
+        "en": "Check the connection"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "ping"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pipelines",
+        "en": "List pipelines"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "pipelines"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "predefined_tag_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étiquettes prédéfinies",
+        "en": "List predefined tags"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "predefined_tags"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "predefined_tag_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étiquette prédéfinie",
+        "en": "Create a predefined tag"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "category_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "predefined_tags"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "category_id": "input.category_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "step_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étapes",
+        "en": "List steps"
+      },
+      "input": {
+        "fields": {
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "steps"
+        ],
+        "query": {
+          "direction": "input.direction"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    },
+    {
+      "id": "step_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étape",
+        "en": "Get a step"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^/@ ]{1,128}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "steps",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/type"
+      }
+    }
+  ]
+}

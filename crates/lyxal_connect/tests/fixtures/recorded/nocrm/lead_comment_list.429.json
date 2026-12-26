@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "subdomain": "exemple"
+  },
+  "input": {
+    "lead_id": 1,
+    "direction": "asc"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v2/leads/1/comments",
+    "query": {
+      "direction": "asc"
+    },
+    "headers": {
+      "x-api-key": "cle-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "type": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

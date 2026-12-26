@@ -3622,3 +3622,23 @@ IF !record::exists(i18n_translation:["connect.crisp.description", "fr", "install
 IF !record::exists(i18n_translation:["connect.crisp.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.crisp.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.crisp.description⟩, locale: i18n_locale:⟨en⟩, text: "Crisp messaging and support: conversations, messages, people profiles, visitors, helpdesk and campaign templates (workspace token)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie et support Crisp : conversations, messages, profils, visiteurs, centre d'aide et modèles de campagne (jeton de l'espace de travail)"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.nocrm.name⟩) THEN (
+    CREATE i18n_key:⟨connect.nocrm.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "nocrm.name", full_key: "connect.nocrm.name", description: "Nom du connecteur nocrm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.name⟩, locale: i18n_locale:⟨fr⟩, text: "noCRM.io", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("noCRM.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.name⟩, locale: i18n_locale:⟨en⟩, text: "noCRM.io", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("noCRM.io"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.nocrm.description⟩) THEN (
+    CREATE i18n_key:⟨connect.nocrm.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "nocrm.description", full_key: "connect.nocrm.description", description: "Description du connecteur nocrm", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.description⟩, locale: i18n_locale:⟨fr⟩, text: "CRM de prospection noCRM.io : leads, commentaires, fichiers de prospection, suivis après-vente, dossiers clients, personnes et équipes.", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM de prospection noCRM.io : leads, commentaires, fichiers de prospection, suivis après-vente, dossiers clients, personnes et équipes."), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.nocrm.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.nocrm.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.nocrm.description⟩, locale: i18n_locale:⟨en⟩, text: "noCRM.io prospecting CRM: leads, comments, prospecting lists, post-sales, client folders, users and teams.", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM de prospection noCRM.io : leads, commentaires, fichiers de prospection, suivis après-vente, dossiers clients, personnes et équipes."), created_at: time::now(), updated_at: time::now() }
+) END;

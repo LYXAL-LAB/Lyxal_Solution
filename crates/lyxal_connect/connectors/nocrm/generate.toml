@@ -1,0 +1,315 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur nocrm (lot P2 ; plan §17.46).
+# API publique de noCRM.io (CRM français de prospection) : leads, commentaires, prospection,
+# suivis après-vente, dossiers clients, réglages, personnes et équipes, webhooks.
+#
+# specs/nocrm/openapi.json a été écrite pour ce connecteur d'après la référence publique
+# (chemins, noms, types et valeurs admises ; aucun texte recopié). Toutes les adresses partent de
+# /api : /v2 pour l'API, /simple pour les quatre actions qui n'existent que là.
+#
+# Non repris : jeton d'une personne (auth/log_as, login, logout : jeton rendu) ; routes des
+# partenaires (partners, email_signatures, calls, enregistrement d'un appel : seconde clé
+# secrète) ; carte de visite et adresse d'une pièce jointe (adresses signées) ; envoi de fichier ;
+# création d'un webhook (adresse de rappel reçue, signature SHA-1 non offerte) ;
+# suppression de plusieurs leads (refus rendus dans un 200 : lead_delete, un par un) ; tour de
+# rôle pondéré (JSON dans l'adresse) ; reste de l'API simplifiée, déjà offert par /v2 ; filtres
+# tags des leads et teams des personnes (écriture de la liste non décrite).
+
+[connector]
+id = "nocrm"
+version = "0.1.0"
+stability = "beta"
+categories = ["crm"]
+documentation = "https://www.nocrm.io/api"
+base_url = "https://{subdomain}.nocrm.io/api"
+
+[source]
+path = "../../specs/nocrm/openapi.json"
+url = "https://www.nocrm.io/api (documentation publique lue le 2026-12-26 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Clé d'API du compte (droits d'administration), créée par l'administrateur
+[auth]
+entries = [
+    { kind = "api_key_header", apply = "api_key_header", header = "x-api-key" },
+]
+
+# 2 000 requêtes par jour et par compte (« Quotas ») ; 429 au-delà
+[rate_limit]
+per_second = 1
+level = "connection"
+
+# Erreurs : { error, message, type } ; type est le code à lire (« Errors »)
+[errors]
+style = "json_pointer"
+code = "/type"
+
+[test]
+operation = "account_ping"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/leads|GET /v2/leads/unassigned|GET /v2/leads/\{id\}|POST /v2/leads|POST /v2/leads/\{id\}/duplicate_lead|PUT /v2/leads/\{id\}|POST /v2/leads/\{id\}/assign|GET /simple/leads/\{lead_id\}/assign/random|GET /simple/leads/\{lead_id\}/assign/random_in_a_team|GET /simple/leads/\{lead_id\}/assign/round_robin|GET /simple/leads/\{lead_id\}/next_step|POST /v2/leads/\{id\}/add_to_client|DELETE /v2/leads/\{id\}|GET /v2/leads/\{lead_id\}/duplicates|GET /v2/leads/\{lead_id\}/action_histories|POST /v2/leads/\{lead_id\}/emails/send_email_from_template|GET /v2/leads/\{lead_id\}/attachments|DELETE /v2/leads/\{lead_id\}/attachments/\{id\})$'
+service = "leads"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/leads/\{lead_id\}/comments|POST /v2/leads/\{lead_id\}/comments|PUT /v2/leads/\{lead_id\}/comments/\{id\}|DELETE /v2/leads/\{lead_id\}/comments/\{id\}|POST /v2/spreadsheets/\{spreadsheet_id\}/comments|POST /v2/spreadsheets/\{spreadsheet_id\}/rows/\{prospect_id\}/comments|PUT /v2/spreadsheets/\{spreadsheet_id\}/rows/\{prospect_id\}/comments/\{id\})$'
+service = "comments"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/spreadsheets|GET /v2/spreadsheets/\{id\}|POST /v2/spreadsheets|POST /v2/spreadsheets/\{id\}/assign|GET /v2/rows|GET /v2/rows/called_from|POST /v2/spreadsheets/\{spreadsheet_id\}/rows|PUT /v2/spreadsheets/\{spreadsheet_id\}/rows/\{id\}|PUT /v2/spreadsheets/\{spreadsheet_id\}/rows/\{id\}/update_fields|POST /v2/spreadsheets/\{spreadsheet_id\}/rows/\{id\}/create_lead|DELETE /v2/spreadsheets/\{spreadsheet_id\}/rows/\{id\})$'
+service = "prospecting"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/follow_ups|POST /v2/leads/\{lead_id\}/follow_ups/create_from_template|PUT /v2/follow_ups/\{follow_up_id\}/tasks/\{task_id\})$'
+service = "follow_ups"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/clients|GET /v2/clients/\{id\}|POST /v2/clients|PUT /v2/clients/\{id\}|DELETE /v2/clients/\{id\})$'
+service = "clients"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/ping|GET /v2/steps|GET /v2/steps/\{id\}|GET /v2/pipelines|GET /v2/categories|POST /v2/category|GET /v2/predefined_tags|POST /v2/predefined_tags|GET /v2/fields|POST /v2/fields|GET /v2/activities)$'
+service = "settings"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/users|GET /v2/users/\{id\}|POST /v2/users|GET /v2/users/\{id\}/send_activation_email|PUT /v2/users/\{id\}/disable|GET /v2/teams|GET /v2/teams/\{id\}|POST /v2/teams|PUT /v2/teams/\{id\}|DELETE /v2/teams/\{id\}|POST /v2/teams/\{id\}/add_member|DELETE /v2/teams/\{id\}/remove_member)$'
+service = "users"
+
+[[services.pattern]]
+pattern = '^(?:GET /v2/webhooks|PUT /v2/webhooks/\{id\}/activate|DELETE /v2/webhooks/\{id\}|GET /v2/webhook_events|GET /v2/webhook_events/\{id\})$'
+service = "webhooks"
+
+[services.labels.leads]
+fr = "Leads"
+en = "Leads"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.prospecting]
+fr = "Prospection"
+en = "Prospecting"
+
+[services.labels.follow_ups]
+fr = "Suivis après-vente"
+en = "Post-sales"
+
+[services.labels.clients]
+fr = "Dossiers clients"
+en = "Client folders"
+
+[services.labels.settings]
+fr = "Réglages du compte"
+en = "Account settings"
+
+[services.labels.users]
+fr = "Personnes et équipes"
+en = "Users and teams"
+
+[services.labels.webhooks]
+fr = "Webhooks"
+en = "Webhooks"
+
+# Les listes sont rendues en tableau nu ; le total est dans l'en-tête X-TOTAL-COUNT, la page suivante
+# se demande par le décalage
+[pagination]
+default = { style = "none" }
+
+[pagination.operations]
+lead_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "" }
+lead_action_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "" }
+prospecting_list_list = { style = "offset_limit", param = "offset", size = "input.limit", items = "" }
+
+[inputs]
+# Cases d'une ligne de prospection : texte (vide admis) ou nombre
+untyped_values = true
+
+[inputs.text_lengths]
+content = 20000
+description = 20000
+append_desc = 20000
+
+# Écritures faites en GET par le service
+[effects]
+"GET /simple/leads/{lead_id}/assign/random" = "write"
+"GET /simple/leads/{lead_id}/assign/random_in_a_team" = "write"
+"GET /simple/leads/{lead_id}/assign/round_robin" = "write"
+"GET /simple/leads/{lead_id}/next_step" = "write"
+"GET /v2/users/{id}/send_activation_email" = "write"
+
+# Pièces jointes : liens directs vers le fichier, le devis ou la facture. Webhooks : adresse de
+# rappel (elle peut porter une clé) et signature des envois
+[secrets.undeclared]
+"/**/attachments/*/url" = "attachments"
+"/**/attachments/*/permalink" = "attachments"
+
+[secrets.operations]
+lead_attachment_list = ["url"]
+webhook_list = ["target"]
+webhook_event_list = ["signature", "/data/**/attachments/*/url", "/data/**/attachments/*/permalink"]
+webhook_event_get = ["signature", "/data/**/attachments/*/url", "/data/**/attachments/*/permalink"]
+
+# Courriels partis aussitôt, droits des personnes, suppressions
+[writes]
+sensitive = ["lead_email_send", "user_activation_email_send", "user_create", "user_disable", "team_member_add", "team_member_remove"]
+
+[cases]
+auth = "api_key_header"
+config = { subdomain = "exemple" }
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_ping = "Vérifier la connexion au compte"
+activity_list = "Lister les activités"
+called_prospect_list = "Lister les prospects appelés à un numéro"
+category_create = "Créer une catégorie d'étiquettes"
+category_list = "Lister les catégories d'étiquettes"
+client_create = "Créer un dossier client"
+client_delete = "Supprimer un dossier client"
+client_get = "Lire un dossier client"
+client_list = "Lister les dossiers clients"
+client_update = "Modifier un dossier client"
+field_create = "Créer un champ"
+field_list = "Lister les champs"
+follow_up_create = "Créer un suivi après-vente depuis un modèle"
+follow_up_list = "Lister les suivis après-vente"
+follow_up_task_update = "Modifier une tâche d'un suivi après-vente"
+lead_action_list = "Lister l'historique d'un lead"
+lead_assign = "Confier un lead à une personne"
+lead_attachment_delete = "Supprimer une pièce jointe d'un lead"
+lead_attachment_list = "Lister les pièces jointes d'un lead"
+lead_client_add = "Ranger un lead dans un dossier client"
+lead_comment_create = "Ajouter un commentaire à un lead"
+lead_comment_delete = "Supprimer un commentaire d'un lead"
+lead_comment_list = "Lister les commentaires d'un lead"
+lead_comment_update = "Modifier un commentaire d'un lead"
+lead_create = "Créer un lead"
+lead_delete = "Supprimer un lead"
+lead_duplicate = "Copier un lead"
+lead_duplicate_list = "Lister les doublons d'un lead"
+lead_email_send = "Envoyer un courriel à un lead depuis un modèle"
+lead_get = "Lire un lead"
+lead_list = "Lister les leads"
+lead_next_step_move = "Passer un lead à l'étape suivante"
+lead_random_assign = "Confier un lead à une personne au hasard"
+lead_round_robin_assign = "Confier un lead à chacun son tour"
+lead_team_random_assign = "Confier un lead à une personne d'une équipe au hasard"
+lead_update = "Modifier un lead"
+pipeline_list = "Lister les pipelines"
+predefined_tag_create = "Créer une étiquette prédéfinie"
+predefined_tag_list = "Lister les étiquettes prédéfinies"
+prospect_add = "Ajouter des prospects"
+prospect_comment_create = "Ajouter un commentaire à un prospect"
+prospect_comment_update = "Modifier un commentaire d'un prospect"
+prospect_delete = "Supprimer un prospect"
+prospect_field_update = "Modifier des colonnes d'un prospect"
+prospect_lead_create = "Créer un lead depuis un prospect"
+prospect_search = "Chercher des prospects"
+prospect_update = "Remplacer les colonnes d'un prospect"
+prospecting_list_assign = "Confier un fichier de prospection à une personne"
+prospecting_list_comment_create = "Ajouter un commentaire à un fichier de prospection"
+prospecting_list_create = "Créer un fichier de prospection"
+prospecting_list_get = "Lire un fichier de prospection"
+prospecting_list_list = "Lister les fichiers de prospection"
+step_get = "Lire une étape"
+step_list = "Lister les étapes"
+team_create = "Créer une équipe"
+team_delete = "Supprimer une équipe"
+team_get = "Lire une équipe"
+team_list = "Lister les équipes"
+team_member_add = "Ajouter une personne à une équipe"
+team_member_remove = "Retirer une personne d'une équipe"
+team_update = "Modifier une équipe"
+unassigned_lead_list = "Lister les leads sans responsable"
+user_activation_email_send = "Envoyer le courriel d'activation à une personne"
+user_create = "Créer une personne"
+user_disable = "Désactiver une personne"
+user_get = "Lire une personne"
+user_list = "Lister les personnes"
+webhook_disable = "Désactiver un webhook"
+webhook_enable = "Activer un webhook"
+webhook_event_get = "Lire un envoi d'un webhook"
+webhook_event_list = "Lister les envois des webhooks"
+webhook_list = "Lister les webhooks et les notifications"
+
+# Taille de page demandée quand l'appelant n'en donne pas (elle dit si la page est pleine)
+[inputs.defaults]
+lead_action_list = { limit = 100 }
+lead_list = { limit = 100 }
+prospecting_list_list = { limit = 100 }
+unassigned_lead_list = { limit = 100 }
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v2/clients/{id}" = "client_delete"
+"DELETE /v2/leads/{id}" = "lead_delete"
+"DELETE /v2/leads/{lead_id}/attachments/{id}" = "lead_attachment_delete"
+"DELETE /v2/leads/{lead_id}/comments/{id}" = "lead_comment_delete"
+"DELETE /v2/spreadsheets/{spreadsheet_id}/rows/{id}" = "prospect_delete"
+"DELETE /v2/teams/{id}" = "team_delete"
+"DELETE /v2/teams/{id}/remove_member" = "team_member_remove"
+"DELETE /v2/webhooks/{id}" = "webhook_disable"
+"GET /simple/leads/{lead_id}/assign/random" = "lead_random_assign"
+"GET /simple/leads/{lead_id}/assign/random_in_a_team" = "lead_team_random_assign"
+"GET /simple/leads/{lead_id}/assign/round_robin" = "lead_round_robin_assign"
+"GET /simple/leads/{lead_id}/next_step" = "lead_next_step_move"
+"GET /v2/activities" = "activity_list"
+"GET /v2/categories" = "category_list"
+"GET /v2/clients" = "client_list"
+"GET /v2/clients/{id}" = "client_get"
+"GET /v2/fields" = "field_list"
+"GET /v2/follow_ups" = "follow_up_list"
+"GET /v2/leads" = "lead_list"
+"GET /v2/leads/unassigned" = "unassigned_lead_list"
+"GET /v2/leads/{id}" = "lead_get"
+"GET /v2/leads/{lead_id}/action_histories" = "lead_action_list"
+"GET /v2/leads/{lead_id}/attachments" = "lead_attachment_list"
+"GET /v2/leads/{lead_id}/comments" = "lead_comment_list"
+"GET /v2/leads/{lead_id}/duplicates" = "lead_duplicate_list"
+"GET /v2/ping" = "account_ping"
+"GET /v2/pipelines" = "pipeline_list"
+"GET /v2/predefined_tags" = "predefined_tag_list"
+"GET /v2/rows" = "prospect_search"
+"GET /v2/rows/called_from" = "called_prospect_list"
+"GET /v2/spreadsheets" = "prospecting_list_list"
+"GET /v2/spreadsheets/{id}" = "prospecting_list_get"
+"GET /v2/steps" = "step_list"
+"GET /v2/steps/{id}" = "step_get"
+"GET /v2/teams" = "team_list"
+"GET /v2/teams/{id}" = "team_get"
+"GET /v2/users" = "user_list"
+"GET /v2/users/{id}" = "user_get"
+"GET /v2/users/{id}/send_activation_email" = "user_activation_email_send"
+"GET /v2/webhook_events" = "webhook_event_list"
+"GET /v2/webhook_events/{id}" = "webhook_event_get"
+"GET /v2/webhooks" = "webhook_list"
+"POST /v2/category" = "category_create"
+"POST /v2/clients" = "client_create"
+"POST /v2/fields" = "field_create"
+"POST /v2/leads" = "lead_create"
+"POST /v2/leads/{id}/add_to_client" = "lead_client_add"
+"POST /v2/leads/{id}/assign" = "lead_assign"
+"POST /v2/leads/{id}/duplicate_lead" = "lead_duplicate"
+"POST /v2/leads/{lead_id}/comments" = "lead_comment_create"
+"POST /v2/leads/{lead_id}/emails/send_email_from_template" = "lead_email_send"
+"POST /v2/leads/{lead_id}/follow_ups/create_from_template" = "follow_up_create"
+"POST /v2/predefined_tags" = "predefined_tag_create"
+"POST /v2/spreadsheets" = "prospecting_list_create"
+"POST /v2/spreadsheets/{id}/assign" = "prospecting_list_assign"
+"POST /v2/spreadsheets/{spreadsheet_id}/comments" = "prospecting_list_comment_create"
+"POST /v2/spreadsheets/{spreadsheet_id}/rows" = "prospect_add"
+"POST /v2/spreadsheets/{spreadsheet_id}/rows/{id}/create_lead" = "prospect_lead_create"
+"POST /v2/spreadsheets/{spreadsheet_id}/rows/{prospect_id}/comments" = "prospect_comment_create"
+"POST /v2/teams" = "team_create"
+"POST /v2/teams/{id}/add_member" = "team_member_add"
+"POST /v2/users" = "user_create"
+"PUT /v2/clients/{id}" = "client_update"
+"PUT /v2/follow_ups/{follow_up_id}/tasks/{task_id}" = "follow_up_task_update"
+"PUT /v2/leads/{id}" = "lead_update"
+"PUT /v2/leads/{lead_id}/comments/{id}" = "lead_comment_update"
+"PUT /v2/spreadsheets/{spreadsheet_id}/rows/{id}" = "prospect_update"
+"PUT /v2/spreadsheets/{spreadsheet_id}/rows/{id}/update_fields" = "prospect_field_update"
+"PUT /v2/spreadsheets/{spreadsheet_id}/rows/{prospect_id}/comments/{id}" = "prospect_comment_update"
+"PUT /v2/teams/{id}" = "team_update"
+"PUT /v2/users/{id}/disable" = "user_disable"
+"PUT /v2/webhooks/{id}/activate" = "webhook_enable"

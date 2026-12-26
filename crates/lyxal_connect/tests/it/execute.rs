@@ -32,7 +32,7 @@ use lyxal_connect::{
     INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE, INTERCOM, JOTFORM, JOURNAL_OFFICIEL,
     JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR,
     LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MONDAY,
-    MON_ENTREPRISE, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT,
+    MON_ENTREPRISE, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT,
     PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS,
     RECHERCHE_ENTREPRISES, RINGOVER, RNB, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK,
     SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY,
@@ -269,6 +269,7 @@ const HOSTS: &[&str] = &[
     "api.aircall.io",
     "dashboard.aircall.io",
     "api.crisp.chat",
+    "exemple.nocrm.io",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1845,7 +1846,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "wordpress",
         "magento",
     ],
-    &["close", "folk", "aircall", "crisp"],
+    &["close", "folk", "aircall", "crisp", "nocrm"],
     &[
         "http",
         "test_shop",
@@ -1980,6 +1981,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "pandadoc" => PANDADOC,
         "cal_com" => CAL_COM,
         "surveymonkey" => SURVEYMONKEY,
+        "nocrm" => NOCRM,
         "crisp" => CRISP,
         "aircall" => AIRCALL,
         "folk" => FOLK,

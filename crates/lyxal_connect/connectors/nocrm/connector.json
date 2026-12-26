@@ -1,0 +1,103 @@
+{
+  "id": "nocrm",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.nocrm.name",
+    "description": "connect.nocrm.description"
+  },
+  "categories": [
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.nocrm.io/api",
+  "hosts": {
+    "exact": [],
+    "suffixes": []
+  },
+  "base_url": "https://{subdomain}.nocrm.io/api",
+  "address_labels": {
+    "subdomain": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-key"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_ping"
+  },
+  "services": [
+    {
+      "id": "leads",
+      "labels": {
+        "fr": "Leads",
+        "en": "Leads"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "prospecting",
+      "labels": {
+        "fr": "Prospection",
+        "en": "Prospecting"
+      }
+    },
+    {
+      "id": "follow_ups",
+      "labels": {
+        "fr": "Suivis après-vente",
+        "en": "Post-sales"
+      }
+    },
+    {
+      "id": "clients",
+      "labels": {
+        "fr": "Dossiers clients",
+        "en": "Client folders"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Réglages du compte",
+        "en": "Account settings"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Personnes et équipes",
+        "en": "Users and teams"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Webhooks",
+        "en": "Webhooks"
+      }
+    }
+  ]
+}
