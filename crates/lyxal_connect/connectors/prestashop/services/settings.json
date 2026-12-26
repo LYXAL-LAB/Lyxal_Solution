@@ -1,0 +1,675 @@
+{
+  "operations": [
+    {
+      "id": "carrier_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les transporteurs",
+        "en": "List carriers"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin-api",
+          "carriers"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "orderBy": "input.order_by",
+          "sortOrder": "input.sort_order",
+          "filters[name]": "input.filters_name",
+          "shopId": "input.shop_id"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays",
+        "en": "List countries"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "countryId",
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters_iso_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin-api",
+          "countries"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "orderBy": "input.order_by",
+          "sortOrder": "input.sort_order",
+          "filters[isoCode]": "input.filters_iso_code",
+          "filters[name]": "input.filters_name",
+          "shopId": "input.shop_id"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_return_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un retour de commande",
+        "en": "Get an order return"
+      },
+      "input": {
+        "fields": {
+          "order_return_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin-api",
+          "order-returns",
+          "input.order_return_id"
+        ],
+        "query": {
+          "shopId": "input.shop_id"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_return_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Changer l'état d'un retour de commande",
+        "en": "Update an order return"
+      },
+      "input": {
+        "fields": {
+          "order_return_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "order_return_state_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "admin-api",
+          "order-returns",
+          "input.order_return_id"
+        ],
+        "query": {
+          "shopId": "input.shop_id"
+        },
+        "body": {
+          "json": {
+            "orderReturnStateId": "input.order_return_state_id"
+          }
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "order_state_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un état de commande",
+        "en": "Get an order state"
+      },
+      "input": {
+        "fields": {
+          "order_state_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin-api",
+          "order-states",
+          "input.order_state_id"
+        ],
+        "query": {
+          "shopId": "input.shop_id"
+        },
+        "auth": "bearer"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tax_rules_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de règles de taxes",
+        "en": "List tax rules groups"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin-api",
+          "tax-rules-groups"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "orderBy": "input.order_by",
+          "sortOrder": "input.sort_order",
+          "filters[name]": "input.filters_name",
+          "shopId": "input.shop_id"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "tax_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taxes",
+        "en": "List taxes"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 50
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 9007199254740991
+                }
+              }
+            ]
+          },
+          "order_by": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "taxId",
+                    "name",
+                    "rate"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_order": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "filters_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filters_enabled": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "shop_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "admin-api",
+          "taxes"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "orderBy": "input.order_by",
+          "sortOrder": "input.sort_order",
+          "filters[name]": "input.filters_name",
+          "filters[enabled]": "input.filters_enabled",
+          "shopId": "input.shop_id"
+        },
+        "auth": "bearer"
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "client_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'accès à l'API connecté (qui suis-je)",
+        "en": "Read the connected API client (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "source_items": [
+      {
+        "sku": "texte",
+        "source_code": "texte",
+        "quantity": 12.5,
+        "status": 0
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/V1/inventory/source-items",
+    "query": {},
+    "body_json": {
+      "sourceItems": [
+        {
+          "sku": "texte",
+          "source_code": "texte",
+          "quantity": 12.5,
+          "status": 0
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

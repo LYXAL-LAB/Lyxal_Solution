@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "combination_id": 1,
+    "shop_id": 1,
+    "delta_quantity": 1,
+    "location": "texte"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/admin-api/products/combinations/1/stock",
+    "query": {
+      "shopId": "1"
+    },
+    "body_json": {
+      "deltaQuantity": 1,
+      "location": "texte"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "combinationId": 1,
+      "quantity": 1,
+      "location": "texte"
+    }
+  },
+  "output": {
+    "combinationId": 1,
+    "quantity": 1,
+    "location": "texte"
+  }
+}

@@ -1,9 +1,9 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Sous-lots 14a à 14d réalisés, le reste à venir. Les décisions
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lot 14 réalisé, le reste à venir. Les décisions
 AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
-son propre plan détaillé, validé avant son code ; celui du lot 14 est
-[`crates/lyxal_dav/implementation_plan.md`](../../crates/lyxal_dav/implementation_plan.md).
+son propre plan détaillé, validé avant son code. Ce que le lot 14 donne aux suivants est dans
+[`crates/lyxal_dav/README.md`](../../crates/lyxal_dav/README.md) (« Pour les lots 15 à 19 »).
 
 Références : programme courrier (`implementation_plan.md` à la racine, F1 à F5, P1 à P15, lots 14
 à 19) ; [`ROADMAP_NOYAU.md`](ROADMAP_NOYAU.md) (ordre du 25 décembre 2026) ;
@@ -57,7 +57,7 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **14b** | fuseaux (IANA, Windows, `VTIMEZONE` propres) ; récurrences par fenêtre, bornes d'une série | 14a | L |
 | **14c** | vCard 2.1, 3.0 et 4.0 lus ; 3.0 et 4.0 écrits ; projections d'un contact | 14a | M |
 | **14d** | XML borné : lecteur, écrivain, noms, valeurs inconnues conservées | — | S |
-| **14e** | conformité (corpus), fuzzing, mesures, documents | 14a à 14d | S |
+| **14e** | conformité (corpus, cas de sabre/vobject), fuzzing, mesures, documents ; reste : exports réels (P11, lot 22) | 14a à 14d | S |
 | **15a** | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
 | **15b** | hôte : écoute HTTPS `[dav]`, authentification Basic, cache de session, `/.well-known`, `OPTIONS`, principals, limites | 15a | L |
 | **15c** | moteur commun : trait `DavStore`, propriétés, droits rendus, synchronisation, lecture groupée ; magasin d'essai en mémoire | 15a | M |
@@ -184,7 +184,7 @@ non vérifié.
 
 ### 4.3. Fichiers réels : pièges de format
 
-Détail et réponses au plan du lot 14 (§6). Les plus fréquents : `X-APPLE-*` à conserver ; séries
+Réponses dans `lyxal_dav` (`README.md`, « Règles à connaître »). Les plus fréquents : `X-APPLE-*` à conserver ; séries
 Apple dont le `DTSTART` ne suit pas la règle ; noms de fuseaux de Windows ; `VTIMEZONE` propre sous
 un nom inconnu ; `DTEND` égal à `DTSTART` ; `mailto:` en majuscules ; adresse écrite dans `EMAIL=`
 seulement ; dates vCard sans année ; année 1604 d'Apple ; vCard 3 avec propriétés de la 4 ;
@@ -213,7 +213,7 @@ des comportements ; leur code n'est pas repris.
 | :--- | :--- |
 | toutes les occurrences calculées et rangées au dépôt, 3 000 au plus depuis le début | développement par fenêtre : une série quotidienne ancienne ne disparaît pas (AG6) |
 | texte rendu depuis l'arbre analysé | texte reçu, à l'octet près (AG2) |
-| fuseau inconnu remplacé en silence par le fuseau par défaut | `VTIMEZONE` du fichier interprété ; sinon signalé (plan du lot 14) |
+| fuseau inconnu remplacé en silence par le fuseau par défaut | `VTIMEZONE` du fichier interprété ; sinon signalé (`lyxal_dav`) |
 | `max-attendees` à 20 | 200 (AG11) : 20 empêche une réunion ordinaire de service |
 
 ---
@@ -641,6 +641,19 @@ code : des classes, que chaque appelant traduit.
 | **AG18** | Verrous WebDAV | non offerts |
 | **AG19** | Extensions du Core | `fn::validation_color` et `fn::validation_path_segment`, sur accord explicite ; sinon `fn::validation_regex` avec un motif unique par module en attendant |
 | **AG20** | Invitation d'un inconnu | laissée dans la boîte, jamais ajoutée seule à l'agenda |
+
+### 14.1. Sous-lot 14e : décisions hors plan, **validées par le CTO le 2026-12-26 (délégation)**
+
+| N° | Sujet | Choix fait |
+| :- | :--- | :--- |
+| **HE1** | Durée vide (`TRIGGER:P` d'Outlook) | lue comme une durée nulle et signalée ; elle faisait perdre l'alarme |
+| **HE2** | `TZID` qui nomme un décalage (`UTC-04:00`, `GMT+0530`) | décalage fixe (`ZoneOrigin::Offset`) ; avant, fuseau de l'agenda |
+| **HE3** | `VTIMEZONE` avec un numéro d'Exchange | la définition l'emporte sur le numéro, ambigu (2 : Lisbonne ou Sarajevo). Un nom IANA ou de Windows l'emporte toujours sur la définition (FA6) |
+| **HE4** | Adresse d'une carte écrite `http\://` (Google) | échappements retirés à la lecture et dans une carte convertie ; texte reçu inchangé |
+| **HE5** | Écarts avec sabre/vobject | gardés quand la norme donne raison à `lyxal_dav` ; liste et raisons dans `tests/vobject.rs` |
+| **HE6** | Fenêtre dont un bord tombe au milieu d'une seconde | comparée exactement, avant comme après 1970 |
+| **HE7** | Budget | une date exclue, ou calculée hors de la fenêtre, coûte cinq unités de plus : une requête hostile tenait un cœur 0,4 s ; tout le corpus tient encore dans un seul budget |
+| **HE8** | Fuzzing | quinze minutes par cible au lieu d'une heure ; l'heure complète est au lot 21 |
 
 ---
 

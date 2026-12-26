@@ -1,0 +1,290 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur dolibarr (lot P1 ; plan
+# §17.45). API REST de Dolibarr ERP CRM (module « API / services web REST »), à l'adresse de
+# l'instance (destination user_chosen, config base_url, hôte permis par l'installation) ;
+# /api/index.php y est ajouté.
+#
+# Chaque instance calcule sa description selon ses modules et les droits de la clé : aucune
+# description publique. specs/dolibarr/openapi.json a été écrite pour ce connecteur d'après la
+# documentation et les routes publiques de la version 24.0 : chemins, noms, types et valeurs admises ;
+# aucun texte recopié.
+#
+# Non repris : comptes d'utilisateur, groupes et connexion (mots de passe et clés d'API), constantes
+# et modules de l'instance (secrets de réglage), webhooks, dépôt et suppression de fichiers, envoi
+# de courriels ; ligne de contrat (un refus y est rendu false dans un 200).
+
+# Fiches d'une ressource, écrites à la main : une liste vide peut être rendue en 404
+keep = ["record_list"]
+
+[connector]
+id = "dolibarr"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting", "crm"]
+documentation = "https://wiki.dolibarr.org/index.php/Module_Web_Services_API_REST_(developer)"
+base_url = "https://erp.example"
+destination = "user_chosen"
+
+[source]
+path = "../../specs/dolibarr/openapi.json"
+url = "https://wiki.dolibarr.org/index.php/Module_Web_Services_API_REST_(developer) (documentation publique lue le 2026-12-26 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Clé d'API d'un utilisateur de l'instance, dans l'en-tête DOLAPIKEY (jamais dans l'adresse)
+[auth]
+entries = [{ kind = "api_key_header", header = "dolapikey", apply = "api_key_header" }]
+
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# Erreurs : { error: { code, message } } ; le message n'est pas recopié
+[errors]
+style = "http_status"
+
+[test]
+operation = "status_get"
+
+[inputs]
+# "" efface une valeur (référence, note, texte)
+empty_strings = true
+# Champs personnalisés de l'instance ([array_options] : options_<code>)
+free_objects = ["array_options"]
+# Téléphones écrits librement, adresse du produit ou du tiers sans protocole
+plain = ["phone", "phone_pro", "phone_mobile"]
+
+# Lien de paiement en ligne et numéro de suivi d'un ticket : qui les a paie ou lit sans compte
+[secrets]
+redact = ["online_payment_url", "track_id"]
+
+# Champs des classes de Dolibarr, absents de sa documentation : mot de passe d'un adhérent, clé d'API
+# d'une personne, clé du webservice d'un fournisseur (rendue avec sa fiche). Retirés de toute fiche
+[secrets.undeclared]
+api_key = "id"
+pass = "id"
+pass_crypted = "id"
+pass_indatabase = "id"
+pass_indatabase_crypted = "id"
+token = "id"
+webservices_key = "id"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/index\.php/thirdparties/\{id\}|POST /api/index\.php/thirdparties|PUT /api/index\.php/thirdparties/\{id\}|DELETE /api/index\.php/thirdparties/\{id\}|GET /api/index\.php/contacts/\{id\}|POST /api/index\.php/contacts|PUT /api/index\.php/contacts/\{id\}|DELETE /api/index\.php/contacts/\{id\})$'
+service = "thirdparties"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/index\.php/products/\{id\}|POST /api/index\.php/products|PUT /api/index\.php/products/\{id\}|DELETE /api/index\.php/products/\{id\}|GET /api/index\.php/products/\{id\}/stock|POST /api/index\.php/stockmovements)$'
+service = "products"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/index\.php/proposals/\{id\}|POST /api/index\.php/proposals|PUT /api/index\.php/proposals/\{id\}|DELETE /api/index\.php/proposals/\{id\}|POST /api/index\.php/proposals/\{id\}/line|POST /api/index\.php/proposals/\{id\}/validate|POST /api/index\.php/proposals/\{id\}/close|POST /api/index\.php/proposals/\{id\}/setinvoiced|GET /api/index\.php/orders/\{id\}|POST /api/index\.php/orders|PUT /api/index\.php/orders/\{id\}|DELETE /api/index\.php/orders/\{id\}|POST /api/index\.php/orders/\{id\}/lines|POST /api/index\.php/orders/\{id\}/validate|POST /api/index\.php/orders/\{id\}/close|POST /api/index\.php/orders/\{id\}/reopen|POST /api/index\.php/orders/createfromproposal/\{proposalid\})$'
+service = "sales"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/index\.php/invoices/\{id\}|POST /api/index\.php/invoices|PUT /api/index\.php/invoices/\{id\}|DELETE /api/index\.php/invoices/\{id\}|POST /api/index\.php/invoices/createfromorder/\{orderid\}|POST /api/index\.php/invoices/\{id\}/lines|POST /api/index\.php/invoices/\{id\}/validate|POST /api/index\.php/invoices/\{id\}/settopaid|GET /api/index\.php/invoices/\{id\}/payments|POST /api/index\.php/invoices/\{id\}/payments|GET /api/index\.php/supplierinvoices/\{id\}|POST /api/index\.php/supplierinvoices|POST /api/index\.php/supplierinvoices/\{id\}/lines|POST /api/index\.php/supplierinvoices/\{id\}/validate|GET /api/index\.php/supplierinvoices/\{id\}/payments|POST /api/index\.php/supplierinvoices/\{id\}/payments)$'
+service = "invoices"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/index\.php/interventions/\{id\}|POST /api/index\.php/interventions|POST /api/index\.php/interventions/\{id\}/lines|POST /api/index\.php/interventions/\{id\}/validate|GET /api/index\.php/projects/\{id\}|POST /api/index\.php/projects|PUT /api/index\.php/projects/\{id\}|GET /api/index\.php/projects/\{id\}/tasks|GET /api/index\.php/tasks/\{id\}|POST /api/index\.php/tasks|POST /api/index\.php/tasks/\{id\}/addtimespent|GET /api/index\.php/tickets/\{id\}|POST /api/index\.php/tickets|PUT /api/index\.php/tickets/\{id\}|GET /api/index\.php/agendaevents/\{id\}|POST /api/index\.php/agendaevents)$'
+service = "operations"
+
+[[services.pattern]]
+pattern = '^(?:GET /api/index\.php/documents/download|PUT /api/index\.php/documents/builddoc|GET /api/index\.php/setup/company|GET /api/index\.php/setup/dictionary/payment_types|GET /api/index\.php/setup/dictionary/payment_terms|GET /api/index\.php/setup/dictionary/countries|GET /api/index\.php/status)$'
+service = "documents"
+
+[services.labels.thirdparties]
+fr = "Tiers et contacts"
+en = "Third parties and contacts"
+
+[services.labels.products]
+fr = "Produits, services et stock"
+en = "Products, services and stock"
+
+[services.labels.sales]
+fr = "Devis et commandes"
+en = "Proposals and orders"
+
+[services.labels.invoices]
+fr = "Factures et paiements"
+en = "Invoices and payments"
+
+[services.labels.operations]
+fr = "Interventions, projets, tickets et agenda"
+en = "Interventions, projects, tickets and events"
+
+[services.labels.documents]
+fr = "Documents et réglages"
+en = "Documents and settings"
+
+[services.labels.records]
+fr = "Fiches d'une ressource"
+en = "Records of a resource"
+
+[pagination.operations]
+payment_type_list = { style = "page_number", param = "page", size = "input.limit", start = 0 }
+payment_term_list = { style = "page_number", param = "page", size = "input.limit", start = 0 }
+country_list = { style = "page_number", param = "page", size = "input.limit", start = 0 }
+invoice_payment_list = { style = "none" }
+supplier_invoice_payment_list = { style = "none" }
+project_task_list = { style = "none" }
+
+# Écritures à relire avant d'ouvrir : prix, stock, numérotation définitive, paiements, suppressions
+[writes]
+sensitive = ["product_update", "stock_movement_create", "invoice_validate", "invoice_paid_set", "invoice_payment_create", "supplier_invoice_validate", "supplier_invoice_payment_create", "proposal_close"]
+
+# Commande avec une ligne : prix, quantité et taux donnés (l'API ne les cherche pas au catalogue)
+[cases.input.order_create]
+socid = 1
+date = 1768467600
+lines = [{ fk_product = 1, qty = 2, subprice = 12.5, tva_tx = 20 }]
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+agenda_event_create = "Créer un événement de l'agenda"
+agenda_event_get = "Lire un événement de l'agenda"
+company_get = "Lire la société de l'instance"
+contact_create = "Créer un contact"
+contact_delete = "Supprimer un contact"
+contact_get = "Lire un contact"
+contact_update = "Modifier un contact"
+country_list = "Lister les pays"
+document_build = "Générer le document d'une pièce"
+document_get = "Lire un document (contenu en Base64)"
+intervention_create = "Créer une intervention"
+intervention_get = "Lire une intervention"
+intervention_line_add = "Ajouter une ligne à une intervention"
+intervention_validate = "Valider une intervention"
+invoice_create = "Créer une facture (brouillon)"
+invoice_delete = "Supprimer une facture"
+invoice_from_order_create = "Créer une facture depuis une commande"
+invoice_get = "Lire une facture"
+invoice_line_add = "Ajouter une ligne à une facture"
+invoice_paid_set = "Classer une facture payée"
+invoice_payment_create = "Enregistrer le paiement du reste dû d'une facture"
+invoice_payment_list = "Lister les paiements d'une facture"
+invoice_update = "Modifier une facture"
+invoice_validate = "Valider une facture (numéro définitif)"
+order_close = "Classer une commande livrée"
+order_create = "Créer une commande"
+order_delete = "Supprimer une commande"
+order_from_proposal_create = "Créer une commande depuis un devis"
+order_get = "Lire une commande"
+order_line_add = "Ajouter une ligne à une commande"
+order_reopen = "Rouvrir une commande"
+order_update = "Modifier une commande"
+order_validate = "Valider une commande"
+payment_term_list = "Lister les conditions de règlement"
+payment_type_list = "Lister les modes de paiement"
+product_create = "Créer un produit"
+product_delete = "Supprimer un produit"
+product_get = "Lire un produit"
+product_stock_get = "Lire le stock d'un produit par entrepôt"
+product_update = "Modifier un produit"
+project_create = "Créer un projet"
+project_get = "Lire un projet"
+project_task_list = "Lister les tâches d'un projet"
+project_update = "Modifier un projet"
+proposal_close = "Clore un devis (signé ou refusé)"
+proposal_create = "Créer un devis"
+proposal_delete = "Supprimer un devis"
+proposal_get = "Lire un devis"
+proposal_invoiced_set = "Classer un devis facturé"
+proposal_line_add = "Ajouter une ligne à un devis"
+proposal_update = "Modifier un devis"
+proposal_validate = "Valider un devis"
+status_get = "Lire l'état de l'instance"
+stock_movement_create = "Créer un mouvement de stock"
+supplier_invoice_create = "Créer une facture fournisseur (brouillon)"
+supplier_invoice_get = "Lire une facture fournisseur"
+supplier_invoice_line_add = "Ajouter une ligne à une facture fournisseur"
+supplier_invoice_payment_create = "Enregistrer un paiement de facture fournisseur"
+supplier_invoice_payment_list = "Lister les paiements d'une facture fournisseur"
+supplier_invoice_validate = "Valider une facture fournisseur"
+task_create = "Créer une tâche"
+task_get = "Lire une tâche"
+task_time_spent_add = "Ajouter du temps passé à une tâche"
+thirdparty_create = "Créer un tiers"
+thirdparty_delete = "Supprimer un tiers"
+thirdparty_get = "Lire un tiers"
+thirdparty_update = "Modifier un tiers"
+ticket_create = "Créer un ticket"
+ticket_get = "Lire un ticket"
+ticket_update = "Modifier un ticket"
+
+# Taille de page demandée quand l'appelant n'en donne pas (elle dit si la page est pleine)
+[inputs.defaults]
+country_list = { limit = 100 }
+payment_term_list = { limit = 100 }
+payment_type_list = { limit = 100 }
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /api/index.php/contacts/{id}" = "contact_delete"
+"DELETE /api/index.php/invoices/{id}" = "invoice_delete"
+"DELETE /api/index.php/orders/{id}" = "order_delete"
+"DELETE /api/index.php/products/{id}" = "product_delete"
+"DELETE /api/index.php/proposals/{id}" = "proposal_delete"
+"DELETE /api/index.php/thirdparties/{id}" = "thirdparty_delete"
+"GET /api/index.php/agendaevents/{id}" = "agenda_event_get"
+"GET /api/index.php/contacts/{id}" = "contact_get"
+"GET /api/index.php/documents/download" = "document_get"
+"GET /api/index.php/interventions/{id}" = "intervention_get"
+"GET /api/index.php/invoices/{id}" = "invoice_get"
+"GET /api/index.php/invoices/{id}/payments" = "invoice_payment_list"
+"GET /api/index.php/orders/{id}" = "order_get"
+"GET /api/index.php/products/{id}" = "product_get"
+"GET /api/index.php/products/{id}/stock" = "product_stock_get"
+"GET /api/index.php/projects/{id}" = "project_get"
+"GET /api/index.php/projects/{id}/tasks" = "project_task_list"
+"GET /api/index.php/proposals/{id}" = "proposal_get"
+"GET /api/index.php/setup/company" = "company_get"
+"GET /api/index.php/setup/dictionary/countries" = "country_list"
+"GET /api/index.php/setup/dictionary/payment_terms" = "payment_term_list"
+"GET /api/index.php/setup/dictionary/payment_types" = "payment_type_list"
+"GET /api/index.php/status" = "status_get"
+"GET /api/index.php/supplierinvoices/{id}" = "supplier_invoice_get"
+"GET /api/index.php/supplierinvoices/{id}/payments" = "supplier_invoice_payment_list"
+"GET /api/index.php/tasks/{id}" = "task_get"
+"GET /api/index.php/thirdparties/{id}" = "thirdparty_get"
+"GET /api/index.php/tickets/{id}" = "ticket_get"
+"POST /api/index.php/agendaevents" = "agenda_event_create"
+"POST /api/index.php/contacts" = "contact_create"
+"POST /api/index.php/interventions" = "intervention_create"
+"POST /api/index.php/interventions/{id}/lines" = "intervention_line_add"
+"POST /api/index.php/interventions/{id}/validate" = "intervention_validate"
+"POST /api/index.php/invoices" = "invoice_create"
+"POST /api/index.php/invoices/createfromorder/{orderid}" = "invoice_from_order_create"
+"POST /api/index.php/invoices/{id}/lines" = "invoice_line_add"
+"POST /api/index.php/invoices/{id}/payments" = "invoice_payment_create"
+"POST /api/index.php/invoices/{id}/settopaid" = "invoice_paid_set"
+"POST /api/index.php/invoices/{id}/validate" = "invoice_validate"
+"POST /api/index.php/orders" = "order_create"
+"POST /api/index.php/orders/createfromproposal/{proposalid}" = "order_from_proposal_create"
+"POST /api/index.php/orders/{id}/close" = "order_close"
+"POST /api/index.php/orders/{id}/lines" = "order_line_add"
+"POST /api/index.php/orders/{id}/reopen" = "order_reopen"
+"POST /api/index.php/orders/{id}/validate" = "order_validate"
+"POST /api/index.php/products" = "product_create"
+"POST /api/index.php/projects" = "project_create"
+"POST /api/index.php/proposals" = "proposal_create"
+"POST /api/index.php/proposals/{id}/close" = "proposal_close"
+"POST /api/index.php/proposals/{id}/line" = "proposal_line_add"
+"POST /api/index.php/proposals/{id}/setinvoiced" = "proposal_invoiced_set"
+"POST /api/index.php/proposals/{id}/validate" = "proposal_validate"
+"POST /api/index.php/stockmovements" = "stock_movement_create"
+"POST /api/index.php/supplierinvoices" = "supplier_invoice_create"
+"POST /api/index.php/supplierinvoices/{id}/lines" = "supplier_invoice_line_add"
+"POST /api/index.php/supplierinvoices/{id}/payments" = "supplier_invoice_payment_create"
+"POST /api/index.php/supplierinvoices/{id}/validate" = "supplier_invoice_validate"
+"POST /api/index.php/tasks" = "task_create"
+"POST /api/index.php/tasks/{id}/addtimespent" = "task_time_spent_add"
+"POST /api/index.php/thirdparties" = "thirdparty_create"
+"POST /api/index.php/tickets" = "ticket_create"
+"PUT /api/index.php/contacts/{id}" = "contact_update"
+"PUT /api/index.php/documents/builddoc" = "document_build"
+"PUT /api/index.php/invoices/{id}" = "invoice_update"
+"PUT /api/index.php/orders/{id}" = "order_update"
+"PUT /api/index.php/products/{id}" = "product_update"
+"PUT /api/index.php/projects/{id}" = "project_update"
+"PUT /api/index.php/proposals/{id}" = "proposal_update"
+"PUT /api/index.php/thirdparties/{id}" = "thirdparty_update"
+"PUT /api/index.php/tickets/{id}" = "ticket_update"

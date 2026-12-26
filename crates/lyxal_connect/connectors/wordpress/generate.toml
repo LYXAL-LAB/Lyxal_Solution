@@ -1,0 +1,206 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur wordpress (lot P1 ; plan
+# §17.45). API REST de WordPress (wp/v2) d'un site à son adresse : articles, pages, commentaires,
+# catégories, étiquettes, médias, personnes et recherche.
+#
+# specs/wordpress/openapi.json a été écrite pour ce connecteur d'après le manuel de l'API REST
+# (chemins, noms, types et valeurs admises ; aucun texte recopié).
+#
+# Site à son adresse (destination user_chosen, config base_url, chemin de WordPress compris, hôte
+# permis par l'installation) ; /wp-json/wp/v2 y est ajouté (permaliens lisibles exigés).
+#
+# Non repris : création et modification de comptes (mot de passe reçu), mots de passe d'application,
+# réglages, extensions, thèmes, modèles et blocs ; mot de passe d'un article protégé ; champs meta
+# (les extensions y rangent leurs jetons) ; dépôt d'un fichier (à venir).
+
+[connector]
+id = "wordpress"
+version = "0.1.0"
+stability = "beta"
+categories = ["marketing"]
+documentation = "https://developer.wordpress.org/rest-api/reference/"
+base_url = "https://site.example"
+destination = "user_chosen"
+
+[source]
+path = "../../specs/wordpress/openapi.json"
+url = "https://developer.wordpress.org/rest-api/reference/ (documentation publique lue le 2026-12-26 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Identifiant de la personne et mot de passe d'application (Profil > Mots de passe d'application)
+[auth]
+entries = [{ kind = "basic", apply = "basic" }]
+
+# Une extension de cache peut rendre une page gardée à une écriture ou à une lecture
+[headers]
+cache-control = "no-cache"
+
+# Aucune limite documentée : débit prudent pour un site qui sert aussi ses visiteurs
+[rate_limit]
+per_second = 3
+level = "connection"
+
+# Erreurs de WordPress : { code, message, data: { status } }
+[errors]
+style = "json_pointer"
+code = "/code"
+
+[test]
+operation = "current_user_get"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wp/v2/posts|GET /wp-json/wp/v2/posts/\{id\}|POST /wp-json/wp/v2/posts|POST /wp-json/wp/v2/posts/\{id\}|DELETE /wp-json/wp/v2/posts/\{id\}|GET /wp-json/wp/v2/pages|GET /wp-json/wp/v2/pages/\{id\}|POST /wp-json/wp/v2/pages|POST /wp-json/wp/v2/pages/\{id\}|DELETE /wp-json/wp/v2/pages/\{id\})$'
+service = "posts"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wp/v2/comments|GET /wp-json/wp/v2/comments/\{id\}|POST /wp-json/wp/v2/comments|POST /wp-json/wp/v2/comments/\{id\}|DELETE /wp-json/wp/v2/comments/\{id\})$'
+service = "comments"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wp/v2/categories|GET /wp-json/wp/v2/categories/\{id\}|POST /wp-json/wp/v2/categories|POST /wp-json/wp/v2/categories/\{id\}|DELETE /wp-json/wp/v2/categories/\{id\}|GET /wp-json/wp/v2/tags|GET /wp-json/wp/v2/tags/\{id\}|POST /wp-json/wp/v2/tags|POST /wp-json/wp/v2/tags/\{id\}|DELETE /wp-json/wp/v2/tags/\{id\})$'
+service = "taxonomies"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wp/v2/media|GET /wp-json/wp/v2/media/\{id\}|POST /wp-json/wp/v2/media/\{id\}|DELETE /wp-json/wp/v2/media/\{id\})$'
+service = "media"
+
+[[services.pattern]]
+pattern = '^(?:GET /wp-json/wp/v2/users|GET /wp-json/wp/v2/users/\{id\}|GET /wp-json/wp/v2/users/me|GET /wp-json/wp/v2/search|GET /wp-json/wp/v2/types)$'
+service = "site"
+
+[services.labels.posts]
+fr = "Articles et pages"
+en = "Posts and pages"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.taxonomies]
+fr = "Catégories et étiquettes"
+en = "Categories and tags"
+
+[services.labels.media]
+fr = "Médias"
+en = "Media"
+
+[services.labels.site]
+fr = "Personnes, contenus et recherche"
+en = "People, content types and search"
+
+# Pages annoncées par l'en-tête Link (rel="next"), jusqu'à la dernière
+[pagination.operations]
+post_list = { style = "link_header" }
+page_list = { style = "link_header" }
+comment_list = { style = "link_header" }
+category_list = { style = "link_header" }
+tag_list = { style = "link_header" }
+media_item_list = { style = "link_header" }
+user_list = { style = "link_header" }
+content_search = { style = "link_header" }
+content_type_list = { style = "none" }
+
+[inputs]
+empty_strings = true
+# Listes attendues par WordPress en « a,b »
+comma_lists = true
+
+# Contenus en HTML
+[inputs.text_lengths]
+content = 1000000
+excerpt = 200000
+
+# Mot de passe d'un article protégé, rendu en contexte edit ; champs meta des extensions
+[secrets]
+redact = ["password", "meta"]
+
+# Publication visible de tous et suppressions
+[writes]
+sensitive = ["post_create", "post_update", "page_create", "page_update", "comment_create", "comment_update"]
+
+[cases]
+auth = "basic"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+category_create = "Créer une catégorie"
+category_delete = "Supprimer une catégorie"
+category_get = "Lire une catégorie"
+category_list = "Lister les catégories"
+category_update = "Modifier une catégorie"
+comment_create = "Créer un commentaire"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+comment_list = "Lister les commentaires"
+comment_update = "Modifier un commentaire"
+content_search = "Chercher dans les contenus"
+content_type_list = "Lister les types de contenu"
+current_user_get = "Lire la personne connectée"
+media_item_delete = "Supprimer un média"
+media_item_get = "Lire un média"
+media_item_list = "Lister les médias"
+media_item_update = "Modifier un média"
+page_create = "Créer une page"
+page_delete = "Supprimer une page"
+page_get = "Lire une page"
+page_list = "Lister les pages"
+page_update = "Modifier une page"
+post_create = "Créer un article"
+post_delete = "Supprimer un article"
+post_get = "Lire un article"
+post_list = "Lister les articles"
+post_update = "Modifier un article"
+tag_create = "Créer une étiquette"
+tag_delete = "Supprimer une étiquette"
+tag_get = "Lire une étiquette"
+tag_list = "Lister les étiquettes"
+tag_update = "Modifier une étiquette"
+user_get = "Lire une personne du site"
+user_list = "Lister les personnes du site"
+
+# Taille de page demandée quand l'appelant n'en donne pas (elle dit si la page est pleine)
+[inputs.defaults]
+category_list = { per_page = 100 }
+comment_list = { per_page = 100 }
+content_search = { per_page = 100 }
+media_item_list = { per_page = 100 }
+page_list = { per_page = 20 }
+post_list = { per_page = 20 }
+tag_list = { per_page = 100 }
+user_list = { per_page = 100 }
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /wp-json/wp/v2/categories/{id}" = "category_delete"
+"DELETE /wp-json/wp/v2/comments/{id}" = "comment_delete"
+"DELETE /wp-json/wp/v2/media/{id}" = "media_item_delete"
+"DELETE /wp-json/wp/v2/pages/{id}" = "page_delete"
+"DELETE /wp-json/wp/v2/posts/{id}" = "post_delete"
+"DELETE /wp-json/wp/v2/tags/{id}" = "tag_delete"
+"GET /wp-json/wp/v2/categories" = "category_list"
+"GET /wp-json/wp/v2/categories/{id}" = "category_get"
+"GET /wp-json/wp/v2/comments" = "comment_list"
+"GET /wp-json/wp/v2/comments/{id}" = "comment_get"
+"GET /wp-json/wp/v2/media" = "media_item_list"
+"GET /wp-json/wp/v2/media/{id}" = "media_item_get"
+"GET /wp-json/wp/v2/pages" = "page_list"
+"GET /wp-json/wp/v2/pages/{id}" = "page_get"
+"GET /wp-json/wp/v2/posts" = "post_list"
+"GET /wp-json/wp/v2/posts/{id}" = "post_get"
+"GET /wp-json/wp/v2/search" = "content_search"
+"GET /wp-json/wp/v2/tags" = "tag_list"
+"GET /wp-json/wp/v2/tags/{id}" = "tag_get"
+"GET /wp-json/wp/v2/types" = "content_type_list"
+"GET /wp-json/wp/v2/users" = "user_list"
+"GET /wp-json/wp/v2/users/me" = "current_user_get"
+"GET /wp-json/wp/v2/users/{id}" = "user_get"
+"POST /wp-json/wp/v2/categories" = "category_create"
+"POST /wp-json/wp/v2/categories/{id}" = "category_update"
+"POST /wp-json/wp/v2/comments" = "comment_create"
+"POST /wp-json/wp/v2/comments/{id}" = "comment_update"
+"POST /wp-json/wp/v2/media/{id}" = "media_item_update"
+"POST /wp-json/wp/v2/pages" = "page_create"
+"POST /wp-json/wp/v2/pages/{id}" = "page_update"
+"POST /wp-json/wp/v2/posts" = "post_create"
+"POST /wp-json/wp/v2/posts/{id}" = "post_update"
+"POST /wp-json/wp/v2/tags" = "tag_create"
+"POST /wp-json/wp/v2/tags/{id}" = "tag_update"

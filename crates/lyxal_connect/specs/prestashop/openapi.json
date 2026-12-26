@@ -1,0 +1,5478 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "PrestaShop Admin API (description minimale)",
+  "version": "9.2",
+  "description": "Description écrite pour le connecteur à partir de la documentation publique : chemins, noms, types et valeurs admises seulement."
+ },
+ "externalDocs": {
+  "url": "https://devdocs.prestashop-project.org/9/admin-api/"
+ },
+ "servers": [
+  {
+   "url": "https://boutique.example"
+  }
+ ],
+ "tags": [
+  {
+   "name": "products"
+  },
+  {
+   "name": "catalog"
+  },
+  {
+   "name": "customers"
+  },
+  {
+   "name": "settings"
+  }
+ ],
+ "paths": {
+  "/admin-api/products": {
+   "get": {
+    "operationId": "product_list",
+    "summary": "List products",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "productId": {
+              "type": "integer",
+              "example": 1
+             },
+             "type": {
+              "type": "string",
+              "example": "texte"
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "quantity": {
+              "type": "integer",
+              "example": 1
+             },
+             "priceTaxExcluded": {
+              "type": "number",
+              "example": 12.5
+             },
+             "priceTaxIncluded": {
+              "type": "number",
+              "example": 12.5
+             },
+             "category": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "productId",
+        "name",
+        "quantity",
+        "priceTaxExcluded"
+       ],
+       "example": "productId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[reference]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[category]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[enabled]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "example": 0
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "product_create",
+    "summary": "Create a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "productId": {
+           "type": "integer",
+           "example": 1
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "standard",
+            "pack",
+            "virtual",
+            "combinations"
+           ],
+           "example": "standard"
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "shortDescriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "reference": {
+           "type": "string",
+           "example": "texte"
+          },
+          "priceTaxExcluded": {
+           "type": "number",
+           "example": 12.5
+          },
+          "priceTaxIncluded": {
+           "type": "number",
+           "example": 12.5
+          },
+          "quantity": {
+           "type": "integer",
+           "example": 1
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "enum": [
+           "standard",
+           "pack",
+           "virtual",
+           "combinations"
+          ],
+          "example": "standard"
+         },
+         "names": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         }
+        },
+        "required": [
+         "type",
+         "names"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/products/{productId}": {
+   "get": {
+    "operationId": "product_get",
+    "summary": "Get a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "productId": {
+           "type": "integer",
+           "example": 1
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "standard",
+            "pack",
+            "virtual",
+            "combinations"
+           ],
+           "example": "standard"
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "shortDescriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "reference": {
+           "type": "string",
+           "example": "texte"
+          },
+          "priceTaxExcluded": {
+           "type": "number",
+           "example": 12.5
+          },
+          "priceTaxIncluded": {
+           "type": "number",
+           "example": 12.5
+          },
+          "quantity": {
+           "type": "integer",
+           "example": 1
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "productId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "product_update",
+    "summary": "Update a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "productId": {
+           "type": "integer",
+           "example": 1
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "standard",
+            "pack",
+            "virtual",
+            "combinations"
+           ],
+           "example": "standard"
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "shortDescriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "reference": {
+           "type": "string",
+           "example": "texte"
+          },
+          "priceTaxExcluded": {
+           "type": "number",
+           "example": 12.5
+          },
+          "priceTaxIncluded": {
+           "type": "number",
+           "example": 12.5
+          },
+          "quantity": {
+           "type": "integer",
+           "example": 1
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "productId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "names": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "shortDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaTitles": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "linkRewrites": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "visibility": {
+          "type": "string",
+          "enum": [
+           "both",
+           "catalog",
+           "search",
+           "none"
+          ],
+          "example": "both"
+         },
+         "condition": {
+          "type": "string",
+          "enum": [
+           "new",
+           "used",
+           "refurbished",
+           "open_box",
+           "damaged",
+           "new_with_defects"
+          ],
+          "example": "new"
+         },
+         "showCondition": {
+          "type": "boolean",
+          "example": true
+         },
+         "priceTaxExcluded": {
+          "type": "number",
+          "example": 12.5
+         },
+         "ecotaxTaxExcluded": {
+          "type": "number",
+          "example": 12.5
+         },
+         "unitPriceTaxExcluded": {
+          "type": "number",
+          "example": 12.5
+         },
+         "unity": {
+          "type": "string",
+          "example": "texte"
+         },
+         "wholesalePrice": {
+          "type": "number",
+          "example": 12.5
+         },
+         "taxRulesGroupId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "onSale": {
+          "type": "boolean",
+          "example": true
+         },
+         "availableForOrder": {
+          "type": "boolean",
+          "example": true
+         },
+         "onlineOnly": {
+          "type": "boolean",
+          "example": true
+         },
+         "showPrice": {
+          "type": "boolean",
+          "example": true
+         },
+         "manufacturerId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "reference": {
+          "type": "string",
+          "example": "texte"
+         },
+         "isbn": {
+          "type": "string",
+          "example": "texte"
+         },
+         "upc": {
+          "type": "string",
+          "example": "texte"
+         },
+         "gtin": {
+          "type": "string",
+          "example": "texte"
+         },
+         "mpn": {
+          "type": "string",
+          "example": "texte"
+         },
+         "width": {
+          "type": "number",
+          "example": 12.5
+         },
+         "height": {
+          "type": "number",
+          "example": 12.5
+         },
+         "depth": {
+          "type": "number",
+          "example": 12.5
+         },
+         "weight": {
+          "type": "number",
+          "example": 12.5
+         },
+         "additionalShippingCost": {
+          "type": "number",
+          "example": 12.5
+         },
+         "deliveryTimeNoteType": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           2
+          ],
+          "example": 0
+         },
+         "deliveryTimeInStockNotes": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "deliveryTimeOutOfStockNotes": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "packStockType": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           2,
+           3
+          ],
+          "example": 0
+         },
+         "minimalQuantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "lowStockThreshold": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "availableNowLabels": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "availableLaterLabels": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "availableDate": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "product_delete",
+    "summary": "Delete a product",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "parameters": [
+     {
+      "name": "productId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/products/{productId}/stock": {
+   "patch": {
+    "operationId": "product_stock_update",
+    "summary": "Update a product stock",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "productId": {
+           "type": "integer",
+           "example": 1
+          },
+          "quantity": {
+           "type": "integer",
+           "example": 1
+          },
+          "outOfStockType": {
+           "type": "integer",
+           "example": 1
+          },
+          "location": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "productId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "deltaQuantity": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "outOfStockType": {
+          "type": "integer",
+          "enum": [
+           0,
+           1,
+           2
+          ],
+          "example": 0
+         },
+         "location": {
+          "type": "string",
+          "example": "texte"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/products/{productId}/stock-movements": {
+   "get": {
+    "operationId": "product_stock_movement_list",
+    "summary": "List product stock movements",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "type": {
+            "type": "string",
+            "example": "texte"
+           },
+           "edition": {
+            "type": "boolean",
+            "example": true
+           },
+           "fromOrders": {
+            "type": "boolean",
+            "example": true
+           },
+           "stockMovementIds": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            },
+            "example": [
+             1
+            ]
+           },
+           "orderIds": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            },
+            "example": [
+             1
+            ]
+           },
+           "deltaQuantity": {
+            "type": "integer",
+            "example": 1
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "productId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/products/{productId}/images": {
+   "get": {
+    "operationId": "product_image_list",
+    "summary": "List product images",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "productId": {
+            "type": "integer",
+            "example": 1
+           },
+           "imageId": {
+            "type": "integer",
+            "example": 1
+           },
+           "imageUrl": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "thumbnailUrl": {
+            "type": "string",
+            "example": "https://exemple.test/page",
+            "format": "uri"
+           },
+           "legends": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "string"
+            },
+            "example": {
+             "fr-FR": "texte"
+            }
+           },
+           "cover": {
+            "type": "boolean",
+            "example": true
+           },
+           "position": {
+            "type": "integer",
+            "example": 1
+           },
+           "shopIds": {
+            "type": "array",
+            "items": {
+             "type": "integer"
+            },
+            "example": [
+             1
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "productId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/products/{productId}/combinations": {
+   "get": {
+    "operationId": "combination_list",
+    "summary": "List combinations",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "productId": {
+              "type": "integer",
+              "example": 1
+             },
+             "combinationId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "default": {
+              "type": "boolean",
+              "example": true
+             },
+             "reference": {
+              "type": "string",
+              "example": "texte"
+             },
+             "impactOnPriceTaxExcluded": {
+              "type": "number",
+              "example": 12.5
+             },
+             "ecoTax": {
+              "type": "number",
+              "example": 12.5
+             },
+             "quantity": {
+              "type": "integer",
+              "example": 1
+             },
+             "imageUrl": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "productId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/products/combinations/{combinationId}": {
+   "get": {
+    "operationId": "combination_get",
+    "summary": "Get a combination",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "productId": {
+           "type": "integer",
+           "example": 1
+          },
+          "combinationId": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "default": {
+           "type": "boolean",
+           "example": true
+          },
+          "reference": {
+           "type": "string",
+           "example": "texte"
+          },
+          "gtin": {
+           "type": "string",
+           "example": "texte"
+          },
+          "quantity": {
+           "type": "integer",
+           "example": 1
+          },
+          "impactOnPriceTaxExcluded": {
+           "type": "number",
+           "example": 12.5
+          },
+          "wholesalePrice": {
+           "type": "number",
+           "example": 12.5
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "combinationId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/products/combinations/{combinationId}/stock": {
+   "patch": {
+    "operationId": "combination_stock_update",
+    "summary": "Update a combination stock",
+    "tags": [
+     "products"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "combinationId": {
+           "type": "integer",
+           "example": 1
+          },
+          "quantity": {
+           "type": "integer",
+           "example": 1
+          },
+          "location": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "combinationId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "deltaQuantity": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "location": {
+          "type": "string",
+          "example": "texte"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/categories": {
+   "get": {
+    "operationId": "category_list",
+    "summary": "List categories",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "categoryId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "categoryId",
+        "name"
+       ],
+       "example": "categoryId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[enabled]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "example": 0
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "category_create",
+    "summary": "Create a category",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "categoryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "linkRewrites": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "parentCategoryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "names": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "linkRewrites": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "shopIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "parentCategoryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "additionalDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaTitles": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         }
+        },
+        "required": [
+         "names",
+         "linkRewrites",
+         "shopIds"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/categories/{categoryId}": {
+   "get": {
+    "operationId": "category_get",
+    "summary": "Get a category",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "categoryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "linkRewrites": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "parentCategoryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "categoryId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "category_update",
+    "summary": "Update a category",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "categoryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "linkRewrites": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "parentCategoryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "categoryId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "names": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "linkRewrites": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "shopIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "parentCategoryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "additionalDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaTitles": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/manufacturers": {
+   "get": {
+    "operationId": "manufacturer_list",
+    "summary": "List manufacturers",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "manufacturerId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "productCount": {
+              "type": "integer",
+              "example": 1
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "manufacturerId",
+        "name"
+       ],
+       "example": "manufacturerId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "manufacturer_create",
+    "summary": "Create a manufacturer",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "manufacturerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "shortDescriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "shopIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "shortDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaTitles": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         }
+        },
+        "required": [
+         "name",
+         "enabled",
+         "shopIds"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/manufacturers/{manufacturerId}": {
+   "get": {
+    "operationId": "manufacturer_get",
+    "summary": "Get a manufacturer",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "manufacturerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "shortDescriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "manufacturerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "manufacturer_update",
+    "summary": "Update a manufacturer",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "manufacturerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "shortDescriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "descriptions": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "manufacturerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "shopIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "shortDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaTitles": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "manufacturer_delete",
+    "summary": "Delete a manufacturer",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "parameters": [
+     {
+      "name": "manufacturerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/suppliers": {
+   "get": {
+    "operationId": "supplier_list",
+    "summary": "List suppliers",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "supplierId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             },
+             "productsCount": {
+              "type": "integer",
+              "example": 1
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "name"
+       ],
+       "example": "name"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "post": {
+    "operationId": "supplier_create",
+    "summary": "Create a supplier",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "supplierId": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "city": {
+           "type": "string",
+           "example": "texte"
+          },
+          "countryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "city": {
+          "type": "string",
+          "example": "texte"
+         },
+         "countryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "shopIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "address2": {
+          "type": "string",
+          "example": "texte"
+         },
+         "postCode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "stateId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "phone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "mobilePhone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "dni": {
+          "type": "string",
+          "example": "texte"
+         },
+         "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaTitles": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         }
+        },
+        "required": [
+         "name",
+         "address",
+         "city",
+         "countryId",
+         "enabled",
+         "shopIds"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/suppliers/{supplierId}": {
+   "get": {
+    "operationId": "supplier_get",
+    "summary": "Get a supplier",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "supplierId": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "city": {
+           "type": "string",
+           "example": "texte"
+          },
+          "countryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "supplierId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "supplier_update",
+    "summary": "Update a supplier",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "supplierId": {
+           "type": "integer",
+           "example": 1
+          },
+          "name": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "city": {
+           "type": "string",
+           "example": "texte"
+          },
+          "countryId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "supplierId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "city": {
+          "type": "string",
+          "example": "texte"
+         },
+         "countryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "shopIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "address2": {
+          "type": "string",
+          "example": "texte"
+         },
+         "postCode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "stateId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "phone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "mobilePhone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "dni": {
+          "type": "string",
+          "example": "texte"
+         },
+         "descriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaTitles": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         },
+         "metaDescriptions": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string"
+          },
+          "example": {
+           "fr-FR": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "supplier_delete",
+    "summary": "Delete a supplier",
+    "tags": [
+     "catalog"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "parameters": [
+     {
+      "name": "supplierId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/customers": {
+   "get": {
+    "operationId": "customer_list",
+    "summary": "List customers",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "customerId": {
+              "type": "integer",
+              "example": 1
+             },
+             "firstName": {
+              "type": "string",
+              "example": "texte"
+             },
+             "lastName": {
+              "type": "string",
+              "example": "texte"
+             },
+             "email": {
+              "type": "string",
+              "example": "contact@exemple.test",
+              "format": "email"
+             },
+             "companyName": {
+              "type": "string",
+              "example": "texte"
+             },
+             "totalSpent": {
+              "type": "number",
+              "example": 12.5
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             },
+             "shopName": {
+              "type": "string",
+              "example": "texte"
+             },
+             "dateAdd": {
+              "type": "string",
+              "example": "2026-01-15T09:00:00",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "customerId",
+        "firstName",
+        "lastName",
+        "email",
+        "dateAdd"
+       ],
+       "example": "customerId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[firstName]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[lastName]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[email]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[companyName]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[enabled]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "example": 0
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/customers/{customerId}": {
+   "get": {
+    "operationId": "customer_get",
+    "summary": "Get a customer",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "customerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "firstName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "contact@exemple.test",
+           "format": "email"
+          },
+          "defaultGroupId": {
+           "type": "integer",
+           "example": 1
+          },
+          "groupIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "genderId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "newsletterSubscribed": {
+           "type": "boolean",
+           "example": true
+          },
+          "partnerOffersSubscribed": {
+           "type": "boolean",
+           "example": true
+          },
+          "companyName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "siretCode": {
+           "type": "string",
+           "example": "texte"
+          },
+          "guest": {
+           "type": "boolean",
+           "example": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "customer_update",
+    "summary": "Update a customer",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "customerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "firstName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "email": {
+           "type": "string",
+           "example": "contact@exemple.test",
+           "format": "email"
+          },
+          "defaultGroupId": {
+           "type": "integer",
+           "example": 1
+          },
+          "groupIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          },
+          "genderId": {
+           "type": "integer",
+           "example": 1
+          },
+          "enabled": {
+           "type": "boolean",
+           "example": true
+          },
+          "newsletterSubscribed": {
+           "type": "boolean",
+           "example": true
+          },
+          "partnerOffersSubscribed": {
+           "type": "boolean",
+           "example": true
+          },
+          "companyName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "siretCode": {
+           "type": "string",
+           "example": "texte"
+          },
+          "guest": {
+           "type": "boolean",
+           "example": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "firstName": {
+          "type": "string",
+          "example": "texte"
+         },
+         "lastName": {
+          "type": "string",
+          "example": "texte"
+         },
+         "email": {
+          "type": "string",
+          "example": "contact@exemple.test",
+          "format": "email"
+         },
+         "defaultGroupId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "groupIds": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          },
+          "example": [
+           1
+          ]
+         },
+         "genderId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "enabled": {
+          "type": "boolean",
+          "example": true
+         },
+         "newsletterSubscribed": {
+          "type": "boolean",
+          "example": true
+         },
+         "partnerOffersSubscribed": {
+          "type": "boolean",
+          "example": true
+         },
+         "birthday": {
+          "type": "string",
+          "example": "2026-01-15",
+          "format": "date"
+         },
+         "companyName": {
+          "type": "string",
+          "example": "texte"
+         },
+         "siretCode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "apeCode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "website": {
+          "type": "string",
+          "example": "texte"
+         },
+         "allowedOutstandingAmount": {
+          "type": "number",
+          "example": 12.5
+         },
+         "maxPaymentDays": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "riskId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/customers/{customerId}/orders": {
+   "get": {
+    "operationId": "customer_order_list",
+    "summary": "List customer orders",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "customerId": {
+            "type": "integer",
+            "example": 1
+           },
+           "orderId": {
+            "type": "integer",
+            "example": 1
+           },
+           "orderPlacedDate": {
+            "type": "string",
+            "example": "texte"
+           },
+           "paymentMethodName": {
+            "type": "string",
+            "example": "texte"
+           },
+           "orderStatus": {
+            "type": "string",
+            "example": "texte"
+           },
+           "orderProductsCount": {
+            "type": "integer",
+            "example": 1
+           },
+           "totalPaid": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/customers/{customerId}/carts": {
+   "get": {
+    "operationId": "customer_cart_list",
+    "summary": "List customer carts",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "customerId": {
+            "type": "integer",
+            "example": 1
+           },
+           "cartId": {
+            "type": "integer",
+            "example": 1
+           },
+           "creationDate": {
+            "type": "string",
+            "example": "texte"
+           },
+           "totalPrice": {
+            "type": "string",
+            "example": "texte"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/customers/groups": {
+   "get": {
+    "operationId": "customer_group_list",
+    "summary": "List customer groups",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "customerGroupId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "reductionPercent": {
+              "type": "number",
+              "example": 12.5
+             },
+             "customers": {
+              "type": "integer",
+              "example": 1
+             },
+             "showPrice": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "customerGroupId",
+        "name"
+       ],
+       "example": "customerGroupId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/customers/groups/{customerGroupId}": {
+   "get": {
+    "operationId": "customer_group_get",
+    "summary": "Get a customer group",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "customerGroupId": {
+           "type": "integer",
+           "example": 1
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "reductionPercent": {
+           "type": "number",
+           "example": 12.5
+          },
+          "displayPriceTaxExcluded": {
+           "type": "boolean",
+           "example": true
+          },
+          "showPrice": {
+           "type": "boolean",
+           "example": true
+          },
+          "shopIds": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           },
+           "example": [
+            1
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "customerGroupId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/addresses": {
+   "get": {
+    "operationId": "address_list",
+    "summary": "List addresses",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "addressId": {
+              "type": "integer",
+              "example": 1
+             },
+             "firstname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "lastname": {
+              "type": "string",
+              "example": "texte"
+             },
+             "address1": {
+              "type": "string",
+              "example": "texte"
+             },
+             "postcode": {
+              "type": "string",
+              "example": "texte"
+             },
+             "city": {
+              "type": "string",
+              "example": "texte"
+             },
+             "country_name": {
+              "type": "string",
+              "example": "texte"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "addressId"
+       ],
+       "example": "addressId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[addressId]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/addresses/customers/{addressId}": {
+   "get": {
+    "operationId": "customer_address_get",
+    "summary": "Get a customer address",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "addressId": {
+           "type": "integer",
+           "example": 1
+          },
+          "customerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "addressAlias": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "city": {
+           "type": "string",
+           "example": "texte"
+          },
+          "postCode": {
+           "type": "string",
+           "example": "texte"
+          },
+          "countryId": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "addressId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "customer_address_update",
+    "summary": "Update a customer address",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "addressId": {
+           "type": "integer",
+           "example": 1
+          },
+          "customerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "addressAlias": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "city": {
+           "type": "string",
+           "example": "texte"
+          },
+          "postCode": {
+           "type": "string",
+           "example": "texte"
+          },
+          "countryId": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "addressId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "addressAlias": {
+          "type": "string",
+          "example": "texte"
+         },
+         "firstName": {
+          "type": "string",
+          "example": "texte"
+         },
+         "lastName": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address2": {
+          "type": "string",
+          "example": "texte"
+         },
+         "city": {
+          "type": "string",
+          "example": "texte"
+         },
+         "postCode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "countryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "stateId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "company": {
+          "type": "string",
+          "example": "texte"
+         },
+         "vatNumber": {
+          "type": "string",
+          "example": "texte"
+         },
+         "dni": {
+          "type": "string",
+          "example": "texte"
+         },
+         "homePhone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "mobilePhone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "other": {
+          "type": "string",
+          "example": "texte"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/addresses/customers": {
+   "post": {
+    "operationId": "customer_address_create",
+    "summary": "Create a customer address",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "addressId": {
+           "type": "integer",
+           "example": 1
+          },
+          "customerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "addressAlias": {
+           "type": "string",
+           "example": "texte"
+          },
+          "firstName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "lastName": {
+           "type": "string",
+           "example": "texte"
+          },
+          "address": {
+           "type": "string",
+           "example": "texte"
+          },
+          "city": {
+           "type": "string",
+           "example": "texte"
+          },
+          "postCode": {
+           "type": "string",
+           "example": "texte"
+          },
+          "countryId": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "customerId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "addressAlias": {
+          "type": "string",
+          "example": "texte"
+         },
+         "firstName": {
+          "type": "string",
+          "example": "texte"
+         },
+         "lastName": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address": {
+          "type": "string",
+          "example": "texte"
+         },
+         "address2": {
+          "type": "string",
+          "example": "texte"
+         },
+         "city": {
+          "type": "string",
+          "example": "texte"
+         },
+         "postCode": {
+          "type": "string",
+          "example": "texte"
+         },
+         "countryId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "stateId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "example": 1
+         },
+         "company": {
+          "type": "string",
+          "example": "texte"
+         },
+         "vatNumber": {
+          "type": "string",
+          "example": "texte"
+         },
+         "dni": {
+          "type": "string",
+          "example": "texte"
+         },
+         "homePhone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "mobilePhone": {
+          "type": "string",
+          "example": "texte"
+         },
+         "other": {
+          "type": "string",
+          "example": "texte"
+         }
+        },
+        "required": [
+         "customerId",
+         "addressAlias",
+         "firstName",
+         "lastName",
+         "address",
+         "city",
+         "postCode",
+         "countryId"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin-api/addresses/{addressId}": {
+   "delete": {
+    "operationId": "address_delete",
+    "summary": "Delete an address",
+    "tags": [
+     "customers"
+    ],
+    "responses": {
+     "204": {
+      "description": "fait"
+     }
+    },
+    "parameters": [
+     {
+      "name": "addressId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/carriers": {
+   "get": {
+    "operationId": "carrier_list",
+    "summary": "List carriers",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "carrierId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "delay": {
+              "type": "string",
+              "example": "texte"
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             },
+             "free": {
+              "type": "boolean",
+              "example": true
+             },
+             "position": {
+              "type": "integer",
+              "example": 1
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "name"
+       ],
+       "example": "name"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/countries": {
+   "get": {
+    "operationId": "country_list",
+    "summary": "List countries",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "countryId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "isoCode": {
+              "type": "string",
+              "example": "texte"
+             },
+             "callPrefix": {
+              "type": "integer",
+              "example": 1
+             },
+             "zoneName": {
+              "type": "string",
+              "example": "texte"
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "countryId",
+        "name"
+       ],
+       "example": "countryId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[isoCode]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/taxes": {
+   "get": {
+    "operationId": "tax_list",
+    "summary": "List taxes",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "taxId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "rate": {
+              "type": "number",
+              "example": 12.5
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "taxId",
+        "name",
+        "rate"
+       ],
+       "example": "taxId"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "filters[enabled]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "example": 0
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/tax-rules-groups": {
+   "get": {
+    "operationId": "tax_rules_group_list",
+    "summary": "List tax rules groups",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "totalItems": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderBy": {
+           "type": "string",
+           "example": "texte"
+          },
+          "sortOrder": {
+           "type": "string",
+           "example": "texte"
+          },
+          "limit": {
+           "type": "integer",
+           "example": 1
+          },
+          "offset": {
+           "type": "integer",
+           "example": 1
+          },
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "taxRulesGroupId": {
+              "type": "integer",
+              "example": 1
+             },
+             "name": {
+              "type": "string",
+              "example": "texte"
+             },
+             "enabled": {
+              "type": "boolean",
+              "example": true
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "example": 1
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "orderBy",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "name"
+       ],
+       "example": "name"
+      }
+     },
+     {
+      "name": "sortOrder",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "example": "asc"
+      }
+     },
+     {
+      "name": "filters[name]",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "example": "texte"
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/order-states/{orderStateId}": {
+   "get": {
+    "operationId": "order_state_get",
+    "summary": "Get an order state",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "orderStateId": {
+           "type": "integer",
+           "example": 1
+          },
+          "names": {
+           "type": "object",
+           "additionalProperties": {
+            "type": "string"
+           },
+           "example": {
+            "fr-FR": "texte"
+           }
+          },
+          "color": {
+           "type": "string",
+           "example": "texte"
+          },
+          "shipped": {
+           "type": "boolean",
+           "example": true
+          },
+          "paid": {
+           "type": "boolean",
+           "example": true
+          },
+          "delivery": {
+           "type": "boolean",
+           "example": true
+          },
+          "invoice": {
+           "type": "boolean",
+           "example": true
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "orderStateId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   }
+  },
+  "/admin-api/order-returns/{orderReturnId}": {
+   "get": {
+    "operationId": "order_return_get",
+    "summary": "Get an order return",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "orderReturnId": {
+           "type": "integer",
+           "example": 1
+          },
+          "customerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderId": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderDate": {
+           "type": "string",
+           "example": "texte"
+          },
+          "orderReturnStateId": {
+           "type": "integer",
+           "example": 1
+          },
+          "question": {
+           "type": "string",
+           "example": "texte"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "orderReturnId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ]
+   },
+   "patch": {
+    "operationId": "order_return_update",
+    "summary": "Update an order return",
+    "tags": [
+     "settings"
+    ],
+    "responses": {
+     "200": {
+      "description": "ok",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "orderReturnId": {
+           "type": "integer",
+           "example": 1
+          },
+          "customerId": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderId": {
+           "type": "integer",
+           "example": 1
+          },
+          "orderReturnStateId": {
+           "type": "integer",
+           "example": 1
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "orderReturnId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 9007199254740991,
+       "example": 1
+      }
+     },
+     {
+      "name": "shopId",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 2147483647,
+       "example": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "orderReturnStateId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "example": 1
+         }
+        },
+        "required": [
+         "orderReturnStateId"
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

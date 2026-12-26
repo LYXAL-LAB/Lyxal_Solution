@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "id": 1,
+    "datepaye": 1,
+    "payment_mode_id": 1,
+    "closepaidinvoices": "yes",
+    "accountid": 1,
+    "amount": 12.5,
+    "num_payment": "texte",
+    "comment": "texte"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/index.php/supplierinvoices/1/payments",
+    "query": {},
+    "body_json": {
+      "datepaye": 1,
+      "payment_mode_id": 1,
+      "closepaidinvoices": "yes",
+      "accountid": 1,
+      "amount": 12.5,
+      "num_payment": "texte",
+      "comment": "texte"
+    },
+    "headers": {
+      "dolapikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": 1
+  },
+  "output": 1
+}

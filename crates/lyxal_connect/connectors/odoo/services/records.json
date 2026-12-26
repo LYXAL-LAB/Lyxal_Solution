@@ -1,0 +1,937 @@
+{
+  "operations": [
+    {
+      "id": "record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher et lire les fiches d'un modèle",
+        "en": "Search and read the records of a model"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z_][a-z0-9_]{0,62}(?:\\.[a-z_][a-z0-9_]{0,62}){0,3}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 16384
+                }
+              }
+            ],
+            "default": []
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z_][a-z0-9_]{0,62}(?: (?:asc|desc))?(?:, ?[a-z_][a-z0-9_]{0,62}(?: (?:asc|desc))?){0,4}$"
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "default": 100
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "output": {
+        "pointer": "",
+        "key": "records",
+        "redact": [
+          "access_token",
+          "access_url",
+          "signup_token",
+          "signup_url",
+          "password",
+          "pin"
+        ]
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "company_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sociétés",
+        "en": "List companies"
+      },
+      "input": {
+        "fields": {
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "json",
+          "2",
+          "res.company",
+          "search_read"
+        ],
+        "headers": {
+          "x-odoo-database": "config.database"
+        },
+        "body": {
+          "json": {
+            "domain": [],
+            "fields": [
+              "name",
+              "parent_id",
+              "currency_id",
+              "country_id",
+              "vat",
+              "email",
+              "phone"
+            ],
+            "order": "id",
+            "context": {
+              "$optional": {
+                "lang": "input.lang"
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "pointer": "",
+        "key": "companies"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "record_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire des fiches par leurs identifiants",
+        "en": "Read records by their identifiers"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z_][a-z0-9_]{0,62}(?:\\.[a-z_][a-z0-9_]{0,62}){0,3}$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "records",
+        "redact": [
+          "access_token",
+          "access_url",
+          "signup_token",
+          "signup_url",
+          "password",
+          "pin"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "record_count",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les fiches d'un modèle",
+        "en": "Count the records of a model"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 16384
+                }
+              }
+            ],
+            "default": []
+          },
+          "include_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "count"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "record_name_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Trouver des fiches par leur nom",
+        "en": "Find records by their name"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 16384
+                }
+              }
+            ],
+            "default": []
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ],
+            "default": 20
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "names"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "record_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer des fiches",
+        "en": "Create records"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "records": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object_non_empty"
+                    },
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 262144
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1048576
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "ids"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "record_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier des fiches",
+        "en": "Update records"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "values": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object_non_empty"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 262144
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "updated"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "record_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer des fiches",
+        "en": "Delete records"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          },
+          "company_ids": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "integer",
+                      "options": {
+                        "min_value": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "deleted"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "field_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les champs d'un modèle",
+        "en": "List the fields of a model"
+      },
+      "input": {
+        "fields": {
+          "model": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:account\\.account|account\\.journal|account\\.move|account\\.move\\.line|account\\.payment|account\\.tax|calendar\\.event|crm\\.lead|crm\\.stage|crm\\.tag|crm\\.team|helpdesk\\.ticket|hr\\.department|hr\\.job|mail\\.activity|mail\\.activity\\.type|mrp\\.bom|mrp\\.production|product\\.category|product\\.pricelist|product\\.product|product\\.template|project\\.milestone|project\\.project|project\\.tags|project\\.task|project\\.task\\.type|purchase\\.order|purchase\\.order\\.line|res\\.country|res\\.country\\.state|res\\.currency|res\\.lang|res\\.partner|res\\.partner\\.category|res\\.partner\\.industry|sale\\.order|sale\\.order\\.line|stock\\.location|stock\\.lot|stock\\.move|stock\\.picking|stock\\.picking\\.type|stock\\.quant|stock\\.warehouse|uom\\.uom|x_[a-z0-9_]{1,60}(?:\\.[a-z0-9_]{1,60}){0,3})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "lang": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2,3}(?:_[A-Z]{2})?(?:@[a-z]{2,10})?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "output": {
+        "pointer": "",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    }
+  ]
+}

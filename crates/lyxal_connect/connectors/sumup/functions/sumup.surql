@@ -8,7 +8,8 @@
 --     ne porte aucun identifiant de compte et aucune lecture ne rend la personne : le compte
 --     extérieur est son compte marchand (accès acceptés, kind=merchant), le plus ancien quand
 --     elle en a plusieurs ; les autres restent utilisables (merchant_code en entrée de chaque
---     opération).
+--     opération). La liste entière doit tenir dans la page lue (25 accès au plus, ordre non
+--     documenté) : au-delà, le plus ancien ne serait pas certain, et la connexion est refusée.
 --
 -- Documentation du fournisseur : https://developer.sumup.com/resources/account/choose-merchant/
 -- (List memberships, portée user.profile_readonly ou user.profile).
@@ -40,8 +41,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_sumup_v0_error($p: object) -> object {
 DEFINE FUNCTION OVERWRITE fn::connect_op_sumup_v0_merchant_whoami_response($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_sumup_v0_error($p); };
     LET $memberships = IF type::is_array($p.response.body.items) { $p.response.body.items } ELSE { [] };
+    LET $total = $p.response.body.total_count;
     LET $merchants = array::filter($memberships, |$m| fn::validation_required_string($m.resource.id, 1, 128).valid AND fn::validation_required_string($m.created_at, 1, 64).valid);
-    IF array::len($merchants) = 0 { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    -- Aucun accès, ou un accès ou un total illisible : le choix ne serait pas certain
+    IF array::len($merchants) = 0 OR array::len($merchants) != array::len($memberships) OR !fn::validation_integer($total).valid { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    IF $total > array::len($merchants) { RETURN fn::error_result("CONNECT_RESPONSE_TOO_LARGE", $p.language ?? "fr", { status: 200, total: $total }); };
     -- Le plus ancien accès : le même à chaque lecture, quel que soit l'ordre de la réponse
     LET $first = array::sort(array::map($merchants, |$m| [$m.created_at, $m.resource.id]))[0];
     LET $who = array::find($merchants, |$m| $m.resource.id = $first[1]).resource;
@@ -49,4 +53,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_sumup_v0_merchant_whoami_response($p: o
     LET $label = IF $name.valid { $name.value } ELSE { $who.id };
     LET $others = array::len(array::distinct($merchants.resource.id)) - 1;
     RETURN fn::result_ok({ output: { account_id: $who.id, account_label: IF $others > 0 { string::concat($label, " (+", $others, ")") } ELSE { $label } } });
-} COMMENT "SumUp GET /v0.1/memberships : lit la réponse (code marchand du plus ancien accès accepté de la personne, texte de 1 à 128 caractères ; libellé : son nom, sinon son code, suivi du nombre d'autres comptes marchands accessibles ; aucun autre renseignement)" PERMISSIONS FULL;
+} COMMENT "SumUp GET /v0.1/memberships : lit la réponse (code marchand du plus ancien accès accepté de la personne, texte de 1 à 128 caractères ; libellé : son nom, sinon son code, suivi du nombre d'autres comptes marchands accessibles ; aucun autre renseignement ; accès au-delà de la page lue : refus CONNECT_RESPONSE_TOO_LARGE)" PERMISSIONS FULL;

@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "resource": "customers"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/customers",
+    "query": {
+      "output_format": "JSON",
+      "date": "1",
+      "display": "full",
+      "sort": "[id_ASC]",
+      "limit": "0,100"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp"
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "code": 26,
+          "message": "message non recopié"
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

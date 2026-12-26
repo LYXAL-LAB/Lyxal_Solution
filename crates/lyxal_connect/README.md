@@ -51,8 +51,9 @@ portées OAuth de Zendesk), le **lot M4** (choix fermé d'hôtes par connexion :
 SendGrid et de Typeform ; corps renvoyé avec les pages suivantes), le **lot C10 b** (connecteurs
 Zoho CRM, Mailgun et Chargebee), le **lot C11 a** (connecteurs Pipedrive, Klaviyo, Figma, Grist et
 PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR), le
-**lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey) et les **environnements de
-test** de quatorze connecteurs (production par défaut) ; la
+**lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey), les **environnements de
+test** de quatorze connecteurs (production par défaut) et le **lot P1** (sept logiciels à l'adresse
+saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento) ; la
 suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
@@ -2415,7 +2416,7 @@ connexion. Un connecteur à hôtes déclarés qui offre `oauth2_code` sans aucun
 | `spendesk` | portefeuille de l'entreprise (`id`, `name`), portée `wallet-summary:read` | `company_whoami` : `GET /v1/wallet-summary` | <https://developer.spendesk.com/public/docs/authentication> |
 | `procore` | personne (`id` commun à toutes les entreprises, nom), sans en-tête `Procore-Company-Id` | `user_whoami` : `GET /rest/v1.0/me` | <https://developers.procore.com/api/v1/resource_groups/full_oas?version=1> |
 | `inqom` | personne (`sub`, `email`), portées `openid email` | `user_whoami` : `GET /identity/connect/userinfo` du service d'identité de l'environnement | <https://auth.inqom.com/identity/.well-known/openid-configuration> |
-| `sumup` (OAuth) | compte marchand (code, nom), portée `user.profile_readonly` demandée d'office | `merchant_whoami` : `GET /v0.1/memberships` | <https://developer.sumup.com/resources/account/choose-merchant/> |
+| `sumup` (OAuth) | compte marchand du plus ancien accès (code, nom), portée `user.profile_readonly` demandée d'office ; plus de 25 comptes marchands : connexion refusée (`CONNECT_RESPONSE_TOO_LARGE`), clé d'API du compte voulu à la place | `merchant_whoami` : `GET /v0.1/memberships` | <https://developer.sumup.com/resources/account/choose-merchant/> |
 | `swan` (jeton d'utilisateur) | personne (`id`, `fullName`) | `user_whoami` : requête `user` | <https://docs.swan.io/developers/using-api/authentication/> |
 | `swan` (jeton de projet) | projet (`id`, `name`) | `project_whoami` : requête `projectInfo` | même page |
 
@@ -2466,6 +2467,101 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 `tests/connectors/sendgrid.test.surql` ; les cas enregistrés ne rejouent qu'une page. Trente-trois
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
+
+## Connecteurs du lot P1 : logiciels à l'adresse saisie
+
+Sept connecteurs pour des portails et des logiciels que chacun installe chez soi. La personne saisit
+l'adresse (`base_url`) à la connexion ; `destination: "user_chosen"` n'accepte que les hôtes permis
+par l'installation (`http_allowed_hosts`), en HTTPS, jamais un réseau interne ni un certificat que
+les autorités publiques ne reconnaissent pas. Versions `0.1.0`, un cas enregistré par opération.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `opendatasoft` | Description de l'API Explore v2.1 servie par les portails, non recopiée (adresse et empreinte) | aucun, ou clé facultative (`Apikey`) | 7 lectures : jeux de données, facettes, enregistrements, pièces jointes ; 9 exclues (exports de fichiers entiers) |
+| `data_fair` | Description de l'API servie par les instances, non recopiée | aucun, ou clé (`x-apiKey`) | 17 lectures : jeux de données, lignes, valeurs, calculs ; 62 exclues (écritures, administration, fichiers entiers) |
+| `odoo` | Écrit à la main d'après la documentation de l'API JSON-2 (version 19 et suivantes) | clé d'API en `Bearer` ; base de données facultative (`X-Odoo-Database`) | 15 : fiches de modèles d'une liste fermée (lister, lire, compter, créer, modifier, supprimer), champs d'un modèle, confirmation et annulation d'un devis, validation d'une facture, opportunité gagnée |
+| `prestashop` | Description écrite par Lyxal d'après la documentation de l'Admin API 9 (`specs/prestashop/`), webservice écrit à la main | accès `client_credentials` propre à la connexion (Admin API) ; clé du webservice en `Basic` | 47 : 44 générées (produits, déclinaisons, catégories, marques, fournisseurs, clients, adresses, réglages), « qui suis-je » de l'accès, et deux lectures du webservice (commandes, paiements, livraisons, stocks…) |
+| `dolibarr` | Description écrite par Lyxal d'après la documentation et les routes publiques de la version 24 (`specs/dolibarr/`) | clé d'API en en-tête `DOLAPIKEY` | 71 : 70 générées (tiers, contacts, produits, stock, devis, commandes, factures, paiements, interventions, projets, tickets, agenda, documents) et `record_list` |
+| `wordpress` | Description écrite par Lyxal d'après le manuel de l'API REST `wp/v2` (`specs/wordpress/`) | identifiant et mot de passe d'application en `Basic` | 34 : articles, pages, commentaires, catégories, étiquettes, médias, personnes (lecture), recherche |
+| `magento` | Description écrite par Lyxal d'après la référence 2.4.9 (`specs/magento/`) | jeton d'accès d'une intégration en `Bearer` | 41 : 40 générées (commandes, factures, expéditions, avoirs, produits, catégories, stock, clients, codes de réduction, boutiques) et `record_list` |
+
+**Adresse à saisir.** La racine du logiciel : `https://boutique.example`, ou `https://site.example/blog`
+s'il est dans un dossier. Magento demande l'adresse jusqu'à la vue de boutique :
+`https://boutique.example/rest/default`, ou `/rest/all` pour écrire dans toutes les vues.
+
+**Listes.** Aucune ne s'arrête trop tôt ni ne tourne sans fin :
+
+* WordPress : suite lue dans l'en-tête `Link` ;
+* Odoo : page dans le corps, tri complété par `id` ; une écriture ne touche que la fiche, les lignes d'un
+  devis, d'un achat, d'une facture, d'un transfert ou d'une fabrication, et des liens connus (étiquettes,
+  taxes, participants…). Toute autre commande sur une fiche liée est refusée, rien n'est envoyé : elle
+  atteindrait un modèle interdit (mot de passe d'une personne par le `user_ids` d'un contact) ;
+* PrestaShop, Dolibarr et Magento : tri complété par l'identifiant ; sans lui, deux pages peuvent
+  rendre la même fiche et en sauter une autre ;
+* Dolibarr rend une liste vide en `404` « No … found » selon la ressource : c'est une fin de liste ; tout
+  autre `404` (module éteint) reste un refus ;
+* Magento rend de nouveau la dernière page quand on demande la suivante : la fin est lue dans
+  `total_count`.
+
+**Refus rendus dans un succès.** Magento répond `false` dans un `200` quand une commande ne peut pas être
+annulée : `CONNECT_REMOTE_REJECTED` (`success_code` au pointeur vide, `CONNECTORS.md` §5). La création
+d'une ligne de contrat de Dolibarr, qui fait de même sans dire pourquoi, n'est pas reprise.
+
+**Secrets jamais lus, cherchés ni écrits.** Un champ qui porte un secret est retiré des réponses
+(`output.redact`) et refusé dans les filtres, le tri et les champs demandés des listes génériques, car
+un filtre « commence par » le ferait deviner lettre après lettre, et un tri en donnerait l'ordre. Un
+champ ajouté par une entreprise dans son Dolibarr ou son Odoo n'est reconnu que par son nom. Magento ne
+rend jamais `password_hash` ni `rp_token` : sa fiche de client (`CustomerInterface`) ne les porte pas, et
+ses champs libres écartent les champs système (`CustomerMetadata::getCustomAttributesMetadata`).
+
+| Connecteur | Retirés des réponses | Opérations exclues |
+| :--- | :--- | :--- |
+| `odoo` | jeton de portail d'un document, code et jeton d'une personne | modèles des utilisateurs, clés et réglages techniques |
+| `prestashop` | `passwd`, `secure_key`, jetons de réinitialisation | création d'un client (mot de passe reçu), employés, modules, accès d'API |
+| `dolibarr` | lien de paiement en ligne, numéro de suivi d'un ticket, mots de passe et clés d'API, clé du webservice d'un fournisseur (rendue avec sa fiche) | utilisateurs, constantes, modules, webhooks |
+| `wordpress` | mot de passe d'un article protégé, champs `meta` (les extensions y rangent leurs clés) | création de comptes, mots de passe d'application, réglages, extensions |
+| `magento` | données de carte et de prestataire de paiement, moyen de paiement enregistré, codes des cartes cadeaux, code de protection d'une commande, clé de confirmation d'un compte, fichiers vendus | mots de passe, jetons, second facteur, paniers, paiement, intégrations, webhooks |
+
+**Écritures sensibles** (nommées dans `coverage.md`) : publication d'articles et de pages, commentaires,
+produits et stock, validation d'une facture, paiements, remboursements, clients, suppressions. Pour
+`odoo`, écrit à la main : toutes. Aucune n'est rejouée. Une ligne
+de Dolibarr exige son prix et son taux de TVA : l'API ne les cherche pas au catalogue et les mettrait à
+zéro. `product_create` de Magento modifie, sans refus, le produit qui porte déjà ce `sku`.
+
+**Comparaison avec des projets ouverts** (n8n, Activepieces, Pipedream, Airbyte, Nango ; faits seulement) :
+
+| Connecteur | Ce qui a changé ou été confirmé |
+| :--- | :--- |
+| `opendatasoft`, `data_fair` | aucun équivalent |
+| `odoo` | n8n appelle la même API JSON-2, sans ordre dans ses listes : le nôtre est toujours complété ; base de données facultative, non déduite de l'adresse |
+| `prestashop` | Airbyte seul, par le webservice : même clé en `Basic`, mêmes ressources lues |
+| `dolibarr` | Pipedream : dates en secondes, création rendant un identifiant nu ; Airbyte : page depuis 0, tri par date seule, que nous complétons |
+| `wordpress` | n8n envoie `Cache-Control: no-cache` : repris, une extension de cache pouvant rendre une page gardée |
+| `magento` | n8n s'arrête sur `total_count`, repris ; Airbyte attend une page courte et relirait la dernière page si elle est pleine |
+
+**Non confirmé sans compte réel** : Opendatasoft et Data Fair — jeux privés par clé ; Odoo — valeur
+rendue par les actions, débit, offres qui ouvrent l'API ; PrestaShop — forme des portées
+demandées, routes propres à une version (stock, paniers), multiboutique ; Dolibarr — versions avant 24 ;
+WordPress — extensions de sécurité qui ferment l'API ; Magento — jeton refusé si l'option « standalone
+Bearer tokens » est éteinte, et droit manquant rendu en `401`, comme un jeton refusé.
+
+**Essais.** Cas rejoués (`recorded_cases_*`), un fichier SurrealQL par connecteur, `tests/it/typed_address.rs`
+(réseau interne refusé pour les sept, jeton d'application demandé à la boutique saisie) et, dans
+`lyxal_outbound`, un certificat signé par lui-même : aucun octet de la requête n'est envoyé.
+
+## Décisions prises au lot P1, absentes du plan (validées par le CTO le 2026-12-26, délégation)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Portails du lot C2 | Gardés : sans rien saisir, une personne trouve le BODACC ou les données de l'ADEME ; les deux connecteurs génériques servent les autres portails |
+| Odoo | Écrit à la main, opérations génériques sur une liste fermée de modèles : une liste ouverte donnerait les mots de passe et les réglages |
+| PrestaShop | Deux moyens, un par API ; le webservice n'est que lu, ses écritures demandant du XML |
+| Dolibarr, Magento | `record_list` écrite à la main : une ressource d'une liste fermée, des filtres, une page |
+| Magento, périmètre | Commandes, documents, catalogue, stock, clients et codes de réduction : ce qu'un ERP ou un transporteur échange ; Adobe Commerce hébergé par Adobe (autre connexion) et modules payants non repris |
+| WordPress | Ni comptes, ni champs `meta`, ni dépôt de fichier |
+| Format, `success_code` | Pointeur vide permis avec la seule valeur `true` : réponse qui n'est qu'un booléen |
+| Générateur, `[paths] prefix` | Préfixe ajouté aux chemins d'une description quand l'adresse saisie est la racine du site |
+| SumUp, plusieurs marchands | Plus de 25 accès : connexion refusée (`CONNECT_RESPONSE_TOO_LARGE`) plutôt qu'un compte choisi au hasard |
 
 ## Connecteurs du lot C12 a : rendez-vous, relation client, documents à signer, liens courts et enquêtes
 
@@ -4018,7 +4114,6 @@ raison :
 | :--- | :--- |
 | Mirakl | Descriptions OpenAPI servies derrière l'authentification du portail (`401`) ; adresse propre à chaque opérateur (adresse libre) |
 | Mondial Relay, Chronopost | Webservices SOAP / XML : hors des formats du paquet |
-| PrestaShop | Webservice XML de la boutique du marchand, sans OpenAPI ; adresse libre |
 | Hiboutik | Description JSON servie dans chaque compte seulement ; adresse `{compte}.hiboutik.com` |
 | Cdiscount | Référence d'Octopia en pages, aucune description lisible par machine trouvée |
 | Lightspeed | Plusieurs produits et API distincts (Retail R-Series et X-Series, K-Series, eCom) : à étudier un par un |
@@ -4102,7 +4197,6 @@ Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »)
 | Procore, reste de l'API | 2 775 opérations hors du périmètre (engagements et marchés, factures, ordres de modification, soumissions, inspections, incidents, plannings, matériel, estimation, appels d'offres, maquettes, flux de validation, webhooks) ; envois de fichiers en `multipart/form-data` |
 | Inqom, autres API | Facturation (161 opérations, corps OData), paiement (82) et analytique (80) : descriptions propres, autres chemins de base et autres portées (`billingapi`, `paymentapi`, `analyticsapi`) ; dépôt d'une pièce comptable (`multipart/form-data`) |
 | Fieldwire | Description lisible (634 blocs OpenAPI de la référence) et moyen `session` existant, mais la suite des listes est rendue dans des **en-têtes de réponse** (`X-Has-More`, `X-Last-Synced-At`) qu'aucun style de pagination ne lit (144 listes) : format de paquet à étendre d'abord (lot de format) ; 123 étiquettes à regrouper sous 64 services |
-| Dolibarr | Aucune description statique : chaque instance produit la sienne (`/api/index.php/explorer/swagger.json`, selon ses modules) et l'explorateur de la démonstration publique répondait `500` le 2026-12-23 ; l'adresse de l'instance est libre (destination choisie, aujourd'hui réservée au connecteur `http`) ; logiciel sous GPL : une description extraite ne serait pas recopiée |
 | PlanRadar | Description servie dans l'application seulement (`401` sans compte) |
 | MyUnisoft | Documentation Postman, sans OpenAPI ; clé de partenaire `X-Third-Party-Secret` jointe à un jeton saisi (en-têtes joints offerts aux moyens `oauth2_client_credentials` et `session` seulement) ; inscription de partenaire |
 | Finalcad | Documentation Postman, sans OpenAPI ; offre Entreprise |
@@ -4110,7 +4204,6 @@ Services prévus au lot C7 **reportés** (ROADMAP, « Compléments du lot C7 »)
 | Divalto | Aucun portail de développeur public joignable ; API sur partenariat |
 | noCRM.io | Documentation HTML seulement : connecteur à écrire à la main (clé `X-API-KEY`, sous-domaine du compte en étiquette d'adresse), non fait à ce lot |
 | Cegid, EBP, EBP Bâtiment, Sage | Portails partenaires sur inscription (descriptions non publiques) |
-| Odoo | JSON-RPC et JSON-2 sans OpenAPI, modèles lus par l'API : plan propre |
 
 ## Décisions prises au lot C7, absentes du plan (validées par le CTO le 2026-12-23 (délégation))
 
@@ -4522,7 +4615,7 @@ injoignable le 2026-12-21, connexion coupée), Sitadel (aucune description lisib
 documentation de l'API DiDo introuvable, absente des services de data.gouv.fr), Cadastre d'Etalab
 (fichiers et archives entiers, au-delà de la taille de réponse permise), géocodage par lot et
 asynchrone de la Géoplateforme, exports de fichiers des portails Opendatasoft et fichiers des
-instances Data Fair, jeux privés (clé d'API) des deux familles.
+instances Data Fair.
 
 ## Décisions prises au lot C2, absentes du plan (validées par le CTO le 2026-12-21, délégation)
 
@@ -4571,7 +4664,7 @@ d'étiquettes du cas (`address`).
 Services du lot C1 **reportés** (inventaire, colonne « Lot » ; ROADMAP) : plateformes agréées
 (norme AFNOR XP Z12-013 payante), Chorus Pro et annuaire du portail public de facturation
 (descriptions sur PISTE seulement, comptes nécessaires), Cegid et EBP (portails sur inscription),
-Sage (portail inaccessible, Sage 50 et 100 sans API publique), Odoo (aucune description OpenAPI),
+Sage (portail inaccessible, Sage 50 et 100 sans API publique),
 noCRM.io (documentation HTML seulement), Sellsy (449 opérations, OAuth 2.0 PKCE : lot suivant) et
 Procore (plus de 3 000 opérations : PR propre).
 

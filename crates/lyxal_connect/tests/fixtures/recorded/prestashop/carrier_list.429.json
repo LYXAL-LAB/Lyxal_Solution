@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "limit": 1,
+    "offset": 1,
+    "order_by": "name",
+    "sort_order": "asc",
+    "filters_name": "texte",
+    "shop_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/admin-api/carriers",
+    "query": {
+      "limit": "1",
+      "offset": "1",
+      "orderBy": "name",
+      "sortOrder": "asc",
+      "filters[name]": "texte",
+      "shopId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

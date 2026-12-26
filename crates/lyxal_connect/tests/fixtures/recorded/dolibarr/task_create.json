@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "ref": "texte",
+    "label": "texte",
+    "fk_project": 1,
+    "description": "texte",
+    "date_start": 1,
+    "date_end": 1,
+    "planned_workload": 1,
+    "progress": 1,
+    "array_options": {
+      "cle": "valeur"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/index.php/tasks",
+    "query": {},
+    "body_json": {
+      "ref": "texte",
+      "label": "texte",
+      "fk_project": 1,
+      "description": "texte",
+      "date_start": 1,
+      "date_end": 1,
+      "planned_workload": 1,
+      "progress": 1,
+      "array_options": {
+        "cle": "valeur"
+      }
+    },
+    "headers": {
+      "dolapikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": 1
+  },
+  "output": 1
+}

@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "limit": 1,
+    "offset": 1,
+    "order_by": "customerGroupId",
+    "sort_order": "asc",
+    "filters_name": "texte",
+    "shop_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/admin-api/customers/groups",
+    "query": {
+      "limit": "1",
+      "offset": "1",
+      "orderBy": "customerGroupId",
+      "sortOrder": "asc",
+      "filters[name]": "texte",
+      "shopId": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "totalItems": 1,
+      "orderBy": "texte",
+      "sortOrder": "texte",
+      "limit": 1,
+      "offset": 1,
+      "items": [
+        {
+          "customerGroupId": 1,
+          "name": "texte",
+          "reductionPercent": 12.5,
+          "customers": 1,
+          "showPrice": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "customerGroupId": 1,
+        "name": "texte",
+        "reductionPercent": 12.5,
+        "customers": 1,
+        "showPrice": true
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

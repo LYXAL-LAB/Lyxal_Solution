@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "entity": {
+      "order_id": 1,
+      "parent_id": 1,
+      "weight": 12.5,
+      "qty": 12.5,
+      "description": "texte",
+      "track_number": "texte",
+      "title": "texte",
+      "carrier_code": "texte"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/V1/shipment/track",
+    "query": {},
+    "body_json": {
+      "entity": {
+        "order_id": 1,
+        "parent_id": 1,
+        "weight": 12.5,
+        "qty": 12.5,
+        "description": "texte",
+        "track_number": "texte",
+        "title": "texte",
+        "carrier_code": "texte"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entity_id": 1,
+      "order_id": 1,
+      "parent_id": 1,
+      "track_number": "texte",
+      "title": "texte",
+      "carrier_code": "texte"
+    }
+  },
+  "output": {
+    "entity_id": 1,
+    "order_id": 1,
+    "parent_id": 1,
+    "track_number": "texte",
+    "title": "texte",
+    "carrier_code": "texte"
+  }
+}

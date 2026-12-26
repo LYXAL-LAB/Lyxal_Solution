@@ -60,7 +60,7 @@
 -- en tant que: runner
 {
     LET $call = |$status: int, $headers: object, $body: any| fn::connect_op_sumup_v0_merchant_whoami_response({ response: { status: $status, headers: $headers, body: $body }, input: {}, config: {}, language: "fr" });
-    LET $doc = |$id: any, $name: any| { items: [{ created_at: "2023-01-20T15:16:17Z", resource: { id: $id, name: $name } }] };
+    LET $doc = |$id: any, $name: any| { total_count: 1, items: [{ created_at: "2023-01-20T15:16:17Z", resource: { id: $id, name: $name } }] };
     LET $whoami = array::find(fn::test_connector_sumup().operations, |$o| $o.id = "merchant_whoami");
     LET $asked = fn::connect_declared_request($whoami, { input: {}, config: {}, account: {}, language: "fr" });
     RETURN $whoami.effect = "read" AND $whoami.input == { fields: {}, unknown_keys: "reject" } AND $whoami.functions == { response: true }
@@ -77,9 +77,14 @@
         AND ($call(429, { "retry-after": "une attente trop longue" }, {})).error.details == { status: 429 }
         AND ($call(502, {}, "")).error.code = "CONNECT_REMOTE_UNAVAILABLE"
         -- Plusieurs comptes marchands : le plus ancien accès, quel que soit l'ordre rendu
-        AND ($call(200, {}, { items: [{ created_at: "2026-12-01T09:00:00Z", resource: { id: "A1", name: "Essai" } }, { created_at: "2023-01-20T15:16:17Z", resource: { id: "MK10CL2A", name: "Atelier" } }] })).data.output
+        AND ($call(200, {}, { total_count: 2, items: [{ created_at: "2026-12-01T09:00:00Z", resource: { id: "A1", name: "Essai" } }, { created_at: "2023-01-20T15:16:17Z", resource: { id: "MK10CL2A", name: "Atelier" } }] })).data.output
             == { account_id: "MK10CL2A", account_label: "Atelier (+1)" }
-        AND ($call(200, {}, { items: [] })).error.code = "CONNECT_RESPONSE_INVALID";
+        AND ($call(200, {}, { total_count: 0, items: [] })).error.code = "CONNECT_RESPONSE_INVALID"
+        -- Accès au-delà de la page lue, total ou accès illisible : refus, jamais un choix au hasard
+        AND ($call(200, {}, object::extend($doc("MK10CL2A", "Atelier"), { total_count: 26 }))).error.code = "CONNECT_RESPONSE_TOO_LARGE"
+        AND ($call(200, {}, object::extend($doc("MK10CL2A", "Atelier"), { total_count: 26 }))).error.details == { status: 200, total: 26 }
+        AND ($call(200, {}, object::remove($doc("MK10CL2A", "Atelier"), "total_count"))).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(200, {}, { total_count: 2, items: [{ resource: { id: "A1" } }, { created_at: "2023-01-20T15:16:17Z", resource: { id: "MK10CL2A" } }] })).error.code = "CONNECT_RESPONSE_INVALID";
 };
 
 -- test: erreurs : classe et détails lus dans le statut, corps jamais recopié

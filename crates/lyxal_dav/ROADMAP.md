@@ -9,12 +9,11 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 14e — Conformité | Corpus et oracle, fuzzing long, mesures | CalDAVTester, sabre/vobject | — |
-| 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1, 3, 14 |
+| 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte ; méthodes DAV dans l'hôte ; limite de 20 Mio de mémoire par requête XML | Stalwart `dav-proto`, `dav/common` ; RustiCal `dav`, `xml` ; sabre/dav | lots 1 et 3, réalisés |
 | 16 — CalDAV | Rapports CalDAV, propriétés Apple, restitution à l'octet près | Stalwart `dav/calendar` | lot 15 |
 | 17 — Tâches, partage, disponibilités | Droits complets, délégation, `free-busy-query` | idem ; RustiCal | lot 16 |
 | 19 — CardDAV | Rapports CardDAV | Stalwart `dav/card` ; RustiCal `carddav` | lot 15 |
-| 21 — Durcissement et conformité | Fuzzing, suites de conformité (CalDAVTester, `caldav-server-tester`, litmus en outils externes) | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
+| 21 — Durcissement et conformité | Fuzzing d'une heure par cible, suites de conformité (CalDAVTester, `caldav-server-tester`, litmus en outils externes) | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, documents définitifs | — | lot 21, moyens P11 |
 
 ## Chiffrement (décision C7)
@@ -38,6 +37,6 @@ retiré de la liste et noté dans le `README.md`.
 
 | Lot | Préalable (moyens P11) | Action | Résultat attendu |
 | :- | :--- | :--- | :--- |
-| 14 | Exports réels d'agendas et de carnets (iCloud, Google, Outlook, Thunderbird) | Lire puis réécrire chaque fichier | Aucun fichier refusé à tort ; propriétés inconnues (`X-APPLE-*`…) rendues telles quelles |
+| 14 | Exports réels d'agendas et de carnets (iCloud, Google, Outlook, Thunderbird, téléphone Android) | Lire puis réécrire chaque fichier | Aucun fichier refusé à tort ; propriétés inconnues (`X-APPLE-*`…) rendues telles quelles |
 | 15 | Nom de domaine, DNS (enregistrements SRV de découverte), HTTPS ; iPhone, Mac, Android avec DAVx⁵, Thunderbird | Ajouter le compte par la seule adresse e-mail et un mot de passe d'application | Découverte automatique réussie sur chaque logiciel |
 | 15 | Idem | Enregistrer les requêtes de chaque logiciel | Toutes les requêtes sont comprises ; aucune réponse refusée par le logiciel |

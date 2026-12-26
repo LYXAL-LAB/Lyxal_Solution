@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "socid": 1,
+    "date": 1768467600,
+    "ref_client": "texte",
+    "delivery_date": 1,
+    "cond_reglement_id": 1,
+    "mode_reglement_id": 1,
+    "fk_project": 1,
+    "note_public": "texte",
+    "note_private": "texte",
+    "array_options": {
+      "cle": "valeur"
+    },
+    "lines": [
+      {
+        "fk_product": 1,
+        "qty": 2,
+        "subprice": 12.5,
+        "tva_tx": 20
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/index.php/orders",
+    "query": {},
+    "body_json": {
+      "socid": 1,
+      "date": 1768467600,
+      "lines": [
+        {
+          "fk_product": 1,
+          "qty": 2,
+          "subprice": 12.5,
+          "tva_tx": 20
+        }
+      ],
+      "ref_client": "texte",
+      "delivery_date": 1,
+      "cond_reglement_id": 1,
+      "mode_reglement_id": 1,
+      "fk_project": 1,
+      "note_public": "texte",
+      "note_private": "texte",
+      "array_options": {
+        "cle": "valeur"
+      }
+    },
+    "headers": {
+      "dolapikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": 1
+  },
+  "output": 1
+}

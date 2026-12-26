@@ -1,0 +1,77 @@
+{
+  "id": "prestashop",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.prestashop.name",
+    "description": "connect.prestashop.description"
+  },
+  "categories": [
+    "ecommerce"
+  ],
+  "stability": "beta",
+  "documentation": "https://devdocs.prestashop-project.org/9/admin-api/",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "test": {
+        "operation": "client_whoami"
+      },
+      "whoami": {
+        "operation": "client_whoami"
+      }
+    },
+    {
+      "kind": "basic",
+      "apply": "basic",
+      "test": {
+        "operation": "webservice_access_get"
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 3,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "client_whoami"
+  },
+  "services": [
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits et déclinaisons",
+        "en": "Products and combinations"
+      }
+    },
+    {
+      "id": "catalog",
+      "labels": {
+        "fr": "Catégories, marques et fournisseurs",
+        "en": "Categories, brands and suppliers"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients, groupes et adresses",
+        "en": "Customers, groups and addresses"
+      }
+    },
+    {
+      "id": "settings",
+      "labels": {
+        "fr": "Transporteurs, taxes, pays et accès",
+        "en": "Carriers, taxes, countries and access"
+      }
+    },
+    {
+      "id": "webservice",
+      "labels": {
+        "fr": "Webservice en lecture (commandes, paiements, stocks)",
+        "en": "Read-only webservice (orders, payments, stock)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,879 @@
+{
+  "operations": [
+    {
+      "id": "product_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un produit",
+        "en": "Create a product"
+      },
+      "input": {
+        "fields": {
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "price_ttc": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "price_base_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "HT",
+                    "TTC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tva_tx": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "status_buy": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "barcode": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "weight_units": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -6,
+                  "max_value": 99
+                }
+              }
+            ]
+          },
+          "seuil_stock_alerte": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "desiredstock": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_default_warehouse": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_unit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "accountancy_code_sell": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accountancy_code_buy": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "products"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "label": "input.label",
+            "description": "input.description",
+            "type": "input.type",
+            "price": "input.price",
+            "price_ttc": "input.price_ttc",
+            "price_base_type": "input.price_base_type",
+            "tva_tx": "input.tva_tx",
+            "status": "input.status",
+            "status_buy": "input.status_buy",
+            "barcode": "input.barcode",
+            "weight": "input.weight",
+            "weight_units": "input.weight_units",
+            "seuil_stock_alerte": "input.seuil_stock_alerte",
+            "desiredstock": "input.desiredstock",
+            "fk_default_warehouse": "input.fk_default_warehouse",
+            "fk_unit": "input.fk_unit",
+            "accountancy_code_sell": "input.accountancy_code_sell",
+            "accountancy_code_buy": "input.accountancy_code_buy",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "url": "input.url",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un produit",
+        "en": "Get a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "products",
+          "input.id"
+        ]
+      },
+      "output": {
+        "redact": [
+          "api_key",
+          "pass",
+          "pass_crypted",
+          "pass_indatabase",
+          "pass_indatabase_crypted",
+          "token",
+          "webservices_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un produit",
+        "en": "Update a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          },
+          "ref": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "price_ttc": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "price_base_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "HT",
+                    "TTC"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tva_tx": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "status_buy": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1
+                  ]
+                }
+              }
+            ]
+          },
+          "barcode": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "weight": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "weight_units": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -6,
+                  "max_value": 99
+                }
+              }
+            ]
+          },
+          "seuil_stock_alerte": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "desiredstock": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_default_warehouse": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "fk_unit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ]
+          },
+          "accountancy_code_sell": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "accountancy_code_buy": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_public": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "note_private": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "array_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "api",
+          "index.php",
+          "products",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "ref": "input.ref",
+            "label": "input.label",
+            "description": "input.description",
+            "type": "input.type",
+            "price": "input.price",
+            "price_ttc": "input.price_ttc",
+            "price_base_type": "input.price_base_type",
+            "tva_tx": "input.tva_tx",
+            "status": "input.status",
+            "status_buy": "input.status_buy",
+            "barcode": "input.barcode",
+            "weight": "input.weight",
+            "weight_units": "input.weight_units",
+            "seuil_stock_alerte": "input.seuil_stock_alerte",
+            "desiredstock": "input.desiredstock",
+            "fk_default_warehouse": "input.fk_default_warehouse",
+            "fk_unit": "input.fk_unit",
+            "accountancy_code_sell": "input.accountancy_code_sell",
+            "accountancy_code_buy": "input.accountancy_code_buy",
+            "note_public": "input.note_public",
+            "note_private": "input.note_private",
+            "url": "input.url",
+            "array_options": "input.array_options"
+          }
+        }
+      },
+      "output": {
+        "redact": [
+          "api_key",
+          "pass",
+          "pass_crypted",
+          "pass_indatabase",
+          "pass_indatabase_crypted",
+          "token",
+          "webservices_key"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un produit",
+        "en": "Delete a product"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "api",
+          "index.php",
+          "products",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "product_stock_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le stock d'un produit par entrepôt",
+        "en": "Get a product stock"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 9007199254740991
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "index.php",
+          "products",
+          "input.id",
+          "stock"
+        ]
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "stock_movement_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un mouvement de stock",
+        "en": "Create a stock movement"
+      },
+      "input": {
+        "fields": {
+          "product_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "warehouse_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "required": true
+          },
+          "qty": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "movementcode": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "batch": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "price": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "datem": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "sell_by": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "eat_by": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "api",
+          "index.php",
+          "stockmovements"
+        ],
+        "body": {
+          "json": {
+            "product_id": "input.product_id",
+            "warehouse_id": "input.warehouse_id",
+            "qty": "input.qty",
+            "type": "input.type",
+            "label": "input.label",
+            "movementcode": "input.movementcode",
+            "batch": "input.batch",
+            "price": "input.price",
+            "datem": "input.datem",
+            "sellBy": "input.sell_by",
+            "eatBy": "input.eat_by"
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    }
+  ]
+}

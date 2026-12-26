@@ -71,6 +71,7 @@ from __future__ import annotations
 import argparse
 import base64
 import copy
+import functools
 import gzip
 import hashlib
 import importlib.util
@@ -4307,6 +4308,16 @@ class Generator:
                 raise GenerateError(f"[paths.fixed] {name} : segment littéral attendu")
         return dict(fixed)
 
+    @functools.cached_property
+    def path_prefix(self) -> list[str]:
+        """Chemin de l'API sous l'adresse saisie (`[paths] prefix`, lot P1 : `/api/explore/v2.1` d'un
+        portail Opendatasoft), posé devant chaque chemin de la description : la personne ne donne
+        que l'adresse du site. Les noms viennent des chemins de la description, sans lui."""
+        prefix = (self.settings.get("paths") or {}).get("prefix", "")
+        if prefix and not (self.chosen_address and isinstance(prefix, str) and re.fullmatch(r"(/[A-Za-z0-9._-]*[A-Za-z0-9_-])+", prefix)):
+            raise GenerateError("[paths] prefix : chemin littéral attendu (/api/v1), avec [connector] destination user_chosen")
+        return prefix.split("/")[1:]
+
     def trailing_slash(self, operation: Operation) -> bool:
         """Barre oblique finale d'un chemin de la spécification gardée (`[paths] trailing_slash`,
         lot C2 : API de Django REST Framework, qui répond par une redirection sans elle) ;
@@ -5066,7 +5077,7 @@ class Generator:
         own_base = self.operation_base(operation.raw)
         if own_base:
             http["base_url"] = own_base
-        http["path"] = []
+        http["path"] = list(self.path_prefix)
         before: list[str] = []
         for kind, text in operation.segments:
             if kind == "prefix":
@@ -5740,7 +5751,7 @@ class Generator:
         # valeur de la connexion du cas ([cases] config)
         for label, value in ((self.settings.get("cases") or {}).get("config") or {}).items():
             base_path = base_path.replace("{" + label + "}", quote(as_text(value), safe="-._~"))
-        segments = []
+        segments = list(self.path_prefix)
         before = ""
         for kind, text in operation.segments:
             value = values.get(model["path"][text]) if kind == "param" else text

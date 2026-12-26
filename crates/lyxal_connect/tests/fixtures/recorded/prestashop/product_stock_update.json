@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "product_id": 1,
+    "shop_id": 1,
+    "delta_quantity": 1,
+    "out_of_stock_type": 0,
+    "location": "texte"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/admin-api/products/1/stock",
+    "query": {
+      "shopId": "1"
+    },
+    "body_json": {
+      "deltaQuantity": 1,
+      "outOfStockType": 0,
+      "location": "texte"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "productId": 1,
+      "quantity": 1,
+      "outOfStockType": 1,
+      "location": "texte"
+    }
+  },
+  "output": {
+    "productId": 1,
+    "quantity": 1,
+    "outOfStockType": 1,
+    "location": "texte"
+  }
+}

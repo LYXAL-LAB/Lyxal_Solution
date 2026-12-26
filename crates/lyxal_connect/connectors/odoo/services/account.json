@@ -1,0 +1,44 @@
+{
+  "operations": [
+    {
+      "id": "user_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la personne Odoo connectée (qui suis-je)",
+        "en": "Read the connected Odoo user (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "version_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la version du serveur Odoo",
+        "en": "Read the Odoo server version"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "web",
+          "version"
+        ],
+        "auth": "none"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    }
+  ]
+}

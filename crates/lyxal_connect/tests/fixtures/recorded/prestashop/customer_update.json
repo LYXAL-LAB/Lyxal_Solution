@@ -1,0 +1,102 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "customer_id": 1,
+    "shop_id": 1,
+    "first_name": "texte",
+    "last_name": "texte",
+    "email": "contact@exemple.test",
+    "default_group_id": 1,
+    "group_ids": [
+      1
+    ],
+    "gender_id": 1,
+    "enabled": true,
+    "newsletter_subscribed": true,
+    "partner_offers_subscribed": true,
+    "birthday": "2026-01-15",
+    "company_name": "texte",
+    "siret_code": "texte",
+    "ape_code": "texte",
+    "website": "texte",
+    "allowed_outstanding_amount": 12.5,
+    "max_payment_days": 1,
+    "risk_id": 1
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/admin-api/customers/1",
+    "query": {
+      "shopId": "1"
+    },
+    "body_json": {
+      "firstName": "texte",
+      "lastName": "texte",
+      "email": "contact@exemple.test",
+      "defaultGroupId": 1,
+      "groupIds": [
+        1
+      ],
+      "genderId": 1,
+      "enabled": true,
+      "newsletterSubscribed": true,
+      "partnerOffersSubscribed": true,
+      "birthday": "2026-01-15",
+      "companyName": "texte",
+      "siretCode": "texte",
+      "apeCode": "texte",
+      "website": "texte",
+      "allowedOutstandingAmount": 12.5,
+      "maxPaymentDays": 1,
+      "riskId": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "customerId": 1,
+      "firstName": "texte",
+      "lastName": "texte",
+      "email": "contact@exemple.test",
+      "defaultGroupId": 1,
+      "groupIds": [
+        1
+      ],
+      "genderId": 1,
+      "enabled": true,
+      "newsletterSubscribed": true,
+      "partnerOffersSubscribed": true,
+      "companyName": "texte",
+      "siretCode": "texte",
+      "guest": true
+    }
+  },
+  "output": {
+    "customerId": 1,
+    "firstName": "texte",
+    "lastName": "texte",
+    "email": "contact@exemple.test",
+    "defaultGroupId": 1,
+    "groupIds": [
+      1
+    ],
+    "genderId": 1,
+    "enabled": true,
+    "newsletterSubscribed": true,
+    "partnerOffersSubscribed": true,
+    "companyName": "texte",
+    "siretCode": "texte",
+    "guest": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://erp.example"
+  },
+  "input": {
+    "modulepart": "facture",
+    "original_file": "FA2601-0001/FA2601-0001.pdf",
+    "doctemplate": "texte",
+    "langcode": "fr_FR"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/index.php/documents/builddoc",
+    "query": {},
+    "body_json": {
+      "modulepart": "facture",
+      "original_file": "FA2601-0001/FA2601-0001.pdf",
+      "doctemplate": "texte",
+      "langcode": "fr_FR"
+    },
+    "headers": {
+      "dolapikey": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "filename": "texte",
+      "content-type": "texte",
+      "filesize": 1,
+      "content": "texte",
+      "encoding": "texte"
+    }
+  },
+  "output": {
+    "filename": "texte",
+    "content-type": "texte",
+    "filesize": 1,
+    "content": "texte",
+    "encoding": "texte"
+  }
+}

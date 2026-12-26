@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "config": {
+    "base_url": "https://boutique.example"
+  },
+  "input": {
+    "order_return_id": 1,
+    "shop_id": 1,
+    "order_return_state_id": 1
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/admin-api/order-returns/1",
+    "query": {
+      "shopId": "1"
+    },
+    "body_json": {
+      "orderReturnStateId": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "orderReturnId": 1,
+      "customerId": 1,
+      "orderId": 1,
+      "orderReturnStateId": 1
+    }
+  },
+  "output": {
+    "orderReturnId": 1,
+    "customerId": 1,
+    "orderId": 1,
+    "orderReturnStateId": 1
+  }
+}

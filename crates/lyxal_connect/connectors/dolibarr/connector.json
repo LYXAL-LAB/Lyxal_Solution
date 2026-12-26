@@ -1,0 +1,80 @@
+{
+  "id": "dolibarr",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.dolibarr.name",
+    "description": "connect.dolibarr.description"
+  },
+  "categories": [
+    "accounting",
+    "crm"
+  ],
+  "stability": "beta",
+  "documentation": "https://wiki.dolibarr.org/index.php/Module_Web_Services_API_REST_(developer)",
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "header": "dolapikey",
+      "apply": "api_key_header"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "status_get"
+  },
+  "services": [
+    {
+      "id": "thirdparties",
+      "labels": {
+        "fr": "Tiers et contacts",
+        "en": "Third parties and contacts"
+      }
+    },
+    {
+      "id": "products",
+      "labels": {
+        "fr": "Produits, services et stock",
+        "en": "Products, services and stock"
+      }
+    },
+    {
+      "id": "sales",
+      "labels": {
+        "fr": "Devis et commandes",
+        "en": "Proposals and orders"
+      }
+    },
+    {
+      "id": "invoices",
+      "labels": {
+        "fr": "Factures et paiements",
+        "en": "Invoices and payments"
+      }
+    },
+    {
+      "id": "operations",
+      "labels": {
+        "fr": "Interventions, projets, tickets et agenda",
+        "en": "Interventions, projects, tickets and events"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents et réglages",
+        "en": "Documents and settings"
+      }
+    },
+    {
+      "id": "records",
+      "labels": {
+        "fr": "Fiches d'une ressource",
+        "en": "Records of a resource"
+      }
+    }
+  ]
+}

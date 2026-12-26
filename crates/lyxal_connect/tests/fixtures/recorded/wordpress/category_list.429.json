@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "basic",
+  "config": {
+    "base_url": "https://site.example"
+  },
+  "input": {
+    "per_page": 1,
+    "search": "texte",
+    "exclude": "1",
+    "include": "1",
+    "order": "asc",
+    "orderby": "id",
+    "hide_empty": true,
+    "post": 1,
+    "slug": "texte",
+    "parent": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/wp-json/wp/v2/categories",
+    "query": {
+      "per_page": "1",
+      "search": "texte",
+      "exclude": "1",
+      "include": "1",
+      "order": "asc",
+      "orderby": "id",
+      "hide_empty": "true",
+      "post": "1",
+      "slug": "texte",
+      "parent": "1"
+    },
+    "headers": {
+      "authorization": "Basic aWRlbnRpZmlhbnQtZXNzYWk6bW90LWRlLXBhc3NlLWVzc2Fp",
+      "cache-control": "no-cache"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}
