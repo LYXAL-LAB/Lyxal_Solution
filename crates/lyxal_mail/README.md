@@ -3472,6 +3472,7 @@ retiré de la copie transférée).
 | `MailProtocol`, `TlsMode`, `NetError` | Protocole et mode TLS d'une écoute ; erreurs du transport (internes : jamais renvoyées à un client ni écrites en base) |
 | `ConnectionLimiter`, `InFlight` | Plafond de connexions simultanées d'une écoute ; place rendue à la libération (porté de Stalwart) |
 | `IpRateLimiter`, `WindowLimit` | Limites par réseau à fenêtres fixes, trois niveaux (IPv4 `/32`, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`) ; fenêtre sans fin pour les connexions ouvertes ; nombre de réseaux suivis borné (transposé de Mox) |
+| `AccountLimits`, `AccountGuard` | Limites par compte et par nœud, communes à IMAP, POP3, ManageSieve et DAV : opérations simultanées et rythme par minute. Le compte reste suivi une fenêtre après sa dernière connexion, puis est purgé ; 100 000 comptes au plus |
 | `MemoryBudget`, `MemoryReservation`, `MemoryClass` | Budget mémoire du processus en deux classes (messages reçus : réception SMTP, dépôt, `APPEND` ; lecture), plancher d'un quart par classe, réservations par pas de 64 Kio rendues à la libération, portée annulable ; la somme réservée ne dépasse jamais le budget (porté de Stalwart) |
 | `refusal_line`, `RefusalReason` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client |
 

@@ -48,9 +48,9 @@ pub enum GroupwareError {
     #[error("un bucket chiffré existe : la clé maîtresse du coffre-fort est obligatoire (LYXAL_GROUPWARE__SECRETS__MASTER_KEY et secrets.master_key_id, même clé que lyxal-server)")]
     MasterKeyMissing,
 
-    /// Écoute `submission`, `imap`, `pop3` ou `managesieve` déclarée sans la clé applicative
+    /// Écoute `submission`, `imap`, `pop3` ou `managesieve` déclarée, ou `[dav]` actif, sans la clé applicative
     /// partagée avec `lyxal-server` (mots de passe d'application, décisions E30 et I6).
-    #[error("une écoute submission, imap, pop3 ou managesieve est déclarée : la clé applicative est obligatoire (LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY et crypto.application_key_id, même clé que lyxal-server)")]
+    #[error("une écoute submission, imap, pop3 ou managesieve est déclarée, ou [dav] est actif : la clé applicative est obligatoire (LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY et crypto.application_key_id, même clé que lyxal-server)")]
     ApplicationKeyMissing,
 
     /// Résolveur DNS impossible à construire alors qu'une écoute `smtp` existe (configuration
@@ -155,7 +155,7 @@ const APPLICATION_KEY_MISSING: GroupwareErrorInfo = GroupwareErrorInfo {
     category: "internal",
     http_status: 500,
     retryable: false,
-    message: "A submission listener is declared: the application key is required",
+    message: "A listener or DAV needs application passwords: the application key is required",
     label: "Clé applicative absente",
 };
 
@@ -186,6 +186,56 @@ const TELEMETRY_INIT_FAILED: GroupwareErrorInfo = GroupwareErrorInfo {
     label: "Journalisation non initialisée",
 };
 
+/// Requête DAV illisible.
+pub(crate) const DAV_BAD_REQUEST: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_DAV_BAD_REQUEST",
+    category: "validation",
+    http_status: 400,
+    retryable: false,
+    message: "The DAV request is malformed",
+    label: "Requête DAV illisible",
+};
+
+/// Connexion DAV refusée.
+pub(crate) const DAV_UNAUTHORIZED: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_DAV_UNAUTHORIZED",
+    category: "authentication",
+    http_status: 401,
+    retryable: false,
+    message: "DAV sign-in refused",
+    label: "Connexion DAV refusée",
+};
+
+/// Trop de requêtes DAV pour ce compte.
+pub(crate) const DAV_RATE_LIMITED: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_DAV_RATE_LIMITED",
+    category: "rate_limit",
+    http_status: 429,
+    retryable: true,
+    message: "Too many DAV requests for this account",
+    label: "Trop de requêtes DAV pour ce compte",
+};
+
+/// Requête DAV trop grande.
+pub(crate) const DAV_TOO_LARGE: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_DAV_TOO_LARGE",
+    category: "validation",
+    http_status: 413,
+    retryable: false,
+    message: "The DAV request is too large",
+    label: "Requête DAV trop grande",
+};
+
+/// Service DAV indisponible.
+pub(crate) const DAV_UNAVAILABLE: GroupwareErrorInfo = GroupwareErrorInfo {
+    code: "GROUPWARE_DAV_UNAVAILABLE",
+    category: "dependency",
+    http_status: 503,
+    retryable: true,
+    message: "The DAV service is temporarily unavailable",
+    label: "Service DAV indisponible",
+};
+
 /// Toutes les erreurs de l'hôte.
 pub const GROUPWARE_ERROR_CATALOG: &[GroupwareErrorInfo] = &[
     CONFIGURATION_INVALID,
@@ -198,6 +248,11 @@ pub const GROUPWARE_ERROR_CATALOG: &[GroupwareErrorInfo] = &[
     DNS_UNAVAILABLE,
     SHUTDOWN_SIGNAL_FAILED,
     TELEMETRY_INIT_FAILED,
+    DAV_BAD_REQUEST,
+    DAV_UNAUTHORIZED,
+    DAV_RATE_LIMITED,
+    DAV_TOO_LARGE,
+    DAV_UNAVAILABLE,
 ];
 
 impl GroupwareError {

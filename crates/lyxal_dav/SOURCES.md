@@ -16,8 +16,8 @@ validation du CTO (décision P14).
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `stalwart` | Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/dav-proto`, `crates/dav/src/common`, `crates/dav/src/principal`, `crates/calcard` |
 | `rustical` | RustiCal 0.19.1 | <https://github.com/lennart-k/rustical> | `0698bb6b89b51207652eb60973a86364c3446ecb` | `AGPL-3.0-or-later` | Complément : `crates/dav`, `crates/xml` |
-| `caldavtester` | CalDAVTester | <https://github.com/apple/ccs-caldavtester> | `bed21e5924275552c1561febc8203a9f194cf737` | Apache-2.0 | Corpus d'essai lu à la demande par `tests/ical_corpus.rs` et `tests/vcard_corpus.rs`, jamais versé (décision FA13) |
-| `sabre_dav` | sabre/dav | <https://github.com/sabre-io/dav> | `be1d58d6bce7ca33313b02909f9088c93c35db02` | BSD-3-Clause | Complément : `lib/DAV`, `lib/DAVACL` (modèle et tests) |
+| `caldavtester` | CalDAVTester | <https://github.com/apple/ccs-caldavtester> | `bed21e5924275552c1561febc8203a9f194cf737` | Apache-2.0 | Corpus d'essai lu à la demande par `tests/ical_corpus.rs`, `tests/vcard_corpus.rs` et `tests/webdav_corpus.rs`, jamais versé (décision FA13) |
+| `sabre_dav` | sabre/dav | <https://github.com/sabre-io/dav> | `be1d58d6bce7ca33313b02909f9088c93c35db02` | BSD-3-Clause (`LICENSES/BSD-3-Clause-sabre_dav.txt`) | Cas d'essai (`tests/webdav_*.rs`) et comportements comparés ; aucun code repris |
 | `vobject` | sabre/vobject 4 | <https://github.com/sabre-io/vobject> | `07b55f458a4a2b4490766e666c07231d9d717bff` | BSD-3-Clause (`LICENSES/BSD-3-Clause-vobject.txt`) | Comportements attendus de `tests/vobject.rs` (décision FA13) ; aucun code repris |
 
 ## 2. Code propriétaire de Stalwart : jamais utilisé (décisions F5 et C3)
@@ -75,6 +75,9 @@ Fichiers absents de ce tableau : écrits pour Lyxal. Chaque lot ajoute ses ligne
 | `src/xml/value.rs` | Stalwart | `3adead9` | idem | `crates/dav-proto/src/parser/value.rs` | modèle : valeur d'une propriété inconnue, langue héritée | 14d |
 | `tests/fixtures/vobject/rules.txt` | sabre/vobject | `07b55f4` | BSD-3-Clause | `tests/VObject/Recur/RRuleIteratorTest.php` | porté : règles, débuts et dates attendues, remis en une ligne par cas | 14e |
 | `tests/vobject.rs` | sabre/vobject | `07b55f4` | BSD-3-Clause | `tests/VObject/` : `Recur/EventIterator/`, `Component/`, `Parser/`, `Splitter/`, `TimeZoneUtilTest.php`, `VCardConverterTest.php`, essais d'anomalies (`Issue*Test.php`…) | modèle : cas et résultats attendus, code écrit pour Lyxal | 14e |
+| `src/webdav/grammar.rs`, `request.rs`, `report.rs` | Stalwart | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL` (AGPL) | `crates/dav-proto/src/parser/mod.rs`, `requests/propfind.rs`, `propertyupdate.rs`, `mkcol.rs`, `report.rs` | modèle : lecture d'un corps élément par élément ; bornes et refus écrits pour Lyxal | 15a |
+| `src/webdav/response.rs` | Stalwart | `3adead9` | idem | `crates/dav-proto/src/responses/multistatus.rs`, `propstat.rs`, `error.rs` | modèle : forme des réponses ; écriture au fur et à mesure | 15a |
+| `tests/webdav_headers.rs`, `tests/webdav_requests.rs` | sabre/dav | `be1d58d` | BSD-3-Clause | `tests/Sabre/DAV/GetIfConditionsTest.php`, `ServerPreconditionsTest.php`, `HTTPPreferParsingTest.php`, `Xml/Request/` ; `tests/Sabre/DAVACL/` | modèle : cas et résultats attendus, code écrit pour Lyxal | 15a |
 
 La conversion entre versions (`src/vcard/convert.rs`) est écrite d'après les RFC 6350 et 2426. Ses
 équivalences ont été comparées, à la lecture et sans copie, à `sabre/vobject` (`VCardConverter.php`,

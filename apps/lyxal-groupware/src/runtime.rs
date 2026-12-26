@@ -8,12 +8,13 @@
 //! courrier et exécuteurs du planificateur, puis démarrage.
 
 use crate::config::GroupwareConfig;
+use crate::dav::{DavService, DavSite};
 use crate::error::GroupwareError;
 use crate::modules;
 use crate::net::bind::BoundListener;
 use crate::net::certificates::Certificates;
-use crate::net::mta_sts::{MtaStsWorker, PolicyService};
-use crate::net::MailNet;
+use crate::net::https::{HttpsSockets, HttpsWorker, Sites};
+use crate::net::{MailNet, PolicyService};
 use crate::services::{self, MailHost};
 use lyxal_host::database::Database;
 use lyxal_mail::net::{MailProtocol, MemoryBudget, SessionHandler};
@@ -23,7 +24,6 @@ use lyxal_runtime::{
 };
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::net::TcpListener;
 
 /// Runtime démarré, écoutes de l'hôte et services du courrier.
 pub struct Started {
@@ -63,17 +63,30 @@ fn hosted(services: &MailHost, protocol: MailProtocol) -> Option<Arc<dyn Session
 }
 
 /// Construit le runtime, installe le socle et les modules hébergés, inscrit les écoutes
-/// `listeners` et l'écoute MTA-STS `mta_sts` (déjà liées, servies avec les certificats
+/// `listeners` et l'écoute HTTPS `https` (déjà liées, servies avec les certificats
 /// `certificates`), puis démarre le tout. `database` : session système de l'hôte ; les stores
 /// des modules reçoivent le pool.
 pub async fn start(
     config: &GroupwareConfig,
     database: &Database,
     listeners: Vec<BoundListener>,
-    mta_sts: Vec<TcpListener>,
+    https: HttpsSockets,
     certificates: Option<Arc<Certificates>>,
 ) -> Result<Started, GroupwareError> {
-    start_inner(config, database, listeners, mta_sts, certificates, None).await
+    start_with_dav(config, database, listeners, https, certificates, Vec::new()).await
+}
+
+/// `start`, avec les services DAV `dav` inscrits sur `[dav]`.
+pub async fn start_with_dav(
+    config: &GroupwareConfig,
+    database: &Database,
+    listeners: Vec<BoundListener>,
+    https: HttpsSockets,
+    certificates: Option<Arc<Certificates>>,
+    dav: Vec<DavService>,
+) -> Result<Started, GroupwareError> {
+    let https = (https, dav);
+    start_inner(config, database, listeners, https, certificates, None).await
 }
 
 /// `start`, avec la session de chaque protocole donnée par `handler_for` (protocoles d'essai
@@ -89,7 +102,7 @@ pub async fn start_with(
         config,
         database,
         listeners,
-        Vec::new(),
+        Default::default(),
         certificates,
         Some(handler_for),
     )
@@ -100,7 +113,7 @@ async fn start_inner(
     config: &GroupwareConfig,
     database: &Database,
     listeners: Vec<BoundListener>,
-    mta_sts: Vec<TcpListener>,
+    (https, dav): (HttpsSockets, Vec<DavService>),
     certificates: Option<Arc<Certificates>>,
     handler_for: Option<&dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>>,
 ) -> Result<Started, GroupwareError> {
@@ -136,39 +149,22 @@ async fn start_inner(
     let budget = MemoryBudget::new(config.limits.memory_budget_bytes);
     let services = services::register_services(&runtime, database, config, &budget)?;
 
-    // Écoute HTTPS des politiques MTA-STS (sous-lot 7b) : worker supervisé de lyxal_mail
-    if !mta_sts.is_empty() {
-        let store = certificates
-            .as_ref()
-            .ok_or_else(|| GroupwareError::Configuration {
-                message: "mta_sts.enabled = true : aucun certificat chargé (section [tls])".into(),
-            })?
-            .store();
-        let worker = MtaStsWorker::new(
-            config,
-            mta_sts,
-            store,
-            PolicyService::new(services.mail.system.clone(), config.mta_sts_mx()),
-        )?;
-        runtime.register_worker(Arc::new(worker))?;
-    }
-
     // Écoutes : un worker par écoute, la relecture des certificats et la sonde de `lyxal_mail`
     // (service du courrier, puis écoutes)
-    let mail = match handler_for {
+    let mut mail = match handler_for {
         Some(handler_for) => MailNet::with_shared(
             config,
             listeners,
-            certificates,
-            budget,
+            certificates.clone(),
+            budget.clone(),
             services.mail.blocks.clone(),
             handler_for,
         )?,
         None => MailNet::with_shared(
             config,
             listeners,
-            certificates,
-            budget,
+            certificates.clone(),
+            budget.clone(),
             services.mail.blocks.clone(),
             &|protocol| hosted(&services.mail, protocol),
         )?,
@@ -181,6 +177,20 @@ async fn start_inner(
     .with_outbound_metrics(services.mail.outbound.clone())
     .with_report_metrics(services.mail.report_sender.clone())
     .with_spam_metrics(services.mail.spam.clone());
+    // Écoute HTTPS (politiques MTA-STS, DAV), sous les limites des écoutes de courrier
+    if !https.is_empty() {
+        let worker = https_worker(
+            config,
+            https,
+            dav,
+            certificates,
+            &services.mail,
+            &mail,
+            budget,
+        )?;
+        mail = mail.with_https_metrics(Some(worker.metrics()));
+        runtime.register_worker(Arc::new(worker))?;
+    }
     for worker in mail.workers()? {
         runtime.register_worker(worker)?;
     }
@@ -221,4 +231,48 @@ async fn start_inner(
         mail,
         services: services.mail,
     })
+}
+
+/// Worker de l'écoute HTTPS et ses sites.
+fn https_worker(
+    config: &GroupwareConfig,
+    sockets: HttpsSockets,
+    services: Vec<DavService>,
+    certificates: Option<Arc<Certificates>>,
+    host: &MailHost,
+    net: &MailNet,
+    budget: MemoryBudget,
+) -> Result<HttpsWorker, GroupwareError> {
+    let invalid = |message: &str| GroupwareError::Configuration {
+        message: message.to_string(),
+    };
+    let store = certificates
+        .ok_or_else(|| {
+            invalid("[mta_sts] ou [dav] actif : aucun certificat chargé (section [tls])")
+        })?
+        .store();
+    let dav = if config.dav.enabled {
+        let name = config
+            .dav
+            .host
+            .as_deref()
+            .ok_or_else(|| invalid("dav.host est obligatoire avec dav.enabled = true"))?;
+        let logins = host
+            .logins
+            .clone()
+            .ok_or(GroupwareError::ApplicationKeyMissing)?;
+        let site = DavSite::new(&config.dav, name, logins, budget, services)
+            .ok_or_else(|| invalid("service DAV : capacité annoncée illisible"))?;
+        Some(Arc::new(site))
+    } else {
+        None
+    };
+    let policy = PolicyService::new(host.system.clone(), config.mta_sts_mx());
+    HttpsWorker::new(
+        config,
+        sockets,
+        store,
+        net.acceptance(),
+        Sites { policy, dav },
+    )
 }

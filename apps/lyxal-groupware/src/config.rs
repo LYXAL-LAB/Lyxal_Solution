@@ -105,6 +105,9 @@ pub struct GroupwareConfig {
     /// Écoute HTTPS de la politique MTA-STS de nos domaines (lot 7, sous-lot 7b).
     #[serde(default)]
     pub mta_sts: MtaStsSection,
+    /// Agendas et contacts (DAV) en HTTPS.
+    #[serde(default)]
+    pub dav: DavSection,
 }
 
 /// Écoute HTTPS des politiques MTA-STS de nos domaines (plan du lot 7 de `lyxal_mail`, §5.4) :
@@ -121,6 +124,39 @@ pub struct MtaStsSection {
     pub bind: Vec<SocketAddr>,
     pub host: Option<String>,
     pub proxy_networks: Vec<IpNetwork>,
+}
+
+/// Agendas et contacts (plan du lot 15 de `lyxal_dav`, §4.1) : désactivé par défaut. HTTPS sur
+/// `bind`, avec le magasin `[tls]` ; une adresse de `[mta_sts]` peut y figurer, elle n'est liée
+/// qu'une fois. `host` : seul nom servi. La clé applicative est obligatoire.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct DavSection {
+    pub enabled: bool,
+    /// Adresses liées en HTTPS (`[::]:443`).
+    pub bind: Vec<SocketAddr>,
+    /// Adresses liées en HTTP clair (port 80) : renvoi de la découverte vers HTTPS, jamais de
+    /// mot de passe.
+    pub redirect_bind: Vec<SocketAddr>,
+    pub host: Option<String>,
+    /// Réseaux des répartiteurs, depuis lesquels l'en-tête PROXY est exigé (décision G9).
+    pub proxy_networks: Vec<IpNetwork>,
+    pub requests_per_minute_per_account: u32,
+    pub concurrent_requests_per_account: u32,
+}
+
+impl Default for DavSection {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            bind: Vec::new(),
+            redirect_bind: Vec::new(),
+            host: None,
+            proxy_networks: Vec::new(),
+            requests_per_minute_per_account: 600,
+            concurrent_requests_per_account: 8,
+        }
+    }
 }
 
 /// Rapports DMARC et TLS reçus (plan du lot 7 de `lyxal_mail`, §6.1) : bornes de la lecture
@@ -1456,6 +1492,8 @@ fn tls_mode<'de, D: Deserializer<'de>>(deserializer: D) -> Result<TlsMode, D::Er
 
 /// Bornes des réglages (`README.md` de l'hôte, §5 et §6).
 const MAX_CONNECTIONS: std::ops::RangeInclusive<u32> = 1..=65_536;
+const DAV_REQUESTS_PER_MINUTE: std::ops::RangeInclusive<u32> = 10..=100_000;
+const DAV_CONCURRENT_REQUESTS: std::ops::RangeInclusive<u32> = 1..=256;
 const PER_NETWORK: std::ops::RangeInclusive<u64> = 1..=100_000;
 const PER_MINUTE: std::ops::RangeInclusive<u64> = 1..=1_000_000;
 const TRACKED: std::ops::RangeInclusive<usize> = 1_000..=10_000_000;
@@ -1554,12 +1592,25 @@ impl GroupwareConfig {
         self.reports.limits()?;
         self.reports.identity()?;
         self.validate_mta_sts()?;
+        self.validate_dav()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);
         for address in &self.mta_sts.bind {
             if address.port() != 0 && !addresses.insert(*address) {
                 return invalid(format!("mta_sts.bind : adresse {address} liée deux fois"));
+            }
+        }
+        for (field, bind) in [
+            ("bind", &self.dav.bind),
+            ("redirect_bind", &self.dav.redirect_bind),
+        ] {
+            for address in bind {
+                // Écoute HTTPS commune avec [mta_sts]
+                let shared = field == "bind" && self.mta_sts.bind.contains(address);
+                if address.port() != 0 && !addresses.insert(*address) && !shared {
+                    return invalid(format!("dav.{field} : adresse {address} liée deux fois"));
+                }
             }
         }
         for listener in &self.listeners {
@@ -1620,19 +1671,7 @@ impl GroupwareConfig {
         if section.bind.is_empty() {
             return invalid("mta_sts.bind : au moins une adresse avec mta_sts.enabled = true");
         }
-        let host_valid = section.host.as_deref().is_some_and(|host| {
-            !host.is_empty()
-                && host.len() <= 253
-                && host.split('.').count() >= 2
-                && host.split('.').all(|label| {
-                    !label.is_empty()
-                        && label.len() <= 63
-                        && !label.starts_with('-')
-                        && !label.ends_with('-')
-                        && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
-                })
-        });
-        if !host_valid {
+        if !section.host.as_deref().is_some_and(is_public_name) {
             return invalid("mta_sts.host : nom public de l'écoute (nom DNS complet) obligatoire avec mta_sts.enabled = true");
         }
         if !self.tls.has_certificates() {
@@ -1640,6 +1679,52 @@ impl GroupwareConfig {
         }
         if self.mta_sts_mx().is_empty() {
             return invalid("mta_sts.enabled = true : dns.publish.mx_hosts ou smtp.hostname est obligatoire (MX de la politique)");
+        }
+        Ok(())
+    }
+
+    /// `[dav]` actif : adresses, nom public, certificats et limites exigés.
+    fn validate_dav(&self) -> Result<(), GroupwareError> {
+        let section = &self.dav;
+        if !section.enabled {
+            return Ok(());
+        }
+        let invalid = |message: &str| {
+            Err(GroupwareError::Configuration {
+                message: message.to_string(),
+            })
+        };
+        if section.bind.is_empty() {
+            return invalid("dav.bind : au moins une adresse avec dav.enabled = true");
+        }
+        if !section.host.as_deref().is_some_and(is_public_name) {
+            return invalid("dav.host : nom public de l'écoute (nom DNS complet) obligatoire avec dav.enabled = true");
+        }
+        if section
+            .host
+            .as_deref()
+            .is_some_and(|host| host.to_ascii_lowercase().starts_with("mta-sts."))
+        {
+            return invalid("dav.host : un nom « mta-sts. » est réservé aux politiques MTA-STS");
+        }
+        if !self.tls.has_certificates() {
+            return invalid("dav.enabled = true : aucun certificat déclaré (section [tls])");
+        }
+        let shared = self.mta_sts.enabled
+            && section
+                .bind
+                .iter()
+                .any(|address| self.mta_sts.bind.contains(address));
+        if shared && section.proxy_networks != self.mta_sts.proxy_networks {
+            return invalid("dav.proxy_networks : la même liste que mta_sts.proxy_networks est exigée sur une adresse commune");
+        }
+        if !DAV_REQUESTS_PER_MINUTE.contains(&section.requests_per_minute_per_account) {
+            return invalid(
+                "dav.requests_per_minute_per_account doit être compris entre 10 et 100000",
+            );
+        }
+        if !DAV_CONCURRENT_REQUESTS.contains(&section.concurrent_requests_per_account) {
+            return invalid("dav.concurrent_requests_per_account doit être compris entre 1 et 256");
         }
         Ok(())
     }
@@ -1975,6 +2060,19 @@ impl GroupwareConfig {
     pub fn drain(&self) -> Duration {
         Duration::from_secs(self.limits.drain_seconds)
     }
+}
+
+/// Nom DNS complet, à deux étiquettes au moins.
+fn is_public_name(host: &str) -> bool {
+    host.len() <= 253
+        && host.split('.').count() >= 2
+        && host.split('.').all(|label| {
+            !label.is_empty()
+                && label.len() <= 63
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+                && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        })
 }
 
 /// Règles TLS par protocole (décision G7) : `implicit` pour la soumission, IMAP et POP3 (RFC

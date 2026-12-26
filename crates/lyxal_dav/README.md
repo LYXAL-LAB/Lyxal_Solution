@@ -1,7 +1,9 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
-**État : formats livrés (lot 14) : iCalendar, fuseaux, récurrences, vCard et XML borné.** À venir :
-socle WebDAV (lot 15) — voir [`ROADMAP.md`](ROADMAP.md).
+**État : formats livrés (lot 14) — iCalendar, fuseaux, récurrences, vCard, XML borné — et grammaire
+de WebDAV (sous-lot 15a).** L'hôte `lyxal-groupware` la sert depuis le sous-lot 15b
+([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir : le reste du socle, voir
+[`implementation_plan.md`](implementation_plan.md) et [`ROADMAP.md`](ROADMAP.md).
 
 Crate **Rust pur, sans base de données, sans réseau, sans horloge et sans logique métier**. Il ne
 range rien et ne décide d'aucun droit : les données et les règles sont dans
@@ -18,7 +20,8 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `tz` | `ZoneResolver` : fuseau que nomme un `TZID` — base IANA embarquée, noms dérivés, noms de Windows, `VTIMEZONE` du fichier (`CustomZone`), numéro d'Exchange, décalage écrit dans le nom (`UTC-04:00`), enfin fuseau de l'agenda, signalé. `time_zone_component` : `VTIMEZONE` d'un texte créé par le serveur |
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
-| `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 50 000 éléments, 64 attributs, 64 espaces de noms, 256 Kio de texte par élément. Aucune grammaire de WebDAV |
+| `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 20 000 éléments, 64 attributs par élément et 50 000 en tout, 64 espaces de noms, 256 Kio de texte par élément |
+| `webdav` | `DavHeaders` (`Depth`, `Destination`, `If`, `If-Match`, `If-None-Match`, `Overwrite`, `Prefer`) ; `ResourcePath` ; `parse_propfind`, `parse_proppatch`, `parse_mkcol`, `parse_report` ; `Multistatus`, réponse `207` écrite par morceaux ; `DavCondition`, corps d'un refus. `DavLimits` : 256 propriétés, 5 000 adresses, 4 niveaux d'expansion |
 | `Budget` | Travail et occurrences permis à **une requête**, partagés par tous ses objets |
 | `Limits` | Bornes appliquées pendant la lecture : `default()` pour un objet (1 Mio), `import()` pour un fichier d'import (32 Mio) |
 | `Diagnostic` | Anomalies acceptées : sorte et ligne, jamais le contenu |
@@ -86,7 +89,15 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
 * **Le XML ne va rien chercher** : `DOCTYPE` et toute entité hors des cinq de la norme sont refusés,
   comme tout autre encodage que l'UTF-8. Aucune tolérance : un document mal formé est refusé en
   entier, avec une raison et une ligne.
-* `XmlReader` rend les espaces tels quels, entre les balises aussi : la grammaire (lot 15) les écarte.
+* `XmlReader` rend les espaces tels quels, entre les balises aussi : `webdav` les écarte, et refuse un
+  autre texte à cet endroit.
+* **Un en-tête de condition illisible est refusé**, jamais ignoré : l'ignorer ferait écrire sans la
+  condition demandée. `\"abc\"`, qu'écrit Evolution, est lu.
+* Une requête WebDAV suit la norme : élément inconnu ignoré, ordre libre ; élément obligatoire absent,
+  répété ou contradictoire refusé.
+* `PROPFIND` sans `Depth` vaut `infinity` (RFC 4918 §9.1). `sync-level` absent est lu dans `Depth`
+  (RFC 6578, annexe A) ; la valeur `infinity` est lue comme `infinite`.
+* Une `Multistatus` qui échoue ne se termine pas : l'appelant coupe la connexion.
 * `XmlWriter` retire d'un texte les caractères interdits en XML 1.0 : un seul rendrait la réponse
   illisible. Il écrit `CR` en `&#13;`, pour garder les fins de ligne d'un agenda.
 * `STATUS:CANCELLED` et `ACKNOWLEDGED` sont laissés à l'appelant. L'horloge n'est jamais lue.
@@ -100,7 +111,7 @@ let body = card.render(VcardVersion::V3); // le texte rangé s'il est déjà en 
 
 | Sujet | Ce que l'appelant doit savoir |
 | :--- | :--- |
-| Mémoire du XML (lot 15) | `read_value` peut demander **20 Mio pour une requête** de 1 Mio (attributs ou éléments vides). Limite à compter par requête ; objectif de 10 fois le texte non tenu, accepté par le CTO |
+| Mémoire d'une requête | `DavLimits::memory_for(taille du corps)`, 20 Mio au plus, à réserver **avant la lecture**, en plus du corps |
 | Lecture du XML | `read_value` reçoit le `XmlStart` que `next` vient de rendre. L'appelant n'apprend qu'une propriété lui est inconnue qu'après son nom. `XmlValue` se range en texte par `XmlWriter::fragment`, `xml:lang` hérité compris |
 | Requête lourde | un seul `Budget` par requête, partagé par tous les objets, fuseaux compris. Épuisé : `number-of-matches-within-limits`, jamais une réponse courte sans le dire |
 | Index de la base | `SeriesBounds` n'est jamais trop étroite. « Sans fin » se range comme une date lointaine, pour rester dans l'index. `uid` est exact, sans normalisation. Toute projection se recalcule depuis le texte |
@@ -117,8 +128,10 @@ Les classes d'erreur n'ont pas de code Lyxal : chaque appelant les traduit.
 | `TooLarge` (autre), `Malformed`, `NotCalendar` | `CALENDAR_INVALID_PARAMETERS` | `403`, `valid-calendar-data` |
 | `ResourceError` | `CALENDAR_INVALID_PARAMETERS`, `CALENDAR_COMPONENT_NOT_SUPPORTED` | `403`, `valid-calendar-object-resource`, `supported-calendar-component` |
 | `NotVcard` | `CONTACTS_INVALID_PARAMETERS` | `403`, `valid-address-data` |
-| `XmlError` | `GROUPWARE_DAV_BAD_REQUEST` | `400` |
-| budget épuisé | `GROUPWARE_DAV_TOO_LARGE` | `403`, `number-of-matches-within-limits` |
+| `DavRequestError` : `Xml`, `Grammar`, `Header`, `TooLarge` (hors adresses) | `GROUPWARE_DAV_BAD_REQUEST` | `400` |
+| `DavRequestError::OtherServer` | aucun | `502` |
+| `Report::Unknown` | aucun | `403`, `supported-report` |
+| budget épuisé, plus de 5 000 adresses | `GROUPWARE_DAV_TOO_LARGE` | `403`, `number-of-matches-within-limits` |
 
 ## Essais
 
@@ -127,9 +140,10 @@ Les classes d'erreur n'ont pas de code Lyxal : chaque appelant les traduit.
 | Normes, cas connus, cas de sabre/vobject, bornes, propriétés tirées au sort | `cargo test -p lyxal_dav` |
 | Corpus CalDAVTester (hors dépôt) | `scripts/sources/fetch_sources.sh caldavtester`, puis `cargo test -p lyxal_dav --test ical_corpus --test vcard_corpus -- --ignored --nocapture` |
 | Corpus XML (hors dépôt) | `LYXAL_DAV_CORPUS=<répertoire> cargo test -p lyxal_dav --test xml_corpus -- --ignored --nocapture` |
+| Requêtes WebDAV de CalDAVTester (hors dépôt) | `LYXAL_DAV_CORPUS=$PWD/.sources/caldavtester/Resource cargo test -p lyxal_dav --test webdav_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
-| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test xml_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
+| Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read`, `webdav_request` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
 
 ### Relevés des 25 et 26 décembre 2026
 
@@ -176,6 +190,11 @@ Les classes d'erreur n'ont pas de code Lyxal : chaque appelant les traduit.
   Thunderbird n'a été lu. Pour Outlook et Android, aucun fichier entier n'a été trouvé, même public :
   seuls des fichiers écrits ici à leur image le sont. À faire avec les moyens P11 (`ROADMAP.md`).
 
+* CalDAVTester, requêtes WebDAV : 522 requêtes de onze sortes, 507 lues, 15 refusées. Onze ont une
+  grammaire fausse, que CalDAVTester fait lui aussi refuser (`400`, `4xx` ou, une fois, `500`) ; une
+  a 5 001 adresses ; deux lectures groupées n'ont aucune adresse et une synchronisation demande
+  `sync-level` 0 : la norme les interdit, CalDAVTester attend une autre raison de refus.
+
 **Fuzzing en CI** (`scripts/ci/groupware_fuzz.sh lyxal_dav`) : toutes les cibles, 30 s chacune sur une
 demande qui touche le crate, 600 s chaque semaine ; une entrée de plus de 5 s est un échec.
 
@@ -189,6 +208,7 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `ical_roundtrip` | 3,7 millions | `vcard_parse` | 1,6 million |
 | `ical_edit` | 3 millions | `vcard_convert` | 0,7 million |
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
+| `webdav_request` | 11,7 millions | | |
 
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.
@@ -214,9 +234,12 @@ de trois passages)
 | Import de 10 000 cartes (9,2 Mio) | 0,29 s | — |
 | `REPORT` de 5 000 adresses (376 Kio) lu | 2 ms | 20 ms |
 | Réponse de 5 000 ressources écrite | 3 ms | — |
-| Pires documents XML de 1 Mio : lus ; gardés en arbre | 28 ms ; 48 ms | — |
+| Pires documents XML : lus ; gardés en arbre | 13 ms ; 23 ms | — |
+| `PROPFIND` de 35 propriétés lu | 17 µs | — |
+| `207` de 5 000 ressources écrit, deux propriétés chacune | 8 ms | — |
+| Pire requête `PROPPATCH` trouvée | 22 ms, 13 Mio | 20 Mio |
 | Mémoire d'un arbre d'agenda ou de `REPORT` | 6 à 9 fois le texte | 10 fois |
-| Mémoire d'un arbre XML hostile | 21 à 24 fois, 20 Mio au plus | 10 fois, **non tenu** |
+| Mémoire d'un arbre XML hostile | 43 fois, 13 Mio au plus | 10 fois, **non tenu** |
 
 ## Licence
 
@@ -224,8 +247,8 @@ Le crate déclare `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (déc
 non la licence `MIT OR Apache-2.0` du workspace : son code est porté de crates de Stalwart
 (`dav-proto`, `dav/common`, `dav/principal`, `calcard` dans sa version du dépôt Stalwart),
 publiés sous `AGPL-3.0-only OR LicenseRef-SEL` — option AGPL retenue ; le code de RustiCal
-(`AGPL-3.0-or-later`) s'y combine ; les parties reprises de sabre/dav (BSD-3-Clause) gardent
-leurs mentions. Des cas d'essai viennent de sabre/vobject (BSD-3-Clause, texte dans `LICENSES/`). Les parties de Stalwart sous `LicenseRef-SEL` seule (propriétaire) ne sont
+(`AGPL-3.0-or-later`) s'y combine ; les cas d'essai repris de sabre/dav et de
+sabre/vobject (BSD-3-Clause) ont leurs textes dans `LICENSES/`. Les parties de Stalwart sous `LicenseRef-SEL` seule (propriétaire) ne sont
 jamais utilisées (décision F5). La table des noms de fuseaux de Windows contient des données du
 CLDR d'Unicode (licence `Unicode-3.0`, texte dans `LICENSES/`). Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 
@@ -233,9 +256,9 @@ CLDR d'Unicode (licence `Unicode-3.0`, texte dans `LICENSES/`). Chaque élément
 
 | Lot | Apport à ce crate |
 | :- | :--- |
-| 15 — Socle WebDAV | Propriétés, `PROPFIND` / `REPORT`, principals, droits, synchronisation par jeton, découverte |
+| 15 — Socle WebDAV | 15c : moteur commun sur un trait `DavStore` |
 | 16, 17, 19 | Compléments demandés par CalDAV, le partage et CardDAV |
-| 21 — Durcissement | Fuzzing (XML hostile, fichiers d'agenda hors norme) |
+| 21 — Durcissement | Fuzzing d'une heure par cible |
 
 Le lot 15 ne dépend pas du courrier.
 
@@ -250,6 +273,7 @@ décision P3). Aucun crate existant ne dépend de ce crate, et `lyxal-server` ne
 
 ## Documents
 
+* [`implementation_plan.md`](implementation_plan.md) — plan du lot 15.
 * [`SOURCES.md`](SOURCES.md) — provenance : sources figées, tri du code propriétaire, éléments portés.
 * [`ROADMAP.md`](ROADMAP.md) — lots à venir, essais réels à faire.
 * Étude des sources : [`crates/lyxal_calendar/RECHERCHE_SOURCES.md`](../lyxal_calendar/RECHERCHE_SOURCES.md).

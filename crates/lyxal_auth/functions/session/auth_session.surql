@@ -337,14 +337,13 @@ DEFINE FUNCTION OVERWRITE fn::auth_session_list($params: object) {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::auth_session_check($params: object) {
-    LET $report = fn::validation_object_execute($params, {
-        fields: {
-            session: { pipeline: [{ rule: "record", options: { expected_table: "auth_session" } }], required: true },
-            pv: { pipeline: [{ rule: "integer", options: { min_value: 0 } }], required: true },
-            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
-        },
-        unknown_keys: "reject"
-    }, 20);
+    -- Appelée à chaque requête authentifiée : contrôles nommés un par un, sans charger tout le
+    -- catalogue du Core (fn::validation_fields_execute, AGENTS.md §5.7.8)
+    LET $report = fn::validation_fields_execute($params, {
+        session: { checks: [|$v: any| fn::validation_record($v, "auth_session")], required: true },
+        pv: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
     IF !$report.valid {
         RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
