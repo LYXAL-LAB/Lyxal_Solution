@@ -642,7 +642,7 @@ code : des classes, que chaque appelant traduit.
 | **AG19** | Extensions du Core | `fn::validation_color` et `fn::validation_path_segment`, sur accord explicite ; sinon `fn::validation_regex` avec un motif unique par module en attendant |
 | **AG20** | Invitation d'un inconnu | laissée dans la boîte, jamais ajoutée seule à l'agenda |
 
-### 14.1. Sous-lot 14e : décisions hors plan, **à valider**
+### 14.1. Sous-lot 14e : décisions hors plan, **validées par le CTO le 2026-12-26 (délégation)**
 
 | N° | Sujet | Choix fait |
 | :- | :--- | :--- |
