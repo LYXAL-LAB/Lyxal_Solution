@@ -1825,6 +1825,7 @@ identifiant du domaine (`mail_domain:<clé>`, opaque), organisation du domaine.
 | SPF (TXT) | apex | `shared`, préfixe unique `v=spf1` | `v=spf1 a:<smtp.hostname> [ip4:…] [ip6:…] -all`, ou `spf` (exigé avec un relais sortant) |
 | DMARC (TXT) | `_dmarc` | `shared`, préfixe unique `v=DMARC1` | `v=DMARC1; p=none` (durcissement domaine par domaine plus tard) |
 | DKIM (TXT) | `<sélecteur>._domainkey` | `exclusive` | `v=DKIM1; k=rsa|ed25519; p=…`, une par clé `pending`, `active` ou `retiring` (rotation du lot 13 : l'ancienne clé reste publiée tant qu'elle se retire) |
+| Découverte des agendas et des contacts (SRV et TXT, RFC 6764) | `_caldavs._tcp`, `_carddavs._tcp` | `exclusive` | `0 1 443 <dav.host>` et `path=/dav/`, pour les seuls services que l'hôte sert (`config.dav`) ; retirés avec le service |
 
 Tâche `mail.dkim_provision` (`DkimProvisioner::with_dns`, toutes les 10 minutes) : clés
 manquantes créées ; pages de `fn::mail_dns_sync` (domaines actifs dont l'empreinte BLAKE3 de la
@@ -1853,7 +1854,7 @@ compte de service du courrier doit porter `mail.worker` **et** `infra.records.de
 | Élément | Rôle |
 | :--- | :--- |
 | `mail_domain_dns` | `mail_domain_dns:⟨<clé du domaine>⟩` : état (`unmanaged`, `pending`, `published`, `conflict`, `failed`, `refused`, `released`), code du dernier refus, empreinte et nombre d'enregistrements de la dernière déclaration acceptée, dates ; écrite par le compte de service, lue par l'administrateur de l'organisation, supprimée avec le domaine |
-| `fn::mail_dns_declare` | `{ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }` → `{ declared, changed, state, records }` ; `MAIL_DOMAIN_DISABLED`, `MAIL_DNS_REFUSED` (détail `{ domain, code, details }`) |
+| `fn::mail_dns_declare` | `{ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl, mta_sts, dav : { host, services } }, language }` → `{ declared, changed, state, records }` ; `MAIL_DOMAIN_DISABLED`, `MAIL_DNS_REFUSED` (détail `{ domain, code, details }`) |
 | `fn::mail_dns_sync` | `{ config, domains, after, subjects, subjects_after, limit (100, 500 au plus), language }` → `{ due, refreshed, released, next, subjects_next }` |
 
 Valeurs de l'hôte contrôlées par `lyxal_core` à chaque appel (`fn::mail__dns_config` : SPF qui

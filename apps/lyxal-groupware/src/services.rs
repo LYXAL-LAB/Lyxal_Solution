@@ -11,6 +11,7 @@
 //! elles qui retirent les octets des fichiers supprimés du courrier et rescellent leurs clés.
 
 use crate::config::{GroupwareConfig, ENV_PREFIX};
+use crate::dav::DavService;
 use crate::error::GroupwareError;
 use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
@@ -155,6 +156,7 @@ pub fn register_services(
     database: &Database,
     config: &GroupwareConfig,
     budget: &MemoryBudget,
+    dav: &[DavService],
 ) -> Result<HostedServices, GroupwareError> {
     let master = master_keys(&config.secrets, ENV_PREFIX)?;
     match &master {
@@ -582,10 +584,10 @@ pub fn register_services(
         .map_err(|error| install_error(error.code()))?;
     // Publication DNS des domaines par lyxal_infra ([dns.publish]) : sans elle, les clés DKIM
     // sont activées quand le résolveur du nœud montre l'enregistrement publié à la main
-    let dns_publish = config.dns_publish();
+    let dns_publish = config.dns_publish(dav);
     match &dns_publish {
         Some(_) => tracing::info!(
-            "publication DNS des domaines de courrier par lyxal_infra active (MX, SPF, DMARC, DKIM)"
+            "publication DNS des domaines de courrier par lyxal_infra active (MX, SPF, DMARC, DKIM, découverte des agendas et des contacts servis)"
         ),
         None => tracing::info!(
             "publication DNS des domaines de courrier coupée (dns.publish.enabled, ou smtp.hostname absent) : enregistrements à publier à la main"

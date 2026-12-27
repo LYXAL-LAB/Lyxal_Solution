@@ -147,7 +147,7 @@ async fn start_inner(
     // Services des modules hébergés : coffre-fort, stockage, planificateur, courrier
     // Budget mémoire des connexions, partagé par l'acceptation et la réception SMTP
     let budget = MemoryBudget::new(config.limits.memory_budget_bytes);
-    let services = services::register_services(&runtime, database, config, &budget)?;
+    let services = services::register_services(&runtime, database, config, &budget, &dav)?;
 
     // Écoutes : un worker par écoute, la relecture des certificats et la sonde de `lyxal_mail`
     // (service du courrier, puis écoutes)

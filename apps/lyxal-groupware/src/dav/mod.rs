@@ -75,6 +75,18 @@ pub struct DavService {
     pub store: OpenStore,
 }
 
+impl DavService {
+    /// Service publié pour la découverte par l'adresse électronique (RFC 6764).
+    pub(crate) fn discovery(&self) -> Option<&'static str> {
+        let has = |name| self.capabilities.contains(&name);
+        if has("calendar-access") {
+            Some("caldavs")
+        } else {
+            has("addressbook").then_some("carddavs")
+        }
+    }
+}
+
 /// Ouvre le magasin d'un service pour la session SurrealDB d'une personne.
 pub type OpenStore = Arc<dyn Fn(SurrealPool) -> Arc<dyn DavStore> + Send + Sync>;
 

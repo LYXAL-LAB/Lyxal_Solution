@@ -30,6 +30,17 @@ pub struct DnsPublishConfig {
     pub ttl: Option<i64>,
     /// Écoute MTA-STS de l'hôte (sous-lot 7b ; absente : aucune politique publiée).
     pub mta_sts: Option<DnsMtaStsConfig>,
+    /// Agendas et contacts servis par l'hôte (absents : aucune découverte publiée).
+    pub dav: Option<DnsDavConfig>,
+}
+
+/// Découverte des agendas et des contacts à partir de l'adresse électronique (RFC 6764).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct DnsDavConfig {
+    /// Nom public de l'hôte (`[dav] host`), joint sur le port 443.
+    pub host: String,
+    /// Services servis : `caldavs`, `carddavs`.
+    pub services: Vec<String>,
 }
 
 /// Écoute `[mta_sts]` de l'hôte, pour la publication des politiques MTA-STS (sous-lot 7b).

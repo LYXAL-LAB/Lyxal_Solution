@@ -1103,3 +1103,44 @@ async fn dav_measures() {
     assert_eq!(host.metric("logins.locked"), 0);
     host.stop().await;
 }
+
+/// Découverte publiée : seulement les services inscrits, et seulement avec `[dav]` actif.
+#[test]
+fn discovery_is_published_for_the_services_served() {
+    let store = Arc::new(MemoryStore::new());
+    let tls = TestCertificates::new().tls_section();
+    let on = try_config(&toml("dav_dns", &format!("{tls}{DAV}"))).expect("valide");
+    let dav = |config: &GroupwareConfig, services: &[DavService]| {
+        config.dns_publish(services).expect("publication").dav
+    };
+    assert_eq!(dav(&on, &[]), None);
+    let contacts = DavService {
+        segment: "contacts",
+        capabilities: &["addressbook"],
+        ..calendars(&store)
+    };
+    let found = dav(&on, &[contacts, calendars(&store)]).expect("découverte");
+    assert_eq!(found.host, HOST);
+    assert_eq!(found.services, ["caldavs", "carddavs"]);
+    let off = try_config(&toml("dav_dns", "")).expect("valide");
+    assert_eq!(dav(&off, &[calendars(&store)]), None);
+}
+
+/// Serveur d'essai de la conformité `litmus` (outil extérieur, README §4 duodecies). Sert le
+/// magasin d'essai jusqu'à ce que `DAV_LITMUS_STOP` existe ; écrit adresse et accès dans
+/// `DAV_LITMUS_READY`.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "serveur de la conformité litmus, lancé à la main"]
+async fn litmus_server() {
+    let path = |name: &str| std::path::PathBuf::from(std::env::var(name).expect(name));
+    let (ready, stop) = (path("DAV_LITMUS_READY"), path("DAV_LITMUS_STOP"));
+    let limits = "requests_per_minute_per_account = 100000\n";
+    let host = Host::start("dav_litmus", &format!("{DAV}{limits}")).await;
+    let address = format!("https://{HOST}:{}{}", host.https.port(), host.home);
+    let text = format!("{address}\n{JEAN_LOGIN}\n{}\n", host.passwords.dav);
+    std::fs::write(ready, text).expect("accès");
+    while !stop.exists() {
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    host.stop().await;
+}

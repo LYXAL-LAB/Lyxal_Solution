@@ -35,7 +35,7 @@ fn the_mta_sts_sections_are_validated() {
     .expect("valide");
     assert!(ok.mta_sts.enabled && ok.reports.enabled);
     let publish = ok
-        .dns_publish()
+        .dns_publish(&[])
         .and_then(|dns| dns.mta_sts)
         .expect("écoute publiée");
     assert_eq!(publish.host, "mta-sts.lyxal.test");
@@ -50,7 +50,7 @@ fn the_mta_sts_sections_are_validated() {
 
     // Écoute coupée : rien de publié
     let off = try_config(&toml("s_off", "")).expect("valide");
-    assert!(off.dns_publish().expect("publication").mta_sts.is_none());
+    assert!(off.dns_publish(&[]).expect("publication").mta_sts.is_none());
 
     for (name, extra) in [
         ("sans certificat", MTA_STS.to_string()),

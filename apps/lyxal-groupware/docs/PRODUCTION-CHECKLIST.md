@@ -44,7 +44,8 @@
       vérifier que `include:` vise un nom qui a bien un enregistrement `v=spf1`) ; zone du domaine rattachée à `lyxal_infra` dans `lyxal-server`, en `managed`,
       organisation du domaine dans `tenants` ; compte de service du courrier (s'il n'agit pas par
       la session système) avec `mail.worker` et `infra.records.declare` ; sinon MX, SPF, DMARC et
-      DKIM publiés à la main (`fn::mail_dkim_key_list`) ; état lu dans `mail_domain_dns`
+      DKIM publiés à la main (`fn::mail_dkim_key_list`), et pour les agendas et les contacts servis,
+      les SRV et TXT de découverte (README, §4 duodecies) ; état lu dans `mail_domain_dns`
       (`refused` : code `INFRA_*` du refus) ;
 - [ ] **envoi depuis une Instance Scaleway** (port 25 sortant) : bloqué par défaut par le groupe de
       sécurité ; procédure humaine, **jamais faite par Lyxal** (l'API ne permet pas de la

@@ -1,9 +1,9 @@
 # `lyxal_dav` — formats des agendas et des contacts, puis socle WebDAV
 
 **État : formats livrés (lot 14) — iCalendar, fuseaux, récurrences, vCard, XML borné — grammaire et
-moteur de WebDAV (sous-lots 15a et 15c).** L'hôte `lyxal-groupware` les sert
-([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir : le reste du socle, voir
-[`implementation_plan.md`](implementation_plan.md) et [`ROADMAP.md`](ROADMAP.md).
+moteur de WebDAV (lot 15).** L'hôte `lyxal-groupware` les sert
+([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir : [`ROADMAP.md`](ROADMAP.md) ; choix du
+socle : [`implementation_plan.md`](implementation_plan.md).
 
 Crate **Rust pur, sans base de données, sans réseau, sans horloge et sans logique métier**. Il ne
 range rien et ne décide d'aucun droit : les données et les règles sont dans
@@ -267,11 +267,9 @@ CLDR d'Unicode (licence `Unicode-3.0`, texte dans `LICENSES/`). Chaque élément
 
 | Lot | Apport à ce crate |
 | :- | :--- |
-| 15 — Socle WebDAV | 15d : découverte, essais litmus |
 | 16, 17, 19 | Compléments demandés par CalDAV, le partage et CardDAV |
 | 21 — Durcissement | Fuzzing d'une heure par cible |
 
-Le lot 15 ne dépend pas du courrier.
 
 ## Dépendances
 
