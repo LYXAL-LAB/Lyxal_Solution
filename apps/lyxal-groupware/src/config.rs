@@ -12,6 +12,7 @@
 //! mêmes supports nommés (disque partagé ou S3), sans quoi un hôte ne lit pas les fichiers écrits
 //! par l'autre.
 
+use crate::dav::DavService;
 use crate::error::GroupwareError;
 use lyxal_host::config::{load_layered, DatabaseConfig, ObservabilityConfig, RuntimeTimeouts};
 use lyxal_host::net::IpNetwork;
@@ -1861,8 +1862,8 @@ impl GroupwareConfig {
     /// Valeurs publiées pour chaque domaine de courrier (`[dns.publish]`, valeurs tirées de
     /// `smtp.hostname` et de `[outbound]` quand elles manquent) ; aucune si la publication est
     /// coupée, si `smtp.hostname` manque pour tirer une valeur absente, ou si `spf` manque avec un
-    /// relais sortant (configuration refusée par `validate`).
-    pub fn dns_publish(&self) -> Option<lyxal_mail::models::DnsPublishConfig> {
+    /// relais sortant (configuration refusée par `validate`). `dav` : services inscrits.
+    pub fn dns_publish(&self, dav: &[DavService]) -> Option<lyxal_mail::models::DnsPublishConfig> {
         use lyxal_mail::models::{DnsMxHost, DnsPublishConfig};
         let publish = &self.dns.publish;
         if !publish.enabled {
@@ -1906,6 +1907,24 @@ impl GroupwareConfig {
             dmarc: publish.dmarc.clone(),
             ttl: Some(i64::from(publish.ttl)),
             mta_sts: self.mta_sts_publish(),
+            dav: self.dav_publish(dav),
+        })
+    }
+
+    /// Découverte des agendas et des contacts : nom public de `[dav]` et services servis ; aucune
+    /// si `[dav]` est coupé ou si aucun service n'est inscrit.
+    fn dav_publish(&self, services: &[DavService]) -> Option<lyxal_mail::models::DnsDavConfig> {
+        let services: BTreeSet<_> = services
+            .iter()
+            .filter_map(DavService::discovery)
+            .map(str::to_string)
+            .collect();
+        if !self.dav.enabled || services.is_empty() {
+            return None;
+        }
+        Some(lyxal_mail::models::DnsDavConfig {
+            host: self.dav.host.as_deref()?.to_ascii_lowercase(),
+            services: services.into_iter().collect(),
         })
     }
 

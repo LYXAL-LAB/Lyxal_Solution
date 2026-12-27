@@ -44,8 +44,8 @@ pub use dkim::{
     DkimRecord, DkimSignerKey, DkimSigners, DkimSignersParams,
 };
 pub use dns::{
-    DnsDeclareParams, DnsDeclared, DnsMtaStsConfig, DnsMxHost, DnsPublishConfig, DnsRecordState,
-    DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
+    DnsDavConfig, DnsDeclareParams, DnsDeclared, DnsMtaStsConfig, DnsMxHost, DnsPublishConfig,
+    DnsRecordState, DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
 };
 pub use domain::{
     Deleted, Domain, DomainCreateParams, DomainList, DomainListParams, DomainMtaSts,

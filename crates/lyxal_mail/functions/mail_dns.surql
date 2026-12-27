@@ -11,7 +11,8 @@
 -- préfixe unique v=DMARC1, p=none au départ, rua= vers l'adresse de rapport DMARC du domaine) ;
 -- rapports TLS sur _smtp._tls (exclusif, v=TLSRPTv1, rua= vers l'adresse de rapport TLS du
 -- domaine, sous-lot 7a) ; une clé DKIM par sélecteur pending, active ou retiring
--- (<sélecteur>._domainkey, exclusif). Les valeurs du MX, du SPF, du DMARC et la durée
+-- (<sélecteur>._domainkey, exclusif) ; SRV et TXT de découverte des agendas et des contacts
+-- (_caldavs._tcp, _carddavs._tcp, exclusifs) quand l'hôte les sert. Les valeurs du MX, du SPF, du DMARC et la durée
 -- de vie viennent de l'hôte (config, section [dns.publish] de lyxal-groupware). Appelées par la
 -- tâche mail.dkim_provision (compte de service, session système). Un domaine dont aucune zone
 -- rattachée à lyxal_infra ne couvre le nom reste unmanaged : ses enregistrements se publient à
@@ -49,9 +50,17 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_config($config: any) -> object {
                 |$x: any| fn::validation_array_length($x, 0, 1000),
                 |$x: any| array::map($x, |$c: any| fn::validation_dns_name($c, false, true, NONE))
             ], default: [] }
+        }, "reject")] },
+        dav: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            host: { checks: [|$x: any| fn::validation_dns_name($x, false, false, NONE)], required: true },
+            services: { checks: [
+                |$x: any| fn::validation_array_length($x, 1, 2),
+                |$x: any| fn::validation_array_unique($x),
+                |$x: any| array::map($x, |$s: any| fn::validation_enum($s, ["caldavs", "carddavs"], false))
+            ], required: true }
         }, "reject")] }
     }, "reject");
-} COMMENT "Interne : rapport de lyxal_core sur les valeurs de l'hôte ($config : { mx_hosts : 1 à 5 × { priority 0-65535, host }, spf (commence par v=spf1), dmarc (commence par v=DMARC1;), ttl : 60 à 86 400, 3 600 par défaut, mta_sts (sous-lot 7b, absent sans écoute [mta_sts] de l'hôte) : { host : nom public de l'écoute, cible des CNAME mta-sts.<domaine> ; certificates : 0 à 1 000 noms des certificats de l'hôte, joker *. permis } }), clés inconnues refusées";
+} COMMENT "Interne : rapport de lyxal_core sur les valeurs de l'hôte ($config : { mx_hosts : 1 à 5 × { priority 0-65535, host }, spf (commence par v=spf1), dmarc (commence par v=DMARC1;), ttl : 60 à 86 400, 3 600 par défaut, mta_sts (sous-lot 7b, absent sans écoute [mta_sts] de l'hôte) : { host : nom public de l'écoute, cible des CNAME mta-sts.<domaine> ; certificates : 0 à 1 000 noms des certificats de l'hôte, joker *. permis }, dav (sous-lot 15d de lyxal_dav, absent sans service DAV servi) : { host : nom public des agendas et des contacts ; services : caldavs, carddavs, sans doublon } }), clés inconnues refusées";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_report_records (interne)
@@ -72,6 +81,22 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_report_records($domain: object, $config:
 } COMMENT "Interne : enregistrements des rapports d'un domaine ($domain : { name, dmarc_report_local, tls_report_local }, sous-lot 7a, §6.1) : DMARC sur _dmarc (partagé, préfixe unique v=DMARC1 ; valeur de l'hôte suivie de rua=mailto:<adresse de rapport DMARC>), rapports TLS sur _smtp._tls (exclusif, v=TLSRPTv1; rua=mailto:<adresse de rapport TLS>) ; adresses sur le domaine lui-même (aucune autorisation de destination extérieure, RFC 7489 §7.1)";
 
 -- ----------------------------------------------------------------------------
+-- fn::mail__dns_dav_records (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail__dns_dav_records($domain: object, $config: object) -> array {
+    IF $config.dav IS NONE { RETURN []; };
+    LET $target = string::concat("0 1 443 ", fn::sanitize_lowercase($config.dav.host));
+    RETURN array::flatten(array::map($config.dav.services, |$s| {
+        LET $fqdn = string::concat("_", $s, "._tcp.", $domain.name);
+        RETURN [
+            { fqdn: $fqdn, type: "SRV", values: [$target], ttl: $config.ttl, mode: "exclusive" },
+            { fqdn: $fqdn, type: "TXT", values: ["path=/dav/"], ttl: $config.ttl, mode: "exclusive" }
+        ];
+    }));
+} COMMENT "Interne : découverte des agendas et des contacts d'un domaine ($domain : { name }) par un logiciel qui ne connaît que l'adresse électronique (RFC 6764, sous-lot 15d de lyxal_dav) : pour chaque service servi par l'hôte ($config.dav.services : caldavs, carddavs), SRV _<service>._tcp vers le nom public de l'hôte (port 443) et TXT path=/dav/, exclusifs ; aucun sans $config.dav";
+
+-- ----------------------------------------------------------------------------
 -- fn::mail__dns_records (interne)
 -- ----------------------------------------------------------------------------
 
@@ -84,8 +109,8 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_records($domain: object, $keys: array, $
     RETURN array::concat([
         { fqdn: $domain.name, type: "MX", values: $mx, ttl: $config.ttl, mode: "exclusive" },
         { fqdn: $domain.name, type: "TXT", values: [$config.spf], ttl: $config.ttl, mode: "shared", singleton_prefix: "v=spf1" }
-    ], fn::mail__dns_report_records($domain, $config), fn::mail__dns_sts_records($domain, $config), $dkim);
-} COMMENT "Interne : enregistrements voulus d'un domaine ($domain : { name, dmarc_report_local, tls_report_local, mta_sts }) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC avec rua= et TXT _smtp._tls des rapports (fn::mail__dns_report_records), TXT _mta-sts et CNAME mta-sts si la politique du domaine est publiée (fn::mail__dns_sts_records, sous-lot 7b), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
+    ], fn::mail__dns_report_records($domain, $config), fn::mail__dns_sts_records($domain, $config), fn::mail__dns_dav_records($domain, $config), $dkim);
+} COMMENT "Interne : enregistrements voulus d'un domaine ($domain : { name, dmarc_report_local, tls_report_local, mta_sts }) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC avec rua= et TXT _smtp._tls des rapports (fn::mail__dns_report_records), TXT _mta-sts et CNAME mta-sts si la politique du domaine est publiée (fn::mail__dns_sts_records, sous-lot 7b), SRV et TXT de découverte des agendas et des contacts servis par l'hôte (fn::mail__dns_dav_records), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_hash (interne)
@@ -188,7 +213,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_declare($params: object) {
         RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain_dns" });
     };
     RETURN fn::result_ok({ declared: true, changed: $declared.data.changed, state: fn::mail__dns_summary($declared.data.items), records: array::len($records) });
-} COMMENT "Déclare à lyxal_infra (fn::infra_records_declare ; propriétaire lyxal_mail, sujet : identifiant du domaine, organisation du domaine) les enregistrements d'un domaine actif ({ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }) : MX, SPF (préfixe unique v=spf1), DMARC (v=DMARC1, rua= vers l'adresse de rapport DMARC du domaine), TXT _smtp._tls des rapports TLS (sous-lot 7a), TXT _mta-sts et CNAME mta-sts quand la politique MTA-STS du domaine n'est pas none et que l'hôte a un certificat pour mta-sts.<domaine> (sous-lot 7b) et une clé DKIM par sélecteur pending, active ou retiring. Empreinte égale à celle de la dernière déclaration acceptée : rien n'est envoyé (declared faux). Refus de lyxal_infra : noté sur mail_domain_dns (refused, code) et rendu (MAIL_DNS_REFUSED, détail { domain, code, details }) ; MAIL_DOMAIN_NOT_FOUND, MAIL_DOMAIN_DISABLED. Rend { declared, changed, state, records }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";
+} COMMENT "Déclare à lyxal_infra (fn::infra_records_declare ; propriétaire lyxal_mail, sujet : identifiant du domaine, organisation du domaine) les enregistrements d'un domaine actif ({ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }) : MX, SPF (préfixe unique v=spf1), DMARC (v=DMARC1, rua= vers l'adresse de rapport DMARC du domaine), TXT _smtp._tls des rapports TLS (sous-lot 7a), TXT _mta-sts et CNAME mta-sts quand la politique MTA-STS du domaine n'est pas none et que l'hôte a un certificat pour mta-sts.<domaine> (sous-lot 7b), SRV et TXT _caldavs._tcp et _carddavs._tcp des services DAV de l'hôte et une clé DKIM par sélecteur pending, active ou retiring. Empreinte égale à celle de la dernière déclaration acceptée : rien n'est envoyé (declared faux). Refus de lyxal_infra : noté sur mail_domain_dns (refused, code) et rendu (MAIL_DNS_REFUSED, détail { domain, code, details }) ; MAIL_DOMAIN_NOT_FOUND, MAIL_DOMAIN_DISABLED. Rend { declared, changed, state, records }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_refresh (interne)

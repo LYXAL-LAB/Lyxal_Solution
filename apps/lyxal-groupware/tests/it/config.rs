@@ -334,7 +334,7 @@ fn dns_publication_values_derive_from_the_smtp_hostname_and_outbound() {
     let values = |extra: &str| {
         try_config(&toml("config", extra))
             .expect("configuration")
-            .dns_publish()
+            .dns_publish(&[])
     };
     // MX et SPF tirés de smtp.hostname et des adresses sortantes ; DMARC p=none ; ttl 3 600
     let derived =

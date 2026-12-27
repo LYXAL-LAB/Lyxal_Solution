@@ -54,6 +54,7 @@ fn config() -> DnsPublishConfig {
         dmarc: "v=DMARC1; p=none".into(),
         ttl: None,
         mta_sts: None,
+        dav: None,
     }
 }
 
