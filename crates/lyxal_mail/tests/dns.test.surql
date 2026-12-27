@@ -375,7 +375,7 @@ fn::mail_domain_update({ domain: fn::essai_id("alpha"), mta_sts: { mode: "testin
     LET $one = fn::essai_records("alpha").filter(|$r| $r.state NOT IN ["releasing", "released"] AND string::contains($r.fqdn, "davs."));
     LET $none = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
     LET $left = fn::essai_records("alpha").filter(|$r| $r.state NOT IN ["releasing", "released"] AND string::contains($r.fqdn, "davs."));
-    LET $value = fn::mail__dns_config($with(["carddavs"])).value;
+    LET $contacts = fn::mail__dns_config($with(["carddavs"])).value;
     RETURN $declared.data.declared AND $again.data.declared AND $none.data.declared
         AND $both.map(|$r| [$r.fqdn, $r.type, $r.values, $r.mode]) == [
             ["_caldavs._tcp.alpha.test", "SRV", ["0 1 443 dav.lyxal.test"], "exclusive"],
@@ -384,7 +384,7 @@ fn::mail_domain_update({ domain: fn::essai_id("alpha"), mta_sts: { mode: "testin
             ["_carddavs._tcp.alpha.test", "TXT", ["path=/dav/"], "exclusive"]
         ]
         AND $one.fqdn == ["_caldavs._tcp.alpha.test", "_caldavs._tcp.alpha.test"] AND $left == []
-        AND fn::mail__dns_dav_records({ name: "x.test" }, $value).fqdn == ["_carddavs._tcp.x.test", "_carddavs._tcp.x.test"]
+        AND fn::mail__dns_dav_records({ name: "x.test" }, $contacts).fqdn == ["_carddavs._tcp.x.test", "_carddavs._tcp.x.test"]
         AND !fn::mail__dns_config($with([])).valid AND !fn::mail__dns_config($with(["imaps"])).valid
         AND !fn::mail__dns_config($with(["caldavs", "caldavs"])).valid;
 };
