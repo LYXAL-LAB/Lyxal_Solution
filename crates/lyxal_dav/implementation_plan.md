@@ -11,7 +11,7 @@ connexion commune (§4.2) et le commit à part dans `lyxal_auth` sont validés p
 | 15a | grammaire : en-têtes, corps des requêtes, réponses `207` et `DAV:error` | `lyxal_dav::webdav` | **réalisé** |
 | 15b | écoute HTTPS `[dav]`, mot de passe, limites, `OPTIONS`, `/.well-known`, principal | **`apps/lyxal-groupware`** ; retouches de `lyxal_mail::net`, `lyxal_host` et `lyxal_auth` (HF1, HF2, HF4) | **réalisé** |
 | 15c | moteur commun sur un trait `DavStore`, magasin d'essai en mémoire, magasin du site, client qui ne lit plus | `lyxal_dav::webdav::engine`, `apps/lyxal-groupware` | **réalisé** |
-| 15d | SRV et TXT de découverte, essais litmus | `lyxal_mail` (SurrealQL), `apps/lyxal-groupware` | à faire |
+| 15d | SRV et TXT de découverte, essais litmus | `lyxal_mail` (SurrealQL), `apps/lyxal-groupware` | **réalisé** |
 
 ---
 
@@ -213,9 +213,10 @@ pub trait DavStore: Send + Sync {
 
 `_caldavs._tcp.<domaine>` et `_carddavs._tcp.<domaine>` : `SRV 0 1 443 <host>` et `TXT "path=/dav/"`,
 publiés quand `[dav]` est actif **et** que le service correspondant est hébergé (donc aux lots 16 et
-19) ; publication à la main sinon, valeurs écrites dans la documentation. Litmus lancé de
+19) ; publication à la main sinon, valeurs écrites dans la documentation. Le service se déduit des
+capacités inscrites (`calendar-access`, `addressbook`). Litmus lancé de
 l'extérieur : suites `basic`, `copymove`, `props` et `http` contre le magasin d'essai, jamais `locks`
-(AG18).
+(AG18) : aucun échec (README de l'hôte, §4 duodecies).
 
 ## 7. Possibilités SurrealDB évaluées
 

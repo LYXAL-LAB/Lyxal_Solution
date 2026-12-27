@@ -553,7 +553,7 @@ donc `[outbound] dane` avec un résolveur qui valide, ou une politique MTA-STS c
 destinataire ; sans l'un ni l'autre, ces messages restent en file puis reviennent en avis
 (`5.7.10`). Avec un relais (`[outbound.relay]`), le relais doit annoncer `REQUIRETLS`.
 
-## 4 duodecies. DAV : agendas et contacts (sous-lots 15b et 15c de `lyxal_dav`)
+## 4 duodecies. DAV : agendas et contacts (sous-lots 15b à 15d de `lyxal_dav`)
 
 Section `[dav]`, désactivée par défaut. **Aucun service n'est encore inscrit** : `lyxal_calendar` (lot
 16) et `lyxal_contacts` (lot 19) le feront par `runtime::start_with_dav` (`DavService`). D'ici là,
@@ -564,6 +564,11 @@ activer `[dav]` est possible, mais toute connexion est refusée ; le journal le 
   requête** ; sinon `404`.
 * **HTTP clair** (`redirect_bind`) : `/.well-known/caldav` et `/.well-known/carddav` renvoient en
   `301` vers `https://<host>/dav/` ; le reste répond `403`, sans demander de mot de passe.
+* **Découverte par l'adresse électronique** (RFC 6764) : avec `[dns.publish]`, `lyxal_mail` déclare
+  pour chaque domaine de courrier actif, et pour les seuls services inscrits,
+  `_caldavs._tcp.<domaine>` et `_carddavs._tcp.<domaine>` : `SRV 0 1 443 <host>` et
+  `TXT "path=/dav/"`. Un domaine hors d'une zone rattachée, ou une installation sans courrier, les
+  publie à la main. Le port 443 du nom `host` doit donc mener à cette écoute.
 * **Connexion** : HTTP Basic, mot de passe d'application au protocole `dav` et au moins une permission
   d'un service inscrit. Mot de passe faux, compte inconnu, autre protocole, droit manquant et adresse
   verrouillée donnent la même réponse `401`, et la connexion est fermée. `lyxal_auth` recontrôle la
@@ -586,6 +591,13 @@ activer `[dav]` est possible, mais toute connexion est refusée ; le journal le 
 * **Relevés** (`dav_measures`, client TLS, hôte non optimisé, serveur SurrealDB 3.3.4 sur la même
   machine, 400 requêtes) : `PROPFIND` connecté, médiane 4,9 ms, 95ᵉ centile 6,9 ms (objectif : 10 ms).
   Refus : 22 ms en médiane, compte inconnu ou mauvais mot de passe, sans écart entre les deux.
+
+* **Conformité `litmus`** 0.13 (outil extérieur, 27 décembre 2026, magasin d'essai, TLS) : suites
+  `basic`, `copymove`, `props` et `http`, 62 essais, aucun échec ; un essai passé (`100-continue`, que
+  l'outil ne fait pas en TLS). Deux avertissements : pas de verrou (classe 2 non annoncée, voulu), et
+  `DELETE` d'une adresse suivie de `#…` exécuté, car la bibliothèque HTTP retire ce suffixe, qu'aucun
+  logiciel n'a le droit d'envoyer. Relancer : essai ignoré `litmus_server` (adresse et accès écrits
+  dans `DAV_LITMUS_READY`, `dav.example.test` mené vers `127.0.0.1`), puis `litmus -k`.
 
 Code : `src/net/https.rs`, `src/dav/`, `src/login.rs` (connexion commune à tous les protocoles).
 

@@ -63,7 +63,7 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **15a** (réalisé) | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
 | **15b** | hôte : écoute HTTPS `[dav]`, authentification Basic, cache de session, `/.well-known`, `OPTIONS`, principals, limites | 15a | L |
 | **15c** | moteur commun : trait `DavStore`, propriétés, droits rendus, synchronisation, lecture groupée ; magasin d'essai en mémoire | 15a | M |
-| **15d** | enregistrements SRV et TXT par `lyxal_infra` ; profil Apple ; essais litmus applicables | 15b, 15c | S |
+| **15d** | enregistrements SRV et TXT par `lyxal_infra` ; essais litmus applicables | 15b, 15c | S |
 | **16a** | `lyxal_calendar` : schéma, droits, gardes, fonctions, erreurs, événements | 14b | L |
 | **16b** | magasin Rust : dépôt, lecture chiffrée, projections, numéros, quotas | 16a, 15c | M |
 | **16c** | CalDAV : `MKCALENDAR`, `calendar-query`, `calendar-multiget`, `sync-collection`, filtres, expansion, `COPY`, `MOVE` | 16b | L |
@@ -455,14 +455,14 @@ du correctif suivant de Stalwart sur les disponibilités.
   session à chaque usage : une révocation prend effet à la requête suivante (AG17, HF1). La connexion
   commune à tous les protocoles est dans l'hôte (`login.rs`).
 * **Réponses** `207` écrites en flux, mémoire réservée sur le budget du nœud, délais, compression.
-* **Découverte** : SRV `_caldavs._tcp`, `_carddavs._tcp` et TXT `path=/dav/` déclarés par
-  `lyxal_calendar` et `lyxal_contacts` à `lyxal_infra` (contrat public ; le type `SRV` y est déjà
-  admis) ; publication à la main sinon.
+* **Découverte** : SRV `_caldavs._tcp`, `_carddavs._tcp` et TXT `path=/dav/` déclarés à
+  `lyxal_infra` par `lyxal_mail`, qui seul connaît les domaines (HF9 du plan du lot 15), quand l'hôte
+  sert le service ; publication à la main sinon.
 * **Méthodes** : `OPTIONS`, `GET`, `HEAD`, `PUT`, `DELETE`, `PROPFIND`, `PROPPATCH`, `REPORT`,
   `MKCALENDAR`, `MKCOL`, `COPY`, `MOVE`, `POST` (boîte de départ). `LOCK` et `UNLOCK` : `405`, et
   la classe 2 n'est pas annoncée (AG18) ; aucun des logiciels lus ne verrouille.
-* **Profil Apple** (`.mobileconfig`) : généré sans mot de passe, non signé au lot 15d. Signé
-  plus tard si le CTO le veut (besoin cryptographique, §11.3).
+* **Profil Apple** (`.mobileconfig`) : aucun (HF10 du plan du lot 15) : non signé, l'appareil
+  l'afficherait comme non vérifié. À reprendre, signé, si le CTO le veut (besoin cryptographique, §11.3).
 
 ---
 
@@ -514,7 +514,7 @@ Internes : `fn::calendar_can`, `fn::contacts_can`, règles de lecture par fiche.
 | Clé par agenda et scellement `enc:v2` de petits objets, si le scellement par objet se révèle trop lent à l'import | 16b | demanderait d'ouvrir `lyxal_secrets` à une clé de données par collection ; à décider sur mesure |
 | Scellement groupé de clés (`FileKeys::seal_many`) | 16b | `lyxal_secrets`, pas de primitive nouvelle ; utile à l'import |
 | HMAC du cache de session, de l'adresse d'abonnement | 15b, 17d | couvert |
-| Signature d'un profil Apple (CMS / PKCS#7) | 15d | **absent** de `lyxal_crypto` ; profil non signé en attendant |
+| Signature d'un profil Apple (CMS / PKCS#7) | 15d | **absent** de `lyxal_crypto` ; aucun profil en attendant |
 | SHA-1 (UUID de version 5) dans la conversion JSCalendar de Stalwart | 20 | **absent**, non repris au lot 14 ; à traiter au lot 20 |
 | Signature des invitations (S/MIME) | — | non demandé |
 
@@ -583,7 +583,6 @@ code : des classes, que chaque appelant traduit.
   environ, `fn::event_publish` et le scellement en plus).
 * `LIVE` essayé avec un seul abonné ; la charge de centaines d'abonnés ne l'est pas.
 * Aucune compilation : les tailles et les dépendances viennent de la lecture.
-* La déclaration de SRV à `lyxal_infra` par deux modules : type admis vu, parcours non essayé.
 
 ### 13.3. Sources lues le 24 et 25 décembre 2026
 
