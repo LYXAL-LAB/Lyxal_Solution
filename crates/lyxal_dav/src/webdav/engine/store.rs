@@ -60,10 +60,14 @@ pub trait DavStore: Send + Sync {
         max_bytes: usize,
     ) -> Result<Vec<Option<DavResource>>, DavFailure>;
 
-    /// Objets et leur texte, chacun lu avec le sien, tous et dans l'ordre ; `None` pour une adresse
-    /// qui n'en porte pas. Le moteur n'en demande qu'autant qu'une page en contient, d'après leur
-    /// longueur ([`Object::length`]).
-    async fn contents(&self, paths: &[ResourcePath]) -> Result<Vec<Option<Content>>, DavFailure>;
+    /// Objets et leur texte, chacun lu avec le sien, dans l'ordre. Un objet a pu grandir depuis que
+    /// sa longueur a été rendue : le premier texte qui ferait dépasser `max_bytes` en tout n'est pas
+    /// lu, sa place dit [`ContentRead::TooLong`], et la réponse s'arrête là.
+    async fn contents(
+        &self,
+        paths: &[ResourcePath],
+        max_bytes: usize,
+    ) -> Result<Vec<ContentRead>, DavFailure>;
 
     /// Objets d'un agenda qui peuvent répondre à une recherche, rendus comme par
     /// [`DavStore::members`]. La sorte de `scope` est exacte ; sa période peut l'être moins : le
@@ -221,6 +225,16 @@ pub struct Content {
     pub resource: DavResource,
     /// Texte, à l'octet près : [`DavResource::MAX_WEIGHT`] au plus.
     pub bytes: Vec<u8>,
+}
+
+/// Résultat de [`DavStore::contents`] pour une adresse.
+pub enum ContentRead {
+    /// Objet et son texte.
+    Found(Box<Content>),
+    /// Aucun objet à cette adresse.
+    Absent,
+    /// Texte non lu, de cette longueur.
+    TooLong(usize),
 }
 
 /// Droits de la personne sur une ressource, déjà décidés : ils ne servent qu'à écrire

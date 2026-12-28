@@ -90,6 +90,32 @@ pub(crate) fn placed(
     dates.map(|date| date.shown()).collect()
 }
 
+/// Instants que couvrent les dates d'une propriété : un jour entier va jusqu'au minuit local
+/// suivant, exclu ; une heure n'a pas de fin.
+pub(crate) fn covered(
+    calendar: &Calendar,
+    entry: &Entry,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Vec<(Timestamp, Option<Timestamp>)> {
+    const DAY_LONG: Length = Length::Nominal {
+        days: 1,
+        seconds: 0,
+    };
+    let mut context = Context::new(calendar, zones, budget);
+    let mut found = Vec::new();
+    for value in entry.values() {
+        if let Some(date) = context.moment(entry, value) {
+            let next = date
+                .date_only
+                .then(|| context.after(&date, DAY_LONG, &date.zone));
+            let end = next.map(|next| civil::timestamp(next.at));
+            found.push((civil::timestamp(date.at), end));
+        }
+    }
+    found
+}
+
 /// Durée d'une occurrence, en secondes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Length {

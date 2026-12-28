@@ -66,6 +66,18 @@
         AND $read.items[1].content == <bytes> "chiffre" AND $read.items[1].sealed_key == "enc:v2:essai:QUJD" AND fn::essai_objet("a", "un.ics").content == NONE;
 };
 
+-- test: lecture bornée : le texte de trop n'est pas lu et clôt la réponse
+-- en tant que: jean
+{
+    LET $read = |$names: array, $max: int| fn::calendar_object_get_many({ calendar: "a", names: $names, content: true, max_bytes: $max }).data.items;
+    LET $two = $read(["un.ics", "absent.ics", "un.ics", "un.ics"], 199);
+    LET $none = $read(["un.ics", "un.ics"], 99);
+    LET $one = $read(["un.ics"], 100);
+    RETURN array::len($two) == 3 AND $two[0].content == <bytes> "chiffre" AND $two[0].too_long == NONE AND $two[1] == { name: "absent.ics" }
+        AND $two[2].too_long AND $two[2].object.size == 100 AND $two[2].content == NONE
+        AND array::len($read(["un.ics", "un.ics"], 200)) == 2 AND $one[0].content != NONE AND $none.too_long == [true];
+};
+
 -- test: remplacement : même fiche exigée, numéro avancé, volume juste
 -- en tant que: jean
 {

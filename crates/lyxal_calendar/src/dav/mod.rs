@@ -20,8 +20,8 @@ use async_trait::async_trait;
 use lyxal_dav::{
     tz::Zone,
     webdav::{
-        CalendarScope, Collection, Content, DavCondition, DavFailure, DavKind, DavResource,
-        DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
+        CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
+        DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
         PrincipalSearch, Privilege, PropertyChange, PropertyQuery, PropertyRefusal, Relocation,
         RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
     },
@@ -211,6 +211,7 @@ impl CalendarDav {
         calendar: &str,
         names: Vec<String>,
         content: bool,
+        max_bytes: Option<usize>,
     ) -> Result<Option<FoundObjects>, DavFailure> {
         if self.calendar(calendar).await?.is_none() {
             return Ok(None);
@@ -219,6 +220,7 @@ impl CalendarDav {
             calendar: calendar.to_string(),
             names,
             content: Some(content),
+            max_bytes: max_bytes.and_then(|max| i64::try_from(max).ok()),
             person: self.reader(),
         };
         found(self.host.object_get_many(params).await)
@@ -230,7 +232,7 @@ impl CalendarDav {
         name: &str,
         content: bool,
     ) -> Result<Option<(String, FoundObject)>, DavFailure> {
-        let found = self.objects(calendar, vec![name.to_string()], content);
+        let found = self.objects(calendar, vec![name.to_string()], content, None);
         let Some(mut found) = found.await? else {
             return Ok(None);
         };
@@ -534,7 +536,7 @@ impl DavStore for CalendarDav {
         });
         let names: Vec<_> = names.take(page(max_bytes)).collect();
         let count = names.len();
-        let Some(found) = self.objects(calendar, names, false).await? else {
+        let Some(found) = self.objects(calendar, names, false, None).await? else {
             return Ok(vec![None; count]);
         };
         let describe = |one: &FoundObject| {
@@ -545,11 +547,16 @@ impl DavStore for CalendarDav {
         found.items.iter().map(describe).collect()
     }
 
-    async fn contents(&self, paths: &[ResourcePath]) -> Result<Vec<Option<Content>>, DavFailure> {
+    async fn contents(
+        &self,
+        paths: &[ResourcePath],
+        max_bytes: usize,
+    ) -> Result<Vec<ContentRead>, DavFailure> {
         let mut read = Vec::with_capacity(paths.len());
+        let mut left = max_bytes;
         while let Some(path) = paths.get(read.len()) {
             let Place::Object(calendar, _) = self.place(path) else {
-                read.push(None);
+                read.push(ContentRead::Absent);
                 continue;
             };
             let rest = paths.iter().skip(read.len());
@@ -559,21 +566,31 @@ impl DavStore for CalendarDav {
             });
             let names: Vec<_> = names.take(PAGE).collect();
             let count = names.len();
-            let Some(found) = self.objects(calendar, names, true).await? else {
-                read.resize_with(read.len() + count, || None);
+            let Some(found) = self.objects(calendar, names, true, Some(left)).await? else {
+                read.resize_with(read.len() + count, || ContentRead::Absent);
                 continue;
             };
-            if found.items.len() != count {
+            let cut = found
+                .items
+                .last()
+                .is_some_and(|one| one.too_long == Some(true));
+            if found.items.len() > count || (found.items.len() < count && !cut) {
                 return Err(DavFailure::Store);
             }
             for one in found.items {
-                if one.object.is_none() {
-                    read.push(None);
+                let Some(object) = &one.object else {
+                    read.push(ContentRead::Absent);
                     continue;
+                };
+                if one.too_long == Some(true) {
+                    let length = usize::try_from(object.size).map_err(|_| DavFailure::Store)?;
+                    read.push(ContentRead::TooLong(length));
+                    return Ok(read);
                 }
                 let (object, bytes) = self.open(one).await?;
+                left = left.saturating_sub(bytes.len());
                 let resource = self.describe_object(calendar, &found.epoch, &object)?;
-                read.push(Some(Content { resource, bytes }));
+                read.push(ContentRead::Found(Box::new(Content { resource, bytes })));
             }
         }
         Ok(read)

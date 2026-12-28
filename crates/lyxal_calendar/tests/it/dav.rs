@@ -3,6 +3,7 @@
 //! Opérations d'un logiciel d'agenda.
 
 use crate::support::{bench, event, Person};
+use lyxal_dav::webdav::ContentRead;
 use surrealdb::types::Bytes;
 
 const CALENDAR: &str = r#"<D:mkcol xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/" xmlns:X="http://exemple.test/"><D:set><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype>"#;
@@ -354,12 +355,12 @@ async fn a_person_sees_only_their_own_calendars() {
     let other = crate::support::path("/dav/alpha/calendars/jean/secret/a.ics");
     let found = marie
         .store
-        .contents(std::slice::from_ref(&other))
+        .contents(std::slice::from_ref(&other), 1 << 20)
         .await
         .unwrap()
         .pop()
         .unwrap();
-    assert!(found.is_none());
+    assert!(matches!(found, ContentRead::Absent));
 }
 
 async fn report(person: &Person, name: &str, body: &str) -> crate::support::Reply {

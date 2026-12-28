@@ -7,11 +7,11 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     webdav::{
-        CalendarScope, Collection, Content, DavCondition, DavFailure, DavKind, DavProperty,
-        DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
-        PrincipalSearch, Privilege, PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue,
-        Relocation, RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage,
-        WriteRefusal,
+        CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
+        DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage,
+        NewCollection, Object, PrincipalSearch, Privilege, PropertyChange, PropertyQuery,
+        PropertyRefusal, PropertyValue, Relocation, RelocationMode, ResourcePath, Rights, Stored,
+        SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlStart, XmlValue},
 };
@@ -62,6 +62,8 @@ pub struct MemoryStore {
     state: Mutex<State>,
     /// Ressources au plus par page ; `0` : sans autre borne que leur poids.
     page: usize,
+    /// Écrits par un autre juste avant la prochaine lecture de textes.
+    late: Mutex<Vec<(String, String)>>,
 }
 
 pub fn dav(local: &'static str) -> XmlName {
@@ -313,6 +315,12 @@ impl MemoryStore {
         self.add(address, Node::new(NodeKind::Object { content }));
     }
 
+    /// Fait écrire `content` par un autre juste avant la prochaine lecture de textes.
+    pub fn before_contents(&self, address: &str, content: &str) {
+        let mut late = self.late.lock().unwrap_or_else(PoisonError::into_inner);
+        late.push((address.to_string(), content.to_string()));
+    }
+
     pub fn remove(&self, address: &str) {
         self.lock().remove(&key(&path(address)));
     }
@@ -395,19 +403,38 @@ impl DavStore for MemoryStore {
         Ok(found)
     }
 
-    async fn contents(&self, paths: &[ResourcePath]) -> Result<Vec<Option<Content>>, DavFailure> {
+    async fn contents(
+        &self,
+        paths: &[ResourcePath],
+        max_bytes: usize,
+    ) -> Result<Vec<ContentRead>, DavFailure> {
+        let late = std::mem::take(&mut *self.late.lock().unwrap_or_else(PoisonError::into_inner));
+        for (address, content) in late {
+            self.add_object(&address, &content);
+        }
         let state = self.lock();
         let content = |path: &ResourcePath| {
             let resource = state.describe(&key(path), &PropertyQuery::Named(Vec::new()))?;
             match &state.visible(&key(path))?.kind {
-                NodeKind::Object { content } => Some(Content {
-                    resource,
-                    bytes: content.clone(),
-                }),
+                NodeKind::Object { content } => Some((resource, content)),
                 _ => None,
             }
         };
-        Ok(paths.iter().map(content).collect())
+        let (mut read, mut left) = (Vec::new(), max_bytes);
+        for path in paths {
+            let Some((resource, bytes)) = content(path) else {
+                read.push(ContentRead::Absent);
+                continue;
+            };
+            let Some(rest) = left.checked_sub(bytes.len()) else {
+                read.push(ContentRead::TooLong(bytes.len()));
+                break;
+            };
+            left = rest;
+            let bytes = bytes.clone();
+            read.push(ContentRead::Found(Box::new(Content { resource, bytes })));
+        }
+        Ok(read)
     }
 
     /// La sorte seulement : le magasin peut ignorer la période.

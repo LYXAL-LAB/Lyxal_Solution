@@ -63,6 +63,8 @@ pub struct ObjectGetParams {
     pub names: Vec<String>,
     /// Texte chiffré compris.
     pub content: Option<bool>,
+    /// Octets de texte au plus, en tout.
+    pub max_bytes: Option<i64>,
     /// Pour la session de l'hôte.
     pub person: Option<PersonRef>,
 }
@@ -73,6 +75,8 @@ pub(crate) struct FoundObject {
     pub(crate) object: Option<CalendarObject>,
     pub(crate) content: Option<CalendarBytes>,
     pub(crate) sealed_key: Option<String>,
+    /// Vrai si le texte aurait dépassé `max_bytes` ; dernier de la réponse.
+    pub(crate) too_long: Option<bool>,
 }
 
 /// Résultat de `fn::calendar_object_get_many`.

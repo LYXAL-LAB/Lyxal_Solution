@@ -75,8 +75,14 @@ fn rfc(page: Option<usize>) -> Arc<MemoryStore> {
 }
 
 fn query(store: &Arc<MemoryStore>, data: &str, filter: &str) -> Reply {
+    let filter =
+        format!("<C:filter><C:comp-filter name=\"VCALENDAR\">{filter}</C:comp-filter></C:filter>");
+    raw_query(store, data, &filter)
+}
+
+fn raw_query(store: &Arc<MemoryStore>, data: &str, filter: &str) -> Reply {
     let body = format!(
-        "<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:prop><D:getetag/>{data}</D:prop><C:filter><C:comp-filter name=\"VCALENDAR\">{filter}</C:comp-filter></C:filter></C:calendar-query>"
+        "<C:calendar-query xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:prop><D:getetag/>{data}</D:prop>{filter}</C:calendar-query>"
     );
     send(store, "REPORT", CAL, &[("Depth", "1")], &body)
 }
@@ -337,4 +343,78 @@ fn a_calendar_is_made_with_its_properties() {
         budget,
     );
     assert_eq!(wrong.unwrap().err(), Some(400));
+}
+
+/// Trouvé par Codex : la période et les propriétés demandées portent sur la même alarme.
+#[test]
+fn an_alarm_meets_the_period_and_the_properties_together() {
+    let alarm = |action: &str, before: u8| {
+        format!("BEGIN:VALARM\nACTION:{action}\nTRIGGER:-PT{before}M\nEND:VALARM\n")
+    };
+    let text = object(&format!(
+        "BEGIN:VEVENT\nUID:a\nDTSTAMP:20270101T000000Z\nDTSTART:20270110T120000Z\n{}{}END:VEVENT\n",
+        alarm("AUDIO", 10),
+        alarm("DISPLAY", 60)
+    ));
+    let store = store(None, &[("a", text)]);
+    for (action, expected) in [("AUDIO", 1), ("DISPLAY", 0)] {
+        let filter = format!("<C:comp-filter name=\"VEVENT\"><C:comp-filter name=\"VALARM\"><C:time-range start=\"20270110T114900Z\" end=\"20270110T115100Z\"/><C:prop-filter name=\"ACTION\"><C:text-match>{action}</C:text-match></C:prop-filter></C:comp-filter></C:comp-filter>");
+        assert_eq!(
+            names(&query(&store, "", &filter)).len(),
+            expected,
+            "{action}"
+        );
+    }
+}
+
+/// Trouvé par Codex : un jour de changement d'heure dure 23 ou 25 heures.
+#[test]
+fn a_day_ends_at_the_local_midnight() {
+    let day = |uid: &str, date: &str| {
+        object(&format!(
+            "BEGIN:VEVENT\nUID:{uid}\nDTSTAMP:20270101T000000Z\nDTSTART;VALUE=DATE:{date}\nEND:VEVENT\n"
+        ))
+    };
+    let store = store(
+        None,
+        &[
+            ("court", day("c", "20060402")),
+            ("long", day("l", "20061029")),
+        ],
+    );
+    let zone = object(EST).replace('\n', "&#10;").replace('\r', "&#13;");
+    let zone = format!("<C:timezone>{zone}</C:timezone>");
+    // Minuit local : 04:00 UTC le 3 avril, 05:00 UTC le 30 octobre
+    for (range, expected) in [
+        ("start=\"20060403T035959Z\" end=\"20060403T060000Z\"", 1),
+        ("start=\"20060403T040000Z\" end=\"20060403T060000Z\"", 0),
+        ("start=\"20061030T045959Z\" end=\"20061030T060000Z\"", 1),
+        ("start=\"20061030T050000Z\" end=\"20061030T060000Z\"", 0),
+    ] {
+        let filter = format!("<C:filter><C:comp-filter name=\"VCALENDAR\"><C:comp-filter name=\"VEVENT\"><C:prop-filter name=\"DTSTART\"><C:time-range {range}/></C:prop-filter></C:comp-filter></C:comp-filter></C:filter>{zone}");
+        assert_eq!(
+            names(&raw_query(&store, "", &filter)).len(),
+            expected,
+            "{range}"
+        );
+    }
+}
+
+/// Trouvé par Codex : des objets qui grandissent entre la liste et la lecture de leur texte.
+#[test]
+fn objects_that_grow_meanwhile_are_read_by_pages() {
+    let small = object("BEGIN:VTODO\nUID:a\nDTSTAMP:20270101T000000Z\nEND:VTODO\n");
+    let large = small.replace("UID:a", &format!("UID:a\r\nX-A:{}", "a".repeat(100_000)));
+    let names: Vec<_> = (0..40).map(|n| format!("o{n:02}")).collect();
+    let objects: Vec<_> = names
+        .iter()
+        .map(|name| (name.as_str(), small.clone()))
+        .collect();
+    let store = store(None, &objects);
+    for name in &names {
+        store.before_contents(&format!("{CAL}{name}.ics"), &large);
+    }
+    let reply = query(&store, "<C:calendar-data/>", "");
+    let texts = reply.body.matches("X-A:aaa").count();
+    assert_eq!((reply.status, texts), (207, names.len()));
 }

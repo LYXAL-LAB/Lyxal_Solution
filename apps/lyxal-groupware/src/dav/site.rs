@@ -10,8 +10,8 @@ use super::{DavOwner, DavService};
 use crate::login::UserSession;
 use async_trait::async_trait;
 use lyxal_dav::webdav::{
-    CalendarScope, Collection, Content, DavFailure, DavKind, DavProperty, DavResource, DavStore,
-    ExpectedState, MemberPage, NewCollection, PrincipalSearch, Privilege, PropertyChange,
+    CalendarScope, Collection, ContentRead, DavFailure, DavKind, DavProperty, DavResource,
+    DavStore, ExpectedState, MemberPage, NewCollection, PrincipalSearch, Privilege, PropertyChange,
     PropertyQuery, PropertyValue, Relocation, ResourcePath, Rights, Stored, SyncPage, WriteRefusal,
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
@@ -226,11 +226,16 @@ impl DavStore for Site {
             .await
     }
 
-    async fn contents(&self, paths: &[ResourcePath]) -> Result<Vec<Option<Content>>, DavFailure> {
+    async fn contents(
+        &self,
+        paths: &[ResourcePath],
+        max_bytes: usize,
+    ) -> Result<Vec<ContentRead>, DavFailure> {
         let mut found = Vec::with_capacity(paths.len());
+        let mut left = max_bytes;
         while let Some(path) = paths.get(found.len()) {
             let Place::Service(first, owner) = self.place(path) else {
-                found.push(None);
+                found.push(ContentRead::Absent);
                 continue;
             };
             let rest = paths.get(found.len()..).unwrap_or_default();
@@ -238,11 +243,19 @@ impl DavStore for Site {
                 |path| matches!(self.place(path), Place::Service(other, _) if std::ptr::eq(first, other)),
             );
             let own = rest.get(..same.count()).unwrap_or_default();
-            let read = self.open(first, owner).await?.contents(own).await?;
-            if read.len() != own.len() {
+            let read = self.open(first, owner).await?.contents(own, left).await?;
+            let cut = matches!(read.last(), Some(ContentRead::TooLong(_)));
+            if read.len() > own.len() || (read.len() < own.len() && !cut) {
                 return Err(DavFailure::Store);
             }
+            left = read.iter().fold(left, |left, one| match one {
+                ContentRead::Found(content) => left.saturating_sub(content.bytes.len()),
+                _ => left,
+            });
             found.extend(read);
+            if cut {
+                break;
+            }
         }
         Ok(found)
     }

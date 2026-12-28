@@ -25,4 +25,4 @@ pub use expand::{expand, overlaps, Expansion, Occurrence, Overlap, Window};
 pub use moment::ZonedMoment;
 
 pub(crate) use expand::unaffected;
-pub(crate) use moment::placed;
+pub(crate) use moment::{covered, placed};

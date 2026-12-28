@@ -6,7 +6,7 @@ use super::{
     hold,
     properties::{self, written_bound, Expansion},
     store::{
-        Content, DavFailure, DavKind, DavProperty, DavResource, DavStore, MemberPage,
+        Content, ContentRead, DavFailure, DavKind, DavProperty, DavResource, DavStore, MemberPage,
         PropertyValue, SyncPage,
     },
     DavContext, DavMemory, PAGE_BYTES,
@@ -228,8 +228,7 @@ impl DavListing {
                 continue;
             }
             if !self.waiting.is_empty() {
-                hold(memory, PAGE_MEMORY)?;
-                self.load_texts().await?;
+                self.load_texts(memory).await?;
                 continue;
             }
             if let Source::Finished(token) = &self.source {
@@ -242,28 +241,45 @@ impl DavListing {
     }
 
     /// Lit le texte des objets suivants : une page, ou un seul s'il la dépasse.
-    async fn load_texts(&mut self) -> Result<(), DavFailure> {
-        let mut paths = Vec::new();
+    async fn load_texts(&mut self, memory: &mut dyn DavMemory) -> Result<(), DavFailure> {
         let mut total = 0_usize;
-        while let Some((_, length)) = self.waiting.front() {
+        let page = self.waiting.iter().take(PAGE_ITEMS);
+        let count = page.take_while(|(_, length)| {
             total = total.saturating_add(*length);
-            if !paths.is_empty() && (total > PAGE_BYTES || paths.len() == PAGE_ITEMS) {
-                break;
-            }
-            paths.extend(self.waiting.pop_front().map(|(path, _)| path));
-        }
-        let found = self.store.contents(&paths).await?;
-        if found.len() != paths.len() {
+            total <= PAGE_BYTES
+        });
+        let count = count.count().max(1);
+        let page = self.waiting.iter().take(count);
+        let paths: Vec<_> = page.map(|(path, _)| path.clone()).collect();
+        let longest = self.waiting.front().map_or(0, |(_, length)| *length);
+        let max = longest.clamp(PAGE_BYTES, DavResource::MAX_WEIGHT);
+        // Textes chiffrés et clairs ensemble
+        hold(memory, PAGE_MEMORY + 2 * max)?;
+        let found = self.store.contents(&paths, max).await?;
+        if found.is_empty() || found.len() > paths.len() {
             return Err(DavFailure::Store);
         }
-        for (path, content) in paths.into_iter().zip(found) {
+        for content in found {
+            let Some((path, _)) = self.waiting.pop_front() else {
+                return Err(DavFailure::Store);
+            };
             match content {
-                Some(Content { resource, bytes }) => {
+                ContentRead::Found(found) => {
+                    let Content { resource, bytes } = *found;
                     let text = String::from_utf8(bytes).map_err(|_| DavFailure::Store)?;
                     self.push_item(resource, Some(text));
                 }
                 // Supprimé depuis la lecture de son nom.
-                None => self.push_absent(path.to_string()),
+                ContentRead::Absent => self.push_absent(path.to_string()),
+                // Grandi depuis : relu avec sa vraie longueur.
+                ContentRead::TooLong(length) => {
+                    if (length <= max && self.items.is_empty()) || length > DavResource::MAX_WEIGHT
+                    {
+                        return Err(DavFailure::Store);
+                    }
+                    self.waiting.push_front((path, length));
+                    break;
+                }
             }
         }
         Ok(())

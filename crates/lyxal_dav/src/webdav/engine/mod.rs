@@ -208,13 +208,20 @@ impl DavEngine {
 
     async fn get(&self, path: &ResourcePath, headers: &DavHeaders) -> Result<DavReply, DavFailure> {
         let paths = std::slice::from_ref(path);
-        let found = self.store.contents(paths).await?.pop();
-        let Some(Content { resource, bytes }) = found.ok_or(DavFailure::Store)? else {
-            let found = self.read(path, &PropertyQuery::Named(Vec::new())).await?;
-            return Ok(match found {
-                Some(resource) => DavReply::not_allowed(&resource),
-                None => DavReply::status(404),
-            });
+        let found = self.store.contents(paths, DavResource::MAX_WEIGHT).await?;
+        let (resource, bytes) = match found.into_iter().next() {
+            Some(ContentRead::Found(found)) => {
+                let Content { resource, bytes } = *found;
+                (resource, bytes)
+            }
+            Some(ContentRead::Absent) => {
+                let found = self.read(path, &PropertyQuery::Named(Vec::new())).await?;
+                return Ok(match found {
+                    Some(resource) => DavReply::not_allowed(&resource),
+                    None => DavReply::status(404),
+                });
+            }
+            Some(ContentRead::TooLong(_)) | None => return Err(DavFailure::Store),
         };
         let DavKind::Object(object) = &resource.kind else {
             return Err(DavFailure::Store);

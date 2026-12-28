@@ -3,21 +3,21 @@
 //! Un objet répond-il au filtre (RFC 4791 §9.7) ? Écrit pour Lyxal.
 //!
 //! La période d'un composant porte sur toute la série : elle est touchée si une occurrence l'est,
-//! même si une autre exception porte le texte cherché. Un doute (budget épuisé) garde l'objet.
+//! même si une autre exception porte le texte cherché. Celle d'une alarme porte sur cette alarme, avec
+//! ses autres critères. Un doute (budget épuisé) garde l'objet.
 
 use super::query::{
     CalendarFilter, ComponentFilter, ParamFilter, ParamRule, PropertyFilter, PropertyRule,
     TextMatch, TimeRange,
 };
 use crate::{
-    civil::DAY,
     ical::{Calendar, Component, ComponentId, ComponentKind, Entry},
-    recur::{expand_alarms, overlaps, placed, Overlap},
+    recur::{covered, expand_alarms, overlaps, Overlap},
     text::{unescape_text, Head},
     tz::ZoneResolver,
     Budget, Limits,
 };
-use jiff::SignedDuration;
+use std::collections::BTreeSet;
 
 /// Travail d'une comparaison de textes, par octet lu.
 const BYTES_PER_UNIT: usize = 256;
@@ -60,12 +60,12 @@ impl<'c> Judge<'c, '_> {
         among: &[(ComponentId, &'c Component)],
     ) -> bool {
         let named = |one: &Component| one.kind().as_str().eq_ignore_ascii_case(&filter.name);
-        let found: Vec<_> = among.iter().filter(|(_, one)| named(one)).collect();
+        let mut found: Vec<_> = among.iter().filter(|(_, one)| named(one)).collect();
         let Some(rule) = &filter.rule else {
             return found.is_empty();
         };
-        if found.is_empty() || !rule.period.is_none_or(|period| self.meets(filter, &period)) {
-            return false;
+        if let Some(period) = rule.period.filter(|_| !found.is_empty()) {
+            self.keep_within(filter, &period, &mut found);
         }
         found.into_iter().any(|&(id, component)| {
             if !self.spend(0) {
@@ -80,13 +80,23 @@ impl<'c> Judge<'c, '_> {
         })
     }
 
-    fn meets(&mut self, filter: &ComponentFilter, period: &TimeRange) -> bool {
+    /// Retire les composants que la période ne touche pas.
+    fn keep_within(
+        &mut self,
+        filter: &ComponentFilter,
+        period: &TimeRange,
+        found: &mut Vec<&(ComponentId, &'c Component)>,
+    ) {
         let window = period.window();
         if ComponentKind::parse(&filter.name) == ComponentKind::VAlarm {
-            let found = expand_alarms(self.calendar, &window, self.zones, self.budget);
-            return !found.alarms.is_empty() || !found.complete;
+            let ringing = expand_alarms(self.calendar, &window, self.zones, self.budget);
+            if ringing.complete {
+                let rings: BTreeSet<_> = ringing.alarms.iter().map(|one| one.component).collect();
+                found.retain(|(id, _)| rings.contains(id));
+            }
+        } else if overlaps(self.calendar, &window, self.zones, self.budget) == Overlap::No {
+            found.clear();
         }
-        overlaps(self.calendar, &window, self.zones, self.budget) != Overlap::No
     }
 
     fn property(&mut self, filter: &PropertyFilter, component: &'c Component) -> bool {
@@ -112,12 +122,10 @@ impl<'c> Judge<'c, '_> {
 
     /// Une des dates de la propriété est dans la période ; un jour entier, dès qu'il la touche.
     fn dated(&mut self, period: &TimeRange, entry: &'c Entry) -> bool {
-        let dates = placed(self.calendar, entry, self.zones, self.budget);
-        dates.iter().any(|date| {
-            let start = date.timestamp;
-            let length = SignedDuration::from_secs(if date.date_only { DAY - 1 } else { 0 });
-            let last = start.saturating_add(length).unwrap_or(start);
-            period.start.is_none_or(|from| last >= from) && period.end.is_none_or(|to| start < to)
+        let dates = covered(self.calendar, entry, self.zones, self.budget);
+        dates.iter().any(|&(start, end)| {
+            let reaches = |from| end.map_or(start >= from, |end| end > from);
+            period.start.is_none_or(reaches) && period.end.is_none_or(|to| start < to)
         })
     }
 
