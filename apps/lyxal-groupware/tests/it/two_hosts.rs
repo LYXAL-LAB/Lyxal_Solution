@@ -31,9 +31,10 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 /// Modules déclarés par le nœud de `lyxal-groupware` (ordre alphabétique de `runtime_node`).
-const GROUPWARE_MODULES: [&str; 10] = [
+const GROUPWARE_MODULES: [&str; 11] = [
     "lyxal_auth",
     "lyxal_calendar",
+    "lyxal_contacts",
     "lyxal_core",
     "lyxal_error",
     "lyxal_event",
@@ -301,7 +302,7 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
     assert!(plan.actions.is_empty(), "{:?}", plan.actions);
     assert_eq!(
         plan.foreign_modules,
-        ["lyxal_calendar", "lyxal_mail"].map(|module| ForeignModule {
+        ["lyxal_calendar", "lyxal_contacts", "lyxal_mail"].map(|module| ForeignModule {
             module_id: ModuleId::new(module),
             hosts: vec!["lyxal_groupware".to_string()],
         })

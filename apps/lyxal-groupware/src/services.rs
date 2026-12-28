@@ -15,11 +15,16 @@ use crate::calendar::{
     CALENDAR_MAINTENANCE_TASK,
 };
 use crate::config::{GroupwareConfig, ENV_PREFIX};
+use crate::contacts::{
+    self, ContactsMaintenanceHandler, CONTACTS_MAINTENANCE_EVERY, CONTACTS_MAINTENANCE_SCHEDULE,
+    CONTACTS_MAINTENANCE_TASK,
+};
 use crate::dav::DavService;
 use crate::error::GroupwareError;
 use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
 use lyxal_calendar::{CalendarMaintenance, CalendarStore};
+use lyxal_contacts::{ContactsMaintenance, ContactsStore};
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_mail::auth::EmbeddedSuffixList;
@@ -538,8 +543,16 @@ pub fn register_services(
         _ => None,
     };
     let bodies = lyxal_calendar::sealed_texts(&file_keys);
-    let dav = dav.unwrap_or_else(|| vec![calendar::service(database, &bodies)]);
+    let cards = lyxal_contacts::sealed_texts(&file_keys);
+    let dav = dav.unwrap_or_else(|| {
+        vec![
+            calendar::service(database, &bodies),
+            contacts::service(database, &cards),
+        ]
+    });
     let calendar_store = CalendarStore::new(database.clone());
+    let contacts_store = ContactsStore::new(database.clone());
+    let contacts_maintenance = ContactsMaintenance::new(contacts_store, cards, MAINTENANCE_BATCH);
     let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);
     let spam_trainer = spam.as_ref().and_then(|engine| engine.trainer().cloned());
     let mail = MailHost {
@@ -597,6 +610,9 @@ pub fn register_services(
         .map_err(|error| install_error(error.code()))?;
     handlers
         .register(Arc::new(CalendarMaintenanceHandler(calendar_maintenance)))
+        .map_err(|error| install_error(error.code()))?;
+    handlers
+        .register(Arc::new(ContactsMaintenanceHandler(contacts_maintenance)))
         .map_err(|error| install_error(error.code()))?;
     // Publication DNS des domaines par lyxal_infra ([dns.publish]) : sans elle, les clés DKIM
     // sont activées quand le résolveur du nœud montre l'enregistrement publié à la main
@@ -739,6 +755,15 @@ pub async fn complete_services(
         calendar_spec,
     );
     calendar.overlap = Some(Overlap::Skip);
+    let mut contacts_spec = ScheduleSpec::new("UTC");
+    contacts_spec.every = vec![CONTACTS_MAINTENANCE_EVERY.into()];
+    contacts_spec.jitter = Some(JITTER.into());
+    let mut contacts = ScheduleCreateParams::new(
+        CONTACTS_MAINTENANCE_SCHEDULE,
+        CONTACTS_MAINTENANCE_TASK,
+        contacts_spec,
+    );
+    contacts.overlap = Some(Overlap::Skip);
     for (task, params) in [
         (MAIL_MAINTENANCE_TASK, params),
         (MAIL_DKIM_TASK, dkim),
@@ -746,6 +771,7 @@ pub async fn complete_services(
         (MAIL_REPORT_SEND_TASK, report_send),
         (MAIL_SPAM_RETRAIN_TASK, spam_retrain),
         (CALENDAR_MAINTENANCE_TASK, calendar),
+        (CONTACTS_MAINTENANCE_TASK, contacts),
     ] {
         match client.schedule(params).await {
             Ok(_) => tracing::info!(task, "tâche de fond planifiée"),

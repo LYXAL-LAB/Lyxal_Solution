@@ -68,6 +68,7 @@ async fn host_starts_serves_health_and_drains_on_shutdown() {
         "lyxal_infra",
         "lyxal_mail",
         "lyxal_calendar",
+        "lyxal_contacts",
     ] {
         assert_eq!(
             runtime.module_state(&ModuleId::new(module)),

@@ -525,7 +525,11 @@ fn denied<T>(path: &ResourcePath, privilege: Privilege) -> Written<T> {
 fn is_card(content_type: Option<&str>) -> bool {
     content_type.is_none_or(|kind| {
         let kind = kind.split(';').next().unwrap_or_default();
-        kind.trim().eq_ignore_ascii_case(CONTENT_TYPE)
+        // Les deux derniers : noms d'avant la RFC 6350
+        let known = [CONTENT_TYPE, "text/x-vcard", "text/directory"];
+        known
+            .iter()
+            .any(|one| kind.trim().eq_ignore_ascii_case(one))
     })
 }
 

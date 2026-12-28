@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Essais sur une base embarquée, avec la vraie chaîne de chiffrement.
+
+mod dav;
+mod maintenance;
+mod support;
