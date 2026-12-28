@@ -114,6 +114,7 @@ pub fn ask(
     let call = match method.read(&headers, body.as_bytes().to_vec(), &limits) {
         Ok(call) => call,
         Err(DavRequestError::MediaType) => return Ok(Err(415)),
+        Err(DavRequestError::Condition(_)) => return Ok(Err(403)),
         Err(_) => return Ok(Err(400)),
     };
     let Ok(address) = ResourcePath::parse(address) else {

@@ -4,15 +4,15 @@
 
 use crate::{
     webdav::{
-        parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavHeaders, DavLimits,
-        DavRequestError, PropertyChange, PropertyQuery, Report,
+        parse_mkcalendar, parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavHeaders,
+        DavLimits, DavRequestError, PropertyChange, PropertyQuery, Report,
     },
     xml::XmlValue,
 };
 
 /// Méthodes servies, pour l'en-tête `Allow` d'une réponse à `OPTIONS`.
 pub const METHODS: &str = "OPTIONS, GET, HEAD, PUT, DELETE, PROPFIND, PROPPATCH, REPORT, MKCOL, \
-                           COPY, MOVE";
+                           MKCALENDAR, COPY, MOVE";
 
 /// Méthode, connue avant de lire le corps.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +33,8 @@ pub enum DavMethod {
     Delete,
     /// `MKCOL`.
     Mkcol,
+    /// `MKCALENDAR` (RFC 4791 §5.3.1).
+    Mkcalendar,
     /// `COPY`.
     Copy,
     /// `MOVE`.
@@ -62,6 +64,8 @@ pub enum DavCall {
     Delete,
     /// `MKCOL`, et les propriétés demandées ; `None` sans corps.
     Mkcol(Option<Vec<XmlValue>>),
+    /// `MKCALENDAR`, et les propriétés demandées.
+    Mkcalendar(Vec<XmlValue>),
     /// `COPY`.
     Copy,
     /// `MOVE`.
@@ -84,6 +88,7 @@ impl DavMethod {
             "PUT" => Self::Put,
             "DELETE" => Self::Delete,
             "MKCOL" => Self::Mkcol,
+            "MKCALENDAR" => Self::Mkcalendar,
             "COPY" => Self::Copy,
             "MOVE" => Self::Move,
             "ACL" => Self::Acl,
@@ -101,7 +106,7 @@ impl DavMethod {
     pub fn has_document(self) -> bool {
         matches!(
             self,
-            Self::Propfind | Self::Proppatch | Self::Report | Self::Mkcol
+            Self::Propfind | Self::Proppatch | Self::Report | Self::Mkcol | Self::Mkcalendar
         )
     }
 
@@ -124,6 +129,7 @@ impl DavMethod {
             Self::Mkcol if !headers.content_type.as_deref().is_some_and(is_xml) => {
                 return Err(DavRequestError::MediaType)
             }
+            Self::Mkcalendar => DavCall::Mkcalendar(parse_mkcalendar(&body, limits)?),
             Self::Mkcol => DavCall::Mkcol(Some(parse_mkcol(&body, limits)?)),
             Self::Copy => DavCall::Copy,
             Self::Move => DavCall::Move,

@@ -6,6 +6,7 @@
 //! Corps de `REPORT`.
 
 use super::{
+    calendar::CalendarQuery,
     error::{DavHeader, DavLimit, DavRequestError},
     grammar::{Body, DavLimits, RequestedProperty},
     headers::Depth,
@@ -22,6 +23,8 @@ type Result<T> = std::result::Result<T, DavRequestError>;
 pub enum Report {
     /// `sync-collection` (RFC 6578).
     SyncCollection(SyncCollection),
+    /// `calendar-query` (RFC 4791 §7.8).
+    CalendarQuery(CalendarQuery),
     /// `calendar-multiget` (RFC 4791 §7.9).
     CalendarMultiget(Multiget),
     /// `addressbook-multiget` (RFC 6352 §8.7).
@@ -157,6 +160,9 @@ pub fn parse_report(body: &[u8], limits: &DavLimits) -> Result<Report> {
     let (mut body, root) = Body::open(body, limits)?;
     let report = match (root.name.namespace(), root.name.local()) {
         (XmlNamespace::Dav, "sync-collection") => Report::SyncCollection(sync(&mut body)?),
+        (XmlNamespace::CalDav, "calendar-query") => {
+            Report::CalendarQuery(CalendarQuery::read(&mut body)?)
+        }
         (XmlNamespace::CalDav, "calendar-multiget") => {
             Report::CalendarMultiget(multiget(&mut body)?)
         }

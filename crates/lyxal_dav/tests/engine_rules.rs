@@ -457,7 +457,8 @@ fn a_person_reads_what_the_engine_computes() {
         propname,
     )
     .body;
-    assert!(object.contains("<d:getetag/>") && object.contains("<cal:calendar-data/>"));
+    // Le texte n'est pas une propriété (RFC 4791 §9.6)
+    assert!(object.contains("<d:getetag/>") && !object.contains("calendar-data"));
 }
 
 #[test]

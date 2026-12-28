@@ -8,8 +8,8 @@
 use lyxal_dav::{
     webdav::{
         parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavHeader, DavLimit, DavLimits,
-        DavRequestError, Depth, PropertyChange, PropertyQuery, Report, RequestedProperty,
-        SyncLevel,
+        DavRequestError, Depth, PropertyChange, PropertyDetail, PropertyQuery, Report,
+        RequestedProperty, SyncLevel,
     },
     xml::{XmlErrorKind, XmlName, XmlNamespace},
 };
@@ -114,7 +114,7 @@ fn illegal_combinations_are_refused() {
 #[test]
 fn the_detail_of_a_calendar_or_a_card_is_kept() {
     let query = propfind(
-        "<D:prop><C:calendar-data><C:expand start=\"20260101T000000Z\"/></C:calendar-data>\
+        "<D:prop><C:calendar-data><C:expand start=\"20260101T000000Z\" end=\"20260201T000000Z\"/></C:calendar-data>\
          <V:address-data version=\"4.0\"/></D:prop>",
     );
     let Ok(PropertyQuery::Named(properties)) = query else {
@@ -124,8 +124,10 @@ fn the_detail_of_a_calendar_or_a_card_is_kept() {
         .iter()
         .map(|property| property.detail.as_ref().unwrap())
         .collect();
-    assert_eq!(details[0].children.len(), 1);
-    let version = details[1].start.attribute(&XmlNamespace::None, "version");
+    let [PropertyDetail::Calendar(_), PropertyDetail::Address(card)] = details[..] else {
+        panic!("{details:?}")
+    };
+    let version = card.start.attribute(&XmlNamespace::None, "version");
     assert_eq!(version, Some("4.0"));
 }
 

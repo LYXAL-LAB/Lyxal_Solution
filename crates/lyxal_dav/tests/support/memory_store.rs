@@ -7,8 +7,8 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     webdav::{
-        Collection, Content, DavCondition, DavFailure, DavKind, DavProperty, DavResource,
-        DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
+        CalendarScope, Collection, Content, DavCondition, DavFailure, DavKind, DavProperty,
+        DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
         PrincipalSearch, Privilege, PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue,
         Relocation, RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage,
         WriteRefusal,
@@ -183,7 +183,10 @@ impl State {
             }),
             NodeKind::Calendar { id } => DavKind::Collection(Collection {
                 types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
-                reports: vec![XmlName::new(XmlNamespace::CalDav, "calendar-multiget")],
+                reports: ["calendar-multiget", "calendar-query"]
+                    .map(|name| XmlName::new(XmlNamespace::CalDav, name))
+                    .to_vec(),
+                zone: None,
                 sync_token: Some(self.sync_token(key, *id)),
                 leaf: true,
             }),
@@ -205,16 +208,7 @@ impl State {
                 value: PropertyValue::Addresses(all.clone()),
             });
         }
-        if let NodeKind::Object { content } = &node.kind {
-            properties.push(DavProperty {
-                name: XmlName::new(XmlNamespace::CalDav, "calendar-data"),
-                value: PropertyValue::Text(String::from_utf8_lossy(content).into_owned()),
-            });
-        }
-        properties.retain(|property| {
-            let data = property.name.is(&XmlNamespace::CalDav, "calendar-data");
-            query.wants(&property.name, !data)
-        });
+        properties.retain(|property| query.wants(&property.name, true));
         let second = i64::try_from(1_700_000_000 + node.changed).unwrap();
         let date = Timestamp::from_second(second).unwrap();
         Some(DavResource {
@@ -401,19 +395,58 @@ impl DavStore for MemoryStore {
         Ok(found)
     }
 
-    async fn content(&self, path: &ResourcePath) -> Result<Option<Content>, DavFailure> {
+    async fn contents(&self, paths: &[ResourcePath]) -> Result<Vec<Option<Content>>, DavFailure> {
         let state = self.lock();
-        let resource = state.describe(&key(path), &PropertyQuery::Named(Vec::new()));
-        let node = state.visible(&key(path));
-        Ok(resource
-            .zip(node)
-            .and_then(|(resource, node)| match &node.kind {
+        let content = |path: &ResourcePath| {
+            let resource = state.describe(&key(path), &PropertyQuery::Named(Vec::new()))?;
+            match &state.visible(&key(path))?.kind {
                 NodeKind::Object { content } => Some(Content {
                     resource,
                     bytes: content.clone(),
                 }),
                 _ => None,
-            }))
+            }
+        };
+        Ok(paths.iter().map(content).collect())
+    }
+
+    /// La sorte seulement : le magasin peut ignorer la période.
+    async fn candidates(
+        &self,
+        collection: &ResourcePath,
+        scope: &CalendarScope,
+        after: Option<&str>,
+        query: &PropertyQuery,
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure> {
+        let mut after = after.map(str::to_string);
+        loop {
+            let page = self.members(collection, after.as_deref(), query, max_bytes);
+            let mut page = page.await?;
+            let last = page
+                .members
+                .last()
+                .and_then(|one| one.path.segments().last());
+            after = last.map(str::to_string);
+            let state = self.lock();
+            page.members.retain(|member| {
+                let kind = state.visible(&key(&member.path)).map(|node| &node.kind);
+                let Some(NodeKind::Object { content }) = kind else {
+                    return false;
+                };
+                let text = String::from_utf8_lossy(content);
+                let wanted = scope.component.as_ref();
+                wanted.is_none_or(|kind| text.contains(&format!("BEGIN:{kind}")))
+            });
+            if !page.members.is_empty() || !page.more {
+                return Ok(page);
+            }
+        }
+    }
+
+    async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure> {
+        work();
+        Ok(())
     }
 
     async fn members(

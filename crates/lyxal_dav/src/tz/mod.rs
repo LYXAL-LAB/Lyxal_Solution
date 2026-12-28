@@ -14,6 +14,6 @@ mod zone;
 
 pub use custom::CustomZone;
 pub(crate) use resolve::offset_differs;
-pub use resolve::{ZoneMatch, ZoneOrigin, ZoneResolver};
+pub use resolve::{calendar_zone, ZoneMatch, ZoneOrigin, ZoneResolver};
 pub use write::time_zone_component;
 pub use zone::Zone;

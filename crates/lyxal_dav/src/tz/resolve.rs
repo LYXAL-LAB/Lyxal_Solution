@@ -7,8 +7,8 @@
 
 use super::{custom, names, CustomZone, Zone};
 use crate::{
-    ical::{Calendar, Component, ComponentId, ComponentKind, Property, Value},
-    Budget, DiagnosticKind,
+    ical::{parse_calendar, Calendar, Component, ComponentId, ComponentKind, Property, Value},
+    Budget, DiagnosticKind, Limits,
 };
 use jiff::tz::Offset;
 use std::{collections::HashMap, fmt};
@@ -55,6 +55,18 @@ pub enum ZoneOrigin {
     Offset,
     /// Fuseau par défaut de l'agenda : le nom est inconnu.
     Default,
+}
+
+/// Fuseau du premier `VTIMEZONE` de ce texte : celui qu'un logiciel donne à un agenda ou à une
+/// recherche. `None` si le texte est illisible ou n'en définit aucun qui se comprenne.
+pub fn calendar_zone(text: &str) -> Option<Zone> {
+    let calendar = parse_calendar(text.trim().as_bytes(), &Limits::default()).ok()?;
+    let calendar = calendar.value;
+    let mut all = calendar.top_level();
+    let name = all.find_map(|(_, component)| component.text(&Property::Tzid))?;
+    let zones = ZoneResolver::for_calendar(&calendar, &Zone::Floating);
+    let found = zones.resolve(name, &mut Budget::default());
+    (found.origin != ZoneOrigin::Default).then_some(found.zone)
 }
 
 impl<'c> ZoneResolver<'c> {

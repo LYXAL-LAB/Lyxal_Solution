@@ -17,7 +17,7 @@ use crate::{
     },
     xml::{XmlNamespace, XmlWriter},
 };
-use std::{fmt, future::Future, pin::Pin};
+use std::{fmt, future::Future, pin::Pin, sync::Arc};
 
 /// Personnes trouvées au plus ; au-delà, la recherche est refusée.
 const MAX_MATCHES: usize = 100;
@@ -37,6 +37,7 @@ impl DavEngine {
         let alone = matches!(headers.depth, None | Some(Depth::Zero));
         let supported = match &report {
             Report::SyncCollection(_) => target.supports(&XmlNamespace::Dav, "sync-collection"),
+            Report::CalendarQuery(_) => target.supports(&XmlNamespace::CalDav, "calendar-query"),
             Report::CalendarMultiget(_) => {
                 target.supports(&XmlNamespace::CalDav, "calendar-multiget")
             }
@@ -61,7 +62,19 @@ impl DavEngine {
                     addresses,
                 } = multiget;
                 let source = Source::Addresses(addresses.into());
-                self.listing(headers, properties, None, source)
+                self.zoned_listing(headers, properties, None, source, target.zone())
+            }
+            // `Depth` ne compte pas : `0` ne chercherait que dans l'agenda lui-même, et des
+            // logiciels l'envoient (sabre/dav, `Plugin::calendarQueryReport`).
+            Report::CalendarQuery(search) => {
+                let zone = search.zone.or_else(|| target.zone());
+                let source = Source::Candidates {
+                    collection: target.path,
+                    scope: search.filter.scope(),
+                    filter: Arc::new(search.filter),
+                    after: None,
+                };
+                self.zoned_listing(headers, search.properties, None, source, zone)
             }
             // La norme les définit pour `Depth: 0` (RFC 3744 §9.3 à §9.5) ; `expand-property` n'est
             // offert que là.
@@ -114,7 +127,8 @@ impl DavEngine {
         if page.changes.is_empty() && page.more {
             return Err(DavFailure::Store);
         }
-        let mut reply = self.listing(headers, query, None, Source::Finished(None))?;
+        let nothing = Source::Finished(None);
+        let mut reply = self.zoned_listing(headers, query, None, nothing, target.zone())?;
         if let DavBody::Listing(listing) = &mut reply.body {
             listing.push_changes(target.path, page, left)?;
         }

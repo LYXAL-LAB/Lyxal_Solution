@@ -18,9 +18,9 @@ use support::{
     memory_store::{MemoryStore, Node, NodeKind},
 };
 
-const METHODS: [&str; 13] = [
+const METHODS: [&str; 14] = [
     "PROPFIND", "PROPPATCH", "REPORT", "GET", "HEAD", "PUT", "DELETE", "MKCOL", "COPY", "MOVE",
-    "ACL", "LOCK", "OPTIONS",
+    "ACL", "LOCK", "OPTIONS", "MKCALENDAR",
 ];
 const PATHS: [&str; 9] = [
     "/",
@@ -34,11 +34,15 @@ const PATHS: [&str; 9] = [
     "/dav/alpha/cache/tresor.ics",
 ];
 
+const EVENT: &str = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:u\r\nDTSTART:20270105T090000Z\r\n\
+                     RRULE:FREQ=DAILY\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:a@b.c\r\nBEGIN:VALARM\r\n\
+                     TRIGGER:-PT5M\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
 fuzz_target!(|data: &[u8]| {
     let store = MemoryStore::paged(usize::from(data.first().copied().unwrap_or(1) % 4));
     store.add(ME, Node::new(NodeKind::Principal).named("Jean"));
     store.add("/dav/alpha/cal/", Node::new(NodeKind::Calendar { id: 1 }));
-    store.add_object("/dav/alpha/cal/a.ics", "un\n");
+    store.add_object("/dav/alpha/cal/a.ics", EVENT);
     let mut hidden = Node::new(NodeKind::Calendar { id: 2 }).named("SECRET");
     hidden.hidden = true;
     store.add("/dav/alpha/cache/", hidden);

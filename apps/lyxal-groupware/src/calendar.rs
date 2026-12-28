@@ -27,8 +27,7 @@ pub(crate) fn service(database: &SurrealPool, bodies: &CalendarBodies) -> DavSer
     DavService {
         segment: "calendars",
         permission: "calendar.access",
-        // `calendar-access` engage à répondre à calendar-query : annoncé avec elle (sous-lot 16c)
-        capabilities: &[],
+        capabilities: &["calendar-access"],
         home: XmlName::new(XmlNamespace::CalDav, "calendar-home-set"),
         store: Arc::new(move |user, owner| {
             let person = CalendarPerson {

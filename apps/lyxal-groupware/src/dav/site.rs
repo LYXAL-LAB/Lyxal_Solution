@@ -10,9 +10,9 @@ use super::{DavOwner, DavService};
 use crate::login::UserSession;
 use async_trait::async_trait;
 use lyxal_dav::webdav::{
-    Collection, Content, DavFailure, DavKind, DavProperty, DavResource, DavStore, ExpectedState,
-    MemberPage, NewCollection, PrincipalSearch, Privilege, PropertyChange, PropertyQuery,
-    PropertyValue, Relocation, ResourcePath, Rights, Stored, SyncPage, WriteRefusal,
+    CalendarScope, Collection, Content, DavFailure, DavKind, DavProperty, DavResource, DavStore,
+    ExpectedState, MemberPage, NewCollection, PrincipalSearch, Privilege, PropertyChange,
+    PropertyQuery, PropertyValue, Relocation, ResourcePath, Rights, Stored, SyncPage, WriteRefusal,
 };
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use std::sync::Arc;
@@ -226,11 +226,50 @@ impl DavStore for Site {
             .await
     }
 
-    async fn content(&self, path: &ResourcePath) -> Result<Option<Content>, DavFailure> {
-        match self.service(path).await? {
-            Some(store) => store.content(path).await,
-            None => Ok(None),
+    async fn contents(&self, paths: &[ResourcePath]) -> Result<Vec<Option<Content>>, DavFailure> {
+        let mut found = Vec::with_capacity(paths.len());
+        while let Some(path) = paths.get(found.len()) {
+            let Place::Service(first, owner) = self.place(path) else {
+                found.push(None);
+                continue;
+            };
+            let rest = paths.get(found.len()..).unwrap_or_default();
+            let same = rest.iter().take_while(
+                |path| matches!(self.place(path), Place::Service(other, _) if std::ptr::eq(first, other)),
+            );
+            let own = rest.get(..same.count()).unwrap_or_default();
+            let read = self.open(first, owner).await?.contents(own).await?;
+            if read.len() != own.len() {
+                return Err(DavFailure::Store);
+            }
+            found.extend(read);
         }
+        Ok(found)
+    }
+
+    async fn candidates(
+        &self,
+        collection: &ResourcePath,
+        scope: &CalendarScope,
+        after: Option<&str>,
+        query: &PropertyQuery,
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure> {
+        match self.service(collection).await? {
+            Some(store) => {
+                let page = store.candidates(collection, scope, after, query, max_bytes);
+                page.await
+            }
+            None => Ok(MemberPage {
+                members: Vec::new(),
+                more: false,
+            }),
+        }
+    }
+
+    async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure> {
+        let done = tokio::task::spawn_blocking(work).await;
+        done.map_err(|_| DavFailure::Store)
     }
 
     async fn members(

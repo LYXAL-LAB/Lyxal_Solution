@@ -77,6 +77,19 @@ impl From<&ZonedMoment> for Moment {
     }
 }
 
+/// Dates que porte une propriété, placées dans le temps ; une valeur qui n'en est pas une manque.
+pub(crate) fn placed(
+    calendar: &Calendar,
+    entry: &Entry,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Vec<ZonedMoment> {
+    let mut context = Context::new(calendar, zones, budget);
+    let values = entry.values().iter();
+    let dates = values.filter_map(|value| context.moment(entry, value));
+    dates.map(|date| date.shown()).collect()
+}
+
 /// Durée d'une occurrence, en secondes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Length {

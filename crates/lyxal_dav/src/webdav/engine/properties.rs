@@ -206,6 +206,10 @@ fn write_property(
             PropertyValue::Text(text) => statuses.found(name, |xml| xml.text(text)),
             PropertyValue::Addresses(all) => statuses.found(name, |xml| write_addresses(xml, all)),
             PropertyValue::Element(value) => statuses.stored(value),
+            PropertyValue::Refused(status, condition) => {
+                statuses.refused(name.clone(), *status, Some(condition.clone()));
+                Ok(())
+            }
         },
         None => {
             statuses.refused(name.clone(), DavStatus::NotFound, None);

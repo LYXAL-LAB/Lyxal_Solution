@@ -21,6 +21,7 @@ pub use listing::DavListing;
 pub use store::*;
 
 use super::{DavCondition, DavHeaders, Depth, PropertyQuery, ResourcePath, ReturnPreference};
+use crate::tz::Zone;
 use conditions::Check;
 use listing::Source;
 use std::sync::Arc;
@@ -149,6 +150,9 @@ impl DavEngine {
         match call {
             DavCall::Put(content) => self.put(path, headers, &content).await,
             DavCall::Mkcol(properties) => self.create(path, headers, properties).await,
+            DavCall::Mkcalendar(properties) => {
+                self.create_calendar(path, headers, properties).await
+            }
             DavCall::Delete => self.delete(path, headers).await,
             DavCall::Copy => self.relocate(path, headers, true).await,
             DavCall::Move => self.relocate(path, headers, false).await,
@@ -203,7 +207,9 @@ impl DavEngine {
     }
 
     async fn get(&self, path: &ResourcePath, headers: &DavHeaders) -> Result<DavReply, DavFailure> {
-        let Some(Content { resource, bytes }) = self.store.content(path).await? else {
+        let paths = std::slice::from_ref(path);
+        let found = self.store.contents(paths).await?.pop();
+        let Some(Content { resource, bytes }) = found.ok_or(DavFailure::Store)? else {
             let found = self.read(path, &PropertyQuery::Named(Vec::new())).await?;
             return Ok(match found {
                 Some(resource) => DavReply::not_allowed(&resource),
@@ -244,8 +250,9 @@ impl DavEngine {
             Source::Finished(None)
         };
         let without_root = listing && headers.prefer.depth_noroot;
+        let zone = target.zone();
         let first = (!without_root).then_some(target);
-        let reply = self.listing(headers, query, first, source)?;
+        let reply = self.zoned_listing(headers, query, first, source, zone)?;
         Ok(if without_root {
             reply.with("preference-applied", "depth-noroot")
         } else {
@@ -261,6 +268,18 @@ impl DavEngine {
         first: impl IntoIterator<Item = DavResource>,
         source: Source,
     ) -> Result<DavReply, DavFailure> {
+        self.zoned_listing(headers, query, first, source, None)
+    }
+
+    /// La même ; `zone` : fuseau des heures flottantes, si la réponse contient des textes d'agenda.
+    fn zoned_listing(
+        &self,
+        headers: &DavHeaders,
+        query: PropertyQuery,
+        first: impl IntoIterator<Item = DavResource>,
+        source: Source,
+        zone: Option<Zone>,
+    ) -> Result<DavReply, DavFailure> {
         let minimal = headers.prefer.returns == Some(ReturnPreference::Minimal);
         let listing = DavListing::new(
             self.store.clone(),
@@ -269,6 +288,7 @@ impl DavEngine {
             minimal,
             first.into_iter().collect(),
             source,
+            zone,
         )?;
         let reply = DavReply {
             body: DavBody::Listing(Box::new(listing)),

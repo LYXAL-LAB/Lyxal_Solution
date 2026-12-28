@@ -3,8 +3,10 @@
 //! Ce que le moteur demande à un magasin.
 
 use crate::{
+    tz::Zone,
     webdav::{
-        DavCondition, DavStatus, ETag, PrincipalSearch, PropertyChange, PropertyQuery, ResourcePath,
+        CalendarScope, DavCondition, DavStatus, ETag, PrincipalSearch, PropertyChange,
+        PropertyQuery, ResourcePath,
     },
     xml::{XmlName, XmlNode, XmlValue},
 };
@@ -58,8 +60,25 @@ pub trait DavStore: Send + Sync {
         max_bytes: usize,
     ) -> Result<Vec<Option<DavResource>>, DavFailure>;
 
-    /// Objet et son texte, lus ensemble ; `None` si l'adresse n'en porte pas.
-    async fn content(&self, path: &ResourcePath) -> Result<Option<Content>, DavFailure>;
+    /// Objets et leur texte, chacun lu avec le sien, tous et dans l'ordre ; `None` pour une adresse
+    /// qui n'en porte pas. Le moteur n'en demande qu'autant qu'une page en contient, d'après leur
+    /// longueur ([`Object::length`]).
+    async fn contents(&self, paths: &[ResourcePath]) -> Result<Vec<Option<Content>>, DavFailure>;
+
+    /// Objets d'un agenda qui peuvent répondre à une recherche, rendus comme par
+    /// [`DavStore::members`]. La sorte de `scope` est exacte ; sa période peut l'être moins : le
+    /// moteur juge les occurrences sur le texte.
+    async fn candidates(
+        &self,
+        collection: &ResourcePath,
+        scope: &CalendarScope,
+        after: Option<&str>,
+        query: &PropertyQuery,
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure>;
+
+    /// Exécute `work`, un calcul de quelques millisecondes ou plus, hors de la boucle asynchrone.
+    async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure>;
 
     /// Membres directs que la personne voit, triés par leur dernier segment, après `after`.
     async fn members(
@@ -181,6 +200,8 @@ pub struct Collection {
     /// Jeton de son état, sans préfixe ; `None` si elle ne se synchronise pas. Il contient de quoi
     /// reconnaître sa collection.
     pub sync_token: Option<String>,
+    /// Fuseau des heures flottantes d'un agenda ; `None` : UTC.
+    pub zone: Option<Zone>,
     /// Ne contient aucune collection : `Depth: infinity` y vaut `1`.
     pub leaf: bool,
 }
@@ -254,6 +275,8 @@ pub enum PropertyValue {
     Addresses(Vec<String>),
     /// Élément entier, tel qu'il a été reçu ou construit ; son nom est celui de la propriété.
     Element(XmlValue),
+    /// Elle existe, mais ne peut pas être rendue.
+    Refused(DavStatus, DavCondition),
 }
 
 impl DavResource {
@@ -266,6 +289,13 @@ impl DavResource {
         let properties = self.properties.iter().map(DavProperty::weight);
         let own = size_of::<Self>() + path(&self.path) + self.owner.as_ref().map_or(0, path);
         properties.fold(own, usize::saturating_add)
+    }
+
+    pub(super) fn zone(&self) -> Option<Zone> {
+        match &self.kind {
+            DavKind::Collection(collection) => collection.zone.clone(),
+            _ => None,
+        }
     }
 
     /// Jeton d'une collection synchronisée.
@@ -283,6 +313,7 @@ impl DavProperty {
             PropertyValue::Text(text) => text.len(),
             PropertyValue::Addresses(all) => all.iter().map(|one| one.len() + 24).sum(),
             PropertyValue::Element(value) => element_weight(value),
+            PropertyValue::Refused(..) => 0,
         };
         size_of::<Self>() + value
     }
@@ -299,6 +330,7 @@ fn element_weight(value: &XmlValue) -> usize {
 }
 
 /// Page de membres.
+#[derive(Default)]
 pub struct MemberPage {
     /// Membres ; un au moins si `more`.
     pub members: Vec<DavResource>,
