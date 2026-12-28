@@ -28,9 +28,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_key_reseal_list($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $tenant = $p.tenant;
     LET $key_id = $p.key_id;
-    LET $after = $p.after;
+    LET $last = $p.after;
     LET $accounts = (SELECT id, search_key.sealed AS sealed FROM mail_account
-        WHERE tenant = $tenant AND search_key.key_id = $key_id AND ($after IS NONE OR id > $after) ORDER BY id LIMIT $p.limit);
+        WHERE tenant = $tenant AND search_key.key_id = $key_id AND ($last IS NONE OR id > $last) ORDER BY id LIMIT $p.limit);
     LET $model = (SELECT key FROM ONLY fn::mail_spam_model_key($tenant));
     RETURN fn::result_ok({
         accounts: $accounts,

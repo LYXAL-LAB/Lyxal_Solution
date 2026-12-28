@@ -11,7 +11,7 @@ use lyxal_secrets::{RotatorRegistry, SealedFileKey, SecretsMaintenance, SecretsS
 use lyxal_storage::StorageCleanup;
 use lyxal_surreal::RecordId;
 
-use crate::support::{bench, master, Bench};
+use crate::support::{bench, Bench};
 
 async fn state(bench: &Bench, key_id: &str) -> String {
     bench
@@ -59,7 +59,7 @@ async fn a_files_key_rotation_reseals_the_mail_keys_before_the_old_key_is_destro
         .await;
     let rotated = SecretsMaintenance::new(
         SecretsStore::new(bench.client.clone()),
-        Some(master()),
+        Some(bench.master.clone()),
         RotatorRegistry::new(),
         10,
     )

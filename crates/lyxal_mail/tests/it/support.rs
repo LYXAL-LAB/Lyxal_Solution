@@ -179,6 +179,8 @@ pub struct Bench {
     pub storage: StorageService,
     /// Clés « fichiers » du coffre-fort (mesures).
     pub file_keys: FileKeys,
+    /// Trousseau maître du coffre-fort (rotation).
+    pub master: MasterKeys,
     pub ingest: MailIngest,
     pub content: MailContent,
     pub maintenance: MailMaintenance,
@@ -250,6 +252,7 @@ pub async fn bench_with(database: SurrealPool) -> Bench {
         maintenance: MailMaintenance::new(system.clone(), 100).with_file_keys(file_keys.clone()),
         storage,
         file_keys,
+        master,
         client,
         system,
         storage_store,

@@ -9,7 +9,7 @@ use lyxal_runtime::worker::CancellationToken;
 use lyxal_secrets::{FileKeys, MasterKeys, RotatorRegistry, SecretsMaintenance};
 use lyxal_surreal::RecordId;
 
-use crate::support::{bench, Bench, ALPHA};
+use crate::support::{self, Bench, ALPHA};
 
 fn alpha() -> RecordId {
     RecordId::parse_simple(ALPHA).expect("organisation")
@@ -28,6 +28,13 @@ fn context(record: &str) -> SecretContext {
 
 fn keys(bench: &Bench, master: Option<MasterKeys>) -> FileKeys {
     FileKeys::new(bench.store.clone(), master, "lyxal_storage")
+}
+
+/// Coffre-fort où `lyxal_storage` est déclaré utilisateur de la clé « fichiers ».
+async fn bench() -> Bench {
+    let bench = support::bench().await;
+    declare(&bench, "lyxal_storage").await;
+    bench
 }
 
 /// Module déclaré, comme le fait son seed.
