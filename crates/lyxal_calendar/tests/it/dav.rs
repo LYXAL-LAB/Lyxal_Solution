@@ -132,6 +132,24 @@ async fn refused_texts_say_why() {
 }
 
 #[tokio::test]
+async fn unusual_names_are_exact_and_long_ones_do_not_exist() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    for (name, uid) in [("a.ics", "a"), ("%20a.ics", "b"), ("%20", "c")] {
+        let made = jean.put(&format!("agenda/{name}"), &event(uid, uid)).await;
+        assert_eq!(made.status, 201, "{name}");
+        let read = jean.send("GET", &format!("agenda/{name}"), &[], "").await;
+        assert_eq!(read.body, event(uid, uid), "{name}");
+    }
+    let long = format!("agenda/{}", "n".repeat(300));
+    assert_eq!(jean.send("GET", &long, &[], "").await.status, 404);
+    assert_eq!(jean.put(&long, &event("d", "d")).await.status, 409);
+    let blank = jean.put("agenda/e.ics", &event(" ", "e")).await;
+    assert_eq!(blank.status, 403);
+}
+
+#[tokio::test]
 async fn an_invitation_saved_as_is_loses_its_method() {
     let bench = bench().await;
     let jean = bench.person("jean").await;

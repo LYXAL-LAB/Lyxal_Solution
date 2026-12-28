@@ -11,7 +11,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_project($row: object) -> object {
 DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
-        names: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| fn::validation_array_of_strings($v, false, NONE, 255)], required: true },
+        -- Noms gardés tels quels : une espace en tête fait un autre objet
+        names: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| object::extend(fn::validation_array_of_strings($v, true, NONE, 255), { value: $v })], required: true },
         content: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         person: { checks: [|$v: any| fn::validation_fields_execute($v, {
             identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }

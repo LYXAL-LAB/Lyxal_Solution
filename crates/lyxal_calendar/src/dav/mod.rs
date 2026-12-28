@@ -34,6 +34,8 @@ use uuid::Uuid;
 const PAGE: usize = 1_000;
 /// Poids d'un objet au plus : une fiche et trois adresses courtes.
 const OBJECT_WEIGHT: usize = 2_048;
+/// Octets d'un nom au plus, comme dans la base : rien n'existe sous un nom plus long.
+const MAX_NAME: usize = 255;
 const CONTENT_TYPE: &str = "text/calendar";
 
 /// Personne connectée et ses adresses.
@@ -102,6 +104,9 @@ impl CalendarDav {
 
     fn place<'p>(&self, path: &'p ResourcePath) -> Place<'p> {
         if !path.is_within(&self.person.home) {
+            return Place::Nothing;
+        }
+        if path.segments().any(|name| name.len() > MAX_NAME) {
             return Place::Nothing;
         }
         let mut rest = path.segments().skip(self.person.home.segments().len());
@@ -332,7 +337,8 @@ impl CalendarDav {
         text: CalendarText,
         expected: Vec<ExpectedEntry>,
     ) -> Written<Stored> {
-        if text.uid.chars().count() > 1024 {
+        let uid = text.uid.trim().chars().count();
+        if !(1..=1024).contains(&uid) {
             return Ok(Err(WriteRefusal::Condition(
                 DavCondition::ValidCalendarObject,
             )));
