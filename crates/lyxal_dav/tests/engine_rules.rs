@@ -394,10 +394,15 @@ fn depth_infinity_is_refused_where_there_are_collections() {
     let infinite = sync("", "").replace(">1<", ">infinite<");
     let reply = send(&store, "REPORT", CAL, &[], &infinite);
     assert!(reply.status == 403 && reply.body.contains("sync-traversal-supported"));
-    assert_eq!(
-        send(&store, "REPORT", CAL, &[("Depth", "1")], &sync("", "")).status,
-        400
-    );
+    // `sync-level` l'emporte sur `Depth` (Thunderbird écrit les deux) ; sans aucun des deux, refus
+    let deep = [("Depth", "1")];
+    let reply = send(&store, "REPORT", CAL, &deep, &sync("", ""));
+    assert_eq!(reply.status, 207);
+    let reply = send(&store, "REPORT", CAL, &deep, &infinite);
+    assert_eq!(reply.status, 403);
+    let bare = sync("", "").replace("<d:sync-level>1</d:sync-level>", "");
+    assert_ne!(bare, sync("", ""));
+    assert_eq!(send(&store, "REPORT", CAL, &[], &bare).status, 400);
 }
 
 #[test]

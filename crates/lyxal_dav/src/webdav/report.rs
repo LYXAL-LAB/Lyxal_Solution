@@ -76,11 +76,12 @@ pub enum SyncLevel {
 }
 
 impl SyncCollection {
-    /// Portée demandée. `Depth` doit valoir `0` ; un vieux logiciel, qui n'écrit pas `sync-level`, y
-    /// met la portée (RFC 6578, annexe A).
+    /// Portée demandée. `sync-level` fait foi : Thunderbird l'écrit avec `Depth: 1`, que la RFC 6578
+    /// §3.2 voudrait à `0`. Un vieux logiciel, qui ne l'écrit pas, met la portée dans `Depth`
+    /// (annexe A).
     pub fn level(&self, depth: Option<Depth>) -> Result<SyncLevel> {
         match (self.level, depth) {
-            (Some(level), None | Some(Depth::Zero)) => Ok(level),
+            (Some(level), _) => Ok(level),
             (None, Some(Depth::One)) => Ok(SyncLevel::One),
             (None, Some(Depth::Infinity)) => Ok(SyncLevel::Infinite),
             _ => Err(DavRequestError::Header(DavHeader::Depth)),

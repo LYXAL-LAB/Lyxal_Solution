@@ -95,7 +95,7 @@ async fn refused_texts_say_why() {
     jean.put("agenda/a.ics", &event("meme", "A")).await;
 
     let same = jean.put("agenda/b.ics", &event("meme", "B")).await;
-    assert_eq!(same.status, 403, "{}", same.body);
+    assert_eq!(same.status, 409, "{}", same.body);
     assert!(
         same.body.contains(
             "<d:href>/dav/alpha/calendars/jean/agenda/a.ics</d:href></cal:no-uid-conflict>"
@@ -235,7 +235,7 @@ async fn objects_are_moved_and_copied() {
 
     // Copie dans le même agenda : l'`UID` y est déjà
     let same = relocate("COPY", "agenda/a.ics", to("agenda/c.ics"), "T").await;
-    assert_eq!(same, 403);
+    assert_eq!(same, 409);
     let copied = relocate("COPY", "agenda/a.ics", to("pro/a.ics"), "F").await;
     assert_eq!(copied, 201);
     let again = relocate("COPY", "agenda/a.ics", to("pro/a.ics"), "F").await;

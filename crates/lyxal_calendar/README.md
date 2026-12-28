@@ -1,8 +1,8 @@
 # `lyxal_calendar` — agendas et CalDAV
 
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
-création CalDAV (16c), servis par `lyxal-groupware`, qui annonce `calendar-access`.** Aucun logiciel
-d'agenda réel n'a encore été essayé ; suite : [`implementation_plan.md`](implementation_plan.md).
+création CalDAV (16c), requêtes des logiciels rejouées (16d), servis par `lyxal-groupware`, qui annonce
+`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; suite : [`implementation_plan.md`](implementation_plan.md).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt.
@@ -101,9 +101,18 @@ objets 0,42 s, un mois récent 40 ms.
 * **Texte reçu** : 1 Mio au plus, lu et contrôlé avant tout ; rendu à l'octet près. Seule exception :
   `METHOD`, interdit dans un agenda (RFC 4791 §4.1), est retiré d'une invitation enregistrée telle
   quelle ; la réponse n'a alors pas d'ETag et le logiciel relit.
-* **Refus** (`403` et sa condition) : `valid-calendar-data`, `valid-calendar-object-resource`,
+* **Refus** (`403` et sa condition ; `409` pour `no-uid-conflict`) : `valid-calendar-data`, `valid-calendar-object-resource`,
   `supported-calendar-data`, `supported-calendar-component`, `no-uid-conflict` (avec l'adresse de l'objet
   qui porte cet UID), `max-resource-size`, `max-attendees-per-instance` (200).
+* **Logiciels** : les suites de requêtes de Calendrier (macOS, iOS), DAVx⁵, Thunderbird, CalDav
+  Synchronizer, Evolution et KDE, tirées de leur code public ou de la documentation de sabre/dav, sont
+  rejouées par `tests/it/clients.rs`.
+* **Propriétés Apple** : couleur, ordre et nom sont propres à chaque personne ; alarmes par défaut et
+  propriétés inconnues d'un agenda sont gardées et rendues telles quelles. L'attribut
+  `symbolic-color` de la couleur n'est pas gardé. Rien ne s'écrit sur le dossier des agendas (`403`).
+* **Abonnement** à un agenda publié (`calendarserver:subscribed`) : création refusée, `403` et
+  `valid-resourcetype`. L'accepter créerait un agenda vide ; ce que macOS fait du refus reste à voir
+  sur un Mac réel.
 * **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
   boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
