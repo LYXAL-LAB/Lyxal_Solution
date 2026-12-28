@@ -14,7 +14,7 @@ mod properties;
 use crate::{
     models::*,
     object::{datetime, timestamp, CalendarText},
-    CalendarBodies, CalendarError, CalendarStore,
+    CalendarError, CalendarStore,
 };
 use async_trait::async_trait;
 use lyxal_dav::{
@@ -27,6 +27,7 @@ use lyxal_dav::{
     },
     xml::{XmlName, XmlNamespace},
 };
+use lyxal_secrets::SealedTexts;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
 use properties::Draft;
 use uuid::Uuid;
@@ -56,7 +57,7 @@ pub struct CalendarPerson {
 pub struct CalendarDav {
     user: CalendarStore,
     host: CalendarStore,
-    bodies: CalendarBodies,
+    bodies: SealedTexts,
     person: CalendarPerson,
 }
 
@@ -92,7 +93,7 @@ impl CalendarDav {
     pub fn new(
         user: CalendarStore,
         host: CalendarStore,
-        bodies: CalendarBodies,
+        bodies: SealedTexts,
         person: CalendarPerson,
     ) -> Self {
         Self {

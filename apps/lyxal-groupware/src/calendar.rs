@@ -4,11 +4,10 @@
 
 use crate::dav::DavService;
 use async_trait::async_trait;
-use lyxal_calendar::{
-    CalendarBodies, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore,
-};
+use lyxal_calendar::{CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore};
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use lyxal_scheduler::{RunContext, TaskFailure, TaskHandler, TaskOutput};
+use lyxal_secrets::SealedTexts;
 use lyxal_surreal::SurrealPool;
 use std::{sync::Arc, time::Duration};
 use surrealdb::types::{Object, SurrealValue, Value};
@@ -21,7 +20,7 @@ pub const CALENDAR_MAINTENANCE_SCHEDULE: &str = "calendar-maintenance";
 pub(crate) const CALENDAR_MAINTENANCE_EVERY: Duration = Duration::from_secs(600);
 
 /// Service DAV des agendas. `database` : session système de l'hôte.
-pub(crate) fn service(database: &SurrealPool, bodies: &CalendarBodies) -> DavService {
+pub(crate) fn service(database: &SurrealPool, bodies: &SealedTexts) -> DavService {
     let host = CalendarStore::new(database.clone());
     let bodies = bodies.clone();
     DavService {

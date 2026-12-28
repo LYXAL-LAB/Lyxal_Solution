@@ -19,7 +19,7 @@ use crate::dav::DavService;
 use crate::error::GroupwareError;
 use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
-use lyxal_calendar::{CalendarBodies, CalendarMaintenance, CalendarStore};
+use lyxal_calendar::{CalendarMaintenance, CalendarStore};
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_mail::auth::EmbeddedSuffixList;
@@ -537,7 +537,7 @@ pub fn register_services(
         }
         _ => None,
     };
-    let bodies = CalendarBodies::new(&file_keys);
+    let bodies = lyxal_calendar::sealed_texts(&file_keys);
     let dav = dav.unwrap_or_else(|| vec![calendar::service(database, &bodies)]);
     let calendar_store = CalendarStore::new(database.clone());
     let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);

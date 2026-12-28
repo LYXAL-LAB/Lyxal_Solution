@@ -254,21 +254,21 @@ RETURN ["jean", "marie"].all(|$name| {
     LET $page = { tenant: "auth_organization:alpha", key_id: "essai", retired_at: time::now() - 2h };
     LET $all = fn::contacts_key_reseal_list($page).data;
     LET $first = fn::contacts_key_reseal_list(object::extend($page, { limit: 1 })).data.items;
-    LET $rest = fn::contacts_key_reseal_list(object::extend($page, { after: <string> $first[0].card })).data.items;
-    LET $id = <string> $first[0].card;
-    LET $before_seq = (SELECT VALUE seq FROM ONLY $first[0].card);
-    LET $done = fn::contacts_key_reseal({ card: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:QUJD" }).data.resealed;
-    LET $late = fn::contacts_key_reseal({ card: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:REVG" }).data.resealed;
+    LET $rest = fn::contacts_key_reseal_list(object::extend($page, { after: <string> $first[0].record })).data.items;
+    LET $id = <string> $first[0].record;
+    LET $before_seq = (SELECT VALUE seq FROM ONLY $first[0].record);
+    LET $done = fn::contacts_key_reseal({ record: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:QUJD" }).data.resealed;
+    LET $late = fn::contacts_key_reseal({ record: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:REVG" }).data.resealed;
     LET $left = fn::contacts_key_reseal_list($page).data.items;
     RETURN array::len($all.items) > 1 AND !$all.waiting AND $rest == array::slice($all.items, 1) AND $done AND !$late AND $left == $rest
-        AND (SELECT VALUE seq FROM ONLY $first[0].card) == $before_seq AND (SELECT VALUE sealed_key FROM ONLY type::record("contacts_body", record::id($first[0].card))) == "enc:v2:neuve:QUJD"
+        AND (SELECT VALUE seq FROM ONLY $first[0].record) == $before_seq AND (SELECT VALUE sealed_key FROM ONLY type::record("contacts_body", record::id($first[0].record))) == "enc:v2:neuve:QUJD"
         AND fn::contacts_key_reseal_list(object::extend($page, { retired_at: time::now() })).data.waiting;
 };
 
 -- test: rotation : réservée à la maintenance
 -- en tant que: jean
 RETURN fn::contacts_key_reseal_list({ tenant: "auth_organization:alpha", key_id: "essai", retired_at: time::now() }).error.code == "CONTACTS_PERMISSION_DENIED"
-    AND fn::contacts_key_reseal({ card: "contacts_card:x", expected: "enc:v2:a:b", sealed_key: "enc:v2:b:b" }).error.code == "CONTACTS_PERMISSION_DENIED";
+    AND fn::contacts_key_reseal({ record: "contacts_card:x", expected: "enc:v2:a:b", sealed_key: "enc:v2:b:b" }).error.code == "CONTACTS_PERMISSION_DENIED";
 
 -- préparation: suppressions vieillies, carnet p supprimé, marie partie depuis longtemps
 {

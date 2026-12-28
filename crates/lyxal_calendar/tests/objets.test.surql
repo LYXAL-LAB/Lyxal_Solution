@@ -266,21 +266,21 @@ RETURN ["jean", "marie"].all(|$name| {
     LET $page = { tenant: "auth_organization:alpha", key_id: "essai", retired_at: time::now() - 2h };
     LET $all = fn::calendar_key_reseal_list($page).data;
     LET $first = fn::calendar_key_reseal_list(object::extend($page, { limit: 1 })).data.items;
-    LET $rest = fn::calendar_key_reseal_list(object::extend($page, { after: <string> $first[0].object })).data.items;
-    LET $id = <string> $first[0].object;
-    LET $before_seq = (SELECT VALUE seq FROM ONLY $first[0].object);
-    LET $done = fn::calendar_key_reseal({ object: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:QUJD" }).data.resealed;
-    LET $late = fn::calendar_key_reseal({ object: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:REVG" }).data.resealed;
+    LET $rest = fn::calendar_key_reseal_list(object::extend($page, { after: <string> $first[0].record })).data.items;
+    LET $id = <string> $first[0].record;
+    LET $before_seq = (SELECT VALUE seq FROM ONLY $first[0].record);
+    LET $done = fn::calendar_key_reseal({ record: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:QUJD" }).data.resealed;
+    LET $late = fn::calendar_key_reseal({ record: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:REVG" }).data.resealed;
     LET $left = fn::calendar_key_reseal_list($page).data.items;
     RETURN array::len($all.items) > 1 AND !$all.waiting AND $rest == array::slice($all.items, 1) AND $done AND !$late AND $left == $rest
-        AND (SELECT VALUE seq FROM ONLY $first[0].object) == $before_seq AND (SELECT VALUE sealed_key FROM ONLY type::record("calendar_body", record::id($first[0].object))) == "enc:v2:neuve:QUJD"
+        AND (SELECT VALUE seq FROM ONLY $first[0].record) == $before_seq AND (SELECT VALUE sealed_key FROM ONLY type::record("calendar_body", record::id($first[0].record))) == "enc:v2:neuve:QUJD"
         AND fn::calendar_key_reseal_list(object::extend($page, { retired_at: time::now() })).data.waiting;
 };
 
 -- test: rotation : réservée à la maintenance
 -- en tant que: jean
 RETURN fn::calendar_key_reseal_list({ tenant: "auth_organization:alpha", key_id: "essai", retired_at: time::now() }).error.code == "CALENDAR_PERMISSION_DENIED"
-    AND fn::calendar_key_reseal({ object: "calendar_object:x", expected: "enc:v2:a:b", sealed_key: "enc:v2:b:b" }).error.code == "CALENDAR_PERMISSION_DENIED";
+    AND fn::calendar_key_reseal({ record: "calendar_object:x", expected: "enc:v2:a:b", sealed_key: "enc:v2:b:b" }).error.code == "CALENDAR_PERMISSION_DENIED";
 
 -- préparation: suppressions vieillies, agenda p supprimé, marie partie depuis longtemps
 {

@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Contacts d'un carnet.
+
+use super::{ContactsBytes, ContactsDatetime, ContactsRecordId, ExpectedEntry};
+use lyxal_surreal::SurrealValue;
+use std::fmt;
+
+/// Personne au nom de laquelle la session de l'hôte lit, une fois son droit contrôlé.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PersonRef {
+    /// Personne.
+    pub identity: String,
+    /// Organisation.
+    pub tenant: String,
+}
+
+/// Fiche d'un contact.
+#[derive(Clone, SurrealValue)]
+pub struct Card {
+    /// Identifiant.
+    pub id: ContactsRecordId,
+    /// Segment d'adresse.
+    pub name: String,
+    /// `UID`.
+    pub uid: String,
+    /// `individual` ou `group`.
+    pub kind: String,
+    /// Nom affiché, ou vide.
+    pub display_name: String,
+    /// Organisation.
+    pub organization: Option<String>,
+    /// Adresses électroniques.
+    pub emails: Vec<String>,
+    /// Numéro du dernier changement.
+    pub seq: i64,
+    /// Octets avant chiffrement.
+    pub size: i64,
+    /// Création.
+    pub created_at: ContactsDatetime,
+    /// Dernier changement.
+    pub modified_at: ContactsDatetime,
+}
+
+/// N'écrit ni l'adresse, ni l'`UID`, ni une valeur de la fiche.
+impl fmt::Debug for Card {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Card")
+            .field("id", &self.id)
+            .field("kind", &self.kind)
+            .field("seq", &self.seq)
+            .field("size", &self.size)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Paramètres de `fn::contacts_card_get_many`.
+#[derive(Clone, Default, SurrealValue)]
+pub struct CardGetParams {
+    /// Carnet.
+    pub book: String,
+    /// Noms, 1 à 1 000.
+    pub names: Vec<String>,
+    /// Texte chiffré compris.
+    pub content: Option<bool>,
+    /// Octets de texte au plus, en tout.
+    pub max_bytes: Option<i64>,
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Contact demandé par son nom.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FoundCard {
+    pub(crate) card: Option<Card>,
+    pub(crate) content: Option<ContactsBytes>,
+    pub(crate) sealed_key: Option<String>,
+    /// Vrai si le texte aurait dépassé `max_bytes` ; dernier de la réponse.
+    pub(crate) too_long: Option<bool>,
+}
+
+/// Résultat de `fn::contacts_card_get_many`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FoundCards {
+    pub(crate) epoch: String,
+    pub(crate) items: Vec<FoundCard>,
+}
+
+/// Paramètres de `fn::contacts_card_list`.
+#[derive(Clone, Default, SurrealValue)]
+pub struct CardListParams {
+    /// Carnet.
+    pub book: String,
+    /// Dernier nom reçu.
+    pub after: Option<String>,
+    /// Contacts au plus.
+    pub limit: Option<i64>,
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Page de contacts, triés par nom.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CardPage {
+    /// Époque du carnet.
+    pub epoch: String,
+    /// Contacts.
+    pub items: Vec<Card>,
+    /// Il en reste.
+    pub more: bool,
+}
+
+/// Paramètres de `fn::contacts_changes`.
+#[derive(Clone, Default, SurrealValue)]
+pub struct ChangesParams {
+    /// Carnet.
+    pub book: String,
+    /// Époque du jeton.
+    pub epoch: Option<String>,
+    /// Numéro déjà reçu.
+    pub since: Option<i64>,
+    /// Borne haute de la première page.
+    pub until: Option<i64>,
+    /// Première synchronisation : présents seulement.
+    pub initial: Option<bool>,
+    /// Changements au plus.
+    pub limit: Option<i64>,
+    /// Pour la session de l'hôte.
+    pub person: Option<PersonRef>,
+}
+
+/// Changement.
+#[derive(Clone, SurrealValue)]
+pub struct BookChange {
+    /// Segment d'adresse.
+    pub name: String,
+    /// Numéro.
+    pub seq: i64,
+    /// Fiche ; absente : supprimé.
+    pub card: Option<Card>,
+}
+
+/// Résultat de `fn::contacts_changes`.
+#[derive(Clone, SurrealValue)]
+pub struct BookChanges {
+    /// Époque.
+    pub epoch: String,
+    /// Numéro atteint.
+    pub seq: i64,
+    /// Borne haute, à redonner aux pages suivantes.
+    pub until: i64,
+    /// Il en reste.
+    pub more: bool,
+    /// Changements, triés par numéro.
+    pub changes: Vec<BookChange>,
+}
+
+/// Paramètres de `fn::contacts_card_put`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct CardPutParams {
+    pub(crate) book: String,
+    pub(crate) name: String,
+    pub(crate) card: String,
+    pub(crate) uid: String,
+    pub(crate) kind: String,
+    pub(crate) display_name: String,
+    pub(crate) organization: Option<String>,
+    pub(crate) emails: Vec<String>,
+    pub(crate) members: Vec<String>,
+    pub(crate) size: i64,
+    pub(crate) content: ContactsBytes,
+    pub(crate) sealed_key: String,
+    pub(crate) expected: Vec<ExpectedEntry>,
+}
+
+/// Contact écrit ou déplacé : son nouvel état.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CardWritten {
+    /// Rien n'était à cette adresse.
+    pub created: bool,
+    /// Époque du carnet.
+    pub epoch: String,
+    /// Numéro.
+    pub seq: i64,
+}
+
+/// Paramètres de `fn::contacts_card_delete`.
+#[derive(Clone, SurrealValue)]
+pub struct CardDeleteParams {
+    /// Carnet.
+    pub book: String,
+    /// Contact.
+    pub name: String,
+    /// États attendus.
+    pub expected: Vec<ExpectedEntry>,
+}
+
+/// Contact supprimé.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CardDeleted {
+    /// Identifiant.
+    pub card: ContactsRecordId,
+}
+
+/// Paramètres de `fn::contacts_card_move`.
+#[derive(Clone, SurrealValue)]
+pub struct CardMoveParams {
+    /// Carnet.
+    pub book: String,
+    /// Contact.
+    pub name: String,
+    /// Carnet d'arrivée.
+    pub to_book: String,
+    /// Nom d'arrivée.
+    pub to_name: String,
+    /// Remplace ce qui s'y trouve.
+    pub overwrite: bool,
+    /// États attendus.
+    pub expected: Vec<ExpectedEntry>,
+}
