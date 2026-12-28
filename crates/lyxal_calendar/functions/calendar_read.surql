@@ -21,8 +21,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    LET $home = $found.collection.id;
     LET $items = $p.names.map(|$name| {
-        LET $row = (SELECT * FROM ONLY calendar_object WHERE collection = $found.collection.id AND name = $name LIMIT 1);
+        LET $row = (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1);
         IF $row == NONE { RETURN { name: $name }; };
         IF !$p.content { RETURN { name: $name, object: fn::calendar_object_project($row) }; };
         LET $body = (SELECT content, sealed_key FROM ONLY type::record("calendar_body", record::id($row.id)));
@@ -55,7 +56,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     } ELSE {
         LET $from = $p.from ?? d"0001-01-01T00:00:00Z";
         LET $until = $p.until ?? d"9999-12-31T23:59:59Z";
-        (SELECT * FROM calendar_object WHERE collection = $id AND starts_at <= $until AND ends_at >= $from AND name > $after AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
+        -- Index des fins imposé : une période récente ne relit pas les années passées
+        (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $after AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
     };
     RETURN fn::result_ok({ epoch: $found.collection.epoch, items: array::slice($rows, 0, $p.limit).map(|$row| fn::calendar_object_project($row)), more: array::len($rows) > $p.limit });
 } COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, items, more }. Droit : propriétaire";

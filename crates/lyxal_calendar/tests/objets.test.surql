@@ -144,7 +144,7 @@ RETURN fn::essai_put("a", "x.ics", {}).error.code == "CALENDAR_NOT_FOUND" AND ar
     LET $over = fn::calendar_object_move({ calendar: "b", name: "un.ics", to_calendar: "b", to_name: "cible.ics", overwrite: true });
     LET $changes = fn::calendar_changes({ calendar: "b", epoch: $b.epoch, since: $b.seq }).data.changes;
     LET $one = fn::calendar_changes({ calendar: "b", epoch: $b.epoch, since: $b.seq, limit: 1 }).data;
-    RETURN $over.data.seq == $b.seq + 2 AND $changes.name.sort() == ["cible.ics", "un.ics"] AND $one.changes == $changes AND !$one.more
+    RETURN $over.data.seq == $b.seq + 2 AND array::sort($changes.name) == ["cible.ics", "un.ics"] AND $one.changes == $changes AND !$one.more
         AND fn::calendar_collection_get({ calendar: "b" }).data.object_count == 1
         AND fn::calendar_object_move({ calendar: "b", name: "cible.ics", to_calendar: "b", to_name: "cible.ics" }).error.code == "CALENDAR_INVALID_PARAMETERS"
         AND fn::calendar_object_move({ calendar: "b", name: "cible.ics", to_calendar: "nulle", to_name: "x" }).error.code == "CALENDAR_NOT_FOUND"

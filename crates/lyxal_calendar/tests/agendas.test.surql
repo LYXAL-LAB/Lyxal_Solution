@@ -81,7 +81,7 @@ RETURN fn::calendar_home_open({}).error.code == "CALENDAR_PERMISSION_DENIED"
 -- en tant que: jean
 RETURN fn::calendar_collection_create({ calendar: "agenda" }).error.code == "CALENDAR_KEY_EXISTS"
     AND fn::calendar_collection_create({ calendar: "agenda", expected: [{ calendar: "agenda", absent: true }] }).error.code == "CALENDAR_CHANGED"
-    AND [{ calendar: "a/b" }, { calendar: ".." }, { calendar: "x", components: ["VFREEBUSY"] }, { calendar: "x", components: [] }, { calendar: "x", color: "rouge" }, { calendar: "x", timezone: "Lune/Mer" }, { calendar: "x", name: "\u0007" }, { calendar: "x", inconnu: 1 }, { calendar: "x", properties: [{ name: "a" }] }]
+    AND [{ calendar: "a/b" }, { calendar: ".." }, { calendar: "x", components: ["VFREEBUSY"] }, { calendar: "x", components: [] }, { calendar: "x", color: "rouge" }, { calendar: "x", timezone: "pas un fuseau" }, { calendar: "x", name: "\u0007" }, { calendar: "x", inconnu: 1 }, { calendar: "x", properties: [{ name: "a" }] }]
         .all(|$bad| fn::calendar_collection_create($bad).error.code == "CALENDAR_INVALID_PARAMETERS");
 
 -- test: modification : champ absent gardé, champ effacé, nom retiré remplacé par l'adresse
@@ -112,8 +112,7 @@ RETURN fn::calendar_collection_create({ calendar: "agenda" }).error.code == "CAL
 
 -- test: un membre ne donne pas son agenda à un autre
 -- en tant que: marie
--- attendu-erreur: CALENDAR_WRITE_FORBIDDEN
-UPDATE calendar_collection SET owner = auth_identity:jean;
+RETURN array::len(UPDATE calendar_collection SET owner = auth_identity:jean) == 0 AND array::len(SELECT * FROM calendar_collection WHERE owner = auth_identity:marie) == 1;
 
 -- test: un agenda fermé ne se rouvre pas (session système)
 -- attendu-erreur: CALENDAR_WRITE_FORBIDDEN

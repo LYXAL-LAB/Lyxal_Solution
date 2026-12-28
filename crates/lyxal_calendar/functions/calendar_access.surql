@@ -66,8 +66,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_project($view: object, $collection: objec
 DEFINE FUNCTION OVERWRITE fn::calendar_expected_holds($person: object, $expected: array) -> bool {
     RETURN array::all($expected, |$state| {
         LET $found = fn::calendar_resolve($person, $state.calendar);
-        LET $object = IF $found == NONE OR $state.name IS NONE { NONE } ELSE {
-            (SELECT seq, updated_at FROM ONLY calendar_object WHERE collection = $found.collection.id AND name = $state.name LIMIT 1)
+        LET $home = $found.collection.id;
+        LET $name = $state.name;
+        LET $object = IF $found == NONE OR $name IS NONE { NONE } ELSE {
+            (SELECT seq, updated_at FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1)
         };
         LET $present = IF $state.name IS NONE { $found != NONE } ELSE { $object != NONE };
         IF !$present { RETURN $state.absent == true; };

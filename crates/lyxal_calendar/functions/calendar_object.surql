@@ -6,6 +6,8 @@
 -- Tout tient dans la transaction de l'appel : états relus, droit, règles (fn::calendar_object_refusal),
 -- fiche, texte, numéro, compteurs et pierre tombale (gardes). Deux écritures simultanées d'un agenda se
 -- heurtent sur sa ligne : l'une est rejouée par l'appelant, donc rejugée.
+-- Les clés d'une recherche par index sont mises dans des variables simples : SurrealDB 3.3.4 parcourt
+-- tout l'agenda quand elles sont lues dans un objet qui porte des octets (0,4 s pour 10 000 objets).
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -32,10 +34,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
     LET $collection = $found.collection;
-    LET $previous = (SELECT * FROM ONLY calendar_object WHERE collection = $collection.id AND name = $p.name LIMIT 1);
+    LET $home = $collection.id;
+    LET $name = $p.name;
+    LET $uid = $p.uid;
+    LET $previous = (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1);
     -- La clé du texte est liée à l'objet : l'identifiant annoncé est celui de la fiche, ou un nouveau
     IF (IF $previous == NONE { record::exists($p.object) } ELSE { $previous.id != $p.object }) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
-    LET $holder = IF $previous == NONE { (SELECT VALUE name FROM ONLY calendar_object WHERE collection = $collection.id AND uid = $p.uid LIMIT 1) }
+    LET $holder = IF $previous == NONE { (SELECT VALUE name FROM ONLY calendar_object WHERE collection = $home AND uid = $uid LIMIT 1) }
         ELSE IF $previous.uid != $p.uid { $previous.name } ELSE { NONE };
     IF $holder IS NOT NONE { RETURN fn::error_result("CALENDAR_UID_CONFLICT", $p.language, { name: $holder }); };
     LET $next = {
@@ -67,7 +72,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
-    LET $object = (SELECT VALUE id FROM ONLY calendar_object WHERE collection = $found.collection.id AND name = $p.name LIMIT 1);
+    LET $home = $found.collection.id;
+    LET $name = $p.name;
+    LET $object = (SELECT VALUE id FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1);
     IF $object IS NONE { RETURN fn::error_result("CALENDAR_OBJECT_NOT_FOUND", $p.language, {}); };
     LET $removed = (DELETE ONLY $object RETURN BEFORE);
     IF $removed == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_object" }); };
@@ -94,11 +101,16 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     LET $to = IF $p.to_calendar = $p.calendar { $found } ELSE { fn::calendar_resolve($person, $p.to_calendar) };
     IF $to == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, { field: "to_calendar" }); };
     IF $p.to_calendar = $p.calendar AND $p.to_name = $p.name { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { to_name: ["same"] } }); };
-    LET $object = (SELECT * FROM ONLY calendar_object WHERE collection = $found.collection.id AND name = $p.name LIMIT 1);
+    LET $home = $found.collection.id;
+    LET $away = $to.collection.id;
+    LET $name = $p.name;
+    LET $to_name = $p.to_name;
+    LET $object = (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1);
     IF $object == NONE { RETURN fn::error_result("CALENDAR_OBJECT_NOT_FOUND", $p.language, {}); };
-    LET $target = (SELECT VALUE id FROM ONLY calendar_object WHERE collection = $to.collection.id AND name = $p.to_name LIMIT 1);
+    LET $target = (SELECT VALUE id FROM ONLY calendar_object WHERE collection = $away AND name = $to_name LIMIT 1);
     IF $target IS NOT NONE AND !$p.overwrite { RETURN fn::error_result("CALENDAR_NAME_EXISTS", $p.language, {}); };
-    LET $holder = (SELECT id, name FROM ONLY calendar_object WHERE collection = $to.collection.id AND uid = $object.uid LIMIT 1);
+    LET $uid = $object.uid;
+    LET $holder = (SELECT id, name FROM ONLY calendar_object WHERE collection = $away AND uid = $uid LIMIT 1);
     IF $holder != NONE AND $holder.id != $object.id AND $holder.id != $target { RETURN fn::error_result("CALENDAR_UID_CONFLICT", $p.language, { name: $holder.name }); };
     LET $draft = object::extend($object, { collection: $to.collection.id, name: $p.to_name });
     LET $count = $to.collection.seq + IF $target IS NONE { 1 } ELSE { 2 };

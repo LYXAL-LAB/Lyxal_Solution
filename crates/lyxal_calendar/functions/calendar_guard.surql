@@ -25,10 +25,12 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_refusal($previous: any, $next: any
 DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) -> none {
     -- L'objet quitte son agenda : supprimé, déplacé ou renommé
     IF $previous != NONE AND ($next == NONE OR $next.collection != $previous.collection OR $next.name != $previous.name) {
-        LET $left = (SELECT id, tenant, seq, state FROM ONLY $previous.collection);
+        LET $home = $previous.collection;
+        LET $name = $previous.name;
+        LET $left = (SELECT id, tenant, seq, state FROM ONLY $home);
         IF $left != NONE AND $left.state = "active" AND record::exists($left.tenant) {
             LET $seq = IF $next != NONE AND $next.collection = $previous.collection { $next.seq } ELSE { $left.seq + 1 };
-            DELETE calendar_tombstone WHERE collection = $left.id AND name = $previous.name;
+            DELETE calendar_tombstone WHERE collection = $home AND name = $name;
             CREATE calendar_tombstone CONTENT { tenant: $left.tenant, collection: $left.id, name: $previous.name, seq: $seq };
             IF $next == NONE OR $next.collection != $previous.collection {
                 UPDATE $left.id SET seq = $seq, object_count -= 1, total_size -= $previous.size;
@@ -37,7 +39,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) 
     };
     IF $next == NONE { RETURN NONE; };
     LET $same = $previous != NONE AND $previous.collection = $next.collection;
-    IF !$same OR $previous.name != $next.name { DELETE calendar_tombstone WHERE collection = $next.collection AND name = $next.name; };
+    LET $place = $next.collection;
+    LET $arriving = $next.name;
+    IF !$same OR $previous.name != $next.name { DELETE calendar_tombstone WHERE collection = $place AND name = $arriving; };
     UPDATE $next.collection SET seq = $next.seq, object_count += IF $same { 0 } ELSE { 1 }, total_size += $next.size - IF $same { $previous.size } ELSE { 0 };
     RETURN NONE;
 } COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus et retirée où il arrive. Sans effet dans un agenda en cours de suppression";
