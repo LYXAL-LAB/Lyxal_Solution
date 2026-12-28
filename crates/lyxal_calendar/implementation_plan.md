@@ -8,7 +8,7 @@ partage ni de disponibilités (lot 17), pas d'invitations (lot 18).
 
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
-| **16a** | modèle de données et règles en SurrealQL ; deux fonctions du Core | à faire |
+| **16a** | modèle de données et règles en SurrealQL ; deux fonctions du Core | fait |
 | **AG14** | rotation de la clé « fichiers » : tous ses utilisateurs consultés avant destruction (plan propre à `lyxal_secrets`) | à faire |
 | **16b** | crate Rust : `CalendarStore`, chiffrement, projections, `DavStore` ; service inscrit dans `lyxal-groupware` | à faire |
 | **16c** | CalDAV : `MKCALENDAR`, `calendar-query`, `calendar-multiget`, `free-busy` refusé, filtres, expansion | à faire |
@@ -35,8 +35,8 @@ HTTP), `_record`, `_enum`, `_integer`, `_boolean`, `_datetime`, `_max_length`, `
 | :--- | :--- |
 | `calendar_settings` | limites de l'installation et des organisations |
 | `calendar_collection` | organisation, propriétaire, composants acceptés, fuseau, `epoch`, `seq`, `floor`, compteurs, état |
-| `calendar_view` | ce qu'une personne voit d'un agenda : **segment d'adresse**, nom, description, couleur, ordre, transparence, propriétés DAV inconnues. Unique (personne, segment) et (personne, agenda) |
-| `calendar_object` | agenda, propriétaire, nom, `uid`, composant, `seq`, taille, bornes, récurrence |
+| `calendar_view` | ce qu'une personne voit d'un agenda : **segment d'adresse**, nom, description, couleur, ordre, transparence, propriétés DAV inconnues. Unique (personne, organisation, segment) et (personne, agenda) |
+| `calendar_object` | agenda, nom, `uid`, composant, `seq`, taille, bornes, récurrence |
 | `calendar_body` | même clé que l'objet : texte chiffré, clé scellée |
 | `calendar_tombstone` | agenda, nom, `seq` |
 
@@ -45,9 +45,9 @@ HTTP), `_record`, `_enum`, `_integer`, `_boolean`, `_datetime`, `_max_length`, `
   tout de suite : l'agenda est invisible et son adresse réutilisable ; le reste est effacé par étapes.
 * **Bornes toujours présentes** : objet sans fin, `ends_at` au 31 décembre 9999 ; tâche sans date, de
   l'an 1 à 9999 (règle R13). Un seul `SELECT` par fenêtre, deux index.
-* **Droits** : lecture par fiche, règle allégée du courrier (propriétaire recopié, session active,
+* **Droits** : lecture par fiche, règle allégée du courrier (propriétaire de l'agenda, session active,
   permission) ; écriture par `fn::calendar_can`. `calendar.manage` ne lit jamais un contenu.
-* **Personne supprimée** : `owner` retiré par la base, date notée par la garde ; agenda gardé 30 jours,
+* **Personne supprimée** : `owner` retiré par la base, ou membre parti : date notée par la maintenance ; agenda gardé 30 jours,
   transférable (AG13), puis effacé.
 
 ## 3. Écriture
@@ -57,7 +57,7 @@ numéro suivant exigé, compteurs, limites, pierre tombale posée ou retirée. L
 l'erreur lisible avant elle.
 
 `expected` : chaque écriture reçoit les états sur lesquels le moteur a jugé (`{ calendar, name, absent,
-seq, epoch, modified }`) et les relit d'abord ; un seul écart rend `CALENDAR_CHANGED` sans rien
+seq, epoch, modified_at }`) et les relit d'abord ; un seul écart rend `CALENDAR_CHANGED` sans rien
 écrire. Deux écritures simultanées d'un agenda se heurtent sur sa ligne et l'une est rejouée
 (`ConflictReplay`), donc rejugée.
 
@@ -70,7 +70,7 @@ seq, epoch, modified }`) et les relit d'abord ; un seul écart rend `CALENDAR_CH
 | `calendar_collection_create`, `_get`, `_update`, `_delete` | agenda et vue, ensemble : une `PROPPATCH` est tout ou rien |
 | `calendar_collection_list`, `_transfer` | `calendar.manage` : identifiants et compteurs, sans nom |
 | `calendar_object_put`, `_delete`, `_move` | écritures |
-| `calendar_object_get_many`, `_list`, `_query` | lectures par noms, par page, par fenêtre |
+| `calendar_object_get_many`, `_list` | lectures par noms ; par page, avec une période facultative |
 | `calendar_changes` | changements depuis un numéro, borne haute gardée |
 | `calendar_purge` | compte de service : une étape bornée de maintenance |
 | `calendar_sync_reset` | après une restauration : nouvel `epoch` partout |
@@ -85,7 +85,7 @@ Types Rust au 16b : un `XxxParams` et un `XxxResult` par fonction, appel par `st
 `CALENDAR_INVALID_PARAMETERS`, `_PERMISSION_DENIED`, `_WRITE_FORBIDDEN`, `_NOT_FOUND`,
 `_OBJECT_NOT_FOUND`, `_KEY_EXISTS`, `_NAME_EXISTS`, `_UID_CONFLICT`, `_CHANGED`,
 `_COMPONENT_NOT_SUPPORTED`, `_OBJECT_TOO_LARGE`, `_OBJECT_LIMIT`, `_COLLECTION_LIMIT`,
-`_QUOTA_EXCEEDED`, `_SYNC_TOKEN_EXPIRED`. Les autres du plan d'ensemble arrivent avec leur usage.
+`_QUOTA_EXCEEDED`, `_SYNC_TOKEN_EXPIRED`, `_OWNER_PRESENT`. Les autres du plan d'ensemble arrivent avec leur usage.
 
 ## 6. Événements
 
@@ -110,6 +110,13 @@ par champ, `REFERENCE … ON DELETE CASCADE` et `UNSET`, champ `VALUE`. **Non re
 | **E4** | volume compté par module : 1 Gio d'agendas, 1 Gio de contacts | les deux modules ne se connaissent pas |
 | **E5** | `CALENDAR_CHANGED` remplace `_ETAG_MISMATCH` | l'état recontrôlé n'est pas toujours un `ETag` |
 | **E6** | un agenda est créé à la première ouverture | un appareil sans agenda ne propose pas d'écrire |
+| **E7** | propriétaire non recopié sur l'objet : le droit de lecture passe par l'agenda | un transfert écrit une ligne au lieu de 20 000 ; 11 ms pour 10 changements parmi 10 000 objets |
+| **E8** | transfert refusé tant que le propriétaire est membre (`CALENDAR_OWNER_PRESENT`) | un administrateur ne doit pas pouvoir lire l'agenda d'un collègue en le prenant |
+| **E9** | permission `calendar.installation.manage` pour les limites de l'installation | modèle du courrier |
+
+**Relevé au 16a, pour le 16b** : une page de 1 000 objets relit les droits de tout l'agenda (0,42 s à
+10 000 objets) ; le `CalendarStore` contrôle le droit une fois puis lit par la session de l'hôte, comme
+le courrier. La base juge la forme d'un fuseau, pas son existence : le crate la vérifie.
 
 ## 9. Essais
 
