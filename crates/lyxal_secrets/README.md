@@ -85,7 +85,7 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
   courrier (13 ms et 15 % avant que cette fonction ne contrôle ses paramètres par
   `fn::validation_fields_execute`). Avec le cache, une clé
   « fichiers » ouverte est gardée en mémoire **60 secondes** au plus
-  (`FILE_KEY_CACHE_SECONDS`), par organisation et identifiant de clé, **1 024 entrées** au plus
+  (`FILE_KEY_CACHE_SECONDS`), par module, organisation et identifiant de clé, **1 024 entrées** au plus
   (`FILE_KEY_CACHE_ENTRIES` ; cache plein : entrées échues retirées, puis la plus ancienne),
   dans un `SecretBytes` effacé à l'éviction. Il ne sert qu'à **ouvrir** (`open`) : une ouverture
   servie par le cache ne lit plus la base. Il ne sert **jamais à sceller** : seule la clé

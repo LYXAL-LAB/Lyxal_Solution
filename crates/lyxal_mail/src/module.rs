@@ -52,6 +52,7 @@ impl MailModule {
             .dependency(ModuleId::new("lyxal_error"))
             .dependency(ModuleId::new("lyxal_event"))
             .dependency(ModuleId::new("lyxal_auth"))
+            .dependency(ModuleId::new("lyxal_secrets"))
             .dependency(ModuleId::new("lyxal_storage"))
             .dependency(ModuleId::new("lyxal_infra"))
             .build();

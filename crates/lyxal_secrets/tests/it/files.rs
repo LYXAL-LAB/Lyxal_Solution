@@ -319,6 +319,13 @@ async fn the_cache_serves_openings_only_and_never_seals() {
         ),
         (2, 1, 1)
     );
+    // Un module non déclaré ne profite pas d'une clé gardée par un autre
+    let error = cached
+        .for_module("inconnu")
+        .open(Some(&alpha()), &sealed, &context("o1"))
+        .await
+        .expect_err("module non déclaré");
+    assert_eq!(error.code(), "SECRETS_KEY_USER_UNKNOWN");
     // Une copie partage le cache ; une enveloppe recopiée d'un autre fichier reste refusée
     let copy = cached.clone();
     let error = copy

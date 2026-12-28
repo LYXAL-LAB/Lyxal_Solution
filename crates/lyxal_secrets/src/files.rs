@@ -222,7 +222,8 @@ impl FileKeys {
         }
     }
 
-    /// Mêmes clés et même cache, au nom d'un autre module utilisateur.
+    /// Mêmes clés et même cache (entrées séparées), au nom d'un autre module utilisateur, contrôlé
+    /// au registre à la première ouverture.
     pub fn for_module(&self, module: &str) -> Self {
         Self {
             keys: self.keys.for_module(module),
@@ -335,7 +336,13 @@ impl FileKeys {
             Some(cache) => {
                 // Sans clé maîtresse, rien ne s'ouvre, cache compris
                 self.keys.master()?;
-                let organization = scope.context_tenant();
+                // Entrées propres à chaque module : une clé gardée par un module déclaré ne sert
+                // jamais un module que le registre refuserait
+                let organization = &format!(
+                    "{}/{}",
+                    self.keys.module().unwrap_or_default(),
+                    scope.context_tenant()
+                );
                 if let Some(material) = cache.get(organization, &sealed.key_id, Instant::now())? {
                     let id =
                         KeyId::parse(&sealed.key_id).map_err(|_| SecretsError::ValueCorrupted)?;
