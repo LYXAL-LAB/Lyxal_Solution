@@ -31,8 +31,9 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 /// Modules déclarés par le nœud de `lyxal-groupware` (ordre alphabétique de `runtime_node`).
-const GROUPWARE_MODULES: [&str; 9] = [
+const GROUPWARE_MODULES: [&str; 10] = [
     "lyxal_auth",
+    "lyxal_calendar",
     "lyxal_core",
     "lyxal_error",
     "lyxal_event",

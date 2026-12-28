@@ -230,7 +230,7 @@ pub(crate) struct Passwords {
     /// « Filtres » : `mail.mailbox.access`, protocole `managesieve` seul (refusé par IMAP et
     /// POP3).
     pub(crate) sieve: String,
-    /// « Agendas » : `mail.mailbox.access`, protocole `dav`.
+    /// « Agendas » : `calendar.access` et `mail.mailbox.access`, protocole `dav`.
     pub(crate) dav: String,
     /// « Agendas sans droit » : `mail.send`, protocole `dav`.
     pub(crate) dav_send: String,
@@ -344,7 +344,12 @@ pub(crate) async fn people(
             &[AppProtocol::ManageSieve],
         )
         .await,
-        dav: issue("Agendas", &["mail.mailbox.access"], &[AppProtocol::Dav]).await,
+        dav: issue(
+            "Agendas",
+            &["calendar.access", "mail.mailbox.access"],
+            &[AppProtocol::Dav],
+        )
+        .await,
         dav_send: issue("Agendas sans droit", &["mail.send"], &[AppProtocol::Dav]).await,
     }
 }

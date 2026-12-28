@@ -2,8 +2,8 @@
 -- ============================================================================
 -- SEED   : tâches de fond déclarées par l'hôte
 -- HÔTE   : lyxal_groupware
--- RÔLE   : Maintenance, clés DKIM, politiques MTA-STS et rapports émis de lyxal_mail, exécutés
---          par lyxal_scheduler
+-- RÔLE   : Maintenance, clés DKIM, politiques MTA-STS et rapports émis de lyxal_mail,
+--          maintenance de lyxal_calendar, exécutés par lyxal_scheduler
 -- ============================================================================
 -- lyxal_scheduler dépend de lyxal_auth et lyxal_mail ne dépend pas du planificateur : l'hôte,
 -- qui les héberge tous les deux, déclare la tâche à sa place, en session système, après
@@ -149,6 +149,31 @@ IF !record::exists(scheduler_task:⟨mail.spam_retrain⟩) THEN (
         scope: "installation",
         state: "active",
         description: { fr: "Anti-spam : réentraînement complet des modèles dont une étiquette a changé, suppression des fichiers des versions remplacées", en: "Anti-spam: full retraining of the models whose labels changed, removal of the files of replaced versions" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;
+
+-- Agendas : purge et clés après une rotation (lot 16, CalendarMaintenance)
+IF !record::exists(auth_permission:⟨calendar.maintenance.run⟩) THEN (
+    CREATE auth_permission:⟨calendar.maintenance.run⟩ CONTENT { code: "calendar.maintenance.run", module: "lyxal_groupware", scope: "installation", description: { fr: "Faire exécuter la maintenance des agendas (réservée à l'hôte)", en: "Run the calendar maintenance (host only)" } }
+) END;
+
+IF !record::exists(scheduler_task:⟨calendar.maintenance⟩) THEN (
+    CREATE scheduler_task:⟨calendar.maintenance⟩ CONTENT {
+        module: "lyxal_calendar",
+        executor: "handler",
+        target: "calendar.maintenance",
+        permission: "calendar.maintenance.run",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 7,
+        retry: { max_attempts: 3, strategy: "exponential", initial_delay: 30s, max_delay: 5m },
+        timeout: 30m,
+        unique_for: NONE,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Maintenance des agendas : agendas supprimés et suppressions anciennes effacés, agendas des personnes parties, textes rescellés après une rotation de clé", en: "Calendar maintenance: deleted calendars and old deletions erased, calendars of departed people, texts resealed after a key rotation" },
         created_at: time::now(),
         updated_at: time::now()
     }

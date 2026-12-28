@@ -58,7 +58,7 @@ fn configured(name: &str, extra: &str) -> GroupwareConfig {
 fn calendars(store: &Arc<MemoryStore>) -> DavService {
     let store = store.clone();
     DavService {
-        store: Arc::new(move |_| store.clone()),
+        store: Arc::new(move |_, _| store.clone()),
         segment: "calendars",
         permission: "mail.mailbox.access",
         capabilities: &["calendar-access"],
@@ -937,6 +937,63 @@ async fn h2(
     drop(sender);
     let _ = connection.await;
     replies
+}
+
+const EVENT: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nBEGIN:VEVENT\r\nUID:rdv\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+/// Service livré avec l'hôte : la personne se connecte, trouve son agenda et y écrit.
+#[tokio::test]
+async fn the_hosted_calendars_are_served() {
+    let name = "dav_calendars";
+    let database: Database = database(name).await.into();
+    let certificates = TestCertificates::new();
+    let config = configured(name, &format!("{}{DAV}", certificates.tls_section()));
+    let sockets = HttpsSockets::bind(&config).unwrap();
+    let https = sockets.dav_addrs()[0];
+    let loaded = Certificates::load(&config.tls).unwrap();
+    let started = lyxal_groupware::runtime::start(&config, &database, Vec::new(), sockets, loaded);
+    let started = started.await.unwrap();
+    let client = database.fixed();
+    let passwords = people(client, &started, &config).await;
+    let identity: String = value(
+        client,
+        "SELECT VALUE record::id(identity) FROM ONLY auth_session:jean",
+    )
+    .await;
+    let home = format!("/dav/alpha/calendars/{identity}/");
+    let ask = async |method: &str, path: &str, headers: &str, body: &str| {
+        let headers = format!("{}{headers}", basic(JEAN_LOGIN, &passwords.dav));
+        let mut connection = Connection::open(https, HOST).await;
+        connection.send(method, path, &headers, body).await;
+        connection.reply().await
+    };
+
+    let own = format!("/dav/alpha/principals/{identity}/");
+    let find = r#"<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:prop><C:calendar-home-set/></D:prop></D:propfind>"#;
+    let xml = "Content-Type: application/xml\r\nDepth: 0\r\n";
+    let found = ask("PROPFIND", &own, xml, find).await;
+    assert!(found.body.contains(&home), "{}", found.body);
+    let listed = ask("PROPFIND", &home, "Depth: 1\r\n", "").await;
+    assert_eq!(listed.status, 207);
+    let agenda = format!("{home}agenda/");
+    assert!(listed.body.contains(&agenda), "{}", listed.body);
+
+    let object = format!("{agenda}rdv.ics");
+    let kind = "Content-Type: text/calendar\r\n";
+    let made = ask("PUT", &object, kind, EVENT).await;
+    assert_eq!((made.status, made.header("etag").is_some()), (201, true));
+    let read = ask("GET", &object, "", "").await;
+    assert_eq!((read.status, read.body.as_str()), (200, EVENT));
+
+    // La maintenance des agendas est planifiée
+    let planned: i64 = value(
+        client,
+        "RETURN array::len(SELECT * FROM scheduler_schedule WHERE task = scheduler_task:⟨calendar.maintenance⟩)",
+    )
+    .await;
+    assert_eq!(planned, 1);
+    started.runtime.stop_all().await.unwrap();
+    started.mail.close();
 }
 
 #[tokio::test]

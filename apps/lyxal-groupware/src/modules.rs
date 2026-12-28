@@ -80,6 +80,7 @@ pub fn packages() -> Result<Vec<ModulePackage>, GroupwareError> {
                 lyxal_secrets::MODULE_ID => Arc::new(lyxal_secrets::SecretsModule::new()),
                 lyxal_storage::MODULE_ID => Arc::new(lyxal_storage::StorageModule::new()),
                 lyxal_scheduler::MODULE_ID => Arc::new(lyxal_scheduler::SchedulerModule::new()),
+                lyxal_calendar::MODULE_ID => Arc::new(lyxal_calendar::CalendarModule::new()),
                 lyxal_mail::MODULE_ID => Arc::new(lyxal_mail::MailModule::new()),
                 _ => Arc::new(ManifestModule::new(&manifest)?),
             };
