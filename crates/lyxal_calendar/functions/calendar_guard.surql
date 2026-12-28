@@ -53,6 +53,12 @@ DEFINE FUNCTION OVERWRITE fn::calendar_collection_refusal($previous: any, $next:
         RETURN IF array::len(SELECT VALUE id FROM calendar_collection WHERE owner = $next.owner AND state = "active" AND tenant = $next.tenant AND id != $next.id) >= $limit { "CALENDAR_COLLECTION_LIMIT" } ELSE { NONE };
     };
     IF $previous.state = "deleting" AND $next.state != "deleting" { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
-    -- Le propriétaire part avec son identité (base), ou change par un transfert (fn::calendar_collection_transfer)
-    RETURN IF $previous.owner != $next.owner AND $next.owner IS NOT NONE AND !fn::calendar_can({ action: "manage", tenant: $next.tenant }) { "CALENDAR_WRITE_FORBIDDEN" } ELSE { NONE };
-} COMMENT "Interne : code du refus d'une écriture d'agenda ($previous, $next), ou NONE : créé vide et actif, dans la limite d'agendas de la personne ; jamais rouvert ; propriétaire changé par un administrateur seulement";
+    -- Un administrateur ne supprime pas l'agenda d'autrui
+    IF $previous.state != $next.state AND !fn::calendar_can({ action: "access", tenant: $next.tenant, owner: $previous.owner }) AND !fn::calendar_can({ action: "worker" }) { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+    IF $previous.owner = $next.owner OR $next.owner IS NONE { RETURN NONE; };
+    -- Transfert : administrateur, propriétaire parti, destinataire membre actif, d'où que vienne l'écriture
+    IF !fn::calendar_can({ action: "manage", tenant: $next.tenant }) { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+    IF fn::calendar_owner_present($previous) != false { RETURN "CALENDAR_OWNER_PRESENT"; };
+    LET $member = fn::auth_organization_member_check({ organization: <string> $next.tenant, identity: <string> $next.owner });
+    RETURN IF $member.ok AND $member.data.member { NONE } ELSE { "CALENDAR_WRITE_FORBIDDEN" };
+} COMMENT "Interne : code du refus d'une écriture d'agenda ($previous, $next), ou NONE : créé vide et actif, dans la limite d'agendas de la personne ; jamais rouvert ; fermé par son propriétaire ou la maintenance ; donné par un administrateur à un membre actif, une fois le propriétaire parti";

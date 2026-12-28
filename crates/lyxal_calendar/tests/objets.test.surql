@@ -278,6 +278,9 @@ UPDATE calendar_collection SET departed_at = time::now() - 40d WHERE owner = aut
 -- en tant que: worker
 RETURN fn::calendar_purge({ step: "departed" }).data.done == 1 AND (SELECT VALUE state FROM ONLY calendar_collection WHERE owner = auth_identity:marie LIMIT 1) == "deleting";
 
+-- test: les vues de la personne partie sont retirées tout de suite, son adresse est libre
+RETURN array::len(SELECT * FROM calendar_view WHERE identity = auth_identity:marie) == 0;
+
 -- test: après une restauration : nouvelle époque, jetons d'avant refusés
 {
     LET $old = (SELECT VALUE epoch FROM calendar_collection);

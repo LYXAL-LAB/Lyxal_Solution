@@ -27,7 +27,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
-    IF $p.ends_at < $p.starts_at { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { ends_at: ["before_start"] } }); };
+    LET $order = fn::validation_compare($p.ends_at, $p.starts_at, "gte");
+    IF !$order.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { ends_at: [$order.code] } }); };
     LET $person = fn::calendar_person({});
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };

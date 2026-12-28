@@ -166,6 +166,16 @@ RETURN fn::calendar_settings_get({ tenant: "auth_organization:alpha" }).data.eff
         AND fn::calendar_collection_list({ tenant: "auth_organization:beta" }).error.code == "CALENDAR_PERMISSION_DENIED";
 };
 
+-- test: un administrateur ne prend pas l'agenda d'une personne présente par une écriture directe
+-- en tant que: admin
+-- attendu-erreur: CALENDAR_OWNER_PRESENT
+UPDATE calendar_collection SET owner = auth_identity:admin WHERE owner = auth_identity:marie AND state = "active";
+
+-- test: un administrateur ne supprime pas l'agenda d'autrui
+-- en tant que: admin
+-- attendu-erreur: CALENDAR_WRITE_FORBIDDEN
+UPDATE calendar_collection SET state = "deleting" WHERE owner = auth_identity:marie AND state = "active";
+
 -- test: l'agenda d'une personne présente ne se transfère pas
 -- en tant que: admin
 {

@@ -49,15 +49,15 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
     LET $id = $found.collection.id;
-    LET $after = $p.after ?? "";
+    LET $previous_name = $p.after ?? "";
     LET $kinds = $p.components ?? ["VEVENT", "VTODO", "VJOURNAL"];
     LET $rows = IF $p.from IS NONE AND $p.until IS NONE {
-        (SELECT * FROM calendar_object WHERE collection = $id AND name > $after AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
+        (SELECT * FROM calendar_object WHERE collection = $id AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
     } ELSE {
         LET $from = $p.from ?? d"0001-01-01T00:00:00Z";
         LET $until = $p.until ?? d"9999-12-31T23:59:59Z";
         -- Index des fins imposé : une période récente ne relit pas les années passées
-        (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $after AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
+        (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
     };
     RETURN fn::result_ok({ epoch: $found.collection.epoch, items: array::slice($rows, 0, $p.limit).map(|$row| fn::calendar_object_project($row)), more: array::len($rows) > $p.limit });
 } COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, items, more }. Droit : propriétaire";

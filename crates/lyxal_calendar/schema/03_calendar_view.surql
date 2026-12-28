@@ -16,7 +16,7 @@ DEFINE TABLE OVERWRITE calendar_view
             AND ($auth.identity ?? $auth.application).state = "active"
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
             AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
-        FOR create, update, delete WHERE fn::calendar_can({ action: "access", tenant: tenant, owner: identity }) OR fn::calendar_can({ action: "manage", tenant: tenant })
+        FOR create, update, delete WHERE fn::calendar_can({ action: "access", tenant: tenant, owner: identity }) OR fn::calendar_can({ action: "manage", tenant: tenant }) OR fn::calendar_can({ action: "worker" })
     COMMENT "Vue d'un agenda par une personne";
 
 DEFINE FIELD OVERWRITE tenant ON TABLE calendar_view
