@@ -583,7 +583,8 @@ Section `[dav]`, désactivée par défaut. Service inscrit : les agendas de `lyx
   fixes et les magasins des services. L'annuaire de l'organisation n'est pas encore servi : une
   recherche de personnes ne trouve rien (lot 17).
 * **Limites** : corps de 1 Mio (`413`), reçu en 30 s (`408`) ; mémoire du corps et de son analyse
-  réservée avant la lecture (`503`) ; par compte, 600 requêtes par minute et 8 à la fois (`429`).
+  réservée avant la lecture (`503`) ; par compte, 600 requêtes par minute et 8 à la fois (`429`) :
+  l'envoi d'un gros agenda, un objet par requête, attend donc entre deux séries.
   Une réponse de plus de 64 Kio s'écrit au rythme du client, par morceaux. S'il n'en demande plus la
   suite pendant 60 s (HTTP/2, connexion gardée vivante), elle est abandonnée, sa mémoire et sa place
   rendues, et la connexion se ferme en 30 s au plus : `hyper` ne sait pas couper une réponse seule.
@@ -593,6 +594,8 @@ Section `[dav]`, désactivée par défaut. Service inscrit : les agendas de `lyx
   machine, 400 requêtes) : `PROPFIND` connecté, médiane 4,9 ms, 95ᵉ centile 6,9 ms (objectif : 10 ms).
   Refus : 22 ms en médiane, compte inconnu ou mauvais mot de passe, sans écart entre les deux.
 
+* **Conformité des agendas** : `scripts/conformance/caldav.sh`, résultats dans
+  [`lyxal_calendar`](../../crates/lyxal_calendar/README.md#conformité).
 * **Conformité `litmus`** 0.13 (outil extérieur, 27 décembre 2026, magasin d'essai, TLS) : suites
   `basic`, `copymove`, `props` et `http`, 62 essais, aucun échec ; un essai passé (`100-continue`, que
   l'outil ne fait pas en TLS). Deux avertissements : pas de verrou (classe 2 non annoncée, voulu), et

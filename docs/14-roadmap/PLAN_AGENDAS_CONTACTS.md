@@ -1,8 +1,7 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lots 14 et 15
-réalisés, le reste à venir ; plan détaillé du lot 16 :
-[`crates/lyxal_calendar/implementation_plan.md`](../../crates/lyxal_calendar/implementation_plan.md). Les décisions
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lots 14 à 16
+réalisés ([`crates/lyxal_calendar`](../../crates/lyxal_calendar/README.md)), le reste à venir. Les décisions
 AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
 son propre plan détaillé, validé avant son code. Ce que le lot 14 donne aux suivants est dans
 [`crates/lyxal_dav/README.md`](../../crates/lyxal_dav/README.md) (« Pour les lots 15 à 19 »).

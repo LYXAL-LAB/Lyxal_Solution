@@ -93,7 +93,7 @@ fn access() -> String {
 /// Ce que l'hôte tient en mémoire sur cette base : rien d'une exécution précédente.
 fn opened(client: Surreal<Any>, master: MasterKeys) -> Bench {
     let secrets = SecretsStore::new(client.clone());
-    let keys = FileKeys::new(secrets, Some(master.clone()), MODULE_ID);
+    let keys = FileKeys::new(secrets, Some(master.clone()), MODULE_ID).with_cache();
     let bodies = CalendarBodies::new(&keys);
     Bench {
         maintenance: CalendarMaintenance::new(

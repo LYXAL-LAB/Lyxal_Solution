@@ -4,9 +4,10 @@
 -- MODULE    : lyxal_calendar
 -- ============================================================================
 
-DEFINE FUNCTION OVERWRITE fn::calendar_object_project($row: object) -> object {
-    RETURN { object: $row.id, name: $row.name, uid: $row.uid, component: $row.component, seq: $row.seq, size: $row.size, starts_at: $row.starts_at, ends_at: $row.ends_at, recurring: $row.recurring, created_at: $row.created_at, modified_at: $row.updated_at };
-} COMMENT "Interne : fiche d'un objet rendue à l'appelant ($row)";
+DEFINE FUNCTION OVERWRITE fn::calendar_objects_project($rows: array) -> array {
+    -- Un seul SELECT pour la page : une fonction ou une fermeture par ligne coûte cinq fois plus
+    RETURN (SELECT id AS object, name, uid, component, seq, size, starts_at, ends_at, recurring, created_at, updated_at AS modified_at FROM $rows);
+} COMMENT "Interne : fiches d'objets rendues à l'appelant, dans l'ordre de $rows";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -27,23 +28,21 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
     LET $home = $found.collection.id;
-    LET $rows = $p.names.map(|$name| { name: $name, row: (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1) });
+    -- Un objet introuvable garde sa place, avec son seul nom
+    LET $rows = fn::calendar_objects_project($p.names.map(|$name| (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1) ?? { name: $name }));
+    IF !$p.content { RETURN fn::result_ok({ epoch: $found.collection.epoch, items: (SELECT name, IF object != NONE { $this } AS object FROM $rows) }); };
     -- Tailles relues avec les textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse
-    LET $kept = IF $p.content AND $p.max_bytes != NONE {
+    LET $kept = IF $p.max_bytes != NONE {
         array::fold($rows, { count: 0, bytes: 0 }, |$acc, $one| {
-            LET $bytes = $acc.bytes + ($one.row.size ?? 0);
+            LET $bytes = $acc.bytes + ($one.size ?? 0);
             RETURN IF $bytes > $p.max_bytes { { count: $acc.count, bytes: $bytes } } ELSE { { count: $acc.count + 1, bytes: $bytes } };
         }).count
     } ELSE { array::len($rows) };
-    LET $items = array::slice($rows, 0, $kept + 1).map(|$one, $index| {
-        LET $name = $one.name;
-        LET $row = $one.row;
-        IF $row == NONE { RETURN { name: $name }; };
-        IF !$p.content { RETURN { name: $name, object: fn::calendar_object_project($row) }; };
-        IF $index >= $kept { RETURN { name: $name, object: fn::calendar_object_project($row), too_long: true }; };
-        LET $body = (SELECT content, sealed_key FROM ONLY type::record("calendar_body", record::id($row.id)));
-        RETURN { name: $name, object: fn::calendar_object_project($row), content: $body.content, sealed_key: $body.sealed_key };
-    });
+    LET $read = (SELECT name, IF object != NONE { $this } AS object, IF object != NONE { type::record("calendar_body", record::id(object)).{ content, sealed_key } } AS body FROM array::slice($rows, 0, $kept));
+    LET $items = array::concat(
+        (SELECT name, object, body.content AS content, body.sealed_key AS sealed_key FROM $read),
+        (SELECT name, $this AS object, true AS too_long FROM array::slice($rows, $kept, $kept + 1))
+    );
     RETURN fn::result_ok({ epoch: $found.collection.epoch, items: $items });
 } COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, items : { name, object (absent : introuvable), content, sealed_key, too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout l'agenda. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
 
@@ -77,7 +76,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
         -- Index des fins imposé : une période récente ne relit pas les années passées
         (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
     };
-    RETURN fn::result_ok({ epoch: $found.collection.epoch, items: array::slice($rows, 0, $p.limit).map(|$row| fn::calendar_object_project($row)), more: array::len($rows) > $p.limit });
+    RETURN fn::result_ok({ epoch: $found.collection.epoch, items: fn::calendar_objects_project(array::slice($rows, 0, $p.limit)), more: array::len($rows) > $p.limit });
 } COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, items, more }. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
@@ -106,7 +105,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
     };
     LET $present = (SELECT * FROM calendar_object WHERE collection = $collection.id AND seq > $p.since AND seq <= $until ORDER BY seq LIMIT $p.limit + 1);
     LET $gone = IF $p.initial { [] } ELSE { (SELECT name, seq FROM calendar_tombstone WHERE collection = $collection.id AND seq > $p.since AND seq <= $until ORDER BY seq LIMIT $p.limit + 1) };
-    LET $all = array::concat($present.map(|$row| { name: $row.name, seq: $row.seq, object: fn::calendar_object_project($row) }), $gone);
+    LET $all = array::concat((SELECT name, seq, $this AS object FROM fn::calendar_objects_project($present)), $gone);
     LET $sorted = (SELECT * FROM $all ORDER BY seq);
     -- Un renommage laisse deux lignes au même numéro : la page ne les sépare pas
     LET $cut = IF array::len($sorted) <= $p.limit { NONE } ELSE IF $sorted[$p.limit - 1].seq = $sorted[$p.limit].seq { $p.limit + 1 } ELSE { $p.limit };

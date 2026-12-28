@@ -80,9 +80,19 @@ personne dont il vient de contrôler le droit.
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
 `calendar.object.changed`.
 
-Mesures (10 000 objets dans l'agenda, base en mémoire) : écriture 16 ms, suppression 10 ms,
-déplacement 13 ms, changements récents 11 ms, 200 objets lus avec leur texte 0,17 s, page de 1 000
-objets 0,42 s, un mois récent 40 ms.
+Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
+l'agenda, base en mémoire, médianes) :
+
+| Demande | Durée |
+| :--- | -: |
+| enregistrer un objet ; le lire | 68 ms ; 19 ms |
+| synchroniser un changement | 32 ms |
+| mois récent, 280 objets avec leur texte ; mois ancien | 0,27 s ; 0,43 s |
+| première synchronisation, 10 000 objets | 4,4 s |
+| export, 10 000 objets | 9,7 s |
+
+Une page se met en forme par un seul `SELECT` (`fn::calendar_objects_project`) : une fonction ou une
+fermeture par ligne coûte cinq fois plus.
 
 ## Crate Rust
 

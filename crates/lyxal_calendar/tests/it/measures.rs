@@ -98,11 +98,15 @@ async fn a_calendar_of_ten_thousand_objects() {
     )
     .await;
     assert_eq!(small.body.matches(".ics<").count(), 1);
-    let month = |data: &str| {
-        format!("<C:calendar-query xmlns=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><prop><getetag/>{data}</prop><C:filter><C:comp-filter name=\"VCALENDAR\"><C:comp-filter name=\"VEVENT\"><C:time-range start=\"20260301T000000Z\" end=\"20260401T000000Z\"/></C:comp-filter></C:comp-filter></C:filter></C:calendar-query>")
+    let month = |start: &str, end: &str| {
+        format!("<C:calendar-query xmlns=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><prop><getetag/><C:calendar-data/></prop><C:filter><C:comp-filter name=\"VCALENDAR\"><C:comp-filter name=\"VEVENT\"><C:time-range start=\"{start}T000000Z\" end=\"{end}T000000Z\"/></C:comp-filter></C:comp-filter></C:filter></C:calendar-query>")
     };
-    let texts = month("<C:calendar-data/>");
-    timed("un mois, avec les textes", 20, &jean, "REPORT", &texts).await;
+    for (name, start, end) in [
+        ("mois récent, avec les textes", "20271101", "20271201"),
+        ("mois ancien, avec les textes", "20250301", "20250401"),
+    ] {
+        timed(name, 20, &jean, "REPORT", &month(start, end)).await;
+    }
     timed(
         "PROPFIND de l'agenda",
         3,
