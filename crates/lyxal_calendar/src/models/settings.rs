@@ -2,7 +2,7 @@
 
 //! Limites et maintenance.
 
-use super::{CalendarDatetime, CalendarRecordId};
+use super::CalendarRecordId;
 use lyxal_surreal::SurrealValue;
 
 /// Limites effectives.
@@ -86,42 +86,4 @@ pub struct PurgeStep {
     pub after: Option<CalendarRecordId>,
     /// Il en reste.
     pub more: bool,
-}
-
-/// Paramètres de `fn::calendar_key_reseal_list`.
-#[derive(Debug, Clone, SurrealValue)]
-pub(crate) struct KeyResealListParams {
-    pub(crate) tenant: String,
-    pub(crate) key_id: String,
-    pub(crate) retired_at: CalendarDatetime,
-    pub(crate) after: Option<String>,
-    pub(crate) limit: i64,
-}
-
-/// Texte scellé par une clé retirée. `Debug` absent : enveloppe.
-#[derive(Clone, SurrealValue)]
-pub(crate) struct KeyResealItem {
-    pub(crate) object: CalendarRecordId,
-    pub(crate) sealed_key: String,
-}
-
-/// Résultat de `fn::calendar_key_reseal_list`.
-#[derive(Clone, SurrealValue)]
-pub(crate) struct KeyResealList {
-    pub(crate) items: Vec<KeyResealItem>,
-    pub(crate) waiting: bool,
-}
-
-/// Paramètres de `fn::calendar_key_reseal`.
-#[derive(Clone, SurrealValue)]
-pub(crate) struct KeyResealParams {
-    pub(crate) object: String,
-    pub(crate) expected: String,
-    pub(crate) sealed_key: String,
-}
-
-/// Résultat de `fn::calendar_key_reseal`.
-#[derive(Debug, Clone, SurrealValue)]
-pub(crate) struct KeyResealed {
-    pub(crate) resealed: bool,
 }

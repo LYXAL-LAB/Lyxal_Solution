@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Réponse `207`, ou export d'un agenda, écrit au fur et à mesure : une page du magasin à la fois,
+//! Réponse `207`, ou export d'un agenda ou d'un carnet, écrit au fur et à mesure : une page du magasin à la fois,
 //! une ressource à la fois.
 
 use super::{
@@ -16,8 +16,8 @@ use crate::{
     ical::CalendarMerge,
     tz::Zone,
     webdav::{
-        calendar::Rendered, CalendarData, CalendarFilter, CalendarScope, DavCondition, DavStatus,
-        Multistatus, PropertyQuery, RequestedProperty, ResourcePath,
+        calendar::Rendered, CalendarData, CalendarFilter, CalendarScope, CardData, CardFilter,
+        DavCondition, DavStatus, Multistatus, PropertyQuery, RequestedProperty, ResourcePath,
     },
     xml::{XmlName, XmlNamespace},
     Budget, Limits,
@@ -80,6 +80,8 @@ impl Source {
 enum Out {
     Answers(Multistatus),
     File(CalendarMerge),
+    /// Fiches l'une après l'autre.
+    Cards(String),
 }
 
 impl Out {
@@ -87,6 +89,7 @@ impl Out {
         match self {
             Self::Answers(out) => out.pending(),
             Self::File(out) => out.pending(),
+            Self::Cards(out) => out.len(),
         }
     }
 
@@ -94,6 +97,7 @@ impl Out {
         match self {
             Self::Answers(out) => out.take(),
             Self::File(out) => out.take(),
+            Self::Cards(out) => std::mem::take(out),
         }
     }
 
@@ -101,6 +105,7 @@ impl Out {
         Ok(match self {
             Self::Answers(out) => out.finish(token)?,
             Self::File(out) => out.finish(),
+            Self::Cards(out) => out,
         })
     }
 }
@@ -129,14 +134,63 @@ pub struct DavListing {
     waiting: VecDeque<(ResourcePath, usize)>,
     source: Source,
     texts: Option<Texts>,
+    /// Résultats d'une recherche que le client accepte encore, et l'adresse du carnet.
+    left: Option<(usize, ResourcePath)>,
 }
 
-/// Ce qu'il faut pour rendre des textes d'agenda, ou les juger.
+/// Partie d'un texte à rendre (`None` : il ne sert qu'à juger), et ce qui le juge.
+#[derive(Clone)]
+enum Wanted {
+    Calendar {
+        data: Option<CalendarData>,
+        filter: Option<Arc<CalendarFilter>>,
+        zone: Zone,
+    },
+    Card {
+        data: Option<CardData>,
+        filter: Option<Arc<CardFilter>>,
+    },
+}
+
+impl Wanted {
+    fn of(self, text: String, budget: &mut Budget) -> Rendered {
+        match self {
+            Self::Calendar { data, filter, zone } => {
+                let data = data.unwrap_or_default();
+                Rendered::of(text, filter.as_deref(), &data, &zone, budget)
+            }
+            Self::Card { data, filter } => {
+                CardData::render(text, filter.as_deref(), data.as_ref(), budget)
+            }
+        }
+    }
+
+    /// Le texte est rendu tel quel.
+    fn is_plain(&self) -> bool {
+        match self {
+            Self::Calendar { data, filter, .. } => {
+                filter.is_none() && data.as_ref().is_none_or(CalendarData::is_whole)
+            }
+            Self::Card { data, filter } => filter.is_none() && data.is_none(),
+        }
+    }
+
+    /// Propriété qui porte le texte, s'il est demandé.
+    fn name(&self) -> Option<XmlName> {
+        match self {
+            Self::Calendar { data, .. } => data
+                .is_some()
+                .then(|| XmlName::new(XmlNamespace::CalDav, "calendar-data")),
+            Self::Card { data, .. } => data
+                .is_some()
+                .then(|| XmlName::new(XmlNamespace::CardDav, "address-data")),
+        }
+    }
+}
+
+/// Ce qu'il faut pour rendre des textes, ou les juger.
 struct Texts {
-    /// Partie à rendre ; `None` : le texte ne sert qu'à juger.
-    data: Option<CalendarData>,
-    filter: Option<Arc<CalendarFilter>>,
-    zone: Zone,
+    wanted: Wanted,
     /// Un pour toute la réponse.
     budget: Budget,
 }
@@ -161,10 +215,21 @@ impl DavListing {
             _ => None,
         };
         let data = query.calendar_data().cloned();
-        let texts = (data.is_some() || filter.is_some()).then(|| Texts {
-            data,
-            filter,
-            zone: zone.unwrap_or(Zone::Utc),
+        let wanted = if data.is_some() || filter.is_some() {
+            Some(Wanted::Calendar {
+                data,
+                filter,
+                zone: zone.unwrap_or(Zone::Utc),
+            })
+        } else {
+            let data = query.card_data().cloned();
+            data.map(|data| Wanted::Card {
+                data: Some(data),
+                filter: None,
+            })
+        };
+        let texts = wanted.map(|wanted| Texts {
+            wanted,
             budget: Budget::default(),
         });
         let mut listing = Self {
@@ -177,6 +242,7 @@ impl DavListing {
             waiting: VecDeque::new(),
             source,
             texts,
+            left: None,
         };
         for resource in first {
             listing.push(resource);
@@ -192,22 +258,99 @@ impl DavListing {
         name: Option<&str>,
     ) -> Result<Self, DavFailure> {
         let file = CalendarMerge::new(name, Limits::default()).map_err(|_| DavFailure::Store)?;
-        Ok(Self {
+        let wanted = Wanted::Calendar {
+            data: None,
+            filter: None,
+            zone: Zone::Utc,
+        };
+        Ok(Self::file(
+            store,
+            context,
+            calendar,
+            Out::File(file),
+            wanted,
+        ))
+    }
+
+    /// Toutes les fiches d'un carnet, en un fichier.
+    pub(super) fn export_cards(
+        store: Arc<dyn DavStore>,
+        context: Arc<DavContext>,
+        book: ResourcePath,
+        data: CardData,
+    ) -> Self {
+        let wanted = Wanted::Card {
+            data: Some(data),
+            filter: None,
+        };
+        Self::file(store, context, book, Out::Cards(String::new()), wanted)
+    }
+
+    fn file(
+        store: Arc<dyn DavStore>,
+        context: Arc<DavContext>,
+        collection: ResourcePath,
+        out: Out,
+        wanted: Wanted,
+    ) -> Self {
+        Self {
             store,
             context,
             query: PropertyQuery::Named(Vec::new()),
-            out: Some(Out::File(file)),
+            out: Some(out),
             items: VecDeque::new(),
             weight: 0,
             waiting: VecDeque::new(),
-            source: Source::members(calendar),
+            source: Source::members(collection),
             texts: Some(Texts {
-                data: None,
-                filter: None,
-                zone: Zone::Utc,
+                wanted,
                 budget: Budget::default(),
             }),
-        })
+            left: None,
+        }
+    }
+
+    /// Garde les fiches qui répondent à `filter`, `left` au plus.
+    pub(super) fn search_cards(&mut self, filter: CardFilter, left: Option<usize>) {
+        if let (Some(left), Source::Members { collection, .. }) = (left, &self.source) {
+            self.left = Some((left, collection.clone()));
+        }
+        if !filter.needs_text() {
+            return;
+        }
+        self.texts = Some(Texts {
+            wanted: Wanted::Card {
+                data: self.query.card_data().cloned(),
+                filter: Some(Arc::new(filter)),
+            },
+            budget: Budget::default(),
+        });
+    }
+
+    /// Compte un résultat de recherche ; faux s'il est de trop, et la réponse s'arrête là.
+    fn within_limit(&mut self) -> Result<bool, DavFailure> {
+        match &mut self.left {
+            None => Ok(true),
+            Some((0, book)) => {
+                if let Some(Out::Answers(out)) = &mut self.out {
+                    // RFC 6352 §8.6.2 : sur l'adresse de la requête
+                    out.status(
+                        &book.to_string(),
+                        DavStatus::InsufficientStorage,
+                        Some(&DavCondition::MatchesWithinLimits),
+                    )?;
+                }
+                self.items.clear();
+                self.waiting.clear();
+                self.weight = 0;
+                self.source = Source::Finished(None);
+                Ok(false)
+            }
+            Some((left, _)) => {
+                *left -= 1;
+                Ok(true)
+            }
+        }
     }
 
     fn push(&mut self, resource: DavResource) {
@@ -270,10 +413,18 @@ impl DavListing {
                         self.merge(text, memory).await?;
                         continue;
                     }
+                    if matches!(self.out, Some(Out::Cards(_))) {
+                        self.weight = self.weight.saturating_sub(resource.weight());
+                        self.append(text, memory).await?;
+                        continue;
+                    }
                     if !self.render(resource, text, memory).await? {
                         self.weight = self.weight.saturating_sub(resource.weight());
                         continue;
                     }
+                }
+                if item.resource.is_some() && !self.within_limit()? {
+                    continue;
                 }
                 let Some(Out::Answers(out)) = &mut self.out else {
                     return Err(DavFailure::Store);
@@ -332,7 +483,7 @@ impl DavListing {
                     self.push_item(resource, Some(text));
                 }
                 // Supprimé depuis la lecture de son nom : un export l'ignore.
-                ContentRead::Absent if matches!(self.out, Some(Out::File(_))) => {}
+                ContentRead::Absent if !matches!(self.out, Some(Out::Answers(_))) => {}
                 ContentRead::Absent => self.push_absent(path.to_string()),
                 // Grandi depuis : relu avec sa vraie longueur.
                 ContentRead::TooLong(length) => {
@@ -376,6 +527,46 @@ impl DavListing {
         Ok(())
     }
 
+    /// Ajoute une fiche à l'export.
+    async fn append(&mut self, text: String, memory: &mut dyn DavMemory) -> Result<(), DavFailure> {
+        let Rendered::Text(text) = self.written(text, memory).await? else {
+            return Err(DavFailure::Store);
+        };
+        if let Some(Out::Cards(out)) = &mut self.out {
+            out.push_str(text.trim_end_matches(['\r', '\n']));
+            out.push_str("\r\n");
+        }
+        Ok(())
+    }
+
+    /// Juge un texte et écrit ce qu'il faut en rendre, hors de la boucle asynchrone.
+    async fn written(
+        &mut self,
+        text: String,
+        memory: &mut dyn DavMemory,
+    ) -> Result<Rendered, DavFailure> {
+        let pending = self.out.as_mut().map_or(0, Out::pending);
+        let Some(texts) = &mut self.texts else {
+            return Ok(Rendered::Text(text));
+        };
+        let reading = READING * text.len() + DavResource::MAX_WEIGHT;
+        hold(memory, self.weight + pending + reading)?;
+        if texts.wanted.is_plain() {
+            return Ok(Rendered::Text(text));
+        }
+        let (wanted, mut budget) = (texts.wanted.clone(), texts.budget.clone());
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let work = move || {
+            let rendered = wanted.of(text, &mut budget);
+            // Personne n'attend plus : la requête est abandonnée
+            let _ = sender.send((rendered, budget));
+        };
+        self.store.compute(Box::new(work)).await?;
+        let (rendered, budget) = receiver.try_recv().map_err(|_| DavFailure::Store)?;
+        texts.budget = budget;
+        Ok(rendered)
+    }
+
     /// Juge un objet et lui ajoute le texte demandé ; faux s'il ne répond pas à la recherche.
     async fn render(
         &mut self,
@@ -383,32 +574,7 @@ impl DavListing {
         text: String,
         memory: &mut dyn DavMemory,
     ) -> Result<bool, DavFailure> {
-        let Some(texts) = &self.texts else {
-            return Ok(true);
-        };
-        let pending = self.out.as_mut().map_or(0, Out::pending);
-        let reading = READING * text.len() + DavResource::MAX_WEIGHT;
-        hold(memory, self.weight + pending + reading)?;
-        let whole = texts.data.as_ref().is_none_or(CalendarData::is_whole);
-        let rendered = if texts.filter.is_none() && whole {
-            Rendered::Text(text)
-        } else {
-            let data = texts.data.clone().unwrap_or_default();
-            let (filter, zone) = (texts.filter.clone(), texts.zone.clone());
-            let mut budget = texts.budget.clone();
-            let (sender, receiver) = mpsc::sync_channel(1);
-            let work = move || {
-                let rendered = Rendered::of(text, filter.as_deref(), &data, &zone, &mut budget);
-                // Personne n'attend plus : la requête est abandonnée
-                let _ = sender.send((rendered, budget));
-            };
-            self.store.compute(Box::new(work)).await?;
-            let (rendered, budget) = receiver.try_recv().map_err(|_| DavFailure::Store)?;
-            if let Some(texts) = &mut self.texts {
-                texts.budget = budget;
-            }
-            rendered
-        };
+        let rendered = self.written(text, memory).await?;
         let value = match rendered {
             Rendered::Unmatched => return Ok(false),
             Rendered::Text(text) => PropertyValue::Text(text),
@@ -417,12 +583,8 @@ impl DavListing {
                 PropertyValue::Refused(DavStatus::InsufficientStorage, condition)
             }
         };
-        if self
-            .texts
-            .as_ref()
-            .is_some_and(|texts| texts.data.is_some())
-        {
-            let name = XmlName::new(XmlNamespace::CalDav, "calendar-data");
+        let name = self.texts.as_ref().and_then(|texts| texts.wanted.name());
+        if let Some(name) = name {
             let property = DavProperty { name, value };
             self.weight += property.weight();
             resource.properties.push(property);

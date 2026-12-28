@@ -987,9 +987,9 @@ async fn caldavtest_server() {
     started.mail.close();
 }
 
-/// Service livré avec l'hôte : la personne se connecte, trouve son agenda et y écrit.
+/// Services livrés avec l'hôte : la personne se connecte, trouve agenda et carnet, et y écrit.
 #[tokio::test]
-async fn the_hosted_calendars_are_served() {
+async fn the_hosted_calendars_and_contacts_are_served() {
     let (started, database, passwords, https) =
         delivered(&TestCertificates::new(), "dav_calendars", DAV).await;
     let client = database.fixed();
@@ -1037,13 +1037,28 @@ async fn the_hosted_calendars_are_served() {
         assert_eq!(file.header(name), Some(value), "{name}");
     }
 
-    // La maintenance des agendas est planifiée
+    // Contacts : même compte, même mot de passe
+    let home = format!("/dav/alpha/contacts/{identity}/");
+    let find = r#"<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav"><D:prop><C:addressbook-home-set/></D:prop></D:propfind>"#;
+    let found = ask("PROPFIND", &own, xml, find).await;
+    assert!(found.body.contains(&home), "{}", found.body);
+    let listed = ask("PROPFIND", &home, "Depth: 1\r\n", "").await;
+    let book = format!("{home}contacts/");
+    assert!(listed.body.contains(&book), "{}", listed.body);
+    let card = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:z\r\nFN:Zoé\r\nN:Zoé;;;;\r\nEND:VCARD\r\n";
+    let one = format!("{book}z.vcf");
+    let made = ask("PUT", &one, "Content-Type: text/vcard\r\n", card).await;
+    assert_eq!((made.status, made.header("etag").is_some()), (201, true));
+    let read = ask("GET", &one, "", "").await;
+    assert_eq!((read.status, read.body.as_str()), (200, card));
+
+    // Leurs maintenances sont planifiées
     let planned: i64 = value(
         client,
-        "RETURN array::len(SELECT * FROM scheduler_schedule WHERE task = scheduler_task:⟨calendar.maintenance⟩)",
+        "RETURN array::len(SELECT * FROM scheduler_schedule WHERE task IN [scheduler_task:⟨calendar.maintenance⟩, scheduler_task:⟨contacts.maintenance⟩])",
     )
     .await;
-    assert_eq!(planned, 1);
+    assert_eq!(planned, 2);
     started.runtime.stop_all().await.unwrap();
     started.mail.close();
 }

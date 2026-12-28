@@ -1,0 +1,23 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- ============================================================================
+-- EVENTS : lyxal_contacts — gardes des écritures et compteurs
+-- MODULE : lyxal_contacts
+-- RÔLE   : Refuser une écriture qui casse une règle, puis tenir numéros, compteurs et pierres tombales
+-- ============================================================================
+-- Dans la transaction de chaque écriture, d'où qu'elle vienne. Un refus (THROW du code CONTACTS_*)
+-- annule l'écriture ; la fonction publique l'a rendu lisible avant.
+
+DEFINE EVENT OVERWRITE contacts_book_guard ON TABLE contacts_book
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::contacts_book_refusal($before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+DEFINE EVENT OVERWRITE contacts_card_guard ON TABLE contacts_card
+WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
+THEN {
+    LET $refusal = IF $after == NONE { NONE } ELSE { fn::contacts_card_refusal($before, $after) };
+    IF $refusal IS NOT NONE { THROW $refusal; };
+    fn::contacts_card_apply($before, $after);
+};

@@ -33,6 +33,7 @@ pub mod rotation;
 pub mod service;
 pub mod share;
 pub mod store;
+pub mod texts;
 
 pub use client::{ClientRead, ClientWrite, SecretsClient};
 pub use error::{SecretsError, SecretsResult};
@@ -50,3 +51,4 @@ pub use service::{
 };
 pub use share::{OpenerContext, ShareCreated, ShareOpen, ShareRequest, ShareSource};
 pub use store::SecretsStore;
+pub use texts::{ResealReport, SealedText, SealedTexts};

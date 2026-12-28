@@ -12,7 +12,6 @@
 // Erreurs du SDK dans les signatures : même choix que les autres stores (Clippy 1.98).
 #![allow(clippy::result_large_err)]
 
-mod body;
 mod dav;
 mod error;
 mod maintenance;
@@ -21,7 +20,8 @@ mod module;
 mod object;
 mod store;
 
-pub use body::CalendarBodies;
+use lyxal_secrets::{FileKeys, SealedTexts};
+
 pub use dav::{CalendarDav, CalendarPerson};
 pub use error::CalendarError;
 pub use maintenance::{CalendarMaintenance, MaintenanceReport};
@@ -30,3 +30,8 @@ pub use store::CalendarStore;
 
 /// Identifiant du module.
 pub const MODULE_ID: &str = "lyxal_calendar";
+
+/// Textes chiffrés des agendas, sur les clés « fichiers » du coffre-fort.
+pub fn sealed_texts(keys: &FileKeys) -> SealedTexts {
+    SealedTexts::new(keys, MODULE_ID, "object")
+}

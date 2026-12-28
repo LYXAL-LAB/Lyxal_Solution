@@ -129,15 +129,4 @@ impl CalendarStore {
         self.call_fn_replayed(REPLAY, "calendar_sync_reset", params)
             .await
     }
-
-    /// `fn::calendar_key_reseal_list`.
-    pub(crate) async fn key_reseal_list(&self, params: KeyResealListParams) -> Call<KeyResealList> {
-        self.call_fn("calendar_key_reseal_list", params).await
-    }
-
-    /// `fn::calendar_key_reseal`.
-    pub(crate) async fn key_reseal(&self, params: KeyResealParams) -> Call<KeyResealed> {
-        self.call_fn_replayed(REPLAY, "calendar_key_reseal", params)
-            .await
-    }
 }

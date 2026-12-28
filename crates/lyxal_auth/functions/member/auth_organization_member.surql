@@ -151,6 +151,38 @@ DEFINE FUNCTION OVERWRITE fn::auth_organization_member_list($params: object) {
 } COMMENT "Liste les membres d'une organisation avec leurs rôles ({ organization, limit, start }), par date d'adhésion puis identité (ordre total). Permission auth.member.read ou auth.organization.manage";
 
 -- ----------------------------------------------------------------------------
+-- fn::auth_organization_directory
+-- ----------------------------------------------------------------------------
+-- Contrat d'annuaire des autres modules (lyxal_contacts : complétion d'une adresse), qui ne lisent
+-- jamais une identité. Un parcours des membres de l'organisation, borné par elle.
+
+DEFINE FUNCTION OVERWRITE fn::auth_organization_directory($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        search: { checks: [|$v: any| fn::validation_required_string($v, 2, 100)], required: true },
+        limit: { checks: [|$v: any| fn::validation_integer($v, 1, 50)], default: 10 },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_has_permission({ permission: "auth.organization.manage" }) AND !fn::auth_has_permission({ permission: "auth.member.read", tenant: $p.organization }) {
+        RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, { permission: "auth.member.read" });
+    };
+    -- Sans accent ni casse, un tiret devant chaque mot : « elo » commence un mot de « -elodie-martin »
+    LET $words = string::split(string::slug($p.search), "-").filter(|$word| $word != "").map(|$word| string::concat("-", $word));
+    IF array::is_empty($words) { RETURN fn::result_ok([]); };
+    LET $people = (SELECT in AS identity, string::trim(string::concat(in.traits.name.first ?? "", " ", in.traits.name.last ?? "")) AS name, in.traits.email AS email
+        FROM auth_member_of WHERE out = $p.organization AND state = "active" AND in.state = "active" AND type::is_string(in.traits.email));
+    LET $limit = $p.limit;
+    RETURN fn::result_ok(
+        SELECT identity, name, email FROM $people WHERE string::concat("-", string::slug(string::concat(name, " ", email))) CONTAINSALL $words
+        ORDER BY name COLLATE, email LIMIT $limit
+    );
+} COMMENT "Cherche des personnes actives d'une organisation par des débuts de mots de leur nom ou de leur adresse électronique, sans accent ni casse ({ organization, search (2 à 100 caractères), limit (1 à 50, 10 par défaut) }) : { identity, name (vide sans nom), email }, par nom. Rien d'autre de ces personnes. Permission auth.member.read ou auth.organization.manage";
+
+-- ----------------------------------------------------------------------------
 -- fn::auth_organization_member_check
 -- ----------------------------------------------------------------------------
 -- Contrat d'adhésion des autres modules (lyxal_mail : création d'un compte de courrier) : ils ne

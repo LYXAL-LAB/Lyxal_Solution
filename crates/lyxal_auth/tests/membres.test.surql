@@ -196,3 +196,22 @@ RETURN fn::auth_organization_member_roles({ organization: "auth_organization:alp
 -- test: contrat d'adhésion : paramètres invalides
 RETURN fn::auth_organization_member_check({ organization: "auth_organization:gamma" }).error.code == "AUTH_INVALID_PARAMETERS"
     AND fn::auth_organization_member_check({ organization: "auth_organization:gamma", identity: "auth_identity:verif_a", extra: 1 }).error.code == "AUTH_INVALID_PARAMETERS";
+
+-- test: annuaire : débuts de mots sans accent, personnes actives de l'organisation seulement, nom et adresse
+{
+    CREATE auth_organization:annuaire CONTENT { slug: "annuaire", name: "Annuaire" };
+    CREATE auth_organization:voisine CONTENT { slug: "voisine", name: "Voisine" };
+    FOR $one IN [["an_a", "annuaire", "active"], ["an_b", "annuaire", "suspended"], ["an_c", "voisine", "active"]] {
+        LET $identity = type::record("auth_identity", $one[0]);
+        CREATE $identity CONTENT { schema: auth_identity_schema:default_v1, traits: { email: string::concat($one[0], "@lyxal.test"), name: { first: "Élodie", last: $one[0] } } };
+        LET $organization = type::record("auth_organization", $one[1]);
+        RELATE $identity->auth_member_of->$organization SET state = $one[2];
+    };
+    LET $find = |$text: string| fn::auth_organization_directory({ organization: "auth_organization:annuaire", search: $text }).data;
+    RETURN $find("elo") == [{ identity: auth_identity:an_a, name: "Élodie an_a", email: "an_a@lyxal.test" }] AND $find("lodie") == [] AND $find("..") == []
+        AND fn::auth_organization_directory({ organization: "auth_organization:annuaire", search: "e" }).error.code == "AUTH_INVALID_PARAMETERS";
+};
+
+-- test: annuaire refusé sans lecture des membres de cette organisation
+-- en tant que: lecteur
+fn::auth_organization_directory({ organization: "auth_organization:annuaire", search: "elo" }).error.code == "AUTH_PERMISSION_DENIED";

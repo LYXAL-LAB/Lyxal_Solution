@@ -5,7 +5,7 @@
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use lyxal_calendar::{
-    CalendarBodies, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore, MODULE_ID,
+    sealed_texts, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore, MODULE_ID,
 };
 use lyxal_crypto::{
     hmac::sign_hmac_sha256, EncryptionKey, HmacKey, KeyId, ResolvedKey, SecretBytes,
@@ -15,7 +15,7 @@ use lyxal_dav::webdav::{
     ResourcePath,
 };
 use lyxal_runtime::{manifest::ManifestParser, resource::ResourceProvider, RuntimeError};
-use lyxal_secrets::{FileKeys, MasterKeys, SecretsStore};
+use lyxal_secrets::{FileKeys, MasterKeys, SealedTexts, SecretsStore};
 use lyxal_surreal::SurrealValue;
 use std::{
     path::PathBuf,
@@ -47,7 +47,7 @@ impl ResourceProvider for Folder {
 pub struct Bench {
     pub client: Surreal<Any>,
     pub master: MasterKeys,
-    pub bodies: CalendarBodies,
+    pub bodies: SealedTexts,
     pub maintenance: CalendarMaintenance,
 }
 
@@ -94,7 +94,7 @@ fn access() -> String {
 fn opened(client: Surreal<Any>, master: MasterKeys) -> Bench {
     let secrets = SecretsStore::new(client.clone());
     let keys = FileKeys::new(secrets, Some(master.clone()), MODULE_ID).with_cache();
-    let bodies = CalendarBodies::new(&keys);
+    let bodies = sealed_texts(&keys);
     Bench {
         maintenance: CalendarMaintenance::new(
             CalendarStore::new(client.clone()),

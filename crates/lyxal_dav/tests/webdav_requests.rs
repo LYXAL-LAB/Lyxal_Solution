@@ -6,6 +6,7 @@
 //! Corps des requêtes WebDAV.
 
 use lyxal_dav::{
+    vcard::VcardVersion,
     webdav::{
         parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavHeader, DavLimit, DavLimits,
         DavRequestError, Depth, PropertyChange, PropertyDetail, PropertyQuery, Report,
@@ -127,8 +128,7 @@ fn the_detail_of_a_calendar_or_a_card_is_kept() {
     let [PropertyDetail::Calendar(_), PropertyDetail::Address(card)] = details[..] else {
         panic!("{details:?}")
     };
-    let version = card.start.attribute(&XmlNamespace::None, "version");
-    assert_eq!(version, Some("4.0"));
+    assert_eq!(card.version, VcardVersion::V4);
 }
 
 #[test]

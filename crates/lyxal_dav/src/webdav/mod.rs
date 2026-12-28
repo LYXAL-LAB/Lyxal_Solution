@@ -17,6 +17,7 @@
 //!
 //! Les filtres de CalDAV et de CardDAV arrivent avec leurs lots (16 et 19).
 
+mod addressbook;
 mod calendar;
 mod condition;
 mod date;
@@ -29,7 +30,9 @@ mod path;
 mod report;
 mod request;
 mod response;
+mod stored;
 
+pub use addressbook::{AddressbookQuery, CardData, CardFilter};
 pub use calendar::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};
 pub use condition::{IfHeader, IfState};
 pub use engine::{
@@ -51,5 +54,7 @@ pub use request::{
     parse_mkcalendar, parse_mkcol, parse_propfind, parse_proppatch, PropertyChange, PropertyQuery,
 };
 pub use response::{
-    property_statuses, DavCondition, DavStatus, Multistatus, PropertyStatuses, ResponseWriter,
+    property_statuses, CardCondition, DavCondition, DavStatus, Multistatus, PropertyStatuses,
+    ResponseWriter,
 };
+pub use stored::{read_stored_name, read_stored_value, stored_name, stored_value, StoreToken};

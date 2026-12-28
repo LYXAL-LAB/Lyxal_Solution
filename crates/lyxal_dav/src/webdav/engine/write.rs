@@ -13,8 +13,9 @@ use super::{
 };
 use crate::{
     webdav::{
-        grammar::dav, property_statuses, DavCondition, DavHeaders, DavStatus, Depth, Multistatus,
-        PropertyChange, PropertyQuery, PropertyStatuses, ResourcePath, ReturnPreference,
+        grammar::dav, property_statuses, CardCondition, DavCondition, DavHeaders, DavStatus, Depth,
+        Multistatus, PropertyChange, PropertyQuery, PropertyStatuses, ResourcePath,
+        ReturnPreference,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlValue},
 };
@@ -282,9 +283,13 @@ impl DavEngine {
             }
             // L'objet existe sous une autre adresse : le logiciel peut y écrire (RFC 4791 §1.3), et
             // Thunderbird lit `409` comme un `UID` déjà pris.
-            (WriteRefusal::Condition(condition @ DavCondition::NoUidConflict(_)), _) => {
-                DavReply::refused(409, &condition)?
-            }
+            (
+                WriteRefusal::Condition(
+                    condition @ (DavCondition::NoUidConflict(_)
+                    | DavCondition::Card(CardCondition::NoUidConflict(_))),
+                ),
+                _,
+            ) => DavReply::refused(409, &condition)?,
             (WriteRefusal::Condition(condition), _) => DavReply::forbidden(&condition)?,
             (WriteRefusal::Properties(refused), Write::Create(collection, response)) => {
                 refused_creation(response, collection, refused)?

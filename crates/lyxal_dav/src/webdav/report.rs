@@ -6,6 +6,7 @@
 //! Corps de `REPORT`.
 
 use super::{
+    addressbook::AddressbookQuery,
     calendar::CalendarQuery,
     error::{DavHeader, DavLimit, DavRequestError},
     grammar::{Body, DavLimits, RequestedProperty},
@@ -27,6 +28,8 @@ pub enum Report {
     CalendarQuery(CalendarQuery),
     /// `calendar-multiget` (RFC 4791 §7.9).
     CalendarMultiget(Multiget),
+    /// `addressbook-query` (RFC 6352 §8.6).
+    AddressbookQuery(AddressbookQuery),
     /// `addressbook-multiget` (RFC 6352 §8.7).
     AddressbookMultiget(Multiget),
     /// `expand-property` (RFC 3253 §3.8).
@@ -167,6 +170,9 @@ pub fn parse_report(body: &[u8], limits: &DavLimits) -> Result<Report> {
         (XmlNamespace::CalDav, "calendar-multiget") => {
             Report::CalendarMultiget(multiget(&mut body)?)
         }
+        (XmlNamespace::CardDav, "addressbook-query") => {
+            Report::AddressbookQuery(AddressbookQuery::read(&mut body)?)
+        }
         (XmlNamespace::CardDav, "addressbook-multiget") => {
             Report::AddressbookMultiget(multiget(&mut body)?)
         }
@@ -230,7 +236,7 @@ fn sync(body: &mut Body<'_>) -> Result<SyncCollection> {
             };
             body.once(&mut level, value)?;
         } else if start.name.is(&XmlNamespace::Dav, "limit") {
-            let results = result_limit(body)?;
+            let results = result_limit(body, &XmlNamespace::Dav)?;
             body.once(&mut limit, results)?;
         } else {
             requested(body, &start, &mut properties)?;
@@ -245,10 +251,10 @@ fn sync(body: &mut Body<'_>) -> Result<SyncCollection> {
 }
 
 /// `<limit><nresults>…</nresults></limit>`, `limit` étant ouvert (RFC 5323 §5.17).
-fn result_limit(body: &mut Body<'_>) -> Result<u32> {
+pub(super) fn result_limit(body: &mut Body<'_>, namespace: &XmlNamespace) -> Result<u32> {
     let mut found = None;
     while let Some(start) = body.child()? {
-        if start.name.is(&XmlNamespace::Dav, "nresults") {
+        if start.name.is(namespace, "nresults") {
             let text = body.text()?;
             if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
                 return Err(body.refused());

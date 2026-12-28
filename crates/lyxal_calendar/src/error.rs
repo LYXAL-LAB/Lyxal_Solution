@@ -2,7 +2,6 @@
 
 //! Erreurs du crate. Aucune ne contient de nom, d'`UID` ni de texte d'agenda.
 
-use lyxal_crypto::CryptoError;
 use lyxal_secrets::SecretsError;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError};
 use thiserror::Error;
@@ -13,12 +12,9 @@ pub enum CalendarError {
     /// Refus d'une fonction SurrealQL (code `CALENDAR_*`), ou panne de la base.
     #[error("{0}")]
     Surreal(Box<LyxalSurrealError>),
-    /// Coffre-fort (code `SECRETS_*`).
+    /// Coffre-fort, ou texte illisible (code `SECRETS_*`).
     #[error("{0}")]
     Secrets(Box<SecretsError>),
-    /// Texte altéré, ou chiffrement impossible.
-    #[error("cryptographie : {0}")]
-    Crypto(CryptoError),
 }
 
 impl CalendarError {
@@ -44,7 +40,6 @@ impl CalendarError {
                 ),
             },
             Self::Secrets(error) => error.code(),
-            Self::Crypto(_) => "CALENDAR_CONTENT_UNREADABLE".to_string(),
         }
     }
 }
@@ -58,11 +53,5 @@ impl From<LyxalSurrealError> for CalendarError {
 impl From<SecretsError> for CalendarError {
     fn from(error: SecretsError) -> Self {
         Self::Secrets(Box::new(error))
-    }
-}
-
-impl From<CryptoError> for CalendarError {
-    fn from(error: CryptoError) -> Self {
-        Self::Crypto(error)
     }
 }

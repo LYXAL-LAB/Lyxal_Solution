@@ -63,7 +63,7 @@ budget mémoire de [`lyxal_mail::net`](../../crates/lyxal_mail/README.md).
    sonde de `lyxal_mail` (service du courrier, puis écoutes) ; `install_packages` ; **sans clé
    maîtresse du coffre-fort, refus de démarrer si un bucket chiffré existe dans la base**
    (`fn::storage_encrypted_bucket_exists`, `GROUPWARE_MASTER_KEY_MISSING` : rien n'est démarré,
-   les ports liés sont refermés) ; seed de l'hôte (tâches `mail.maintenance` et `calendar.maintenance`, leurs permissions),
+   les ports liés sont refermés) ; seed de l'hôte (tâches `mail.maintenance`, `calendar.maintenance` et `contacts.maintenance`, leurs permissions),
    planification de la tâche si elle est absente, un exécuteur par file du planificateur ;
    `start_all`.
 5. Port HTTP de santé ; attente de SIGINT ou SIGTERM.
@@ -98,6 +98,7 @@ Services (`src/services.rs`, rendus par `runtime::start` dans `Started::services
 | `lyxal_scheduler` | Planificateur élu pour toute la base (bail `leader` du runtime, partagé avec `lyxal-server`), un exécuteur par file, sonde ; registre des handlers avec celui de `mail.maintenance` : seul un nœud de cet hôte réserve cette tâche ; les tâches `handler` de `lyxal-server` ne sont jamais réservées ici |
 | `lyxal_infra` | Fichiers SurrealQL seulement (`ManifestModule`) : `fn::infra_records_*` appelées par `fn::mail_dns_declare` et `fn::mail_dns_sync` |
 | `lyxal_calendar` | Service DAV des agendas (§4 duodecies), clés « fichiers », `CalendarMaintenance` (tâche `calendar.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
+| `lyxal_contacts` | Service DAV des contacts (§4 duodecies), clés « fichiers », `ContactsMaintenance` (tâche `contacts.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
 | `lyxal_mail` | `MailIngest` (dépôt, bucket chiffré `lyxal-mail` de chaque organisation créé sur le support `mail.storage_backend`, sans événements `storage.object.*` : `emit_events` faux, décision S14), `MailContent` (lecture), `MailMaintenance` (tâche `mail.maintenance`, toutes les 10 minutes, chevauchement `skip`), `MailHealthCheck` avec l'hôte requis `lyxal_server` (`RequiredHost`, §9), composée avec la sonde des écoutes |
 
 **Chiffrement obligatoire (décision M1).** Sans clé maîtresse du coffre-fort ou sans support de
@@ -556,9 +557,12 @@ destinataire ; sans l'un ni l'autre, ces messages restent en file puis reviennen
 
 ## 4 duodecies. DAV : agendas et contacts (sous-lots 15b à 15d de `lyxal_dav`)
 
-Section `[dav]`, désactivée par défaut. Service inscrit : les agendas de `lyxal_calendar`
-(`src/calendar.rs`, permission `calendar.access`), annoncés par `calendar-access` et publiés dans le DNS
-(`_caldavs._tcp`). `lyxal_contacts` viendra au lot 19.
+Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et publié dans le DNS :
+
+| Service | Module | Permission | Capacité | DNS |
+| :--- | :--- | :--- | :--- | :--- |
+| agendas (`src/calendar.rs`) | `lyxal_calendar` | `calendar.access` | `calendar-access` | `_caldavs._tcp` |
+| contacts (`src/contacts.rs`) | `lyxal_contacts` | `contacts.access` | `addressbook` | `_carddavs._tcp` |
 
 * **Écoute** : worker `lyxal_mail:mail.https`. Une même adresse sert `[dav]` et `[mta_sts]`. Le nom
   demandé (`Host`, ou l'autorité en HTTP/2) doit être celui de la poignée de main, à **chaque

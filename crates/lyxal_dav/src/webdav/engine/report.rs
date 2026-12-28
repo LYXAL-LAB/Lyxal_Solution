@@ -41,6 +41,9 @@ impl DavEngine {
             Report::CalendarMultiget(_) => {
                 target.supports(&XmlNamespace::CalDav, "calendar-multiget")
             }
+            Report::AddressbookQuery(_) => {
+                target.supports(&XmlNamespace::CardDav, "addressbook-query")
+            }
             Report::AddressbookMultiget(_) => {
                 target.supports(&XmlNamespace::CardDav, "addressbook-multiget")
             }
@@ -75,6 +78,16 @@ impl DavEngine {
                     after: None,
                 };
                 self.zoned_listing(headers, search.properties, None, source, zone)
+            }
+            Report::AddressbookQuery(search) => {
+                let source = Source::members(target.path);
+                let mut reply = self.listing(headers, search.properties, None, source)?;
+                if let DavBody::Listing(listing) = &mut reply.body {
+                    let left = search.limit;
+                    let left = left.map(|left| usize::try_from(left).unwrap_or(usize::MAX));
+                    listing.search_cards(search.filter, left);
+                }
+                Ok(reply)
             }
             // La norme les définit pour `Depth: 0` (RFC 3744 §9.3 à §9.5) ; `expand-property` n'est
             // offert que là.

@@ -99,8 +99,8 @@ fermeture par ligne coûte cinq fois plus.
 | Élément | Rôle |
 | :--- | :--- |
 | `CalendarStore` | appels typés des fonctions `fn::calendar_*` |
-| `CalendarBodies` | texte chiffré sous une clé neuve à chaque écriture, liée à l'organisation et à l'objet, scellée par la clé « fichiers » de l'organisation |
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
+| `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
 | `CalendarMaintenance` | suppressions, agendas des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
 | `CalendarModule` | module pour `lyxal_runtime` |
 

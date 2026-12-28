@@ -23,7 +23,4 @@ pub use settings::{
     CalendarLimits, CalendarSettings, PurgeParams, PurgeStep, SettingsGetParams, SettingsSetParams,
     SyncResetParams,
 };
-pub(crate) use settings::{
-    KeyResealItem, KeyResealList, KeyResealListParams, KeyResealParams, KeyResealed,
-};
 pub use types::{CalendarBytes, CalendarDatetime, CalendarRecordId};

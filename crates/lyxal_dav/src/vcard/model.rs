@@ -27,7 +27,7 @@ impl VcardVersion {
         }
     }
 
-    pub(super) fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::V3 => "3.0",
             Self::V4 => "4.0",
@@ -199,6 +199,11 @@ impl Entry {
     pub(super) fn text(&self) -> Option<&str> {
         let text = self.value.as_str()?.trim();
         (!text.is_empty()).then_some(text)
+    }
+
+    /// Première et dernière ligne dans le texte reçu.
+    pub(crate) fn lines(&self) -> Option<(LineId, LineId)> {
+        self.lines
     }
 
     /// Première ligne dans le texte reçu ; `None` pour une propriété créée.

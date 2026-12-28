@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Paramètres et résultats des fonctions SurrealQL. Une structure qui porte un nom, un `UID` ou un
+//! texte ne les écrit pas dans `Debug`.
+
+mod book;
+mod card;
+mod settings;
+mod types;
+
+pub use book::{
+    Book, BookCreateParams, BookDeleteParams, BookDeleted, BookGetParams, BookListParams, BookPage,
+    BookSummary, BookTransferParams, BookTransferred, BookUpdateParams, ContactsHomeParams,
+    ExpectedEntry, StoredProperty,
+};
+pub use card::{
+    BookChange, BookChanges, Card, CardDeleteParams, CardDeleted, CardGetParams, CardListParams,
+    CardMoveParams, CardPage, CardWritten, ChangesParams, CompleteParams, PersonRef,
+    SuggestedMember, Suggestion,
+};
+pub(crate) use card::{CardPutParams, FoundCard, FoundCards};
+pub use settings::{
+    ContactsLimits, ContactsSettings, PurgeParams, PurgeStep, SettingsGetParams, SettingsSetParams,
+    SyncResetParams,
+};
+pub use types::{ContactsBytes, ContactsDatetime, ContactsRecordId};

@@ -1,0 +1,61 @@
+# Module lyxal_contacts : carnets d'adresses CardDAV, hébergé par l'hôte lyxal-groupware.
+manifest_version = 1
+id = "lyxal_contacts"
+name = "Lyxal Contacts"
+version = "0.1.0"
+description = "Contacts de Lyxal OS : carnets d'adresses, fiches chiffrées au repos, synchronisation, limites et droits par organisation"
+capabilities = ["database", "events", "contacts"]
+
+[runtime]
+min_version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_core"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_error"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_event"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_auth"
+version = ">=0.1.0"
+
+# Registre des modules qui scellent par la clé « fichiers » (fn::secrets_key_user_declare)
+[[dependencies]]
+id = "lyxal_secrets"
+version = ">=0.1.0"
+
+[resources]
+schemas = [
+    "schema/01_contacts_settings.surql",
+    "schema/02_contacts_book.surql",
+    "schema/03_contacts_view.surql",
+    "schema/04_contacts_card.surql",
+    "schema/05_contacts_body.surql",
+    "schema/06_contacts_tombstone.surql"
+]
+functions = [
+    "functions/contacts_access.surql",
+    "functions/contacts_guard.surql",
+    "functions/contacts_settings.surql",
+    "functions/contacts_book.surql",
+    "functions/contacts_card.surql",
+    "functions/contacts_read.surql",
+    "functions/contacts_complete.surql",
+    "functions/contacts_key.surql",
+    "functions/contacts_maintenance.surql"
+]
+error_definitions = [
+    "error/parametres/error_parametres.surql",
+    "error/droits/error_droits.surql",
+    "error/carnets/error_carnets.surql",
+    "error/contacts/error_contacts.surql",
+    "error/synchronisation/error_synchronisation.surql"
+]
+events = ["events/contacts_guards.surql", "events/contacts_events.surql"]
+seeds = ["seeds/contacts_auth.surql"]

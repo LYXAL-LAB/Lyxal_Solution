@@ -72,7 +72,7 @@ pub trait DavStore: Send + Sync {
 
     /// Objets d'un agenda qui peuvent répondre à une recherche, rendus comme par
     /// [`DavStore::members`]. La sorte de `scope` est exacte ; sa période peut l'être moins : le
-    /// moteur juge les occurrences sur le texte.
+    /// moteur juge les occurrences sur le texte. Un magasin sans agenda n'y répond pas.
     async fn candidates(
         &self,
         collection: &ResourcePath,
@@ -80,7 +80,10 @@ pub trait DavStore: Send + Sync {
         after: Option<&str>,
         query: &PropertyQuery,
         max_bytes: usize,
-    ) -> Result<MemberPage, DavFailure>;
+    ) -> Result<MemberPage, DavFailure> {
+        let _ = (collection, scope, after, query, max_bytes);
+        Err(DavFailure::Store)
+    }
 
     /// Exécute `work`, un calcul de quelques millisecondes ou plus, hors de la boucle asynchrone.
     async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure>;
@@ -220,6 +223,14 @@ pub struct Object {
     pub length: u64,
 }
 
+impl Object {
+    /// Une fiche de contact.
+    pub(super) fn is_card(&self) -> bool {
+        let kind = self.content_type.split(';').next().unwrap_or_default();
+        kind.trim().eq_ignore_ascii_case("text/vcard")
+    }
+}
+
 /// Objet lu avec son texte.
 pub struct Content {
     /// Objet, sans propriété du magasin.
@@ -316,6 +327,11 @@ impl DavResource {
     pub(super) fn is_calendar(&self) -> bool {
         let calendar = |name: &XmlName| name.is(&XmlNamespace::CalDav, "calendar");
         matches!(&self.kind, DavKind::Collection(collection) if collection.types.iter().any(calendar))
+    }
+
+    pub(super) fn is_addressbook(&self) -> bool {
+        let book = |name: &XmlName| name.is(&XmlNamespace::CardDav, "addressbook");
+        matches!(&self.kind, DavKind::Collection(collection) if collection.types.iter().any(book))
     }
 
     /// `displayname` lu, s'il n'est pas vide.

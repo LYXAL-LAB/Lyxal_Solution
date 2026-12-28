@@ -3,7 +3,7 @@
 -- SEED   : tâches de fond déclarées par l'hôte
 -- HÔTE   : lyxal_groupware
 -- RÔLE   : Maintenance, clés DKIM, politiques MTA-STS et rapports émis de lyxal_mail,
---          maintenance de lyxal_calendar, exécutés par lyxal_scheduler
+--          maintenance de lyxal_calendar et de lyxal_contacts, exécutés par lyxal_scheduler
 -- ============================================================================
 -- lyxal_scheduler dépend de lyxal_auth et lyxal_mail ne dépend pas du planificateur : l'hôte,
 -- qui les héberge tous les deux, déclare la tâche à sa place, en session système, après
@@ -174,6 +174,31 @@ IF !record::exists(scheduler_task:⟨calendar.maintenance⟩) THEN (
         scope: "installation",
         state: "active",
         description: { fr: "Maintenance des agendas : agendas supprimés et suppressions anciennes effacés, agendas des personnes parties, textes rescellés après une rotation de clé", en: "Calendar maintenance: deleted calendars and old deletions erased, calendars of departed people, texts resealed after a key rotation" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;
+
+-- Contacts : purge et clés après une rotation (lot 19, ContactsMaintenance)
+IF !record::exists(auth_permission:⟨contacts.maintenance.run⟩) THEN (
+    CREATE auth_permission:⟨contacts.maintenance.run⟩ CONTENT { code: "contacts.maintenance.run", module: "lyxal_groupware", scope: "installation", description: { fr: "Faire exécuter la maintenance des contacts (réservée à l'hôte)", en: "Run the contacts maintenance (host only)" } }
+) END;
+
+IF !record::exists(scheduler_task:⟨contacts.maintenance⟩) THEN (
+    CREATE scheduler_task:⟨contacts.maintenance⟩ CONTENT {
+        module: "lyxal_contacts",
+        executor: "handler",
+        target: "contacts.maintenance",
+        permission: "contacts.maintenance.run",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 7,
+        retry: { max_attempts: 3, strategy: "exponential", initial_delay: 30s, max_delay: 5m },
+        timeout: 30m,
+        unique_for: NONE,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Maintenance des contacts : carnets supprimés et suppressions anciennes effacés, carnets des personnes parties, textes rescellés après une rotation de clé", en: "Contacts maintenance: deleted address books and old deletions erased, address books of departed people, texts resealed after a key rotation" },
         created_at: time::now(),
         updated_at: time::now()
     }
