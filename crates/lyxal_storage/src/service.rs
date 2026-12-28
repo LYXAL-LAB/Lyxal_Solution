@@ -124,7 +124,10 @@ impl StorageService {
     /// (`FileKeys`), clé scellée d'une fiche lue par la session système de l'hôte (`system`).
     /// Sans effet sur les buckets en clair.
     pub fn with_file_keys(mut self, keys: lyxal_secrets::FileKeys, system: StorageStore) -> Self {
-        self.encryption = Some(FileEncryption::new(keys, system));
+        self.encryption = Some(FileEncryption::new(
+            keys.for_module(crate::MODULE_ID),
+            system,
+        ));
         self
     }
 

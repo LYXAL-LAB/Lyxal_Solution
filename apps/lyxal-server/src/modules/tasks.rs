@@ -183,6 +183,7 @@ impl TaskHandler for StorageCleanupHandler {
                     purged,
                     reclaimed,
                     rekeyed,
+                    retired_keys_released,
                     retired_keys_destroyed,
                     failed,
                 } = report;
@@ -193,6 +194,7 @@ impl TaskHandler for StorageCleanupHandler {
                         ("purged", count(purged)),
                         ("reclaimed", count(reclaimed)),
                         ("rekeyed", count(rekeyed)),
+                        ("retired_keys_released", count(retired_keys_released)),
                         ("retired_keys_destroyed", count(retired_keys_destroyed)),
                         ("failed", count(failed)),
                     ],

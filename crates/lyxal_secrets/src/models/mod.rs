@@ -31,7 +31,8 @@ pub use audit::{
 pub use caller::{CallerContext, CallerContextParams};
 pub use keys::{
     KeyPurpose, RetiredKey, RewrapListParams, RotateAllowed, TenantKeyCreated,
-    TenantKeyDestroyParams, TenantKeyDestroyed, TenantKeyRewrapped, TenantKeyState, TenantRef,
+    TenantKeyDestroyParams, TenantKeyDestroyed, TenantKeyReleaseParams, TenantKeyReleased,
+    TenantKeyRewrapped, TenantKeyState, TenantRef,
 };
 pub(crate) use keys::{
     RetiredKeys, RewrapKey, RewrapList, RewrapVersion, TenantKeyCreateParams,

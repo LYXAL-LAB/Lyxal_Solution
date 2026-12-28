@@ -225,7 +225,11 @@ async fn without_file_keys_a_delivery_is_refused_and_retryable_and_nothing_is_wr
     // Aucun service de clés, puis un service de clés sans clé maîtresse
     let plain = StorageService::new(bench.storage_store.clone(), backends.clone());
     let keyless = StorageService::new(bench.storage_store.clone(), backends).with_file_keys(
-        FileKeys::new(SecretsStore::new(bench.client.clone()), None),
+        FileKeys::new(
+            SecretsStore::new(bench.client.clone()),
+            None,
+            lyxal_mail::MODULE_ID,
+        ),
         bench.storage_store.clone(),
     );
     for storage in [plain, keyless] {

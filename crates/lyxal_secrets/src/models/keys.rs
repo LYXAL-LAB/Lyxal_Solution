@@ -40,6 +40,8 @@ impl KeyPurpose {
 pub(crate) struct TenantKeyRingParams {
     pub tenant: Option<String>,
     pub purpose: KeyPurpose,
+    /// Module utilisateur de la clé « fichiers », contrôlé au registre.
+    pub module: Option<String>,
 }
 
 /// État d'une clé d'organisation utilisable.
@@ -152,16 +154,14 @@ pub struct TenantKeyRewrapped {
 pub struct TenantKeyDestroyParams {
     /// Clé à détruire (en lecture seule, plus utilisée).
     pub key_id: String,
-    /// Clé « fichiers » seulement (obligatoire) : vrai si le module qui range les fichiers en a
-    /// encore une fiche scellée par elle, ou une écriture en cours qui a pu l'utiliser. Absent
-    /// pour une clé « secrets ».
-    pub in_use: Option<bool>,
 }
 
 /// Paramètres de `fn::secrets_tenant_key_retired`.
 #[derive(Debug, Clone, SurrealValue)]
 pub(crate) struct TenantKeyRetiredParams {
     pub purpose: KeyPurpose,
+    /// Seulement les clés que ce module n\'a pas encore libérées.
+    pub module: Option<String>,
     pub limit: i64,
     pub start: i64,
 }
@@ -254,4 +254,24 @@ pub(crate) struct RewrapList {
     pub versions: Vec<RewrapVersion>,
     pub keys: Vec<RewrapKey>,
     pub unused: Vec<String>,
+}
+
+/// Paramètres de `fn::secrets_tenant_key_release`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TenantKeyReleaseParams {
+    /// Clé retirée.
+    pub key_id: String,
+    /// Module utilisateur.
+    pub module: String,
+}
+
+/// Résultat de `fn::secrets_tenant_key_release`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TenantKeyReleased {
+    /// Clé libérée.
+    pub key_id: String,
+    /// Tous les modules déclarés l'ont libérée : matière effacée.
+    pub destroyed: bool,
+    /// Modules déclarés qui ne l'ont pas encore libérée.
+    pub waiting: Vec<String>,
 }

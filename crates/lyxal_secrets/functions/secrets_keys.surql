@@ -32,6 +32,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_tenant_key_ring($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")] },
         purpose: { checks: [|$v: any| fn::validation_enum($v, ["secrets", "files"], true)], required: true },
+        module: { checks: [|$v: any| fn::validation_required_string($v, 1, 64)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -39,12 +40,16 @@ DEFINE FUNCTION OVERWRITE fn::secrets_tenant_key_ring($params: object) {
     };
     LET $p = $report.value;
     IF !fn::secrets_keys_trusted() { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
+    -- Module qui scelle par la clé « fichiers » : déclaré, sinon une rotation détruirait la clé sans le consulter
+    IF $p.module IS NOT NONE AND !record::exists(type::record("secrets_key_user", $p.module)) {
+        RETURN fn::error_result("SECRETS_KEY_USER_UNKNOWN", $p.language, { module: $p.module });
+    };
     LET $scope = IF $p.tenant IS NONE { "installation" } ELSE { <string> record::id($p.tenant) };
     RETURN fn::result_ok({
         items: (SELECT key_id, wrapped, state FROM secrets_tenant_key
             WHERE scope_key = $scope AND purpose = $p.purpose AND state IN ["active", "decrypt_only"] ORDER BY created_at ASC)
     });
-} COMMENT "Trousseau scellé d'une portée pour un usage ({ tenant, purpose : secrets ou files }) : clés active et decrypt_only, scellées par la clé maîtresse : { items: [{ key_id, wrapped, state }] }. Session système ou worker";
+} COMMENT "Trousseau scellé d'une portée pour un usage ({ tenant, purpose : secrets ou files, module : utilisateur de la clé « fichiers », refusé s'il n'est pas déclaré }) : clés active et decrypt_only, scellées par la clé maîtresse : { items: [{ key_id, wrapped, state }] }. Session système ou worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_tenant_key_create
@@ -147,7 +152,6 @@ DEFINE FUNCTION OVERWRITE fn::secrets_tenant_key_destroy($params: object) {
     LET $report = fn::validation_object_execute($params, {
         fields: {
             key_id: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }], required: true },
-            in_use: { pipeline: [{ rule: "boolean" }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -159,22 +163,71 @@ DEFINE FUNCTION OVERWRITE fn::secrets_tenant_key_destroy($params: object) {
     IF !fn::secrets_keys_trusted() { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
     LET $key = (SELECT id, scope_key, purpose, state FROM ONLY secrets_tenant_key WHERE key_id = $p.key_id LIMIT 1);
     IF $key == NONE OR $key.state != "decrypt_only" { RETURN fn::error_result("SECRETS_TENANT_KEY_UNAVAILABLE", $p.language, { key_id: $p.key_id, state: $key.state }); };
-    -- Clé « secrets » : le coffre-fort sait si une version l'utilise encore. Clé « fichiers » : seul
-    -- le module qui range les fichiers le sait ; l'hôte le dit (in_use), le coffre-fort ne lit
-    -- aucune table de ce module
-    IF $key.purpose = "secrets" AND $p.in_use IS NOT NONE {
-        RETURN fn::error_result("SECRETS_INVALID_PARAMETERS", $p.language, { fields: { in_use: ["not_allowed"] } });
+    -- Clé « fichiers » : détruite seulement par la libération de tous ses utilisateurs (fn::secrets_tenant_key_release)
+    IF $key.purpose != "secrets" OR array::len(SELECT VALUE id FROM secrets_version WHERE scope_key = $key.scope_key AND key_id = $p.key_id LIMIT 1) > 0 {
+        RETURN fn::error_result("SECRETS_TENANT_KEY_CONFLICT", $p.language, { key_id: $p.key_id, in_use: true });
     };
-    LET $used = IF $key.purpose = "files" {
-        $p.in_use ?? true
-    } ELSE {
-        array::len(SELECT VALUE id FROM secrets_version WHERE scope_key = $key.scope_key AND key_id = $p.key_id LIMIT 1) > 0
-    };
-    IF $used { RETURN fn::error_result("SECRETS_TENANT_KEY_CONFLICT", $p.language, { key_id: $p.key_id, in_use: true }); };
     LET $destroyed = (UPDATE ONLY $key.id SET state = "destroyed", wrapped = NONE, destroyed_at = time::now());
     IF $destroyed == NONE { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_tenant_key" }); };
     RETURN fn::result_ok({ key_id: $p.key_id, destroyed: true });
-} COMMENT "Détruit une ancienne clé d'organisation ({ key_id, in_use }) : seulement en decrypt_only et quand plus rien ne l'utilise ; matière effacée. Clé « secrets » : plus aucune version (in_use refusé) ; clé « fichiers » : in_use = false fourni par l'hôte d'après le module qui range les fichiers (absent : refus). Session système ou worker";
+} COMMENT "Détruit une ancienne clé « secrets » d'organisation ({ key_id }) : seulement en decrypt_only et quand plus aucune version ne l'utilise ; matière effacée. Clé « fichiers » refusée : voir fn::secrets_tenant_key_release. Session système ou worker";
+
+-- ----------------------------------------------------------------------------
+-- fn::secrets_key_user_declare
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::secrets_key_user_declare($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        module: { checks: [|$v: any| fn::validation_required_string($v, 1, 64), |$v: any| fn::validation_regex($v, "^[a-z][a-z0-9_]*$")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("SECRETS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_session_valid({}).system { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
+    LET $id = type::record("secrets_key_user", $p.module);
+    IF record::exists($id) { RETURN fn::result_ok({ module: $p.module, created: false }); };
+    CREATE $id;
+    -- Relue : un import de seed (surreal import) ne rend pas la ligne créée
+    IF !record::exists($id) { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_key_user" }); };
+    RETURN fn::result_ok({ module: $p.module, created: true });
+} COMMENT "Déclare un module utilisateur de la clé « fichiers » des organisations ({ module : identifiant de son manifeste }), appelée par le seed de ce module (rejouable) : { module, created }. Un module déclaré doit resceller ses enveloppes après une rotation puis libérer l'ancienne clé (fn::secrets_tenant_key_release) ; un module non déclaré n'ouvre aucun trousseau. Session système";
+
+-- ----------------------------------------------------------------------------
+-- fn::secrets_tenant_key_release
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::secrets_tenant_key_release($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        key_id: { checks: [|$v: any| fn::validation_required_string($v, 1, 64)], required: true },
+        module: { checks: [|$v: any| fn::validation_required_string($v, 1, 64)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("SECRETS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::secrets_keys_trusted() { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
+    LET $users = (SELECT VALUE record::id(id) FROM secrets_key_user);
+    IF $p.module NOTINSIDE $users { RETURN fn::error_result("SECRETS_KEY_USER_UNKNOWN", $p.language, { module: $p.module }); };
+    LET $key_id = $p.key_id;
+    LET $key = (SELECT id, purpose, state, released_by FROM ONLY secrets_tenant_key WHERE key_id = $key_id LIMIT 1);
+    IF $key == NONE OR $key.purpose != "files" OR $key.state != "decrypt_only" {
+        RETURN fn::error_result("SECRETS_TENANT_KEY_UNAVAILABLE", $p.language, { key_id: $p.key_id, state: $key.state });
+    };
+    -- Une seule ligne écrite par tous les utilisateurs : deux libérations simultanées se heurtent,
+    -- la dernière validée voit toutes les autres et détruit la clé
+    LET $released = array::union($key.released_by, [$p.module]);
+    LET $waiting = array::sort(array::complement($users, $released));
+    LET $written = IF array::len($waiting) = 0 {
+        (UPDATE ONLY $key.id SET released_by = $released, state = "destroyed", wrapped = NONE, destroyed_at = time::now())
+    } ELSE {
+        (UPDATE ONLY $key.id SET released_by = $released)
+    };
+    IF $written == NONE { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_tenant_key" }); };
+    RETURN fn::result_ok({ key_id: $p.key_id, destroyed: array::len($waiting) = 0, waiting: $waiting });
+} COMMENT "Un module dit ne plus se servir d'une clé « fichiers » retirée ({ key_id, module }), après avoir rescellé toutes ses enveloppes : { key_id, destroyed, waiting : modules déclarés qui ne l'ont pas encore libérée } ; détruite (matière effacée) quand tous les modules déclarés l'ont libérée ; rejouable tant qu'elle existe. Session système ou worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_tenant_key_retired
@@ -184,6 +237,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_tenant_key_retired($params: object) {
     LET $report = fn::validation_object_execute($params, {
         fields: {
             purpose: { pipeline: [{ rule: "enum", options: { allowed: ["secrets", "files"], case_sensitive: true } }], required: true },
+            module: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }] },
             limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 1000 } }], default: 100 },
             start: { pipeline: [{ rule: "integer", options: { min_value: 0 } }], default: 0 },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
@@ -197,9 +251,10 @@ DEFINE FUNCTION OVERWRITE fn::secrets_tenant_key_retired($params: object) {
     IF !fn::secrets_keys_trusted() { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
     RETURN fn::result_ok({
         items: (SELECT key_id, tenant, retired_at FROM secrets_tenant_key
-            WHERE purpose = $p.purpose AND state = "decrypt_only" ORDER BY retired_at, key_id LIMIT $p.limit START $p.start)
+            WHERE purpose = $p.purpose AND state = "decrypt_only"
+                AND ($p.module IS NONE OR released_by CONTAINSNOT $p.module) ORDER BY retired_at, key_id LIMIT $p.limit START $p.start)
     });
-} COMMENT "Clés retirées d'un usage ({ purpose : secrets ou files, limit, start : clés en échec à passer }), de la plus anciennement retirée à la plus récente : { items: [{ key_id, tenant, retired_at }] } ; pour l'usage files, l'hôte rescelle les clés de fichiers qu'elles scellent puis les détruit (fn::secrets_tenant_key_destroy avec in_use). Session système ou worker";
+} COMMENT "Clés retirées d'un usage ({ purpose : secrets ou files, module : seulement celles que ce module n'a pas encore libérées, limit, start : clés en échec à passer }), de la plus anciennement retirée à la plus récente : { items: [{ key_id, tenant, retired_at }] } ; pour l'usage files, chaque module utilisateur rescelle ses enveloppes puis libère la clé (fn::secrets_tenant_key_release). Session système ou worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_rewrap_list
@@ -230,7 +285,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_rewrap_list($params: object) {
     LET $keys = (SELECT key_id, tenant, purpose, wrapped, master_key_id FROM secrets_tenant_key
         WHERE state IN ["active", "decrypt_only"] AND master_key_id != $p.master_key_id ORDER BY id LIMIT $p.limit START $p.skip_keys);
     -- Clés « secrets » retirées que plus aucune version n'utilise (les clés « fichiers » sont
-    -- détruites par l'hôte : fn::secrets_tenant_key_retired)
+    -- détruites quand leurs utilisateurs les ont libérées : fn::secrets_tenant_key_release)
     LET $unused = array::filter($retired, |$k| array::len(SELECT VALUE id FROM secrets_version WHERE scope_key = $k.scope_key AND key_id = $k.key_id LIMIT 1) = 0);
     RETURN fn::result_ok({ versions: $versions, keys: $keys, unused: $unused.key_id });
 } COMMENT "Travail de rescellement ({ master_key_id : clé maîtresse active, limit, skip_versions, skip_keys : éléments en échec à passer, pour qu'ils n'empêchent pas le reste }) : versions scellées par une clé « secrets » retirée (avec leur enveloppe), clés d'organisation de tous usages scellées par une autre clé maîtresse (avec leur usage), clés « secrets » retirées inutilisées (à détruire). Session système ou worker";

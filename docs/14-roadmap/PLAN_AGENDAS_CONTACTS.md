@@ -633,7 +633,7 @@ code : des classes, que chaque appelant traduit.
 | **AG11** | Limites du §9.5 | telles quelles, réglables par organisation sous le plafond de l'installation |
 | **AG12** | Conservation des pierres tombales | 90 jours, puis synchronisation complète demandée |
 | **AG13** | Départ d'une personne | ses agendas gardés 30 jours, transfert possible par `calendar.manage` sans lecture |
-| **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b |
+| **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b — **fait** (`secrets_key_user`, `fn::secrets_tenant_key_release`) |
 | **AG15** | Port | écoute HTTPS propre `[dav]`, 443 en production ; un même nom peut servir la politique MTA-STS |
 | **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au 17d, par événement et sans dépendance |
 | **AG17** | Cache de session | celui de `lyxal_auth`, session recontrôlée à chaque requête ; révocation immédiate |

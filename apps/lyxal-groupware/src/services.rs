@@ -197,7 +197,8 @@ pub fn register_services(
     // Clés « fichiers » ouvertes gardées 60 s (lectures des messages, décision S13) ; aucun
     // antivirus sur les écritures du stockage : le message est analysé une fois, en tête de la
     // chaîne de remise (décision S9)
-    let file_keys = FileKeys::new(secrets_store.clone(), master).with_cache();
+    let file_keys =
+        FileKeys::new(secrets_store.clone(), master, lyxal_mail::MODULE_ID).with_cache();
     let storage = StorageService::new(storage_store.clone(), backends)
         .with_file_keys(file_keys.clone(), storage_store);
     if let Some(scanner) = &scanner {
@@ -538,7 +539,8 @@ pub fn register_services(
         imap,
         pop3,
         managesieve,
-        maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH),
+        maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH)
+            .with_file_keys(file_keys),
         system: system.clone(),
         smtp,
         blocks,
@@ -780,6 +782,9 @@ impl TaskHandler for MailMaintenanceHandler {
                     reports,
                     report_rows,
                     report_tallies,
+                    keys_resealed,
+                    keys_released,
+                    keys_failed,
                 } = report;
                 let mut result = Object::new();
                 for (name, value) in [
@@ -798,6 +803,9 @@ impl TaskHandler for MailMaintenanceHandler {
                     ("reports", reports),
                     ("report_rows", report_rows),
                     ("report_tallies", report_tallies),
+                    ("keys_resealed", keys_resealed),
+                    ("keys_released", keys_released),
+                    ("keys_failed", keys_failed),
                 ] {
                     result.insert(name, count(value).into_value());
                 }

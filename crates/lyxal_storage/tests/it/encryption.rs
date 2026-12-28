@@ -42,6 +42,7 @@ fn file_keys(bench: &Bench, master: &MasterKeys) -> FileKeys {
     FileKeys::new(
         SecretsStore::new(bench.client.clone()),
         Some(master.clone()),
+        lyxal_storage::MODULE_ID,
     )
 }
 
@@ -306,7 +307,11 @@ async fn an_encrypted_bucket_is_never_written_or_read_without_keys() {
     let master = master();
     let bucket = encrypted_bucket(&bench).await;
     let without_master = bench.service.clone().with_file_keys(
-        FileKeys::new(SecretsStore::new(bench.client.clone()), None),
+        FileKeys::new(
+            SecretsStore::new(bench.client.clone()),
+            None,
+            lyxal_storage::MODULE_ID,
+        ),
         bench.store.clone(),
     );
     for service in [&bench.service, &without_master] {
@@ -492,8 +497,13 @@ async fn a_files_key_rotation_reseals_file_keys_then_destroys_the_old_key() {
         .await
         .expect("nettoyage");
     assert_eq!(
-        (report.rekeyed, report.retired_keys_destroyed, report.failed),
-        (0, 1, 0)
+        (
+            report.rekeyed,
+            report.retired_keys_released,
+            report.retired_keys_destroyed,
+            report.failed
+        ),
+        (0, 1, 1, 0)
     );
     assert_eq!(file_key_rows(&bench).await[0].state, "destroyed");
     let opened = service

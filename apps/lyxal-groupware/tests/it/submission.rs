@@ -358,7 +358,11 @@ async fn stored(client: &Surreal<Any>, config: &GroupwareConfig, object: &str) -
     let backends =
         Arc::new(lyxal_host::services::storage_backends(&config.storage).expect("supports"));
     let storage = StorageService::new(store.clone(), backends).with_file_keys(
-        FileKeys::new(SecretsStore::new(client.clone()), Some(master)),
+        FileKeys::new(
+            SecretsStore::new(client.clone()),
+            Some(master),
+            lyxal_mail::MODULE_ID,
+        ),
         store,
     );
     let mut opened = storage

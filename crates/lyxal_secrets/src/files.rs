@@ -13,9 +13,10 @@
 //! scellements, rotation et cloisonnement séparés. Elle est créée au premier fichier chiffré de
 //! l'organisation et reconstruite à chaque appel depuis la base. Le
 //! module qui range les fichiers fournit le contexte de scellement (son identité de fiche) ; le
-//! coffre-fort ne lit aucune de ses tables : après une rotation, c'est ce module qui rescelle ses
-//! clés de fichiers ([`FileKeys::reseal`]) puis dit si une clé retirée sert encore
-//! ([`FileKeys::destroy`]).
+//! coffre-fort ne lit aucune de ses tables : après une rotation, chaque module utilisateur rescelle
+//! ses enveloppes ([`FileKeys::reseal`]) puis libère la clé retirée ([`FileKeys::release`]) ; elle
+//! est détruite quand tous les modules déclarés (`secrets_key_user`) l'ont libérée. Un module non
+//! déclaré par son seed n'ouvre aucun trousseau (`SECRETS_KEY_USER_UNKNOWN`).
 //!
 //! **Cache facultatif** ([`FileKeys::with_cache`], activé par l'hôte) : une clé « fichiers »
 //! ouverte est gardée en mémoire [`FILE_KEY_CACHE_SECONDS`] secondes au plus, par organisation et
@@ -42,7 +43,7 @@ use std::time::{Duration, Instant};
 
 use crate::error::{SecretsError, SecretsResult};
 use crate::keys::{KeyOpener, MasterKeys, OpenedKey, Scope, TenantKeys, TenantRing};
-use crate::models::{KeyPurpose, RetiredKey, TenantKeyDestroyParams, TenantKeyRetiredParams};
+use crate::models::{KeyPurpose, RetiredKey, TenantKeyReleaseParams, TenantKeyRetiredParams};
 use crate::store::SecretsStore;
 
 /// Durée de garde d'une clé « fichiers » ouverte dans le cache, en secondes.
@@ -212,11 +213,20 @@ pub struct FileKeys {
 impl FileKeys {
     /// Clés de fichiers sur la session système (`system`) et le trousseau maître (absent : rien
     /// ne se scelle ni ne s'ouvre, `SECRETS_CRYPTO_UNAVAILABLE`). Sans cache : chaque appel relit
-    /// le trousseau de l'organisation en base.
-    pub fn new(system: SecretsStore, master: Option<MasterKeys>) -> Self {
+    /// le trousseau de l'organisation en base. `module` : module utilisateur, déclaré par son seed
+    /// (`fn::secrets_key_user_declare`).
+    pub fn new(system: SecretsStore, master: Option<MasterKeys>, module: &str) -> Self {
         Self {
-            keys: TenantKeys::new(system, master, KeyPurpose::Files),
+            keys: TenantKeys::new(system, master, KeyPurpose::Files).for_module(module),
             cache: None,
+        }
+    }
+
+    /// Mêmes clés et même cache, au nom d'un autre module utilisateur.
+    pub fn for_module(&self, module: &str) -> Self {
+        Self {
+            keys: self.keys.for_module(module),
+            cache: self.cache.clone(),
         }
     }
 
@@ -367,7 +377,7 @@ impl FileKeys {
             .map(|envelope| SealedFileKey::from_envelope(&envelope)))
     }
 
-    /// Clés « fichiers » retirées par une rotation, de la plus anciennement retirée à la plus
+    /// Clés « fichiers » retirées par une rotation et pas encore libérées par ce module, de la plus anciennement retirée à la plus
     /// récente (`start` : clés en échec à passer).
     pub async fn retired(&self, limit: u32, start: u32) -> SecretsResult<Vec<RetiredKey>> {
         Ok(self
@@ -375,6 +385,7 @@ impl FileKeys {
             .system()
             .tenant_key_retired(TenantKeyRetiredParams {
                 purpose: KeyPurpose::Files,
+                module: self.keys.module().map(str::to_string),
                 limit: i64::from(limit.clamp(1, 1000)),
                 start: i64::from(start),
             })
@@ -382,25 +393,23 @@ impl FileKeys {
             .items)
     }
 
-    /// Détruit une clé « fichiers » retirée, quand le module qui range les fichiers dit qu'elle
-    /// ne sert plus (`in_use` faux). Vrai si elle est détruite ; une clé encore utilisée est
-    /// `SECRETS_TENANT_KEY_CONFLICT`.
-    pub async fn destroy(&self, key_id: &str, in_use: bool) -> SecretsResult<bool> {
-        let destroyed = self
+    /// Dit que ce module ne se sert plus d'une clé « fichiers » retirée (toutes ses enveloppes
+    /// sont rescellées). Vrai si la clé est détruite : tous les modules déclarés l'ont libérée.
+    pub async fn release(&self, key_id: &str) -> SecretsResult<bool> {
+        let released = self
             .keys
             .system()
-            .tenant_key_destroy(TenantKeyDestroyParams {
+            .tenant_key_release(TenantKeyReleaseParams {
                 key_id: key_id.to_string(),
-                in_use: Some(in_use),
+                module: self.keys.module().unwrap_or_default().to_string(),
             })
-            .await?
-            .destroyed;
-        if destroyed {
+            .await?;
+        if released.destroyed {
             if let Some(cache) = &self.cache {
                 cache.forget(key_id);
             }
         }
-        Ok(destroyed)
+        Ok(released.destroyed)
     }
 
     async fn ring(&self, tenant: Option<&RecordId>) -> SecretsResult<TenantRing> {
@@ -523,7 +532,12 @@ mod tests {
 
     #[test]
     fn nothing_of_a_key_is_printed() {
-        let keys = FileKeys::new(SecretsStore::new(surrealdb::Surreal::init()), None).with_cache();
+        let keys = FileKeys::new(
+            SecretsStore::new(surrealdb::Surreal::init()),
+            None,
+            "lyxal_storage",
+        )
+        .with_cache();
         assert_eq!(
             format!("{keys:?}"),
             "FileKeys { available: false, cache: true }"
