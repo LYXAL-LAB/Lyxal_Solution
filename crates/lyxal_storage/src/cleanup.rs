@@ -23,6 +23,7 @@ use crate::models::{
     BatchParams, ObjectRefParams, PageParams, PurgeItem, ReclaimDoneParams, ReclaimItem, RekeyItem,
     RekeyListParams, RekeyParams,
 };
+use crate::module::MODULE_ID;
 use crate::scanner::ContentScanner;
 use crate::service::StorageService;
 use crate::store::StorageStore;
@@ -40,7 +41,9 @@ pub struct CleanupReport {
     pub reclaimed: u64,
     /// Clés de fichiers rescellées par la clé « fichiers » active de leur organisation.
     pub rekeyed: u64,
-    /// Clés « fichiers » retirées détruites, plus rien ne les utilisant.
+    /// Clés « fichiers » retirées que plus aucun fichier n'utilise, libérées par ce module.
+    pub retired_keys_released: u64,
+    /// Parmi elles, clés détruites : tous les modules utilisateurs les ont libérées.
     pub retired_keys_destroyed: u64,
     /// Éléments en échec, laissés pour le passage suivant.
     pub failed: u64,
@@ -72,7 +75,7 @@ impl StorageCleanup {
     /// « fichiers » d'une organisation, puis fait détruire l'ancienne clé quand plus rien ne
     /// l'utilise. Sans clé maîtresse du coffre-fort, rien n'est fait.
     pub fn with_file_keys(mut self, keys: FileKeys) -> Self {
-        self.file_keys = Some(keys);
+        self.file_keys = Some(keys.for_module(MODULE_ID));
         self
     }
 
@@ -186,8 +189,9 @@ impl StorageCleanup {
     }
 
     /// Clés « fichiers » retirées, une à une : les clés de fichiers qu'elle scelle sont
-    /// rescellées, puis elle est détruite si plus aucune fiche ni écriture en attente ne peut s'en
-    /// servir. Une clé en échec est passée.
+    /// rescellées, puis elle est libérée si plus aucune fiche ni écriture en attente ne peut s'en
+    /// servir (détruite quand les autres modules utilisateurs l'ont libérée aussi). Une clé en échec
+    /// est passée.
     async fn rekey(
         &self,
         keys: &FileKeys,
@@ -202,8 +206,12 @@ impl StorageCleanup {
                     return Ok(());
                 }
                 match self.retire(keys, key, cancellation, report).await {
-                    Ok(true) => report.retired_keys_destroyed += 1,
-                    Ok(false) => start += 1,
+                    // Libérée : sortie de la liste de ce module
+                    Ok(Some(destroyed)) => {
+                        report.retired_keys_released += 1;
+                        report.retired_keys_destroyed += u64::from(destroyed);
+                    }
+                    Ok(None) => start += 1,
                     Err(error) => {
                         start += 1;
                         report.failed += 1;
@@ -218,15 +226,15 @@ impl StorageCleanup {
         Ok(())
     }
 
-    /// Fiches d'une clé retirée rescellées par paquets ; vrai si la clé, devenue inutile, est
-    /// détruite.
+    /// Fiches d'une clé retirée rescellées par paquets ; `None` si la clé sert encore, sinon elle est
+    /// libérée : vrai si elle est détruite, faux si un autre module s'en sert encore.
     async fn retire(
         &self,
         keys: &FileKeys,
         key: &RetiredKey,
         cancellation: &CancellationToken,
         report: &mut CleanupReport,
-    ) -> StorageResult<bool> {
+    ) -> StorageResult<Option<bool>> {
         let limit = i64::from(self.batch);
         let page = |start: i64, limit: i64| RekeyListParams {
             key_id: key.key_id.clone(),
@@ -244,7 +252,7 @@ impl StorageCleanup {
                 .items;
             for item in &items {
                 if cancellation.is_cancelled() {
-                    return Ok(false);
+                    return Ok(None);
                 }
                 match self.reseal(keys, item).await {
                     Ok(true) => report.rekeyed += 1,
@@ -262,12 +270,12 @@ impl StorageCleanup {
             }
         }
         // Plus aucune fiche, et aucune écriture ouverte avant le retrait encore en attente :
-        // la clé ne peut plus servir
+        // la clé ne peut plus servir à ce module
         let remaining = self.store.object_rekey_list(page(0, 1)).await?;
         if !remaining.items.is_empty() || remaining.pending_writes {
-            return Ok(false);
+            return Ok(None);
         }
-        keys.destroy(&key.key_id, false).await.map_err(key_error)
+        keys.release(&key.key_id).await.map(Some).map_err(key_error)
     }
 
     /// Clé d'un fichier rescellée par la clé active et rangée ; aucun octet n'est réécrit. Faux

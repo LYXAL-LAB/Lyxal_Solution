@@ -24,11 +24,20 @@
 //! borné d'appels par étape, pour rendre la main au planificateur.
 
 use lyxal_runtime::worker::CancellationToken;
+use lyxal_secrets::models::RetiredKey;
+use lyxal_secrets::{FileKeys, SealedFileKey};
+use lyxal_surreal::ToSql;
 
 use crate::error::MailResult;
 use crate::ingest::CONFLICT_REPLAY;
-use crate::models::{MaintenanceParams, QueuePurgeParams, ReportPurgeParams};
+use crate::models::{
+    KeyResealListParams, KeyResealParams, MailRecordId, MaintenanceParams, QueuePurgeParams,
+    ReportPurgeParams,
+};
+use crate::search::SearchKeys;
+use crate::spam::key_context;
 use crate::store::MailStore;
+use crate::MODULE_ID;
 
 /// Appels au plus par étape et par passage.
 const MAX_ROUNDS: u32 = 50;
@@ -67,6 +76,12 @@ pub struct MaintenanceReport {
     /// Comptes des rapports à émettre, lots de comptes et travaux d'envoi retirés (sous-lots 7b
     /// et 7c).
     pub report_tallies: u64,
+    /// Clés de recherche et clés de hachage rescellées après une rotation de la clé « fichiers ».
+    pub keys_resealed: u64,
+    /// Clés « fichiers » retirées que le courrier n'utilise plus, libérées.
+    pub keys_released: u64,
+    /// Enveloppes ou clés retirées en échec, reprises au passage suivant.
+    pub keys_failed: u64,
 }
 
 /// Maintenance du courrier.
@@ -74,6 +89,7 @@ pub struct MaintenanceReport {
 pub struct MailMaintenance {
     store: MailStore,
     batch: i64,
+    file_keys: Option<FileKeys>,
 }
 
 fn count(value: i64) -> u64 {
@@ -87,7 +103,15 @@ impl MailMaintenance {
         Self {
             store,
             batch: i64::from(batch.clamp(1, 1_000)),
+            file_keys: None,
         }
+    }
+
+    /// Avec les clés « fichiers » du coffre-fort : après une rotation, les clés HMAC du courrier
+    /// sont rescellées par la nouvelle clé et l'ancienne est libérée.
+    pub fn with_file_keys(mut self, keys: FileKeys) -> Self {
+        self.file_keys = Some(keys.for_module(MODULE_ID));
+        self
     }
 
     /// Un passage complet, interrompu entre deux appels si `cancellation` est déclenché.
@@ -203,6 +227,144 @@ impl MailMaintenance {
                 break;
             }
         }
+        // Clés du courrier après une rotation : un échec est journalisé et compté, le reste du
+        // passage a déjà eu lieu
+        if let Some(keys) = self.file_keys.as_ref().filter(|keys| keys.is_available()) {
+            if let Err(error) = self.rekey(keys, cancellation, &mut report).await {
+                report.keys_failed += 1;
+                tracing::warn!(code = %error.code(), error = %error, "clés du courrier non rescellées");
+            }
+        }
         Ok(report)
+    }
+
+    /// Clés « fichiers » retirées, une à une : les enveloppes du courrier qu'elle scelle sont
+    /// rescellées, puis elle est libérée. Une clé qui sert encore ou en échec est passée.
+    async fn rekey(
+        &self,
+        keys: &FileKeys,
+        cancellation: &CancellationToken,
+        report: &mut MaintenanceReport,
+    ) -> MailResult<()> {
+        let limit = u32::try_from(self.batch).unwrap_or(1);
+        let mut start = 0;
+        while !cancellation.is_cancelled() {
+            let retired = keys.retired(limit, start).await?;
+            for key in &retired {
+                if cancellation.is_cancelled() {
+                    return Ok(());
+                }
+                match self.release(keys, key, cancellation, report).await {
+                    Ok(true) => report.keys_released += 1,
+                    Ok(false) => start += 1,
+                    Err(error) => {
+                        start += 1;
+                        report.keys_failed += 1;
+                        tracing::warn!(key_id = %key.key_id, code = %error.code(), error = %error, "clé « fichiers » retirée non traitée par le courrier");
+                    }
+                }
+            }
+            if retired.len() < limit as usize {
+                break;
+            }
+        }
+        Ok(())
+    }
+
+    /// Enveloppes d'une clé retirée rescellées par paquets ; vrai si le courrier ne s'en sert plus
+    /// et l'a libérée.
+    async fn release(
+        &self,
+        keys: &FileKeys,
+        key: &RetiredKey,
+        cancellation: &CancellationToken,
+        report: &mut MaintenanceReport,
+    ) -> MailResult<bool> {
+        // Le courrier ne scelle rien par la clé de l'installation
+        if let Some(tenant) = &key.tenant {
+            let page = |after: Option<String>, limit: i64| KeyResealListParams {
+                tenant: tenant.to_sql(),
+                key_id: key.key_id.clone(),
+                retired_at: key.retired_at,
+                after,
+                limit,
+            };
+            let mut after = None;
+            loop {
+                let found = self
+                    .store
+                    .key_reseal_list(page(after.clone(), self.batch))
+                    .await?;
+                if let (None, Some(sealed)) = (&after, &found.model) {
+                    self.reseal(keys, tenant, None, sealed, report).await;
+                }
+                for account in &found.accounts {
+                    if cancellation.is_cancelled() {
+                        return Ok(false);
+                    }
+                    self.reseal(keys, tenant, Some(&account.id), &account.sealed, report)
+                        .await;
+                }
+                match found.accounts.last() {
+                    Some(last) if found.accounts.len() as i64 >= self.batch => {
+                        after = Some(last.id.to_sql());
+                    }
+                    _ => break,
+                }
+            }
+            let left = self.store.key_reseal_list(page(None, 1)).await?;
+            if left.waiting || left.model.is_some() || !left.accounts.is_empty() {
+                return Ok(false);
+            }
+        }
+        keys.release(&key.key_id).await?;
+        Ok(true)
+    }
+
+    /// Une enveloppe rescellée et rangée ; un échec est journalisé et compté, la clé reste
+    /// retenue jusqu'au passage suivant.
+    async fn reseal(
+        &self,
+        keys: &FileKeys,
+        tenant: &MailRecordId,
+        account: Option<&MailRecordId>,
+        sealed: &str,
+        report: &mut MaintenanceReport,
+    ) {
+        match self.try_reseal(keys, tenant, account, sealed).await {
+            Ok(resealed) => report.keys_resealed += u64::from(resealed),
+            Err(error) => {
+                report.keys_failed += 1;
+                tracing::warn!(tenant = %tenant.to_sql(), account = ?account.map(ToSql::to_sql), code = %error.code(), error = %error, "clé du courrier non rescellée");
+            }
+        }
+    }
+
+    async fn try_reseal(
+        &self,
+        keys: &FileKeys,
+        tenant: &MailRecordId,
+        account: Option<&MailRecordId>,
+        sealed: &str,
+    ) -> MailResult<bool> {
+        let context = match account {
+            Some(account) => SearchKeys::context(tenant, account)?,
+            None => key_context(tenant)?,
+        };
+        let sealed = SealedFileKey::parse(sealed)?;
+        let Some(resealed) = keys.reseal(Some(tenant), &sealed, &context).await? else {
+            return Ok(false);
+        };
+        let params = KeyResealParams {
+            tenant: tenant.to_sql(),
+            account: account.map(ToSql::to_sql),
+            expected_key_id: sealed.key_id().to_string(),
+            sealed: resealed.as_str().to_string(),
+            key_id: resealed.key_id().to_string(),
+        };
+        Ok(CONFLICT_REPLAY
+            .run(|| self.store.key_reseal(params.clone()))
+            .await?
+            .resealed)
     }
 }

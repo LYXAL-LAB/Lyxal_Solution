@@ -63,6 +63,7 @@ pub async fn installed_store() -> IngestionStore {
     for name in [
         "lyxal_event",
         "lyxal_auth",
+        "lyxal_secrets",
         "lyxal_i18n",
         "lyxal_base",
         "lyxal_catalogue",

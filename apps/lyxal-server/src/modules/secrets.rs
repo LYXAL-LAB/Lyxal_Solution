@@ -73,7 +73,11 @@ impl SecretsHost {
     /// de chaque organisation, sur la session système et le trousseau maître (absent : aucun
     /// fichier chiffré n'est écrit ni lu).
     pub fn file_keys(&self) -> FileKeys {
-        FileKeys::new(self.store.clone(), self.master.clone())
+        FileKeys::new(
+            self.store.clone(),
+            self.master.clone(),
+            lyxal_storage::MODULE_ID,
+        )
     }
 
     /// Vrai si la clé maîtresse du coffre-fort est configurée.

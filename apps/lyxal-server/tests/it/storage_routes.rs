@@ -519,6 +519,7 @@ async fn files_are_sent_served_and_protected_through_http() {
             file_keys: Some(lyxal_secrets::FileKeys::new(
                 lyxal_secrets::SecretsStore::new(client.clone()),
                 Some(master),
+                lyxal_storage::MODULE_ID,
             )),
             ..started.storage.clone()
         },

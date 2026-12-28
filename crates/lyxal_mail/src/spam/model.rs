@@ -108,7 +108,7 @@ fn tenant_key(tenant: &MailRecordId) -> MailResult<String> {
     }
 }
 
-fn key_context(tenant: &MailRecordId) -> MailResult<SecretContext> {
+pub(crate) fn key_context(tenant: &MailRecordId) -> MailResult<SecretContext> {
     Ok(SecretContext::with_tenant(
         &FileKeys::context_tenant(Some(tenant))?,
         MODULE_ID,

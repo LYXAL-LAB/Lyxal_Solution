@@ -36,6 +36,7 @@ mod dns;
 pub(crate) mod headers;
 mod metrics;
 mod model;
+pub(crate) use model::key_context;
 mod reputation;
 mod train;
 mod worker;

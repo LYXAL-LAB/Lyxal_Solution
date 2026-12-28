@@ -86,6 +86,11 @@ DEFINE FIELD OVERWRITE retired_at ON TABLE secrets_tenant_key
     TYPE option<datetime>
     COMMENT "Passage en lecture seule (rotation)";
 
+DEFINE FIELD OVERWRITE released_by ON TABLE secrets_tenant_key
+    TYPE array<string>
+    DEFAULT []
+    COMMENT "Clé « fichiers » retirée : modules utilisateurs (secrets_key_user) qui ne s'en servent plus ; détruite quand tous l'ont libérée";
+
 DEFINE FIELD OVERWRITE rewrapped_at ON TABLE secrets_tenant_key
     TYPE option<datetime>
     COMMENT "Dernier rescellement par une nouvelle clé maîtresse";

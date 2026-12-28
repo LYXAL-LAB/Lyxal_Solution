@@ -418,10 +418,9 @@ synchronisation complète. Une modification faite après la sauvegarde et déjà
 perdue ; elle n'est jamais écrasée en silence, car les anciens ETag ne correspondent plus. À
 essayer au 16e.
 
-**Point ouvert existant** : la rotation de la clé « fichiers » ne détruit une ancienne clé que sur
-l'avis de `lyxal_storage`, qui ne connaît pas les autres utilisateurs de `FileKeys` (déjà relevé
-pour les clés de recherche du courrier). Il faut le corriger **avant** 16b, sinon une rotation
-rendrait des agendas illisibles (AG14).
+**Rotation de la clé « fichiers »** : une ancienne clé n'est détruite que lorsque tous les modules
+utilisateurs déclarés (`secrets_key_user`) l'ont libérée (AG14, fait) ; `lyxal_calendar` se déclare,
+rescelle ses corps et libère l'ancienne clé en 16b.
 
 ### 9.5. Quotas et limites (AG11)
 
@@ -633,7 +632,7 @@ code : des classes, que chaque appelant traduit.
 | **AG11** | Limites du §9.5 | telles quelles, réglables par organisation sous le plafond de l'installation |
 | **AG12** | Conservation des pierres tombales | 90 jours, puis synchronisation complète demandée |
 | **AG13** | Départ d'une personne | ses agendas gardés 30 jours, transfert possible par `calendar.manage` sans lecture |
-| **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b |
+| **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b — **fait** (`secrets_key_user`, `fn::secrets_tenant_key_release`) |
 | **AG15** | Port | écoute HTTPS propre `[dav]`, 443 en production ; un même nom peut servir la politique MTA-STS |
 | **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au 17d, par événement et sans dépendance |
 | **AG17** | Cache de session | celui de `lyxal_auth`, session recontrôlée à chaque requête ; révocation immédiate |

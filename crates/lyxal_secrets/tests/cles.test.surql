@@ -1,8 +1,8 @@
 -- lyxal-test: assertions
 -- Clés des organisations : aucun accès utilisateur, une seule clé active par usage, création
 -- concurrente, rotation, rescellement par une nouvelle clé maîtresse, destruction, liste de
--- rescellement, journal ; clés « fichiers » (trousseau séparé, clés retirées, destruction sur
--- l'avis de l'hôte) ; lectures refusées journalisées au nom de l'appelant.
+-- rescellement, journal ; clés « fichiers » (trousseau séparé, clés retirées, destruction
+-- quand tous les modules utilisateurs l'ont libérée) ; lectures refusées journalisées au nom de l'appelant.
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["secrets.secret.list", "secrets.secret.write", "secrets.secret.delete", "secrets.secret.restore", "secrets.secret.purge", "secrets.audit.read", "secrets.settings.manage", "secrets.value.read"] }
 -- identité redacteur: { "id": "auth_session:redacteur", "pv": 1, "permissions": ["secrets.secret.list", "secrets.secret.write"] }
@@ -59,7 +59,10 @@ RETURN (SELECT VALUE key_id FROM secrets_tenant_key) = ["alpha-1"] AND (SELECT V
     AND fn::secrets_rewrap_list({ master_key_id: "m1" }).error.code = "SECRETS_PERMISSION_DENIED"
     AND fn::secrets_tenant_key_ring({ tenant: "auth_organization:alpha", purpose: "files" }).error.code = "SECRETS_PERMISSION_DENIED"
     AND fn::secrets_tenant_key_retired({ purpose: "files" }).error.code = "SECRETS_PERMISSION_DENIED"
-    AND fn::secrets_tenant_key_destroy({ key_id: "alpha-1", in_use: false }).error.code = "SECRETS_PERMISSION_DENIED"
+    AND fn::secrets_tenant_key_destroy({ key_id: "alpha-1" }).error.code = "SECRETS_PERMISSION_DENIED"
+    AND fn::secrets_tenant_key_release({ key_id: "alpha-1", module: "lyxal_mail" }).error.code = "SECRETS_PERMISSION_DENIED"
+    AND fn::secrets_key_user_declare({ module: "pirate" }).error.code = "SECRETS_PERMISSION_DENIED"
+    AND (SELECT * FROM secrets_key_user) = []
     AND !fn::secrets_keys_trusted();
 
 -- test: écriture directe dans la table refusée à un utilisateur (rien n'est écrit)
@@ -164,18 +167,42 @@ UPDATE secrets_tenant_key SET state = "decrypt_only", wrapped = "enc:v2:m2:R" WH
         AND $work.unused = [];
 };
 
--- test: destruction d'une clé « fichiers » sur l'avis de l'hôte (in_use obligatoire)
-RETURN fn::secrets_tenant_key_destroy({ key_id: "alpha-f1" }).error.code = "SECRETS_TENANT_KEY_CONFLICT"
-    AND fn::secrets_tenant_key_destroy({ key_id: "alpha-f1", in_use: true }).error.details.in_use = true
-    AND fn::secrets_tenant_key_destroy({ key_id: "alpha-f2", in_use: false }).error.code = "SECRETS_TENANT_KEY_UNAVAILABLE"
-    AND fn::secrets_tenant_key_destroy({ key_id: "alpha-f1", in_use: false }).data.destroyed
-    AND fn::secrets_tenant_key_retired({ purpose: "files" }).data.items = []
-    AND fn::secrets_tenant_key_ring({ tenant: "auth_organization:alpha", purpose: "files" }).data.items.key_id = ["alpha-f2"];
+-- test: modules utilisateurs de la clé « fichiers » : déclaration rejouable, module inconnu refusé
+{
+    LET $first = fn::secrets_key_user_declare({ module: "lyxal_storage" });
+    LET $again = fn::secrets_key_user_declare({ module: "lyxal_storage" });
+    fn::secrets_key_user_declare({ module: "lyxal_mail" });
+    RETURN $first.data = { module: "lyxal_storage", created: true } AND $again.data.created = false
+        AND fn::secrets_key_user_declare({ module: "Pas un module" }).error.code = "SECRETS_INVALID_PARAMETERS"
+        AND fn::secrets_tenant_key_ring({ tenant: "auth_organization:alpha", purpose: "files", module: "inconnu" }).error.code = "SECRETS_KEY_USER_UNKNOWN"
+        AND fn::secrets_tenant_key_ring({ tenant: "auth_organization:alpha", purpose: "files", module: "lyxal_mail" }).data.items.key_id = ["alpha-f1", "alpha-f2"]
+        AND fn::secrets_tenant_key_release({ key_id: "alpha-f1", module: "inconnu" }).error.code = "SECRETS_KEY_USER_UNKNOWN";
+};
 
--- test: une clé « secrets » ne se détruit pas sur l'avis de l'hôte
+-- test: une clé « fichiers » retirée n'est détruite que libérée par tous ses utilisateurs
+{
+    LET $direct = fn::secrets_tenant_key_destroy({ key_id: "alpha-f1" });
+    LET $active = fn::secrets_tenant_key_release({ key_id: "alpha-f2", module: "lyxal_storage" });
+    LET $one = fn::secrets_tenant_key_release({ key_id: "alpha-f1", module: "lyxal_storage" });
+    LET $twice = fn::secrets_tenant_key_release({ key_id: "alpha-f1", module: "lyxal_storage" });
+    LET $storage = fn::secrets_tenant_key_retired({ purpose: "files", module: "lyxal_storage" }).data.items;
+    LET $mail = fn::secrets_tenant_key_retired({ purpose: "files", module: "lyxal_mail" }).data.items;
+    LET $kept = (SELECT VALUE state FROM ONLY secrets_tenant_key WHERE key_id = "alpha-f1" LIMIT 1);
+    LET $last = fn::secrets_tenant_key_release({ key_id: "alpha-f1", module: "lyxal_mail" });
+    RETURN $direct.error.code = "SECRETS_TENANT_KEY_CONFLICT" AND $active.error.code = "SECRETS_TENANT_KEY_UNAVAILABLE"
+        AND $one.data = { key_id: "alpha-f1", destroyed: false, waiting: ["lyxal_mail"] } AND $twice.data = $one.data
+        AND $storage = [] AND $mail.key_id = ["alpha-f1"] AND $kept = "decrypt_only"
+        AND $last.data = { key_id: "alpha-f1", destroyed: true, waiting: [] }
+        AND fn::secrets_tenant_key_release({ key_id: "alpha-f1", module: "lyxal_mail" }).error.code = "SECRETS_TENANT_KEY_UNAVAILABLE"
+        AND (SELECT VALUE wrapped FROM ONLY secrets_tenant_key WHERE key_id = "alpha-f1" LIMIT 1) IS NONE
+        AND fn::secrets_tenant_key_ring({ tenant: "auth_organization:alpha", purpose: "files" }).data.items.key_id = ["alpha-f2"];
+};
+
+-- test: une clé « secrets » ne se libère pas
 {
     fn::secrets_tenant_key_create({ tenant: "auth_organization:alpha", purpose: "secrets", key_id: "alpha-3", wrapped: "enc:v2:m2:K3", replaces: "alpha-2" });
-    RETURN fn::secrets_tenant_key_destroy({ key_id: "alpha-2", in_use: false }).error.code = "SECRETS_INVALID_PARAMETERS"
+    RETURN fn::secrets_tenant_key_release({ key_id: "alpha-2", module: "lyxal_mail" }).error.code = "SECRETS_TENANT_KEY_UNAVAILABLE"
+        AND fn::secrets_tenant_key_destroy({ key_id: "alpha-2", in_use: false }).error.code = "SECRETS_INVALID_PARAMETERS"
         AND (SELECT VALUE state FROM ONLY secrets_tenant_key WHERE key_id = "alpha-2" LIMIT 1) = "decrypt_only";
 };
 

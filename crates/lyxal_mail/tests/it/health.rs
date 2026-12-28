@@ -35,7 +35,11 @@ async fn probe(
     );
     let store = StorageStore::new(client.clone());
     let storage = StorageService::new(store.clone(), backends).with_file_keys(
-        FileKeys::new(SecretsStore::new(client.clone()), Some(master())),
+        FileKeys::new(
+            SecretsStore::new(client.clone()),
+            Some(master()),
+            lyxal_mail::MODULE_ID,
+        ),
         store,
     );
     MailHealthCheck::new(MailStore::new(client.clone()), storage).with_required_host(required)

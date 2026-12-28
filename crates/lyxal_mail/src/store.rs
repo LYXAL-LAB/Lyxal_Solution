@@ -45,6 +45,7 @@ use crate::models::{
     ReportSentParams, ReportSentResult, ReportSummary, ReportSummaryParams, ReportsPurged,
     TallyFlushParams, TallyFlushResult, TlsRowsParams,
 };
+use crate::models::{KeyResealList, KeyResealListParams, KeyResealParams, KeyResealed};
 use crate::models::{
     MessageFlagsPage, MessageKeysParams, MessageSearchPage, MessageSearchParams, MessageUidPage,
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
@@ -391,6 +392,16 @@ impl MailStore {
     /// `fn::mail_search_text_resolve` : ensembles d'UID lus dans l'index (session système).
     pub async fn search_text_resolve(&self, params: SearchTextResolveParams) -> Call<SearchTexts> {
         self.call_fn("mail_search_text_resolve", params).await
+    }
+
+    /// `fn::mail_key_reseal_list` : enveloppes scellées par une clé « fichiers » retirée.
+    pub(crate) async fn key_reseal_list(&self, params: KeyResealListParams) -> Call<KeyResealList> {
+        self.call_fn("mail_key_reseal_list", params).await
+    }
+
+    /// `fn::mail_key_reseal` : enveloppe rescellée rangée.
+    pub(crate) async fn key_reseal(&self, params: KeyResealParams) -> Call<KeyResealed> {
+        self.call_fn("mail_key_reseal", params).await
     }
 
     /// `fn::mail_search_key_get` : clé de recherche scellée d'un compte.
