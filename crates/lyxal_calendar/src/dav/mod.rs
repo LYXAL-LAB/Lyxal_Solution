@@ -756,8 +756,17 @@ impl DavStore for CalendarDav {
         let Some((epoch, object, bytes)) = self.text(source.0, source.1).await? else {
             return Ok(Err(WriteRefusal::NotFound));
         };
-        if !relocation.overwrite && self.object(target.0, target.1, false).await?.is_some() {
-            return Ok(Err(WriteRefusal::Exists));
+        if !relocation.overwrite {
+            if self.object(target.0, target.1, false).await?.is_some() {
+                return Ok(Err(WriteRefusal::Exists));
+            }
+            // Relu par la base dans l'écriture : un objet créé entre-temps n'est pas remplacé
+            expected.push(ExpectedEntry {
+                calendar: target.0.to_string(),
+                name: Some(target.1.to_string()),
+                absent: Some(true),
+                ..ExpectedEntry::default()
+            });
         }
         // La copie est celle du texte lu ici
         expected.push(ExpectedEntry {
