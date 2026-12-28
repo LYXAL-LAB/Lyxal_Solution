@@ -1,0 +1,79 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- ============================================================================
+-- FONCTIONS : droits, réglages effectifs, agenda d'une adresse, états attendus
+-- MODULE    : lyxal_calendar
+-- ============================================================================
+-- Contrôle unique des droits (fn::calendar_can), appelé par les permissions des tables et une fois par
+-- fonction publique. La règle allégée des tables ne lit pas le niveau d'assurance : seule
+-- fn::calendar_can le contrôle.
+
+DEFINE FUNCTION OVERWRITE fn::calendar_can($params: object) -> bool {
+    IF fn::auth_session_valid({}).system { RETURN true; };
+    IF $params.action = "worker" { RETURN fn::auth_has_permission({ permission: "calendar.worker" }); };
+    IF $params.action = "manage" {
+        RETURN IF $params.tenant IS NONE { fn::auth_has_permission({ permission: "calendar.installation.manage" }) }
+            ELSE { fn::auth_has_permission({ permission: "calendar.manage", tenant: $params.tenant }) };
+    };
+    IF $params.action = "settings" {
+        RETURN $params.tenant IS NONE OR ["calendar.access", "calendar.manage"].any(|$permission| fn::auth_has_permission({ permission: $permission, tenant: $params.tenant }))
+            OR fn::auth_has_permission({ permission: "calendar.worker" });
+    };
+    IF $params.action = "access" {
+        RETURN $params.tenant IS NOT NONE AND $params.owner IS NOT NONE AND $auth IS NOT NONE AND $params.owner = $auth.identity
+            AND fn::auth_has_permission({ permission: "calendar.access", tenant: $params.tenant });
+    };
+    RETURN false;
+} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, owner }) : session système → toujours ; access → la personne elle-même, avec calendar.access dans l'organisation ; manage → calendar.manage dans l'organisation (calendar.installation.manage sans tenant), jamais un contenu ; settings → lecture des limites ; worker → calendar.worker. Jamais d'erreur";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> object {
+    LET $base = (SELECT * FROM ONLY calendar_settings WHERE scope_key = "installation" LIMIT 1) ?? {};
+    LET $own = IF $params.tenant IS NONE { {} } ELSE { (SELECT * FROM ONLY calendar_settings WHERE scope_key = <string> record::id($params.tenant) LIMIT 1) ?? {} };
+    -- Limite de l'organisation, plafonnée par celle de l'installation, ou par défaut
+    LET $limit = |$name: string, $default: int| math::min([$own[$name] ?? $base[$name] ?? $default, $base[$name] ?? $default]);
+    RETURN {
+        max_object_bytes: $limit("max_object_bytes", 1048576),
+        max_objects: $limit("max_objects", 20000),
+        max_calendars: $limit("max_calendars", 100),
+        quota_bytes: $limit("quota_bytes", 1073741824),
+        tombstone_retention_days: $base.tombstone_retention_days ?? 90,
+        departed_retention_days: $base.departed_retention_days ?? 30
+    };
+} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_person($params: object) -> option<object> {
+    LET $context = fn::auth_context({});
+    IF !$context.ok OR $context.data.identity IS NONE OR $context.data.organization IS NONE { RETURN NONE; };
+    LET $person = { identity: $context.data.identity, tenant: $context.data.organization };
+    RETURN IF fn::calendar_can({ action: "access", tenant: $person.tenant, owner: $person.identity }) { $person } ELSE { NONE };
+} COMMENT "Interne : personne de la session ({}) : { identity, tenant (organisation active) } si elle peut se servir de ses agendas, sinon NONE";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_resolve($person: object, $key: any) -> option<object> {
+    LET $view = (SELECT * FROM ONLY calendar_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1);
+    IF $view == NONE { RETURN NONE; };
+    LET $collection = (SELECT * FROM ONLY $view.collection);
+    RETURN IF $collection == NONE OR $collection.state != "active" { NONE } ELSE { { view: $view, collection: $collection } };
+} COMMENT "Interne : agenda que la personne ($person : { identity, tenant }) voit à cette adresse ($key) : { view, collection }, ou NONE";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_project($view: object, $collection: object) -> object {
+    RETURN {
+        collection: $collection.id, calendar: $view.key, name: $view.name, description: $view.description, color: $view.color, sort_order: $view.sort_order,
+        transparent: $view.transparent, properties: $view.properties, components: $collection.components, timezone: $collection.timezone,
+        epoch: $collection.epoch, seq: $collection.seq, object_count: $collection.object_count, total_size: $collection.total_size,
+        created_at: $collection.created_at, modified_at: time::max([$view.updated_at, $collection.updated_at])
+    };
+} COMMENT "Interne : agenda rendu à une personne : sa vue ($view) et l'état de l'agenda ($collection)";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_expected_holds($person: object, $expected: array) -> bool {
+    RETURN array::all($expected, |$state| {
+        LET $found = fn::calendar_resolve($person, $state.calendar);
+        LET $object = IF $found == NONE OR $state.name IS NONE { NONE } ELSE {
+            (SELECT seq, updated_at FROM ONLY calendar_object WHERE collection = $found.collection.id AND name = $state.name LIMIT 1)
+        };
+        LET $present = IF $state.name IS NONE { $found != NONE } ELSE { $object != NONE };
+        IF !$present { RETURN $state.absent == true; };
+        IF $state.absent == true { RETURN false; };
+        LET $seq = $object.seq ?? $found.collection.seq;
+        LET $modified = $object.updated_at ?? time::max([$found.view.updated_at, $found.collection.updated_at]);
+        RETURN ($state.seq IS NONE OR $state.seq = $seq) AND ($state.epoch IS NONE OR $state.epoch = $found.collection.epoch) AND ($state.modified_at IS NONE OR $state.modified_at = $modified);
+    });
+} COMMENT "Interne : vrai si chaque état lu par l'appelant vaut encore, dans la transaction de l'écriture ($expected : { calendar, name (absent : l'agenda lui-même), absent, seq, epoch, modified_at }, chacun facultatif). Une ressource invisible compte comme absente";
