@@ -20,8 +20,11 @@ pub use call::{DavCall, DavMethod, METHODS};
 pub use listing::DavListing;
 pub use store::*;
 
-use super::{DavCondition, DavHeaders, Depth, PropertyQuery, ResourcePath, ReturnPreference};
-use crate::tz::Zone;
+use super::{
+    grammar::dav, DavCondition, DavHeaders, Depth, PropertyQuery, RequestedProperty, ResourcePath,
+    ReturnPreference,
+};
+use crate::{percent::Encoded, tz::Zone};
 use conditions::Check;
 use listing::Source;
 use std::sync::Arc;
@@ -76,7 +79,7 @@ pub enum DavBody {
     Document(String),
     /// Texte d'un objet.
     Content(Vec<u8>),
-    /// Réponse `207` écrite au fur et à mesure.
+    /// Réponse `207`, ou export d'un agenda, écrit au fur et à mesure.
     Listing(Box<DavListing>),
 }
 
@@ -115,6 +118,9 @@ impl DavReply {
             "allow",
             match resource.kind {
                 DavKind::Principal => "OPTIONS, PROPFIND, PROPPATCH, REPORT",
+                DavKind::Collection(_) if resource.is_calendar() => {
+                    "OPTIONS, GET, HEAD, DELETE, PROPFIND, PROPPATCH, REPORT, COPY, MOVE"
+                }
                 DavKind::Collection(_) => {
                     "OPTIONS, HEAD, DELETE, PROPFIND, PROPPATCH, REPORT, COPY, MOVE"
                 }
@@ -165,6 +171,7 @@ impl DavEngine {
             read => {
                 let query = match &read {
                     DavCall::Propfind(query) => query.clone(),
+                    DavCall::Head => named(),
                     _ => PropertyQuery::Named(Vec::new()),
                 };
                 let Some(target) = self.read(path, &query).await? else {
@@ -188,6 +195,9 @@ impl DavEngine {
                         DavKind::Object(object) => {
                             let length = DavBody::Length(object.length);
                             described(&target, object, length)
+                        }
+                        DavKind::Collection(_) if target.is_calendar() => {
+                            exported(&target, DavBody::Empty)
                         }
                         // Sans `GET` à cette adresse ; des logiciels vérifient ainsi qu'elle existe
                         // (sabre/dav, `CorePlugin::httpHead`).
@@ -219,11 +229,13 @@ impl DavEngine {
                 (resource, bytes)
             }
             Some(ContentRead::Absent) => {
-                let found = self.read(path, &PropertyQuery::Named(Vec::new())).await?;
-                return Ok(match found {
-                    Some(resource) => DavReply::not_allowed(&resource),
-                    None => DavReply::status(404),
-                });
+                return match self.read(path, &named()).await? {
+                    Some(calendar) if calendar.is_calendar() => {
+                        self.export(path, headers, calendar).await
+                    }
+                    Some(resource) => Ok(DavReply::not_allowed(&resource)),
+                    None => Ok(DavReply::status(404)),
+                };
             }
             Some(ContentRead::TooLong(_)) | None => return Err(DavFailure::Store),
         };
@@ -237,6 +249,24 @@ impl DavEngine {
                 Check::Failed => DavReply::status(412),
             },
         )
+    }
+
+    /// Agenda entier, en un fichier `.ics`.
+    async fn export(
+        &self,
+        path: &ResourcePath,
+        headers: &DavHeaders,
+        calendar: DavResource,
+    ) -> Result<DavReply, DavFailure> {
+        match self.check(path, Some(&calendar), headers, true).await? {
+            Check::Proceed(_) => {}
+            Check::NotModified => return Ok(not_modified(&calendar)),
+            Check::Failed => return Ok(DavReply::status(412)),
+        }
+        let (store, context) = (self.store.clone(), self.context.clone());
+        let name = calendar.display_name();
+        let file = DavListing::export(store, context, calendar.path.clone(), name.as_deref())?;
+        Ok(exported(&calendar, DavBody::Listing(Box::new(file))))
     }
 
     fn propfind(
@@ -324,6 +354,31 @@ fn not_modified(resource: &DavResource) -> DavReply {
         Some(tag) => reply.with("etag", tag),
         None => reply,
     }
+}
+
+/// Ce qu'il faut lire d'un agenda pour l'exporter.
+fn named() -> PropertyQuery {
+    PropertyQuery::Named(vec![RequestedProperty {
+        name: dav("displayname"),
+        detail: None,
+    }])
+}
+
+/// `200` d'un agenda exporté, à enregistrer sous son nom.
+fn exported(calendar: &DavResource, body: DavBody) -> DavReply {
+    let name = calendar.display_name().unwrap_or("calendar".into());
+    DavReply {
+        body,
+        ..DavReply::status(200)
+    }
+    .with("content-type", "text/calendar; charset=utf-8")
+    .with(
+        "content-disposition",
+        format_args!(
+            "attachment; filename=\"calendar.ics\"; filename*=UTF-8''{}.ics",
+            Encoded(&name)
+        ),
+    )
 }
 
 /// `200` d'un objet, avec ce qui le décrit.

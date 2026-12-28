@@ -159,6 +159,13 @@ fn alias(name: &str, component: Option<&Component>) -> Option<Zone> {
     })
 }
 
+/// Fuseau qu'un nom ou les alias de son `VTIMEZONE` désignent, sans lire ses règles.
+pub(crate) fn known_zone(name: &str, component: &Component) -> Option<Zone> {
+    Zone::iana(name)
+        .or_else(|| alias(name, Some(component)))
+        .or_else(|| windows(name))
+}
+
 /// Nom de Windows, au besoin précédé de son décalage (`(UTC+01:00) Berlin`).
 fn windows(name: &str) -> Option<Zone> {
     let shown = name

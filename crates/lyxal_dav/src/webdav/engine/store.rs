@@ -8,10 +8,11 @@ use crate::{
         CalendarScope, DavCondition, DavStatus, ETag, PrincipalSearch, PropertyChange,
         PropertyQuery, ResourcePath,
     },
-    xml::{XmlName, XmlNode, XmlValue},
+    xml::{XmlName, XmlNamespace, XmlNode, XmlValue},
 };
 use async_trait::async_trait;
 use jiff::Timestamp;
+use std::borrow::Cow;
 
 /// Requête interrompue : ni la faute du client, ni une réponse à lui expliquer. `503` si rien n'est
 /// parti, sinon la connexion est coupée.
@@ -310,6 +311,22 @@ impl DavResource {
             DavKind::Collection(collection) => collection.zone.clone(),
             _ => None,
         }
+    }
+
+    pub(super) fn is_calendar(&self) -> bool {
+        let calendar = |name: &XmlName| name.is(&XmlNamespace::CalDav, "calendar");
+        matches!(&self.kind, DavKind::Collection(collection) if collection.types.iter().any(calendar))
+    }
+
+    /// `displayname` lu, s'il n'est pas vide.
+    pub(super) fn display_name(&self) -> Option<Cow<'_, str>> {
+        let named = |property: &&DavProperty| property.name.is(&XmlNamespace::Dav, "displayname");
+        let name = match &self.properties.iter().find(named)?.value {
+            PropertyValue::Text(name) => Cow::Borrowed(name.as_str()),
+            PropertyValue::Element(value) => value.text(),
+            _ => return None,
+        };
+        (!name.is_empty()).then_some(name)
     }
 
     /// Jeton d'une collection synchronisée.

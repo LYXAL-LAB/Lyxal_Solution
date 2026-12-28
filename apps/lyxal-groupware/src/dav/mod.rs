@@ -285,14 +285,14 @@ impl DavSite {
         if method == DavMethod::Propfind && status != StatusCode::NOT_FOUND {
             headers.insert("dav", self.capabilities.clone());
         }
-        if matches!(reply.body, DavBody::Content(_) | DavBody::Length(_)) {
+        // Donné par le moteur : texte d'un objet ou export d'un agenda
+        if headers.contains_key(header::CONTENT_TYPE) {
             // Texte d'une personne : jamais interprété par un navigateur ni gardé par un relais
             let nosniff = HeaderValue::from_static("nosniff");
             headers.insert(header::X_CONTENT_TYPE_OPTIONS, nosniff);
             let private = HeaderValue::from_static("private, no-cache");
             headers.insert(header::CACHE_CONTROL, private);
-        }
-        if matches!(reply.body, DavBody::Document(_) | DavBody::Listing(_)) {
+        } else if matches!(reply.body, DavBody::Document(_) | DavBody::Listing(_)) {
             headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(XML_CONTENT));
         }
         let body = match reply.body {

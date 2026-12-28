@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Réponse `207` écrite au fur et à mesure : une page du magasin à la fois, une ressource à la fois.
+//! Réponse `207`, ou export d'un agenda, écrit au fur et à mesure : une page du magasin à la fois,
+//! une ressource à la fois.
 
 use super::{
     hold,
@@ -12,13 +13,14 @@ use super::{
     DavContext, DavMemory, PAGE_BYTES,
 };
 use crate::{
+    ical::CalendarMerge,
     tz::Zone,
     webdav::{
         calendar::Rendered, CalendarData, CalendarFilter, CalendarScope, DavCondition, DavStatus,
         Multistatus, PropertyQuery, RequestedProperty, ResourcePath,
     },
     xml::{XmlName, XmlNamespace},
-    Budget,
+    Budget, Limits,
 };
 use std::{
     collections::VecDeque,
@@ -74,6 +76,35 @@ impl Source {
     }
 }
 
+/// Ce qui s'écrit.
+enum Out {
+    Answers(Multistatus),
+    File(CalendarMerge),
+}
+
+impl Out {
+    fn pending(&mut self) -> usize {
+        match self {
+            Self::Answers(out) => out.pending(),
+            Self::File(out) => out.pending(),
+        }
+    }
+
+    fn take(&mut self) -> String {
+        match self {
+            Self::Answers(out) => out.take(),
+            Self::File(out) => out.take(),
+        }
+    }
+
+    fn finish(self, token: Option<&str>) -> Result<String, DavFailure> {
+        Ok(match self {
+            Self::Answers(out) => out.finish(token)?,
+            Self::File(out) => out.finish(),
+        })
+    }
+}
+
 /// Réponse d'une adresse.
 struct Item {
     /// Adresse, si la ressource est absente.
@@ -84,13 +115,13 @@ struct Item {
     text: Option<String>,
 }
 
-/// Réponse `207` en cours. L'hôte appelle [`DavListing::next`] quand le client a pris la suite.
+/// Réponse `207` ou export en cours. L'hôte appelle [`DavListing::next`] quand le client a pris la suite.
 pub struct DavListing {
     store: Arc<dyn DavStore>,
     context: Arc<DavContext>,
     query: PropertyQuery,
     /// `None` : finie.
-    out: Option<Multistatus>,
+    out: Option<Out>,
     /// Ressources lues et pas encore écrites, et leur poids.
     items: VecDeque<Item>,
     weight: usize,
@@ -140,7 +171,7 @@ impl DavListing {
             store,
             context,
             query,
-            out: Some(Multistatus::new(&namespaces, minimal)?),
+            out: Some(Out::Answers(Multistatus::new(&namespaces, minimal)?)),
             items: VecDeque::new(),
             weight: 0,
             waiting: VecDeque::new(),
@@ -151,6 +182,32 @@ impl DavListing {
             listing.push(resource);
         }
         Ok(listing)
+    }
+
+    /// Tous les objets d'un agenda, en un fichier.
+    pub(super) fn export(
+        store: Arc<dyn DavStore>,
+        context: Arc<DavContext>,
+        calendar: ResourcePath,
+        name: Option<&str>,
+    ) -> Result<Self, DavFailure> {
+        let file = CalendarMerge::new(name, Limits::default()).map_err(|_| DavFailure::Store)?;
+        Ok(Self {
+            store,
+            context,
+            query: PropertyQuery::Named(Vec::new()),
+            out: Some(Out::File(file)),
+            items: VecDeque::new(),
+            weight: 0,
+            waiting: VecDeque::new(),
+            source: Source::members(calendar),
+            texts: Some(Texts {
+                data: None,
+                filter: None,
+                zone: Zone::Utc,
+                budget: Budget::default(),
+            }),
+        })
     }
 
     fn push(&mut self, resource: DavResource) {
@@ -208,13 +265,18 @@ impl DavListing {
             if let Some(mut item) = self.items.pop_front() {
                 if let (Some(text), Some(resource)) = (item.text.take(), &mut item.resource) {
                     self.weight = self.weight.saturating_sub(text.len());
+                    if matches!(self.out, Some(Out::File(_))) {
+                        self.weight = self.weight.saturating_sub(resource.weight());
+                        self.merge(text, memory).await?;
+                        continue;
+                    }
                     if !self.render(resource, text, memory).await? {
                         self.weight = self.weight.saturating_sub(resource.weight());
                         continue;
                     }
                 }
-                let Some(out) = &mut self.out else {
-                    return Ok(None);
+                let Some(Out::Answers(out)) = &mut self.out else {
+                    return Err(DavFailure::Store);
                 };
                 let Some(resource) = &item.resource else {
                     out.status(&item.address, DavStatus::NotFound, None)?;
@@ -233,9 +295,9 @@ impl DavListing {
             }
             if let Source::Finished(token) = &self.source {
                 let last = self.out.take().map(|out| out.finish(token.as_deref()));
-                return Ok(last.transpose()?);
+                return last.transpose();
             }
-            hold(memory, PAGE_MEMORY)?;
+            hold(memory, PAGE_MEMORY + self.kept())?;
             self.load().await?;
         }
     }
@@ -254,7 +316,7 @@ impl DavListing {
         let longest = self.waiting.front().map_or(0, |(_, length)| *length);
         let max = longest.clamp(PAGE_BYTES, DavResource::MAX_WEIGHT);
         // Textes chiffrés et clairs ensemble
-        hold(memory, PAGE_MEMORY + 2 * max)?;
+        hold(memory, PAGE_MEMORY + 2 * max + self.kept())?;
         let found = self.store.contents(&paths, max).await?;
         if found.is_empty() || found.len() > paths.len() {
             return Err(DavFailure::Store);
@@ -269,7 +331,8 @@ impl DavListing {
                     let text = String::from_utf8(bytes).map_err(|_| DavFailure::Store)?;
                     self.push_item(resource, Some(text));
                 }
-                // Supprimé depuis la lecture de son nom.
+                // Supprimé depuis la lecture de son nom : un export l'ignore.
+                ContentRead::Absent if matches!(self.out, Some(Out::File(_))) => {}
                 ContentRead::Absent => self.push_absent(path.to_string()),
                 // Grandi depuis : relu avec sa vraie longueur.
                 ContentRead::TooLong(length) => {
@@ -285,6 +348,34 @@ impl DavListing {
         Ok(())
     }
 
+    /// Mémoire gardée jusqu'à la fin de la réponse.
+    fn kept(&self) -> usize {
+        match &self.out {
+            Some(Out::File(out)) => out.kept(),
+            _ => 0,
+        }
+    }
+
+    /// Ajoute un objet à l'export, hors de la boucle asynchrone.
+    async fn merge(&mut self, text: String, memory: &mut dyn DavMemory) -> Result<(), DavFailure> {
+        let Some(Out::File(mut file)) = self.out.take() else {
+            return Err(DavFailure::Store);
+        };
+        let reading = READING * text.len() + DavResource::MAX_WEIGHT;
+        hold(memory, self.weight + file.pending() + file.kept() + reading)?;
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let work = move || {
+            let merged = file.add(&text).map(|()| file);
+            // Personne n'attend plus : la requête est abandonnée
+            let _ = sender.send(merged);
+        };
+        self.store.compute(Box::new(work)).await?;
+        let merged = receiver.try_recv().map_err(|_| DavFailure::Store)?;
+        // Un objet illisible arrête l'export : jamais un fichier incomplet donné pour entier
+        self.out = Some(Out::File(merged.map_err(|_| DavFailure::Store)?));
+        Ok(())
+    }
+
     /// Juge un objet et lui ajoute le texte demandé ; faux s'il ne répond pas à la recherche.
     async fn render(
         &mut self,
@@ -295,7 +386,7 @@ impl DavListing {
         let Some(texts) = &self.texts else {
             return Ok(true);
         };
-        let pending = self.out.as_mut().map_or(0, Multistatus::pending);
+        let pending = self.out.as_mut().map_or(0, Out::pending);
         let reading = READING * text.len() + DavResource::MAX_WEIGHT;
         hold(memory, self.weight + pending + reading)?;
         let whole = texts.data.as_ref().is_none_or(CalendarData::is_whole);
@@ -515,7 +606,7 @@ impl DavListing {
         token: &str,
         truncated: bool,
     ) -> Result<(), DavFailure> {
-        if let Some(out) = self.out.as_mut().filter(|_| truncated) {
+        if let (true, Some(Out::Answers(out))) = (truncated, &mut self.out) {
             // RFC 6578 §3.6 : sur l'adresse de la requête.
             out.status(
                 &collection.to_string(),

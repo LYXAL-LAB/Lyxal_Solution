@@ -40,3 +40,12 @@ pub(crate) fn encode_segment(out: &mut fmt::Formatter<'_>, segment: &str) -> fmt
     }
     Ok(())
 }
+
+/// Texte écrit comme un segment d'adresse ; aussi la forme de `filename*` (RFC 8187 §3.2.1).
+pub(crate) struct Encoded<'t>(pub(crate) &'t str);
+
+impl fmt::Display for Encoded<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        encode_segment(f, self.0)
+    }
+}
