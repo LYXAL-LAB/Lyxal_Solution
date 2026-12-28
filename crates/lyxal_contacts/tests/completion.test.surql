@@ -137,3 +137,11 @@ fn::contacts_complete({ search: "e" }).error.code == "CONTACTS_INVALID_PARAMETER
 -- test: annuaire refusé à une autre organisation
 -- en tant que: autre
 fn::auth_organization_directory({ organization: "auth_organization:alpha", search: "elise" }).error.code == "AUTH_PERMISSION_DENIED";
+
+-- test: recherche dans un seul carnet ; groupe de plus de 500 membres coupé et signalé
+{
+    LET $book = (SELECT VALUE book FROM ONLY contacts_view WHERE identity = auth_identity:jean AND key = "a" LIMIT 1);
+    LET $big = fn::contacts_members_of({ book: $book, members: array::concat(["e"], array::repeat("absent", 500)) });
+    RETURN fn::contacts_book_search($book, ["elo", "mar"], 5).display_name == ["Élodie Martin"] AND fn::contacts_book_search($book, ["elo"], 0) == []
+        AND $big.more AND $big.members.display_name == ["Élodie Martin"];
+};
