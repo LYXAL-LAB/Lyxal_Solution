@@ -10,11 +10,16 @@
 //! maintenance du coffre-fort) restent réservées par ses nœuds : sur une base partagée, ce sont
 //! elles qui retirent les octets des fichiers supprimés du courrier et rescellent leurs clés.
 
+use crate::calendar::{
+    self, CalendarMaintenanceHandler, CALENDAR_MAINTENANCE_EVERY, CALENDAR_MAINTENANCE_SCHEDULE,
+    CALENDAR_MAINTENANCE_TASK,
+};
 use crate::config::{GroupwareConfig, ENV_PREFIX};
 use crate::dav::DavService;
 use crate::error::GroupwareError;
 use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
+use lyxal_calendar::{CalendarBodies, CalendarMaintenance, CalendarStore};
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_mail::auth::EmbeddedSuffixList;
@@ -141,6 +146,8 @@ pub struct HostedServices {
     pub mail: MailHost,
     /// Sonde du courrier (base, supports, clés), composée avec celle des écoutes.
     pub mail_probe: Arc<dyn ModuleHealthCheck>,
+    /// Services DAV.
+    pub dav: Vec<DavService>,
     scheduler: SchedulerEngine,
     workers: u32,
     has_master_key: bool,
@@ -156,7 +163,7 @@ pub fn register_services(
     database: &Database,
     config: &GroupwareConfig,
     budget: &MemoryBudget,
-    dav: &[DavService],
+    dav: Option<Vec<DavService>>,
 ) -> Result<HostedServices, GroupwareError> {
     let master = master_keys(&config.secrets, ENV_PREFIX)?;
     match &master {
@@ -530,6 +537,10 @@ pub fn register_services(
         }
         _ => None,
     };
+    let bodies = CalendarBodies::new(&file_keys);
+    let dav = dav.unwrap_or_else(|| vec![calendar::service(database, &bodies)]);
+    let calendar_store = CalendarStore::new(database.clone());
+    let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);
     let spam_trainer = spam.as_ref().and_then(|engine| engine.trainer().cloned());
     let mail = MailHost {
         submission,
@@ -540,7 +551,7 @@ pub fn register_services(
         pop3,
         managesieve,
         maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH)
-            .with_file_keys(file_keys),
+            .with_file_keys(file_keys.clone()),
         system: system.clone(),
         smtp,
         blocks,
@@ -584,9 +595,12 @@ pub fn register_services(
             maintenance: mail.maintenance.clone(),
         }))
         .map_err(|error| install_error(error.code()))?;
+    handlers
+        .register(Arc::new(CalendarMaintenanceHandler(calendar_maintenance)))
+        .map_err(|error| install_error(error.code()))?;
     // Publication DNS des domaines par lyxal_infra ([dns.publish]) : sans elle, les clés DKIM
     // sont activées quand le résolveur du nœud montre l'enregistrement publié à la main
-    let dns_publish = config.dns_publish(dav);
+    let dns_publish = config.dns_publish(&dav);
     match &dns_publish {
         Some(_) => tracing::info!(
             "publication DNS des domaines de courrier par lyxal_infra active (MX, SPF, DMARC, DKIM, découverte des agendas et des contacts servis)"
@@ -631,6 +645,7 @@ pub fn register_services(
 
     Ok(HostedServices {
         mail,
+        dav,
         mail_probe,
         scheduler,
         workers: config.scheduler.workers,
@@ -715,12 +730,22 @@ pub async fn complete_services(
         retrain_spec,
     );
     spam_retrain.overlap = Some(Overlap::Skip);
+    let mut calendar_spec = ScheduleSpec::new("UTC");
+    calendar_spec.every = vec![CALENDAR_MAINTENANCE_EVERY.into()];
+    calendar_spec.jitter = Some(JITTER.into());
+    let mut calendar = ScheduleCreateParams::new(
+        CALENDAR_MAINTENANCE_SCHEDULE,
+        CALENDAR_MAINTENANCE_TASK,
+        calendar_spec,
+    );
+    calendar.overlap = Some(Overlap::Skip);
     for (task, params) in [
         (MAIL_MAINTENANCE_TASK, params),
         (MAIL_DKIM_TASK, dkim),
         (MAIL_STS_REFRESH_TASK, sts),
         (MAIL_REPORT_SEND_TASK, report_send),
         (MAIL_SPAM_RETRAIN_TASK, spam_retrain),
+        (CALENDAR_MAINTENANCE_TASK, calendar),
     ] {
         match client.schedule(params).await {
             Ok(_) => tracing::info!(task, "tâche de fond planifiée"),

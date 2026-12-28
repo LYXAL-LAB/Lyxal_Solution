@@ -150,6 +150,15 @@ fn error_documents() {
          <d:privilege><d:unbind/></d:privilege></d:resource></d:need-privileges></d:error>"
     );
     assert!(!format!("{missing:?}").contains("/a/"));
+    // RFC 4791 §5.3.2.1 : l'objet qui porte déjà cet UID.
+    let holder = ResourcePath::parse("/a/b.ics").unwrap();
+    let conflict = DavCondition::NoUidConflict(holder);
+    assert_eq!(
+        body(&conflict.document().unwrap()),
+        "<d:error xmlns:d=\"DAV:\"><cal:no-uid-conflict xmlns:cal=\"urn:ietf:params:xml:ns:caldav\">\
+         <d:href>/a/b.ics</d:href></cal:no-uid-conflict></d:error>"
+    );
+    assert!(!format!("{conflict:?}").contains("b.ics"));
 }
 
 #[test]

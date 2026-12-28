@@ -11,13 +11,17 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_project($row: object) -> object {
 DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
-        names: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| fn::validation_array_of_strings($v, false, NONE, 255)], required: true },
+        -- Noms gardés tels quels : une espace en tête fait un autre objet
+        names: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| object::extend(fn::validation_array_of_strings($v, true, NONE, 255), { value: $v })], required: true },
         content: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
+        }, "reject")] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
-    LET $person = fn::calendar_person({});
+    LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
@@ -30,7 +34,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
         RETURN { name: $name, object: fn::calendar_object_project($row), content: $body.content, sealed_key: $body.sealed_key };
     });
     RETURN fn::result_ok({ epoch: $found.collection.epoch, items: $items });
-} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris) }) : { epoch, items : { name, object (absent : introuvable), content, sealed_key } }, dans l'ordre demandé. Une égalité par nom : IN parcourrait tout l'agenda. Droit : propriétaire";
+} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris) }) : { epoch, items : { name, object (absent : introuvable), content, sealed_key } }, dans l'ordre demandé. Une égalité par nom : IN parcourrait tout l'agenda. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -40,11 +44,14 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
         until: { checks: [|$v: any| fn::validation_datetime($v, NONE, NONE)] },
         components: { checks: [|$v: any| fn::validation_array_of_strings($v, false, NONE, NONE), |$v: any| $v.map(|$name| fn::validation_enum($name, ["VEVENT", "VTODO", "VJOURNAL"], true)), |$v: any| fn::validation_array_unique($v), |$v: any| fn::validation_array_length($v, 1, 3)] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 1000)], default: 1000 },
+        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
+        }, "reject")] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
-    LET $person = fn::calendar_person({});
+    LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
@@ -60,7 +67,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
         (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
     };
     RETURN fn::result_ok({ epoch: $found.collection.epoch, items: array::slice($rows, 0, $p.limit).map(|$row| fn::calendar_object_project($row)), more: array::len($rows) > $p.limit });
-} COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, items, more }. Droit : propriétaire";
+} COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, items, more }. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -70,11 +77,14 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
         until: { checks: [|$v: any| fn::validation_integer($v, 0, 9007199254740991)] },
         initial: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 1000)], default: 1000 },
+        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
+        }, "reject")] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
-    LET $person = fn::calendar_person({});
+    LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
@@ -92,4 +102,4 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
     LET $page = IF $cut IS NONE { $sorted } ELSE { array::slice($sorted, 0, $cut) };
     LET $more = array::len($sorted) > array::len($page);
     RETURN fn::result_ok({ epoch: $collection.epoch, seq: IF $more { array::last($page).seq } ELSE { $until }, until: $until, more: $more, changes: $page });
-} COMMENT "Changements d'un agenda depuis un numéro ({ calendar, epoch, since, until (borne haute de la première page, à redonner aux suivantes), initial (première synchronisation : présents seulement), limit }) : { epoch, seq (numéro atteint : le prochain since), until, more, changes : { name, seq, object (absent : supprimé) } }, triés par numéro. CALENDAR_SYNC_TOKEN_EXPIRED : autre époque, suppressions oubliées ou numéro inconnu. Droit : propriétaire";
+} COMMENT "Changements d'un agenda depuis un numéro ({ calendar, epoch, since, until (borne haute de la première page, à redonner aux suivantes), initial (première synchronisation : présents seulement), limit }) : { epoch, seq (numéro atteint : le prochain since), until, more, changes : { name, seq, object (absent : supprimé) } }, triés par numéro. CALENDAR_SYNC_TOKEN_EXPIRED : autre époque, suppressions oubliées ou numéro inconnu. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";

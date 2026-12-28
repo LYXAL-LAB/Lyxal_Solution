@@ -61,6 +61,20 @@ pub enum DavCondition {
     ValidResourceType,
     /// `need-privileges` (RFC 3744 §7.1.1) : droits manquants, chacun sur sa ressource.
     NeedPrivileges(Vec<(ResourcePath, XmlName)>),
+    /// `CALDAV:supported-calendar-data` (RFC 4791 §5.3.2.1) : autre chose que de l'iCalendar 2.0.
+    SupportedCalendarData,
+    /// `CALDAV:valid-calendar-data` : iCalendar illisible.
+    ValidCalendarData,
+    /// `CALDAV:valid-calendar-object-resource` : lisible, mais pas un objet d'agenda.
+    ValidCalendarObject,
+    /// `CALDAV:supported-calendar-component` : l'agenda n'accepte pas cette sorte d'objet.
+    SupportedCalendarComponent,
+    /// `CALDAV:no-uid-conflict` : l'objet qui porte déjà cet `UID`.
+    NoUidConflict(ResourcePath),
+    /// `CALDAV:max-resource-size`.
+    MaxResourceSize,
+    /// `CALDAV:calendar-collection-location-ok` (RFC 4791 §5.3.1.1) : pas d'agenda à cette adresse.
+    CalendarLocation,
 }
 
 impl DavCondition {
@@ -69,6 +83,19 @@ impl DavCondition {
         let mut xml = XmlWriter::document(String::new(), &[XmlNamespace::Dav])?;
         self.write(&mut xml)?;
         xml.finish()
+    }
+
+    fn namespace(&self) -> XmlNamespace {
+        match self {
+            Self::SupportedCalendarData
+            | Self::ValidCalendarData
+            | Self::ValidCalendarObject
+            | Self::SupportedCalendarComponent
+            | Self::NoUidConflict(_)
+            | Self::MaxResourceSize
+            | Self::CalendarLocation => XmlNamespace::CalDav,
+            _ => XmlNamespace::Dav,
+        }
     }
 
     fn write(&self, xml: &mut XmlWriter<String>) -> fmt::Result {
@@ -82,8 +109,18 @@ impl DavCondition {
             Self::SupportedReport => "supported-report",
             Self::ValidResourceType => "valid-resourcetype",
             Self::NeedPrivileges(_) => "need-privileges",
+            Self::SupportedCalendarData => "supported-calendar-data",
+            Self::ValidCalendarData => "valid-calendar-data",
+            Self::ValidCalendarObject => "valid-calendar-object-resource",
+            Self::SupportedCalendarComponent => "supported-calendar-component",
+            Self::NoUidConflict(_) => "no-uid-conflict",
+            Self::MaxResourceSize => "max-resource-size",
+            Self::CalendarLocation => "calendar-collection-location-ok",
         };
-        xml.start(&dav(name), &[])?;
+        xml.start(&XmlName::new(self.namespace(), name), &[])?;
+        if let Self::NoUidConflict(holder) = self {
+            text_element(xml, "href", &holder.to_string())?;
+        }
         if let Self::NeedPrivileges(missing) = self {
             for (path, privilege) in missing {
                 xml.start(&dav("resource"), &[])?;

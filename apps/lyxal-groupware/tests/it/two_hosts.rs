@@ -31,8 +31,9 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 /// Modules déclarés par le nœud de `lyxal-groupware` (ordre alphabétique de `runtime_node`).
-const GROUPWARE_MODULES: [&str; 9] = [
+const GROUPWARE_MODULES: [&str; 10] = [
     "lyxal_auth",
+    "lyxal_calendar",
     "lyxal_core",
     "lyxal_error",
     "lyxal_event",
@@ -300,10 +301,10 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
     assert!(plan.actions.is_empty(), "{:?}", plan.actions);
     assert_eq!(
         plan.foreign_modules,
-        vec![ForeignModule {
-            module_id: ModuleId::new("lyxal_mail"),
+        ["lyxal_calendar", "lyxal_mail"].map(|module| ForeignModule {
+            module_id: ModuleId::new(module),
             hosts: vec!["lyxal_groupware".to_string()],
-        }]
+        })
     );
 
     // La réception SMTP répond (lot 5)

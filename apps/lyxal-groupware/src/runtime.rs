@@ -73,10 +73,18 @@ pub async fn start(
     https: HttpsSockets,
     certificates: Option<Arc<Certificates>>,
 ) -> Result<Started, GroupwareError> {
-    start_with_dav(config, database, listeners, https, certificates, Vec::new()).await
+    start_inner(
+        config,
+        database,
+        listeners,
+        (https, None),
+        certificates,
+        None,
+    )
+    .await
 }
 
-/// `start`, avec les services DAV `dav` inscrits sur `[dav]`.
+/// `start`, avec les seuls services DAV `dav` (essais).
 pub async fn start_with_dav(
     config: &GroupwareConfig,
     database: &Database,
@@ -85,7 +93,7 @@ pub async fn start_with_dav(
     certificates: Option<Arc<Certificates>>,
     dav: Vec<DavService>,
 ) -> Result<Started, GroupwareError> {
-    let https = (https, dav);
+    let https = (https, Some(dav));
     start_inner(config, database, listeners, https, certificates, None).await
 }
 
@@ -113,7 +121,7 @@ async fn start_inner(
     config: &GroupwareConfig,
     database: &Database,
     listeners: Vec<BoundListener>,
-    (https, dav): (HttpsSockets, Vec<DavService>),
+    (https, dav): (HttpsSockets, Option<Vec<DavService>>),
     certificates: Option<Arc<Certificates>>,
     handler_for: Option<&dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>>,
 ) -> Result<Started, GroupwareError> {
@@ -147,7 +155,7 @@ async fn start_inner(
     // Services des modules hébergés : coffre-fort, stockage, planificateur, courrier
     // Budget mémoire des connexions, partagé par l'acceptation et la réception SMTP
     let budget = MemoryBudget::new(config.limits.memory_budget_bytes);
-    let services = services::register_services(&runtime, database, config, &budget, &dav)?;
+    let mut services = services::register_services(&runtime, database, config, &budget, dav)?;
 
     // Écoutes : un worker par écoute, la relecture des certificats et la sonde de `lyxal_mail`
     // (service du courrier, puis écoutes)
@@ -182,7 +190,7 @@ async fn start_inner(
         let worker = https_worker(
             config,
             https,
-            dav,
+            std::mem::take(&mut services.dav),
             certificates,
             &services.mail,
             &mail,

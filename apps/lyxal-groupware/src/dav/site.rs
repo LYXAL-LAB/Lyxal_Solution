@@ -6,7 +6,7 @@
 //! Les adresses fixes ne contiennent aucune donnée et ne se modifient pas.
 
 use super::metrics::Route;
-use super::DavService;
+use super::{DavOwner, DavService};
 use crate::login::UserSession;
 use async_trait::async_trait;
 use lyxal_dav::webdav::{
@@ -30,7 +30,7 @@ pub(super) struct Site {
     pub(super) principals: ResourcePath,
     pub(super) principal: ResourcePath,
     /// Services que ses droits lui ouvrent, et l'adresse de son dossier personnel dans chacun.
-    services: Vec<(Arc<DavService>, ResourcePath)>,
+    services: Vec<(Arc<DavService>, DavOwner)>,
     organization: String,
     session: Mutex<UserSession>,
 }
@@ -40,7 +40,7 @@ enum Place<'s> {
     /// Adresse fixe.
     Fixed(&'s ResourcePath),
     /// Sous le segment de ce service, dossiers personnels compris.
-    Service(&'s Arc<DavService>),
+    Service(&'s DavService, &'s DavOwner),
     /// Inconnue, autre organisation, autre personne ou service sans droit : rien ne les distingue.
     Nothing,
 }
@@ -49,18 +49,25 @@ impl Site {
     /// Site d'une session, avec `services` ; `None` sans personne ni organisation.
     pub(super) fn new(session: UserSession, services: Vec<Arc<DavService>>) -> Option<Self> {
         let issued = session.session();
-        let organization = key(issued.organization.as_ref()?)?;
-        let identity = key(issued.identity.as_ref()?)?;
+        let (member_of, person) = (issued.organization.clone()?, issued.identity.clone()?);
+        let organization = key(&member_of)?;
+        let identity = key(&person)?;
         let own = |segment| ResourcePath::collection([ROOT, &organization, segment, &identity]);
+        let principal = own(PRINCIPALS)?;
         let mut opened = Vec::new();
         for service in services {
-            let home = own(service.segment)?;
-            opened.push((service, home));
+            let owner = DavOwner {
+                identity: person.clone(),
+                organization: member_of.clone(),
+                home: own(service.segment)?,
+                principal: principal.clone(),
+            };
+            opened.push((service, owner));
         }
         Some(Self {
             root: ResourcePath::collection([ROOT])?,
             principals: ResourcePath::collection([ROOT, &organization, PRINCIPALS])?,
-            principal: own(PRINCIPALS)?,
+            principal,
             services: opened,
             organization,
             session: Mutex::new(session),
@@ -74,11 +81,11 @@ impl Site {
         }
         let segments: Vec<&str> = path.segments().collect();
         if let [ROOT, organization, segment, _, ..] = segments.as_slice() {
-            let mut services = self.services.iter().map(|(service, _)| service);
-            if let Some(service) = services
-                .find(|service| *organization == self.organization && *segment == service.segment)
-            {
-                return Place::Service(service);
+            let mut services = self.services.iter();
+            if let Some((service, owner)) = services.find(|(service, _)| {
+                *organization == self.organization && *segment == service.segment
+            }) {
+                return Place::Service(service, owner);
             }
         }
         Place::Nothing
@@ -89,7 +96,7 @@ impl Site {
         match self.place(path) {
             Place::Fixed(fixed) if fixed.is_same(&self.root) => Route::Root,
             Place::Fixed(_) => Route::Principal,
-            Place::Service(_) => match path.segments().len() {
+            Place::Service(..) => match path.segments().len() {
                 4 => Route::Home,
                 5 => Route::Collection,
                 _ => Route::Object,
@@ -99,15 +106,22 @@ impl Site {
     }
 
     /// Magasin de `service`, ouvert au premier besoin, au nom de la personne.
-    async fn open(&self, service: &DavService) -> Result<Arc<dyn DavStore>, DavFailure> {
+    async fn open(
+        &self,
+        service: &DavService,
+        owner: &DavOwner,
+    ) -> Result<Arc<dyn DavStore>, DavFailure> {
         // Le refus est déjà au journal
         let client = self.session.lock().await.client().await;
-        Ok((service.store)(client.map_err(|_| DavFailure::Store)?))
+        Ok((service.store)(
+            client.map_err(|_| DavFailure::Store)?,
+            owner,
+        ))
     }
 
     async fn service(&self, path: &ResourcePath) -> Result<Option<Arc<dyn DavStore>>, DavFailure> {
         match self.place(path) {
-            Place::Service(service) => self.open(service).await.map(Some),
+            Place::Service(service, owner) => self.open(service, owner).await.map(Some),
             _ => Ok(None),
         }
     }
@@ -116,11 +130,11 @@ impl Site {
         let mut properties = Vec::new();
         let own = path.is_same(&self.principal);
         let kind = if own {
-            for (service, home) in &self.services {
+            for (service, owner) in &self.services {
                 if query.wants(&service.home, false) {
                     properties.push(DavProperty {
                         name: service.home.clone(),
-                        value: PropertyValue::Addresses(vec![home.to_string()]),
+                        value: PropertyValue::Addresses(vec![owner.home.to_string()]),
                     });
                 }
             }
@@ -191,22 +205,25 @@ impl DavStore for Site {
         max_bytes: usize,
     ) -> Result<Vec<Option<DavResource>>, DavFailure> {
         // Le début des adresses qui va au même endroit ; le moteur demande la suite
-        let Some(Place::Service(first)) = paths.first().map(|path| self.place(path)) else {
+        let Some(Place::Service(first, owner)) = paths.first().map(|path| self.place(path)) else {
             let mut found = Vec::new();
             for path in paths {
                 match self.place(path) {
                     Place::Fixed(fixed) => found.push(Some(self.describe(fixed, query))),
                     Place::Nothing => found.push(None),
-                    Place::Service(_) => break,
+                    Place::Service(..) => break,
                 }
             }
             return Ok(found);
         };
         let same = paths.iter().take_while(
-            |path| matches!(self.place(path), Place::Service(other) if Arc::ptr_eq(first, other)),
+            |path| matches!(self.place(path), Place::Service(other, _) if std::ptr::eq(first, other)),
         );
         let own = paths.get(..same.count()).unwrap_or_default();
-        self.open(first).await?.read(own, query, max_bytes).await
+        self.open(first, owner)
+            .await?
+            .read(own, query, max_bytes)
+            .await
     }
 
     async fn content(&self, path: &ResourcePath) -> Result<Option<Content>, DavFailure> {
@@ -299,11 +316,11 @@ impl DavStore for Site {
         expected: &[ExpectedState],
     ) -> Result<Result<Stored, WriteRefusal>, DavFailure> {
         let (from, to) = (&relocation.from, &relocation.to);
-        let Place::Service(source) = self.place(from) else {
+        let Place::Service(source, owner) = self.place(from) else {
             return Ok(Err(self.unchangeable(from, Privilege::Unbind)));
         };
-        let store = self.open(source).await?;
-        if matches!(self.place(to), Place::Service(other) if Arc::ptr_eq(source, other)) {
+        let store = self.open(source, owner).await?;
+        if matches!(self.place(to), Place::Service(other, _) if std::ptr::eq(source, other)) {
             return store.relocate(relocation, expected).await;
         }
         let nothing = PropertyQuery::Named(Vec::new());
@@ -311,7 +328,7 @@ impl DavStore for Site {
         Ok(Err(match found.first() {
             Some(Some(_)) => match self.place(to) {
                 // D'un service à l'autre : un rendez-vous n'a pas sa place parmi les contacts
-                Place::Service(_) => WriteRefusal::Denied(vec![(to.clone(), Privilege::Bind)]),
+                Place::Service(..) => WriteRefusal::Denied(vec![(to.clone(), Privilege::Bind)]),
                 _ => self.refusal(to, Privilege::Bind),
             },
             Some(None) => WriteRefusal::NotFound,

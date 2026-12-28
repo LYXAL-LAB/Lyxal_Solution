@@ -1,0 +1,30 @@
+[package]
+name = "lyxal_calendar"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# Dépend de lyxal_dav, porté de Stalwart (AGPL-3.0-only OR LicenseRef-SEL, option AGPL retenue).
+license = "AGPL-3.0-only"
+publish = false
+description = "Agendas de Lyxal OS : modèle de données SurrealQL, textes chiffrés au repos, magasin CalDAV"
+
+[dependencies]
+lyxal_crypto.workspace = true
+lyxal_dav.workspace = true
+lyxal_runtime.workspace = true
+lyxal_secrets.workspace = true
+lyxal_surreal.workspace = true
+async-trait.workspace = true
+# Dates du moteur DAV (déjà dans l'arbre par lyxal_dav).
+jiff = { version = "0.2", default-features = false, features = ["std"] }
+surrealdb.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+base64 = "0.22"

@@ -50,6 +50,7 @@ use std::collections::BTreeMap;
 use std::net::IpAddr;
 use std::sync::Arc;
 use std::time::Duration;
+use surrealdb::types::RecordId;
 use tokio_util::sync::CancellationToken;
 
 const XML_CONTENT: &str = "application/xml; charset=utf-8";
@@ -87,8 +88,20 @@ impl DavService {
     }
 }
 
+/// Personne connectée et ses adresses dans un service.
+pub struct DavOwner {
+    /// Personne.
+    pub identity: RecordId,
+    /// Organisation de sa session.
+    pub organization: RecordId,
+    /// Son dossier dans le service.
+    pub home: ResourcePath,
+    /// Son adresse de personne.
+    pub principal: ResourcePath,
+}
+
 /// Ouvre le magasin d'un service pour la session SurrealDB d'une personne.
-pub type OpenStore = Arc<dyn Fn(SurrealPool) -> Arc<dyn DavStore> + Send + Sync>;
+pub type OpenStore = Arc<dyn Fn(SurrealPool, &DavOwner) -> Arc<dyn DavStore> + Send + Sync>;
 
 /// Connexion qui porte une requête.
 #[derive(Clone)]

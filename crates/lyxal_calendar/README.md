@@ -1,8 +1,10 @@
 # `lyxal_calendar` — agendas et CalDAV
 
-**État : modèle de données et règles réalisés (sous-lot 16a), en SurrealQL.** Aucun hôte ne l'installe
-encore : le crate Rust et le CalDAV sont les sous-lots suivants de
-[`implementation_plan.md`](implementation_plan.md).
+**État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), servis par
+`lyxal-groupware`.** Les recherches de CalDAV (`calendar-query`, `calendar-multiget`), `MKCALENDAR` et
+l'annonce `calendar-access` sont les sous-lots suivants de
+[`implementation_plan.md`](implementation_plan.md) : d'ici là, un logiciel d'agenda ne reconnaît pas le
+serveur.
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt.
@@ -71,6 +73,10 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `fn::calendar_changes` | changements depuis un numéro |
 | `fn::calendar_settings_get`, `_set` | limites |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
+| `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
+
+Les lectures d'objets acceptent `person`, réservé à la session système : l'hôte lit au nom d'une
+personne dont il vient de contrôler le droit.
 
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
 `calendar.object.changed`.
@@ -79,9 +85,35 @@ Mesures (10 000 objets dans l'agenda, base en mémoire) : écriture 16 ms, suppr
 déplacement 13 ms, changements récents 11 ms, 200 objets lus avec leur texte 0,17 s, page de 1 000
 objets 0,42 s, un mois récent 40 ms.
 
+## Crate Rust
+
+| Élément | Rôle |
+| :--- | :--- |
+| `CalendarStore` | appels typés des fonctions `fn::calendar_*` |
+| `CalendarBodies` | texte chiffré sous une clé neuve à chaque écriture, liée à l'organisation et à l'objet, scellée par la clé « fichiers » de l'organisation |
+| `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
+| `CalendarMaintenance` | suppressions, agendas des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
+| `CalendarModule` | module pour `lyxal_runtime` |
+
+* **Deux sessions.** Chaque opération passe d'abord par la session de la personne, où la base juge son
+  droit ; les lectures d'objets qui suivent prennent celle de l'hôte, car la base relit sinon les droits
+  de chaque objet. Les écritures restent sous la session de la personne.
+* **Adresses** : `/dav/<organisation>/calendars/<identité>/<agenda>/<objet>`. ETag et jeton de
+  synchronisation : `<époque>-<numéro>`.
+* **Texte reçu** : 1 Mio au plus, lu et contrôlé avant tout ; rendu à l'octet près. Seule exception :
+  `METHOD`, interdit dans un agenda (RFC 4791 §4.1), est retiré d'une invitation enregistrée telle
+  quelle ; la réponse n'a alors pas d'ETag et le logiciel relit.
+* **Refus** (`403` et sa condition) : `valid-calendar-data`, `valid-calendar-object-resource`,
+  `supported-calendar-data`, `supported-calendar-component`, `no-uid-conflict` (avec l'adresse de l'objet
+  qui porte cet UID), `max-resource-size`.
+* **Déplacement et copie** : objets seulement. Un agenda entier ne se déplace ni ne se copie (`403`).
+* **Propriétés** : nom, description, couleur, ordre, fuseau (rangé par son nom IANA ; un `VTIMEZONE` que
+  rien n'y rattache est refusé), transparence, composants acceptés (fixés à la création) ; les autres sont
+  gardées telles quelles, 64 au plus. Une seule refusée, aucune n'est changée.
+
 ## Licence
 
-Le crate Rust déclarera `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et
+Le crate déclare `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et
 non la licence `MIT OR Apache-2.0` du workspace : son code est porté de Stalwart
 (`dav/calendar`, `groupware/calendar`, `groupware/scheduling`, publiés sous
 `AGPL-3.0-only OR LicenseRef-SEL` — option AGPL retenue) ; le code de RustiCal
@@ -111,9 +143,10 @@ le lot 18 exige le courrier (lots 5 et 6). Les lots 16 et 17 ne dépendent pas d
 | `lyxal_dav` | XML DAV, iCalendar, récurrences bornées, fuseaux |
 | `lyxal_mail` | Invitations par e-mail : envoi par son contrat public de dépôt ; réception en s'abonnant à `mail.message.received` (pièce `text/calendar`) |
 | `lyxal_core`, `lyxal_error`, `lyxal_surreal` | Entrées validées par le Core (§5.7.8), erreurs `CALENDAR_*`, wrappers `store.call_fn` |
-| `lyxal_crypto` | Empreintes (ETag) ; chiffrement au repos (niveau A) |
+| `lyxal_crypto` | Chiffrement au repos (niveau A) |
+| `lyxal_secrets` | Clé « fichiers » de chaque organisation |
 | `lyxal_auth` | Identités, organisations, permissions `calendar.*`, mots de passe d'application |
-| `lyxal_scheduler` | Purge du journal de synchronisation, rappels |
+| `lyxal_scheduler` | Rappels (la maintenance est planifiée par l'hôte) |
 | `lyxal_event`, `lyxal_runtime` | Événements `calendar.*`, module, workers, sondes de santé |
 | `lyxal_storage` | Pièces jointes gérées, plus tard |
 

@@ -229,6 +229,47 @@ UPDATE calendar_object SET seq = 1000;
 RETURN fn::calendar_purge({ step: "tombstones" }).error.code == "CALENDAR_PERMISSION_DENIED" AND fn::calendar_sync_reset({}).error.code == "CALENDAR_PERMISSION_DENIED"
     AND array::len(DELETE calendar_tombstone RETURN BEFORE) == 0;
 
+-- test: lecture au nom d'une personne : session système seule
+{
+    LET $p = { identity: "auth_identity:jean", tenant: "auth_organization:alpha" };
+    LET $read = fn::calendar_object_get_many({ calendar: "a", names: ["zz"], person: $p });
+    LET $list = fn::calendar_object_list({ calendar: "a", person: $p });
+    LET $sync = fn::calendar_changes({ calendar: "a", initial: true, person: $p });
+    LET $other = fn::calendar_object_list({ calendar: "a", person: object::extend($p, { tenant: "auth_organization:beta" }) }).error.code;
+    RETURN $read.ok AND $list.ok AND array::len($list.data.items) > 0 AND array::len($sync.data.changes) == array::len($list.data.items) AND $other == "CALENDAR_NOT_FOUND"
+        AND fn::calendar_object_list({ calendar: "a", person: { identity: "auth_identity:jean" } }).error.code == "CALENDAR_INVALID_PARAMETERS";
+};
+
+-- test: une personne ne lit pas au nom d'une autre, ni du sien
+-- en tant que: marie
+RETURN ["jean", "marie"].all(|$name| {
+    LET $p = { identity: string::concat("auth_identity:", $name), tenant: "auth_organization:alpha" };
+    RETURN [fn::calendar_object_get_many({ calendar: "a", names: ["zz"], person: $p }), fn::calendar_object_list({ calendar: "a", person: $p }), fn::calendar_changes({ calendar: "a", initial: true, person: $p })]
+        .all(|$result| $result.error.code == "CALENDAR_PERMISSION_DENIED");
+});
+
+-- test: rotation de la clé « fichiers » : enveloppes listées par pages, rangées si inchangées, ETag gardé
+-- en tant que: worker
+{
+    LET $page = { tenant: "auth_organization:alpha", key_id: "essai", retired_at: time::now() - 2h };
+    LET $all = fn::calendar_key_reseal_list($page).data;
+    LET $first = fn::calendar_key_reseal_list(object::extend($page, { limit: 1 })).data.items;
+    LET $rest = fn::calendar_key_reseal_list(object::extend($page, { after: <string> $first[0].object })).data.items;
+    LET $id = <string> $first[0].object;
+    LET $before_seq = (SELECT VALUE seq FROM ONLY $first[0].object);
+    LET $done = fn::calendar_key_reseal({ object: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:QUJD" }).data.resealed;
+    LET $late = fn::calendar_key_reseal({ object: $id, expected: "enc:v2:essai:QUJD", sealed_key: "enc:v2:neuve:REVG" }).data.resealed;
+    LET $left = fn::calendar_key_reseal_list($page).data.items;
+    RETURN array::len($all.items) > 1 AND !$all.waiting AND $rest == array::slice($all.items, 1) AND $done AND !$late AND $left == $rest
+        AND (SELECT VALUE seq FROM ONLY $first[0].object) == $before_seq AND (SELECT VALUE sealed_key FROM ONLY type::record("calendar_body", record::id($first[0].object))) == "enc:v2:neuve:QUJD"
+        AND fn::calendar_key_reseal_list(object::extend($page, { retired_at: time::now() })).data.waiting;
+};
+
+-- test: rotation : réservée à la maintenance
+-- en tant que: jean
+RETURN fn::calendar_key_reseal_list({ tenant: "auth_organization:alpha", key_id: "essai", retired_at: time::now() }).error.code == "CALENDAR_PERMISSION_DENIED"
+    AND fn::calendar_key_reseal({ object: "calendar_object:x", expected: "enc:v2:a:b", sealed_key: "enc:v2:b:b" }).error.code == "CALENDAR_PERMISSION_DENIED";
+
 -- préparation: suppressions vieillies, agenda p supprimé, marie partie depuis longtemps
 {
     LET $a = (SELECT VALUE collection FROM ONLY calendar_view WHERE key = "a" LIMIT 1);

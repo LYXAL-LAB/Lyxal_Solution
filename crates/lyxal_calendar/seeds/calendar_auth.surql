@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
--- SEEDS  : permissions lyxal_auth des agendas
+-- SEEDS  : permissions lyxal_auth des agendas, clé « fichiers »
 -- MODULE : lyxal_calendar
 -- ============================================================================
 -- Rejouable et non destructif. calendar.access est utilisable par un mot de passe d'application
@@ -37,3 +37,7 @@ IF array::len(SELECT VALUE id FROM auth_role_grants WHERE in = auth_role:platfor
 IF !record::exists(auth_permission:⟨calendar.worker⟩) THEN (
     CREATE auth_permission:⟨calendar.worker⟩ CONTENT { code: "calendar.worker", module: "lyxal_calendar", scope: "installation", description: { fr: "Compte de service des agendas : maintenance", en: "Calendar service account: maintenance" } }
 ) END;
+
+-- Textes des objets scellés par la clé « fichiers » : une clé retirée attend ce module
+LET $declared = fn::secrets_key_user_declare({ module: "lyxal_calendar" });
+IF !$declared.ok { THROW $declared.error.code; };
