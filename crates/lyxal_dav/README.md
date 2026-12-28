@@ -161,6 +161,9 @@ le code :
 | Un critère de recherche inconnu refuse la requête (`403`, `supported-filter`) au lieu d'être ignoré | l'ignorer rendrait des objets en trop, ou aucun |
 | Un seul `Budget` par réponse. Épuisé pendant une recherche, l'objet est gardé ; pendant une expansion, il porte `507` | rien ne manque en silence |
 | Expansion : dates en UTC, sans `VTIMEZONE`, 366 jours et 3 000 occurrences par objet au plus | RFC 4791 §9.6.5 |
+| `sync-collection` ne regarde pas `Depth` si `sync-level` est écrit (RFC 6578 §3.2 : `0` exigé) | Thunderbird envoie `Depth: 1` avec `sync-level` |
+| `MKCALENDAR` d'un autre type (`subscribed` d'Apple) : `403`, `valid-resourcetype` | un abonnement deviendrait un agenda vide |
+| `no-uid-conflict` : `409`, les autres conditions `403` | RFC 4791 §1.3 permet les deux ; `409` dit que le logiciel peut corriger |
 | `calendar-query` ne regarde pas `Depth` | des logiciels envoient `0`, qui ne chercherait nulle part (sabre/dav fait de même) |
 | `free-busy-query` refusé (`403`, `supported-report`) | disponibilités : lot 17 |
 | `calendar-data` n'est pas listé par `propname` | ce n'est pas une propriété (RFC 4791 §9.6) |

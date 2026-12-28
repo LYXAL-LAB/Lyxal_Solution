@@ -198,14 +198,15 @@ fn sync_collection() {
     assert_eq!(names(&first.properties), ["foo"]);
     assert_eq!(first.level(None), Ok(SyncLevel::One));
     assert_eq!(first.level(Some(Depth::Zero)), Ok(SyncLevel::One));
-    let depth = Err(DavRequestError::Header(DavHeader::Depth));
-    assert_eq!(first.level(Some(Depth::One)), depth);
+    // Thunderbird écrit les deux
+    assert_eq!(first.level(Some(Depth::One)), Ok(SyncLevel::One));
     let next = sync("<D:sync-token> urn:x:1 </D:sync-token><D:prop/><D:limit><D:nresults>99999999999</D:nresults></D:limit>");
     assert_eq!(next.token.as_deref(), Some("urn:x:1"));
     assert_eq!(next.limit, Some(u32::MAX));
     // Vieux logiciel : la portée est dans `Depth`.
     assert_eq!(next.level(Some(Depth::One)), Ok(SyncLevel::One));
     assert_eq!(next.level(Some(Depth::Infinity)), Ok(SyncLevel::Infinite));
+    let depth = Err(DavRequestError::Header(DavHeader::Depth));
     assert_eq!(next.level(None), depth);
     for level in ["infinite", "infinity"] {
         let all = sync(&format!(

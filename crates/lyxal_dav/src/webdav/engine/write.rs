@@ -114,11 +114,7 @@ impl DavEngine {
             kinds.retain(|name| *name != dav("collection"));
             let mut refused = protected_names(&collection);
             if kinds.len() == count {
-                refused.push(PropertyRefusal {
-                    name: dav("resourcetype"),
-                    status: DavStatus::Forbidden,
-                    condition: Some(DavCondition::ValidResourceType),
-                });
+                refused.push(wrong_type());
             }
             if !refused.is_empty() {
                 return refused_creation(&dav(MKCOL_RESPONSE), &collection, refused);
@@ -133,20 +129,31 @@ impl DavEngine {
         .await
     }
 
-    /// `MKCALENDAR` : le type va de soi. Un refus se dit comme celui d'un `MKCOL` étendu.
+    /// `MKCALENDAR` : le type va de soi, un autre est refusé (macOS crée ainsi un abonnement, qui
+    /// deviendrait un agenda vide). Un refus se dit comme celui d'un `MKCOL` étendu.
     pub(super) async fn create_calendar(
         &self,
         path: &ResourcePath,
         headers: &DavHeaders,
         mut properties: Vec<XmlValue>,
     ) -> Result<DavReply, DavFailure> {
-        properties.retain(|property| property.start.name != dav("resourcetype"));
+        let calendar = XmlName::new(XmlNamespace::CalDav, "calendar");
+        let mut other = false;
+        properties.retain(|property| {
+            let kind = property.start.name == dav("resourcetype");
+            let expected = |name: &XmlName| *name == calendar || *name == dav("collection");
+            other |= kind && !types(property).iter().all(expected);
+            !kind
+        });
         let collection = NewCollection {
             path: path.clone(),
-            types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
+            types: vec![calendar],
             properties,
         };
-        let refused = protected_names(&collection);
+        let mut refused = protected_names(&collection);
+        if other {
+            refused.push(wrong_type());
+        }
         if !refused.is_empty() {
             return refused_creation(&calendar_response(), &collection, refused);
         }
@@ -272,6 +279,11 @@ impl DavEngine {
                 let missing = missing.into_iter();
                 let missing = missing.map(|(path, privilege)| (path, privilege.name()));
                 DavReply::forbidden(&DavCondition::NeedPrivileges(missing.collect()))?
+            }
+            // L'objet existe sous une autre adresse : le logiciel peut y écrire (RFC 4791 §1.3), et
+            // Thunderbird lit `409` comme un `UID` déjà pris.
+            (WriteRefusal::Condition(condition @ DavCondition::NoUidConflict(_)), _) => {
+                DavReply::refused(409, &condition)?
             }
             (WriteRefusal::Condition(condition), _) => DavReply::forbidden(&condition)?,
             (WriteRefusal::Properties(refused), Write::Create(collection, response)) => {
@@ -399,6 +411,14 @@ fn change_name(change: &PropertyChange) -> &XmlName {
 }
 
 /// Types nommés par un `resourcetype`.
+fn wrong_type() -> PropertyRefusal {
+    PropertyRefusal {
+        name: dav("resourcetype"),
+        status: DavStatus::Forbidden,
+        condition: Some(DavCondition::ValidResourceType),
+    }
+}
+
 fn types(value: &XmlValue) -> Vec<XmlName> {
     let children = value.children.iter().filter_map(|child| match child {
         XmlNode::Element(child) => Some(child.start.name.clone()),

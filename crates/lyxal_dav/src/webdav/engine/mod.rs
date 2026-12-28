@@ -97,7 +97,11 @@ impl DavReply {
     }
 
     fn forbidden(condition: &DavCondition) -> Result<Self, DavFailure> {
-        Ok(Self::document(403, condition.document()?))
+        Self::refused(403, condition)
+    }
+
+    fn refused(status: u16, condition: &DavCondition) -> Result<Self, DavFailure> {
+        Ok(Self::document(status, condition.document()?))
     }
 
     fn with(mut self, name: &'static str, value: impl ToString) -> Self {

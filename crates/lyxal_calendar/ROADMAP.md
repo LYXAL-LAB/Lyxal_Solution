@@ -10,7 +10,7 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 16 — CalDAV (modèle, magasin WebDAV, maintenance et recherches faits, 16a à 16c) | Propriétés Apple, export | Stalwart `dav/calendar`, `groupware/calendar` ; sabre/dav (modèle SQL, tests) | lot 15 |
+| 16 — CalDAV (modèle, magasin WebDAV, maintenance, recherches et requêtes des logiciels faits, 16a à 16d) | Export, conformité, mesures | Stalwart `dav/calendar`, `groupware/calendar` ; sabre/dav (modèle SQL, tests) | lot 15 |
 | 17 — Tâches, partage, disponibilités | `VTODO`, `VJOURNAL`, partage lecture / écriture, délégation, `free-busy-query`, alarmes et rappels | idem ; RustiCal (partage par groupes) | lot 16 |
 | 18 — Planification | Boîtes `schedule-inbox` / `-outbox`, invitations internes, invitations par e-mail (envoi et réception), réponses, contre-propositions | Stalwart `groupware/scheduling` ; sabre/dav `Schedule` | lots 5, 6, 17 |
 | 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
