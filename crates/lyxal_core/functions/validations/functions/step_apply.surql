@@ -61,6 +61,7 @@ DEFINE FUNCTION OVERWRITE fn::validation_step_apply(
             ELSE IF $rule = "certificate_pem" { fn::validation_certificate_pem($current, $options.max_length) }
             ELSE IF $rule = "checksum" { fn::validation_checksum($current, $options.algorithm) }
             ELSE IF $rule = "cidr" { fn::validation_cidr($current, $options.allow_ipv4, $options.allow_ipv6) }
+            ELSE IF $rule = "color" { fn::validation_color($current) }
             ELSE IF $rule = "company_name" { fn::validation_company_name($current, $options.min_length, $options.max_length) }
             ELSE IF $rule = "contains" { fn::validation_contains($current, $options.needles, $options.case_sensitive, $options.trim_value) }
             ELSE IF $rule = "content_disposition_filename" { fn::validation_content_disposition_filename($current, $options.max_length) }
@@ -174,6 +175,7 @@ DEFINE FUNCTION OVERWRITE fn::validation_step_apply(
         } ELSE IF $rule < "r" {
             IF $rule = "password_strength" { fn::validation_password_strength($current, $options.min_length, $options.max_length, $options.require_uppercase, $options.require_lowercase, $options.require_digit, $options.require_special) }
             ELSE IF $rule = "past_datetime" { fn::validation_past_datetime($current, $options.reference_value, $options.allow_equal, $options.min_age, $options.max_age) }
+            ELSE IF $rule = "path_segment" { fn::validation_path_segment($current, $options.max_bytes) }
             ELSE IF $rule = "percentage" { fn::validation_percentage($current, $options.min_value, $options.max_value) }
             ELSE IF $rule = "phone" { fn::validation_phone($current) }
             ELSE IF $rule = "port" { fn::validation_port($current, $options.min_port, $options.max_port) }

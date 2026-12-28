@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Mots de passe d'application, communs à tous les protocoles de l'hôte (plans du lot 6, §8, et
-//! du lot 8, §5.2, de `lyxal_mail` ; plan du lot 15 de `lyxal_dav`, §4.2 ; décisions E14, E30,
+//! du lot 8, §5.2, de `lyxal_mail` ; décisions E14, E30,
 //! I6, I7) : l'hôte construit **un** service des mots de passe d'application de `lyxal_auth`
 //! (`AppPasswordService`, sur sa session système et la **clé applicative** partagée avec
 //! `lyxal-server`, lue de `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY` seulement).

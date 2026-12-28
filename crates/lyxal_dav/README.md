@@ -2,8 +2,8 @@
 
 **État : formats livrés (lot 14) — iCalendar, fuseaux, récurrences, vCard, XML borné — grammaire et
 moteur de WebDAV (lot 15).** L'hôte `lyxal-groupware` les sert
-([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir : [`ROADMAP.md`](ROADMAP.md) ; choix du
-socle : [`implementation_plan.md`](implementation_plan.md).
+([README](../../apps/lyxal-groupware/README.md), §4 duodecies). À venir :
+[`ROADMAP.md`](ROADMAP.md).
 
 Crate **Rust pur, sans base de données, sans réseau, sans horloge et sans logique métier**. Il ne
 range rien et ne décide d'aucun droit : les données et les règles sont dans
@@ -140,6 +140,24 @@ Les classes d'erreur n'ont pas de code Lyxal : chaque appelant les traduit.
 | `DavRequestError::OtherServer` | aucun | `502` |
 | `Report::Unknown` | aucun | `403`, `supported-report` |
 | budget épuisé, plus de 5 000 adresses | `GROUPWARE_DAV_TOO_LARGE` | `403`, `number-of-matches-within-limits` |
+
+## Choix du moteur WebDAV
+
+Le contrat d'un magasin est écrit dans `src/webdav/engine/store.rs`. Choix qui ne se lisent pas dans
+le code :
+
+| Choix | Raison |
+| :--- | :--- |
+| Le moteur juge les conditions sur un état lu ; le magasin recontrôle cet état **dans la transaction** d'écriture ; trois essais, puis `412` | les contrôler seulement avant laisserait deux téléphones s'écraser l'un l'autre |
+| Le magasin rend un niveau de droits déjà décidé ; une ressource invisible se comporte comme une ressource absente, y compris dans `If` | une condition dirait sinon si l'agenda d'un autre existe |
+| Un `ETag` sans guillemets est refusé en `400` (sabre/dav : `412`) | jamais d'écriture sur une version non lue |
+| Une adresse avec `?`, `#`, `..`, `//` ou `%2F` n'est jamais résolue | `404` dans une lecture groupée, `400` dans `Destination` et `If` |
+| `PROPFIND` sans `Depth` vaut `infinity` (RFC 4918 §9.1), donc `403` hors d'un agenda ou d'un carnet, où il vaut `1` | à revoir si un logiciel réel l'omet |
+| Ressource absente : `404` avant ses conditions ; `PUT` sur une collection : `405` ; `HEAD` d'une collection : `200` ; rapport non offert : `403` et `supported-report` | RFC 9110 §13.2.1 ; refuser `HEAD` casse des logiciels |
+| `ACL` toujours refusé en `403` ; toute propriété de `DAV:` sauf `displayname` est protégée | le partage passe par les fonctions publiques |
+| 256 propriétés et 32 Kio de noms par requête | un nom inconnu est réécrit pour chaque membre : 1 Mio de noms sur 10 000 objets ferait 10 Gio |
+| Page de 256 Kio lue du magasin, morceaux de 64 Kio, réservés avant lecture ; réponse que la connexion ne demande plus : abandonnée après 60 s | aucune liste entière en mémoire |
+| Aucun profil Apple (`.mobileconfig`) | non signé, l'appareil l'affiche comme non vérifié ; signature CMS absente de `lyxal_crypto` |
 
 ## Essais
 
@@ -282,7 +300,6 @@ décision P3). Aucun crate existant ne dépend de ce crate, et `lyxal-server` ne
 
 ## Documents
 
-* [`implementation_plan.md`](implementation_plan.md) — plan du lot 15.
 * [`SOURCES.md`](SOURCES.md) — provenance : sources figées, tri du code propriétaire, éléments portés.
 * [`ROADMAP.md`](ROADMAP.md) — lots à venir, essais réels à faire.
 * Étude des sources : [`crates/lyxal_calendar/RECHERCHE_SOURCES.md`](../lyxal_calendar/RECHERCHE_SOURCES.md).

@@ -1,0 +1,184 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- ============================================================================
+-- FONCTIONS : agendas
+-- MODULE    : lyxal_calendar
+-- ============================================================================
+-- Lus et écrits par leur propriétaire. Un agenda invisible est introuvable. L'adresse, le nom et la
+-- couleur sont dans la vue de la personne ; une écriture touche la vue et l'agenda ensemble, ou rien.
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_insert($person: object, $key: string, $name: string, $fields: object) -> object {
+    IF fn::calendar_resolve($person, $key) != NONE { RETURN { code: "CALENDAR_KEY_EXISTS" }; };
+    LET $draft = {
+        tenant: $person.tenant, owner: $person.identity, components: $fields.components ?? ["VEVENT", "VTODO", "VJOURNAL"], timezone: $fields.timezone, epoch: rand::string(12)
+    };
+    LET $refusal = fn::calendar_collection_refusal(NONE, object::extend($draft, { state: "active", seq: 0, floor: 0, object_count: 0, total_size: 0 }));
+    IF $refusal IS NOT NONE { RETURN { code: $refusal }; };
+    LET $collection = (CREATE ONLY calendar_collection CONTENT $draft);
+    IF $collection == NONE { RETURN { code: "CALENDAR_WRITE_FORBIDDEN" }; };
+    LET $view = (CREATE ONLY calendar_view CONTENT {
+        tenant: $person.tenant, identity: $person.identity, collection: $collection.id, key: $key, name: $name, description: $fields.description, color: $fields.color,
+        sort_order: $fields.sort_order, transparent: $fields.transparent ?? false, properties: $fields.properties ?? []
+    });
+    -- Agenda sans vue : invisible à jamais ; la transaction est annulée
+    IF $view == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
+    RETURN { calendar: fn::calendar_project($view, $collection) };
+} COMMENT "Interne : crée un agenda et la vue de son propriétaire ($person, $key, $name, $fields) : { calendar } ou { code }";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_home_open($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $person = fn::calendar_person({});
+    IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    LET $views = (SELECT * FROM calendar_view WHERE identity = $person.identity AND tenant = $person.tenant ORDER BY key LIMIT 1000);
+    LET $known = $views.map(|$view| {
+        LET $collection = (SELECT * FROM ONLY $view.collection);
+        RETURN IF $collection == NONE OR $collection.state != "active" { NONE } ELSE { fn::calendar_project($view, $collection) };
+    }).filter(|$calendar| $calendar != NONE);
+    IF array::len($known) > 0 { RETURN fn::result_ok($known); };
+    LET $created = fn::calendar_collection_insert($person, "agenda", "Agenda", {});
+    IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
+    RETURN fn::result_ok([$created.calendar]);
+} COMMENT "Agendas de la personne dans son organisation active ({}), triés par adresse ; un premier agenda (« Agenda ») est créé si elle n'en a aucun : un appareil sans agenda ne propose pas d'écrire. Droit : calendar.access";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_create($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        name: { checks: [|$v: any| fn::validation_required_string($v, 1, 255), |$v: any| { valid: true, value: fn::sanitize_remove_control_chars($v, false) }, |$v: any| fn::validation_required_string($v, 1, 255)] },
+        components: { checks: [|$v: any| fn::validation_array_of_strings($v, false, NONE, NONE), |$v: any| $v.map(|$name| fn::validation_enum($name, ["VEVENT", "VTODO", "VJOURNAL"], true)), |$v: any| fn::validation_array_unique($v), |$v: any| fn::validation_array_length($v, 1, 3)] },
+        description: { checks: [|$v: any| fn::validation_max_length($v, 4096)] },
+        color: { checks: [|$v: any| fn::validation_color($v)] },
+        sort_order: { checks: [|$v: any| fn::validation_integer($v, 0, 2147483647)] },
+        transparent: { checks: [|$v: any| fn::validation_boolean($v)] },
+        timezone: { checks: [|$v: any| fn::validation_timezone($v, true)] },
+        properties: { checks: [|$v: any| fn::validation_array_length($v, 0, 64), |$v: any| fn::validation_max_serialized_length($v, 16384), |$v: any| $v.map(|$item| fn::validation_fields_execute($item, {
+            name: { checks: [|$x: any| fn::validation_required_string($x, 1, 512)], required: true }, value: { checks: [|$x: any| fn::validation_max_length($x, 16384)], required: true }
+        }, "reject"))] },
+        expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $person = fn::calendar_person({});
+    IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
+    LET $created = fn::calendar_collection_insert($person, $p.calendar, $p.name ?? $p.calendar, $p);
+    IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
+    RETURN fn::result_ok($created.calendar);
+} COMMENT "Crée un agenda ({ calendar (segment d'adresse, choisi par le logiciel), name (absent : l'adresse), components (VEVENT, VTODO, VJOURNAL ; absent : tous), description, color, sort_order, transparent, timezone, properties ({ name, value }, 64 et 16 Kio au plus), expected (états lus, fn::calendar_expected_holds) }) : CALENDAR_KEY_EXISTS, CALENDAR_COLLECTION_LIMIT. Droit : calendar.access";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_get($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $person = fn::calendar_person({});
+    IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    LET $found = fn::calendar_resolve($person, $p.calendar);
+    IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    RETURN fn::result_ok(fn::calendar_project($found.view, $found.collection));
+} COMMENT "Lit un agenda de la personne ({ calendar }). Droit : calendar.access";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_update($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        name: { checks: [|$v: any| fn::validation_required_string($v, 1, 255), |$v: any| { valid: true, value: fn::sanitize_remove_control_chars($v, false) }, |$v: any| fn::validation_required_string($v, 1, 255)] },
+        description: { checks: [|$v: any| fn::validation_max_length($v, 4096)] },
+        color: { checks: [|$v: any| fn::validation_color($v)] },
+        sort_order: { checks: [|$v: any| fn::validation_integer($v, 0, 2147483647)] },
+        transparent: { checks: [|$v: any| fn::validation_boolean($v)] },
+        timezone: { checks: [|$v: any| fn::validation_timezone($v, true)] },
+        properties: { checks: [|$v: any| fn::validation_array_length($v, 0, 64), |$v: any| fn::validation_max_serialized_length($v, 16384), |$v: any| $v.map(|$item| fn::validation_fields_execute($item, {
+            name: { checks: [|$x: any| fn::validation_required_string($x, 1, 512)], required: true }, value: { checks: [|$x: any| fn::validation_max_length($x, 16384)], required: true }
+        }, "reject"))] },
+        clear: { checks: [|$v: any| fn::validation_array_of_strings($v, true, NONE, NONE), |$v: any| $v.map(|$name| fn::validation_enum($name, ["name", "description", "color", "sort_order", "timezone"], true))], default: [] },
+        expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $person = fn::calendar_person({});
+    IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
+    LET $found = fn::calendar_resolve($person, $p.calendar);
+    IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    LET $pick = |$names: array<string>| object::from_entries($names.filter(|$name| $p[$name] IS NOT NONE OR $name IN $p.clear).map(|$name| [$name, IF $name IN $p.clear { NONE } ELSE { $p[$name] }]));
+    LET $changes = $pick(["name", "description", "color", "sort_order", "transparent", "properties"]);
+    -- Nom retiré : l'adresse en tient lieu
+    LET $view = (UPDATE ONLY $found.view.id MERGE IF "name" IN $p.clear { object::extend($changes, { name: $found.view.key }) } ELSE { $changes });
+    LET $own = $pick(["timezone"]);
+    LET $collection = IF object::is_empty($own) { $found.collection } ELSE { (UPDATE ONLY $found.collection.id MERGE $own) };
+    IF $view == NONE OR $collection == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
+    RETURN fn::result_ok(fn::calendar_project($view, $collection));
+} COMMENT "Modifie un agenda ({ calendar, name, description, color, sort_order, transparent, timezone, properties (remplace la liste entière), clear : champs effacés, expected }), en entier ou pas du tout ; un champ absent est gardé. Droit : propriétaire";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_delete($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
+        expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $person = fn::calendar_person({});
+    IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
+    LET $found = fn::calendar_resolve($person, $p.calendar);
+    IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    LET $closed = (UPDATE ONLY $found.collection.id SET state = "deleting");
+    IF $closed == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_collection" }); };
+    DELETE calendar_view WHERE collection = $closed.id;
+    RETURN fn::result_ok({ collection: $closed.id });
+} COMMENT "Supprime un agenda ({ calendar, expected }) : invisible tout de suite, adresse libérée ; ses objets sont effacés ensuite par étapes (fn::calendar_purge). Droit : propriétaire";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_list($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")] },
+        departed: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        limit: { checks: [|$v: any| fn::validation_integer($v, 1, 200)], default: 50 },
+        start: { checks: [|$v: any| fn::validation_integer($v, 0, 1000000)], default: 0 },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    IF !fn::calendar_can({ action: "manage", tenant: $p.tenant }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    LET $rows = (SELECT id, owner, components, object_count, total_size, state, departed_at, created_at, updated_at FROM calendar_collection
+        WHERE tenant = $p.tenant AND ($p.identity IS NONE OR owner = $p.identity) AND (!$p.departed OR departed_at IS NOT NONE)
+        ORDER BY created_at, id LIMIT $p.limit + 1 START $p.start);
+    RETURN fn::result_ok({ items: array::slice($rows, 0, $p.limit), more: array::len($rows) > $p.limit });
+} COMMENT "Agendas d'une organisation, pour l'administrateur ({ tenant, identity, departed (seulement ceux d'une personne partie), limit, start }) : { items, more } ; propriétaire, compteurs et état, jamais le nom ni un contenu. Droit : calendar.manage";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_owner_present($collection: object) -> option<bool> {
+    IF $collection.owner IS NONE { RETURN false; };
+    LET $check = fn::auth_organization_member_check({ organization: <string> $collection.tenant, identity: <string> $collection.owner });
+    RETURN IF $check.ok { $check.data.state IS NOT NONE } ELSE { NONE };
+} COMMENT "Interne : le propriétaire d'un agenda est-il encore dans l'organisation (adhésion suspendue comprise) ; NONE si l'appelant n'a pas le droit de le savoir";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_transfer($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        collection: { checks: [|$v: any| fn::validation_record($v, "calendar_collection")], required: true },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    LET $collection = (SELECT * FROM ONLY $p.collection);
+    IF $collection == NONE OR $collection.state != "active" { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    IF !fn::calendar_can({ action: "manage", tenant: $collection.tenant }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    LET $member = fn::auth_organization_member_check({ organization: <string> $collection.tenant, identity: <string> $p.identity });
+    LET $present = fn::calendar_owner_present($collection);
+    IF !$member.ok OR $present IS NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    IF !$member.data.member { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { identity: ["not_member"] } }); };
+    -- L'agenda d'une personne présente ne se prend pas : l'administrateur le lirait
+    IF $present { RETURN fn::error_result("CALENDAR_OWNER_PRESENT", $p.language, {}); };
+    LET $moved = (UPDATE ONLY $collection.id SET owner = $p.identity, departed_at = NONE);
+    IF $moved == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_collection" }); };
+    DELETE calendar_view WHERE collection = $moved.id;
+    CREATE calendar_view CONTENT { tenant: $moved.tenant, identity: $p.identity, collection: $moved.id, key: string::concat("transfert-", <string> record::id($moved.id)), name: "Agenda transféré" };
+    RETURN fn::result_ok({ collection: $moved.id, owner: $moved.owner });
+} COMMENT "Donne l'agenda d'une personne partie à un membre actif de l'organisation ({ collection, identity }), sans le lire : il apparaît chez lui sous « Agenda transféré ». CALENDAR_OWNER_PRESENT si le propriétaire est encore membre. Droits : calendar.manage et auth.member.read";
