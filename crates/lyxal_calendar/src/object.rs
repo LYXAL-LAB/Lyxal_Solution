@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Texte reçu d'un logiciel, contrôlé, et ce que la base en range.
+
+use crate::models::CalendarDatetime;
+use jiff::Timestamp;
+use lyxal_dav::{
+    ical::{parse_calendar, CalendarProjection, Property, ResourceKind},
+    text::Edit,
+    tz::{Zone, ZoneResolver},
+    webdav::DavCondition,
+    Budget, DavFormatError, Limits,
+};
+
+/// Au-delà, la lecture quitte la boucle asynchrone (règle de `lyxal_dav`).
+const INLINE_BYTES: usize = 64 * 1024;
+
+/// 1ᵉʳ janvier de l'an 1 et fin de l'an 9999, en secondes : ce qu'une date SurrealDB écrit.
+const FIRST: i64 = -62_135_596_800;
+const LAST: i64 = 253_402_300_799;
+
+/// Objet prêt à ranger.
+pub(crate) struct CalendarText {
+    /// Texte à ranger.
+    pub(crate) text: Vec<u8>,
+    /// C'est le texte reçu, à l'octet près.
+    pub(crate) unchanged: bool,
+    pub(crate) uid: String,
+    pub(crate) component: &'static str,
+    pub(crate) starts_at: CalendarDatetime,
+    pub(crate) ends_at: CalendarDatetime,
+    pub(crate) recurring: bool,
+}
+
+impl CalendarText {
+    /// Lit et contrôle `text`. `None` : lecture interrompue.
+    pub(crate) async fn read(text: Vec<u8>) -> Option<Result<Self, DavCondition>> {
+        if text.len() <= INLINE_BYTES {
+            return Some(Self::parse(text));
+        }
+        let read = tokio::task::spawn_blocking(move || Self::parse(text));
+        read.await.ok()
+    }
+
+    fn parse(text: Vec<u8>) -> Result<Self, DavCondition> {
+        let limits = Limits::default();
+        let refuse = |error| match error {
+            DavFormatError::TooLarge { .. } => DavCondition::MaxResourceSize,
+            _ => DavCondition::ValidCalendarData,
+        };
+        let mut calendar = parse_calendar(&text, &limits).map_err(refuse)?.value;
+        // Une invitation enregistrée telle quelle porte `METHOD`, interdit dans un agenda (RFC 4791
+        // §4.1) : la ligne est retirée, l'objet gardé.
+        let roots = calendar.roots().iter();
+        let roots = roots.filter_map(|&root| calendar.component(root));
+        let methods: Vec<Edit> = roots
+            .flat_map(|root| root.entries_named(&Property::Method))
+            .filter_map(|entry| entry.line())
+            .map(Edit::remove)
+            .collect();
+        let unchanged = methods.is_empty();
+        if !unchanged {
+            calendar = calendar.apply(methods, &limits).map_err(refuse)?.value;
+        }
+        let zones = ZoneResolver::for_calendar(&calendar, &Zone::Utc);
+        // Un budget épuisé laisse des bornes trop larges, jamais trop étroites
+        let projection = CalendarProjection::of(&calendar, &zones, &mut Budget::default())
+            .map_err(|_| DavCondition::ValidCalendarObject)?;
+        let component = match projection.kind {
+            ResourceKind::Event => "VEVENT",
+            ResourceKind::Todo => "VTODO",
+            ResourceKind::Journal => "VJOURNAL",
+            _ => return Err(DavCondition::SupportedCalendarComponent),
+        };
+        let first = projection.bounds.first;
+        let last = projection.bounds.last.unwrap_or(Timestamp::MAX).max(first);
+        let date = |at| datetime(at).ok_or(DavCondition::ValidCalendarObject);
+        Ok(Self {
+            uid: projection.uid,
+            component,
+            starts_at: date(first)?,
+            ends_at: date(last)?,
+            recurring: projection.recurring,
+            text: if unchanged {
+                text
+            } else {
+                calendar.source().as_str().as_bytes().to_vec()
+            },
+            unchanged,
+        })
+    }
+}
+
+/// Date de la base, ramenée entre les années 1 et 9999.
+pub(crate) fn datetime(at: Timestamp) -> Option<CalendarDatetime> {
+    let second = at.as_second();
+    if (FIRST..=LAST).contains(&second) {
+        // Avant 1970, jiff compte la fraction en négatif
+        let nanoseconds = at.as_nanosecond();
+        let second = i64::try_from(nanoseconds.div_euclid(1_000_000_000)).ok()?;
+        let rest = u32::try_from(nanoseconds.rem_euclid(1_000_000_000)).ok()?;
+        return CalendarDatetime::from_timestamp(second, rest);
+    }
+    CalendarDatetime::from_timestamp(second.clamp(FIRST, LAST), 0)
+}
+
+/// Date du moteur DAV.
+pub(crate) fn timestamp(at: &CalendarDatetime) -> Option<Timestamp> {
+    let rest = i32::try_from(at.timestamp_subsec_nanos()).ok()?;
+    Timestamp::new(at.timestamp(), rest).ok()
+}

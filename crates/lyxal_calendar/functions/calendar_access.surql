@@ -41,11 +41,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> ob
 } COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_person($params: object) -> option<object> {
+    -- Lectures par la session de l'hôte : le droit a été contrôlé avant, au nom de la personne
+    IF $params.person IS NOT NONE { RETURN IF fn::auth_session_valid({}).system { $params.person } ELSE { NONE }; };
     LET $context = fn::auth_context({});
     IF !$context.ok OR $context.data.identity IS NONE OR $context.data.organization IS NONE { RETURN NONE; };
     LET $person = { identity: $context.data.identity, tenant: $context.data.organization };
     RETURN IF fn::calendar_can({ action: "access", tenant: $person.tenant, owner: $person.identity }) { $person } ELSE { NONE };
-} COMMENT "Interne : personne de la session ({}) : { identity, tenant (organisation active) } si elle peut se servir de ses agendas, sinon NONE";
+} COMMENT "Interne : personne de la session ({}) : { identity, tenant (organisation active) } si elle peut se servir de ses agendas, sinon NONE ; { person } : cette personne, pour la session système seule";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_resolve($person: object, $key: any) -> option<object> {
     LET $view = (SELECT * FROM ONLY calendar_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1);

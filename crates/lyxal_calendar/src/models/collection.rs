@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Agendas.
+
+use super::{CalendarDatetime, CalendarRecordId};
+use lyxal_surreal::SurrealValue;
+use std::fmt;
+
+/// Propriété WebDAV inconnue, gardée telle quelle.
+#[derive(Clone, PartialEq, Eq, SurrealValue)]
+pub struct StoredProperty {
+    /// `{espace de noms}nom`.
+    pub name: String,
+    /// Élément XML.
+    pub value: String,
+}
+
+/// Agenda vu par une personne.
+#[derive(Clone, SurrealValue)]
+pub struct Calendar {
+    /// Identifiant.
+    pub collection: CalendarRecordId,
+    /// Segment de son adresse.
+    pub calendar: String,
+    /// Nom affiché.
+    pub name: String,
+    /// Description.
+    pub description: Option<String>,
+    /// Couleur (`#RRGGBB` ou `#RRGGBBAA`).
+    pub color: Option<String>,
+    /// Rang.
+    pub sort_order: Option<i64>,
+    /// N'occupe pas le temps.
+    pub transparent: bool,
+    /// Propriétés inconnues.
+    pub properties: Vec<StoredProperty>,
+    /// Composants acceptés.
+    pub components: Vec<String>,
+    /// Fuseau IANA.
+    pub timezone: Option<String>,
+    /// Époque des numéros.
+    pub epoch: String,
+    /// Dernier numéro.
+    pub seq: i64,
+    /// Objets.
+    pub object_count: i64,
+    /// Octets avant chiffrement.
+    pub total_size: i64,
+    /// Création.
+    pub created_at: CalendarDatetime,
+    /// Dernier changement.
+    pub modified_at: CalendarDatetime,
+}
+
+/// État lu, qui doit encore valoir dans la transaction de l'écriture.
+#[derive(Clone, Default, SurrealValue)]
+pub struct ExpectedEntry {
+    /// Agenda.
+    pub calendar: String,
+    /// Objet ; absent : l'agenda lui-même.
+    pub name: Option<String>,
+    /// Rien à cette adresse.
+    pub absent: Option<bool>,
+    /// Numéro.
+    pub seq: Option<i64>,
+    /// Époque.
+    pub epoch: Option<String>,
+    /// Date de modification.
+    pub modified_at: Option<CalendarDatetime>,
+}
+
+/// Paramètres de `fn::calendar_home_open`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct CalendarHomeParams {
+    /// Langue des erreurs.
+    pub language: Option<String>,
+}
+
+/// Paramètres de `fn::calendar_collection_get`.
+#[derive(Clone, SurrealValue)]
+pub struct CalendarGetParams {
+    /// Agenda.
+    pub calendar: String,
+}
+
+/// Paramètres de `fn::calendar_collection_create`.
+#[derive(Clone, Default, SurrealValue)]
+pub struct CalendarCreateParams {
+    /// Segment d'adresse.
+    pub calendar: String,
+    /// Nom affiché ; absent : l'adresse.
+    pub name: Option<String>,
+    /// Composants acceptés ; absent : tous.
+    pub components: Option<Vec<String>>,
+    /// Description.
+    pub description: Option<String>,
+    /// Couleur.
+    pub color: Option<String>,
+    /// Rang.
+    pub sort_order: Option<i64>,
+    /// N'occupe pas le temps.
+    pub transparent: Option<bool>,
+    /// Fuseau IANA.
+    pub timezone: Option<String>,
+    /// Propriétés inconnues.
+    pub properties: Option<Vec<StoredProperty>>,
+    /// États attendus.
+    pub expected: Vec<ExpectedEntry>,
+}
+
+/// Paramètres de `fn::calendar_collection_update` ; un champ absent est gardé.
+#[derive(Clone, Default, SurrealValue)]
+pub struct CalendarUpdateParams {
+    /// Agenda.
+    pub calendar: String,
+    /// Nom affiché.
+    pub name: Option<String>,
+    /// Description.
+    pub description: Option<String>,
+    /// Couleur.
+    pub color: Option<String>,
+    /// Rang.
+    pub sort_order: Option<i64>,
+    /// N'occupe pas le temps.
+    pub transparent: Option<bool>,
+    /// Fuseau IANA.
+    pub timezone: Option<String>,
+    /// Propriétés inconnues : la liste entière.
+    pub properties: Option<Vec<StoredProperty>>,
+    /// Champs effacés.
+    pub clear: Vec<String>,
+    /// États attendus.
+    pub expected: Vec<ExpectedEntry>,
+}
+
+/// Paramètres de `fn::calendar_collection_delete`.
+#[derive(Clone, SurrealValue)]
+pub struct CalendarDeleteParams {
+    /// Agenda.
+    pub calendar: String,
+    /// États attendus.
+    pub expected: Vec<ExpectedEntry>,
+}
+
+/// Agenda supprimé.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CalendarDeleted {
+    /// Identifiant.
+    pub collection: CalendarRecordId,
+}
+
+/// Paramètres de `fn::calendar_collection_list` (administrateur).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct CalendarListParams {
+    /// Organisation.
+    pub tenant: String,
+    /// Propriétaire.
+    pub identity: Option<String>,
+    /// Seulement ceux d'une personne partie.
+    pub departed: Option<bool>,
+    /// Lignes au plus.
+    pub limit: Option<i64>,
+    /// Lignes passées.
+    pub start: Option<i64>,
+}
+
+/// Agenda vu par l'administrateur : ni nom, ni contenu.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CalendarSummary {
+    /// Identifiant.
+    pub id: CalendarRecordId,
+    /// Propriétaire ; absent : compte supprimé.
+    pub owner: Option<CalendarRecordId>,
+    /// Composants acceptés.
+    pub components: Vec<String>,
+    /// Objets.
+    pub object_count: i64,
+    /// Octets avant chiffrement.
+    pub total_size: i64,
+    /// `active` ou `deleting`.
+    pub state: String,
+    /// Départ du propriétaire.
+    pub departed_at: Option<CalendarDatetime>,
+    /// Création.
+    pub created_at: CalendarDatetime,
+    /// Dernier changement.
+    pub updated_at: CalendarDatetime,
+}
+
+/// Page de `fn::calendar_collection_list`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CalendarPage {
+    /// Agendas.
+    pub items: Vec<CalendarSummary>,
+    /// Il en reste.
+    pub more: bool,
+}
+
+/// Paramètres de `fn::calendar_collection_transfer`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CalendarTransferParams {
+    /// Agenda.
+    pub collection: String,
+    /// Nouveau propriétaire.
+    pub identity: String,
+}
+
+/// Agenda transféré.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct CalendarTransferred {
+    /// Agenda.
+    pub collection: CalendarRecordId,
+    /// Nouveau propriétaire.
+    pub owner: CalendarRecordId,
+}
+
+/// N'écrit ni nom, ni description, ni propriété.
+impl fmt::Debug for Calendar {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Calendar")
+            .field("collection", &self.collection)
+            .field("seq", &self.seq)
+            .field("object_count", &self.object_count)
+            .finish_non_exhaustive()
+    }
+}

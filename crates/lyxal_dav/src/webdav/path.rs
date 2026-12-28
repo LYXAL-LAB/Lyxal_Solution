@@ -131,6 +131,19 @@ impl ResourcePath {
             .and_then(Self::bounded)
     }
 
+    /// Membre `name` de cette collection, avec les mêmes règles ; `collection` : écrit avec sa barre
+    /// finale.
+    pub fn member(&self, name: &str, collection: bool) -> Option<Self> {
+        let mut segments = self.segments.clone();
+        segments.push(name.to_string());
+        (segments.len() <= MAX_SEGMENTS && valid_segment(name))
+            .then_some(Self {
+                segments,
+                collection,
+            })
+            .and_then(Self::bounded)
+    }
+
     /// Même ressource que `other`, ou placée sous elle. La barre finale ne compte pas.
     pub fn is_within(&self, other: &Self) -> bool {
         self.segments.starts_with(&other.segments)

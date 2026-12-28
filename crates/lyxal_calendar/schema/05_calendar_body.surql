@@ -48,6 +48,11 @@ DEFINE FIELD OVERWRITE sealed_key ON TABLE calendar_body
     ASSERT string::starts_with($value, "enc:v2:") AND string::len($value) <= 1024
     COMMENT "Clé du texte, scellée (enc:v2)";
 
+DEFINE FIELD OVERWRITE key_id ON TABLE calendar_body
+    TYPE option<string>
+    VALUE string::split($this.sealed_key, ":")[2]
+    COMMENT "Clé « fichiers » que nomme l'enveloppe";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE calendar_body
     TYPE datetime
     DEFAULT time::now()
@@ -60,3 +65,4 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE calendar_body
     COMMENT "Dernière modification";
 
 DEFINE INDEX OVERWRITE calendar_body_object ON TABLE calendar_body FIELDS object UNIQUE;
+DEFINE INDEX OVERWRITE calendar_body_key ON TABLE calendar_body FIELDS tenant, key_id;
