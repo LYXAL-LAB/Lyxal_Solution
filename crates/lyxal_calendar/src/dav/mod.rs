@@ -2,9 +2,7 @@
 
 //! Agendas d'une personne pour le moteur DAV.
 //!
-//! Adresses : `<dossier personnel>/<agenda>/<objet>`. L'`ETag` d'un objet est `<époque>-<numéro>`,
-//! le jeton d'un agenda aussi ; un jeton de page y ajoute la borne haute de la première page, et `i`
-//! pendant une première synchronisation.
+//! Adresses : `<dossier personnel>/<agenda>/<objet>`. `ETag` et jetons : [`StoreToken`].
 //!
 //! Chaque opération passe d'abord par la session de la personne : la base y juge son droit. Seules
 //! les lectures d'objets qui suivent prennent celle de l'hôte, en son nom.
@@ -23,7 +21,8 @@ use lyxal_dav::{
         CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
         DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
         PrincipalSearch, Privilege, PropertyChange, PropertyQuery, PropertyRefusal, Relocation,
-        RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
+        RelocationMode, ResourcePath, Rights, StoreToken, Stored, SyncChange, SyncPage,
+        WriteRefusal,
     },
     xml::{XmlName, XmlNamespace},
 };
@@ -162,7 +161,7 @@ impl CalendarDav {
                 reports: ["calendar-query", "calendar-multiget"]
                     .map(|name| XmlName::new(XmlNamespace::CalDav, name))
                     .to_vec(),
-                sync_token: Some(format!("{}-{}", calendar.epoch, calendar.seq)),
+                sync_token: Some(StoreToken::new(&calendar.epoch, calendar.seq).to_string()),
                 zone: calendar.timezone.as_deref().and_then(Zone::iana),
                 leaf: true,
             }),
@@ -319,7 +318,7 @@ impl CalendarDav {
                     let etag = state.etag.as_ref().map(ToString::to_string);
                     let tag = etag.as_deref().map(|etag| etag.trim_matches('"'));
                     if let Some(tag) = tag.or(state.sync_token.as_deref()) {
-                        let token = Token::parse(tag)?;
+                        let token = StoreToken::parse(tag)?;
                         entry.epoch = Some(token.epoch);
                         entry.seq = Some(token.seq);
                     }
@@ -465,35 +464,6 @@ fn details(error: &CalendarError) -> Option<&serde_json::Value> {
 
 fn denied<T>(path: &ResourcePath, privilege: Privilege) -> Written<T> {
     Ok(Err(WriteRefusal::Denied(vec![(path.clone(), privilege)])))
-}
-
-/// Jeton de synchronisation, sans le préfixe du moteur ; aussi la valeur d'un `ETag`.
-struct Token {
-    epoch: String,
-    seq: i64,
-    until: Option<i64>,
-    initial: bool,
-}
-
-impl Token {
-    fn parse(text: &str) -> Option<Self> {
-        let mut parts = text.split('-');
-        let epoch = parts.next().filter(|epoch| !epoch.is_empty())?.to_string();
-        let seq = parts.next()?.parse().ok()?;
-        let until = parts.next().map(str::parse).transpose().ok()?;
-        let initial = match parts.next() {
-            None => false,
-            Some("i") => true,
-            Some(_) => return None,
-        };
-        let token = Self {
-            epoch,
-            seq,
-            until,
-            initial,
-        };
-        parts.next().is_none().then_some(token)
-    }
 }
 
 /// Le type annoncé est celui d'un agenda, ou rien n'est annoncé.
@@ -671,7 +641,7 @@ impl DavStore for CalendarDav {
         let Place::Calendar(calendar) = self.place(collection) else {
             return Ok(None);
         };
-        let token = match since.map(Token::parse) {
+        let token = match since.map(StoreToken::parse) {
             None => None,
             Some(Some(token)) => Some(token),
             Some(None) => return Ok(None),
@@ -698,11 +668,11 @@ impl DavStore for CalendarDav {
                 }
             }
         };
-        let mut token = format!("{}-{}", found.epoch, found.seq);
-        if found.more {
-            token.push_str(&format!("-{}", found.until));
-            token.push_str(if initial { "-i" } else { "" });
-        }
+        let token = StoreToken {
+            until: found.more.then_some(found.until),
+            initial,
+            ..StoreToken::new(&found.epoch, found.seq)
+        };
         let changes = found.changes.iter().map(|change| {
             let object = change.object.as_ref();
             let object = object.map(|one| self.describe_object(calendar, &found.epoch, one));
@@ -713,7 +683,7 @@ impl DavStore for CalendarDav {
         });
         Ok(Some(SyncPage {
             changes: changes.collect::<Result<_, DavFailure>>()?,
-            token,
+            token: token.to_string(),
             more: found.more,
         }))
     }

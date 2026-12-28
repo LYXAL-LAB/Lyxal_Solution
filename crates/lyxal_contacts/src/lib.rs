@@ -8,14 +8,17 @@
 // Erreurs du SDK dans les signatures : même choix que les autres stores (Clippy 1.98).
 #![allow(clippy::result_large_err)]
 
+mod dav;
 mod error;
 mod maintenance;
 pub mod models;
 mod module;
 mod store;
+mod text;
 
 use lyxal_secrets::{FileKeys, SealedTexts};
 
+pub use dav::{ContactsDav, ContactsPerson};
 pub use error::ContactsError;
 pub use maintenance::{ContactsMaintenance, MaintenanceReport};
 pub use module::ContactsModule;

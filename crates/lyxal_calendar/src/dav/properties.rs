@@ -12,13 +12,10 @@ use lyxal_dav::{
     ical::{write_calendar, ComponentDraft},
     tz::{calendar_zone, time_zone_component, Zone},
     webdav::{
-        DavCondition, DavProperty, DavStatus, PropertyChange, PropertyQuery, PropertyRefusal,
-        PropertyValue,
+        read_stored_name, read_stored_value, stored_name, stored_value, DavCondition, DavProperty,
+        DavStatus, PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue,
     },
-    xml::{
-        XmlAttribute, XmlEvent, XmlLimits, XmlName, XmlNamespace, XmlNode, XmlReader, XmlStart,
-        XmlValue, XmlWriter,
-    },
+    xml::{XmlAttribute, XmlName, XmlNamespace, XmlNode, XmlStart, XmlValue},
     Limits,
 };
 
@@ -158,10 +155,11 @@ pub(super) fn of(calendar: &Calendar, query: &PropertyQuery) -> Vec<DavProperty>
     }
     for stored in &calendar.properties {
         // Rangée par ce module : illisible, elle manque sans cacher l'agenda
-        let Some(name) = expanded(&stored.name).filter(|name| query.wants(name, true)) else {
+        let Some(name) = read_stored_name(&stored.name).filter(|name| query.wants(name, true))
+        else {
             continue;
         };
-        match read_element(&stored.value) {
+        match read_stored_value(&stored.value) {
             Some(value) => all.push(DavProperty {
                 name,
                 value: PropertyValue::Element(value),
@@ -202,24 +200,6 @@ fn computed(local: &'static str, calendar: &Calendar) -> PropertyValue {
     let children = children
         .map(|(name, attributes, children)| XmlNode::Element(element(name, attributes, children)));
     PropertyValue::Element(element(caldav(local), Vec::new(), children.collect()))
-}
-
-fn expanded(name: &str) -> Option<XmlName> {
-    let (namespace, local) = name.strip_prefix('{')?.split_once('}')?;
-    let namespace = XmlNamespace::from_uri(namespace);
-    Some(XmlName::new(namespace, local.to_string()))
-}
-
-fn stored_name(name: &XmlName) -> String {
-    format!("{{{}}}{}", name.namespace().uri(), name.local())
-}
-
-fn read_element(text: &str) -> Option<XmlValue> {
-    let mut reader = XmlReader::new(text.as_bytes(), XmlLimits::default()).ok()?;
-    match reader.next().ok()? {
-        Some(XmlEvent::Start(start)) => reader.read_value(start).ok(),
-        _ => None,
-    }
 }
 
 /// Modification demandée, pas encore jugée par la base.
@@ -401,9 +381,7 @@ impl Draft {
         if *name.namespace() == XmlNamespace::CalDav && PROTECTED.contains(&name.local()) {
             return self.protect(name);
         }
-        let mut xml = XmlWriter::fragment(String::new());
-        let written = xml.value(value).and_then(|()| xml.finish());
-        let Ok(text) = written else {
+        let Some(text) = stored_value(value) else {
             return self.refuse(name, DavStatus::Conflict, None);
         };
         self.forget(name);

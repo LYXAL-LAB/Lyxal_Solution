@@ -30,6 +30,7 @@ mod path;
 mod report;
 mod request;
 mod response;
+mod stored;
 
 pub use addressbook::{AddressbookQuery, CardData, CardFilter};
 pub use calendar::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};
@@ -56,3 +57,4 @@ pub use response::{
     property_statuses, CardCondition, DavCondition, DavStatus, Multistatus, PropertyStatuses,
     ResponseWriter,
 };
+pub use stored::{read_stored_name, read_stored_value, stored_name, stored_value, StoreToken};
