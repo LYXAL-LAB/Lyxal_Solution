@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Purge et rotation de la clé « fichiers ».
+
+use crate::support::{bench, event};
+use lyxal_calendar::MaintenanceReport;
+use lyxal_secrets::{RotatorRegistry, SecretsMaintenance, SecretsStore};
+use tokio_util::sync::CancellationToken;
+
+#[tokio::test]
+async fn a_deleted_calendar_is_emptied() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    for name in ["a", "b", "c"] {
+        jean.put(&format!("agenda/{name}.ics"), &event(name, name))
+            .await;
+    }
+    jean.send("DELETE", "agenda/", &[], "").await;
+    let stop = CancellationToken::new();
+    let report = bench.maintenance.run(&stop).await.unwrap();
+    assert!(report.deleting >= 3, "{report:?}");
+    let left: Vec<i64> = bench
+        .values("SELECT VALUE count FROM (SELECT count() FROM calendar_object, calendar_body, calendar_collection GROUP ALL)")
+        .await;
+    assert!(left.iter().all(|count| *count == 0), "{left:?}");
+}
+
+#[tokio::test]
+async fn texts_survive_a_rotation_and_free_the_old_key() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    for name in ["a", "b", "c"] {
+        jean.put(&format!("agenda/{name}.ics"), &event(name, name))
+            .await;
+    }
+    let before = jean.send("GET", "agenda/a.ics", &[], "").await;
+    // Clé vieillie au-delà de sa période
+    bench
+        .run(
+            "LET $k = (SELECT * FROM ONLY secrets_tenant_key LIMIT 1);
+             DELETE $k.id;
+             CREATE secrets_tenant_key CONTENT { tenant: $k.tenant, purpose: 'files', key_id: $k.key_id, wrapped: $k.wrapped, created_at: time::now() - 400d };",
+        )
+        .await;
+    let stop = CancellationToken::new();
+    let store = SecretsStore::new(bench.client.clone());
+    let master = Some(bench.master.clone());
+    let secrets = SecretsMaintenance::new(store, master, RotatorRegistry::new(), 10);
+    assert_eq!(secrets.run(&stop).await.unwrap().tenant_keys_rotated, 1);
+
+    let report = bench.maintenance.run(&stop).await.unwrap();
+    let resealed = MaintenanceReport {
+        keys_resealed: 3,
+        ..MaintenanceReport::default()
+    };
+    assert_eq!(report, resealed);
+    // Libérée une heure après le retrait
+    bench
+        .run("UPDATE secrets_tenant_key SET retired_at = time::now() - 2h WHERE retired_at IS NOT NONE;")
+        .await;
+    let report = bench.maintenance.run(&stop).await.unwrap();
+    let released = MaintenanceReport {
+        keys_released: 1,
+        ..MaintenanceReport::default()
+    };
+    assert_eq!(report, released);
+    let after = jean.send("GET", "agenda/a.ics", &[], "").await;
+    assert_eq!(
+        (after.body.as_str(), after.header("etag")),
+        (before.body.as_str(), before.header("etag"))
+    );
+}
