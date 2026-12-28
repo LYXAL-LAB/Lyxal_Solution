@@ -34,6 +34,8 @@ mêmes opérations, utilisables depuis une session SurrealDB.
 
 1. Sauvegarder la base SurrealDB comme le reste de Lyxal OS (export ou sauvegarde du stockage).
    Les valeurs y sont scellées : la sauvegarde seule ne révèle rien.
+   Un export se prend **sans les accès** (`surreal export --accesses false …`) : SurrealDB y masque
+   leurs clés, puis refuse de relire le fichier. L'hôte les définit à chaque démarrage.
 2. Sauvegarder **à part** la clé maîtresse et son identifiant, dans un second gestionnaire de
    secrets ou un coffre physique (OWASP 2.9), jamais à côté de la sauvegarde de la base.
 3. Pendant une rotation de la clé maîtresse (§2), sauvegarder aussi l'ancienne clé tant que le
@@ -44,7 +46,8 @@ mêmes opérations, utilisables depuis une session SurrealDB.
 
 ### Restaurer
 
-1. Restaurer la base.
+1. Restaurer la base, hôtes arrêtés. Avant de les redémarrer, donner une nouvelle époque aux
+   agendas ([`lyxal_calendar`](../lyxal_calendar/README.md#restauration)).
 2. Fournir au serveur la clé maîtresse qui correspond à la sauvegarde (variables
    d'environnement), puis le démarrer.
 3. Vérifier :

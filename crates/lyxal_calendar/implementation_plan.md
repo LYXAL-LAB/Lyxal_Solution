@@ -13,7 +13,7 @@ partage ni de disponibilités (lot 17), pas d'invitations (lot 18).
 | **16b** | crate Rust : `CalendarStore`, chiffrement, projections, `DavStore` ; service inscrit dans `lyxal-groupware` | fait |
 | **16c** | CalDAV : `MKCALENDAR`, `calendar-query`, `calendar-multiget`, `free-busy` refusé, filtres, expansion | fait |
 | **16d** | propriétés Apple et par personne, cas des logiciels (§4 du plan d'ensemble) rejoués | fait |
-| **16e** | maintenance planifiée, export, restauration essayée, CalDAVTester, mesures | à faire |
+| **16e** | maintenance planifiée, export, restauration essayée, `caldav-server-tester`, mesures ; CalDAVTester renvoyé au lot 21 (Python 2) | fait |
 
 ---
 
