@@ -136,6 +136,38 @@ pub fn overlaps(
     }
 }
 
+/// Exceptions sans effet dans la fenêtre : ni leur date, ni celle qu'elles remplacent ne la
+/// touchent. Aucune si le budget ne permet plus d'en juger.
+pub(crate) fn unaffected(
+    calendar: &Calendar,
+    window: &Window,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Vec<ComponentId> {
+    let mut context = Context::new(calendar, zones, budget);
+    let search = Search::new(window, 1);
+    let mut found = Vec::new();
+    for series in &series::read(&mut context) {
+        for exception in &series.overrides {
+            let event = &exception.event;
+            let origin = &exception.origin;
+            let end = context.after(&event.start, event.length, &event.end_zone);
+            let replaced = series.masters.first().is_some_and(|master| {
+                let end = context.after(origin, master.event.length, &master.event.end_zone);
+                search.meets(&master.event, origin, &end)
+            });
+            let follows = exception.following && (origin.at, false) < search.to;
+            if !(replaced || follows || search.meets(event, &event.start, &end)) {
+                found.push(event.id);
+            }
+        }
+    }
+    if context.budget.is_exhausted() {
+        found.clear();
+    }
+    found
+}
+
 /// Occurrence trouvée et ce qui sert à la trier.
 struct Found {
     series: usize,

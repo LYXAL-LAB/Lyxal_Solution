@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Écritures : `PUT`, `DELETE`, `MKCOL`, `COPY`, `MOVE`, `PROPPATCH`.
+//! Écritures : `PUT`, `DELETE`, `MKCOL`, `MKCALENDAR`, `COPY`, `MOVE`, `PROPPATCH`.
 
 use super::{
     conditions::{has_conditions, Check},
@@ -22,13 +22,16 @@ use std::fmt;
 
 /// Relectures quand la ressource change pendant l'écriture.
 const ATTEMPTS: usize = 3;
+/// Réponse à un `MKCOL` étendu refusé.
+const MKCOL_RESPONSE: &str = "mkcol-response";
 
 /// Écriture à faire.
 enum Write<'w> {
     Put(&'w [u8], Option<&'w str>),
     Delete,
     Relocate(Relocation),
-    Create(NewCollection),
+    /// Et l'élément qui dit un refus.
+    Create(NewCollection, XmlName),
     Update(&'w [PropertyChange]),
 }
 
@@ -109,11 +112,7 @@ impl DavEngine {
             };
             let count = kinds.len();
             kinds.retain(|name| *name != dav("collection"));
-            let names = collection.properties.iter().map(|one| &one.start.name);
-            let mut refused: Vec<_> = names
-                .filter(|name| is_protected(name))
-                .map(protected)
-                .collect();
+            let mut refused = protected_names(&collection);
             if kinds.len() == count {
                 refused.push(PropertyRefusal {
                     name: dav("resourcetype"),
@@ -122,11 +121,41 @@ impl DavEngine {
                 });
             }
             if !refused.is_empty() {
-                return refused_creation(&collection, refused);
+                return refused_creation(&dav(MKCOL_RESPONSE), &collection, refused);
             }
             collection.types = kinds;
         }
-        self.write(path, headers, Write::Create(collection)).await
+        self.write(
+            path,
+            headers,
+            Write::Create(collection, dav(MKCOL_RESPONSE)),
+        )
+        .await
+    }
+
+    /// `MKCALENDAR` : le type va de soi. Un refus se dit comme celui d'un `MKCOL` étendu.
+    pub(super) async fn create_calendar(
+        &self,
+        path: &ResourcePath,
+        headers: &DavHeaders,
+        mut properties: Vec<XmlValue>,
+    ) -> Result<DavReply, DavFailure> {
+        properties.retain(|property| property.start.name != dav("resourcetype"));
+        let collection = NewCollection {
+            path: path.clone(),
+            types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
+            properties,
+        };
+        let refused = protected_names(&collection);
+        if !refused.is_empty() {
+            return refused_creation(&calendar_response(), &collection, refused);
+        }
+        self.write(
+            path,
+            headers,
+            Write::Create(collection, calendar_response()),
+        )
+        .await
     }
 
     pub(super) async fn update(
@@ -169,7 +198,7 @@ impl DavEngine {
                 let target = self.read(path, &PropertyQuery::Named(Vec::new())).await?;
                 // Une condition ne compte que si la requête réussirait sans elle (RFC 9110
                 // §13.2.1).
-                if target.is_none() && !matches!(write, Write::Put(..) | Write::Create(_)) {
+                if target.is_none() && !matches!(write, Write::Put(..) | Write::Create(..)) {
                     return Ok(DavReply::status(404));
                 }
                 match self.check(path, target.as_ref(), headers, false).await? {
@@ -204,7 +233,7 @@ impl DavEngine {
             Write::Put(content, kind) => store.put(path, content, *kind, expected).await?,
             Write::Relocate(relocation) => store.relocate(relocation, expected).await?,
             Write::Delete => created(store.delete(path, expected).await?, false),
-            Write::Create(collection) => {
+            Write::Create(collection, _) => {
                 created(store.create_collection(collection, expected).await?, true)
             }
             Write::Update(changes) => {
@@ -227,6 +256,11 @@ impl DavEngine {
             (WriteRefusal::NoParent, _) => DavReply::status(409),
             (WriteRefusal::Full, _) => DavReply::status(507),
             (WriteRefusal::Exists, Write::Relocate(_)) => DavReply::status(412),
+            (WriteRefusal::Exists, Write::Create(_, response))
+                if *response == calendar_response() =>
+            {
+                DavReply::forbidden(&DavCondition::ResourceMustBeNull)?
+            }
             (WriteRefusal::Exists | WriteRefusal::NotAllowed, _) => {
                 let nothing = PropertyQuery::Named(Vec::new());
                 match self.read(path, &nothing).await? {
@@ -240,8 +274,8 @@ impl DavEngine {
                 DavReply::forbidden(&DavCondition::NeedPrivileges(missing.collect()))?
             }
             (WriteRefusal::Condition(condition), _) => DavReply::forbidden(&condition)?,
-            (WriteRefusal::Properties(refused), Write::Create(collection)) => {
-                refused_creation(collection, refused)?
+            (WriteRefusal::Properties(refused), Write::Create(collection, response)) => {
+                refused_creation(response, collection, refused)?
             }
             (WriteRefusal::Properties(refused), Write::Update(changes)) => {
                 updated(path, headers, changes, refused)?
@@ -299,14 +333,28 @@ fn updated(
     })
 }
 
-/// `403` et `mkcol-response` (RFC 5689 §3.5).
+/// `mkcalendar-response` (RFC 4791 §9.3).
+fn calendar_response() -> XmlName {
+    XmlName::new(XmlNamespace::CalDav, "mkcalendar-response")
+}
+
+fn protected_names(collection: &NewCollection) -> Vec<PropertyRefusal> {
+    let names = collection.properties.iter().map(|one| &one.start.name);
+    names
+        .filter(|name| is_protected(name))
+        .map(protected)
+        .collect()
+}
+
+/// `403` et `response`, qui dit pourquoi (RFC 5689 §3.5).
 fn refused_creation(
+    response: &XmlName,
     collection: &NewCollection,
     refused: Vec<PropertyRefusal>,
 ) -> Result<DavReply, DavFailure> {
     let kind = dav("resourcetype");
     let names = collection.properties.iter().map(|one| &one.start.name);
-    let document = property_statuses(&dav("mkcol-response"), |statuses| {
+    let document = property_statuses(response, |statuses| {
         outcomes(statuses, names.chain([&kind]), refused)
     })?;
     Ok(DavReply::document(403, document))

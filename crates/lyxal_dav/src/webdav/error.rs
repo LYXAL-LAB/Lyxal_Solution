@@ -2,10 +2,11 @@
 
 //! Refus d'une requête : des classes, jamais le contenu.
 
+use super::DavCondition;
 use crate::xml::XmlError;
 
 /// Requête refusée. L'appelant choisit la réponse HTTP.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum DavRequestError {
     /// Corps qui n'est pas un document XML admis : `400`.
@@ -26,9 +27,18 @@ pub enum DavRequestError {
     /// `MKCOL` dont le corps n'est pas annoncé comme du XML : `415` (RFC 4918 §9.3).
     #[error("corps d'un type non pris en charge")]
     MediaType,
+    /// Demande lisible, mais refusée par la norme : `403` et cette condition.
+    #[error("demande refusée : {0:?}")]
+    Condition(DavCondition),
     /// `Destination` sur un autre serveur : `502` (RFC 4918 §9.8.5).
     #[error("destination sur un autre serveur")]
     OtherServer,
+}
+
+impl From<DavCondition> for DavRequestError {
+    fn from(condition: DavCondition) -> Self {
+        Self::Condition(condition)
+    }
 }
 
 /// Borne dépassée (champs de [`super::DavLimits`], et une borne fixe).

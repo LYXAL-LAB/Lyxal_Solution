@@ -3,6 +3,7 @@
 //! Opérations d'un logiciel d'agenda.
 
 use crate::support::{bench, event, Person};
+use lyxal_dav::webdav::ContentRead;
 use surrealdb::types::Bytes;
 
 const CALENDAR: &str = r#"<D:mkcol xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav" xmlns:A="http://apple.com/ns/ical/" xmlns:X="http://exemple.test/"><D:set><D:prop><D:resourcetype><D:collection/><C:calendar/></D:resourcetype>"#;
@@ -352,6 +353,124 @@ async fn a_person_sees_only_their_own_calendars() {
     assert_eq!(reply.status, 409);
     // Et l'adresse de Jean, avec le magasin de Marie
     let other = crate::support::path("/dav/alpha/calendars/jean/secret/a.ics");
-    let found = marie.store.content(&other).await.unwrap();
-    assert!(found.is_none());
+    let found = marie
+        .store
+        .contents(std::slice::from_ref(&other), 1 << 20)
+        .await
+        .unwrap()
+        .pop()
+        .unwrap();
+    assert!(matches!(found, ContentRead::Absent));
+}
+
+async fn report(person: &Person, name: &str, body: &str) -> crate::support::Reply {
+    let headers = [("content-type", "text/xml"), ("depth", "1")];
+    let body = format!(
+        "<C:{name} xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:prop><D:getetag/><C:calendar-data/></D:prop>{body}</C:{name}>"
+    );
+    person.send("REPORT", "agenda/", &headers, &body).await
+}
+
+/// Recherche des événements d'une période, comme un téléphone.
+async fn search(person: &Person, range: &str) -> crate::support::Reply {
+    let filter = format!("<C:filter><C:comp-filter name=\"VCALENDAR\"><C:comp-filter name=\"VEVENT\"><C:time-range {range}/></C:comp-filter></C:comp-filter></C:filter>");
+    report(person, "calendar-query", &filter).await
+}
+
+#[tokio::test]
+async fn a_phone_finds_the_events_of_a_period() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    let zone = "<C:calendar-timezone-id>America/New_York</C:calendar-timezone-id>";
+    let made = r#"<C:mkcalendar xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:set><D:prop><D:displayname>Agenda</D:displayname>"#;
+    jean.send("DELETE", "agenda/", &[], "").await;
+    let body = format!("{made}{zone}</D:prop></D:set></C:mkcalendar>");
+    let made = jean.send("MKCALENDAR", "agenda/", &[], &body).await;
+    assert_eq!(made.status, 201, "{}", made.body);
+
+    let dated = |uid: &str, dates: &str| {
+        format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nDTSTAMP:20270101T000000Z\r\n{dates}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")
+    };
+    let daily = dated(
+        "serie",
+        "DTSTART:20270104T090000Z\r\nDURATION:PT1H\r\nRRULE:FREQ=WEEKLY",
+    );
+    // 9 h à New York : 14 h UTC
+    let floating = dated("flottant", "DTSTART:20270105T090000\r\nDURATION:PT1H");
+    let past = dated("passe", "DTSTART:20200105T090000Z\r\nDURATION:PT1H");
+    let task = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nBEGIN:VTODO\r\nUID:t\r\nDTSTAMP:20270101T000000Z\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+    for (name, text) in [
+        ("serie", daily.as_str()),
+        ("flottant", &floating),
+        ("passe", &past),
+        ("tache", task),
+    ] {
+        let put = jean.put(&format!("agenda/{name}.ics"), text).await;
+        assert_eq!(put.status, 201, "{}", put.body);
+    }
+    for (range, expected) in [
+        (
+            r#"start="20270105T133000Z" end="20270105T143000Z""#,
+            &["flottant"][..],
+        ),
+        (r#"start="20270105T093000Z" end="20270105T100000Z""#, &[]),
+        (
+            r#"start="20270111T000000Z" end="20270112T000000Z""#,
+            &["serie"],
+        ),
+        // Entre deux semaines : la base propose la série, son texte l'écarte
+        (r#"start="20270112T000000Z" end="20270113T000000Z""#, &[]),
+        (r#"start="20270101T000000Z""#, &["flottant", "serie"]),
+        (r#"end="20210101T000000Z""#, &["passe"]),
+    ] {
+        let reply = search(&jean, range).await;
+        assert_eq!(reply.status, 207, "{}", reply.body);
+        let all = ["flottant", "passe", "serie", "tache"];
+        let found: Vec<_> = all
+            .into_iter()
+            .filter(|name| reply.body.contains(&format!("agenda/{name}.ics")))
+            .collect();
+        assert_eq!(found, expected, "{range} : {}", reply.body);
+        let texts = reply.body.matches("BEGIN:VCALENDAR").count();
+        assert_eq!(texts, expected.len());
+    }
+
+    let href = |name: &str| format!("<D:href>/dav/alpha/calendars/jean/agenda/{name}.ics</D:href>");
+    let asked = [href("tache"), href("absent"), href("passe")].concat();
+    let reply = report(&jean, "calendar-multiget", &asked).await;
+    assert_eq!(reply.body.matches("BEGIN:VCALENDAR").count(), 2);
+    assert_eq!(reply.body.matches("404 Not Found").count(), 1);
+}
+
+#[tokio::test]
+async fn a_calendar_says_what_it_accepts_and_holds_to_it() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    let ask = r#"<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:prop><D:supported-report-set/><C:supported-calendar-data/><C:supported-collation-set/><C:max-resource-size/><C:max-attendees-per-instance/></D:prop></D:propfind>"#;
+    let read = jean
+        .send("PROPFIND", "agenda/", &[("depth", "0")], ask)
+        .await;
+    for expected in [
+        "<cal:calendar-query/>",
+        "<cal:calendar-multiget/>",
+        "content-type=\"text/calendar\"",
+        "<cal:supported-collation>i;octet</cal:supported-collation>",
+        ">1048576<",
+        ">200<",
+    ] {
+        assert!(read.body.contains(expected), "{expected} : {}", read.body);
+    }
+    let crowd = |count: usize| {
+        let people: String = (0..count)
+            .map(|number| format!("ATTENDEE:mailto:p{number}@exemple.test\r\n"))
+            .collect();
+        event("foule", "A").replace("END:VEVENT", &format!("{people}END:VEVENT"))
+    };
+    let refused = jean.put("agenda/foule.ics", &crowd(201)).await;
+    assert_eq!(refused.status, 403);
+    let condition = "max-attendees-per-instance";
+    assert!(refused.body.contains(condition), "{}", refused.body);
+    let taken = jean.put("agenda/foule.ics", &crowd(200)).await;
+    assert_eq!(taken.status, 201, "{}", taken.body);
 }

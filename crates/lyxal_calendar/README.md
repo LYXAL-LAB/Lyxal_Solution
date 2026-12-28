@@ -1,10 +1,8 @@
 # `lyxal_calendar` — agendas et CalDAV
 
-**État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), servis par
-`lyxal-groupware`.** Les recherches de CalDAV (`calendar-query`, `calendar-multiget`), `MKCALENDAR` et
-l'annonce `calendar-access` sont les sous-lots suivants de
-[`implementation_plan.md`](implementation_plan.md) : d'ici là, un logiciel d'agenda ne reconnaît pas le
-serveur.
+**État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
+création CalDAV (16c), servis par `lyxal-groupware`, qui annonce `calendar-access`.** Aucun logiciel
+d'agenda réel n'a encore été essayé ; suite : [`implementation_plan.md`](implementation_plan.md).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt.
@@ -105,7 +103,11 @@ objets 0,42 s, un mois récent 40 ms.
   quelle ; la réponse n'a alors pas d'ETag et le logiciel relit.
 * **Refus** (`403` et sa condition) : `valid-calendar-data`, `valid-calendar-object-resource`,
   `supported-calendar-data`, `supported-calendar-component`, `no-uid-conflict` (avec l'adresse de l'objet
-  qui porte cet UID), `max-resource-size`.
+  qui porte cet UID), `max-resource-size`, `max-attendees-per-instance` (200).
+* **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
+  avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
+  boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
+  suivent celui de la demande, sinon celui de l'agenda, sinon UTC.
 * **Déplacement et copie** : objets seulement. Un agenda entier ne se déplace ni ne se copie (`403`).
 * **Propriétés** : nom, description, couleur, ordre, fuseau (rangé par son nom IANA ; un `VTIMEZONE` que
   rien n'y rattache est refusé), transparence, composants acceptés (fixés à la création) ; les autres sont

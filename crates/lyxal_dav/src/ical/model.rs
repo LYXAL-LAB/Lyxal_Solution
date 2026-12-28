@@ -136,6 +136,11 @@ impl Component {
         self.begin
     }
 
+    /// Ligne `END`.
+    pub(crate) fn end(&self) -> LineId {
+        self.end
+    }
+
     /// Édition qui retire le composant entier, enfants compris.
     pub fn removal(&self) -> Edit {
         Edit::remove_lines(self.begin, self.end)

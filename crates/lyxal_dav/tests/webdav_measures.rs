@@ -148,18 +148,39 @@ fn ten_thousand_objects() {
     let store = MemoryStore::new();
     store.add(CAL, Node::new(NodeKind::Calendar { id: 1 }));
     for index in 0..10_000 {
-        store.add_object(&format!("{CAL}{index}.ics"), &"x".repeat(1_023));
+        // Un sur dix : une série sans fin de cinq ans
+        let rule = if index % 10 == 0 {
+            "RRULE:FREQ=WEEKLY;BYDAY=MO,WE\r\n"
+        } else {
+            ""
+        };
+        let (year, month, day) = (2022 + index % 5, 1 + index % 12, 1 + index % 28);
+        let start = format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nBEGIN:VEVENT\r\nUID:{index}\r\nDTSTAMP:20220101T000000Z\r\nDTSTART;TZID=Europe/Paris:{year}{month:02}{day:02}T090000\r\nDURATION:PT1H\r\n{rule}DESCRIPTION:");
+        let end = "\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        let filling = "x ".repeat((1_023 - start.len() - end.len()) / 2);
+        store.add_object(&format!("{CAL}{index}.ics"), &(start + &filling + end));
     }
     let store = Arc::new(store);
     let addresses: String = (0..5_000)
         .map(|index| format!("<href xmlns=\"DAV:\">{CAL}{index}.ics</href>"))
         .collect();
     let multiget = format!("<c:calendar-multiget xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><prop xmlns=\"DAV:\"><getetag/><c:calendar-data/></prop>{addresses}</c:calendar-multiget>");
+    let search = |data: &str| {
+        format!("<c:calendar-query xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><prop xmlns=\"DAV:\"><getetag/>{data}</prop><c:filter><c:comp-filter name=\"VCALENDAR\"><c:comp-filter name=\"VEVENT\"><c:time-range start=\"20270101T000000Z\" end=\"20270201T000000Z\"/></c:comp-filter></c:comp-filter></c:filter></c:calendar-query>")
+    };
+    let found = search("");
+    let expanded = search("<c:calendar-data><c:expand start=\"20270101T000000Z\" end=\"20270201T000000Z\"/></c:calendar-data>");
     let sync = "<sync-collection xmlns=\"DAV:\"><sync-token/><sync-level>1</sync-level><prop><getetag/></prop></sync-collection>";
     for (name, method, body) in [
         ("PROPFIND Depth: 1", "PROPFIND", ""),
         ("sync-collection", "REPORT", sync),
         ("calendar-multiget de 5 000", "REPORT", &multiget),
+        (
+            "calendar-query d'un mois, 10 000 textes lus",
+            "REPORT",
+            &found,
+        ),
+        ("la même, développée", "REPORT", &expanded),
     ] {
         let mut budget = Budget::unlimited();
         let (mut length, mut longest, mut first) = (0, 0, None);

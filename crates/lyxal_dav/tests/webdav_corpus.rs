@@ -9,8 +9,8 @@
 
 use lyxal_dav::{
     webdav::{
-        parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavLimits, DavRequestError,
-        Report,
+        parse_mkcalendar, parse_mkcol, parse_propfind, parse_proppatch, parse_report, DavLimits,
+        DavRequestError, Report,
     },
     xml::{XmlEvent, XmlLimits, XmlReader},
 };
@@ -25,6 +25,7 @@ fn read(body: &[u8]) -> Option<(String, Result<(), DavRequestError>)> {
     let result = match root.name.local() {
         "propfind" => parse_propfind(body, &limits).map(drop),
         "propertyupdate" => parse_proppatch(body, &limits).map(drop),
+        "mkcalendar" => parse_mkcalendar(body, &limits).map(drop),
         "mkcol" => parse_mkcol(body, &limits).map(drop),
         _ => match parse_report(body, &limits) {
             Ok(Report::Unknown) => return None,

@@ -3,11 +3,12 @@
 // Modèle : Stalwart 1.1.1 (commit 3adead9), crates/dav-proto/src/requests/{propfind,propertyupdate,
 // mkcol}.rs. Réécrit pour Lyxal d'après la RFC 4918 §9.1, §9.2, §14 et §17, et la RFC 5689.
 
-//! Corps de `PROPFIND`, `PROPPATCH` et `MKCOL`.
+//! Corps de `PROPFIND`, `PROPPATCH`, `MKCOL` et `MKCALENDAR`.
 
 use super::{
+    calendar::CalendarData,
     error::DavRequestError,
-    grammar::{Body, DavLimits, RequestedProperty},
+    grammar::{Body, DavLimits, PropertyDetail, RequestedProperty},
 };
 use crate::xml::{XmlName, XmlNamespace, XmlStart, XmlValue};
 
@@ -26,6 +27,17 @@ pub enum PropertyQuery {
 }
 
 impl PropertyQuery {
+    /// Partie demandée du texte d'un objet d'agenda ; `None` s'il n'est pas demandé.
+    pub(super) fn calendar_data(&self) -> Option<&CalendarData> {
+        let (Self::All(named) | Self::Named(named)) = self else {
+            return None;
+        };
+        named.iter().find_map(|requested| match &requested.detail {
+            Some(PropertyDetail::Calendar(data)) => Some(data),
+            _ => None,
+        })
+    }
+
     /// Une ressource qui range cette propriété doit la rendre. `in_all` : `allprop` la comprend.
     pub fn wants(&self, name: &XmlName, in_all: bool) -> bool {
         let (named, whole) = match self {
@@ -124,11 +136,25 @@ pub fn parse_proppatch(body: &[u8], limits: &DavLimits) -> Result<Vec<PropertyCh
 /// Lit le corps d'un `MKCOL` étendu (RFC 5689) : propriétés de la nouvelle collection. Vide :
 /// aucune.
 pub fn parse_mkcol(body: &[u8], limits: &DavLimits) -> Result<Vec<XmlValue>> {
+    created(body, limits, &XmlNamespace::Dav, "mkcol")
+}
+
+/// Lit le corps d'un `MKCALENDAR` (RFC 4791 §5.3.1) : propriétés du nouvel agenda. Vide : aucune.
+pub fn parse_mkcalendar(body: &[u8], limits: &DavLimits) -> Result<Vec<XmlValue>> {
+    created(body, limits, &XmlNamespace::CalDav, "mkcalendar")
+}
+
+fn created(
+    body: &[u8],
+    limits: &DavLimits,
+    namespace: &XmlNamespace,
+    name: &str,
+) -> Result<Vec<XmlValue>> {
     if body.is_empty() {
         return Ok(Vec::new());
     }
     let (mut body, root) = Body::open(body, limits)?;
-    if !root.name.is(&XmlNamespace::Dav, "mkcol") {
+    if !root.name.is(namespace, name) {
         return Err(body.refused());
     }
     let mut properties = Vec::new();

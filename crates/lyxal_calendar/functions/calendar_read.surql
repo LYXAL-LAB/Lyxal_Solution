@@ -14,6 +14,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
         -- Noms gardés tels quels : une espace en tête fait un autre objet
         names: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| object::extend(fn::validation_array_of_strings($v, true, NONE, 255), { value: $v })], required: true },
         content: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        max_bytes: { checks: [|$v: any| fn::validation_integer($v, 0, NONE)] },
         person: { checks: [|$v: any| fn::validation_fields_execute($v, {
             identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
         }, "reject")] },
@@ -26,15 +27,25 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
     LET $home = $found.collection.id;
-    LET $items = $p.names.map(|$name| {
-        LET $row = (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1);
+    LET $rows = $p.names.map(|$name| { name: $name, row: (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1) });
+    -- Tailles relues avec les textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse
+    LET $kept = IF $p.content AND $p.max_bytes != NONE {
+        array::fold($rows, { count: 0, bytes: 0 }, |$acc, $one| {
+            LET $bytes = $acc.bytes + ($one.row.size ?? 0);
+            RETURN IF $bytes > $p.max_bytes { { count: $acc.count, bytes: $bytes } } ELSE { { count: $acc.count + 1, bytes: $bytes } };
+        }).count
+    } ELSE { array::len($rows) };
+    LET $items = array::slice($rows, 0, $kept + 1).map(|$one, $index| {
+        LET $name = $one.name;
+        LET $row = $one.row;
         IF $row == NONE { RETURN { name: $name }; };
         IF !$p.content { RETURN { name: $name, object: fn::calendar_object_project($row) }; };
+        IF $index >= $kept { RETURN { name: $name, object: fn::calendar_object_project($row), too_long: true }; };
         LET $body = (SELECT content, sealed_key FROM ONLY type::record("calendar_body", record::id($row.id)));
         RETURN { name: $name, object: fn::calendar_object_project($row), content: $body.content, sealed_key: $body.sealed_key };
     });
     RETURN fn::result_ok({ epoch: $found.collection.epoch, items: $items });
-} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris) }) : { epoch, items : { name, object (absent : introuvable), content, sealed_key } }, dans l'ordre demandé. Une égalité par nom : IN parcourrait tout l'agenda. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
+} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, items : { name, object (absent : introuvable), content, sealed_key, too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout l'agenda. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {

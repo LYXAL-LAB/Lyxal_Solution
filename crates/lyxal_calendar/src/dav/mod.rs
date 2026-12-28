@@ -18,11 +18,12 @@ use crate::{
 };
 use async_trait::async_trait;
 use lyxal_dav::{
+    tz::Zone,
     webdav::{
-        Collection, Content, DavCondition, DavFailure, DavKind, DavResource, DavStatus, DavStore,
-        ETag, ExpectedState, MemberPage, NewCollection, Object, PrincipalSearch, Privilege,
-        PropertyChange, PropertyQuery, PropertyRefusal, Relocation, RelocationMode, ResourcePath,
-        Rights, Stored, SyncChange, SyncPage, WriteRefusal,
+        CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
+        DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage, NewCollection, Object,
+        PrincipalSearch, Privilege, PropertyChange, PropertyQuery, PropertyRefusal, Relocation,
+        RelocationMode, ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace},
 };
@@ -157,8 +158,11 @@ impl CalendarDav {
             path: self.calendar_path(&calendar.calendar)?,
             kind: DavKind::Collection(Collection {
                 types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
-                reports: Vec::new(),
+                reports: ["calendar-query", "calendar-multiget"]
+                    .map(|name| XmlName::new(XmlNamespace::CalDav, name))
+                    .to_vec(),
                 sync_token: Some(format!("{}-{}", calendar.epoch, calendar.seq)),
+                zone: calendar.timezone.as_deref().and_then(Zone::iana),
                 leaf: true,
             }),
             rights: Rights::Write,
@@ -207,6 +211,7 @@ impl CalendarDav {
         calendar: &str,
         names: Vec<String>,
         content: bool,
+        max_bytes: Option<usize>,
     ) -> Result<Option<FoundObjects>, DavFailure> {
         if self.calendar(calendar).await?.is_none() {
             return Ok(None);
@@ -215,6 +220,7 @@ impl CalendarDav {
             calendar: calendar.to_string(),
             names,
             content: Some(content),
+            max_bytes: max_bytes.and_then(|max| i64::try_from(max).ok()),
             person: self.reader(),
         };
         found(self.host.object_get_many(params).await)
@@ -226,7 +232,7 @@ impl CalendarDav {
         name: &str,
         content: bool,
     ) -> Result<Option<(String, FoundObject)>, DavFailure> {
-        let found = self.objects(calendar, vec![name.to_string()], content);
+        let found = self.objects(calendar, vec![name.to_string()], content, None);
         let Some(mut found) = found.await? else {
             return Ok(None);
         };
@@ -243,6 +249,12 @@ impl CalendarDav {
         let Some((epoch, one)) = self.object(calendar, name, true).await? else {
             return Ok(None);
         };
+        let (object, text) = self.open(one).await?;
+        Ok(Some((epoch, object, text)))
+    }
+
+    /// Texte en clair d'un objet lu avec lui.
+    async fn open(&self, one: FoundObject) -> Result<(CalendarObject, Vec<u8>), DavFailure> {
         let (Some(object), Some(content), Some(key)) = (one.object, one.content, one.sealed_key)
         else {
             tracing::error!("objet d'agenda sans texte");
@@ -253,7 +265,36 @@ impl CalendarDav {
             .bodies
             .open(organization, &object.object, &content, &key);
         let text = text.await.map_err(failure)?;
-        Ok(Some((epoch, object, text)))
+        Ok((object, text))
+    }
+
+    /// Objets d'un agenda après `after`, choisis par `wanted`.
+    async fn list(
+        &self,
+        calendar: &str,
+        after: Option<&str>,
+        wanted: ObjectListParams,
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure> {
+        if self.calendar(calendar).await?.is_none() {
+            return Ok(MemberPage::default());
+        }
+        let params = ObjectListParams {
+            calendar: calendar.to_string(),
+            after: after.map(str::to_string),
+            limit: i64::try_from(page(max_bytes)).ok(),
+            person: self.reader(),
+            ..wanted
+        };
+        let Some(found) = found(self.host.object_list(params).await)? else {
+            return Ok(MemberPage::default());
+        };
+        let describe = |one: &CalendarObject| self.describe_object(calendar, &found.epoch, one);
+        let members: Result<_, _> = found.items.iter().map(describe).collect();
+        Ok(MemberPage {
+            members: members?,
+            more: found.more,
+        })
     }
 
     /// États attendus sous le dossier de la personne ; `None` s'il est déjà sûr que l'un d'eux ne
@@ -495,7 +536,7 @@ impl DavStore for CalendarDav {
         });
         let names: Vec<_> = names.take(page(max_bytes)).collect();
         let count = names.len();
-        let Some(found) = self.objects(calendar, names, false).await? else {
+        let Some(found) = self.objects(calendar, names, false, None).await? else {
             return Ok(vec![None; count]);
         };
         let describe = |one: &FoundObject| {
@@ -506,15 +547,79 @@ impl DavStore for CalendarDav {
         found.items.iter().map(describe).collect()
     }
 
-    async fn content(&self, path: &ResourcePath) -> Result<Option<Content>, DavFailure> {
-        let Place::Object(calendar, name) = self.place(path) else {
-            return Ok(None);
+    async fn contents(
+        &self,
+        paths: &[ResourcePath],
+        max_bytes: usize,
+    ) -> Result<Vec<ContentRead>, DavFailure> {
+        let mut read = Vec::with_capacity(paths.len());
+        let mut left = max_bytes;
+        while let Some(path) = paths.get(read.len()) {
+            let Place::Object(calendar, _) = self.place(path) else {
+                read.push(ContentRead::Absent);
+                continue;
+            };
+            let rest = paths.iter().skip(read.len());
+            let names = rest.map_while(|path| match self.place(path) {
+                Place::Object(other, name) if other == calendar => Some(name.to_string()),
+                _ => None,
+            });
+            let names: Vec<_> = names.take(PAGE).collect();
+            let count = names.len();
+            let Some(found) = self.objects(calendar, names, true, Some(left)).await? else {
+                read.resize_with(read.len() + count, || ContentRead::Absent);
+                continue;
+            };
+            let cut = found
+                .items
+                .last()
+                .is_some_and(|one| one.too_long == Some(true));
+            if found.items.len() > count || (found.items.len() < count && !cut) {
+                return Err(DavFailure::Store);
+            }
+            for one in found.items {
+                let Some(object) = &one.object else {
+                    read.push(ContentRead::Absent);
+                    continue;
+                };
+                if one.too_long == Some(true) {
+                    let length = usize::try_from(object.size).map_err(|_| DavFailure::Store)?;
+                    read.push(ContentRead::TooLong(length));
+                    return Ok(read);
+                }
+                let (object, bytes) = self.open(one).await?;
+                left = left.saturating_sub(bytes.len());
+                let resource = self.describe_object(calendar, &found.epoch, &object)?;
+                read.push(ContentRead::Found(Box::new(Content { resource, bytes })));
+            }
+        }
+        Ok(read)
+    }
+
+    async fn candidates(
+        &self,
+        collection: &ResourcePath,
+        scope: &CalendarScope,
+        after: Option<&str>,
+        _: &PropertyQuery,
+        max_bytes: usize,
+    ) -> Result<MemberPage, DavFailure> {
+        let Place::Calendar(calendar) = self.place(collection) else {
+            return Ok(MemberPage::default());
         };
-        let Some((epoch, object, bytes)) = self.text(calendar, name).await? else {
-            return Ok(None);
+        let period = scope.period.as_ref();
+        let params = ObjectListParams {
+            from: period.and_then(|period| period.start).and_then(datetime),
+            until: period.and_then(|period| period.end).and_then(datetime),
+            components: scope.component.clone().map(|component| vec![component]),
+            ..ObjectListParams::default()
         };
-        let resource = self.describe_object(calendar, &epoch, &object)?;
-        Ok(Some(Content { resource, bytes }))
+        self.list(calendar, after, params, max_bytes).await
+    }
+
+    async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure> {
+        let done = tokio::task::spawn_blocking(work).await;
+        done.map_err(|_| DavFailure::Store)
     }
 
     async fn members(
@@ -524,10 +629,6 @@ impl DavStore for CalendarDav {
         query: &PropertyQuery,
         max_bytes: usize,
     ) -> Result<MemberPage, DavFailure> {
-        let nothing = MemberPage {
-            members: Vec::new(),
-            more: false,
-        };
         let calendar = match self.place(collection) {
             Place::Home => {
                 let calendars = self.user.home_open(CalendarHomeParams::default()).await;
@@ -552,27 +653,10 @@ impl DavStore for CalendarDav {
                 });
             }
             Place::Calendar(calendar) => calendar,
-            Place::Object(..) | Place::Nothing => return Ok(nothing),
+            Place::Object(..) | Place::Nothing => return Ok(MemberPage::default()),
         };
-        if self.calendar(calendar).await?.is_none() {
-            return Ok(nothing);
-        }
-        let params = ObjectListParams {
-            calendar: calendar.to_string(),
-            after: after.map(str::to_string),
-            limit: i64::try_from(page(max_bytes)).ok(),
-            person: self.reader(),
-            ..ObjectListParams::default()
-        };
-        let Some(found) = found(self.host.object_list(params).await)? else {
-            return Ok(nothing);
-        };
-        let describe = |one: &CalendarObject| self.describe_object(calendar, &found.epoch, one);
-        let members: Result<_, _> = found.items.iter().map(describe).collect();
-        Ok(MemberPage {
-            members: members?,
-            more: found.more,
-        })
+        let all = ObjectListParams::default();
+        self.list(calendar, after, all, max_bytes).await
     }
 
     async fn changes(
@@ -756,8 +840,17 @@ impl DavStore for CalendarDav {
         let Some((epoch, object, bytes)) = self.text(source.0, source.1).await? else {
             return Ok(Err(WriteRefusal::NotFound));
         };
-        if !relocation.overwrite && self.object(target.0, target.1, false).await?.is_some() {
-            return Ok(Err(WriteRefusal::Exists));
+        if !relocation.overwrite {
+            if self.object(target.0, target.1, false).await?.is_some() {
+                return Ok(Err(WriteRefusal::Exists));
+            }
+            // Relu par la base dans l'écriture : un objet créé entre-temps n'est pas remplacé
+            expected.push(ExpectedEntry {
+                calendar: target.0.to_string(),
+                name: Some(target.1.to_string()),
+                absent: Some(true),
+                ..ExpectedEntry::default()
+            });
         }
         // La copie est celle du texte lu ici
         expected.push(ExpectedEntry {

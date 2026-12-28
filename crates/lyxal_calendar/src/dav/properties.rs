@@ -2,13 +2,15 @@
 
 //! Propriétés d'un agenda : celles que la base connaît, et les inconnues, gardées en XML.
 
+use super::CONTENT_TYPE;
 use crate::models::{
     Calendar, CalendarCreateParams, CalendarUpdateParams, ExpectedEntry, StoredProperty,
 };
+use crate::object::MAX_ATTENDEES;
 use jiff::Timestamp;
 use lyxal_dav::{
-    ical::{parse_calendar, write_calendar, ComponentDraft, Property},
-    tz::{time_zone_component, Zone, ZoneResolver},
+    ical::{write_calendar, ComponentDraft},
+    tz::{calendar_zone, time_zone_component, Zone},
     webdav::{
         DavCondition, DavProperty, DavStatus, PropertyChange, PropertyQuery, PropertyRefusal,
         PropertyValue,
@@ -17,7 +19,7 @@ use lyxal_dav::{
         XmlAttribute, XmlEvent, XmlLimits, XmlName, XmlNamespace, XmlNode, XmlReader, XmlStart,
         XmlValue, XmlWriter,
     },
-    Budget, Limits,
+    Limits,
 };
 
 /// 1ᵉʳ janvier 2020 : les fuseaux rendus décrivent les règles d'aujourd'hui, pas l'histoire.
@@ -62,18 +64,22 @@ const KNOWN: [(Known, XmlNamespace, &str, &str); 7] = [
 /// Propriétés de CalDAV que le serveur calcule (RFC 4791 §5.2, RFC 6638 §9).
 const PROTECTED: [&str; 11] = [
     COMPONENTS,
-    "supported-calendar-data",
-    "supported-collation-set",
-    "max-resource-size",
+    DATA,
+    COLLATIONS,
+    SIZE,
     "min-date-time",
     "max-date-time",
     "max-instances",
-    "max-attendees-per-instance",
+    ATTENDEES,
     "calendar-home-set",
     "calendar-user-address-set",
     "schedule-tag",
 ];
 const COMPONENTS: &str = "supported-calendar-component-set";
+const DATA: &str = "supported-calendar-data";
+const COLLATIONS: &str = "supported-collation-set";
+const SIZE: &str = "max-resource-size";
+const ATTENDEES: &str = "max-attendees-per-instance";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Known {
@@ -142,19 +148,13 @@ pub(super) fn of(calendar: &Calendar, query: &PropertyQuery) -> Vec<DavProperty>
             all.extend(value.map(|value| DavProperty { name, value }));
         }
     }
-    if query.wants(&caldav(COMPONENTS), false) {
-        let accepted = calendar.components.iter().map(|component| {
-            let name = XmlAttribute {
-                name: XmlName::new(XmlNamespace::None, "name"),
-                value: component.clone(),
-            };
-            XmlNode::Element(element(caldav("comp"), vec![name], Vec::new()))
-        });
-        let value = element(caldav(COMPONENTS), Vec::new(), accepted.collect());
-        all.push(DavProperty {
-            name: caldav(COMPONENTS),
-            value: PropertyValue::Element(value),
-        });
+    for local in [COMPONENTS, DATA, COLLATIONS, SIZE, ATTENDEES] {
+        if query.wants(&caldav(local), false) {
+            all.push(DavProperty {
+                name: caldav(local),
+                value: computed(local, calendar),
+            });
+        }
     }
     for stored in &calendar.properties {
         // Rangée par ce module : illisible, elle manque sans cacher l'agenda
@@ -170,6 +170,38 @@ pub(super) fn of(calendar: &Calendar, query: &PropertyQuery) -> Vec<DavProperty>
         }
     }
     all
+}
+
+/// Ce que l'agenda accepte.
+fn computed(local: &'static str, calendar: &Calendar) -> PropertyValue {
+    let attribute = |name: &'static str, value: &str| XmlAttribute {
+        name: XmlName::new(XmlNamespace::None, name),
+        value: value.to_string(),
+    };
+    let children = match local {
+        COMPONENTS => {
+            let accepted = calendar.components.iter();
+            let one = |name: &String| (caldav("comp"), vec![attribute("name", name)], Vec::new());
+            accepted.map(one).collect()
+        }
+        DATA => {
+            let version = attribute("version", "2.0");
+            let kind = attribute("content-type", CONTENT_TYPE);
+            vec![(caldav("calendar-data"), vec![kind, version], Vec::new())]
+        }
+        COLLATIONS => ["i;ascii-casemap", "i;octet"]
+            .map(|name| {
+                let name = vec![XmlNode::Text(name.to_string())];
+                (caldav("supported-collation"), Vec::new(), name)
+            })
+            .to_vec(),
+        SIZE => return PropertyValue::Text(Limits::default().max_input_bytes.to_string()),
+        _ => return PropertyValue::Text(MAX_ATTENDEES.to_string()),
+    };
+    let children = children.into_iter();
+    let children = children
+        .map(|(name, attributes, children)| XmlNode::Element(element(name, attributes, children)));
+    PropertyValue::Element(element(caldav(local), Vec::new(), children.collect()))
 }
 
 fn expanded(name: &str) -> Option<XmlName> {
@@ -324,7 +356,7 @@ impl Draft {
                 fields.timezone.is_some()
             }
             Known::Zone => {
-                fields.timezone = zone_of(&value.text());
+                fields.timezone = calendar_zone(&value.text()).and_then(|zone| zone_name(&zone));
                 if fields.timezone.is_none() {
                     let condition = Some(DavCondition::ValidCalendarData);
                     self.refuse(name, DavStatus::Forbidden, condition);
@@ -445,16 +477,6 @@ fn zone_name(zone: &Zone) -> Option<String> {
         Zone::Iana(zone) => zone.iana_name().map(str::to_string),
         _ => None,
     }
-}
-
-/// Fuseau IANA du `VTIMEZONE` qu'envoie un logiciel.
-fn zone_of(text: &str) -> Option<String> {
-    let calendar = parse_calendar(text.trim().as_bytes(), &Limits::default());
-    let calendar = calendar.ok()?.value;
-    let mut names = calendar.top_level();
-    let name = names.find_map(|(_, component)| component.entry(&Property::Tzid)?.text())?;
-    let zones = ZoneResolver::for_calendar(&calendar, &Zone::Floating);
-    zone_name(&zones.resolve(name, &mut Budget::default()).zone)
 }
 
 /// `VCALENDAR` qui définit ce fuseau.

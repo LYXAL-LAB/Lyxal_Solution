@@ -15,6 +15,9 @@ use lyxal_dav::{
 /// Au-delà, la lecture quitte la boucle asynchrone (règle de `lyxal_dav`).
 const INLINE_BYTES: usize = 64 * 1024;
 
+/// Participants d'un événement au plus.
+pub(crate) const MAX_ATTENDEES: usize = 200;
+
 /// 1ᵉʳ janvier de l'an 1 et fin de l'an 9999, en secondes : ce qu'une date SurrealDB écrit.
 const FIRST: i64 = -62_135_596_800;
 const LAST: i64 = 253_402_300_799;
@@ -61,6 +64,12 @@ impl CalendarText {
         let unchanged = methods.is_empty();
         if !unchanged {
             calendar = calendar.apply(methods, &limits).map_err(refuse)?.value;
+        }
+        let crowded = calendar.top_level().any(|(_, component)| {
+            component.entries_named(&Property::Attendee).count() > MAX_ATTENDEES
+        });
+        if crowded {
+            return Err(DavCondition::MaxAttendees);
         }
         let zones = ZoneResolver::for_calendar(&calendar, &Zone::Utc);
         // Un budget épuisé laisse des bornes trop larges, jamais trop étroites

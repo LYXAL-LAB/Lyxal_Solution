@@ -5,21 +5,32 @@
 use super::{
     hold,
     properties::{self, written_bound, Expansion},
-    store::{DavFailure, DavResource, DavStore, MemberPage, SyncPage},
+    store::{
+        Content, ContentRead, DavFailure, DavKind, DavProperty, DavResource, DavStore, MemberPage,
+        PropertyValue, SyncPage,
+    },
     DavContext, DavMemory, PAGE_BYTES,
 };
 use crate::{
+    tz::Zone,
     webdav::{
-        DavCondition, DavStatus, Multistatus, PropertyQuery, RequestedProperty, ResourcePath,
+        calendar::Rendered, CalendarData, CalendarFilter, CalendarScope, DavCondition, DavStatus,
+        Multistatus, PropertyQuery, RequestedProperty, ResourcePath,
     },
     xml::{XmlName, XmlNamespace},
+    Budget,
 };
-use std::{collections::VecDeque, sync::Arc};
+use std::{
+    collections::VecDeque,
+    sync::{mpsc, Arc},
+};
 
 /// Texte écrit avant de le rendre.
 const CHUNK: usize = 64 * 1024;
 /// Ce qu'une page demande au plus, avec le morceau en cours.
 const PAGE_MEMORY: usize = PAGE_BYTES + DavResource::MAX_WEIGHT + 2 * CHUNK;
+/// Mémoire de la lecture d'un objet, en fois son texte (mesuré : 6 à 9).
+const READING: usize = 10;
 /// Adresses demandées au magasin en une fois, et changements d'une page.
 pub(super) const PAGE_ITEMS: usize = 500;
 
@@ -33,6 +44,13 @@ pub(super) enum Source {
         after: Option<String>,
         /// Seulement ceux dont cette propriété nomme la personne connectée (`principal-match`).
         naming: Option<XmlName>,
+    },
+    /// Objets d'un agenda qui peuvent répondre à une recherche.
+    Candidates {
+        collection: ResourcePath,
+        scope: CalendarScope,
+        filter: Arc<CalendarFilter>,
+        after: Option<String>,
     },
     /// Adresses d'une lecture groupée, telles qu'écrites.
     Addresses(VecDeque<String>),
@@ -62,6 +80,8 @@ struct Item {
     address: String,
     resource: Option<DavResource>,
     expansions: Vec<Expansion>,
+    /// Texte à juger ou à rendre.
+    text: Option<String>,
 }
 
 /// Réponse `207` en cours. L'hôte appelle [`DavListing::next`] quand le client a pris la suite.
@@ -74,7 +94,20 @@ pub struct DavListing {
     /// Ressources lues et pas encore écrites, et leur poids.
     items: VecDeque<Item>,
     weight: usize,
+    /// Objets dont le texte est à lire, et sa longueur.
+    waiting: VecDeque<(ResourcePath, usize)>,
     source: Source,
+    texts: Option<Texts>,
+}
+
+/// Ce qu'il faut pour rendre des textes d'agenda, ou les juger.
+struct Texts {
+    /// Partie à rendre ; `None` : le texte ne sert qu'à juger.
+    data: Option<CalendarData>,
+    filter: Option<Arc<CalendarFilter>>,
+    zone: Zone,
+    /// Un pour toute la réponse.
+    budget: Budget,
 }
 
 impl DavListing {
@@ -85,12 +118,24 @@ impl DavListing {
         minimal: bool,
         first: Vec<DavResource>,
         source: Source,
+        zone: Option<Zone>,
     ) -> Result<Self, DavFailure> {
         let namespaces = [
             XmlNamespace::Dav,
             XmlNamespace::CalDav,
             XmlNamespace::CardDav,
         ];
+        let filter = match &source {
+            Source::Candidates { filter, .. } if filter.needs_text() => Some(filter.clone()),
+            _ => None,
+        };
+        let data = query.calendar_data().cloned();
+        let texts = (data.is_some() || filter.is_some()).then(|| Texts {
+            data,
+            filter,
+            zone: zone.unwrap_or(Zone::Utc),
+            budget: Budget::default(),
+        });
         let mut listing = Self {
             store,
             context,
@@ -98,7 +143,9 @@ impl DavListing {
             out: Some(Multistatus::new(&namespaces, minimal)?),
             items: VecDeque::new(),
             weight: 0,
+            waiting: VecDeque::new(),
             source,
+            texts,
         };
         for resource in first {
             listing.push(resource);
@@ -107,11 +154,20 @@ impl DavListing {
     }
 
     fn push(&mut self, resource: DavResource) {
-        self.weight += resource.weight();
+        if let (Some(_), DavKind::Object(object)) = (&self.texts, &resource.kind) {
+            let length = usize::try_from(object.length).unwrap_or(usize::MAX);
+            return self.waiting.push_back((resource.path, length));
+        }
+        self.push_item(resource, None);
+    }
+
+    fn push_item(&mut self, resource: DavResource, text: Option<String>) {
+        self.weight += resource.weight() + text.as_ref().map_or(0, String::len);
         self.items.push_back(Item {
             address: String::new(),
             resource: Some(resource),
             expansions: Vec::new(),
+            text,
         });
     }
 
@@ -120,6 +176,7 @@ impl DavListing {
             address,
             resource: None,
             expansions: Vec::new(),
+            text: None,
         });
     }
 
@@ -129,6 +186,7 @@ impl DavListing {
             address: String::new(),
             resource: Some(resource),
             expansions,
+            text: None,
         });
     }
 
@@ -147,7 +205,17 @@ impl DavListing {
             if out.pending() >= CHUNK {
                 return Ok(Some(out.take()));
             }
-            if let Some(item) = self.items.pop_front() {
+            if let Some(mut item) = self.items.pop_front() {
+                if let (Some(text), Some(resource)) = (item.text.take(), &mut item.resource) {
+                    self.weight = self.weight.saturating_sub(text.len());
+                    if !self.render(resource, text, memory).await? {
+                        self.weight = self.weight.saturating_sub(resource.weight());
+                        continue;
+                    }
+                }
+                let Some(out) = &mut self.out else {
+                    return Ok(None);
+                };
                 let Some(resource) = &item.resource else {
                     out.status(&item.address, DavStatus::NotFound, None)?;
                     continue;
@@ -159,6 +227,10 @@ impl DavListing {
                 self.weight = self.weight.saturating_sub(resource.weight());
                 continue;
             }
+            if !self.waiting.is_empty() {
+                self.load_texts(memory).await?;
+                continue;
+            }
             if let Source::Finished(token) = &self.source {
                 let last = self.out.take().map(|out| out.finish(token.as_deref()));
                 return Ok(last.transpose()?);
@@ -166,6 +238,105 @@ impl DavListing {
             hold(memory, PAGE_MEMORY)?;
             self.load().await?;
         }
+    }
+
+    /// Lit le texte des objets suivants : une page, ou un seul s'il la dépasse.
+    async fn load_texts(&mut self, memory: &mut dyn DavMemory) -> Result<(), DavFailure> {
+        let mut total = 0_usize;
+        let page = self.waiting.iter().take(PAGE_ITEMS);
+        let count = page.take_while(|(_, length)| {
+            total = total.saturating_add(*length);
+            total <= PAGE_BYTES
+        });
+        let count = count.count().max(1);
+        let page = self.waiting.iter().take(count);
+        let paths: Vec<_> = page.map(|(path, _)| path.clone()).collect();
+        let longest = self.waiting.front().map_or(0, |(_, length)| *length);
+        let max = longest.clamp(PAGE_BYTES, DavResource::MAX_WEIGHT);
+        // Textes chiffrés et clairs ensemble
+        hold(memory, PAGE_MEMORY + 2 * max)?;
+        let found = self.store.contents(&paths, max).await?;
+        if found.is_empty() || found.len() > paths.len() {
+            return Err(DavFailure::Store);
+        }
+        for content in found {
+            let Some((path, _)) = self.waiting.pop_front() else {
+                return Err(DavFailure::Store);
+            };
+            match content {
+                ContentRead::Found(found) => {
+                    let Content { resource, bytes } = *found;
+                    let text = String::from_utf8(bytes).map_err(|_| DavFailure::Store)?;
+                    self.push_item(resource, Some(text));
+                }
+                // Supprimé depuis la lecture de son nom.
+                ContentRead::Absent => self.push_absent(path.to_string()),
+                // Grandi depuis : relu avec sa vraie longueur.
+                ContentRead::TooLong(length) => {
+                    if (length <= max && self.items.is_empty()) || length > DavResource::MAX_WEIGHT
+                    {
+                        return Err(DavFailure::Store);
+                    }
+                    self.waiting.push_front((path, length));
+                    break;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Juge un objet et lui ajoute le texte demandé ; faux s'il ne répond pas à la recherche.
+    async fn render(
+        &mut self,
+        resource: &mut DavResource,
+        text: String,
+        memory: &mut dyn DavMemory,
+    ) -> Result<bool, DavFailure> {
+        let Some(texts) = &self.texts else {
+            return Ok(true);
+        };
+        let pending = self.out.as_mut().map_or(0, Multistatus::pending);
+        let reading = READING * text.len() + DavResource::MAX_WEIGHT;
+        hold(memory, self.weight + pending + reading)?;
+        let whole = texts.data.as_ref().is_none_or(CalendarData::is_whole);
+        let rendered = if texts.filter.is_none() && whole {
+            Rendered::Text(text)
+        } else {
+            let data = texts.data.clone().unwrap_or_default();
+            let (filter, zone) = (texts.filter.clone(), texts.zone.clone());
+            let mut budget = texts.budget.clone();
+            let (sender, receiver) = mpsc::sync_channel(1);
+            let work = move || {
+                let rendered = Rendered::of(text, filter.as_deref(), &data, &zone, &mut budget);
+                // Personne n'attend plus : la requête est abandonnée
+                let _ = sender.send((rendered, budget));
+            };
+            self.store.compute(Box::new(work)).await?;
+            let (rendered, budget) = receiver.try_recv().map_err(|_| DavFailure::Store)?;
+            if let Some(texts) = &mut self.texts {
+                texts.budget = budget;
+            }
+            rendered
+        };
+        let value = match rendered {
+            Rendered::Unmatched => return Ok(false),
+            Rendered::Text(text) => PropertyValue::Text(text),
+            Rendered::TooMuch => {
+                let condition = DavCondition::MatchesWithinLimits;
+                PropertyValue::Refused(DavStatus::InsufficientStorage, condition)
+            }
+        };
+        if self
+            .texts
+            .as_ref()
+            .is_some_and(|texts| texts.data.is_some())
+        {
+            let name = XmlName::new(XmlNamespace::CalDav, "calendar-data");
+            let property = DavProperty { name, value };
+            self.weight += property.weight();
+            resource.properties.push(property);
+        }
+        Ok(true)
     }
 
     /// Lit la page suivante.
@@ -207,6 +378,33 @@ impl DavListing {
                     if named {
                         self.push(member);
                     }
+                }
+                Ok(())
+            }
+            Source::Candidates {
+                collection,
+                scope,
+                filter,
+                after,
+            } => {
+                let (query, after) = (&self.query, after.as_deref());
+                let page = self
+                    .store
+                    .candidates(&collection, &scope, after, query, PAGE_BYTES);
+                let MemberPage { members, more } = page.await?;
+                if more {
+                    let last = members
+                        .last()
+                        .and_then(|member| member.path.segments().last());
+                    self.source = Source::Candidates {
+                        after: Some(last.ok_or(DavFailure::Store)?.to_string()),
+                        collection,
+                        scope,
+                        filter,
+                    };
+                }
+                for member in members {
+                    self.push(member);
                 }
                 Ok(())
             }

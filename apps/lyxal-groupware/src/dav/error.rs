@@ -37,8 +37,8 @@ pub(super) enum DavError {
     MediaType,
     /// Destination sur un autre serveur (RFC 4918 §9.8.5).
     OtherServer,
-    /// Trop d'adresses demandées : `403` et `number-of-matches-within-limits`.
-    TooManyAddresses,
+    /// Demande que la norme refuse : `403` et sa condition.
+    Condition(DavCondition),
 }
 
 impl DavError {
@@ -48,9 +48,15 @@ impl DavError {
             Self::BadRequest => Some(DAV_BAD_REQUEST),
             Self::Unauthorized => Some(DAV_UNAUTHORIZED),
             Self::RateLimited(_) => Some(DAV_RATE_LIMITED),
-            Self::TooLarge | Self::TooManyAddresses => Some(DAV_TOO_LARGE),
+            Self::TooLarge | Self::Condition(DavCondition::MatchesWithinLimits) => {
+                Some(DAV_TOO_LARGE)
+            }
             Self::Unavailable => Some(DAV_UNAVAILABLE),
-            Self::Timeout | Self::NotFound | Self::MediaType | Self::OtherServer => None,
+            Self::Condition(_)
+            | Self::Timeout
+            | Self::NotFound
+            | Self::MediaType
+            | Self::OtherServer => None,
         }
     }
 
@@ -65,7 +71,7 @@ impl DavError {
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::MediaType => StatusCode::UNSUPPORTED_MEDIA_TYPE,
             Self::OtherServer => StatusCode::BAD_GATEWAY,
-            Self::TooManyAddresses => StatusCode::FORBIDDEN,
+            Self::Condition(_) => StatusCode::FORBIDDEN,
         }
     }
 }
@@ -75,7 +81,10 @@ impl From<DavRequestError> for DavError {
         match error {
             DavRequestError::OtherServer => Self::OtherServer,
             DavRequestError::MediaType => Self::MediaType,
-            DavRequestError::TooLarge(DavLimit::Addresses) => Self::TooManyAddresses,
+            DavRequestError::Condition(condition) => Self::Condition(condition),
+            DavRequestError::TooLarge(DavLimit::Addresses) => {
+                Self::Condition(DavCondition::MatchesWithinLimits)
+            }
             _ => Self::BadRequest,
         }
     }
@@ -98,7 +107,7 @@ impl IntoResponse for DavError {
             Self::Unavailable => {
                 headers.insert(header::RETRY_AFTER, retry_after(RETRY_UNAVAILABLE));
             }
-            Self::TooManyAddresses => match DavCondition::MatchesWithinLimits.document() {
+            Self::Condition(condition) => match condition.document() {
                 Ok(document) => {
                     headers.insert(
                         header::CONTENT_TYPE,

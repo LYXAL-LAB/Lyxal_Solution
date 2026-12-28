@@ -73,6 +73,16 @@ pub enum DavCondition {
     NoUidConflict(ResourcePath),
     /// `CALDAV:max-resource-size`.
     MaxResourceSize,
+    /// `DAV:resource-must-be-null` (RFC 4791 §5.3.1.1) : l'adresse est prise.
+    ResourceMustBeNull,
+    /// `CALDAV:max-attendees-per-instance`.
+    MaxAttendees,
+    /// `CALDAV:valid-filter` (RFC 4791 §7.8) : filtre mal formé.
+    ValidFilter,
+    /// `CALDAV:supported-filter` : critère que ce serveur ne connaît pas.
+    SupportedFilter,
+    /// `CALDAV:supported-collation` : comparaison de textes que ce serveur ne connaît pas.
+    SupportedCollation,
     /// `CALDAV:calendar-collection-location-ok` (RFC 4791 §5.3.1.1) : pas d'agenda à cette adresse.
     CalendarLocation,
 }
@@ -93,6 +103,10 @@ impl DavCondition {
             | Self::SupportedCalendarComponent
             | Self::NoUidConflict(_)
             | Self::MaxResourceSize
+            | Self::MaxAttendees
+            | Self::ValidFilter
+            | Self::SupportedFilter
+            | Self::SupportedCollation
             | Self::CalendarLocation => XmlNamespace::CalDav,
             _ => XmlNamespace::Dav,
         }
@@ -115,6 +129,11 @@ impl DavCondition {
             Self::SupportedCalendarComponent => "supported-calendar-component",
             Self::NoUidConflict(_) => "no-uid-conflict",
             Self::MaxResourceSize => "max-resource-size",
+            Self::ResourceMustBeNull => "resource-must-be-null",
+            Self::MaxAttendees => "max-attendees-per-instance",
+            Self::ValidFilter => "valid-filter",
+            Self::SupportedFilter => "supported-filter",
+            Self::SupportedCollation => "supported-collation",
             Self::CalendarLocation => "calendar-collection-location-ok",
         };
         xml.start(&XmlName::new(self.namespace(), name), &[])?;

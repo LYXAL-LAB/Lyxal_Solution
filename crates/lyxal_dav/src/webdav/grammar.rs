@@ -5,7 +5,10 @@
 
 //! Lecture d'un corps de requête, élément par élément.
 
-use super::error::{DavLimit, DavRequestError};
+use super::{
+    calendar::CalendarData,
+    error::{DavLimit, DavRequestError},
+};
 use crate::xml::{XmlEvent, XmlLimits, XmlName, XmlNamespace, XmlReader, XmlStart, XmlValue};
 
 type Result<T> = std::result::Result<T, DavRequestError>;
@@ -58,9 +61,17 @@ impl DavLimits {
 pub struct RequestedProperty {
     /// Nom.
     pub name: XmlName,
-    /// Élément entier, pour `calendar-data` et `address-data` seulement : il dit quelle partie ou
-    /// quelle version rendre.
-    pub detail: Option<XmlValue>,
+    /// Pour `calendar-data` et `address-data` seulement : la partie ou la version à rendre.
+    pub detail: Option<PropertyDetail>,
+}
+
+/// Forme demandée d'un texte.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PropertyDetail {
+    /// `calendar-data`.
+    Calendar(CalendarData),
+    /// `address-data`, tel que reçu.
+    Address(XmlValue),
 }
 
 /// Nom de l'espace `DAV:`.
@@ -153,10 +164,11 @@ impl<'x> Body<'x> {
         while let Some(start) = self.child()? {
             self.count_property(&start.name)?;
             let name = start.name.clone();
-            let detailed = name.is(&XmlNamespace::CalDav, "calendar-data")
-                || name.is(&XmlNamespace::CardDav, "address-data");
-            let detail = if detailed {
-                Some(self.reader.read_value(start)?)
+            let detail = if name.is(&XmlNamespace::CalDav, "calendar-data") {
+                let data = CalendarData::read(&self.value(start)?)?;
+                Some(PropertyDetail::Calendar(data))
+            } else if name.is(&XmlNamespace::CardDav, "address-data") {
+                Some(PropertyDetail::Address(self.value(start)?))
             } else {
                 self.skip()?;
                 None
@@ -173,9 +185,14 @@ impl<'x> Body<'x> {
         let mut found = Vec::new();
         while let Some(start) = self.child()? {
             self.count_property(&start.name)?;
-            found.push(self.reader.read_value(start)?);
+            found.push(self.value(start)?);
         }
         Ok(found)
+    }
+
+    /// Lit l'élément ouvert en dernier, avec tout son contenu.
+    pub(super) fn value(&mut self, start: XmlStart) -> Result<XmlValue> {
+        Ok(self.reader.read_value(start)?)
     }
 
     /// Range l'élément lu ; refuse s'il est déjà là.

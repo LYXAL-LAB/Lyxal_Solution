@@ -17,6 +17,7 @@
 //!
 //! Les filtres de CalDAV et de CardDAV arrivent avec leurs lots (16 et 19).
 
+mod calendar;
 mod condition;
 mod date;
 mod engine;
@@ -29,23 +30,26 @@ mod report;
 mod request;
 mod response;
 
+pub use calendar::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};
 pub use condition::{IfHeader, IfState};
 pub use engine::{
-    Collection, Content, DavBody, DavCall, DavContext, DavEngine, DavFailure, DavKind, DavListing,
-    DavMemory, DavMethod, DavProperty, DavReply, DavResource, DavStore, ExpectedState, MemberPage,
-    NewCollection, Object, Privilege, PropertyRefusal, PropertyValue, Relocation, RelocationMode,
-    ResourceState, Rights, Stored, SyncChange, SyncPage, WriteRefusal, METHODS,
+    Collection, Content, ContentRead, DavBody, DavCall, DavContext, DavEngine, DavFailure, DavKind,
+    DavListing, DavMemory, DavMethod, DavProperty, DavReply, DavResource, DavStore, ExpectedState,
+    MemberPage, NewCollection, Object, Privilege, PropertyRefusal, PropertyValue, Relocation,
+    RelocationMode, ResourceState, Rights, Stored, SyncChange, SyncPage, WriteRefusal, METHODS,
 };
 pub use error::{DavHeader, DavLimit, DavRequestError};
 pub use etag::{ETag, ETagCondition, ETagOutcome};
-pub use grammar::{DavLimits, RequestedProperty};
+pub use grammar::{DavLimits, PropertyDetail, RequestedProperty};
 pub use headers::{DavHeaders, Depth, Prefer, ReturnPreference};
 pub use path::{PathError, ResourcePath};
 pub use report::{
     parse_report, ExpandedProperty, Multiget, PrincipalMatch, PrincipalSearch, PropertySearch,
     Report, SyncCollection, SyncLevel,
 };
-pub use request::{parse_mkcol, parse_propfind, parse_proppatch, PropertyChange, PropertyQuery};
+pub use request::{
+    parse_mkcalendar, parse_mkcol, parse_propfind, parse_proppatch, PropertyChange, PropertyQuery,
+};
 pub use response::{
     property_statuses, DavCondition, DavStatus, Multistatus, PropertyStatuses, ResponseWriter,
 };
