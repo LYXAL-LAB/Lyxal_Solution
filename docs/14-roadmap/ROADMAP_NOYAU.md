@@ -54,7 +54,6 @@ propre plan, validé avant tout code. L'ordre de création est celui des lots :
 | 3 | `lyxal_mail_proto` (créé au lot 4 : lecture MIME par `mail-parser` ; lot 5 réalisé : syntaxe SMTP côté serveur ; lot 6 réalisé : client SMTP, `AUTH`, avis de non-remise écrits et lus ; lot 8 réalisé : syntaxe IMAP portée de Stalwart, SASL commun, texte d'un message pour la recherche ; lot 7a réalisé : lecture des rapports DMARC et TLS reçus, portée de Stalwart `smtp-report` ; sous-lot 7b réalisé : syntaxe des politiques MTA-STS ; sous-lot 7c réalisé : écriture des rapports DMARC et TLS émis, gzip, découverte TLS-RPT ; lot 11 réalisé : moteur d'analyse anti-spam et classifieur FTRL) | 4 — socle courrier | 7, 9, 10, 12 (syntaxes portées) | [`crates/lyxal_mail_proto`](../../crates/lyxal_mail_proto/README.md) |
 | 4 | `lyxal_dav` (lot 14 réalisé : texte reçu gardé à l'octet près et modifié ligne par ligne, iCalendar lu et écrit, fuseaux, récurrences par fenêtre, vCard lu, converti et projeté, XML borné, conformité et fuzzing ; lot 15 réalisé : grammaire et moteur de WebDAV, écoute HTTPS et connexion dans `lyxal-groupware`, découverte par DNS) | 14 — formats agenda et contact | 16 (CalDAV) | [`crates/lyxal_dav`](../../crates/lyxal_dav/README.md) |
 | 5 | `lyxal_calendar` (lot 16 réalisé : agendas d'une personne en CalDAV) | 17 — tâches, partage, disponibilités | 18, 20 (tâches, partage, planification, JMAP) | [`crates/lyxal_calendar`](../../crates/lyxal_calendar/README.md) |
-| 6 | `lyxal_contacts` | 19 — CardDAV | 20 (JMAP) | [`crates/lyxal_contacts`](../../crates/lyxal_contacts/README.md) |
 
 Avant eux : le lot 0 (cadre : sources figées, tri du code propriétaire de Stalwart, contrôle
 des licences, mesures de SurrealDB, essai de deux hôtes sur une base) ; le lot 1 (mots de passe
@@ -75,7 +74,8 @@ Depuis le lot 0, chaque dossier contient ses documents (`README.md`, `SOURCES.md
 membre du workspace depuis le lot 3 (squelette Rust, licence `AGPL-3.0-only`), `lyxal_mail_proto`
 depuis le lot 4 (lecture MIME, licence `AGPL-3.0-only`) ; `lyxal_dav`
 l'est depuis le sous-lot 14a (même licence) ; `lyxal_calendar` l'est
-depuis le sous-lot 16b (même licence) ; `lyxal_contacts` n'a ni `Cargo.toml` ni code.
+depuis le sous-lot 16b (même licence) ; `lyxal_contacts`
+l'est depuis le lot 19 (même licence).
 
 Règles propres à ce programme (décisions F4, F5, P2, P3) :
 

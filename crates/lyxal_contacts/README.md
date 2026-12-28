@@ -1,66 +1,113 @@
-# `lyxal_contacts` — contacts et CardDAV (à créer)
+# `lyxal_contacts` — carnets d'adresses et CardDAV
 
-**État : à créer.** Ce dossier ne contient que des documents : pas de `Cargo.toml`, pas de code.
-Le crate n'est pas membre du workspace. Il est inscrit « à créer » dans `.agents/AGENTS.md` §6
-(Noyau Technique, après `lyxal_notification`) et dans
-[`docs/14-roadmap/ROADMAP_NOYAU.md`](../../docs/14-roadmap/ROADMAP_NOYAU.md). Aucun code avant le
-plan de lot validé par le CTO (`.agents/AGENTS.md` §3).
-
-Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
-du CTO) est décrit par `implementation_plan.md` à la racine du dépôt.
+**État : servi par `lyxal-groupware` (lot 19).** Carnets, fiches et groupes, CardDAV, complétion d'une
+adresse, annuaire de l'organisation. Aucun logiciel réel n'a encore été essayé. Suite :
+[`ROADMAP.md`](ROADMAP.md) ; cadre :
+[`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md).
 
 ## Objet
 
-Module du Noyau Technique (SurrealQL et Rust) : les **carnets d'adresses** et les **contacts**
-des identités et des organisations de Lyxal OS, servis en **CardDAV** (décision F1).
+Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le protocole sont dans
+[`lyxal_dav`](../lyxal_dav/README.md), l'écoute HTTPS dans `apps/lyxal-groupware`. Il ne dépend ni de
+`lyxal_calendar` ni de `lyxal_mail`.
 
-| Partie | Contenu |
+## Modèle de données
+
+| Table | Contenu |
 | :--- | :--- |
-| Données et règles (SurrealQL) | Carnets, contacts (texte vCard reçu conservé tel quel et projections indexées : nom, adresses e-mail, groupes), journal de synchronisation, partages ; droits par organisation ; erreurs `CONTACTS_*` |
-| CardDAV (Rust) | Carnets, contacts, recherche (`addressbook-query`), lecture groupée, synchronisation par jeton, vCard 3 et 4 |
-| JMAP | JSContact et méthodes JMAP des contacts |
+| `contacts_book` | carnet : organisation, propriétaire, époque, numéro de modification, compteurs |
+| `contacts_view` | ce qu'une personne en voit : adresse, nom, description, propriétés DAV inconnues |
+| `contacts_card` | fiche : nom, UID, sorte, nom affiché, organisation, adresses électroniques, membres d'un groupe, numéro, taille |
+| `contacts_body` | fiche entière, chiffrée par `lyxal_secrets::SealedTexts` |
+| `contacts_tombstone` | fiches supprimées, pour la synchronisation |
+| `contacts_settings` | limites ; ouverture de l'annuaire par une organisation |
 
-Un carnet d'adresses n'est pas un agenda : une responsabilité, un propriétaire (`AGENTS.md`
-§5.1). La couche de protocole (XML DAV, vCard) est dans [`lyxal_dav`](../lyxal_dav/README.md).
-Le HTTP est écouté par l'hôte dédié `apps/lyxal-groupware` (décision P3), pas par
-`lyxal-server`. Adresses de la forme `/dav/<organisation>/…`.
+* **En clair** : nom, organisation et adresses électroniques, pour la complétion. Téléphone, adresse
+  postale, naissance, photo et note ne sont que dans le texte chiffré.
+* **Numéros, garde, états attendus, suppression par étapes, époque** : comme les agendas
+  ([`lyxal_calendar`](../lyxal_calendar/README.md#modèle-de-données)).
+* **Groupes** : la fiche garde les `UID` de ses membres. Un groupe arrive souvent avant eux ; l'index
+  unique (carnet, `UID`) les retrouve à la lecture.
+* **Limites par défaut** : 1 Mio par fiche, 20 000 fiches par carnet, 50 carnets et 1 Gio par personne ;
+  suppressions gardées 90 jours, carnets d'une personne partie 30 jours. Une organisation peut les
+  abaisser, jamais dépasser l'installation.
+
+## Droits
+
+| Permission | Pour qui | Effet |
+| :--- | :--- | :--- |
+| `contacts.access` | membres | ses propres carnets ; utilisable par un mot de passe d'application |
+| `contacts.manage` | administrateurs de l'organisation | limites, annuaire, liste des carnets (compteurs, jamais un contenu), transfert du carnet d'une personne partie |
+| `contacts.installation.manage` | administrateurs de la plateforme | limites de l'installation |
+| `contacts.worker` | compte de service | maintenance |
+
+## Fonctions publiques
+
+| Fonction | Rôle |
+| :--- | :--- |
+| `fn::contacts_home_open` | carnets de la personne ; crée « Contacts » si elle n'en a aucun |
+| `fn::contacts_book_create`, `_get`, `_update`, `_delete` | un carnet |
+| `fn::contacts_book_list`, `_transfer` | administration |
+| `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche |
+| `fn::contacts_card_get_many`, `_list`, `fn::contacts_changes` | lectures par noms, par page, depuis un numéro |
+| `fn::contacts_complete` | destinataires proposés au fil de la frappe |
+| `fn::contacts_settings_get`, `_set` | limites et annuaire |
+| `fn::contacts_purge`, `fn::contacts_sync_reset` | maintenance |
+| `fn::contacts_key_reseal_list`, `fn::contacts_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
+
+Événements, sans nom, UID ni adresse : `contacts.book.created`, `.updated`, `.deleted`,
+`contacts.card.changed`.
+
+### Complétion
+
+* **Débuts de mots** de 2 à 12 lettres, sans accent ni casse, dans le nom, l'organisation et les
+  adresses : « elo mar » trouve « Élodie Martin ». Index plein texte de SurrealDB ; la clé du carnet est un
+  mot de l'index, sans quoi la recherche lirait les fiches de toutes les organisations.
+* **Groupe** : proposé avec ceux de ses membres qui ont une adresse, 500 au plus.
+* **Annuaire** : fermé tant que l'organisation ne l'ouvre pas (`fn::contacts_settings_set`, `directory`).
+  Nom et adresse électronique des personnes actives de la même organisation, rien d'autre, par
+  `fn::auth_organization_directory`. Une personne ne lit pas ses collègues par sa propre session : seul
+  l'hôte, en son nom, rend l'annuaire.
+
+## Crate Rust
+
+| Élément | Rôle |
+| :--- | :--- |
+| `ContactsStore` | appels typés des fonctions `fn::contacts_*` |
+| `ContactsDav` | magasin du moteur de `lyxal_dav` pour une personne |
+| `ContactsMaintenance` | suppressions, carnets des personnes parties, textes rescellés après une rotation |
+| `ContactsModule` | module pour `lyxal_runtime` |
+
+* **Adresses** : `/dav/<organisation>/contacts/<identité>/<carnet>/<fiche>`.
+* **Fiche reçue** : 1 Mio au plus, une seule par adresse, rendue à l'octet près. Deux réparations plutôt
+  qu'une perte : la version 2.1 est convertie en 3.0 ; un `UID` absent ou vide est ajouté. La réponse n'a
+  alors pas d'ETag et le logiciel relit. `urn:uuid:X` et `X` sont le même `UID`.
+* **Versions** : une fiche est rendue en 3.0, ou en 4.0 si la demande le veut (`Accept`,
+  `address-data`). Rangée dans la version demandée, elle est rendue telle quelle.
+* **Refus** (`403` et sa condition ; `409` pour `no-uid-conflict`, avec l'adresse de la fiche qui porte
+  l'`UID`) : `valid-address-data`, `supported-address-data`, `max-resource-size`.
+* **« Ma fiche »** (`me-card` de Contacts d'Apple) : rangée avec le carnet de la fiche désignée, qui doit
+  exister ; rendue par le dossier des carnets.
+* **Recherche** (`addressbook-query`) : lit et déchiffre toutes les fiches du carnet, hors de la boucle
+  asynchrone ; la complétion est la voie rapide.
+* **Export** : `GET` à l'adresse d'un carnet rend un fichier `.vcf`.
+* **Déplacement et copie** : fiches seulement.
+
+Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 2 000 fiches d'1 Kio, base en
+mémoire, médianes) :
+
+| Demande | Durée |
+| :--- | -: |
+| enregistrer une fiche ; la lire | 71 ms ; 20 ms |
+| complétion, 2 lettres ; 2 mots | 20 ms ; 13 ms |
+| première synchronisation ; recherche CardDAV ; export | 0,6 s ; 1,8 s ; 1,9 s |
+
+## Restauration
+
+Comme les agendas ([`lyxal_calendar`](../lyxal_calendar/README.md#restauration)), avec
+`fn::contacts_sync_reset({})`. Essai : `a_restored_base_never_lets_an_old_copy_win`.
 
 ## Licence
 
-Le crate déclarera `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et
-non la licence `MIT OR Apache-2.0` du workspace : son code est porté de Stalwart (`dav/card`,
-`groupware/contact`, publiés sous `AGPL-3.0-only OR LicenseRef-SEL` — option AGPL retenue) ; le
-code de RustiCal (`AGPL-3.0-or-later`) s'y combine ; les parties reprises de sabre/dav
-(BSD-3-Clause) gardent leurs mentions. Les parties de Stalwart sous `LicenseRef-SEL` seule
-(propriétaire) ne sont jamais utilisées (décision F5). Chaque élément porté est inscrit dans
-[`SOURCES.md`](SOURCES.md).
-
-## Lots du programme qui le construisent
-
-| Lot | Apport à ce crate |
-| :- | :--- |
-| 19 — CardDAV | Création du module : carnets, contacts, recherche, synchronisation, partage |
-| 20 — JMAP agendas et contacts | JSContact, méthodes JMAP |
-| 21, 22 — Durcissement, essais réels, clôture | Conformité, essais sur appareils réels, audit |
-
-Prérequis : lots 1 (mots de passe d'application, réalisé), 3 (hôte), 14 et 15 (`lyxal_dav`).
-Le lot 19 ne dépend pas du courrier (décision P9).
-
-## Dépendances prévues
-
-| Vers | Usage |
-| :--- | :--- |
-| `lyxal_dav` | XML DAV, vCard |
-| `lyxal_core`, `lyxal_error`, `lyxal_surreal` | Entrées validées par le Core (§5.7.8), erreurs `CONTACTS_*`, wrappers `store.call_fn` |
-| `lyxal_crypto` | Empreintes (ETag) ; chiffrement au repos (niveau A) |
-| `lyxal_auth` | Identités, organisations, permissions `contacts.*`, mots de passe d'application |
-| `lyxal_scheduler` | Purge du journal de synchronisation |
-| `lyxal_event`, `lyxal_runtime` | Événement `contacts.card.changed`, module, sondes de santé |
-
-Ce crate ne dépend ni de `lyxal_calendar` ni de `lyxal_mail`.
-
-## Documents
-
-* [`SOURCES.md`](SOURCES.md) — provenance : sources figées, tri du code propriétaire, éléments portés.
-* [`ROADMAP.md`](ROADMAP.md) — lots à venir, essais réels à faire.
-* Étude des sources : [`crates/lyxal_calendar/RECHERCHE_SOURCES.md`](../lyxal_calendar/RECHERCHE_SOURCES.md).
+`AGPL-3.0-only` (décision P2), comme les autres crates du courrier, des agendas et des contacts.
+Provenance : [`SOURCES.md`](SOURCES.md).

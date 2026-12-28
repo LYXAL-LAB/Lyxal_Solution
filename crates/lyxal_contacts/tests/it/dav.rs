@@ -511,6 +511,17 @@ async fn a_phone_finds_and_reads_cards() {
     assert_eq!(found.body.matches("BEGIN:VCARD").count(), 2);
     assert_eq!(found.body.matches("404 Not Found").count(), 1);
 
+    // Thunderbird demande les fiches avec la synchronisation
+    let whole = r#"<D:sync-collection xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav"><D:sync-token/><D:sync-level>1</D:sync-level><D:prop><D:getetag/><C:address-data/></D:prop></D:sync-collection>"#;
+    let xml = [("content-type", "text/xml"), ("depth", "0")];
+    let found = jean.send("REPORT", "contacts/", &xml, whole).await;
+    assert_eq!(
+        found.body.matches("BEGIN:VCARD").count(),
+        3,
+        "{}",
+        found.body
+    );
+
     let file = jean.send("GET", "contacts/", &[], "").await;
     assert_eq!(
         (file.status, file.body.matches("BEGIN:VCARD").count()),

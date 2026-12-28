@@ -70,7 +70,7 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **16e** | maintenance, export, sauvegarde, `caldav-server-tester`, mesures ; CalDAVTester au lot 21 | 16d | S |
 | **19a** | `lyxal_contacts` : schéma, droits, fonctions, magasin Rust | 14c, 15c, 16b (motifs) | M |
 | **19b** | CardDAV : `addressbook-query`, multiget, synchronisation, conversion 3.0 / 4.0, groupes | 19a | M |
-| **19c** | complétion et recherche, annuaire de l'organisation en lecture seule, import et export | 19b | M |
+| **19c** | complétion et recherche, annuaire de l'organisation en lecture seule, export (import d'un fichier : lot 20) | 19b | M |
 | **17a** | `VTODO` et `VJOURNAL`, tâches récurrentes, filtres sans date | 16c | S |
 | **17b** | partage (personne, rôle, organisation), vues, masquage des événements privés, délégation ; carnets compris | 16d, 19b | L |
 | **17c** | disponibilités : `free-busy-query`, `VAVAILABILITY`, transparence | 17b | M |
@@ -242,7 +242,7 @@ avec `tenant` et les liens `REFERENCE`.
 ### 6.2. `lyxal_contacts`
 
 `contacts_book`, `contacts_view`, `contacts_access` (relation), `contacts_card`, `contacts_body`,
-`contacts_tombstone`, `contacts_member` (relation carte de groupe → carte, lot 19b),
+`contacts_tombstone`, 
 `contacts_settings`. Une carte projette : nom affiché, organisation, adresses électroniques, sorte
 (personne, groupe) ; **ni téléphone, ni adresse postale, ni naissance, ni note** hors du texte
 chiffré.
@@ -501,7 +501,7 @@ lignes. Types Rust `XxxParams` / `XxxResult`, un `store.call_fn` chacune.
 | 16 | `fn::calendar_collection_create`, `_get`, `_list`, `_update`, `_delete`, `_transfer` ; `fn::calendar_view_update` ; `fn::calendar_object_put`, `_get_many`, `_query`, `_delete`, `_move` ; `fn::calendar_changes` ; `fn::calendar_settings_get`, `_set` ; `fn::calendar_purge`, `fn::calendar_sync_reset` (système) |
 | 17 | `fn::calendar_access_grant`, `_revoke`, `_list` ; `fn::calendar_busy_candidates` ; `fn::calendar_feed_create`, `_revoke`, `_open` |
 | 18 | `fn::calendar_schedule_apply`, `fn::calendar_inbox_list`, `_ack` ; `fn::calendar_participant_set` |
-| 19 | `fn::contacts_book_*`, `fn::contacts_view_update`, `fn::contacts_card_put`, `_get_many`, `_list`, `_delete`, `_move`, `fn::contacts_changes`, `fn::contacts_complete`, `fn::contacts_access_*`, `fn::contacts_settings_*`, `fn::contacts_purge`, `fn::contacts_sync_reset` |
+| 19 | `fn::contacts_book_*`, `fn::contacts_card_put`, `_get_many`, `_list`, `_delete`, `_move`, `fn::contacts_changes`, `fn::contacts_complete`, `fn::contacts_settings_*`, `fn::contacts_purge`, `fn::contacts_sync_reset` |
 
 Internes : `fn::calendar_can`, `fn::contacts_can`, règles de lecture par fiche.
 
@@ -623,7 +623,7 @@ code : des classes, que chaque appelant traduit.
 | **AG2** | Texte reçu | conservé et rendu à l'octet près ; toute modification du serveur est une édition ciblée |
 | **AG3** | Chiffrement | une `StreamKey` par objet scellée par `FileKeys`, texte dans SurrealDB (pas `lyxal_storage`) |
 | **AG4** | Synchronisation | compteur par agenda, numéro sur la fiche, pierres tombales ; ni `CHANGEFEED` ni `SEQUENCE` |
-| **AG5** | `TYPE RELATION` pour `calendar_access`, `contacts_access`, puis `calendar_participant` et `contacts_member` (arbitrage exigé par l'audit des relations) | oui : même vitesse, intégrité tenue par la base |
+| **AG5** | `TYPE RELATION` pour `calendar_access`, `contacts_access`, puis `calendar_participant` (arbitrage exigé par l'audit des relations) | oui : même vitesse, intégrité tenue par la base. Groupes de contacts : pas de relation, un groupe arrive souvent avant ses membres ; la fiche garde leurs `UID` (lot 19) |
 | **AG6** | Occurrences | développées par fenêtre à la lecture ; bornes seules rangées |
 | **AG7** | Identifiant des fiches | opaque ; nom de ressource en champ indexé |
 | **AG8** | Nom, organisation et adresses électroniques d'un contact lisibles en base pour la complétion en plein texte | oui, comme l'enveloppe du courrier. Autre choix : jetons opaques du lot 9, plus discrets, sans plein texte natif |

@@ -297,7 +297,7 @@ CLDR d'Unicode (licence `Unicode-3.0`, texte dans `LICENSES/`). Chaque élément
 
 | Lot | Apport à ce crate |
 | :- | :--- |
-| 16, 17, 19 | Compléments demandés par CalDAV, le partage et CardDAV |
+| 17 | Compléments demandés par le partage |
 | 21 — Durcissement | Fuzzing d'une heure par cible |
 
 
