@@ -27,7 +27,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
 use crate::dav_store::{path, MemoryStore, Node, NodeKind};
-use crate::mail_service::test_master_key;
+use crate::mail_service::{test_master_key, MASTER_KEY_VAR};
 use crate::mta_sts::MTA_STS;
 use crate::submission::{people, run, value, Passwords, Stream, APPLICATION_KEY_VAR, JEAN_LOGIN};
 use crate::support::{capture_logs_at, database, eventually, toml, try_config, TestCertificates};
@@ -40,16 +40,18 @@ const PROPFIND: &str = "<propfind xmlns=\"DAV:\"><prop><current-user-principal/>
 fn configured(name: &str, extra: &str) -> GroupwareConfig {
     let key = test_master_key();
     std::env::set_var(APPLICATION_KEY_VAR, &key);
+    std::env::set_var(MASTER_KEY_VAR, &key);
     let directory = tempfile::tempdir().expect("tempdir");
     std::fs::write(
         directory.path().join("default.toml"),
         toml(
             name,
-            &format!("[crypto]\napplication_key_id = \"app-1\"\n{extra}"),
+            &format!("[crypto]\napplication_key_id = \"app-1\"\n[secrets]\nmaster_key_id = \"vault-1\"\n{extra}"),
         ),
     )
     .expect("default.toml");
     let mut variables = config::Map::new();
+    variables.insert(MASTER_KEY_VAR.to_string(), key.clone());
     variables.insert(APPLICATION_KEY_VAR.to_string(), key);
     GroupwareConfig::load_with_environment(directory.path(), Some(variables)).expect("valide")
 }

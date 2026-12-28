@@ -10,7 +10,7 @@ partage ni de disponibilités (lot 17), pas d'invitations (lot 18).
 | :-: | :--- | :-: |
 | **16a** | modèle de données et règles en SurrealQL ; deux fonctions du Core | fait |
 | **AG14** | rotation de la clé « fichiers » : tous ses utilisateurs consultés avant destruction (registre `secrets_key_user` de `lyxal_secrets`) ; en 16b, `lyxal_calendar` se déclare dans son seed, rescelle `calendar_body.sealed_key` puis libère l'ancienne clé (`FileKeys::retired`, `reseal`, `release`), une heure au moins après le retrait | fait |
-| **16b** | crate Rust : `CalendarStore`, chiffrement, projections, `DavStore` ; service inscrit dans `lyxal-groupware` | à faire |
+| **16b** | crate Rust : `CalendarStore`, chiffrement, projections, `DavStore` ; service inscrit dans `lyxal-groupware` | fait |
 | **16c** | CalDAV : `MKCALENDAR`, `calendar-query`, `calendar-multiget`, `free-busy` refusé, filtres, expansion | à faire |
 | **16d** | propriétés Apple et par personne, cas des logiciels (§4 du plan d'ensemble) rejoués | à faire |
 | **16e** | maintenance planifiée, export, restauration essayée, CalDAVTester, mesures | à faire |
