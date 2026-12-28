@@ -1,8 +1,8 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lot 14 et sous-lots 15a à
-15c réalisés, le reste à venir ; plan détaillé du lot 15 et écarts validés le 2026-12-26 (HF) :
-[`crates/lyxal_dav/implementation_plan.md`](../../crates/lyxal_dav/implementation_plan.md). Les décisions
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lots 14 et 15
+réalisés, le reste à venir ; plan détaillé du lot 16 :
+[`crates/lyxal_calendar/implementation_plan.md`](../../crates/lyxal_calendar/implementation_plan.md). Les décisions
 AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
 son propre plan détaillé, validé avant son code. Ce que le lot 14 donne aux suivants est dans
 [`crates/lyxal_dav/README.md`](../../crates/lyxal_dav/README.md) (« Pour les lots 15 à 19 »).
@@ -470,7 +470,7 @@ du correctif suivant de Stalwart sur les disponibilités.
 
 ### 11.1. Fonctions de `lyxal_core`
 
-Vérifié dans `crates/lyxal_core/functions` (488 fonctions).
+Vérifié dans `crates/lyxal_core/functions` (490 fonctions).
 
 **Réutilisées** : `fn::validation_fields_execute`, `fn::validation_object_execute`,
 `fn::validation_checks_report` (import par lots seulement, sur décision du CTO),
@@ -481,7 +481,7 @@ Vérifié dans `crates/lyxal_core/functions` (488 fonctions).
 `fn::sanitize_remove_control_chars`, `fn::sanitize_safe_filename` (export) ;
 `fn::utils_engine_*` par le moteur.
 
-**Manquantes, signalées et non ajoutées** (AG19) :
+**Manquantes, signalées** (AG19) ; les deux premières ajoutées au lot 16 :
 
 | Besoin | État du Core | Proposition |
 | :--- | :--- | :--- |
