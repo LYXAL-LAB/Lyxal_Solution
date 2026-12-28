@@ -21,8 +21,9 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
 | `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 20 000 éléments, 64 attributs par élément et 50 000 en tout, 64 espaces de noms, 256 Kio de texte par élément |
-| `webdav` | `DavHeaders` (`Depth`, `Destination`, `If`, `If-Match`, `If-None-Match`, `Overwrite`, `Prefer`) ; `ResourcePath` ; `parse_propfind`, `parse_proppatch`, `parse_mkcol`, `parse_report` ; `Multistatus`, réponse `207` écrite par morceaux ; `DavCondition`, corps d'un refus, conditions de CalDAV comprises. `DavLimits` : 256 propriétés, 5 000 adresses, 4 niveaux d'expansion |
-| `webdav` : moteur | `DavMethod::read` lit une requête (`DavCall`), `DavEngine::answer` l'exécute sur un `DavStore` et rend un `DavReply` ; `DavListing` écrit une réponse `207` au fur et à mesure ; `DavMemory` réserve chaque page avant sa lecture. `PROPFIND`, `PROPPATCH`, `MKCOL`, `GET`, `HEAD`, `PUT`, `DELETE`, `COPY`, `MOVE`, `REPORT` (synchronisation, `expand-property`, principals, lectures groupées) |
+| `webdav` | `DavHeaders` (`Depth`, `Destination`, `If`, `If-Match`, `If-None-Match`, `Overwrite`, `Prefer`) ; `ResourcePath` ; `parse_propfind`, `parse_proppatch`, `parse_mkcol`, `parse_mkcalendar`, `parse_report` ; `Multistatus`, réponse `207` écrite par morceaux ; `DavCondition`, corps d'un refus, conditions de CalDAV comprises. `DavLimits` : 256 propriétés, 5 000 adresses, 4 niveaux d'expansion |
+| `webdav` : moteur | `DavMethod::read` lit une requête (`DavCall`), `DavEngine::answer` l'exécute sur un `DavStore` et rend un `DavReply` ; `DavListing` écrit une réponse `207` au fur et à mesure ; `DavMemory` réserve chaque page avant sa lecture. `PROPFIND`, `PROPPATCH`, `MKCOL`, `MKCALENDAR`, `GET`, `HEAD`, `PUT`, `DELETE`, `COPY`, `MOVE`, `REPORT` (synchronisation, `expand-property`, principals, lectures groupées, `calendar-query`) |
+| `webdav` : agendas | `CalendarQuery` et `CalendarFilter` (RFC 4791 §7.8 et §9.7), `CalendarData` (partie du texte, `expand`, `limit-recurrence-set`). Le moteur juge et rend les textes ; le magasin ne fait qu'écarter d'après `CalendarScope` (sorte, période) |
 | `Budget` | Travail et occurrences permis à **une requête**, partagés par tous ses objets |
 | `Limits` | Bornes appliquées pendant la lecture : `default()` pour un objet (1 Mio), `import()` pour un fichier d'import (32 Mio) |
 | `Diagnostic` | Anomalies acceptées : sorte et ligne, jamais le contenu |
@@ -157,6 +158,12 @@ le code :
 | `ACL` toujours refusé en `403` ; toute propriété de `DAV:` sauf `displayname` est protégée | le partage passe par les fonctions publiques |
 | 256 propriétés et 32 Kio de noms par requête | un nom inconnu est réécrit pour chaque membre : 1 Mio de noms sur 10 000 objets ferait 10 Gio |
 | Page de 256 Kio lue du magasin, morceaux de 64 Kio, réservés avant lecture ; réponse que la connexion ne demande plus : abandonnée après 60 s | aucune liste entière en mémoire |
+| Un critère de recherche inconnu refuse la requête (`403`, `supported-filter`) au lieu d'être ignoré | l'ignorer rendrait des objets en trop, ou aucun |
+| Un seul `Budget` par réponse. Épuisé pendant une recherche, l'objet est gardé ; pendant une expansion, il porte `507` | rien ne manque en silence |
+| Expansion : dates en UTC, sans `VTIMEZONE`, 366 jours et 3 000 occurrences par objet au plus | RFC 4791 §9.6.5 |
+| `calendar-query` ne regarde pas `Depth` | des logiciels envoient `0`, qui ne chercherait nulle part (sabre/dav fait de même) |
+| `free-busy-query` refusé (`403`, `supported-report`) | disponibilités : lot 17 |
+| `calendar-data` n'est pas listé par `propname` | ce n'est pas une propriété (RFC 4791 §9.6) |
 | Aucun profil Apple (`.mobileconfig`) | non signé, l'appareil l'affiche comme non vérifié ; signature CMS absente de `lyxal_crypto` |
 
 ## Essais
@@ -265,6 +272,7 @@ de trois passages)
 | `207` de 5 000 ressources écrit, deux propriétés chacune | 8 ms | — |
 | Collection de 10 000 objets : `PROPFIND` ; `sync-collection` (3,8 et 1,9 Mio) | 0,12 s ; 0,86 s, magasin d'essai compris | — |
 | Même collection, lecture groupée de 5 000 objets de 1 Kio (6,2 Mio) | 55 ms | — |
+| Même collection, recherche d'un mois : 10 000 textes lus, 1 000 séries trouvées ; développées (8,2 Mio) | 0,13 s ; 0,16 s | — |
 | Mémoire réservée par chacune de ces réponses ; plus long morceau | 1,6 Mio ; 65 Kio | jamais la réponse entière |
 | Pire requête `PROPPATCH` trouvée | 22 ms, 13 Mio | 20 Mio |
 | Mémoire d'un arbre d'agenda ou de `REPORT` | 6 à 9 fois le texte | 10 fois |

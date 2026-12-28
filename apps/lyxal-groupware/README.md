@@ -557,8 +557,8 @@ destinataire ; sans l'un ni l'autre, ces messages restent en file puis reviennen
 ## 4 duodecies. DAV : agendas et contacts (sous-lots 15b à 15d de `lyxal_dav`)
 
 Section `[dav]`, désactivée par défaut. Service inscrit : les agendas de `lyxal_calendar`
-(`src/calendar.rs`, permission `calendar.access`). `calendar-access` n'est ni annoncé ni publié dans le
-DNS tant que ses recherches manquent (sous-lot 16c). `lyxal_contacts` viendra au lot 19.
+(`src/calendar.rs`, permission `calendar.access`), annoncés par `calendar-access` et publiés dans le DNS
+(`_caldavs._tcp`). `lyxal_contacts` viendra au lot 19.
 
 * **Écoute** : worker `lyxal_mail:mail.https`. Une même adresse sert `[dav]` et `[mta_sts]`. Le nom
   demandé (`Host`, ou l'autorité en HTTP/2) doit être celui de la poignée de main, à **chaque
