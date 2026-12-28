@@ -452,16 +452,16 @@ du correctif suivant de Stalwart sur les disponibilités.
   répond `403` sans demander le mot de passe.
 * **Session** : les logiciels renvoient le mot de passe à chaque requête et un iPhone en envoie des
   dizaines d'affilée. `lyxal_auth` garde déjà en mémoire les mots de passe vérifiés et recontrôle la
-  session à chaque usage : une révocation prend effet à la requête suivante (AG17, HF1). La connexion
+  session à chaque usage : une révocation prend effet à la requête suivante (AG17). La connexion
   commune à tous les protocoles est dans l'hôte (`login.rs`).
 * **Réponses** `207` écrites en flux, mémoire réservée sur le budget du nœud, délais, compression.
 * **Découverte** : SRV `_caldavs._tcp`, `_carddavs._tcp` et TXT `path=/dav/` déclarés à
-  `lyxal_infra` par `lyxal_mail`, qui seul connaît les domaines (HF9 du plan du lot 15), quand l'hôte
+  `lyxal_infra` par `lyxal_mail`, qui seul connaît les domaines, quand l'hôte
   sert le service ; publication à la main sinon.
 * **Méthodes** : `OPTIONS`, `GET`, `HEAD`, `PUT`, `DELETE`, `PROPFIND`, `PROPPATCH`, `REPORT`,
   `MKCALENDAR`, `MKCOL`, `COPY`, `MOVE`, `POST` (boîte de départ). `LOCK` et `UNLOCK` : `405`, et
   la classe 2 n'est pas annoncée (AG18) ; aucun des logiciels lus ne verrouille.
-* **Profil Apple** (`.mobileconfig`) : aucun (HF10 du plan du lot 15) : non signé, l'appareil
+* **Profil Apple** (`.mobileconfig`) : aucun : non signé, l'appareil
   l'afficherait comme non vérifié. À reprendre, signé, si le CTO le veut (besoin cryptographique, §11.3).
 
 ---
@@ -636,7 +636,7 @@ code : des classes, que chaque appelant traduit.
 | **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b |
 | **AG15** | Port | écoute HTTPS propre `[dav]`, 443 en production ; un même nom peut servir la politique MTA-STS |
 | **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au 17d, par événement et sans dépendance |
-| **AG17** | Cache de session | celui de `lyxal_auth`, session recontrôlée à chaque requête ; révocation immédiate (HF1) |
+| **AG17** | Cache de session | celui de `lyxal_auth`, session recontrôlée à chaque requête ; révocation immédiate |
 | **AG18** | Verrous WebDAV | non offerts |
 | **AG19** | Extensions du Core | `fn::validation_color` et `fn::validation_path_segment`, sur accord explicite ; sinon `fn::validation_regex` avec un motif unique par module en attendant |
 | **AG20** | Invitation d'un inconnu | laissée dans la boîte, jamais ajoutée seule à l'agenda |

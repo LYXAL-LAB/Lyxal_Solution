@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Écoute HTTPS de l'hôte (plan du lot 15 de `lyxal_dav`, §4.1) : **un** worker supervisé
+//! Écoute HTTPS de l'hôte (README, §4 duodecies) : **un** worker supervisé
 //! (`lyxal_mail:mail.https`, `Required`) pour les adresses de `[mta_sts]` et de `[dav]`, liées au
 //! démarrage avant toute installation. Une adresse commune aux deux sections n'est liée qu'une
 //! fois (AG15).

@@ -127,7 +127,7 @@ pub struct MtaStsSection {
     pub proxy_networks: Vec<IpNetwork>,
 }
 
-/// Agendas et contacts (plan du lot 15 de `lyxal_dav`, §4.1) : désactivé par défaut. HTTPS sur
+/// Agendas et contacts (README, §4 duodecies) : désactivé par défaut. HTTPS sur
 /// `bind`, avec le magasin `[tls]` ; une adresse de `[mta_sts]` peut y figurer, elle n'est liée
 /// qu'une fois. `host` : seul nom servi. La clé applicative est obligatoire.
 #[derive(Clone, Debug, Deserialize)]

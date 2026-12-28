@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! DAV de l'hôte (plan du lot 15 de `lyxal_dav`, §4) : agendas et contacts sur l'écoute HTTPS
+//! DAV de l'hôte (README, §4 duodecies) : agendas et contacts sur l'écoute HTTPS
 //! `super::net::https`, pour le seul nom `dav.host`.
 //!
 //! Une requête est connectée par un mot de passe d'application (`crate::login`, protocole `dav`),

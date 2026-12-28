@@ -34,7 +34,7 @@ fn preconditions() {
     assert_eq!(status("GET", "/dav/bar", ("If-Match", "*")), 404);
     assert_eq!(status("PUT", "/dav/bar", ("If-Match", "*")), 412);
     assert_eq!(status("GET", FOO, ("If-Match", "*")), 200);
-    // Sans guillemets : illisible, `400` (HF11) ; `412` pour sabre/dav.
+    // Sans guillemets : illisible, `400` ; `412` pour sabre/dav.
     assert_eq!(status("GET", FOO, ("If-Match", "1234")), 400);
     assert_eq!(status("GET", FOO, ("If-Match", "\"1234\"")), 412);
     assert_eq!(status("GET", FOO, ("If-Match", "\"e2\"")), 200);
