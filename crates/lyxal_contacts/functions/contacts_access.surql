@@ -1,0 +1,82 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- ============================================================================
+-- FONCTIONS : droits, réglages effectifs, carnet d'une adresse, états attendus
+-- MODULE    : lyxal_contacts
+-- ============================================================================
+-- Contrôle unique des droits (fn::contacts_can), appelé par les permissions des tables et une fois par
+-- fonction publique. La règle allégée des tables ne lit pas le niveau d'assurance : seule
+-- fn::contacts_can le contrôle.
+
+DEFINE FUNCTION OVERWRITE fn::contacts_can($params: object) -> bool {
+    IF fn::auth_session_valid({}).system { RETURN true; };
+    IF $params.action = "worker" { RETURN fn::auth_has_permission({ permission: "contacts.worker" }); };
+    IF $params.action = "manage" {
+        RETURN IF $params.tenant IS NONE { fn::auth_has_permission({ permission: "contacts.installation.manage" }) }
+            ELSE { fn::auth_has_permission({ permission: "contacts.manage", tenant: $params.tenant }) };
+    };
+    IF $params.action = "settings" {
+        RETURN $params.tenant IS NONE OR ["contacts.access", "contacts.manage"].any(|$permission| fn::auth_has_permission({ permission: $permission, tenant: $params.tenant }))
+            OR fn::auth_has_permission({ permission: "contacts.worker" });
+    };
+    IF $params.action = "access" {
+        RETURN $params.tenant IS NOT NONE AND $params.owner IS NOT NONE AND $auth IS NOT NONE AND $params.owner = $auth.identity
+            AND fn::auth_has_permission({ permission: "contacts.access", tenant: $params.tenant });
+    };
+    RETURN false;
+} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, owner }) : session système → toujours ; access → la personne elle-même, avec contacts.access dans l'organisation ; manage → contacts.manage dans l'organisation (contacts.installation.manage sans tenant), jamais un contenu ; settings → lecture des limites ; worker → contacts.worker. Jamais d'erreur";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_settings_effective($params: object) -> object {
+    LET $base = (SELECT * FROM ONLY contacts_settings WHERE scope_key = "installation" LIMIT 1) ?? {};
+    LET $own = IF $params.tenant IS NONE { {} } ELSE { (SELECT * FROM ONLY contacts_settings WHERE scope_key = <string> record::id($params.tenant) LIMIT 1) ?? {} };
+    -- Limite de l'organisation, plafonnée par celle de l'installation, ou par défaut
+    LET $limit = |$name: string, $default: int| math::min([$own[$name] ?? $base[$name] ?? $default, $base[$name] ?? $default]);
+    RETURN {
+        max_card_bytes: $limit("max_card_bytes", 1048576),
+        max_cards: $limit("max_cards", 20000),
+        max_books: $limit("max_books", 50),
+        quota_bytes: $limit("quota_bytes", 1073741824),
+        tombstone_retention_days: $base.tombstone_retention_days ?? 90,
+        departed_retention_days: $base.departed_retention_days ?? 30
+    };
+} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par contact, 20 000 contacts par carnet, 50 carnets et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des carnets d'une personne partie (30 jours), de l'installation seulement";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_person($params: object) -> option<object> {
+    -- Lectures par la session de l'hôte : le droit a été contrôlé avant, au nom de la personne
+    IF $params.person IS NOT NONE { RETURN IF fn::auth_session_valid({}).system { $params.person } ELSE { NONE }; };
+    LET $context = fn::auth_context({});
+    IF !$context.ok OR $context.data.identity IS NONE OR $context.data.organization IS NONE { RETURN NONE; };
+    LET $person = { identity: $context.data.identity, tenant: $context.data.organization };
+    RETURN IF fn::contacts_can({ action: "access", tenant: $person.tenant, owner: $person.identity }) { $person } ELSE { NONE };
+} COMMENT "Interne : personne de la session ({}) : { identity, tenant (organisation active) } si elle peut se servir de ses carnets, sinon NONE ; { person } : cette personne, pour la session système seule";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_resolve($person: object, $key: any) -> option<object> {
+    LET $view = (SELECT * FROM ONLY contacts_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1);
+    IF $view == NONE { RETURN NONE; };
+    LET $book = (SELECT * FROM ONLY $view.book);
+    RETURN IF $book == NONE OR $book.state != "active" { NONE } ELSE { { view: $view, book: $book } };
+} COMMENT "Interne : carnet que la personne ($person : { identity, tenant }) voit à cette adresse ($key) : { view, book }, ou NONE";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_project($view: object, $book: object) -> object {
+    RETURN {
+        id: $book.id, book: $view.key, name: $view.name, description: $view.description, properties: $view.properties,
+        epoch: $book.epoch, seq: $book.seq, card_count: $book.card_count, total_size: $book.total_size,
+        created_at: $book.created_at, modified_at: time::max([$view.updated_at, $book.updated_at])
+    };
+} COMMENT "Interne : carnet rendu à une personne : sa vue ($view) et l'état du carnet ($book)";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_expected_holds($person: object, $expected: array) -> bool {
+    RETURN array::all($expected, |$state| {
+        LET $found = fn::contacts_resolve($person, $state.book);
+        LET $home = $found.book.id;
+        LET $name = $state.name;
+        LET $card = IF $found == NONE OR $name IS NONE { NONE } ELSE {
+            (SELECT seq, updated_at FROM ONLY contacts_card WHERE book = $home AND name = $name LIMIT 1)
+        };
+        LET $present = IF $state.name IS NONE { $found != NONE } ELSE { $card != NONE };
+        IF !$present { RETURN $state.absent == true; };
+        IF $state.absent == true { RETURN false; };
+        LET $seq = $card.seq ?? $found.book.seq;
+        LET $modified = $card.updated_at ?? time::max([$found.view.updated_at, $found.book.updated_at]);
+        RETURN ($state.seq IS NONE OR $state.seq = $seq) AND ($state.epoch IS NONE OR $state.epoch = $found.book.epoch) AND ($state.modified_at IS NONE OR $state.modified_at = $modified);
+    });
+} COMMENT "Interne : vrai si chaque état lu par l'appelant vaut encore, dans la transaction de l'écriture ($expected : { book, name (absent : le carnet lui-même), absent, seq, epoch, modified_at }, chacun facultatif). Une ressource invisible compte comme absente";
