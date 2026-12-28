@@ -62,7 +62,7 @@
     LET $read = fn::calendar_object_get_many({ calendar: "a", names: ["absent.ics", "un.ics"], content: true }).data;
     LET $c = fn::calendar_collection_get({ calendar: "a" }).data;
     RETURN $made.ok AND $made.data == { created: true, epoch: $c.epoch, seq: 1 } AND $c.{ seq, object_count, total_size } == { seq: 1, object_count: 1, total_size: 100 }
-        AND $read.epoch == $c.epoch AND $read.items[0] == { name: "absent.ics" } AND $read.items[1].object.{ uid, seq, size } == { uid: "un.ics", seq: 1, size: 100 }
+        AND $read.epoch == $c.epoch AND $read.items[0] == { name: "absent.ics", object: NONE, content: NONE, sealed_key: NONE } AND $read.items[1].object.{ uid, seq, size } == { uid: "un.ics", seq: 1, size: 100 }
         AND $read.items[1].content == <bytes> "chiffre" AND $read.items[1].sealed_key == "enc:v2:essai:QUJD" AND fn::essai_objet("a", "un.ics").content == NONE;
 };
 
@@ -73,7 +73,7 @@
     LET $two = $read(["un.ics", "absent.ics", "un.ics", "un.ics"], 199);
     LET $none = $read(["un.ics", "un.ics"], 99);
     LET $one = $read(["un.ics"], 100);
-    RETURN array::len($two) == 3 AND $two[0].content == <bytes> "chiffre" AND $two[0].too_long == NONE AND $two[1] == { name: "absent.ics" }
+    RETURN array::len($two) == 3 AND $two[0].content == <bytes> "chiffre" AND $two[0].too_long == NONE AND $two[1] == { name: "absent.ics", object: NONE, content: NONE, sealed_key: NONE }
         AND $two[2].too_long AND $two[2].object.size == 100 AND $two[2].content == NONE
         AND array::len($read(["un.ics", "un.ics"], 200)) == 2 AND $one[0].content != NONE AND $none.too_long == [true];
 };
@@ -346,6 +346,6 @@ RETURN array::len(SELECT * FROM calendar_view WHERE identity = auth_identity:mar
 {
     LET $p = { identity: auth_identity:jean, tenant: auth_organization:alpha };
     fn::calendar_object_apply(NONE, NONE);
-    RETURN fn::calendar_resolve($p, "a").view.name == "A" AND fn::calendar_resolve($p, "zz") == NONE AND fn::calendar_object_project({ id: 1, name: "n" }).name == "n"
+    RETURN fn::calendar_resolve($p, "a").view.name == "A" AND fn::calendar_resolve($p, "zz") == NONE AND fn::calendar_objects_project([{ id: 1, name: "n" }])[0].name == "n"
         AND fn::calendar_expected_holds($p, [{ calendar: "zz", absent: true }]) AND !fn::calendar_expected_holds($p, [{ calendar: "a", absent: true }]);
 };

@@ -16,13 +16,13 @@ servir sans dépendre des agendas, et de tout essayer sans base.
 | Module | Contenu |
 | :--- | :--- |
 | `text` | `Source` : texte reçu, à l'octet près, et position de chaque ligne. `Edit` : remplacer, insérer ou retirer une ligne, changer un paramètre ; les autres lignes gardent leurs octets. `Param` (RFC 6868), `ContentLine` (ligne contrôlée, aucun saut de ligne injecté) |
-| `ical` | `parse_calendar` (dépôt : UTF-8 exigé) et `parse_calendar_import` (octets invalides remplacés et signalés) ; `Calendar::apply` (éditions, puis relecture) ; `check_resource` (RFC 4791 §4.1) ; `split_by_uid` (un objet par `UID`, avec ses fuseaux, écrit à la demande) ; `CalendarProjection` ; `write_calendar` pour les seuls textes créés par le serveur |
+| `ical` | `parse_calendar` (dépôt : UTF-8 exigé) et `parse_calendar_import` (octets invalides remplacés et signalés) ; `Calendar::apply` (éditions, puis relecture) ; `check_resource` (RFC 4791 §4.1) ; `split_by_uid` (un objet par `UID`, avec ses fuseaux, écrit à la demande) ; `CalendarProjection` ; `CalendarMerge` (l'inverse : des objets en un fichier, chaque fuseau écrit une fois, deux fuseaux différents du même nom gardés distincts) ; `write_calendar` pour les seuls textes créés par le serveur |
 | `tz` | `ZoneResolver` : fuseau que nomme un `TZID` — base IANA embarquée, noms dérivés, noms de Windows, `VTIMEZONE` du fichier (`CustomZone`), numéro d'Exchange, décalage écrit dans le nom (`UTC-04:00`), enfin fuseau de l'agenda, signalé. `time_zone_component` : `VTIMEZONE` d'un texte créé par le serveur |
 | `recur` | `expand` : occurrences d'une fenêtre, exceptions appliquées. `overlaps` : recouvrement selon la RFC 4791 §9.9. `expand_alarms`. `series_bounds` : première et dernière date possibles, rangées avec l'objet |
 | `vcard` | `parse_vcards` (2.1, 3.0, 4.0 ; une carte ou plusieurs) et `parse_vcards_import` (jeu de caractères de chaque ligne) ; `Vcard::render` : la carte en 3.0 ou en 4.0 ; `Vcard::apply` ; `ContactProjection` : nom affiché, organisation, adresses, membres d'un groupe ; `write_vcard` pour les seules cartes créées par le serveur |
 | `xml` | `XmlReader` : éléments, attributs et texte d'un document, noms comparés par espace ; `read_value` garde un élément entier (`XmlValue`), `skip_element` le passe. `XmlWriter::document` et `XmlWriter::fragment`. `XmlLimits` : 1 Mio, 32 niveaux, 20 000 éléments, 64 attributs par élément et 50 000 en tout, 64 espaces de noms, 256 Kio de texte par élément |
 | `webdav` | `DavHeaders` (`Depth`, `Destination`, `If`, `If-Match`, `If-None-Match`, `Overwrite`, `Prefer`) ; `ResourcePath` ; `parse_propfind`, `parse_proppatch`, `parse_mkcol`, `parse_mkcalendar`, `parse_report` ; `Multistatus`, réponse `207` écrite par morceaux ; `DavCondition`, corps d'un refus, conditions de CalDAV comprises. `DavLimits` : 256 propriétés, 5 000 adresses, 4 niveaux d'expansion |
-| `webdav` : moteur | `DavMethod::read` lit une requête (`DavCall`), `DavEngine::answer` l'exécute sur un `DavStore` et rend un `DavReply` ; `DavListing` écrit une réponse `207` au fur et à mesure ; `DavMemory` réserve chaque page avant sa lecture. `PROPFIND`, `PROPPATCH`, `MKCOL`, `MKCALENDAR`, `GET`, `HEAD`, `PUT`, `DELETE`, `COPY`, `MOVE`, `REPORT` (synchronisation, `expand-property`, principals, lectures groupées, `calendar-query`) |
+| `webdav` : moteur | `DavMethod::read` lit une requête (`DavCall`), `DavEngine::answer` l'exécute sur un `DavStore` et rend un `DavReply` ; `DavListing` écrit une réponse `207`, ou l'export d'un agenda (`GET` à son adresse), au fur et à mesure ; `DavMemory` réserve chaque page avant sa lecture. `PROPFIND`, `PROPPATCH`, `MKCOL`, `MKCALENDAR`, `GET`, `HEAD`, `PUT`, `DELETE`, `COPY`, `MOVE`, `REPORT` (synchronisation, `expand-property`, principals, lectures groupées, `calendar-query`) |
 | `webdav` : agendas | `CalendarQuery` et `CalendarFilter` (RFC 4791 §7.8 et §9.7), `CalendarData` (partie du texte, `expand`, `limit-recurrence-set`). Le moteur juge et rend les textes ; le magasin ne fait qu'écarter d'après `CalendarScope` (sorte, période) |
 | `Budget` | Travail et occurrences permis à **une requête**, partagés par tous ses objets |
 | `Limits` | Bornes appliquées pendant la lecture : `default()` pour un objet (1 Mio), `import()` pour un fichier d'import (32 Mio) |
@@ -179,7 +179,7 @@ le code :
 | Requêtes WebDAV de CalDAVTester (hors dépôt) | `LYXAL_DAV_CORPUS=$PWD/.sources/caldavtester/Resource cargo test -p lyxal_dav --test webdav_corpus -- --ignored --nocapture` |
 | Oracle `python-dateutil` (hors dépôt) | voir l'en-tête de `tests/oracle/recur_dateutil.py` |
 | Mesures | `cargo test -p lyxal_dav --release --test ical_measures --test recur_measures --test vcard_measures --test xml_measures --test webdav_measures -- --ignored --nocapture` |
-| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read`, `webdav_request`, `webdav_engine` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
+| Fuzzing : `ical_parse`, `ical_roundtrip`, `ical_edit`, `ical_merge`, `recur_expand`, `tz_custom`, `vcard_parse`, `vcard_convert`, `xml_read`, `webdav_request`, `webdav_engine` | `cargo +nightly-2026-10-20 fuzz run <cible>` depuis ce dossier ; avec `-- -dict=fuzz/ical.dict` pour les cibles d'agenda ; graines dans `tests/fixtures/` |
 
 ### Relevés des 25 et 26 décembre 2026
 
@@ -245,6 +245,7 @@ passage, aucune entrée de plus d'une seconde. L'heure complète par cible reste
 | `ical_edit` | 3 millions | `vcard_convert` | 0,7 million |
 | `recur_expand` | 0,6 million | `xml_read` | 8,9 millions |
 | `webdav_request` | 11,7 millions | `webdav_engine` | 2,8 millions |
+| `ical_merge` (six minutes) | 1,2 million | | |
 
 Le hasard ne forme pas les nombres au bout de ce que lit le crate : un premier passage de 2,1 millions
 d'essais n'avait pas vu l'arrêt provoqué par `BYSETPOS=-9223372036854775808`, trouvé à la relecture.

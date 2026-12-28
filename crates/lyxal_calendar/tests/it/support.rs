@@ -75,11 +75,27 @@ pub async fn bench() -> Bench {
     }
     let id = KeyId::parse("vault-1").unwrap();
     let key = ResolvedKey::new(id, Arc::new(EncryptionKey::generate().unwrap()));
-    let master = MasterKeys::from_keys(key, None).unwrap();
+    let bench = opened(client, MasterKeys::from_keys(key, None).unwrap());
+    bench
+        .run(&format!(
+            "{} CREATE auth_organization:alpha CONTENT {{ slug: 'alpha', name: 'Alpha BTP' }};",
+            access()
+        ))
+        .await;
+    bench
+}
+
+/// Accès des personnes, défini par l'hôte à chaque démarrage.
+fn access() -> String {
+    format!("DEFINE ACCESS {ACCESS} ON DATABASE TYPE RECORD WITH JWT ALGORITHM HS256 KEY '{ACCESS_KEY}';")
+}
+
+/// Ce que l'hôte tient en mémoire sur cette base : rien d'une exécution précédente.
+fn opened(client: Surreal<Any>, master: MasterKeys) -> Bench {
     let secrets = SecretsStore::new(client.clone());
-    let keys = FileKeys::new(secrets, Some(master.clone()), MODULE_ID);
+    let keys = FileKeys::new(secrets, Some(master.clone()), MODULE_ID).with_cache();
     let bodies = CalendarBodies::new(&keys);
-    let bench = Bench {
+    Bench {
         maintenance: CalendarMaintenance::new(
             CalendarStore::new(client.clone()),
             bodies.clone(),
@@ -88,14 +104,7 @@ pub async fn bench() -> Bench {
         client,
         master,
         bodies,
-    };
-    bench
-        .run(&format!(
-            "DEFINE ACCESS {ACCESS} ON DATABASE TYPE RECORD WITH JWT ALGORITHM HS256 KEY '{ACCESS_KEY}';
-             CREATE auth_organization:alpha CONTENT {{ slug: 'alpha', name: 'Alpha BTP' }};"
-        ))
-        .await;
-    bench
+    }
 }
 
 impl Bench {
@@ -118,6 +127,21 @@ impl Bench {
              CREATE auth_session:{name} CONTENT {{ identity: auth_identity:{name}, organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d }};"
         ))
         .await;
+        self.session(name).await
+    }
+
+    /// Autre base, faite de la sauvegarde `file`, avec la même clé maîtresse.
+    pub async fn restored(&self, file: &std::path::Path) -> Bench {
+        let client = surrealdb::engine::any::connect("mem://").await.unwrap();
+        client.use_ns(NS).use_db(DB).await.unwrap();
+        client.import(file).await.unwrap();
+        let bench = opened(client, self.master.clone());
+        bench.run(&access()).await;
+        bench
+    }
+
+    /// Nouvelle connexion d'une personne qui existe.
+    pub async fn session(&self, name: &str) -> Person {
         let user = self.client.clone();
         user.authenticate(token(&format!("auth_session:{name}")))
             .await
@@ -197,7 +221,7 @@ impl Reply {
 }
 
 impl Person {
-    /// Requête d'un logiciel ; `address` part du dossier de la personne.
+    /// Requête d'un logiciel ; `address` part du dossier de la personne, ou du site par `/`.
     pub async fn send(
         &self,
         method: &str,
@@ -218,7 +242,10 @@ impl Person {
         let headers = DavHeaders::read(headers, HOST).unwrap();
         let limits = DavLimits::default();
         let call = DavMethod::parse(method).read(&headers, body.as_bytes().to_vec(), &limits);
-        let address = path(&format!("{}{address}", self.home));
+        let address = match address.starts_with('/') {
+            true => path(address),
+            false => path(&format!("{}{address}", self.home)),
+        };
         let reply = engine
             .answer(&address, &headers, call.unwrap(), &mut Unlimited)
             .await

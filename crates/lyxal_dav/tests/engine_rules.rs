@@ -516,7 +516,7 @@ fn copies_moves_and_deletions_follow_the_standard() {
     assert_eq!(store.members_of(copy).len(), 2);
     assert_eq!(run("DELETE", copy, &[]), 204);
     assert_eq!(run("DELETE", copy, &[]), 404);
-    assert_eq!(run("GET", CAL, &[]), 405);
+    assert_eq!(run("GET", HOME, &[]), 405);
     assert_eq!(run("HEAD", CAL, &[]), 200);
     assert_eq!(run("DELETE", ME, &[]), 405);
     let shared = "/dav/alpha/calendars/jean/partage/a.ics";

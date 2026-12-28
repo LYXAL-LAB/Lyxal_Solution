@@ -1,8 +1,9 @@
 # `lyxal_calendar` — agendas et CalDAV
 
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
-création CalDAV (16c), requêtes des logiciels rejouées (16d), servis par `lyxal-groupware`, qui annonce
-`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; suite : [`implementation_plan.md`](implementation_plan.md).
+création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
+`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; suite : lots 17 et 18
+([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt.
@@ -79,9 +80,19 @@ personne dont il vient de contrôler le droit.
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
 `calendar.object.changed`.
 
-Mesures (10 000 objets dans l'agenda, base en mémoire) : écriture 16 ms, suppression 10 ms,
-déplacement 13 ms, changements récents 11 ms, 200 objets lus avec leur texte 0,17 s, page de 1 000
-objets 0,42 s, un mois récent 40 ms.
+Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
+l'agenda, base en mémoire, médianes) :
+
+| Demande | Durée |
+| :--- | -: |
+| enregistrer un objet ; le lire | 68 ms ; 19 ms |
+| synchroniser un changement | 32 ms |
+| mois récent, 280 objets avec leur texte ; mois ancien | 0,27 s ; 0,43 s |
+| première synchronisation, 10 000 objets | 4,4 s |
+| export, 10 000 objets | 9,7 s |
+
+Une page se met en forme par un seul `SELECT` (`fn::calendar_objects_project`) : une fonction ou une
+fermeture par ligne coûte cinq fois plus.
 
 ## Crate Rust
 
@@ -117,10 +128,42 @@ objets 0,42 s, un mois récent 40 ms.
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
   boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
   suivent celui de la demande, sinon celui de l'agenda, sinon UTC.
+* **Export** : `GET` à l'adresse d'un agenda rend un fichier `.ics` à son nom, écrit au fur et à mesure.
+  La personne l'ouvre dans un navigateur avec un mot de passe d'application. Un agenda qui change
+  pendant la lecture donne un fichier qui se lit, sans être l'image d'un instant ; un texte illisible
+  coupe la réponse, jamais un fichier incomplet donné pour entier.
 * **Déplacement et copie** : objets seulement. Un agenda entier ne se déplace ni ne se copie (`403`).
 * **Propriétés** : nom, description, couleur, ordre, fuseau (rangé par son nom IANA ; un `VTIMEZONE` que
   rien n'y rattache est refusé), transparence, composants acceptés (fixés à la création) ; les autres sont
   gardées telles quelles, 64 au plus. Une seule refusée, aucune n'est changée.
+
+## Restauration
+
+Il faut la base **et** la clé maîtresse de `lyxal_secrets`, du même moment
+([procédures](../lyxal_secrets/PROCEDURES.md)). Hôte arrêté : base restaurée, puis
+`fn::calendar_sync_reset({})` par une session système (`surreal sql`), répétée avec `after` tant que `more` est vrai ; hôte
+démarré. Chaque logiciel refait une synchronisation complète. Ce qui a été fait après la sauvegarde
+est perdu, mais aucune vieille copie n'écrase rien : ses ETag et ses jetons sont refusés
+(`a_restored_base_never_lets_an_old_copy_win`, sur une base exportée puis importée).
+
+## Conformité
+
+`scripts/conformance/caldav.sh` lance `caldav-server-tester` 1.8.0 (bibliothèque `caldav` 3.7.0) sur
+l'hôte complet. Relevé du 28 décembre 2026, avec 1 500 objets : 113 fonctions complètes. Les autres :
+
+| Fonction | Raison |
+| :--- | :--- |
+| disponibilités, invitations | lots 17 et 18 |
+| recherche de personnes | personne n'est trouvé avant l'annuaire du lot 17 |
+| couleur donnée par son nom (`blue`) | refusée : seuls `#RRGGBB` et `#RRGGBBAA` sont gardés |
+| agenda créé en y accédant | jamais : `MKCALENDAR` |
+| critère ou période sans sorte d'objet | la norme (RFC 4791 §9.7) veut une sorte |
+| `@` et `%40` : deux adresses distinctes | une seule ici, comme les serveurs que l'outil a relevés |
+| `/.well-known/caldav`, `@` dans une adresse donnée par le serveur | non jugés par l'outil ; le premier est essayé par l'hôte |
+
+L'outil dépasse la limite d'un compte (600 requêtes par minute) : le serveur d'essai la relève.
+**Non passé** : la suite de requêtes de CalDAVTester, écrite pour Python 2 et pour les comptes du
+serveur d'Apple (lot 21). Ses fichiers sont lus par les essais de `lyxal_dav`.
 
 ## Licence
 

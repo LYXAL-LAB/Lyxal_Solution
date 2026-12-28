@@ -474,3 +474,92 @@ async fn a_calendar_says_what_it_accepts_and_holds_to_it() {
     let taken = jean.put("agenda/foule.ics", &crowd(200)).await;
     assert_eq!(taken.status, 201, "{}", taken.body);
 }
+
+#[tokio::test]
+async fn an_agenda_is_exported_in_one_file() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    for name in ["a", "b", "c"] {
+        let made = jean
+            .put(&format!("agenda/{name}.ics"), &event(name, name))
+            .await;
+        assert_eq!(made.status, 201);
+    }
+    let file = jean.send("GET", "agenda/", &[], "").await;
+    assert_eq!(file.status, 200);
+    let name = file.header("content-disposition");
+    assert!(name.ends_with("filename*=UTF-8''Agenda.ics"), "{name}");
+    assert!(file.body.contains("X-WR-CALNAME:Agenda\r\n"));
+    assert_eq!(file.body.matches("BEGIN:VEVENT").count(), 3);
+    // Le classeur d'une personne ne s'exporte pas, ni l'agenda d'une autre
+    assert_eq!(jean.send("GET", "", &[], "").await.status, 405);
+    let paul = bench.person("paul").await;
+    let other = paul.send("GET", "/dav/alpha/calendars/jean/agenda/", &[], "");
+    assert_eq!(other.await.status, 404);
+}
+
+#[tokio::test]
+async fn a_restored_base_never_lets_an_old_copy_win() {
+    let bench = bench().await;
+    let jean = bench.person("jean").await;
+    jean.send("PROPFIND", "", &[("depth", "1")], "").await;
+    let first = event("a", "Première version");
+    let old = jean.put("agenda/a.ics", &first).await;
+    let old = old.header("etag").to_string();
+    let known = token(&sync(&jean, "", None).await);
+    let folder = tempfile::tempdir().unwrap();
+    let file = folder.path().join("sauvegarde.surql");
+    // Sans les accès : leurs clés y seraient masquées, et la base refuserait la sauvegarde
+    let export = bench.client.export(&file).with_config().accesses(false);
+    export.await.unwrap();
+
+    // Faits après la sauvegarde : perdus, mais les logiciels en gardent la trace
+    let lost = [("if-match", old.as_str())];
+    let lost = jean
+        .send("PUT", "agenda/a.ics", &lost, &event("a", "Deuxième"))
+        .await;
+    let lost_tag = lost.header("etag").to_string();
+    jean.put("agenda/b.ics", &event("b", "Après la sauvegarde"))
+        .await;
+    let lost_token = token(&sync(&jean, &known, None).await);
+
+    let bench = bench.restored(&file).await;
+    bench.run("fn::calendar_sync_reset({ limit: 10 });").await;
+    let jean = bench.session("jean").await;
+    // Le texte de la sauvegarde se déchiffre, sous un autre ETag
+    let read = jean.send("GET", "agenda/a.ics", &[], "").await;
+    assert_eq!((read.status, read.body.as_str()), (200, first.as_str()));
+    let tag = read.header("etag").to_string();
+    assert!(tag != old && tag != lost_tag);
+    assert_eq!(jean.send("GET", "agenda/b.ics", &[], "").await.status, 404);
+    // Aucune copie d'avant n'écrase ni n'efface sans que la personne le sache
+    for stale in [&old, &lost_tag] {
+        let headers = [("if-match", stale.as_str())];
+        let text = event("a", "Copie du téléphone");
+        let refused = jean.send("PUT", "agenda/a.ics", &headers, &text).await;
+        assert_eq!(refused.status, 412);
+        let refused = jean.send("DELETE", "agenda/a.ics", &headers, "").await;
+        assert_eq!(refused.status, 412);
+    }
+    // Aucun jeton d'avant ne vaut : le logiciel relit tout
+    for stale in [&known, &lost_token] {
+        let refused = sync(&jean, stale, None).await;
+        assert_eq!(refused.status, 403);
+        assert!(refused.body.contains("valid-sync-token"));
+    }
+    let whole = sync(&jean, "", None).await;
+    assert!(whole.body.contains("agenda/a.ics") && !whole.body.contains("agenda/b.ics"));
+    // La base restaurée sert comme avant
+    let headers = [("if-match", tag.as_str())];
+    let changed = jean
+        .send("PUT", "agenda/a.ics", &headers, &event("a", "Suite"))
+        .await;
+    assert_eq!(changed.status, 204);
+    assert_eq!(
+        jean.put("agenda/b.ics", &event("b", "Bis")).await.status,
+        201
+    );
+    let after = sync(&jean, &token(&whole), None).await;
+    assert!(after.body.contains("a.ics") && after.body.contains("b.ics"));
+}

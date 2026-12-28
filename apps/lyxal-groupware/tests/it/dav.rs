@@ -943,20 +943,56 @@ async fn h2(
 
 const EVENT: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Essai//FR\r\nBEGIN:VEVENT\r\nUID:rdv\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270110T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
-/// Service livré avec l'hôte : la personne se connecte, trouve son agenda et y écrit.
-#[tokio::test]
-async fn the_hosted_calendars_are_served() {
-    let name = "dav_calendars";
+/// Hôte et ses agendas, tels que livrés, sur une base neuve.
+async fn delivered(
+    certificates: &TestCertificates,
+    name: &str,
+    dav: &str,
+) -> (Started, Database, Passwords, SocketAddr) {
     let database: Database = database(name).await.into();
-    let certificates = TestCertificates::new();
-    let config = configured(name, &format!("{}{DAV}", certificates.tls_section()));
+    let config = configured(name, &format!("{}{dav}", certificates.tls_section()));
     let sockets = HttpsSockets::bind(&config).unwrap();
     let https = sockets.dav_addrs()[0];
     let loaded = Certificates::load(&config.tls).unwrap();
     let started = lyxal_groupware::runtime::start(&config, &database, Vec::new(), sockets, loaded);
     let started = started.await.unwrap();
+    let passwords = people(database.fixed(), &started, &config).await;
+    (started, database, passwords, https)
+}
+
+/// Agendas de l'hôte pour un logiciel extérieur, hors CI : lancé par
+/// `scripts/conformance/caldav.sh`, qui lit la ligne `CALDAVTEST …` puis arrête le processus.
+/// Durée : `LYXAL_CALDAVTEST_SECONDS` secondes au plus (900 par défaut).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "essai avec un logiciel extérieur, lancé par scripts/conformance/caldav.sh"]
+async fn caldavtest_server() {
+    let seconds = std::env::var("LYXAL_CALDAVTEST_SECONDS").ok();
+    let seconds = seconds.and_then(|value| value.parse().ok()).unwrap_or(900);
+    /// Nom que porte le certificat d'essai
+    const NAMED: &str = "mail.example.test";
+    let certificates = TestCertificates::new();
+    // L'outil envoie sans attendre, au-delà de la limite d'un compte
+    let dav = DAV.replace(HOST, NAMED) + "requests_per_minute_per_account = 100000\n";
+    let (started, _database, passwords, https) = delivered(&certificates, "caldavtest", &dav).await;
+    println!(
+        "CALDAVTEST host={} port={} user={JEAN_LOGIN} pass={} ca={} name={NAMED}",
+        https.ip(),
+        https.port(),
+        passwords.dav,
+        certificates.path("ca.pem").display(),
+    );
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+    tokio::time::sleep(Duration::from_secs(seconds)).await;
+    started.runtime.stop_all().await.unwrap();
+    started.mail.close();
+}
+
+/// Service livré avec l'hôte : la personne se connecte, trouve son agenda et y écrit.
+#[tokio::test]
+async fn the_hosted_calendars_are_served() {
+    let (started, database, passwords, https) =
+        delivered(&TestCertificates::new(), "dav_calendars", DAV).await;
     let client = database.fixed();
-    let passwords = people(client, &started, &config).await;
     let identity: String = value(
         client,
         "SELECT VALUE record::id(identity) FROM ONLY auth_session:jean",
@@ -986,6 +1022,20 @@ async fn the_hosted_calendars_are_served() {
     assert_eq!((made.status, made.header("etag").is_some()), (201, true));
     let read = ask("GET", &object, "", "").await;
     assert_eq!((read.status, read.body.as_str()), (200, EVENT));
+
+    // Agenda entier : un fichier à enregistrer, jamais interprété ni gardé
+    let file = ask("GET", &agenda, "", "").await;
+    assert_eq!(
+        (file.status, file.body.contains("UID:rdv\r\n")),
+        (200, true)
+    );
+    for (name, value) in [
+        ("content-type", "text/calendar; charset=utf-8"),
+        ("x-content-type-options", "nosniff"),
+        ("cache-control", "private, no-cache"),
+    ] {
+        assert_eq!(file.header(name), Some(value), "{name}");
+    }
 
     // La maintenance des agendas est planifiée
     let planned: i64 = value(

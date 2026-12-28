@@ -13,7 +13,7 @@ mod write;
 mod zone;
 
 pub use custom::CustomZone;
-pub(crate) use resolve::offset_differs;
 pub use resolve::{calendar_zone, ZoneMatch, ZoneOrigin, ZoneResolver};
+pub(crate) use resolve::{known_zone, offset_differs};
 pub use write::time_zone_component;
 pub use zone::Zone;

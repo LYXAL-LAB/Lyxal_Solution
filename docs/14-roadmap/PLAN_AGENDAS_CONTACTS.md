@@ -1,8 +1,7 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lots 14 et 15
-réalisés, le reste à venir ; plan détaillé du lot 16 :
-[`crates/lyxal_calendar/implementation_plan.md`](../../crates/lyxal_calendar/implementation_plan.md). Les décisions
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lots 14 à 16
+réalisés ([`crates/lyxal_calendar`](../../crates/lyxal_calendar/README.md)), le reste à venir. Les décisions
 AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
 son propre plan détaillé, validé avant son code. Ce que le lot 14 donne aux suivants est dans
 [`crates/lyxal_dav/README.md`](../../crates/lyxal_dav/README.md) (« Pour les lots 15 à 19 »).
@@ -68,7 +67,7 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **16b** | magasin Rust : dépôt, lecture chiffrée, projections, numéros, quotas | 16a, 15c | M |
 | **16c** | CalDAV : `MKCALENDAR`, `calendar-query`, `calendar-multiget`, `sync-collection`, filtres, expansion, `COPY`, `MOVE` | 16b | L |
 | **16d** | propriétés Apple et vues par personne, cas des logiciels du §4 rejoués | 16c | M |
-| **16e** | maintenance, export, sauvegarde, CalDAVTester et `caldav-server-tester`, mesures | 16d | S |
+| **16e** | maintenance, export, sauvegarde, `caldav-server-tester`, mesures ; CalDAVTester au lot 21 | 16d | S |
 | **19a** | `lyxal_contacts` : schéma, droits, fonctions, magasin Rust | 14c, 15c, 16b (motifs) | M |
 | **19b** | CardDAV : `addressbook-query`, multiget, synchronisation, conversion 3.0 / 4.0, groupes | 19a | M |
 | **19c** | complétion et recherche, annuaire de l'organisation en lecture seule, import et export | 19b | M |
@@ -415,8 +414,9 @@ Tout est dans SurrealDB ; il faut la base **et** la clé maîtresse de `lyxal_se
 moment. Procédure de restauration : hôte arrêté, base restaurée, `fn::calendar_sync_reset` et
 `fn::contacts_sync_reset` (changent `epoch`), hôte démarré ; chaque logiciel refait une
 synchronisation complète. Une modification faite après la sauvegarde et déjà partie du téléphone est
-perdue ; elle n'est jamais écrasée en silence, car les anciens ETag ne correspondent plus. À
-essayer au 16e.
+perdue ; elle n'est jamais écrasée en silence, car les anciens ETag ne correspondent plus. Essayé
+au 16e pour les agendas, sur un export relu dans une base neuve. L'export de SurrealDB se prend
+sans les accès (`--accesses false`), dont il masque les clés : la base refuserait de le relire.
 
 **Rotation de la clé « fichiers »** : une ancienne clé n'est détruite que lorsque tous les modules
 utilisateurs déclarés (`secrets_key_user`) l'ont libérée (AG14, fait) ; `lyxal_calendar` se déclare,
