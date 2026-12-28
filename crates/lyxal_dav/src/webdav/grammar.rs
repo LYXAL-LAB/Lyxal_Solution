@@ -6,6 +6,7 @@
 //! Lecture d'un corps de requête, élément par élément.
 
 use super::{
+    addressbook::CardData,
     calendar::CalendarData,
     error::{DavLimit, DavRequestError},
 };
@@ -70,8 +71,8 @@ pub struct RequestedProperty {
 pub enum PropertyDetail {
     /// `calendar-data`.
     Calendar(CalendarData),
-    /// `address-data`, tel que reçu.
-    Address(XmlValue),
+    /// `address-data`.
+    Address(CardData),
 }
 
 /// Nom de l'espace `DAV:`.
@@ -168,7 +169,8 @@ impl<'x> Body<'x> {
                 let data = CalendarData::read(&self.value(start)?)?;
                 Some(PropertyDetail::Calendar(data))
             } else if name.is(&XmlNamespace::CardDav, "address-data") {
-                Some(PropertyDetail::Address(self.value(start)?))
+                let data = CardData::read(&self.value(start)?)?;
+                Some(PropertyDetail::Address(data))
             } else {
                 self.skip()?;
                 None

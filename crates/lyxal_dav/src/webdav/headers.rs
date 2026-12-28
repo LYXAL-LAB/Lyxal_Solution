@@ -3,12 +3,14 @@
 //! En-têtes d'une requête (RFC 4918 §10, RFC 8144 ; écrit pour Lyxal).
 
 use super::{
+    addressbook::CardData,
     condition::IfHeader,
     date,
     error::{DavHeader, DavRequestError},
     etag::{self, ETag, ETagCondition, ETagOutcome},
     path::{PathError, ResourcePath},
 };
+use crate::vcard::VcardVersion;
 use jiff::Timestamp;
 
 /// `Depth`.
@@ -98,6 +100,8 @@ pub struct DavHeaders {
     pub if_unmodified_since: Option<Timestamp>,
     /// `Prefer` et `Brief`.
     pub prefer: Prefer,
+    /// `Accept`.
+    pub accept: Option<String>,
     /// `Content-Type`.
     pub content_type: Option<String>,
     /// `Content-Range` est présent : un `PUT` partiel, refusé (RFC 9110 §14.5).
@@ -119,6 +123,7 @@ impl DavHeaders {
         let mut brief = false;
         let (mut if_modified_since, mut if_unmodified_since) = (None, None);
         let mut content_type = None;
+        let mut accept: Option<String> = None;
         let mut partial = false;
         let (mut if_match, mut if_none_match) = (String::new(), String::new());
         let (mut has_match, mut has_none_match) = (false, false);
@@ -167,6 +172,13 @@ impl DavHeaders {
                 "if-unmodified-since" => {
                     if_unmodified_since = text.ok().and_then(date::parse);
                 }
+                "accept" => {
+                    let text = text.unwrap_or_default();
+                    accept = Some(match accept {
+                        Some(all) => format!("{all}, {text}"),
+                        None => text.to_string(),
+                    });
+                }
                 "content-type" => content_type = text.ok().map(str::to_string),
                 "content-range" => partial = true,
                 "prefer" => prefer.add(text.unwrap_or_default()),
@@ -192,9 +204,15 @@ impl DavHeaders {
             if_modified_since,
             if_unmodified_since,
             prefer,
+            accept,
             content_type,
             partial,
         })
+    }
+
+    /// Version des fiches que le client préfère.
+    pub(super) fn vcard(&self) -> VcardVersion {
+        CardData::accepted(self.accept.as_deref().unwrap_or_default())
     }
 
     /// Applique `If-Match` puis `If-None-Match` (RFC 9110 §13.2.2). `exists` : la ressource existe ;

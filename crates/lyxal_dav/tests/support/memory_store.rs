@@ -43,6 +43,7 @@ pub enum NodeKind {
     Principal,
     Folder,
     Calendar { id: u64 },
+    AddressBook,
     Object { content: Vec<u8> },
 }
 
@@ -107,7 +108,10 @@ impl Node {
     }
 
     fn is_collection(&self) -> bool {
-        matches!(self.kind, NodeKind::Folder | NodeKind::Calendar { .. })
+        matches!(
+            self.kind,
+            NodeKind::Folder | NodeKind::Calendar { .. } | NodeKind::AddressBook
+        )
     }
 
     fn etag(&self) -> ETag {
@@ -192,8 +196,20 @@ impl State {
                 sync_token: Some(self.sync_token(key, *id)),
                 leaf: true,
             }),
+            NodeKind::AddressBook => DavKind::Collection(Collection {
+                types: vec![XmlName::new(XmlNamespace::CardDav, "addressbook")],
+                reports: ["addressbook-multiget", "addressbook-query"]
+                    .map(|name| XmlName::new(XmlNamespace::CardDav, name))
+                    .to_vec(),
+                leaf: true,
+                ..Collection::default()
+            }),
             NodeKind::Object { content } => DavKind::Object(Object {
-                content_type: "text/calendar; charset=utf-8".to_string(),
+                content_type: match content.starts_with(b"BEGIN:VCARD") {
+                    true => "text/vcard; charset=utf-8",
+                    false => "text/calendar; charset=utf-8",
+                }
+                .to_string(),
                 length: content.len() as u64,
             }),
         };

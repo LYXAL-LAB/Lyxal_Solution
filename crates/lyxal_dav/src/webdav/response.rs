@@ -5,7 +5,7 @@
 
 //! Réponses `207`, statuts et préconditions (RFC 4918 §13, §14 et §16).
 
-use super::{grammar::dav, path::ResourcePath};
+use super::{error::DavRequestError, grammar::dav, path::ResourcePath};
 use crate::xml::{XmlName, XmlNamespace, XmlValue, XmlWriter};
 use std::fmt;
 
@@ -85,6 +85,47 @@ pub enum DavCondition {
     SupportedCollation,
     /// `CALDAV:calendar-collection-location-ok` (RFC 4791 §5.3.1.1) : pas d'agenda à cette adresse.
     CalendarLocation,
+    /// Refus propre aux carnets.
+    Card(CardCondition),
+}
+
+/// Refus propre aux carnets (`CARDDAV:`, RFC 6352 §5.2, §6.3.2.1 et §8.6).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CardCondition {
+    /// `supported-address-data` : autre chose que du vCard 3.0 ou 4.0.
+    SupportedAddressData,
+    /// `valid-address-data` : fiche illisible.
+    ValidAddressData,
+    /// `no-uid-conflict` : une autre fiche du carnet, celle-ci, a cet `UID`.
+    NoUidConflict(ResourcePath),
+    /// `max-resource-size`.
+    MaxResourceSize,
+    /// `supported-filter` : filtre que le serveur ne comprend pas.
+    SupportedFilter,
+    /// `supported-collation`.
+    SupportedCollation,
+    /// `addressbook-collection-location-ok` : pas de carnet à cette adresse.
+    Location,
+}
+
+impl From<CardCondition> for DavRequestError {
+    fn from(condition: CardCondition) -> Self {
+        Self::Condition(DavCondition::Card(condition))
+    }
+}
+
+impl CardCondition {
+    fn name(&self) -> &'static str {
+        match self {
+            Self::SupportedAddressData => "supported-address-data",
+            Self::ValidAddressData => "valid-address-data",
+            Self::NoUidConflict(_) => "no-uid-conflict",
+            Self::MaxResourceSize => "max-resource-size",
+            Self::SupportedFilter => "supported-filter",
+            Self::SupportedCollation => "supported-collation",
+            Self::Location => "addressbook-collection-location-ok",
+        }
+    }
 }
 
 impl DavCondition {
@@ -108,6 +149,7 @@ impl DavCondition {
             | Self::SupportedFilter
             | Self::SupportedCollation
             | Self::CalendarLocation => XmlNamespace::CalDav,
+            Self::Card(_) => XmlNamespace::CardDav,
             _ => XmlNamespace::Dav,
         }
     }
@@ -135,9 +177,11 @@ impl DavCondition {
             Self::SupportedFilter => "supported-filter",
             Self::SupportedCollation => "supported-collation",
             Self::CalendarLocation => "calendar-collection-location-ok",
+            Self::Card(condition) => condition.name(),
         };
         xml.start(&XmlName::new(self.namespace(), name), &[])?;
-        if let Self::NoUidConflict(holder) = self {
+        if let Self::NoUidConflict(holder) | Self::Card(CardCondition::NoUidConflict(holder)) = self
+        {
             text_element(xml, "href", &holder.to_string())?;
         }
         if let Self::NeedPrivileges(missing) = self {

@@ -21,13 +21,13 @@ pub use listing::DavListing;
 pub use store::*;
 
 use super::{
-    grammar::dav, DavCondition, DavHeaders, Depth, PropertyQuery, RequestedProperty, ResourcePath,
-    ReturnPreference,
+    calendar::Rendered, grammar::dav, CardData, DavCondition, DavHeaders, Depth, PropertyQuery,
+    RequestedProperty, ResourcePath, ReturnPreference,
 };
-use crate::{percent::Encoded, tz::Zone};
+use crate::{percent::Encoded, tz::Zone, Budget};
 use conditions::Check;
 use listing::Source;
-use std::sync::Arc;
+use std::sync::{mpsc, Arc};
 
 /// Poids d'une page demandée au magasin.
 const PAGE_BYTES: usize = 256 * 1024;
@@ -118,7 +118,7 @@ impl DavReply {
             "allow",
             match resource.kind {
                 DavKind::Principal => "OPTIONS, PROPFIND, PROPPATCH, REPORT",
-                DavKind::Collection(_) if resource.is_calendar() => {
+                DavKind::Collection(_) if resource.is_calendar() || resource.is_addressbook() => {
                     "OPTIONS, GET, HEAD, DELETE, PROPFIND, PROPPATCH, REPORT, COPY, MOVE"
                 }
                 DavKind::Collection(_) => {
@@ -192,11 +192,20 @@ impl DavEngine {
                     DavCall::Propfind(query) => self.propfind(target, headers, query),
                     DavCall::Report(report) => self.report(target, headers, report, memory).await,
                     _ => Ok(match &target.kind {
+                        DavKind::Object(object) if object.is_card() => {
+                            let mut reply = self.get(path, headers).await?;
+                            if let DavBody::Content(text) = &reply.body {
+                                reply.body = DavBody::Length(text.len() as u64);
+                            }
+                            reply
+                        }
                         DavKind::Object(object) => {
                             let length = DavBody::Length(object.length);
                             described(&target, object, length)
                         }
-                        DavKind::Collection(_) if target.is_calendar() => {
+                        DavKind::Collection(_)
+                            if target.is_calendar() || target.is_addressbook() =>
+                        {
                             exported(&target, DavBody::Empty)
                         }
                         // Sans `GET` à cette adresse ; des logiciels vérifient ainsi qu'elle existe
@@ -230,8 +239,8 @@ impl DavEngine {
             }
             Some(ContentRead::Absent) => {
                 return match self.read(path, &named()).await? {
-                    Some(calendar) if calendar.is_calendar() => {
-                        self.export(path, headers, calendar).await
+                    Some(one) if one.is_calendar() || one.is_addressbook() => {
+                        self.export(path, headers, one).await
                     }
                     Some(resource) => Ok(DavReply::not_allowed(&resource)),
                     None => Ok(DavReply::status(404)),
@@ -242,16 +251,47 @@ impl DavEngine {
         let DavKind::Object(object) = &resource.kind else {
             return Err(DavFailure::Store);
         };
+        let (object, bytes) = self.versioned(object, bytes, headers).await?;
         Ok(
             match self.check(path, Some(&resource), headers, true).await? {
-                Check::Proceed(_) => described(&resource, object, DavBody::Content(bytes)),
+                Check::Proceed(_) => described(&resource, &object, DavBody::Content(bytes)),
                 Check::NotModified => not_modified(&resource),
                 Check::Failed => DavReply::status(412),
             },
         )
     }
 
-    /// Agenda entier, en un fichier `.ics`.
+    /// Une fiche, dans la version que le client préfère ; un autre objet, tel quel.
+    async fn versioned(
+        &self,
+        object: &Object,
+        bytes: Vec<u8>,
+        headers: &DavHeaders,
+    ) -> Result<(Object, Vec<u8>), DavFailure> {
+        let mut object = object.clone();
+        if !object.is_card() {
+            return Ok((object, bytes));
+        }
+        let version = headers.vcard();
+        let text = String::from_utf8(bytes).map_err(|_| DavFailure::Store)?;
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let work = move || {
+            let data = CardData::whole(version);
+            let written = CardData::render(text, None, Some(&data), &mut Budget::default());
+            // Personne n'attend plus : la requête est abandonnée
+            let _ = sender.send(written);
+        };
+        self.store.compute(Box::new(work)).await?;
+        let written = receiver.try_recv().map_err(|_| DavFailure::Store)?;
+        let Rendered::Text(text) = written else {
+            return Err(DavFailure::Store);
+        };
+        object.length = text.len() as u64;
+        object.content_type = format!("text/vcard; charset=utf-8; version={}", version.as_str());
+        Ok((object, text.into_bytes()))
+    }
+
+    /// Agenda ou carnet entier, en un fichier.
     async fn export(
         &self,
         path: &ResourcePath,
@@ -264,8 +304,13 @@ impl DavEngine {
             Check::Failed => return Ok(DavReply::status(412)),
         }
         let (store, context) = (self.store.clone(), self.context.clone());
-        let name = calendar.display_name();
-        let file = DavListing::export(store, context, calendar.path.clone(), name.as_deref())?;
+        let path = calendar.path.clone();
+        let file = if calendar.is_addressbook() {
+            DavListing::export_cards(store, context, path, CardData::whole(headers.vcard()))
+        } else {
+            let name = calendar.display_name();
+            DavListing::export(store, context, path, name.as_deref())?
+        };
         Ok(exported(&calendar, DavBody::Listing(Box::new(file))))
     }
 
@@ -364,18 +409,22 @@ fn named() -> PropertyQuery {
     }])
 }
 
-/// `200` d'un agenda exporté, à enregistrer sous son nom.
+/// `200` d'un agenda ou d'un carnet exporté, à enregistrer sous son nom.
 fn exported(calendar: &DavResource, body: DavBody) -> DavReply {
-    let name = calendar.display_name().unwrap_or("calendar".into());
+    let (kind, file, end) = match calendar.is_addressbook() {
+        true => ("text/vcard; charset=utf-8", "contacts", "vcf"),
+        false => ("text/calendar; charset=utf-8", "calendar", "ics"),
+    };
+    let name = calendar.display_name().unwrap_or(file.into());
     DavReply {
         body,
         ..DavReply::status(200)
     }
-    .with("content-type", "text/calendar; charset=utf-8")
+    .with("content-type", kind)
     .with(
         "content-disposition",
         format_args!(
-            "attachment; filename=\"calendar.ics\"; filename*=UTF-8''{}.ics",
+            "attachment; filename=\"{file}.{end}\"; filename*=UTF-8''{}.{end}",
             Encoded(&name)
         ),
     )

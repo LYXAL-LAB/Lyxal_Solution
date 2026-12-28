@@ -6,6 +6,7 @@
 //! Corps de `PROPFIND`, `PROPPATCH`, `MKCOL` et `MKCALENDAR`.
 
 use super::{
+    addressbook::CardData,
     calendar::CalendarData,
     error::DavRequestError,
     grammar::{Body, DavLimits, PropertyDetail, RequestedProperty},
@@ -34,6 +35,17 @@ impl PropertyQuery {
         };
         named.iter().find_map(|requested| match &requested.detail {
             Some(PropertyDetail::Calendar(data)) => Some(data),
+            _ => None,
+        })
+    }
+
+    /// Partie demandée du texte d'une fiche ; `None` s'il n'est pas demandé.
+    pub(super) fn card_data(&self) -> Option<&CardData> {
+        let (Self::All(named) | Self::Named(named)) = self else {
+            return None;
+        };
+        named.iter().find_map(|requested| match &requested.detail {
+            Some(PropertyDetail::Address(data)) => Some(data),
             _ => None,
         })
     }
