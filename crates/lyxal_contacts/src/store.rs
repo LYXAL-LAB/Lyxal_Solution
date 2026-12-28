@@ -81,6 +81,11 @@ impl ContactsStore {
         self.call_fn("contacts_card_list", params).await
     }
 
+    /// `fn::contacts_complete`.
+    pub async fn complete(&self, params: CompleteParams) -> Call<Vec<Suggestion>> {
+        self.call_fn("contacts_complete", params).await
+    }
+
     /// `fn::contacts_changes`.
     pub async fn changes(&self, params: ChangesParams) -> Call<BookChanges> {
         self.call_fn("contacts_changes", params).await

@@ -20,6 +20,8 @@ pub struct ContactsLimits {
     pub tombstone_retention_days: i64,
     /// Jours de conservation des carnets d'une personne partie.
     pub departed_retention_days: i64,
+    /// La complétion propose les personnes de l'organisation.
+    pub directory: bool,
 }
 
 /// Résultat des fonctions de réglage.
@@ -53,6 +55,8 @@ pub struct SettingsSetParams {
     pub tombstone_retention_days: Option<i64>,
     /// Installation seulement.
     pub departed_retention_days: Option<i64>,
+    /// Organisation seulement : ouvre son annuaire à la complétion.
+    pub directory: Option<bool>,
     /// Limites remises par défaut.
     pub clear: Vec<String>,
 }

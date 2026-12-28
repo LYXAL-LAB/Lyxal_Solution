@@ -57,6 +57,11 @@ DEFINE FIELD OVERWRITE departed_retention_days ON TABLE contacts_settings
     ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 400)
     COMMENT "Installation seulement : conservation des carnets d'une personne partie, en jours (1 à 400)";
 
+DEFINE FIELD OVERWRITE directory ON TABLE contacts_settings
+    TYPE option<bool>
+    ASSERT $value IS NONE OR $this.tenant IS NOT NONE
+    COMMENT "Organisation seulement : la complétion propose les personnes de l'organisation (nom et adresse électronique) ; non sans réglage";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE contacts_settings
     TYPE datetime
     DEFAULT time::now()

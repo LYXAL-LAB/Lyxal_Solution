@@ -15,7 +15,8 @@ pub use book::{
 };
 pub use card::{
     BookChange, BookChanges, Card, CardDeleteParams, CardDeleted, CardGetParams, CardListParams,
-    CardMoveParams, CardPage, CardWritten, ChangesParams, PersonRef,
+    CardMoveParams, CardPage, CardWritten, ChangesParams, CompleteParams, PersonRef,
+    SuggestedMember, Suggestion,
 };
 pub(crate) use card::{CardPutParams, FoundCard, FoundCards};
 pub use settings::{

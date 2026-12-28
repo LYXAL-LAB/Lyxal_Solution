@@ -2,6 +2,8 @@
 
 //! Essais sur une base embarquée, avec la vraie chaîne de chiffrement.
 
+mod completion;
 mod dav;
 mod maintenance;
+mod measures;
 mod support;

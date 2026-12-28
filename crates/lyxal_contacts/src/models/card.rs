@@ -218,3 +218,44 @@ pub struct CardMoveParams {
     /// États attendus.
     pub expected: Vec<ExpectedEntry>,
 }
+
+/// Paramètres de `fn::contacts_complete`.
+#[derive(Clone, SurrealValue)]
+pub struct CompleteParams {
+    /// Débuts de mots, 2 à 100 caractères.
+    pub search: String,
+    /// Propositions au plus : 1 à 50, 10 par défaut.
+    pub limit: Option<i64>,
+    /// Au nom de cette personne (session système), annuaire de l'organisation compris.
+    pub person: Option<PersonRef>,
+}
+
+/// Membre d'un groupe proposé.
+#[derive(Clone, SurrealValue)]
+pub struct SuggestedMember {
+    /// Nom affiché.
+    pub display_name: String,
+    /// Première adresse électronique.
+    pub email: String,
+}
+
+/// Destinataire proposé.
+#[derive(Clone, SurrealValue)]
+pub struct Suggestion {
+    /// `contact`, ou `directory` : personne de l'organisation.
+    pub source: String,
+    /// `individual` ou `group`.
+    pub kind: String,
+    /// Nom affiché.
+    pub display_name: String,
+    /// Organisation d'un contact.
+    pub organization: Option<String>,
+    /// Adresses électroniques.
+    pub emails: Vec<String>,
+    /// Contact.
+    pub card: Option<ContactsRecordId>,
+    /// Groupe : ses membres qui ont une adresse, 500 au plus.
+    pub members: Option<Vec<SuggestedMember>>,
+    /// Groupe : il a d'autres membres.
+    pub more: Option<bool>,
+}

@@ -36,9 +36,10 @@ DEFINE FUNCTION OVERWRITE fn::contacts_settings_effective($params: object) -> ob
         max_books: $limit("max_books", 50),
         quota_bytes: $limit("quota_bytes", 1073741824),
         tombstone_retention_days: $base.tombstone_retention_days ?? 90,
-        departed_retention_days: $base.departed_retention_days ?? 30
+        departed_retention_days: $base.departed_retention_days ?? 30,
+        directory: $own.directory ?? false
     };
-} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par contact, 20 000 contacts par carnet, 50 carnets et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des carnets d'une personne partie (30 jours), de l'installation seulement";
+} COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par contact, 20 000 contacts par carnet, 50 carnets et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des carnets d'une personne partie (30 jours), de l'installation seulement ; annuaire de l'organisation (directory), fermé sans réglage";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_person($params: object) -> option<object> {
     -- Lectures par la session de l'hôte : le droit a été contrôlé avant, au nom de la personne

@@ -79,6 +79,11 @@ DEFINE FIELD OVERWRITE members ON TABLE contacts_card
     ASSERT array::len($value) <= 5000 AND ($this.kind = "group" OR array::is_empty($value))
     COMMENT "Groupe : UID des membres, tels qu'écrits ; un membre peut arriver après son groupe, ou jamais";
 
+DEFINE FIELD OVERWRITE search ON TABLE contacts_card
+    TYPE option<string>
+    VALUE IF $this.kind = "group" OR array::len($this.emails) > 0 { array::join(array::concat([string::slice(<string> record::id($this.book), 0, 12), $this.display_name, $this.organization ?? ""], $this.emails), " ") } ELSE { NONE }
+    COMMENT "Texte de la complétion (groupe, ou personne qui a une adresse) : 12 premiers signes de la clé du carnet, nom, organisation, adresses ; la clé du carnet restreint la recherche dans l'index même, sans quoi les fiches de toutes les organisations seraient lues";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE contacts_card
     TYPE datetime
     DEFAULT time::now()
@@ -93,3 +98,7 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE contacts_card
 DEFINE INDEX OVERWRITE contacts_card_name ON TABLE contacts_card FIELDS book, name UNIQUE;
 DEFINE INDEX OVERWRITE contacts_card_uid ON TABLE contacts_card FIELDS book, uid UNIQUE;
 DEFINE INDEX OVERWRITE contacts_card_seq ON TABLE contacts_card FIELDS book, seq;
+
+-- Débuts de mots de 2 à 12 lettres, sans accent ni casse : « elo » trouve « Élodie »
+DEFINE ANALYZER OVERWRITE contacts_words TOKENIZERS blank, punct FILTERS lowercase, ascii, edgengram(2, 12);
+DEFINE INDEX OVERWRITE contacts_card_search ON TABLE contacts_card FIELDS search FULLTEXT ANALYZER contacts_words;
