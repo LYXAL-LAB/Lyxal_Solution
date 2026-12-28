@@ -1,8 +1,8 @@
 # `lyxal_calendar` — agendas et CalDAV
 
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
-création CalDAV (16c), servis par `lyxal-groupware`, qui annonce `calendar-access`.** Aucun logiciel
-d'agenda réel n'a encore été essayé ; suite : [`implementation_plan.md`](implementation_plan.md).
+création CalDAV (16c), requêtes des logiciels rejouées (16d), servis par `lyxal-groupware`, qui annonce
+`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; suite : [`implementation_plan.md`](implementation_plan.md).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt.
@@ -111,7 +111,8 @@ objets 0,42 s, un mois récent 40 ms.
   propriétés inconnues d'un agenda sont gardées et rendues telles quelles. L'attribut
   `symbolic-color` de la couleur n'est pas gardé. Rien ne s'écrit sur le dossier des agendas (`403`).
 * **Abonnement** à un agenda publié (`calendarserver:subscribed`) : création refusée, `403` et
-  `valid-resourcetype`. Le logiciel le garde alors sur l'appareil ; l'accepter créerait un agenda vide.
+  `valid-resourcetype`. L'accepter créerait un agenda vide ; ce que macOS fait du refus reste à voir
+  sur un Mac réel.
 * **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
   boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
