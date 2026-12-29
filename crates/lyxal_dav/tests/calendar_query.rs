@@ -287,14 +287,6 @@ fn too_many_occurrences_are_said_on_the_object() {
 }
 
 #[test]
-fn a_free_busy_search_is_refused_by_its_name() {
-    let body = "<C:free-busy-query xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><C:time-range start=\"20270101T000000Z\"/></C:free-busy-query>";
-    let reply = send(&rfc(None), "REPORT", CAL, &[("Depth", "1")], body);
-    assert_eq!(reply.status, 403);
-    assert!(reply.body.contains("supported-report"));
-}
-
-#[test]
 fn a_calendar_is_made_with_its_properties() {
     let store = rfc(None);
     let target = "/dav/alpha/calendars/jean/neuf/";
@@ -417,4 +409,92 @@ fn objects_that_grow_meanwhile_are_read_by_pages() {
     let reply = query(&store, "<C:calendar-data/>", "");
     let texts = reply.body.matches("X-A:aaa").count();
     assert_eq!((reply.status, texts), (207, names.len()));
+}
+
+fn busy(store: &Arc<MemoryStore>, range: &str) -> Reply {
+    let body = format!("<C:free-busy-query xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><C:time-range {range}/></C:free-busy-query>");
+    send(store, "REPORT", CAL, &[("Depth", "1")], &body)
+}
+
+/// Périodes rendues.
+fn periods(reply: &Reply) -> Vec<&str> {
+    assert_eq!(reply.status, 200, "{}", reply.body);
+    let lines = reply.body.split("\r\n");
+    lines
+        .filter_map(|line| line.strip_prefix("FREEBUSY;FBTYPE="))
+        .collect()
+}
+
+/// Agendas de l'annexe B, période de l'exemple du §7.10.
+#[test]
+fn free_busy_names_no_event() {
+    for page in [None, Some(1)] {
+        let reply = busy(
+            &rfc(page),
+            "start=\"20060104T140000Z\" end=\"20060105T220000Z\"",
+        );
+        let found = periods(&reply);
+        assert_eq!(
+            found,
+            [
+                "BUSY-TENTATIVE:20060104T150000Z/20060104T160000Z",
+                "BUSY:20060104T190000Z/20060104T200000Z",
+                "BUSY:20060105T170000Z/20060105T180000Z",
+            ]
+        );
+        assert!(!reply.body.contains("Event #"));
+        assert!(reply.body.contains("DTSTART:20060104T140000Z\r\n"));
+        let kind = reply.header("content-type").unwrap();
+        assert!(kind.starts_with("text/calendar"));
+    }
+}
+
+#[test]
+fn free_busy_joins_and_cuts() {
+    let event = |uid: &str, rest: &str| {
+        let text = format!("BEGIN:VEVENT\nUID:{uid}\nDTSTAMP:20270101T000000Z\n{rest}END:VEVENT\n");
+        object(&text)
+    };
+    let store = store(
+        None,
+        &[
+            ("a", event("a", "DTSTART:20270110T070000Z\nDTEND:20270110T090000Z\n")),
+            ("b", event("b", "DTSTART:20270110T090000Z\nDTEND:20270110T100000Z\n")),
+            ("c", event("c", "DTSTART:20270110T093000Z\nDTEND:20270110T094500Z\n")),
+            ("libre", event("d", "DTSTART:20270110T120000Z\nDTEND:20270110T130000Z\nTRANSP:TRANSPARENT\n")),
+            ("annule", event("e", "DTSTART:20270110T140000Z\nDTEND:20270110T150000Z\nSTATUS:CANCELLED\n")),
+            ("instant", event("f", "DTSTART:20270110T160000Z\n")),
+            ("tache", object("BEGIN:VTODO\nUID:g\nDTSTAMP:20270101T000000Z\nDTSTART:20270110T170000Z\nDUE:20270110T180000Z\nEND:VTODO\n")),
+        ],
+    );
+    let day = "start=\"20270110T080000Z\" end=\"20270111T000000Z\"";
+    let found = busy(&store, day);
+    assert_eq!(
+        periods(&found),
+        ["BUSY:20270110T080000Z/20270110T100000Z"],
+        "coupé au début de la période, deux rendez-vous qui se suivent réunis"
+    );
+    let free = "start=\"20270201T000000Z\" end=\"20270202T000000Z\"";
+    assert!(periods(&busy(&store, free)).is_empty());
+    // Un an au plus, bornes exigées et dans l'ordre
+    for refused in [
+        "start=\"20270101T000000Z\" end=\"20280301T000000Z\"",
+        "start=\"20270101T000000Z\"",
+        "start=\"20270102T000000Z\" end=\"20270101T000000Z\"",
+    ] {
+        assert_eq!(busy(&store, refused).status, 403, "{refused}");
+    }
+}
+
+/// Une série trop longue à calculer est refusée, jamais donnée pour libre.
+#[test]
+fn free_busy_is_whole_or_refused() {
+    let text = object("BEGIN:VEVENT\nUID:a\nDTSTAMP:20270101T000000Z\nDTSTART:20270101T000000Z\nDURATION:PT1M\nRRULE:FREQ=MINUTELY;INTERVAL=2\nEND:VEVENT\n");
+    let store = store(None, &[("a", text)]);
+    let long = busy(
+        &store,
+        "start=\"20270101T000000Z\" end=\"20270601T000000Z\"",
+    );
+    assert_eq!(long.status, 403);
+    assert!(long.body.contains("number-of-matches-within-limits"));
 }

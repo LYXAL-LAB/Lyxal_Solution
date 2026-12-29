@@ -127,6 +127,19 @@ async fn a_reader_sees_private_events_as_busy_only() {
     hides(&busy);
     assert!(!search(&marie, &agenda, "médical").await.contains(".ics"));
 
+    // Occupé ou libre : les heures d'un événement privé, rien d'autre
+    let range = "<C:free-busy-query xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><C:time-range start=\"20270110T000000Z\" end=\"20270111T000000Z\"/></C:free-busy-query>";
+    let xml = [("content-type", "application/xml")];
+    let busy = marie.send("REPORT", &agenda, &xml, range).await;
+    assert_eq!(busy.status, 200, "{}", busy.body);
+    assert!(
+        busy.body.contains("FBTYPE=BUSY:20270110T09"),
+        "{}",
+        busy.body
+    );
+    assert!(!busy.body.contains("Chantier") && !busy.body.contains("Occupé"));
+    hides(&busy.body);
+
     // Le propriétaire garde tout, sous un autre `ETag`
     let own = jean.send("GET", "agenda/prive.ics", &[], "").await;
     assert_eq!(own.body, private("prive"));

@@ -88,3 +88,18 @@ objet, aucun contact n'est masqué ; la session d'un lecteur ouvre donc les fich
    qu'il cache.
 5. Export d'un agenda partagé : textes masqués.
 6. Personne partie, rôle supprimé, agenda transféré : partages retirés ou gardés, essayé cas par cas.
+
+## 17c : occupé ou libre
+
+Validé par le CTO le 2026-12-29 (délégation). Rapport `free-busy-query` (RFC 4791 §7.10) écrit dans
+`lyxal_dav` (`webdav/calendar/busy.rs`, `webdav/engine/busy.rs`), offert par les agendas. Aucune fonction,
+table ni erreur nouvelle : les objets de la période viennent de `fn::calendar_object_list` et
+`fn::calendar_object_get_many`, une page à la fois, et seules les périodes sont gardées.
+
+* **Règles** : `TRANSPARENT` et `CANCELLED` n'occupent pas, `TENTATIVE` est à part, une exception de série
+  parle pour elle-même, une période coupée aux bornes, celles qui se touchent réunies.
+* **Un an au plus** ; un calcul incomplet est refusé, jamais rendu en partie.
+* **Repoussé au 18b** : disponibilités d'un collègue par la boîte de départ et `VAVAILABILITY`, dont les
+  adresses (boîtes d'arrivée et de départ) naissent là.
+* **Possibilités SurrealDB** : index des fins déjà en place ; vue calculée des périodes écartée, les
+  occurrences d'une série se calculent en Rust sur un texte chiffré.

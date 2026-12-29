@@ -189,7 +189,7 @@ impl State {
             }),
             NodeKind::Calendar { id } => DavKind::Collection(Collection {
                 types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
-                reports: ["calendar-multiget", "calendar-query"]
+                reports: ["calendar-multiget", "calendar-query", "free-busy-query"]
                     .map(|name| XmlName::new(XmlNamespace::CalDav, name))
                     .to_vec(),
                 zone: None,

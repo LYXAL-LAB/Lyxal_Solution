@@ -38,6 +38,7 @@ impl DavEngine {
         let supported = match &report {
             Report::SyncCollection(_) => target.supports(&XmlNamespace::Dav, "sync-collection"),
             Report::CalendarQuery(_) => target.supports(&XmlNamespace::CalDav, "calendar-query"),
+            Report::FreeBusy(..) => target.supports(&XmlNamespace::CalDav, "free-busy-query"),
             Report::CalendarMultiget(_) => {
                 target.supports(&XmlNamespace::CalDav, "calendar-multiget")
             }
@@ -79,6 +80,8 @@ impl DavEngine {
                 };
                 self.zoned_listing(headers, search.properties, None, source, zone)
             }
+            // Même remarque sur `Depth`.
+            Report::FreeBusy(start, end) => self.free_busy(target, (start, end), memory).await,
             Report::AddressbookQuery(search) => {
                 let source = Source::members(target.path);
                 let mut reply = self.listing(headers, search.properties, None, source)?;

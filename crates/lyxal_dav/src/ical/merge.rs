@@ -20,7 +20,8 @@ use std::{
     hash::{BuildHasher, RandomState},
 };
 
-const PRODID: &str = "-//Lyxal//Lyxal OS//FR";
+/// Auteur des textes écrits par le serveur.
+pub(crate) const PRODID: &str = "-//Lyxal//Lyxal OS//FR";
 /// Mémoire d'un nom de fuseau, en plus de son texte.
 const NAME: usize = 128;
 

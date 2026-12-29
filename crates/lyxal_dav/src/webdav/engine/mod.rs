@@ -5,9 +5,10 @@
 //! Le moteur connaît la norme, le magasin connaît les données et les droits. Chaque refus vaut pour
 //! une ressource absente comme pour une ressource invisible.
 //!
-//! Aucune tâche, aucune horloge : l'hôte appelle [`DavEngine::answer`], puis
+//! Aucune tâche ; l'horloge ne sert qu'à dater une réponse `VFREEBUSY`. L'hôte appelle [`DavEngine::answer`], puis
 //! [`DavListing::next`] au rythme du client.
 
+mod busy;
 mod call;
 mod conditions;
 mod listing;

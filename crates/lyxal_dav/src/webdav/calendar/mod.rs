@@ -6,9 +6,12 @@
 //! Tout est synchrone et prend sur le [`crate::Budget`] de la requête. Épuisé, une recherche garde
 //! l'objet et une expansion est refusée : rien ne manque en silence.
 
+mod busy;
 mod data;
 mod filter;
 mod query;
 
+pub(super) use busy::{BusyError, BusyTimes};
 pub(super) use data::Rendered;
+pub(super) use query::closed_period;
 pub use query::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};

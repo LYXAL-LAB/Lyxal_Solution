@@ -427,6 +427,17 @@ impl CalendarData {
     }
 }
 
+/// Période fermée d'une `free-busy-query`, d'un an au plus.
+pub(in crate::webdav) fn closed_period(value: &XmlValue) -> Result<(Timestamp, Timestamp)> {
+    match closed(value)? {
+        Window {
+            start: Some(start),
+            end,
+        } if end.duration_since(start) <= MAX_EXPANSION => Ok((start, end)),
+        _ => Err(DavCondition::MatchesWithinLimits.into()),
+    }
+}
+
 /// Période fermée des deux côtés.
 fn closed(value: &XmlValue) -> Result<Window> {
     match time_range(value)? {
