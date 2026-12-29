@@ -50,8 +50,15 @@ DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> ob
     };
 } COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par objet, 20 000 objets par agenda, 100 agendas et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des agendas d'une personne partie (30 jours), de l'installation seulement";
 
+DEFINE FUNCTION OVERWRITE fn::calendar_person_check($v: any) -> object {
+    RETURN fn::validation_fields_execute($v, {
+        identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true },
+        tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
+    }, "reject");
+} COMMENT "Interne : contrôle du paramètre person des fonctions appelées par la session de l'hôte ({ identity, tenant })";
+
 DEFINE FUNCTION OVERWRITE fn::calendar_person($params: object) -> option<object> {
-    -- Lectures par la session de l'hôte : le droit a été contrôlé avant, au nom de la personne
+    -- Session de l'hôte : le droit d'avoir des agendas a été contrôlé avant, au nom de la personne
     IF $params.person IS NOT NONE { RETURN IF fn::auth_session_valid({}).system { $params.person } ELSE { NONE }; };
     LET $context = fn::auth_context({});
     IF !$context.ok OR $context.data.identity IS NONE OR $context.data.organization IS NONE { RETURN NONE; };

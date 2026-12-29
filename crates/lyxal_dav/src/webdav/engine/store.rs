@@ -88,6 +88,12 @@ pub trait DavStore: Send + Sync {
     /// Exécute `work`, un calcul de quelques millisecondes ou plus, hors de la boucle asynchrone.
     async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure>;
 
+    /// Propriétés que ce service ajoute à la personne connectée, parmi celles que `query` demande.
+    async fn principal(&self, query: &PropertyQuery) -> Result<Vec<DavProperty>, DavFailure> {
+        let _ = query;
+        Ok(Vec::new())
+    }
+
     /// Membres directs que la personne voit, triés par leur dernier segment, après `after`.
     async fn members(
         &self,
@@ -280,6 +286,8 @@ pub enum Privilege {
     Bind,
     /// `unbind` : retirer un membre.
     Unbind,
+    /// Droit d'une boîte d'invitations (RFC 6638 §6), sous l'espace de CalDAV.
+    Schedule(&'static str),
 }
 
 /// Propriété du magasin.

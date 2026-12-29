@@ -60,7 +60,7 @@ pub struct SettingsSetParams {
 /// Paramètres de `fn::calendar_purge`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct PurgeParams {
-    /// `deleting`, `tombstones` ou `departed`.
+    /// `deleting`, `tombstones`, `messages` ou `departed`.
     pub step: String,
     /// Dernier agenda vu.
     pub after: Option<String>,

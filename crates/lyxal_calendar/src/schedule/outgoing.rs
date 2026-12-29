@@ -1,0 +1,216 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Messages que demande l'écriture d'un objet.
+
+use super::{addresses, parsed};
+use crate::{models::*, CalendarError, CalendarStore};
+use jiff::Timestamp;
+use lyxal_dav::{
+    ical::{Calendar, Property},
+    itip::{with_statuses, Changes, ItipError, Method, Scheduling},
+    tz::Zone,
+    webdav::DavCondition,
+    Address, Limits,
+};
+use lyxal_secrets::SealedTexts;
+use lyxal_surreal::ToSql;
+use std::collections::{BTreeMap, BTreeSet};
+use uuid::Uuid;
+
+/// Adresses cherchées par appel, et messages rangés avec une écriture.
+const MAX_MESSAGES: usize = 200;
+/// Remis à l'agenda du destinataire (RFC 5546 §3.6).
+const DELIVERED: &str = "1.2";
+/// Personne d'ici n'a cette adresse.
+const UNREACHABLE: &str = "5.2";
+
+/// Compose et chiffre les messages, par la session de l'hôte.
+pub(crate) struct Invitations {
+    pub(crate) host: CalendarStore,
+    pub(crate) texts: SealedTexts,
+    pub(crate) organization: CalendarRecordId,
+    pub(crate) person: PersonRef,
+}
+
+/// Suites d'une écriture.
+#[derive(Default)]
+pub(crate) struct Planned {
+    /// Une réunion a été comparée : la suite ne vaut que pour la version lue.
+    pub(crate) judged: bool,
+    /// L'objet est une réunion du propriétaire de l'agenda.
+    pub(crate) scheduling: bool,
+    /// Texte à ranger à la place de celui reçu.
+    pub(crate) text: Option<String>,
+    pub(crate) messages: Vec<OutgoingMessage>,
+}
+
+type Compared = (Option<Calendar>, Result<(bool, Changes), ItipError>);
+
+impl Invitations {
+    /// Compare `old` à `new` pour le propriétaire de `calendar`. Refus : l'objet ne peut pas être
+    /// écrit ainsi.
+    pub(crate) async fn plan(
+        &self,
+        calendar: &str,
+        old: Option<Vec<u8>>,
+        new: Option<Calendar>,
+    ) -> Result<Result<Planned, DavCondition>, CalendarError> {
+        let old = old.as_deref().and_then(parsed);
+        if ![&old, &new].into_iter().flatten().any(organized) {
+            return Ok(Ok(Planned::default()));
+        }
+        let params = ScheduleContextParams {
+            person: self.person.clone(),
+            calendar: Some(calendar.to_string()),
+        };
+        let context = self.host.schedule_context(params).await?;
+        let zone = context.timezone.as_deref().and_then(Zone::iana);
+        let owner = addresses(&context.addresses);
+        // Une longue série se compare en quelques millisecondes
+        let work = move || compare(&owner, &zone.unwrap_or(Zone::Utc), old, new);
+        let Ok((new, compared)) = tokio::task::spawn_blocking(work).await else {
+            return Err(CalendarError::Interrupted);
+        };
+        let (scheduling, changes) = match compared {
+            Ok(done) => done,
+            Err(error) => return Ok(Err(refusal(error))),
+        };
+        let recipients = changes.messages.iter().flat_map(|one| &one.recipients);
+        let colleagues = self.colleagues(recipients.collect()).await?;
+        let mut messages = Vec::new();
+        for message in &changes.messages {
+            let reached = message.recipients.iter();
+            let reached: BTreeSet<_> = reached.filter_map(|one| colleagues.get(one)).collect();
+            for recipient in reached {
+                if messages.len() == MAX_MESSAGES {
+                    return Ok(Err(DavCondition::MaxAttendees));
+                }
+                // Une lettre d'abord : l'identifiant s'écrit sans guillemets
+                let key = format!("m{}", Uuid::now_v7().simple());
+                let id = CalendarRecordId::new("calendar_message", key);
+                let text = message.text.as_bytes();
+                let sealed = self.texts.seal(&self.organization, &id, text).await?;
+                messages.push(OutgoingMessage {
+                    message: id.to_sql(),
+                    recipient: recipient.clone(),
+                    method: message.method.as_str().to_string(),
+                    sender: message.sender.as_str().to_string(),
+                    size: i64::try_from(text.len()).unwrap_or(i64::MAX),
+                    content: sealed.content.into(),
+                    sealed_key: sealed.sealed_key,
+                });
+            }
+        }
+        let text = match new {
+            Some(new) => match noted(&new, &changes, &colleagues) {
+                Ok(text) => text,
+                Err(error) => return Ok(Err(refusal(error))),
+            },
+            None => None,
+        };
+        Ok(Ok(Planned {
+            judged: true,
+            scheduling,
+            text,
+            messages,
+        }))
+    }
+
+    /// Collègue à qui est chaque adresse ; les autres sont absentes.
+    async fn colleagues(
+        &self,
+        wanted: BTreeSet<&Address>,
+    ) -> Result<BTreeMap<Address, String>, CalendarError> {
+        let wanted: Vec<_> = wanted.into_iter().collect();
+        let mut found = BTreeMap::new();
+        for some in wanted.chunks(MAX_MESSAGES) {
+            let params = SchedulePeopleParams {
+                tenant: self.person.tenant.clone(),
+                addresses: some.iter().map(|one| one.as_str().to_string()).collect(),
+            };
+            for one in self.host.schedule_people(params).await? {
+                if let Some(address) = Address::new(&one.address) {
+                    found.insert(address, one.identity.to_sql());
+                }
+            }
+        }
+        Ok(found)
+    }
+}
+
+fn organized(calendar: &Calendar) -> bool {
+    let mut components = calendar.top_level();
+    components.any(|(_, component)| component.entry(&Property::Organizer).is_some())
+}
+
+fn compare(
+    owner: &[Address],
+    zone: &Zone,
+    old: Option<Calendar>,
+    new: Option<Calendar>,
+) -> Compared {
+    let scheduling = Scheduling {
+        owner,
+        zone,
+        now: Timestamp::now(),
+        limits: &Limits::default(),
+    };
+    let concerns =
+        |one: &Option<Calendar>| one.as_ref().is_some_and(|one| scheduling.concerns(one));
+    let meeting = concerns(&new);
+    // La réunion d'un autre, gardée telle quelle : rien à en dire
+    if !meeting && !concerns(&old) {
+        return (new, Ok((false, Changes::default())));
+    }
+    let changes = scheduling.changes(old.as_ref(), new.as_ref());
+    let changes = match changes {
+        // La base refuse de changer l'`UID` d'un objet, et sait dire pourquoi
+        Err(ItipError::UidMismatch) if old.is_some() && new.is_some() => Ok(Changes::default()),
+        other => other,
+    };
+    (new, changes.map(|changes| (meeting, changes)))
+}
+
+/// Texte à ranger : celui du moteur, et ce que sont devenus les messages.
+fn noted(
+    new: &Calendar,
+    changes: &Changes,
+    colleagues: &BTreeMap<Address, String>,
+) -> Result<Option<String>, ItipError> {
+    let Some(first) = changes.messages.first() else {
+        return Ok(changes.text.clone());
+    };
+    let messages = changes.messages.iter();
+    let recipients: BTreeSet<_> = messages.flat_map(|one| &one.recipients).collect();
+    let status = |one: &Address| {
+        let status = match colleagues.contains_key(one) {
+            true => DELIVERED,
+            false => UNREACHABLE,
+        };
+        recipients.contains(one).then_some(status)
+    };
+    let edited = changes.text.as_ref().map(|text| parsed(text.as_bytes()));
+    let new = match &edited {
+        Some(edited) => edited.as_ref().ok_or(ItipError::Unsupported)?,
+        None => new,
+    };
+    let method = match first.method {
+        Method::Reply => Method::Reply,
+        Method::Request | Method::Cancel => Method::Request,
+    };
+    Ok(Some(with_statuses(
+        new,
+        method,
+        status,
+        &Limits::default(),
+    )?))
+}
+
+fn refusal(error: ItipError) -> DavCondition {
+    match error {
+        ItipError::TooManyAttendees => DavCondition::MaxAttendees,
+        ItipError::MessagesTooLarge => DavCondition::MaxResourceSize,
+        ItipError::OrganizerMismatch => DavCondition::SameOrganizer,
+        _ => DavCondition::ValidCalendarObject,
+    }
+}

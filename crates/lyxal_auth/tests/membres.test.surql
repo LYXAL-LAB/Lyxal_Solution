@@ -215,3 +215,35 @@ RETURN fn::auth_organization_member_check({ organization: "auth_organization:gam
 -- test: annuaire refusé sans lecture des membres de cette organisation
 -- en tant que: lecteur
 fn::auth_organization_directory({ organization: "auth_organization:annuaire", search: "elo" }).error.code == "AUTH_PERMISSION_DENIED";
+
+-- test: adresses vérifiées d'un membre, et membres de ces adresses ; suspendu, étranger ou non vérifié : personne
+{
+    DELETE auth_address WHERE identity IN [auth_identity:an_a, auth_identity:an_b, auth_identity:an_c];
+    FOR $one IN [["an_a", "an_a@lyxal.test", true], ["an_a", "alice@perso.test", true], ["an_a", "attente@perso.test", false], ["an_b", "an_b@lyxal.test", true], ["an_c", "an_c@lyxal.test", true]] {
+        CREATE auth_address CONTENT { identity: type::record("auth_identity", $one[0]), channel: "email", value: $one[1], usage: "verification", verified_at: IF $one[2] { time::now() } ELSE { NONE } };
+    };
+    LET $own = |$name: string| fn::auth_member_addresses({ organization: "auth_organization:annuaire", identity: string::concat("auth_identity:", $name) }).data;
+    -- Permission : absente, donnée par un rôle, puis par un rôle inclus
+    LET $member = (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:an_a LIMIT 1);
+    LET $can = || fn::auth_members_permitted({ organization: "auth_organization:annuaire", permission: "auth.member.read", identities: ["auth_identity:an_a", "auth_identity:an_b"] }).data;
+    LET $none = $can();
+    CREATE auth_role:an_lit CONTENT { tenant: auth_organization:annuaire, scope: "organization", key: "an-lit", name: "Lit" };
+    CREATE auth_role:an_tout CONTENT { tenant: auth_organization:annuaire, scope: "organization", key: "an-tout", name: "Tout" };
+    RELATE auth_role:an_lit->auth_role_grants->auth_permission:⟨auth.member.read⟩;
+    RELATE $member->auth_has_role->auth_role:an_lit;
+    LET $direct = $can();
+    DELETE auth_has_role WHERE in = $member;
+    RELATE auth_role:an_tout->auth_role_includes->auth_role:an_lit;
+    RELATE $member->auth_has_role->auth_role:an_tout;
+    LET $able = [$none, $direct, $can()];
+    RETURN $own("an_a") == ["alice@perso.test", "an_a@lyxal.test"] AND $own("an_b") == [] AND $own("an_c") == []
+        AND fn::auth_address_members({ organization: "auth_organization:annuaire", addresses: ["Alice@Perso.test", "attente@perso.test", "an_b@lyxal.test", "an_c@lyxal.test", "inconnu"] }).data == [{ address: "Alice@Perso.test", identity: auth_identity:an_a }]
+        AND $able == [[], [auth_identity:an_a], [auth_identity:an_a]]
+        AND fn::auth_address_members({ organization: "auth_organization:annuaire", addresses: [] }).error.code == "AUTH_INVALID_PARAMETERS";
+};
+
+-- test: adresses des membres refusées sans lecture des membres de cette organisation
+-- en tant que: lecteur
+fn::auth_address_members({ organization: "auth_organization:annuaire", addresses: ["an_a@lyxal.test"] }).error.code == "AUTH_PERMISSION_DENIED"
+    AND fn::auth_members_permitted({ organization: "auth_organization:annuaire", permission: "auth.member.read", identities: [] }).error.code == "AUTH_PERMISSION_DENIED"
+    AND fn::auth_member_addresses({ organization: "auth_organization:annuaire", identity: "auth_identity:an_a" }).error.code == "AUTH_PERMISSION_DENIED";

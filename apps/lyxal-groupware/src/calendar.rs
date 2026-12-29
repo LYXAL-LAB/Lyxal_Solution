@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Agendas (`lyxal_calendar`) : service DAV et tâche `calendar.maintenance`.
+//! Agendas (`lyxal_calendar`) : service DAV, invitations et tâche `calendar.maintenance`.
 
 use crate::dav::DavService;
 use async_trait::async_trait;
-use lyxal_calendar::{CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore};
+use lyxal_calendar::{
+    CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore, ScheduleSignal,
+};
 use lyxal_dav::xml::{XmlName, XmlNamespace};
 use lyxal_scheduler::{RunContext, TaskFailure, TaskHandler, TaskOutput};
 use lyxal_secrets::SealedTexts;
@@ -19,14 +21,19 @@ pub const CALENDAR_MAINTENANCE_SCHEDULE: &str = "calendar-maintenance";
 /// Intervalle entre deux passages.
 pub(crate) const CALENDAR_MAINTENANCE_EVERY: Duration = Duration::from_secs(600);
 
-/// Service DAV des agendas. `database` : session système de l'hôte.
-pub(crate) fn service(database: &SurrealPool, bodies: &SealedTexts) -> DavService {
+/// Service DAV des agendas. `database` : session système de l'hôte ; `signal` : réveil
+/// du worker des invitations.
+pub(crate) fn service(
+    database: &SurrealPool,
+    bodies: &SealedTexts,
+    signal: &ScheduleSignal,
+) -> DavService {
     let host = CalendarStore::new(database.clone());
-    let bodies = bodies.clone();
+    let (bodies, signal) = (bodies.clone(), signal.clone());
     DavService {
         segment: "calendars",
         permission: "calendar.access",
-        capabilities: &["calendar-access"],
+        capabilities: &["calendar-access", "calendar-auto-schedule"],
         home: XmlName::new(XmlNamespace::CalDav, "calendar-home-set"),
         store: Arc::new(move |user, owner| {
             let person = CalendarPerson {
@@ -36,7 +43,8 @@ pub(crate) fn service(database: &SurrealPool, bodies: &SealedTexts) -> DavServic
                 principal: owner.principal.clone(),
             };
             let user = CalendarStore::new(user);
-            Arc::new(CalendarDav::new(user, host.clone(), bodies.clone(), person))
+            let (host, bodies) = (host.clone(), bodies.clone());
+            Arc::new(CalendarDav::new(user, host, bodies, person, signal.clone()))
         }),
     }
 }
@@ -61,6 +69,7 @@ impl TaskHandler for CalendarMaintenanceHandler {
         for (name, count) in [
             ("deleting", report.deleting),
             ("tombstones", report.tombstones),
+            ("messages", report.messages),
             ("departed", report.departed),
             ("keys_resealed", report.keys_resealed),
             ("keys_released", report.keys_released),

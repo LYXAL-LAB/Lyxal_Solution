@@ -19,6 +19,7 @@ pub mod models;
 mod module;
 mod object;
 mod privacy;
+mod schedule;
 mod store;
 
 use lyxal_secrets::{FileKeys, SealedTexts};
@@ -27,6 +28,7 @@ pub use dav::{CalendarDav, CalendarPerson};
 pub use error::CalendarError;
 pub use maintenance::{CalendarMaintenance, MaintenanceReport};
 pub use module::CalendarModule;
+pub use schedule::{CalendarScheduleWorker, ScheduleSignal};
 pub use store::CalendarStore;
 
 /// Identifiant du module.

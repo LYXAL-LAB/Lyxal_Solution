@@ -1,13 +1,14 @@
 # Lot 18 — Invitations
 
 **Validé par le CTO le 2026-12-29 (délégation).** Règles d'ensemble :
-[`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille le
-sous-lot 18a ; 18b à 18e y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
+[`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille les
+sous-lots 18a et 18b1 ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
 
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
-| 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | écrit |
-| 18b | Boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST`, heures de travail | à détailler |
+| 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | fusionné |
+| 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | réalisé |
+| 18b2 | `Schedule-Tag`, disponibilités par `POST`, heures de travail, agenda par défaut choisi | à détailler |
 | 18c | Invitations envoyées par courrier | à détailler |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
@@ -45,7 +46,10 @@ sous-lot 18a ; 18b à 18e y seront détaillés, fonctions SurrealQL nommées, av
    Un message plus ancien que l'objet est écarté, un message rejoué ne change rien.
 9. **Ordre des réponses** : l'heure de la dernière réponse appliquée est gardée sur la ligne de
    l'invité (`X-LYXAL-REPLIED`), jamais envoyée.
-10. Bornes : 200 invités, 16 Mio de messages par changement.
+10. **Messages en retard** : désinviter avance `SEQUENCE`, pour qu'une nouvelle invitation passe ; une
+    date annulée garde l'âge de son annulation (`X-LYXAL-REVOKED`) ; une réponse vaut tant que les
+    dates n'ont pas changé depuis (`X-LYXAL-DATED`). Ces marques ne sont jamais envoyées.
+11. Bornes : 200 invités, 16 Mio de messages par changement.
 
 ### Écarts choisis
 
@@ -68,3 +72,104 @@ d'arrivée en table ou en événements d'`event_outbox`, et `LIVE` pour préveni
 
 `tests/itip.rs` (cas de sabre/vobject transposés, écarts commentés, échange complet entre deux
 agendas), cible de fuzzing `itip` (texte rendu relisible, message rejoué sans effet).
+
+## 18b1 — Invitations entre collègues
+
+### Déroulement
+
+1. Une personne enregistre ou supprime un événement. Si l'ancien ou le nouveau texte porte un
+   organisateur, l'hôte demande à la base les **adresses du propriétaire de l'agenda** et compare les
+   deux versions par `Scheduling::changes`.
+2. Les destinataires sont cherchés parmi les membres actifs de l'organisation. **L'événement et les
+   messages sont écrits dans la même transaction** : ni invitation perdue, ni invitation pour un
+   événement refusé. `SCHEDULE-STATUS` vaut `1.2` pour un collègue, `5.2` pour les autres (jusqu'au
+   18c, qui leur écrit par courrier).
+3. Le worker `lyxal_calendar:calendar.scheduling` réserve les messages dus sous bail, les applique
+   par `Scheduling::receive` à l'agenda du destinataire et les marque remis, **dans la même
+   transaction que l'objet**. Un message rejoué ne change rien. Conflit : relu et rejugé ; panne :
+   repris avec recul ; refus définitif : noté, jamais tu.
+4. Une fois appliqué, le message est visible dans la boîte d'arrivée du destinataire, jusqu'à ce que
+   son logiciel le supprime ou 30 jours.
+
+Une réponse suit le même chemin vers l'organisateur.
+
+### Règles
+
+* **Adresses d'une personne** : adresses électroniques vérifiées de son identité, adresses de son
+  compte de courrier, alias qu'elle peut utiliser comme expéditeur ou qui ne mènent qu'à elle. Une adresse désigne un collègue
+  si elle est la sienne, ou un alias qui ne mène qu'à lui.
+* Destinataire interne : adhésion active **et** `calendar.access`. Sinon, traité comme extérieur ;
+  rien n'est dit de plus à l'organisateur.
+* Un délégué qui écrit dans l'agenda d'un autre invite au nom du **propriétaire**.
+* Les messages ne s'écrivent que par la session de l'hôte, au nom de la personne, droit jugé dans la
+  transaction : une session de personne ne peut pas forger une invitation.
+* Agenda qui reçoit : l'objet de même `UID` s'il existe chez le destinataire, sinon son premier agenda
+  à lui qui accepte les événements, créé au besoin.
+* Même `UID` d'une réunion dans deux agendas d'une personne : refusé
+  (`unique-scheduling-object-resource`).
+* Déplacer un objet ou supprimer un agenda entier n'envoie rien (comme sabre).
+* Bornes : 200 destinataires par changement, 1 000 messages par personne et par jour UTC
+  (table `calendar_message_day`, `fn::calendar_message_day` interne).
+
+### Fonctions SurrealQL
+
+| Fonction | Module | Rôle |
+| :--- | :--- | :--- |
+| `fn::auth_member_addresses` | `lyxal_auth` | Adresses vérifiées d'un membre actif |
+| `fn::auth_address_members` | `lyxal_auth` | Membres actifs à qui sont ces adresses |
+| `fn::auth_members_permitted` | `lyxal_auth` | Parmi des identités, membres qui ont une permission |
+| `fn::mail_person_addresses` | `lyxal_mail` | Adresses qui désignent une personne |
+| `fn::mail_address_people` | `lyxal_mail` | Personnes à qui mènent ces adresses |
+| `fn::calendar_addresses` (interne) | `lyxal_calendar` | Réunion des deux premières |
+| `fn::calendar_schedule_context` | `lyxal_calendar` | Adresses et fuseau du propriétaire d'un agenda |
+| `fn::calendar_schedule_people` | `lyxal_calendar` | Destinataires internes parmi des adresses |
+| `fn::calendar_messages_insert` (interne) | `lyxal_calendar` | Range les messages d'une écriture |
+| `fn::calendar_message_claim` | `lyxal_calendar` | Réserve les messages dus |
+| `fn::calendar_schedule_open` | `lyxal_calendar` | Objet de cet `UID`, ou agenda qui le recevra |
+| `fn::calendar_schedule_apply` | `lyxal_calendar` | Écrit l'objet et marque le message, ensemble |
+| `fn::calendar_message_fail` | `lyxal_calendar` | Reprise plus tard, ou refus définitif |
+| `fn::calendar_inbox_list`, `fn::calendar_inbox_get`, `fn::calendar_inbox_delete` | `lyxal_calendar` | Boîte d'arrivée de la personne |
+
+Aides internes de `lyxal_calendar` : `fn::calendar_person_check` (droit de parler pour une personne),
+`fn::calendar_message_check` et `fn::calendar_messages_refusal` (contrôle et bornes des messages),
+`fn::calendar_uid_elsewhere` (réunion dans un autre agenda), `fn::calendar_object_store` (écriture d'un
+objet, commune au client et au worker), `fn::calendar_sealed_check` (texte chiffré et sa clé),
+`fn::calendar_inbox_record` (message d'un nom d'adresse).
+
+`fn::calendar_object_put` et `_delete` reçoivent `person` et `messages`, pour la session de l'hôte
+seule. Table `calendar_message` (texte scellé comme un objet, rescellé après une rotation), étape
+`messages` de `fn::calendar_purge`, événement `calendar.schedule.received` (identifiants seulement).
+Erreurs : `CALENDAR_MESSAGE_LIMIT`, `CALENDAR_SCHEDULE_CONFLICT`, `CALENDAR_MESSAGE_NOT_FOUND`.
+Dépendance de manifeste nouvelle : `lyxal_mail`.
+
+`calendar.schedule.sent` du programme n'est pas écrit : personne n'en a l'usage.
+
+### Protocole
+
+`calendar-user-address-set`, `calendar-user-type`, `schedule-inbox-URL`, `schedule-outbox-URL` sur la
+personne ; collections `inbox` et `outbox` dans son dossier (noms réservés) ; privilèges de la RFC
+6638 §6 ; capacité `calendar-auto-schedule` annoncée.
+
+### Fonctions Core et cryptographie
+
+Core : `fn::validation_*` et `fn::sanitize_lowercase`, rien à ajouter. Textes scellés par
+`SealedTexts` de `lyxal_secrets`, sans primitive nouvelle.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Transactions | utilisées : événement et messages ensemble, objet reçu et message ensemble |
+| Événements | utilisés : publication de la remise |
+| Index | `(state, due_at)` pour la réserve, `(recipient, state)` pour la boîte |
+| Permissions, accès | boîte lisible et effaçable par son destinataire ; écriture par l'hôte seul |
+| Relations | non : une relation disparaît avec l'un de ses bouts, un message doit survivre à l'événement supprimé (c'est l'annulation) |
+| `LIVE SELECT` | non : le worker est réveillé dans le processus, et relit toutes les 15 s pour les messages d'un autre nœud |
+| `CHANGEFEED` | non : la boîte est un état courant, pas un historique |
+| Plein texte, similarité, séquences, vues, champs calculés, champs souples | sans objet : textes chiffrés, rien à chercher ni à numéroter |
+
+### Preuves
+
+SurrealQL : `tests/invitations.test.surql` (transaction, bornes, forgerie refusée, bail, organisation
+voisine, boîte d'autrui). Rust : invitation, réponse, changement, annulation entre deux personnes ;
+agenda délégué ; message rejoué ; personne sans agenda ; mesure à 200 invités.

@@ -23,7 +23,7 @@ use crate::dav::DavService;
 use crate::error::GroupwareError;
 use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
-use lyxal_calendar::{CalendarMaintenance, CalendarStore};
+use lyxal_calendar::{CalendarMaintenance, CalendarScheduleWorker, CalendarStore, ScheduleSignal};
 use lyxal_contacts::{ContactsMaintenance, ContactsStore};
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
@@ -544,13 +544,19 @@ pub fn register_services(
     };
     let bodies = lyxal_calendar::sealed_texts(&file_keys);
     let cards = lyxal_contacts::sealed_texts(&file_keys);
+    let signal = ScheduleSignal::default();
     let dav = dav.unwrap_or_else(|| {
         vec![
-            calendar::service(database, &bodies),
+            calendar::service(database, &bodies, &signal),
             contacts::service(database, &cards),
         ]
     });
     let calendar_store = CalendarStore::new(database.clone());
+    runtime.register_worker(Arc::new(CalendarScheduleWorker::new(
+        calendar_store.clone(),
+        bodies.clone(),
+        signal,
+    )?))?;
     let contacts_store = ContactsStore::new(database.clone());
     let contacts_maintenance = ContactsMaintenance::new(contacts_store, cards, MAINTENANCE_BATCH);
     let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);

@@ -5,7 +5,7 @@
 use crate::models::CalendarDatetime;
 use jiff::Timestamp;
 use lyxal_dav::{
-    ical::{parse_calendar, CalendarProjection, Property, ResourceKind},
+    ical::{parse_calendar, Calendar, CalendarProjection, Property, ResourceKind},
     text::Edit,
     tz::{Zone, ZoneResolver},
     webdav::DavCondition,
@@ -26,6 +26,8 @@ const LAST: i64 = 253_402_300_799;
 pub(crate) struct CalendarText {
     /// Texte à ranger.
     pub(crate) text: Vec<u8>,
+    /// Ce texte, lu.
+    pub(crate) calendar: Calendar,
     /// C'est le texte reçu, à l'octet près.
     pub(crate) unchanged: bool,
     pub(crate) uid: String,
@@ -96,6 +98,7 @@ impl CalendarText {
                 calendar.source().as_str().as_bytes().to_vec()
             },
             unchanged,
+            calendar,
         })
     }
 }

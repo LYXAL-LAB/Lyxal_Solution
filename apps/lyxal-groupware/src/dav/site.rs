@@ -126,7 +126,11 @@ impl Site {
         }
     }
 
-    fn describe(&self, path: &ResourcePath, query: &PropertyQuery) -> DavResource {
+    async fn describe(
+        &self,
+        path: &ResourcePath,
+        query: &PropertyQuery,
+    ) -> Result<DavResource, DavFailure> {
         let mut properties = Vec::new();
         let own = path.is_same(&self.principal);
         let kind = if own {
@@ -137,6 +141,8 @@ impl Site {
                         value: PropertyValue::Addresses(vec![owner.home.to_string()]),
                     });
                 }
+                let store = self.open(service, owner).await?;
+                properties.extend(store.principal(query).await?);
             }
             DavKind::Principal
         } else {
@@ -147,7 +153,7 @@ impl Site {
             }
             DavKind::Collection(collection)
         };
-        DavResource {
+        Ok(DavResource {
             path: path.clone(),
             kind,
             rights: Rights::Read,
@@ -156,7 +162,7 @@ impl Site {
             modified: None,
             created: None,
             properties,
-        }
+        })
     }
 
     /// Pourquoi rien ne s'écrit à cette adresse, qui n'est pas celle d'un service.
@@ -209,7 +215,7 @@ impl DavStore for Site {
             let mut found = Vec::new();
             for path in paths {
                 match self.place(path) {
-                    Place::Fixed(fixed) => found.push(Some(self.describe(fixed, query))),
+                    Place::Fixed(fixed) => found.push(Some(self.describe(fixed, query).await?)),
                     Place::Nothing => found.push(None),
                     Place::Service(..) => break,
                 }
@@ -297,7 +303,10 @@ impl DavStore for Site {
         }
         // La personne ne voit qu'elle-même
         let own = collection.is_same(&self.principals) && after.is_none();
-        let own = own.then(|| self.describe(&self.principal, query));
+        let own = match own {
+            true => Some(self.describe(&self.principal, query).await?),
+            false => None,
+        };
         Ok(MemberPage {
             members: own.into_iter().collect(),
             more: false,

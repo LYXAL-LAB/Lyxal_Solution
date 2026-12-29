@@ -242,6 +242,77 @@ DEFINE FUNCTION OVERWRITE fn::auth_organization_member_roles($params: object) {
 } COMMENT "Rôles d'organisation d'une identité ({ organization, identity }) : { member (adhésion active), roles (codes des rôles attribués à l'adhésion active, triés ; [] sans adhésion active) }. Droits contrôlés avant la lecture : session système, auth.organization.manage, auth.member.read dans l'organisation, ou l'identité elle-même ; AUTH_PERMISSION_DENIED sinon. Contrat des autres modules, qui ne lisent ni auth_member_of ni auth_has_role";
 
 -- ----------------------------------------------------------------------------
+-- fn::auth_member_addresses, fn::auth_address_members, fn::auth_members_permitted
+-- ----------------------------------------------------------------------------
+-- Contrat des adresses pour les autres modules (lyxal_calendar : invitations), qui ne lisent jamais
+-- auth_address. Une adresse non vérifiée ne désigne personne. Droits contrôlés avant la lecture.
+
+DEFINE FUNCTION OVERWRITE fn::auth_member_addresses($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_has_permission({ permission: "auth.organization.manage" }) AND !fn::auth_has_permission({ permission: "auth.member.read", tenant: $p.organization }) {
+        RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, { permission: "auth.member.read" });
+    };
+    LET $identity = $p.identity;
+    LET $member = (SELECT VALUE id FROM ONLY auth_member_of WHERE in = $identity AND out = $p.organization AND state = "active" AND in.state = "active" LIMIT 1);
+    IF $member IS NONE { RETURN fn::result_ok([]); };
+    RETURN fn::result_ok(array::sort(array::distinct(SELECT VALUE value FROM auth_address WHERE identity = $identity AND channel = "email" AND usage = "verification" AND verified_at IS NOT NONE)));
+} COMMENT "Adresses électroniques vérifiées d'un membre actif d'une organisation ({ organization, identity }), triées ; [] pour toute autre personne. Permission auth.member.read ou auth.organization.manage";
+
+DEFINE FUNCTION OVERWRITE fn::auth_address_members($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        addresses: { checks: [|$v: any| fn::validation_array_of_strings($v, false, NONE, NONE), |$v: any| fn::validation_array_length($v, 1, 200)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_has_permission({ permission: "auth.organization.manage" }) AND !fn::auth_has_permission({ permission: "auth.member.read", tenant: $p.organization }) {
+        RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, { permission: "auth.member.read" });
+    };
+    LET $organization = $p.organization;
+    RETURN fn::result_ok($p.addresses.map(|$given| {
+        LET $address = fn::sanitize_lowercase($given);
+        LET $identity = (SELECT VALUE identity FROM ONLY auth_address WHERE channel = "email" AND value = $address AND usage = "verification" AND verified_at IS NOT NONE LIMIT 1);
+        LET $member = IF $identity IS NONE { NONE } ELSE { (SELECT VALUE id FROM ONLY auth_member_of WHERE in = $identity AND out = $organization AND state = "active" AND in.state = "active" LIMIT 1) };
+        RETURN IF $member IS NONE { NONE } ELSE { { address: $given, identity: $identity } };
+    }).filter(|$one| $one != NONE));
+} COMMENT "Membres actifs d'une organisation à qui sont ces adresses électroniques vérifiées ({ organization, addresses (1 à 200) }) : [{ address (telle que donnée), identity }], sans celles qui ne désignent personne. Permission auth.member.read ou auth.organization.manage";
+
+DEFINE FUNCTION OVERWRITE fn::auth_members_permitted($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        permission: { checks: [|$v: any| fn::validation_required_string($v, 1, 128)], required: true },
+        identities: { checks: [|$v: any| fn::validation_array_length($v, 0, 200), |$v: any| $v.map(|$one| fn::validation_record($one, "auth_identity"))], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_has_permission({ permission: "auth.organization.manage" }) AND !fn::auth_has_permission({ permission: "auth.member.read", tenant: $p.organization }) {
+        RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, { permission: "auth.member.read" });
+    };
+    LET $organization = $p.organization;
+    LET $permission = type::record("auth_permission", $p.permission);
+    -- Rôles qui la donnent, eux-mêmes ou par un rôle inclus (comme fn::auth_identity_permissions)
+    LET $granting = array::distinct(array::flatten((SELECT VALUE in FROM auth_role_grants WHERE out = $permission).map(|$role| array::flatten([$role, $role.{..8+collect}(<-auth_role_includes<-auth_role)]))));
+    RETURN fn::result_ok($p.identities.filter(|$identity| {
+        LET $member = (SELECT VALUE id FROM ONLY auth_member_of WHERE in = $identity AND out = $organization AND state = "active" AND in.state = "active" LIMIT 1);
+        RETURN $member IS NOT NONE AND array::concat((SELECT VALUE out FROM auth_has_role WHERE in = $member), (SELECT VALUE out FROM auth_has_role WHERE in = $identity)) CONTAINSANY $granting;
+    }));
+} COMMENT "Parmi des identités, membres actifs d'une organisation qui y ont une permission, par leurs rôles, rôles inclus et rôles d'installation compris ({ organization, permission, identities (200 au plus) }) : [identité]. Permission auth.member.read ou auth.organization.manage";
+
+-- ----------------------------------------------------------------------------
 -- fn::auth_is_last_admin : l'adhésion est-elle la dernière adhésion active administratrice ?
 -- ----------------------------------------------------------------------------
 

@@ -18,7 +18,12 @@ mod receive;
 mod render;
 mod view;
 
-use crate::{ical::Calendar, tz::Zone, Address, DavFormatError, Limits};
+use crate::{
+    ical::{Calendar, Entry, Property},
+    text::{Edit, Param},
+    tz::Zone,
+    Address, DavFormatError, Limits,
+};
 use jiff::Timestamp;
 
 /// Invités d'un événement au plus.
@@ -155,6 +160,33 @@ pub enum ItipError {
     Format(#[from] DavFormatError),
 }
 
+/// Note dans `calendar` ce que sont devenus les messages de sorte `method` (`SCHEDULE-STATUS`, RFC
+/// 6638 §3.2.9) : sur la ligne de chaque invité, ou celle de l'organisateur pour une réponse.
+/// `status` rend le code d'un destinataire ; `None` : ligne laissée.
+pub fn with_statuses(
+    calendar: &Calendar,
+    method: Method,
+    status: impl Fn(&Address) -> Option<&'static str>,
+    limits: &Limits,
+) -> Result<String, DavFormatError> {
+    let property = match method {
+        Method::Request | Method::Cancel => Property::Attendee,
+        Method::Reply => Property::Organizer,
+    };
+    let entries = calendar
+        .top_level()
+        .flat_map(|(_, component)| component.entries_named(&property));
+    let edits = entries.filter_map(|entry| {
+        let status = status(&entry.address()?)?;
+        Some(Edit::set_param(
+            entry.line()?,
+            Param::new("SCHEDULE-STATUS", status),
+        ))
+    });
+    let edited = calendar.apply(edits.collect(), limits)?.value;
+    Ok(edited.source().as_str().to_string())
+}
+
 /// Titulaire d'un agenda, et ce qu'il faut pour comparer des dates.
 #[derive(Debug, Clone, Copy)]
 pub struct Scheduling<'a> {
@@ -169,6 +201,22 @@ pub struct Scheduling<'a> {
 }
 
 impl Scheduling<'_> {
+    /// Vrai si le titulaire est l'organisateur ou un invité de `calendar`, dont l'organisateur a une
+    /// adresse électronique : l'objet ne sert alors qu'une fois dans ses agendas (RFC 6638 §3.2.4.1).
+    pub fn concerns(&self, calendar: &Calendar) -> bool {
+        let owns = |entry: &Entry| {
+            let address = entry.address();
+            address.is_some_and(|address| self.owner.contains(&address))
+        };
+        calendar.top_level().any(|(_, component)| {
+            let organizer = component.entry(&Property::Organizer);
+            organizer.is_some_and(|organizer| {
+                let mut guests = component.entries_named(&Property::Attendee);
+                owns(organizer) || (organizer.address().is_some() && guests.any(owns))
+            })
+        })
+    }
+
     /// Messages que demande le passage de `old` à `new` ; `None` : objet créé ou supprimé. Rien
     /// n'est à envoyer pour un objet sans organisateur, ou dont le titulaire n'est ni
     /// l'organisateur ni un invité.

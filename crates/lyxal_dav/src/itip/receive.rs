@@ -4,7 +4,7 @@
 
 use super::{
     render::{self, Draft},
-    view::{self, dated, Instance, Origin, Part, View, NEEDS_ACTION, REPLIED},
+    view::{self, dated, Instance, Origin, Part, View, NEEDS_ACTION, REPLIED, REVOKED},
     Applied, ItipError, Received, Scheduling,
 };
 use crate::{
@@ -91,9 +91,19 @@ impl Scheduling<'_> {
         };
         // La série vient avec toutes ses exceptions ; une exception vient seule
         let whole = message.parts.contains_key(&None);
+        let series = stored.parts.get(&None);
         let current = |instance: &Instance, part: &Part<'_>| {
-            let known = stored.parts.get(instance);
-            known.is_none_or(|known| !older(part, known))
+            if let Some(known) = stored.parts.get(instance) {
+                return part.rank() >= known.rank();
+            }
+            let revoked = instance.and_then(|origin| stored.revoked.get(&origin.at));
+            if revoked.is_some_and(|(rank, _)| part.rank() < *rank) {
+                return false;
+            }
+            // Une exception inconnue, venue seule : sa série a pu être remplacée depuis. Certains
+            // logiciels numérotent leurs exceptions à part : seule l'heure du message compte
+            let replaced = series.and_then(|series| Some(part.stamp? < series.stamp?));
+            whole || !replaced.unwrap_or(false)
         };
         let news = message.parts.iter();
         let news: BTreeSet<&Instance> = news
@@ -105,7 +115,16 @@ impl Scheduling<'_> {
         }
         let mut draft = Draft::new(self.limits);
         let kept = stored.parts.keys().filter(|instance| {
-            !news.contains(instance) && (!whole || message.parts.contains_key(instance))
+            // Une exception plus récente que la série reçue reste : elle l'a dépassée en route
+            let newer = |instance: &Instance| {
+                let received = message.parts.get(&None).map(Part::rank);
+                let known = stored.parts.get(instance).map(Part::rank);
+                received
+                    .zip(known)
+                    .is_some_and(|(received, known)| received < known)
+            };
+            !news.contains(instance)
+                && (!whole || message.parts.contains_key(instance) || newer(instance))
         });
         let all: BTreeSet<&Instance> = kept.chain(news.iter().copied()).collect();
         for instance in all {
@@ -114,8 +133,18 @@ impl Scheduling<'_> {
                 self.receive_part(&mut draft, Some((stored, *instance)), message, part)?;
             } else if let Some(part) = stored.parts.get(instance) {
                 draft.boundary("BEGIN", part.component.kind())?;
+                // Une date annulée puis proposée de nouveau
+                let back = |entry: &Entry| {
+                    let mut revoked = stored.revoked.iter();
+                    revoked.any(|(&at, (_, revoked))| {
+                        let named = |one: &Instance| one.is_some_and(|one| one.at == at);
+                        entry.line() == revoked.line() && news.iter().any(|one| named(one))
+                    })
+                };
                 for entry in part.component.entries() {
-                    draft.entry(stored.calendar, entry)?;
+                    if entry.param(REVOKED).is_none() || !back(entry) {
+                        draft.entry(stored.calendar, entry)?;
+                    }
                 }
                 draft.children(stored.calendar, part.id, |_| true);
                 draft.boundary("END", part.component.kind())?;
@@ -165,6 +194,13 @@ impl Scheduling<'_> {
         let calendar = message.calendar;
         let kind = part.component.kind();
         draft.boundary("BEGIN", kind)?;
+        if let Some((view, None)) = stored {
+            for (at, (rank, entry)) in &view.revoked {
+                if part.rank() < *rank && !message.excluded.contains_key(at) {
+                    draft.entry(view.calendar, entry)?;
+                }
+            }
+        }
         for entry in part.component.entries() {
             if own.contains(entry.name()) {
                 continue;
@@ -200,11 +236,17 @@ impl Scheduling<'_> {
     fn receive_cancel(&self, stored: &View<'_>, message: &View<'_>) -> Result<Applied, ItipError> {
         let mut edits = Vec::new();
         let mut outdated = false;
-        let mut cancel = |part: &Part<'_>, sequence: i64| -> Result<(), ItipError> {
+        let mut cancel = |part: &Part<'_>, by: &Part<'_>| -> Result<(), ItipError> {
             if part.cancelled {
                 return Ok(());
             }
             edits.push(render::set(part.component, &render::cancelled())?);
+            // L'invitation d'avant, rejouée, ne doit pas la rétablir
+            let stamp = by.component.entry(&Property::Dtstamp);
+            if let Some(stamp) = stamp.filter(|_| by.stamp > part.stamp) {
+                edits.push(render::set(part.component, stamp)?);
+            }
+            let sequence = by.sequence.unwrap_or(0);
             if sequence > part.sequence.unwrap_or(0) {
                 edits.push(render::set(part.component, &render::sequence(sequence))?);
             }
@@ -218,22 +260,24 @@ impl Scheduling<'_> {
                 outdated = true;
                 continue;
             }
-            let sequence = part.sequence.unwrap_or(0);
             match (instance, stored.parts.get(instance), series) {
                 (None, ..) => {
-                    for part in stored.parts.values() {
-                        cancel(part, sequence)?;
+                    for known in stored.parts.values() {
+                        cancel(known, part)?;
                     }
                     // Le reste du message est compris dedans
                     break;
                 }
-                (Some(_), Some(known), _) => cancel(known, sequence)?,
+                (Some(_), Some(known), _) => cancel(known, part)?,
                 (Some(origin), None, Some(series)) => {
                     let date = part.component.entry(&Property::RecurrenceId);
                     let date = date.and_then(|date| Some((date, date.values().first()?)));
                     if let Some((date, value)) = date {
                         if !stored.excluded.contains_key(&origin.at) && !series.cancelled {
-                            let entry = dated(Property::Exdate, date, value);
+                            let (sequence, stamp) = part.rank();
+                            let stamp = stamp.map(|at| at.to_string()).unwrap_or_default();
+                            let mark = Param::new(REVOKED, format!("{sequence}.{stamp}"));
+                            let entry = dated(Property::Exdate, date, value).with_param(mark);
                             removed.push(Edit::insert_after(
                                 series.component.begin(),
                                 entry.to_line()?,
@@ -274,10 +318,7 @@ impl Scheduling<'_> {
             let known = described.or_else(|| stored.parts.get(&None));
             let known = known.ok_or(ItipError::Unknown)?;
             let target = known.guest(sender).ok_or(ItipError::NotInvited)?;
-            if part
-                .sequence
-                .is_some_and(|one| one < known.sequence.unwrap_or(0))
-            {
+            if part.sequence.unwrap_or(0) < known.dated() {
                 outdated = true;
                 continue;
             }
@@ -389,12 +430,6 @@ impl Scheduling<'_> {
         }
         Ok(edits)
     }
-}
-
-/// Le message est-il plus ancien que ce qui est rangé (RFC 5546 §2.1.5) ?
-fn older(message: &Part<'_>, stored: &Part<'_>) -> bool {
-    let rank = |part: &Part<'_>| (part.sequence.unwrap_or(0), part.stamp);
-    rank(message) < rank(stored)
 }
 
 /// Propriété que chacun règle dans sa copie.

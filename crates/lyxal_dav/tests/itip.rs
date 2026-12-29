@@ -9,7 +9,10 @@ mod common;
 use common::{at, calendar, paris};
 use lyxal_dav::{
     ical::{parse_calendar, Calendar},
-    itip::{Applied, Changes, ItipError, Message, Method, Received, Scheduling, MAX_ATTENDEES},
+    itip::{
+        with_statuses, Applied, Changes, ItipError, Message, Method, Received, Scheduling,
+        MAX_ATTENDEES,
+    },
     Address, Limits,
 };
 
@@ -660,7 +663,16 @@ fn a_cancellation_marks_the_copy() {
         receive(CLAIRE, Some(&copy), cancel, ANNE),
         Received::Cancellation,
     );
-    has(&text(&copy), &["EXDATE:20260602T080000Z"]);
+    has(
+        &text(&copy),
+        &["EXDATE;X-LYXAL-REVOKED=1.1780272000:20260602T080000Z"],
+    );
+    // La première invitation, rejouée, ne rétablit pas cette date
+    let again = receive(CLAIRE, Some(&copy), &invitation, ANNE);
+    assert!(
+        matches!(again, Ok(Applied::Unchanged | Applied::Outdated)),
+        "{again:?}"
+    );
     assert_eq!(
         receive(CLAIRE, Some(&copy), cancel, ANNE),
         Ok(Applied::Unchanged)
@@ -699,6 +711,8 @@ fn an_answer_changes_only_its_line() {
     for late in [
         reply("DECLINED", "20260501T000000Z", "SEQUENCE:2\r\n"),
         reply("DECLINED", "20260503T000000Z", "SEQUENCE:1\r\n"),
+        // Sans numéro, c'est la première version (RFC 5545 §3.8.7.4)
+        reply("DECLINED", "20260503T000000Z", ""),
     ] {
         assert_eq!(
             receive(ANNE, Some(&after), &late, CLAIRE),
@@ -798,6 +812,68 @@ fn an_answer_for_the_series_and_one_date_are_read_together() {
 }
 
 #[test]
+fn a_guest_removed_then_invited_again_gets_the_meeting_back() {
+    let first = meeting(SINGLE);
+    let invitation = message_to(CLAIRE, None, Some(&first));
+    let copy = stored(
+        receive(CLAIRE, None, &invitation, ANNE),
+        Received::Invitation,
+    );
+    let guests = GUESTS.replace(
+        "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:claire@example.org\n",
+        "",
+    );
+    let without = event(&format!("{guests}{SINGLE}"));
+    let found = changes(ANNE, Some(&first), Some(&without));
+    let cancel = &found.messages[0].text;
+    let copy = stored(
+        receive(CLAIRE, Some(&copy), cancel, ANNE),
+        Received::Cancellation,
+    );
+    let kept = read(found.text.as_ref().unwrap());
+    has(&text(&kept), &["SEQUENCE:1"]);
+    let back = read(
+        &kept
+            .source()
+            .as_str()
+            .replace("DTSTART", "ATTENDEE:mailto:claire@example.org\r\nDTSTART"),
+    );
+    let copy = receive(
+        CLAIRE,
+        Some(&copy),
+        &message_to(CLAIRE, Some(&kept), Some(&back)),
+        ANNE,
+    );
+    lacks(&text(&stored(copy, Received::Update)), &["CANCELLED"]);
+    // Bruno avait répondu à la version d'avant ; les dates sont les mêmes, sa réponse vaut
+    let late = reply("DECLINED", "20260502T000000Z", "").replace(CLAIRE, BRUNO);
+    stored(receive(ANNE, Some(&back), &late, BRUNO), Received::Reply);
+    lacks(&message_to(BRUNO, Some(&kept), Some(&back)), &["X-LYXAL"]);
+}
+
+#[test]
+fn a_late_exception_does_not_come_back() {
+    let series = meeting(&format!("SEQUENCE:2\n{DAILY}"));
+    let copy = read(
+        &series
+            .source()
+            .as_str()
+            .replace("20260101T000000Z", "20260301T000000Z"),
+    );
+    let late = |stamp: &str| {
+        let lines = "SEQUENCE:1\nRECURRENCE-ID:20260602T080000Z\nDTSTART:20260602T120000Z";
+        let part = one(&format!("{GUESTS}{lines}")).replace("20260101T000000Z", stamp);
+        format!("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:x\nMETHOD:REQUEST\n{part}END:VCALENDAR\n")
+    };
+    let applied = receive(CLAIRE, Some(&copy), &late("20260201T000000Z"), ANNE);
+    assert_eq!(applied, Ok(Applied::Outdated));
+    stored(
+        receive(CLAIRE, Some(&copy), &late("20260401T000000Z"), ANNE),
+        Received::Update,
+    );
+}
+
+#[test]
 fn a_message_from_someone_else_is_refused() {
     let event = meeting(SINGLE);
     let accepted = reply("ACCEPTED", "20260502T000000Z", "");
@@ -876,4 +952,37 @@ fn a_whole_exchange_settles() {
         Received::Reply,
     );
     assert!(text(&event).contains("ATTENDEE;PARTSTAT=DECLINED"));
+}
+
+#[test]
+fn a_delivery_is_noted_on_its_lines() {
+    let event = meeting(DAILY);
+    let limits = Limits::default();
+    let status = |one: &Address| match one.as_str() {
+        BRUNO => Some("1.2"),
+        CLAIRE => Some("5.2"),
+        _ => None,
+    };
+    let sent = with_statuses(&event, Method::Request, status, &limits).unwrap();
+    assert!(plain(&sent).contains("SCHEDULE-STATUS=1.2:mailto:bruno@example.org"));
+    assert!(plain(&sent).contains("SCHEDULE-STATUS=5.2:mailto:claire@example.org"));
+    assert_eq!(plain(&sent).matches("SCHEDULE-STATUS").count(), 2);
+    let again = with_statuses(&read(&sent), Method::Request, status, &limits).unwrap();
+    assert_eq!(again, sent);
+    let reply = with_statuses(&event, Method::Reply, |_| Some("1.2"), &limits).unwrap();
+    assert!(plain(&reply).contains("ORGANIZER;SCHEDULE-STATUS=1.2:mailto:anne@example.org"));
+    assert_eq!(plain(&reply).matches("SCHEDULE-STATUS").count(), 1);
+    // Rien n'en sort
+    let moved = read(&sent.replace("COUNT=10", "COUNT=9"));
+    let message = message_to(CLAIRE, Some(&read(&sent)), Some(&moved));
+    assert!(!plain(&message).contains("SCHEDULE-STATUS"));
+}
+
+#[test]
+fn only_a_meeting_of_the_owner_concerns_them() {
+    let shared = meeting(DAILY);
+    let concerns = |owner| with(owner, NOW, |one| one.concerns(&shared));
+    assert!(concerns(ANNE) && concerns(CLAIRE) && !concerns("david@example.org"));
+    let alone = event("DTSTART:20260601T100000Z\n");
+    assert!(!with(ANNE, NOW, |one| one.concerns(&alone)));
 }

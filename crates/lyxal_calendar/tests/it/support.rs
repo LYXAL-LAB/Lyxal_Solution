@@ -5,7 +5,8 @@
 
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use lyxal_calendar::{
-    sealed_texts, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarStore, MODULE_ID,
+    sealed_texts, CalendarDav, CalendarMaintenance, CalendarPerson, CalendarScheduleWorker,
+    CalendarStore, ScheduleSignal, MODULE_ID,
 };
 use lyxal_crypto::{
     hmac::sign_hmac_sha256, EncryptionKey, HmacKey, KeyId, ResolvedKey, SecretBytes,
@@ -67,7 +68,15 @@ pub async fn bench() -> Bench {
     lyxal_runtime::schema::install_runtime_schema(&client)
         .await
         .unwrap();
-    for name in ["lyxal_event", "lyxal_auth", "lyxal_secrets", MODULE_ID] {
+    for name in [
+        "lyxal_event",
+        "lyxal_auth",
+        "lyxal_secrets",
+        "lyxal_storage",
+        "lyxal_infra",
+        "lyxal_mail",
+        MODULE_ID,
+    ] {
         let (manifest, folder) = load(name);
         lyxal_runtime::schema::install_resources(&client, &manifest, &folder)
             .await
@@ -78,7 +87,9 @@ pub async fn bench() -> Bench {
     let bench = opened(client, MasterKeys::from_keys(key, None).unwrap());
     bench
         .run(&format!(
-            "{} CREATE auth_organization:alpha CONTENT {{ slug: 'alpha', name: 'Alpha BTP' }};",
+            "{} CREATE auth_organization:alpha CONTENT {{ slug: 'alpha', name: 'Alpha BTP' }};
+             CREATE auth_role:agenda CONTENT {{ tenant: auth_organization:alpha, scope: 'organization', key: 'agenda', name: 'Agenda' }};
+             RELATE auth_role:agenda->auth_role_grants->auth_permission:⟨calendar.access⟩;",
             access()
         ))
         .await;
@@ -130,6 +141,32 @@ impl Bench {
         self.session(name).await
     }
 
+    /// Personne invitable : une adresse vérifiée et le droit d'avoir un agenda.
+    pub async fn colleague(&self, name: &str) -> Person {
+        let person = self.person(name).await;
+        self.run(&format!(
+            "DELETE auth_address WHERE identity = auth_identity:{name};
+             CREATE auth_address CONTENT {{ identity: auth_identity:{name}, channel: 'email', value: '{name}@lyxal.test', usage: 'verification', verified_at: time::now() }};
+             FOR $member IN (SELECT VALUE id FROM auth_member_of WHERE in = auth_identity:{name}) {{ RELATE $member->auth_has_role->auth_role:agenda; }};"
+        ))
+        .await;
+        person
+    }
+
+    /// Remet toutes les invitations dues, comme le worker ; rend leur nombre.
+    pub async fn deliver(&self) -> usize {
+        let store = CalendarStore::new(self.client.clone());
+        let signal = ScheduleSignal::default();
+        let worker = CalendarScheduleWorker::new(store, self.bodies.clone(), signal).unwrap();
+        let mut total = 0;
+        loop {
+            match worker.deliver_pending().await.unwrap() {
+                0 => return total,
+                count => total += count,
+            }
+        }
+    }
+
     /// Autre base, faite de la sauvegarde `file`, avec la même clé maîtresse.
     pub async fn restored(&self, file: &std::path::Path) -> Bench {
         let client = surrealdb::engine::any::connect("mem://").await.unwrap();
@@ -157,6 +194,7 @@ impl Bench {
             CalendarStore::new(self.client.clone()),
             self.bodies.clone(),
             person.clone(),
+            ScheduleSignal::default(),
         );
         Person {
             calendars: CalendarStore::new(user),

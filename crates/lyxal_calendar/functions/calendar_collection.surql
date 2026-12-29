@@ -71,10 +71,12 @@ DEFINE FUNCTION OVERWRITE fn::calendar_collection_create($params: object) {
     LET $person = fn::calendar_person({});
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
+    -- Boîtes d'arrivée et de départ des invitations, dans le même dossier
+    IF $p.calendar IN ["inbox", "outbox"] { RETURN fn::error_result("CALENDAR_KEY_EXISTS", $p.language, {}); };
     LET $created = fn::calendar_collection_insert($person, $p.calendar, $p.name ?? $p.calendar, $p);
     IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
     RETURN fn::result_ok($created.calendar);
-} COMMENT "Crée un agenda ({ calendar (segment d'adresse, choisi par le logiciel), name (absent : l'adresse), components (VEVENT, VTODO, VJOURNAL ; absent : tous), description, color, sort_order, transparent, timezone, properties ({ name, value }, 64 et 16 Kio au plus), expected (états lus, fn::calendar_expected_holds) }) : CALENDAR_KEY_EXISTS, CALENDAR_COLLECTION_LIMIT. Droit : calendar.access";
+} COMMENT "Crée un agenda ({ calendar (segment d'adresse, choisi par le logiciel), name (absent : l'adresse), components (VEVENT, VTODO, VJOURNAL ; absent : tous), description, color, sort_order, transparent, timezone, properties ({ name, value }, 64 et 16 Kio au plus), expected (états lus, fn::calendar_expected_holds) }) : CALENDAR_KEY_EXISTS (inbox et outbox toujours), CALENDAR_COLLECTION_LIMIT. Droit : calendar.access";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_collection_get($params: object) {
     LET $report = fn::validation_fields_execute($params, {
