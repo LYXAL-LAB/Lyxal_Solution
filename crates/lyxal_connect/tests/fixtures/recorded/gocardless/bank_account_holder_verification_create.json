@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "bank_account_holder_verifications": {
+      "type": "confirmation_of_payee",
+      "reference": "A3241234",
+      "links": {
+        "bank_account": "BA123"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/bank_account_holder_verifications",
+    "query": {},
+    "body_json": {
+      "bank_account_holder_verifications": {
+        "type": "confirmation_of_payee",
+        "reference": "A3241234",
+        "links": {
+          "bank_account": "BA123"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "bank_account_holder_verifications": {
+        "id": "BAHV123",
+        "type": "confirmation_of_payee",
+        "result": "partial_match",
+        "actual_account_name": "Jo Doe",
+        "status": "pending"
+      }
+    }
+  },
+  "output": {
+    "bank_account_holder_verifications": {
+      "id": "BAHV123",
+      "type": "confirmation_of_payee",
+      "result": "partial_match",
+      "actual_account_name": "Jo Doe",
+      "status": "pending"
+    }
+  }
+}

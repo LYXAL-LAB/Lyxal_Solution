@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "outbound_payment_import": "IM123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/outbound_payment_import_entries",
+    "query": {
+      "outbound_payment_import": "IM123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "outbound_payment_import_entries": [
+        {
+          "id": "IE123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "processed_at": "2014-01-01T12:00:00.000Z",
+          "amount": 1000,
+          "scheme": "faster_payments",
+          "reference": "Invoice 12345",
+          "verification_result": "full_match",
+          "validation_errors": {
+            "outbound_payment": {}
+          },
+          "links": {
+            "outbound_payment_import": "IM123",
+            "outbound_payment": "OUT123",
+            "recipient_bank_account": "BA123"
+          },
+          "metadata": {}
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "outbound_payment_import_entries": [
+      {
+        "id": "IE123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "processed_at": "2014-01-01T12:00:00.000Z",
+        "amount": 1000,
+        "scheme": "faster_payments",
+        "reference": "Invoice 12345",
+        "verification_result": "full_match",
+        "validation_errors": {
+          "outbound_payment": {}
+        },
+        "links": {
+          "outbound_payment_import": "IM123",
+          "outbound_payment": "OUT123",
+          "recipient_bank_account": "BA123"
+        },
+        "metadata": {}
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

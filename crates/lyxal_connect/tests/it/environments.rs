@@ -526,6 +526,21 @@ async fn an_authorization_names_its_external_account() {
             ("personne-1", "camille@exemple.test"),
         ),
         (
+            "gocardless",
+            json!({ "environment": "sandbox" }),
+            "https://connect-sandbox.gocardless.com/oauth/authorize?",
+            "/oauth/access_token",
+            "read_write",
+            Some((
+                "/creditors",
+                json!({ "creditors": [
+                    { "id": "CR456", "name": "Boutique", "created_at": "2026-01-15T10:00:00.000Z" },
+                    { "id": "CR123", "name": "Atelier", "created_at": "2014-01-01T12:00:00.000Z" },
+                ], "meta": { "limit": 500, "cursors": { "before": null, "after": null } } }),
+            )),
+            ("CR123", "Atelier (+1)"),
+        ),
+        (
             "test_auth",
             json!({}),
             "https://api.auth.lyxal.test/oauth/authorize?",
@@ -544,9 +559,17 @@ async fn an_authorization_names_its_external_account() {
             ("compte-1", "Atelier"),
         ),
     ];
-    let mut packages: Vec<_> = ["sumup", "swan", "factorial", "spendesk", "procore", "inqom"]
-        .map(package)
-        .to_vec();
+    let mut packages: Vec<_> = [
+        "sumup",
+        "swan",
+        "factorial",
+        "spendesk",
+        "procore",
+        "inqom",
+        "gocardless",
+    ]
+    .map(package)
+    .to_vec();
     packages.extend([TEST_AUTH, TEST_DISCOVERY]);
     let world = world_named(&packages).await;
     let user = marie(&world).await;

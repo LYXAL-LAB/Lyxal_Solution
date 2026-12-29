@@ -451,6 +451,8 @@ pub const CRISP: EmbeddedPackage = embedded!("crisp");
 pub const NOCRM: EmbeddedPackage = embedded!("nocrm");
 /// Connecteur Salesforce (API REST v67.0, adresse de l'organisation rendue par le point de jeton).
 pub const SALESFORCE: EmbeddedPackage = embedded!("salesforce");
+/// Connecteur GoCardless (prélèvements et mandats, lot P3).
+pub const GOCARDLESS: EmbeddedPackage = embedded!("gocardless");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -592,6 +594,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     CRISP,
     NOCRM,
     SALESFORCE,
+    GOCARDLESS,
 ];
 
 /// Module `lyxal_connect`.

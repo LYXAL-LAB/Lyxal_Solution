@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "country_code": "GB",
+    "scheme": "faster_payments",
+    "feature": "pis",
+    "branch_code": "601234",
+    "include_disabled": "true"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/institutions",
+    "query": {
+      "country_code": "GB",
+      "scheme": "faster_payments",
+      "feature": "pis",
+      "branch_code": "601234",
+      "include_disabled": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "institutions": [
+        {
+          "id": "monzo",
+          "name": "VAT",
+          "icon_url": "https://gocardless/assets/icons/monzo",
+          "logo_url": "https://gocardless/assets/logos/monzo",
+          "roles": [
+            "corporate_accounts",
+            "funds_confirmation"
+          ],
+          "country_code": "GB",
+          "status": "enabled",
+          "limits": {
+            "daily": {},
+            "single": {}
+          }
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "institutions": [
+      {
+        "id": "monzo",
+        "name": "VAT",
+        "icon_url": "https://gocardless/assets/icons/monzo",
+        "logo_url": "https://gocardless/assets/logos/monzo",
+        "roles": [
+          "corporate_accounts",
+          "funds_confirmation"
+        ],
+        "country_code": "GB",
+        "status": "enabled",
+        "limits": {
+          "daily": {},
+          "single": {}
+        }
+      }
+    ]
+  }
+}

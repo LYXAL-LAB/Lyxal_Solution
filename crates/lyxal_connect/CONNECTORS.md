@@ -1044,6 +1044,9 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `mixed_items` (`true`, lot C12 a, Attio) : listes au choix dont les éléments n'ont pas le même
   type d'une forme à l'autre (adresses en texte, ou objets), chaque élément admis sous l'un de ces
   types, au lieu de la première forme seule ;
+  `typed_texts` (`true`, lot P3, GoCardless) : champ « entier ou texte », ou « booléen ou texte
+  `true` / `false` », lu sous sa seule forme typée (un montant en centimes est alors contrôlé comme un
+  entier), et champ « texte ou liste » sans éléments décrits lu comme un texte à virgules ;
   `merge_alternatives` (`true`) : partie d'un `allOf` qui n'est qu'un `oneOf` / `anyOf` d'objets
   décrits lue comme les propriétés de toutes ses formes, aucune exigée (Sendcloud : commande
   désignée par son identifiant ou par son numéro) ; `"all"` (lot C9 a, Zendesk) y ajoute le schéma qui

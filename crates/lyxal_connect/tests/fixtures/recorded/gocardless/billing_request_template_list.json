@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payment_request_scheme": "faster_payments"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/billing_request_templates",
+    "query": {
+      "payment_request_scheme": "faster_payments"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "billing_request_templates": [
+        {
+          "id": "BRT123",
+          "name": "12 Month Gold Plan",
+          "mandate_request_currency": "GBP",
+          "mandate_request_scheme": "bacs",
+          "mandate_request_verify": "minimum",
+          "mandate_request_metadata": {},
+          "payment_request_description": "Top-up Payment",
+          "mandate_request_description": "Top-up Payment",
+          "mandate_request_constraints": {
+            "start_date": "exemple",
+            "end_date": "exemple",
+            "max_amount_per_payment": 1,
+            "payment_method": "exemple",
+            "periodic_limits": []
+          },
+          "payment_request_amount": "100.00",
+          "payment_request_currency": "GBP",
+          "payment_request_scheme": "faster_payments",
+          "payment_request_metadata": {},
+          "redirect_uri": "https://my-website.com/abc/callback",
+          "authorisation_url": "https://pay.gocardless.com/BRT123",
+          "metadata": {},
+          "created_at": "2021-01-01T12:00:00.000Z",
+          "updated_at": "2021-01-01T12:00:00.000Z"
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "billing_request_templates": [
+      {
+        "id": "BRT123",
+        "name": "12 Month Gold Plan",
+        "mandate_request_currency": "GBP",
+        "mandate_request_scheme": "bacs",
+        "mandate_request_verify": "minimum",
+        "mandate_request_metadata": {},
+        "payment_request_description": "Top-up Payment",
+        "mandate_request_description": "Top-up Payment",
+        "mandate_request_constraints": {
+          "start_date": "exemple",
+          "end_date": "exemple",
+          "max_amount_per_payment": 1,
+          "payment_method": "exemple",
+          "periodic_limits": []
+        },
+        "payment_request_amount": "100.00",
+        "payment_request_currency": "GBP",
+        "payment_request_scheme": "faster_payments",
+        "payment_request_metadata": {},
+        "redirect_uri": "https://my-website.com/abc/callback",
+        "authorisation_url": "https://pay.gocardless.com/BRT123",
+        "metadata": {},
+        "created_at": "2021-01-01T12:00:00.000Z",
+        "updated_at": "2021-01-01T12:00:00.000Z"
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

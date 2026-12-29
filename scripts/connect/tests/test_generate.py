@@ -3228,6 +3228,23 @@ class LotC9A(unittest.TestCase):
         self.assertEqual(steps[0]["rule"], "array")
         self.assertEqual(steps[2]["options"]["pipeline"], [{"rule": "allowed_types", "options": {"allowed_types": ["object", "string"]}}])
 
+    def test_typed_texts_reads_the_typed_form_only(self):
+        """[inputs] typed_texts (GoCardless, lot P3) : montant en entier, ou le même en texte."""
+        spec = copy.deepcopy(MINIMAL)
+        properties = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        properties["amount"] = {"oneOf": [{"type": "string"}, {"type": "integer"}], "example": "1000"}
+        properties["live"] = {"anyOf": [{"type": "string", "enum": ["true", "false"]}, {"type": "boolean"}]}
+        properties["kind"] = {"oneOf": [{"type": "string", "enum": ["auto"]}, {"type": "integer"}]}
+        properties["states"] = {"oneOf": [{"type": "array"}, {"type": "string"}]}
+        _, operations, _ = self.generated(spec, SETTINGS)
+        self.assertEqual(operations["widget_create"]["input"]["fields"]["amount"]["pipeline"][0]["rule"], "allowed_types")
+        _, operations, _ = self.generated(spec, SETTINGS.replace("[test]", "[inputs]\ntyped_texts = true\n\n[test]"))
+        fields = operations["widget_create"]["input"]["fields"]
+        self.assertEqual([fields[name]["pipeline"][0]["rule"] for name in ("amount", "live", "kind", "states")],
+                         ["integer", "boolean", "allowed_types", "required_string"])
+        with self.assertRaises(AssertionError):
+            self.generated(spec, SETTINGS.replace("[test]", "[inputs]\ntyped_texts = 1\n\n[test]"))
+
     def test_merge_alternatives_all_reads_untyped_constraints(self):
         """Formes sans type qui n'exigent ou ne décrivent que des propriétés de l'objet (Intercom)."""
         spec = copy.deepcopy(MINIMAL)

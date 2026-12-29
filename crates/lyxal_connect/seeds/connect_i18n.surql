@@ -3662,3 +3662,33 @@ IF !record::exists(i18n_translation:["connect.salesforce.description", "fr", "in
 IF !record::exists(i18n_translation:["connect.salesforce.description", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.salesforce.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.salesforce.description⟩, locale: i18n_locale:⟨en⟩, text: "Salesforce CRM: records, queries, search, approvals and files", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("CRM Salesforce : fiches, requêtes, recherche, approbations et fichiers"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.gocardless.name⟩) THEN (
+    CREATE i18n_key:⟨connect.gocardless.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "gocardless.name", full_key: "connect.gocardless.name", description: "Nom du connecteur gocardless", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.name⟩, locale: i18n_locale:⟨fr⟩, text: "GoCardless", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GoCardless"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.name⟩, locale: i18n_locale:⟨en⟩, text: "GoCardless", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GoCardless"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gocardless.description⟩) THEN (
+    CREATE i18n_key:⟨connect.gocardless.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "gocardless.description", full_key: "connect.gocardless.description", description: "Description du connecteur gocardless", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.description⟩, locale: i18n_locale:⟨fr⟩, text: "Prélèvements GoCardless : mandats, clients, paiements, abonnements, échéanciers, remboursements et virements reçus", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prélèvements GoCardless : mandats, clients, paiements, abonnements, échéanciers, remboursements et virements reçus"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.description⟩, locale: i18n_locale:⟨en⟩, text: "GoCardless bank debits: mandates, customers, payments, subscriptions, instalments, refunds and payouts", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Prélèvements GoCardless : mandats, clients, paiements, abonnements, échéanciers, remboursements et virements reçus"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.gocardless.events⟩) THEN (
+    CREATE i18n_key:⟨connect.gocardless.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "gocardless.events", full_key: "connect.gocardless.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement GoCardless (paiement, mandat, abonnement, virement)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GoCardless (paiement, mandat, abonnement, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.gocardless.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.gocardless.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.events⟩, locale: i18n_locale:⟨en⟩, text: "GoCardless event (payment, mandate, subscription, payout)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GoCardless (paiement, mandat, abonnement, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;

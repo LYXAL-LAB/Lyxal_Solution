@@ -2254,6 +2254,21 @@ def stone_to_openapi(reader: StoneReader, settings: dict) -> dict:
 # Schémas
 # ---------------------------------------------------------------------------
 
+def typed_text(forms: list[dict]) -> dict | None:
+    """Forme typée d'un choix « entier ou texte », ou « booléen ou texte true / false » ; texte d'un
+    choix « texte ou liste sans éléments décrits » (valeurs séparées par des virgules)."""
+    by_type = {form.get("type"): form for form in forms}
+    if len(forms) != 2 or "string" not in by_type:
+        return None
+    if "integer" in by_type and "enum" not in by_type["string"]:
+        return by_type["integer"]
+    if "boolean" in by_type and by_type["string"].get("enum") in (None, ["true", "false"], ["false", "true"]):
+        return by_type["boolean"]
+    if "array" in by_type and not by_type["array"].get("items"):
+        return by_type["string"]
+    return None
+
+
 class Spec:
     def __init__(self, document: dict):
         self.document = document
@@ -2282,6 +2297,8 @@ class Spec:
         self.merge_alternatives: bool | str = False
         # Listes au choix dont les éléments n'ont pas le même type : tous admis ([inputs] mixed_items)
         self.mixed_items = False
+        # Nombre entier ou booléen, ou le même écrit en texte : lu typé ([inputs] typed_texts)
+        self.typed_texts = False
         self.body_patterns_used: set[str] = set()
         # Longueur admise d'un texte de corps sans maxLength ([inputs.text_lengths], lot C8 b :
         # contenu HTML d'une campagne ou d'un article, au-delà de MAX_STRING) et noms où elle a servi
@@ -2597,6 +2614,16 @@ class Spec:
                         notes.append(f"{key} : première forme retenue")
                 elif len(real) == 1:
                     schema = {**real[0], **rest}
+                elif self.typed_texts and (typed := typed_text(real)):
+                    # Entier ou booléen, ou le même en texte ([inputs] typed_texts, lot P3,
+                    # GoCardless : montants en centimes) : la seule forme typée, contrôlée
+                    schema = {**{k: v for k, v in rest.items() if k != "type"}, **typed}
+                    if isinstance(schema.get("example"), str):
+                        try:
+                            schema["example"] = json.loads(schema["example"])
+                        except ValueError:
+                            schema.pop("example")
+                    notes.append(f"{key} : " + ("texte ou liste, texte seul admis" if typed["type"] == "string" else f"{typed['type']} ou texte, forme typée seule admise"))
                 else:
                     # Formes mêlées : types admis (contrôlés par allowed_types), forme non contrôlée
                     schema = {k: v for k, v in rest.items() if k not in ("type", "properties")}
@@ -3640,6 +3667,10 @@ class Generator:
         if not isinstance(mixed_items, bool):
             raise GenerateError("[inputs] mixed_items : booléen attendu")
         self.spec.mixed_items = mixed_items
+        typed_texts = (settings.get("inputs") or {}).get("typed_texts", False)
+        if not isinstance(typed_texts, bool):
+            raise GenerateError("[inputs] typed_texts : booléen attendu")
+        self.spec.typed_texts = typed_texts
         untyped = (settings.get("inputs") or {}).get("untyped_values", False)
         if not isinstance(untyped, bool):
             raise GenerateError("[inputs] untyped_values : booléen attendu")
@@ -5166,7 +5197,8 @@ class Generator:
                     continue
             schema = parameter.get("schema") or {}
             resolved = self.spec.flatten(schema)[0]
-            if where == "query" and original in integers and resolved.get("type") == "string":
+            if where == "query" and original in integers and (
+                    resolved.get("type") == "string" or (resolved.get("type") == "integer" and original in self.integer_bounds)):
                 # Numéro, taille ou rang de page déclaré en texte par la spécification ([inputs]
                 # integers) : lu comme un entier, bornes de la spécification gardées, sinon celles
                 # des réglages ([inputs.integer_bounds]), sinon entier positif (page_number)
