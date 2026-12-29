@@ -188,15 +188,18 @@ DEFINE FUNCTION OVERWRITE fn::contacts_home_property_set($params: object) {
     IF $p.book IS NOT NONE AND $target == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
     LET $name = $p.name;
     LET $views = (SELECT id, properties FROM contacts_view WHERE identity = $person.identity AND tenant = $person.tenant);
-    LET $changed = $views.map(|$view| {
+    LET $next = $views.map(|$view| {
         LET $kept = $view.properties.filter(|$one| $one.name != $name);
         LET $all = IF $view.id == $target.view.id { array::append($kept, { name: $name, value: $p.value }) } ELSE { $kept };
         RETURN { id: $view.id, before: $view.properties, after: $all };
-    }).filter(|$one| $one.before != $one.after);
+    });
+    LET $changed = $next.filter(|$one| $one.before != $one.after);
     IF $changed.any(|$one| !fn::validation_array_length($one.after, 0, 64).valid OR !fn::validation_max_serialized_length($one.after, 16384).valid) {
         RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { value: "trop de propriétés dans ce carnet" } });
     };
-    FOR $one IN $changed {
+    -- Toutes les vues sont écrites, même inchangées : deux réglages simultanés se heurtent, le second est
+    -- rejoué et voit le premier
+    FOR $one IN IF array::is_empty($changed) { [] } ELSE { $next } {
         IF (UPDATE ONLY $one.id SET properties = $one.after) == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
     };
     RETURN fn::result_ok({ changed: array::len($changed) });

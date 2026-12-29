@@ -474,6 +474,21 @@ async fn the_card_of_the_person_is_remembered() {
     jean.send("PROPPATCH", "", &xml, &remove).await;
     let read = jean.send("PROPFIND", "", &xml, &ask).await;
     assert!(!read.body.contains("moi.vcf"), "{}", read.body);
+
+    // Deux appareils à la fois : une seule fiche, dans un seul carnet
+    let (first, second) = (set("contacts/moi.vcf"), set("pro/moi.vcf"));
+    for round in 0..15 {
+        jean.send("PROPPATCH", "", &xml, &remove).await;
+        let both = tokio::join!(
+            jean.send("PROPPATCH", "", &xml, &first),
+            jean.send("PROPPATCH", "", &xml, &second)
+        );
+        assert!(both.0.body.contains("200 OK") && both.1.body.contains("200 OK"));
+        let holders: Vec<String> = bench
+            .values("SELECT VALUE key FROM contacts_view WHERE properties.any(|$one| string::contains($one.name, 'me-card'))")
+            .await;
+        assert_eq!(holders.len(), 1, "tour {round} : {holders:?}");
+    }
 }
 
 #[tokio::test]
