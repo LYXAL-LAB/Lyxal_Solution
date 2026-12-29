@@ -49,7 +49,7 @@ impl Scheduling<'_> {
         if after.len() > MAX_ATTENDEES {
             return Err(ItipError::TooManyAttendees);
         }
-        let old_sequence = old.as_ref().map(View::sequence);
+        let next = old.as_ref().map_or(0, View::next_sequence);
         let edited = match &new {
             Some(new) if new.organizer.is_some() => {
                 let parts = new.parts.values();
@@ -114,10 +114,9 @@ impl Scheduling<'_> {
         for (group, recipients) in groups {
             let (method, significant, text) = match group {
                 Group::Cancel(seats) => {
-                    let sequence = old_sequence.map_or(0, |old| old + 1);
                     let now = new.as_ref().map_or(0, View::sequence);
                     let Some(old) = &old else { continue };
-                    let text = self.cancel(old, &seats, &recipients, sequence.max(now))?;
+                    let text = self.cancel(old, &seats, &recipients, next.max(now))?;
                     (Method::Cancel, true, text)
                 }
                 Group::Request { seats, significant } => {
@@ -173,7 +172,7 @@ impl Scheduling<'_> {
         new: &View<'_>,
     ) -> Result<Option<Calendar>, ItipError> {
         let mut edits = Vec::new();
-        let next = old.map(|old| old.sequence() + 1);
+        let next = old.map(View::next_sequence);
         let old_series = old.and_then(|old| old.parts.get(&None));
         for (instance, part) in &new.parts {
             let known = old.and_then(|old| old.parts.get(instance));

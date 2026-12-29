@@ -30,6 +30,9 @@ const STATUSES: [&str; 7] = [
 /// remplace pas. Jamais envoyé.
 pub(super) const REPLIED: &str = "X-LYXAL-REPLIED";
 
+/// Un entier d'agenda tient sur 32 bits (RFC 5545 §3.3.8).
+const MAX_SEQUENCE: i64 = i32::MAX as i64;
+
 /// Occurrence que décrit un composant ; `None` : la série, ou l'événement unique.
 pub(super) type Instance = Option<Origin>;
 
@@ -239,7 +242,7 @@ impl<'c> Dates<'c, '_> {
                 }
                 Property::Sequence => {
                     part.sequence = match entry.values().first() {
-                        Some(Value::Integer(sequence)) => Some((*sequence).max(0)),
+                        Some(Value::Integer(sequence)) => Some((*sequence).clamp(0, MAX_SEQUENCE)),
                         _ => None,
                     }
                 }
@@ -364,6 +367,11 @@ impl View<'_> {
     pub(super) fn sequence(&self) -> i64 {
         let all = self.parts.values().filter_map(|part| part.sequence);
         all.max().unwrap_or(0)
+    }
+
+    /// Celle d'une version suivante.
+    pub(super) fn next_sequence(&self) -> i64 {
+        (self.sequence() + 1).min(MAX_SEQUENCE)
     }
 }
 

@@ -196,6 +196,16 @@ fn a_new_time_asks_everyone_again() {
 }
 
 #[test]
+fn a_huge_sequence_stops_growing() {
+    let huge = format!("SEQUENCE:{}\n{SINGLE}", i64::MAX);
+    let new = meeting(&huge.replace("T080000Z", "T070000Z"));
+    for new in [Some(&new), None] {
+        let found = changes(ANNE, Some(&meeting(&huge)), new);
+        assert_eq!(found.messages.len(), 1);
+    }
+}
+
+#[test]
 fn a_new_title_is_sent_without_asking_again() {
     let old = meeting(SINGLE);
     let new = meeting(&SINGLE.replace("Réunion", "Point"));
@@ -762,6 +772,28 @@ fn an_answer_for_one_date_describes_it_apart() {
             "RECURRENCE-ID;VALUE=DATE:20260602",
             "DTSTART;VALUE=DATE:20260602",
         ],
+    );
+}
+
+#[test]
+fn an_answer_for_the_series_and_one_date_are_read_together() {
+    // Déjà accepté ; la réponse refuse la série, sauf une date
+    let series = answered(&meeting(DAILY), "ACCEPTED");
+    let declined = reply("DECLINED", "20260502T000000Z", "");
+    let but_one = reply(
+        "ACCEPTED",
+        "20260502T000000Z",
+        "RECURRENCE-ID:20260603T080000Z\r\n",
+    );
+    let (_, date) = but_one.split_once("METHOD:REPLY\r\n").unwrap();
+    let both = declined.replace("END:VCALENDAR\r\n", date);
+    let after = stored(receive(ANNE, Some(&series), &both, CLAIRE), Received::Reply);
+    let all = text(&after);
+    assert_eq!(all.matches("PARTSTAT=DECLINED;X-LYXAL").count(), 1);
+    assert_eq!(all.matches("PARTSTAT=ACCEPTED;X-LYXAL").count(), 1);
+    assert_eq!(
+        receive(ANNE, Some(&after), &both, CLAIRE),
+        Ok(Applied::Unchanged)
     );
 }
 

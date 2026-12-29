@@ -265,6 +265,8 @@ impl Scheduling<'_> {
         let mut edits = Vec::new();
         let mut outdated = false;
         let mut exceptions: BTreeMap<i64, (&'static str, String)> = BTreeMap::new();
+        // Réponse pour la série, lue avant celles de ses dates
+        let mut series_answer = None;
         for (instance, part) in &message.parts {
             let guest = part.guest(sender).ok_or(ItipError::NotInvited)?;
             let status = view::status(guest.entry).ok_or(ItipError::Unsupported)?;
@@ -288,7 +290,7 @@ impl Scheduling<'_> {
                 }),
             ) = (described, instance)
             {
-                if status != target.status {
+                if status != series_answer.unwrap_or(target.status) {
                     exceptions.insert(*at, (status, stamp));
                 }
                 continue;
@@ -310,6 +312,9 @@ impl Scheduling<'_> {
             let seen = target.entry.param(REPLIED) == Some(stamp.as_str()) || stamp.is_empty();
             if status == target.status && seen {
                 continue;
+            }
+            if instance.is_none() {
+                series_answer = Some(status);
             }
             edits.push(Edit::set_param(line, Param::new("PARTSTAT", status)));
             edits.push(Edit::remove_param(line, "RSVP"));
