@@ -191,26 +191,10 @@ impl ContactsDav {
                 }
             }
         };
-        for book in self.books().await? {
-            let value = target.as_ref().filter(|(key, _)| *key == book.book);
-            let Some(stored) = properties::with_me_card(&book, value.map(|(_, value)| *value))
-            else {
-                continue;
-            };
-            let params = BookUpdateParams {
-                book: book.book.clone(),
-                properties: Some(stored),
-                expected: vec![ExpectedEntry {
-                    book: book.book,
-                    modified_at: Some(book.modified_at),
-                    ..ExpectedEntry::default()
-                }],
-                ..BookUpdateParams::default()
-            };
-            if let Err(error) = self.user.book_update(params).await {
-                let (write, missing) = (Privilege::WriteProperties, WriteRefusal::Changed);
-                return Ok(Err(self.refusal(error, path, write, missing)?));
-            }
+        let params = properties::set_me_card(target);
+        if let Err(error) = self.user.home_property_set(params).await {
+            let (write, missing) = (Privilege::WriteProperties, WriteRefusal::Changed);
+            return Ok(Err(self.refusal(error, path, write, missing)?));
         }
         Ok(Ok(()))
     }

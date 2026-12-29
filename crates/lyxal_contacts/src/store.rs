@@ -48,6 +48,12 @@ impl ContactsStore {
             .await
     }
 
+    /// `fn::contacts_home_property_set`.
+    pub async fn home_property_set(&self, params: HomePropertyParams) -> Call<HomePropertySet> {
+        self.call_fn_replayed(REPLAY, "contacts_home_property_set", params)
+            .await
+    }
+
     /// `fn::contacts_book_update`.
     pub async fn book_update(&self, params: BookUpdateParams) -> Call<Book> {
         self.call_fn_replayed(REPLAY, "contacts_book_update", params)

@@ -231,3 +231,28 @@ UPDATE contacts_book SET state = "deleting" WHERE owner = auth_identity:marie AN
     RETURN array::len(SELECT * FROM contacts_card) == 0 AND array::len(SELECT * FROM contacts_body) == 0 AND array::len(SELECT * FROM contacts_view) == 0
         AND array::len(SELECT * FROM contacts_book) == 0 AND array::len(SELECT * FROM contacts_tombstone) == 0 AND array::len(SELECT * FROM contacts_settings) == 1;
 };
+
+-- test: propriété du dossier : un seul carnet la garde, les autres propriétés restent, refus sans rien changer
+-- en tant que: autre
+{
+    fn::contacts_home_open({});
+    fn::contacts_book_create({ book: "fiche a", name: "A", properties: [{ name: "{urn:x}autre", value: "<a/>" }] });
+    fn::contacts_book_create({ book: "fiche b", name: "B" });
+    LET $where = || (SELECT key, properties FROM contacts_view WHERE properties.name CONTAINS "{urn:x}moi" ORDER BY key).map(|$one| [$one.key, $one.properties.find(|$two| $two.name == "{urn:x}moi").value]);
+    LET $set = |$book: any, $value: any| fn::contacts_home_property_set({ name: "{urn:x}moi", book: $book, value: $value });
+    LET $first = $set("fiche a", "<un/>");
+    LET $one = $where();
+    LET $moved = $set("fiche b", "<deux/>");
+    LET $two = $where();
+    LET $same = $set("fiche b", "<deux/>");
+    LET $codes = [$set("absent", "<x/>"), $set("fiche a", NONE), $set(NONE, "<x/>"), $set("fiche a", string::repeat("x", 16380))].map(|$bad| $bad.error.code);
+    LET $kept = $where();
+    LET $removed = $set(NONE, NONE);
+    RETURN $first.data.changed == 1 AND $one == [["fiche a", "<un/>"]] AND $moved.data.changed == 2 AND $two == [["fiche b", "<deux/>"]] AND $same.data.changed == 0
+        AND $codes == ["CONTACTS_NOT_FOUND", "CONTACTS_INVALID_PARAMETERS", "CONTACTS_INVALID_PARAMETERS", "CONTACTS_INVALID_PARAMETERS"] AND $kept == $two
+        AND $removed.ok AND $where() == [] AND fn::contacts_book_get({ book: "fiche a" }).data.properties == [{ name: "{urn:x}autre", value: "<a/>" }];
+};
+
+-- test: propriété du dossier refusée sans droit
+-- en tant que: worker
+fn::contacts_home_property_set({ name: "{urn:x}moi" }).error.code == "CONTACTS_PERMISSION_DENIED";

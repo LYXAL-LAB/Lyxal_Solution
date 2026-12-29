@@ -105,6 +105,24 @@ pub struct BookUpdateParams {
     pub expected: Vec<ExpectedEntry>,
 }
 
+/// Paramètres de `fn::contacts_home_property_set` ; sans `value` ni `book`, propriété ôtée partout.
+#[derive(Clone, SurrealValue)]
+pub struct HomePropertyParams {
+    /// Nom, espace de noms entre accolades.
+    pub name: String,
+    /// Élément XML.
+    pub value: Option<String>,
+    /// Carnet qui la garde.
+    pub book: Option<String>,
+}
+
+/// Résultat de `fn::contacts_home_property_set`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct HomePropertySet {
+    /// Carnets modifiés.
+    pub changed: i64,
+}
+
 /// Paramètres de `fn::contacts_book_delete`.
 #[derive(Clone, SurrealValue)]
 pub struct BookDeleteParams {

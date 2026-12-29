@@ -171,3 +171,33 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_transfer($params: object) {
     CREATE contacts_view CONTENT { tenant: $moved.tenant, identity: $p.identity, book: $moved.id, key: string::concat("transfert-", <string> record::id($moved.id)), name: "Carnet transféré" };
     RETURN fn::result_ok({ book: $moved.id, owner: $moved.owner });
 } COMMENT "Donne le carnet d'une personne partie à un membre actif de l'organisation ({ book, identity }), sans le lire : il apparaît chez lui sous « Carnet transféré ». CONTACTS_OWNER_PRESENT si le propriétaire est encore membre. Droits : contacts.manage et auth.member.read";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_home_property_set($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        name: { checks: [|$v: any| fn::validation_required_string($v, 1, 512)], required: true },
+        value: { checks: [|$v: any| fn::validation_required_string($v, 1, 16384)] },
+        book: { checks: [|$v: any| fn::validation_path_segment($v, 255)] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    IF ($p.value IS NONE) != ($p.book IS NONE) { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { book: "value et book vont ensemble" } }); };
+    LET $person = fn::contacts_person({});
+    IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
+    LET $target = IF $p.book IS NONE { NONE } ELSE { fn::contacts_resolve($person, $p.book) };
+    IF $p.book IS NOT NONE AND $target == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    LET $name = $p.name;
+    LET $views = (SELECT id, properties FROM contacts_view WHERE identity = $person.identity AND tenant = $person.tenant);
+    LET $changed = $views.map(|$view| {
+        LET $kept = $view.properties.filter(|$one| $one.name != $name);
+        LET $all = IF $view.id == $target.view.id { array::append($kept, { name: $name, value: $p.value }) } ELSE { $kept };
+        RETURN { id: $view.id, before: $view.properties, after: $all };
+    }).filter(|$one| $one.before != $one.after);
+    IF $changed.any(|$one| !fn::validation_array_length($one.after, 0, 64).valid OR !fn::validation_max_serialized_length($one.after, 16384).valid) {
+        RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { value: "trop de propriétés dans ce carnet" } });
+    };
+    FOR $one IN $changed {
+        IF (UPDATE ONLY $one.id SET properties = $one.after) == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
+    };
+    RETURN fn::result_ok({ changed: array::len($changed) });
+} COMMENT "Propriété DAV du dossier des carnets ({ name, value, book }), rangée avec le seul carnet book et ôtée des autres ; sans value ni book, ôtée partout. Tous les carnets de la personne ou aucun. Droit : contacts.access";

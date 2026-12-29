@@ -3,7 +3,9 @@
 //! Propriétés d'un carnet : nom et description, et les inconnues, gardées en XML.
 
 use super::CONTENT_TYPE;
-use crate::models::{Book, BookCreateParams, BookUpdateParams, ExpectedEntry, StoredProperty};
+use crate::models::{
+    Book, BookCreateParams, BookUpdateParams, ExpectedEntry, HomePropertyParams, StoredProperty,
+};
 use lyxal_dav::{
     webdav::{
         read_stored_name, read_stored_value, stored_name, stored_value, DavCondition, DavProperty,
@@ -108,15 +110,15 @@ pub(super) fn me_card_of(book: &Book) -> Option<DavProperty> {
     })
 }
 
-/// Propriétés rangées de `book`, avec cette `me-card` ou sans ; `None` si rien ne change.
-pub(super) fn with_me_card(book: &Book, value: Option<&XmlValue>) -> Option<Vec<StoredProperty>> {
-    let name = stored_name(&me_card());
-    let mut all = book.properties.clone();
-    all.retain(|one| one.name != name);
-    if let Some(value) = value.and_then(stored_value) {
-        all.push(StoredProperty { name, value });
+/// `me-card` rangée avec le carnet `target`, ou ôtée.
+pub(super) fn set_me_card(target: Option<(String, &XmlValue)>) -> HomePropertyParams {
+    let kept = target.and_then(|(book, value)| Some((book, stored_value(value)?)));
+    let (book, value) = kept.unzip();
+    HomePropertyParams {
+        name: stored_name(&me_card()),
+        value,
+        book,
     }
-    (all != book.properties).then_some(all)
 }
 
 /// Ce que le carnet accepte.
