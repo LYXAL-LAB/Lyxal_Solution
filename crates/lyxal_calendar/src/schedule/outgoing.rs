@@ -177,8 +177,8 @@ fn noted(
     let Some(first) = changes.messages.first() else {
         return Ok(changes.text.clone());
     };
-    let mut messages = changes.messages.iter();
-    let recipients: BTreeSet<_> = messages.by_ref().flat_map(|one| &one.recipients).collect();
+    let messages = changes.messages.iter();
+    let recipients: BTreeSet<_> = messages.flat_map(|one| &one.recipients).collect();
     let status = |one: &Address| {
         let status = match colleagues.contains_key(one) {
             true => DELIVERED,

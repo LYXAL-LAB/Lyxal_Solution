@@ -1015,6 +1015,18 @@ async fn the_hosted_calendars_and_contacts_are_served() {
     assert_eq!(listed.status, 207);
     let agenda = format!("{home}agenda/");
     assert!(listed.body.contains(&agenda), "{}", listed.body);
+    // Ce qu'un logiciel lit pour inviter
+    assert!(listed
+        .header("dav")
+        .unwrap()
+        .contains("calendar-auto-schedule"));
+    let find = r#"<D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav"><D:prop><C:calendar-user-address-set/><C:schedule-inbox-URL/><C:schedule-outbox-URL/></D:prop></D:propfind>"#;
+    let found = ask("PROPFIND", &own, xml, find).await;
+    let boxes = [format!("{home}inbox/"), format!("{home}outbox/")];
+    for expected in [&own, &boxes[0], &boxes[1]] {
+        let address = format!("<d:href>{expected}</d:href></cal:");
+        assert!(found.body.contains(&address), "{expected} : {}", found.body);
+    }
 
     let object = format!("{agenda}rdv.ics");
     let kind = "Content-Type: text/calendar\r\n";

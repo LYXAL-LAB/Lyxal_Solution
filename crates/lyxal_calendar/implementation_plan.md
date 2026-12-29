@@ -7,7 +7,7 @@ sous-lots 18a et 18b1 ; les suivants y seront détaillés, fonctions SurrealQL n
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
 | 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | fusionné |
-| 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | détaillé, en cours |
+| 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | réalisé |
 | 18b2 | `Schedule-Tag`, disponibilités par `POST`, heures de travail, agenda par défaut choisi | à détailler |
 | 18c | Invitations envoyées par courrier | à détailler |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
@@ -128,6 +128,12 @@ Une réponse suit le même chemin vers l'organisateur.
 | `fn::calendar_schedule_apply` | `lyxal_calendar` | Écrit l'objet et marque le message, ensemble |
 | `fn::calendar_message_fail` | `lyxal_calendar` | Reprise plus tard, ou refus définitif |
 | `fn::calendar_inbox_list`, `fn::calendar_inbox_get`, `fn::calendar_inbox_delete` | `lyxal_calendar` | Boîte d'arrivée de la personne |
+
+Aides internes de `lyxal_calendar` : `fn::calendar_person_check` (droit de parler pour une personne),
+`fn::calendar_message_check` et `fn::calendar_messages_refusal` (contrôle et bornes des messages),
+`fn::calendar_uid_elsewhere` (réunion dans un autre agenda), `fn::calendar_object_store` (écriture d'un
+objet, commune au client et au worker), `fn::calendar_sealed_check` (texte chiffré et sa clé),
+`fn::calendar_inbox_record` (message d'un nom d'adresse).
 
 `fn::calendar_object_put` et `_delete` reçoivent `person` et `messages`, pour la session de l'hôte
 seule. Table `calendar_message` (texte scellé comme un objet, rescellé après une rotation), étape

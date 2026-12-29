@@ -97,7 +97,7 @@ Services (`src/services.rs`, rendus par `runtime::start` dans `Started::services
 | `lyxal_storage` | Supports (disque `default`, S3 nommés) et antivirus, service de stockage sur la session système avec les clés de fichiers, sonde `StorageHealthCheck` (fichier témoin sur chaque support) ; le nettoyage (octets des fichiers supprimés, rescellement) reste exécuté par `lyxal-server` |
 | `lyxal_scheduler` | Planificateur élu pour toute la base (bail `leader` du runtime, partagé avec `lyxal-server`), un exécuteur par file, sonde ; registre des handlers avec celui de `mail.maintenance` : seul un nœud de cet hôte réserve cette tâche ; les tâches `handler` de `lyxal-server` ne sont jamais réservées ici |
 | `lyxal_infra` | Fichiers SurrealQL seulement (`ManifestModule`) : `fn::infra_records_*` appelées par `fn::mail_dns_declare` et `fn::mail_dns_sync` |
-| `lyxal_calendar` | Service DAV des agendas (§4 duodecies), clés « fichiers », `CalendarMaintenance` (tâche `calendar.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
+| `lyxal_calendar` | Service DAV des agendas (§4 duodecies), worker des invitations `lyxal_calendar:calendar.scheduling`, clés « fichiers », `CalendarMaintenance` (tâche `calendar.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
 | `lyxal_contacts` | Service DAV des contacts (§4 duodecies), clés « fichiers », `ContactsMaintenance` (tâche `contacts.maintenance`, toutes les 10 minutes, chevauchement `skip`) |
 | `lyxal_mail` | `MailIngest` (dépôt, bucket chiffré `lyxal-mail` de chaque organisation créé sur le support `mail.storage_backend`, sans événements `storage.object.*` : `emit_events` faux, décision S14), `MailContent` (lecture), `MailMaintenance` (tâche `mail.maintenance`, toutes les 10 minutes, chevauchement `skip`), `MailHealthCheck` avec l'hôte requis `lyxal_server` (`RequiredHost`, §9), composée avec la sonde des écoutes |
 
@@ -561,7 +561,7 @@ Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et
 
 | Service | Module | Permission | Capacité | DNS |
 | :--- | :--- | :--- | :--- | :--- |
-| agendas (`src/calendar.rs`) | `lyxal_calendar` | `calendar.access` | `calendar-access` | `_caldavs._tcp` |
+| agendas (`src/calendar.rs`) | `lyxal_calendar` | `calendar.access` | `calendar-access`, `calendar-auto-schedule` | `_caldavs._tcp` |
 | contacts (`src/contacts.rs`) | `lyxal_contacts` | `contacts.access` | `addressbook` | `_carddavs._tcp` |
 
 * **Écoute** : worker `lyxal_mail:mail.https`. Une même adresse sert `[dav]` et `[mta_sts]`. Le nom

@@ -2,7 +2,8 @@
 
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
-`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; suite : invitations (18)
+`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues servies (18b1) ; suite :
+`Schedule-Tag`, disponibilités par la boîte de départ, invitations par courrier (18)
 ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -36,6 +37,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_object` | événement, tâche ou note : nom, UID, sorte, numéro, taille, bornes de temps |
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
 | `calendar_tombstone` | objets supprimés, pour la synchronisation |
+| `calendar_message` | invitation, réponse ou annulation : destinataire, sorte, texte chiffré, état de la remise |
 | `calendar_settings` | limites de l'installation et des organisations |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
@@ -81,6 +83,32 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   une copie masquée ne peut pas écraser l'événement.
 - Les objets écrits par un autre comptent dans la limite du propriétaire.
 
+## Invitations entre collègues
+
+1. **Écriture.** Quand un événement enregistré ou supprimé porte un organisateur, l'hôte compare les
+   deux versions par `lyxal_dav::itip` au nom du **propriétaire** de l'agenda, même si un délégué
+   écrit. L'événement et les messages sont rangés dans la même transaction.
+2. **Remise.** Le worker `lyxal_calendar:calendar.scheduling` applique chaque message à l'agenda du
+   destinataire ; l'objet et la remise sont écrits ensemble, un message rejoué ne change rien. Réveil
+   immédiat sur le même nœud, 15 s au plus d'un nœud à l'autre. Panne : repris avec recul. Refus
+   définitif : noté sur le message et au journal.
+3. **Boîte d'arrivée.** Le message y reste jusqu'à ce que le logiciel l'efface, 30 jours au plus.
+
+- **Collègue** : adhésion active, `calendar.access`, et une adresse à lui : vérifiée sur son identité,
+  de son compte de courrier, ou alias qui ne mène qu'à lui.
+- **État** (`SCHEDULE-STATUS`) : `1.2` pour un collègue, `5.2` pour toute autre adresse, à qui rien
+  n'est encore envoyé (courrier : 18c). Le texte rangé diffère alors du texte reçu : la réponse n'a pas
+  d'ETag et le logiciel relit.
+- **Agenda qui reçoit** : celui où la réunion est déjà, sinon le premier de la personne qui accepte les
+  événements, créé au besoin.
+- **Refus** : `unique-scheduling-object-resource` (réunion déjà dans un autre agenda de la personne),
+  `same-organizer-in-all-components` (organisateur remplacé), `max-attendees-per-instance`.
+- Une session de personne ne peut pas ranger de message : seul l'hôte le fait, au nom de la personne,
+  droit jugé dans la transaction.
+- Déplacer un objet ou supprimer un agenda entier ne prévient personne.
+- Bornes : 200 messages par changement, 1 000 par personne et par jour (`507`).
+- Boîte de départ : annoncée, vide ; la question des disponibilités (`POST`) vient au 18b2.
+
 ## Fonctions publiques
 
 | Fonction | Rôle |
@@ -92,6 +120,9 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 | `fn::calendar_shared_list`, `_set` | agendas reçus ; ôter de chez soi ou remontrer |
 | `fn::calendar_object_put`, `_delete`, `_move` | écritures d'un objet |
 | `fn::calendar_object_get_many`, `_list` | lectures par noms ; par page, avec une période facultative |
+| `fn::calendar_schedule_context`, `_people` | adresses et fuseau du propriétaire ; collègues parmi des adresses |
+| `fn::calendar_message_claim`, `_fail`, `fn::calendar_schedule_open`, `_apply` | remise des messages (worker) |
+| `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
 | `fn::calendar_settings_get`, `_set` | limites |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
@@ -101,7 +132,7 @@ Les lectures d'objets acceptent `person`, réservé à la session système : l'h
 personne dont il vient de contrôler le droit.
 
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
-`calendar.object.changed`, `calendar.access.granted`, `.revoked`.
+`calendar.object.changed`, `calendar.schedule.received`, `calendar.access.granted`, `.revoked`.
 
 Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
 l'agenda, base en mémoire, médianes) :
@@ -113,6 +144,7 @@ l'agenda, base en mémoire, médianes) :
 | mois récent, 280 objets avec leur texte ; mois ancien | 0,27 s ; 0,43 s |
 | première synchronisation, 10 000 objets | 4,4 s |
 | export, 10 000 objets | 9,7 s |
+| réunion de 200 personnes : enregistrer ; remettre les 199 invitations, en fond | 2,8 s ; 19 s |
 
 Une page se met en forme par un seul `SELECT` (`fn::calendar_objects_project`) : une fonction ou une
 fermeture par ligne coûte cinq fois plus.
@@ -125,11 +157,13 @@ fermeture par ligne coûte cinq fois plus.
 | `CalendarDav` | magasin du moteur de `lyxal_dav` pour une personne |
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
 | `CalendarMaintenance` | suppressions, agendas des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
+| `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
 | `CalendarModule` | module pour `lyxal_runtime` |
 
 * **Deux sessions.** Chaque opération passe d'abord par la session de la personne, où la base juge son
   droit ; les lectures d'objets qui suivent prennent celle de l'hôte, car la base relit sinon les droits
-  de chaque objet. Les écritures restent sous la session de la personne.
+  de chaque objet. Les écritures restent sous la session de la personne, sauf celle qui
+  range des invitations : l'hôte la fait en son nom, et la base juge le droit de la personne.
 * **Adresses** : `/dav/<organisation>/calendars/<identité>/<agenda>/<objet>`. ETag et jeton de
   synchronisation : `<époque>-<numéro>`.
 * **Texte reçu** : 1 Mio au plus, lu et contrôlé avant tout ; rendu à l'octet près. Seule exception :
@@ -153,7 +187,7 @@ fermeture par ligne coûte cinq fois plus.
   période (`tests/it/tasks.rs`).
 * **Occupé ou libre** (`free-busy-query`) : les périodes occupées d'un agenda que la personne lit, sans titre
   ni nom, `TENTATIVE` à part ; un événement privé compte. Lire celles d'un collègue dont on ne lit pas
-  l'agenda (niveau `freebusy`) passe par la boîte de départ, au lot 18.
+  l'agenda (niveau `freebusy`) passe par la boîte de départ, au 18b2.
 * **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
   boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
@@ -183,7 +217,7 @@ l'hôte complet. Relevé du 28 décembre 2026, avec 1 500 objets : 113 fonctions
 
 | Fonction | Raison |
 | :--- | :--- |
-| disponibilités d'un collègue au niveau `freebusy`, heures de travail, invitations | lot 18 |
+| disponibilités d'un collègue au niveau `freebusy`, heures de travail | 18b2 |
 | recherche de personnes | personne n'est trouvé avant l'annuaire du lot 17 |
 | couleur donnée par son nom (`blue`) | refusée : seuls `#RRGGBB` et `#RRGGBBAA` sont gardés |
 | agenda créé en y accédant | jamais : `MKCALENDAR` |
