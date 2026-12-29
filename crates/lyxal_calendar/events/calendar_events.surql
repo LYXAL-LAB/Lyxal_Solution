@@ -3,7 +3,7 @@
 -- EVENTS : lyxal_calendar — publications
 -- MODULE : lyxal_calendar
 -- RÔLE   : calendar.collection.created, .updated, .deleted ; calendar.object.changed ;
---          calendar.access.granted, .revoked
+--          calendar.access.granted, .revoked ; calendar.schedule.received
 -- ============================================================================
 -- Publiés par fn::event_publish dans la transaction de la mutation ; une publication refusée l'annule.
 -- Identifiants, organisation, sorte et numéro seulement : ni nom, ni UID, ni adresse. L'effacement par
@@ -88,6 +88,20 @@ THEN {
         producer: "lyxal_calendar",
         source: ($after ?? $before).out,
         payload: { collection_id: <string> ($after ?? $before).out, tenant: <string> ($after ?? $before).tenant, grantee_id: <string> ($after ?? $before).in, level: ($after ?? $before).level },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+DEFINE EVENT OVERWRITE calendar_message_event ON TABLE calendar_message
+WHEN $event = "UPDATE" AND $before.state = "pending" AND $after.state = "delivered"
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "calendar.schedule.received",
+        producer: "lyxal_calendar",
+        source: $after.id,
+        payload: { message_id: <string> $after.id, identity: <string> $after.recipient, tenant: <string> $after.tenant, method: $after.method },
         metadata: {}
     });
     IF !$published.ok { THROW $published.error.code; };

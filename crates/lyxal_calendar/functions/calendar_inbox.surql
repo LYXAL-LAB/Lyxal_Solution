@@ -57,5 +57,5 @@ DEFINE FUNCTION OVERWRITE fn::calendar_inbox_delete($params: object) {
 } COMMENT "Efface un message de la boîte d'arrivée de la personne ({ name }), sans toucher à l'agenda. CALENDAR_MESSAGE_NOT_FOUND. Droit : calendar.access";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_inbox_record($name: string) -> record {
-    RETURN type::record("calendar_message", IF string::ends_with($name, ".ics") { string::slice($name, 0, string::len($name) - 4) } ELSE { "" });
+    RETURN type::record("calendar_message", IF string::len($name) > 4 AND string::ends_with($name, ".ics") { string::slice($name, 0, string::len($name) - 4) } ELSE { "-" });
 } COMMENT "Interne : message d'un nom de la boîte d'arrivée ; un autre nom ne désigne aucun message";

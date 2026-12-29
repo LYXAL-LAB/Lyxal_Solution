@@ -115,7 +115,8 @@ Une réponse suit le même chemin vers l'organisateur.
 | Fonction | Module | Rôle |
 | :--- | :--- | :--- |
 | `fn::auth_member_addresses` | `lyxal_auth` | Adresses vérifiées d'un membre actif |
-| `fn::auth_address_members` | `lyxal_auth` | Membres actifs, avec une permission donnée, à qui sont ces adresses |
+| `fn::auth_address_members` | `lyxal_auth` | Membres actifs à qui sont ces adresses |
+| `fn::auth_members_permitted` | `lyxal_auth` | Parmi des identités, membres qui ont une permission |
 | `fn::mail_person_addresses` | `lyxal_mail` | Adresses sous lesquelles une personne peut écrire |
 | `fn::mail_address_people` | `lyxal_mail` | Personnes à qui mènent ces adresses |
 | `fn::calendar_addresses` (interne) | `lyxal_calendar` | Réunion des deux premières |
@@ -152,7 +153,7 @@ Core : `fn::validation_*` et `fn::sanitize_lowercase`, rien à ajouter. Textes s
 | Possibilité | Décision |
 | :--- | :--- |
 | Transactions | utilisées : événement et messages ensemble, objet reçu et message ensemble |
-| Événements | utilisés : garde des messages, publication de la remise |
+| Événements | utilisés : publication de la remise |
 | Index | `(state, due_at)` pour la réserve, `(recipient, state)` pour la boîte, `(origin, created_at)` pour la borne du jour |
 | Permissions, accès | boîte lisible et effaçable par son destinataire ; écriture par l'hôte seul |
 | Relations | non : une relation disparaît avec l'un de ses bouts, un message doit survivre à l'événement supprimé (c'est l'annulation) |

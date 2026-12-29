@@ -30,6 +30,11 @@ version = ">=0.1.0"
 id = "lyxal_secrets"
 version = ">=0.1.0"
 
+# Adresses de courrier des personnes, pour les invitations
+[[dependencies]]
+id = "lyxal_mail"
+version = ">=0.1.0"
+
 [resources]
 schemas = [
     "schema/01_calendar_settings.surql",
@@ -38,7 +43,8 @@ schemas = [
     "schema/04_calendar_object.surql",
     "schema/05_calendar_body.surql",
     "schema/06_calendar_tombstone.surql",
-    "schema/07_calendar_access.surql"
+    "schema/07_calendar_access.surql",
+    "schema/08_calendar_message.surql"
 ]
 functions = [
     "functions/calendar_access.surql",
@@ -47,6 +53,8 @@ functions = [
     "functions/calendar_settings.surql",
     "functions/calendar_collection.surql",
     "functions/calendar_object.surql",
+    "functions/calendar_schedule.surql",
+    "functions/calendar_inbox.surql",
     "functions/calendar_read.surql",
     "functions/calendar_key.surql",
     "functions/calendar_maintenance.surql"
@@ -56,6 +64,7 @@ error_definitions = [
     "error/droits/error_droits.surql",
     "error/agendas/error_agendas.surql",
     "error/objets/error_objets.surql",
+    "error/invitations/error_invitations.surql",
     "error/synchronisation/error_synchronisation.surql"
 ]
 events = ["events/calendar_guards.surql", "events/calendar_events.surql"]
