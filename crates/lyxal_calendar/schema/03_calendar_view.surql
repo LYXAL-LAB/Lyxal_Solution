@@ -91,5 +91,10 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE calendar_view
     VALUE time::now()
     COMMENT "Dernière modification";
 
+DEFINE FIELD OVERWRITE hidden ON TABLE calendar_view
+    TYPE bool
+    DEFAULT false
+    COMMENT "Agenda partagé que la personne a ôté de chez elle";
+
 DEFINE INDEX OVERWRITE calendar_view_key ON TABLE calendar_view FIELDS identity, tenant, key UNIQUE;
 DEFINE INDEX OVERWRITE calendar_view_collection ON TABLE calendar_view FIELDS collection, identity UNIQUE;
