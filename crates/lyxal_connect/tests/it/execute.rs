@@ -34,8 +34,8 @@ use lyxal_connect::{
     MAILJET, MICROSOFT, MOLLIE, MONDAY, MON_ENTREPRISE, NOCRM, NOTION, ODOO, OPENDATASOFT,
     OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE,
     QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE, SCALEWAY, SELLSY,
-    SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ,
-    TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
+    SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN,
+    TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
     TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW,
     WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
@@ -275,6 +275,7 @@ const HOSTS: &[&str] = &[
     "exemple--essai.sandbox.my.salesforce.com",
     "api.gocardless.com",
     "api.mollie.com",
+    "api.stancer.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1852,7 +1853,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "magento",
     ],
     &["close", "folk", "aircall", "crisp", "nocrm", "salesforce"],
-    &["gocardless", "mollie"],
+    &["gocardless", "mollie", "stancer"],
     &[
         "http",
         "test_shop",
@@ -1993,6 +1994,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "aircall" => AIRCALL,
         "folk" => FOLK,
         "close" => CLOSE,
+        "stancer" => STANCER,
         "mollie" => MOLLIE,
         "gocardless" => GOCARDLESS,
         "magento" => MAGENTO,

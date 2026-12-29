@@ -455,6 +455,8 @@ pub const SALESFORCE: EmbeddedPackage = embedded!("salesforce");
 pub const GOCARDLESS: EmbeddedPackage = embedded!("gocardless");
 /// Connecteur Mollie (paiements en ligne, lot P3).
 pub const MOLLIE: EmbeddedPackage = embedded!("mollie");
+/// Connecteur Stancer (paiement par carte et prélèvement SEPA, lot P3).
+pub const STANCER: EmbeddedPackage = embedded!("stancer");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -598,6 +600,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     SALESFORCE,
     GOCARDLESS,
     MOLLIE,
+    STANCER,
 ];
 
 /// Module `lyxal_connect`.

@@ -3722,3 +3722,33 @@ IF !record::exists(i18n_translation:["connect.mollie.events", "fr", "installatio
 IF !record::exists(i18n_translation:["connect.mollie.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.mollie.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.events⟩, locale: i18n_locale:⟨en⟩, text: "Mollie event (payment, link, invoice, transfer)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Mollie (paiement, lien, facture, virement)"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.stancer.name⟩) THEN (
+    CREATE i18n_key:⟨connect.stancer.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "stancer.name", full_key: "connect.stancer.name", description: "Nom du connecteur stancer", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.name⟩, locale: i18n_locale:⟨fr⟩, text: "Stancer", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.name⟩, locale: i18n_locale:⟨en⟩, text: "Stancer", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stancer.description⟩) THEN (
+    CREATE i18n_key:⟨connect.stancer.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "stancer.description", full_key: "connect.stancer.description", description: "Description du connecteur stancer", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiements Stancer : intentions de paiement, paiements, remboursements, clients, mandats SEPA et versements", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Stancer : intentions de paiement, paiements, remboursements, clients, mandats SEPA et versements"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.description⟩, locale: i18n_locale:⟨en⟩, text: "Stancer payments: payment intents, payments, refunds, customers, SEPA mandates and payouts", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Stancer : intentions de paiement, paiements, remboursements, clients, mandats SEPA et versements"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stancer.payments_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.stancer.payments_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "stancer.payments_polled", full_key: "connect.stancer.payments_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.payments_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.payments_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.payments_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Nouveau paiement Stancer", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau paiement Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stancer.payments_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stancer.payments_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stancer.payments_polled⟩, locale: i18n_locale:⟨en⟩, text: "New Stancer payment", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau paiement Stancer"), created_at: time::now(), updated_at: time::now() }
+) END;
