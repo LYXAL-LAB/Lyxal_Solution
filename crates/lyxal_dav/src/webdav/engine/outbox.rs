@@ -112,8 +112,11 @@ impl DavEngine {
                                 organizer: &question.organizer.1,
                                 guest: href,
                             };
-                            let text = times.finish(Timestamp::now(), Some(answer));
-                            (SUCCESS, Some(text.map_err(|_| DavFailure::Store)?))
+                            // Trop de périodes : cette personne seule est indisponible
+                            match times.finish(Timestamp::now(), Some(answer)) {
+                                Ok(text) => (SUCCESS, Some(text)),
+                                Err(_) => (UNAVAILABLE, None),
+                            }
                         }
                     }
                 }

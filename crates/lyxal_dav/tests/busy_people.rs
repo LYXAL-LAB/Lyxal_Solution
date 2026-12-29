@@ -247,3 +247,27 @@ fn only_the_outbox_takes_a_question() {
         "mémoire comptée"
     );
 }
+
+/// Trop de périodes pour une réponse : cette personne seule est indisponible.
+#[test]
+fn an_oversized_answer_spares_the_others() {
+    let store = store(0);
+    let mut all = String::new();
+    for n in 0..18_000 {
+        let (hour, minute, second) = (n / 720, n % 720 / 12, n % 12 * 5);
+        all += &format!(
+            "BEGIN:VEVENT\nUID:u\nDTSTAMP:20270101T000000Z\nRECURRENCE-ID:20270110T{hour:02}{minute:02}{second:02}Z\n\
+             DTSTART:20270110T{hour:02}{minute:02}{second:02}Z\nDURATION:PT1S\nSTATUS:TENTATIVE\nEND:VEVENT\n"
+        );
+    }
+    let events = all.split_inclusive("END:VEVENT\n").collect::<Vec<_>>();
+    for (n, some) in events.chunks(1_000).enumerate() {
+        let text = wrapped(&some.concat().replace("UID:u\n", &format!("UID:u{n}\n")));
+        store.add_object(&format!("{ANNE}{n:02}.ics"), &text);
+    }
+    let asked = question(&["mailto:anne@lyxal.test", "mailto:jean@lyxal.test"]);
+    let asked = asked.replace("DTEND:20270111", "DTEND:20270112");
+    let reply = post(&store, &asked);
+    let statuses: Vec<_> = answers(&reply).iter().map(|one| one.0).collect();
+    assert_eq!(statuses, ["5.1;Service unavailable", "2.0;Success"]);
+}
