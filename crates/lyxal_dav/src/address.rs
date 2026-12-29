@@ -6,7 +6,7 @@ use crate::percent;
 use std::fmt;
 
 /// Adresse électronique en minuscules, pour la comparaison. `Debug` ne l'écrit pas.
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Address(String);
 
 impl fmt::Debug for Address {
@@ -17,7 +17,7 @@ impl fmt::Debug for Address {
 
 impl Address {
     /// `None` si le texte n'est pas une adresse.
-    pub(crate) fn new(text: &str) -> Option<Self> {
+    pub fn new(text: &str) -> Option<Self> {
         let text = text.trim();
         let (local, domain) = text.rsplit_once('@')?;
         let valid = !local.is_empty()

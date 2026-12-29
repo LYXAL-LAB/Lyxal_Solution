@@ -73,7 +73,7 @@ impl ContentLine {
     /// Ligne reçue dont seul un paramètre a changé : ses autres caractères de contrôle, déjà
     /// présents, sont rendus tels quels. Un `CR` isolé pourrait tomber à un repli et s'y perdre :
     /// la ligne est refusée.
-    pub(super) fn received(line: String) -> Result<Self, DavFormatError> {
+    pub(crate) fn received(line: String) -> Result<Self, DavFormatError> {
         if line.contains(['\r', '\n']) {
             return Err(DavFormatError::Unwritable);
         }

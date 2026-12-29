@@ -1,105 +1,70 @@
-# Plan — sous-lot 17b : partage des agendas et des carnets
+# Lot 18 — Invitations
 
-Validé par le CTO le 2026-12-29 (délégation). Cadre : `docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md` (§8, AG5,
-AG9, AG10). Le 17a (tâches et notes), les 17b1, 17b2 et 17b3 sont réalisés. Supprimé à la fin du lot.
+**Validé par le CTO le 2026-12-29 (délégation).** Règles d'ensemble :
+[`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille le
+sous-lot 18a ; 18b à 18e y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
 
-## Étapes
+| Sous-lot | Contenu | État |
+| :-: | :--- | :-: |
+| 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | écrit |
+| 18b | Boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST`, heures de travail | à détailler |
+| 18c | Invitations envoyées par courrier | à détailler |
+| 18d | Invitations et réponses reçues par courrier | à détailler |
+| 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
 
-| Étape | Contenu |
-| :- | :--- |
-| 17b1 | Agendas, base : relation `calendar_access`, niveau d'une personne, vues des agendas partagés, fonctions, essais |
-| 17b2 | Agendas, Rust : droits rendus par CalDAV, événements privés masqués, essais à deux personnes |
-| 17b3 | Carnets : même modèle (`contacts_access` ; niveaux `read`, `write`, `manage`) ; complétion dans les carnets partagés |
-| 17b4 | Documents ; mesures. Le partage depuis Calendrier d'Apple (`calendarserver-sharing`, extension sans norme) attend le lot 21 : il s'écrit avec un appareil Apple pour vérifier ses échanges ; d'ici là un partage se règle par les fonctions publiques |
+## 18a — `lyxal_dav::itip`
 
-## Modèle
+### Contrat public (Rust)
 
-* **`calendar_access`**, `TYPE RELATION IN auth_identity | auth_role | auth_organization OUT calendar_collection` :
-  `tenant`, `level`, `name` (proposé au bénéficiaire), `granted_by`, dates. Unique (`in`, `out`), index `out`,
-  200 partages par agenda. Le bénéficiaire existe et est de l'organisation de l'agenda : contrôlé par une garde,
-  d'où que vienne l'écriture (sans `ENFORCED`, dont le refus n'a pas de code).
-* **Niveau d'une personne** (`fn::calendar_level`, interne) : propriétaire, sinon le plus haut de ce qu'elle
-  reçoit par elle-même, ses rôles ou l'organisation. Calculé à chaque appel : un retrait vaut tout de suite.
-* **Vue** (`calendar_view`) : créée pour le bénéficiaire à l'ouverture de son dossier, adresse tirée au
-  sort. Nom, couleur, ordre et alarmes sont les siens. Une vue sans niveau est introuvable (`404`).
-* **Retirer de chez soi** : `DELETE` d'un agenda partagé masque la vue du bénéficiaire (`hidden`) ;
-  l'agenda du propriétaire n'est jamais touché.
-
-## Qui lit quoi
-
-La base n'ouvre une fiche ou un texte, à la session d'une personne, que si elle est propriétaire ou peut
-l'écrire. Les niveaux inférieurs passent par la session de l'hôte, en son nom, qui masque ce qu'il faut :
-la base ne peut pas masquer un texte chiffré.
-
-| Niveau | Base, session de la personne | Hôte, en son nom |
-| :--- | :--- | :--- |
-| `freebusy` | rien | rien au 17b (occupé ou libre : 17c) ; absent du dossier |
-| `read`, `respond` | l'agenda (numéro, époque), jamais une fiche | textes ; `PRIVATE` et `CONFIDENTIAL` : « Occupé », dates seules |
-| `write`, `manage` | fiches et textes, en écriture | textes entiers |
-
-`respond` a les droits de `read` jusqu'aux invitations (lot 18).
-
-## Fonctions
-
-* **Core réutilisées** : `fn::validation_fields_execute`, `path_segment`, `enum`, `record`, `array_*`. Aucune
-  ne manque.
-* **Nouvelles, agendas** : `fn::calendar_access_grant({ calendar, grantee, level, name })`, `_revoke`, `_list`
-  (propriétaire ou `manage`) ; `fn::calendar_shared_list({})` et `fn::calendar_shared_set({ collection, hidden })`
-  (agendas reçus, les ôter de chez soi ou les remontrer). Internes : `fn::calendar_level`, `_best_level`,
-  `_level_allows`, `_grantees`, `_shared`, `_access_refusal`, `_grantee_check`. `fn::calendar_can` gagne les
-  actions `read`, `write`, `share` et `shared`.
-* **Modifiées** : `fn::calendar_resolve` rend aussi `level` ; chaque écriture exige `write` ;
-  `timezone` et la suppression restent au propriétaire ; `fn::calendar_project` rend `level` et le propriétaire.
-* **`lyxal_auth`** : contrat existant `fn::auth_organization_member_roles`, sans changement (rôles donnés à la
-  personne ; un rôle inclus dans un autre se partage à part).
-* **Rust** : `AccessGrantParams`, `AccessRevokeParams`, `AccessListParams`, `Access` ; un appel par fonction.
-* **Erreurs** : `CALENDAR_ACCESS_DENIED` (agenda visible, niveau trop bas : `403`),
-  `CALENDAR_GRANTEE_INVALID`, `CALENDAR_ACCESS_LIMIT`. Carnets : mêmes causes.
-* **Événements** : `calendar.access.granted`, `.revoked`, sans nom ni adresse.
-* **Cryptographie** : aucun besoin nouveau.
-
-* **Carnets** : `fn::contacts_access_grant({ book, grantee, level, name })`, `_revoke`, `_list`,
-  `fn::contacts_shared_list({})`, `fn::contacts_shared_set({ id, hidden })`, mêmes internes ; relation
-  `contacts_access` ; `CONTACTS_ACCESS_DENIED`, `CONTACTS_GRANTEE_INVALID`, `CONTACTS_ACCESS_LIMIT` ;
-  événements `contacts.access.granted`, `.revoked`.
-
-## Possibilités SurrealDB évaluées
-
-| Possibilité | Choix |
+| Élément | Rôle |
 | :--- | :--- |
-| Relations | **Utilisées** : mesurées au plan d'ensemble (0,9 contre 0,8 ms ; 20 000 partages), partages effacés avec leurs extrémités, trois sortes de bénéficiaires |
-| Permissions par ligne | **Utilisées** : propriétaire jugé d'abord, sans parcours ; le parcours ne coûte qu'aux partages |
-| Requête en direct | Prête pour le webmail : un partage retiré n'émet plus rien (essai du plan d'ensemble) |
-| Champs calculés | Non : le niveau dépend de qui lit |
-| `CHANGEFEED`, séquence, plein texte, vecteurs | Non : rien à y gagner ici |
+| `Scheduling { owner, zone, now, limits }` | Titulaire de l'agenda, fuseau, heure, bornes |
+| `Scheduling::changes(old, new) -> Changes` | Messages à envoyer, texte à ranger, participants sans adresse |
+| `Scheduling::receive(stored, message, sender) -> Applied` | Effet d'un message reçu : à ranger, déjà appliqué, dépassé |
+| `Message`, `Method`, `Received`, `MAX_ATTENDEES`, `ItipError` | Types rendus ; `Debug` sans adresse ni texte |
+| `Address::new` | Rendue publique : l'appelant donne les adresses du titulaire et l'expéditeur vérifié |
 
-## À vérifier en écrivant
+### Règles
 
-Fait pour les agendas et les carnets (`tests/partage.test.surql`, `tests/it/sharing.rs`). Carnets : 2, 4 et 5 sans
-objet, aucun contact n'est masqué ; la session d'un lecteur ouvre donc les fiches en direct.
+1. **Un invité ne reçoit que ses occurrences.** Une occurrence où il n'est pas est retirée (`EXDATE`)
+   de la série qu'il reçoit. Les invités qui ont les mêmes occurrences partagent un message.
+2. **Annuler, c'est désinviter** : événement supprimé, marqué annulé ou rendu privé donnent le même
+   message `CANCEL` ; supprimer ensuite l'événement annulé ne prévient plus personne.
+3. **Répondre de nouveau** (RFC 6638 §3.2.8) : une heure, une durée, une occurrence ajoutée remettent
+   les réponses à « à répondre », seulement sur le composant touché. Retirer des dates, raccourcir la
+   série, changer un titre ne le font pas. `SEQUENCE` avance quand les dates changent.
+4. **`significant`** distingue un changement de dates d'un changement de texte : 18c décidera d'un
+   courrier selon lui.
+5. **Texte réécrit mais équivalent** (ordre des lignes, durée au lieu de fin, UTC au lieu de Paris) :
+   aucun message.
+6. **L'invité** envoie sa réponse, date par date s'il le faut ; retirer une date de sa copie la
+   refuse, supprimer sa copie refuse tout. Ses autres changements restent chez lui, sans refus.
+7. **`SCHEDULE-AGENT=CLIENT` ou `NONE`** : le serveur se tait.
+8. **Message reçu** : `REQUEST` et `CANCEL` de l'organisateur seul, `REPLY` d'un invité seul. Rappels,
+   temps libre et couleur du titulaire gardés ; sa réponse aussi tant que les dates ne changent pas.
+   Un message plus ancien que l'objet est écarté, un message rejoué ne change rien.
+9. **Ordre des réponses** : l'heure de la dernière réponse appliquée est gardée sur la ligne de
+   l'invité (`X-LYXAL-REPLIED`), jamais envoyée.
+10. Bornes : 200 invités, 16 Mio de messages par changement.
 
-1. Volume du propriétaire : `fn::calendar_object_refusal` additionne ses agendas. Appelée au nom d'un
-   bénéficiaire, elle n'en verrait qu'une partie ; la garde doit le compter en entier.
-2. Jeton de synchronisation : un niveau qui change de `read` à `write` change des textes rendus sans que
-   le numéro avance. L'ETag d'un texte masqué doit donc différer de celui du texte entier.
-3. `MOVE` et `COPY` entre deux agendas : `write` des deux côtés pour un déplacement ; un événement masqué ne
-   se copie pas entier.
-4. Recherche par texte ou propriété (`calendar-query`) : jugée sur le texte masqué, sinon elle révèle ce
-   qu'il cache.
-5. Export d'un agenda partagé : textes masqués.
-6. Personne partie, rôle supprimé, agenda transféré : partages retirés ou gardés, essayé cas par cas.
+### Écarts choisis
 
-## 17c : occupé ou libre
+* sabre ajoute à la liste celui qui répond sans être invité : refusé ici, une invitation transférée
+  ne donne pas une place.
+* Stalwart refuse à l'invité de modifier titre ou lieu : gardé chez lui, sans bruit.
+* Réponse déléguée, `ADD`, `REFRESH`, `PUBLISH`, `COUNTER` : non pris ; contre-propositions en 18e.
 
-Validé par le CTO le 2026-12-29 (délégation). Rapport `free-busy-query` (RFC 4791 §7.10) écrit dans
-`lyxal_dav` (`webdav/calendar/busy.rs`, `webdav/engine/busy.rs`), offert par les agendas. Aucune fonction,
-table ni erreur nouvelle : les objets de la période viennent de `fn::calendar_object_list` et
-`fn::calendar_object_get_many`, une page à la fois, et seules les périodes sont gardées.
+### Fonctions Core et cryptographie
 
-* **Règles** : `TRANSPARENT` et `CANCELLED` n'occupent pas, `TENTATIVE` est à part, une exception de série
-  parle pour elle-même, une période coupée aux bornes, celles qui se touchent réunies.
-* **Un an au plus** ; un calcul incomplet est refusé, jamais rendu en partie.
-* **Repoussé au 18b** : disponibilités d'un collègue par la boîte de départ et `VAVAILABILITY`, dont les
-  adresses (boîtes d'arrivée et de départ) naissent là.
-* **Possibilités SurrealDB** : index des fins déjà en place ; vue calculée des périodes écartée, les
-  occurrences d'une série se calculent en Rust sur un texte chiffré.
+Aucune : ni SurrealQL ni primitive. Aucune dépendance nouvelle.
+
+### Possibilités SurrealDB évaluées
+
+Le 18a n'écrit rien en base : relations, plein texte, `LIVE`, `CHANGEFEED`, séquences, vues,
+événements, accès et champs souples sont sans objet. À décider au 18b, mesures à l'appui : la boîte
+d'arrivée en table ou en événements d'`event_outbox`, et `LIVE` pour prévenir un logiciel connecté.
+
+### Preuves
+
+`tests/itip.rs` (cas de sabre/vobject transposés, écarts commentés, échange complet entre deux
+agendas), cible de fuzzing `itip` (texte rendu relisible, message rejoué sans effet).
