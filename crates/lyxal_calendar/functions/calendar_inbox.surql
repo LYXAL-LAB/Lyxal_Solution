@@ -26,6 +26,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_inbox_list($params: object) {
 DEFINE FUNCTION OVERWRITE fn::calendar_inbox_get($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         names: { checks: [|$v: any| fn::validation_array_length($v, 0, 1000), |$v: any| $v.map(|$name| fn::validation_path_segment($name, 255))], required: true },
+        max_bytes: { checks: [|$v: any| fn::validation_integer($v, 0, 134217728)], default: 0 },
         person: { checks: [|$v: any| fn::calendar_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
@@ -33,12 +34,15 @@ DEFINE FUNCTION OVERWRITE fn::calendar_inbox_get($params: object) {
     LET $p = $report.value;
     LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
-    RETURN fn::result_ok($p.names.map(|$name| {
-        LET $row = (SELECT * FROM ONLY fn::calendar_inbox_record($name));
+    LET $found = $p.names.map(|$name| {
+        LET $row = (SELECT id, recipient, tenant, state, size, method, created_at FROM ONLY fn::calendar_inbox_record($name));
         RETURN IF $row == NONE OR $row.state != "delivered" OR $row.recipient != $person.identity OR $row.tenant != $person.tenant { NONE }
-            ELSE { { message: $row.id, name: $name, size: $row.size, method: $row.method, created_at: $row.created_at, content: $row.content, sealed_key: $row.sealed_key } };
-    }).filter(|$one| $one != NONE));
-} COMMENT "Messages de la boîte d'arrivée par leur nom ({ names (1 000 au plus), person (session système) }) : [{ message, name, size, method, created_at, content (texte chiffré), sealed_key }], sans les absents. Droit : calendar.access";
+            ELSE { { message: $row.id, name: $name, size: $row.size, method: $row.method, created_at: $row.created_at } };
+    }).filter(|$one| $one != NONE);
+    -- Les tailles d'abord : aucun texte n'est lu au-delà de ce que l'appelant peut tenir
+    IF math::sum($found.size) > $p.max_bytes { RETURN fn::result_ok($found); };
+    RETURN fn::result_ok($found.map(|$one| object::extend($one, (SELECT content, sealed_key FROM ONLY $one.message))));
+} COMMENT "Messages de la boîte d'arrivée par leur nom ({ names (1 000 au plus), max_bytes (0), person (session système) }) : [{ message, name, size, method, created_at, content (texte chiffré), sealed_key }], sans les absents ; content et sealed_key seulement si la somme des tailles tient dans max_bytes. Droit : calendar.access";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_inbox_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {

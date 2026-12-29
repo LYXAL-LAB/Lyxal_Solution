@@ -400,8 +400,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_person_addresses($params: object) {
     LET $id = $account.id;
     LET $own = (SELECT VALUE address FROM mail_address WHERE account = $id AND state = "active" AND domain.state = "active");
     LET $shared = (SELECT VALUE address FROM mail_address WHERE senders CONTAINS $id AND kind = "alias" AND state = "active" AND domain.state = "active");
-    RETURN fn::result_ok(array::sort(array::distinct(array::concat($own, $shared))));
-} COMMENT "Adresses sous lesquelles une personne peut écrire dans une organisation ({ tenant, identity }) : celles de son compte et les alias qui le nomment parmi leurs expéditeurs, actives, triées ; [] sans compte actif. Droit : gestion du courrier de l'organisation";
+    -- Même règle que fn::mail_address_people
+    LET $received = (SELECT VALUE address FROM mail_address WHERE targets CONTAINS $id AND kind = "alias" AND array::len(targets) = 1 AND array::is_empty(forward_to) AND state = "active" AND domain.state = "active");
+    RETURN fn::result_ok(array::sort(array::distinct(array::concat($own, $shared, $received))));
+} COMMENT "Adresses qui désignent une personne dans une organisation ({ tenant, identity }) : celles de son compte, les alias qui le nomment parmi leurs expéditeurs et ceux qui ne mènent qu'à lui, actives, triées ; ne donne aucun droit d'envoi ; [] sans compte actif. Droit : gestion du courrier de l'organisation";
 
 DEFINE FUNCTION OVERWRITE fn::mail_address_people($params: object) {
     LET $report = fn::validation_fields_execute($params, {

@@ -14,6 +14,9 @@ use lyxal_dav::{
     xml::{XmlName, XmlNamespace},
 };
 
+/// Octets demandés à la base au plus par lecture.
+const MAX_READ: usize = 128 << 20;
+
 fn caldav(name: &'static str) -> XmlName {
     XmlName::new(XmlNamespace::CalDav, name)
 }
@@ -85,9 +88,15 @@ impl CalendarDav {
         })
     }
 
-    async fn arrived(&self, names: Vec<String>) -> Result<Vec<InboxMessage>, DavFailure> {
+    /// Messages nommés, avec leur texte s'ils tiennent tous dans `max_bytes`.
+    async fn arrived(
+        &self,
+        names: Vec<String>,
+        max_bytes: usize,
+    ) -> Result<Vec<InboxMessage>, DavFailure> {
         let params = InboxGetParams {
             names,
+            max_bytes: i64::try_from(max_bytes.min(MAX_READ)).unwrap_or(0),
             person: None,
         };
         self.user.inbox_get(params).await.map_err(failure)
@@ -103,9 +112,8 @@ impl CalendarDav {
             super::Place::Message(name) => Some(name.to_string()),
             _ => None,
         });
-        // Chaque message vient avec son texte
-        let names: Vec<_> = names.take(page(max_bytes).min(20)).collect();
-        let found = self.arrived(names.clone()).await?;
+        let names: Vec<_> = names.take(page(max_bytes)).collect();
+        let found = self.arrived(names.clone(), 0).await?;
         let describe = |name: &String| {
             let one = found.iter().find(|one| one.name == *name);
             one.map(|one| self.describe_message(&one.name, one.size, &one.created_at))
@@ -119,17 +127,19 @@ impl CalendarDav {
         name: &str,
         max_bytes: usize,
     ) -> Result<ContentRead, DavFailure> {
-        let Some(one) = self.arrived(vec![name.to_string()]).await?.pop() else {
+        let Some(one) = self.arrived(vec![name.to_string()], max_bytes).await?.pop() else {
             return Ok(ContentRead::Absent);
         };
         let length = usize::try_from(one.size).map_err(|_| DavFailure::Store)?;
         if length > max_bytes {
             return Ok(ContentRead::TooLong(length));
         }
+        let (Some(content), Some(key)) = (&one.content, &one.sealed_key) else {
+            tracing::error!("message d'invitation sans texte");
+            return Err(DavFailure::Store);
+        };
         let organization = &self.person.organization;
-        let bytes = self
-            .bodies
-            .open(organization, &one.message, &one.content, &one.sealed_key);
+        let bytes = self.bodies.open(organization, &one.message, content, key);
         let bytes = bytes.await.map_err(failure)?;
         let resource = self.describe_message(&one.name, one.size, &one.created_at)?;
         Ok(ContentRead::Found(Box::new(Content { resource, bytes })))

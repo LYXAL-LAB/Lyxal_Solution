@@ -292,17 +292,17 @@ UPDATE mail_address SET targets = [type::record(fn::essai_id("jean"))] WHERE add
     LET $made = fn::mail_account_create({ identity: "auth_identity:zoe", domain: <string> $domain, local_part: "zoe" });
     LET $account = (SELECT VALUE id FROM ONLY mail_account WHERE identity = auth_identity:zoe LIMIT 1);
     LET $other = (SELECT VALUE id FROM ONLY mail_account WHERE identity != auth_identity:zoe AND tenant = auth_organization:alpha AND state = "active" LIMIT 1);
-    FOR $one IN [["z-seule", [$account], [$account], []], ["z-groupe", [$account, $other], [], []], ["z-dehors", [$account], [], ["zoe@ailleurs.test"]]] {
+    FOR $one IN [["z-seule", [$account], [$account], []], ["z-groupe", [$account, $other], [], []], ["z-dehors", [$account], [], ["zoe@ailleurs.test"]], ["z-recue", [$account], [], []]] {
         CREATE mail_address CONTENT { tenant: auth_organization:alpha, domain: $domain, local_part: $one[0], address: string::concat($one[0], "@alpha.test"), kind: "alias", targets: $one[1], senders: $one[2], forward_to: $one[3] };
     };
-    LET $all = ["Zoe@alpha.test", "z-seule@alpha.test", "z-groupe@alpha.test", "z-dehors@alpha.test", "offres@alpha.test", "inconnu@alpha.test"];
+    LET $all = ["Zoe@alpha.test", "z-seule@alpha.test", "z-groupe@alpha.test", "z-dehors@alpha.test", "z-recue@alpha.test", "offres@alpha.test", "inconnu@alpha.test"];
     LET $found = fn::mail_address_people({ tenant: "auth_organization:alpha", addresses: $all }).data;
     LET $own = |$tenant: string| fn::mail_person_addresses({ tenant: $tenant, identity: "auth_identity:zoe" }).data;
     LET $before_close = $own("auth_organization:alpha");
     LET $away = fn::mail_address_people({ tenant: "auth_organization:beta", addresses: $all }).data;
     UPDATE $account SET state = "disabled";
-    RETURN $made.ok AND $found == [{ address: "Zoe@alpha.test", identity: auth_identity:zoe }, { address: "z-seule@alpha.test", identity: auth_identity:zoe }]
-        AND $before_close == ["z-seule@alpha.test", "zoe@alpha.test"] AND $own("auth_organization:beta") == [] AND $away == []
+    RETURN $made.ok AND $found == [{ address: "Zoe@alpha.test", identity: auth_identity:zoe }, { address: "z-seule@alpha.test", identity: auth_identity:zoe }, { address: "z-recue@alpha.test", identity: auth_identity:zoe }]
+        AND $before_close == ["z-recue@alpha.test", "z-seule@alpha.test", "zoe@alpha.test"] AND $own("auth_organization:beta") == [] AND $away == []
         AND $own("auth_organization:alpha") == [] AND fn::mail_address_people({ tenant: "auth_organization:alpha", addresses: $all }).data == [];
 };
 

@@ -172,10 +172,11 @@ pub struct InboxPage {
 #[derive(Clone, SurrealValue)]
 pub(crate) struct InboxGetParams {
     pub(crate) names: Vec<String>,
+    pub(crate) max_bytes: i64,
     pub(crate) person: Option<PersonRef>,
 }
 
-/// Message de la boîte d'arrivée et son texte chiffré.
+/// Message de la boîte d'arrivée ; son texte chiffré, s'il tient dans `max_bytes`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct InboxMessage {
     pub(crate) message: CalendarRecordId,
@@ -183,8 +184,8 @@ pub(crate) struct InboxMessage {
     pub(crate) size: i64,
     pub(crate) method: String,
     pub(crate) created_at: CalendarDatetime,
-    pub(crate) content: CalendarBytes,
-    pub(crate) sealed_key: String,
+    pub(crate) content: Option<CalendarBytes>,
+    pub(crate) sealed_key: Option<String>,
 }
 
 /// Paramètres de `fn::calendar_inbox_delete`.

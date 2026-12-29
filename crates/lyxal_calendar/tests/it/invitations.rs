@@ -79,6 +79,11 @@ async fn a_meeting_lives_in_both_calendars() {
         panic!("un message attendu");
     };
     assert!(read(&bruno, arrived).await.contains("METHOD:REQUEST"));
+    let ask = format!("<C:calendar-multiget xmlns:D=\"DAV:\" xmlns:C=\"urn:ietf:params:xml:ns:caldav\"><D:prop><D:getetag/><C:calendar-data/></D:prop><D:href>{arrived}</D:href></C:calendar-multiget>");
+    let headers = [("content-type", "application/xml"), ("depth", "1")];
+    let many = bruno.send("REPORT", "inbox/", &headers, &ask).await;
+    assert_eq!(many.status, 207, "{}", many.body);
+    assert!(many.body.contains("METHOD:REQUEST"), "{}", many.body);
     assert_eq!(bruno.put("inbox/autre.ics", &sent).await.status, 403);
     assert_eq!(bruno.send("DELETE", arrived, &[], "").await.status, 204);
     assert_eq!(bruno.send("DELETE", arrived, &[], "").await.status, 404);

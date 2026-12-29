@@ -38,6 +38,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
 | `calendar_tombstone` | objets supprimés, pour la synchronisation |
 | `calendar_message` | invitation, réponse ou annulation : destinataire, sorte, texte chiffré, état de la remise |
+| `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_settings` | limites de l'installation et des organisations |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
@@ -106,7 +107,7 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 - Une session de personne ne peut pas ranger de message : seul l'hôte le fait, au nom de la personne,
   droit jugé dans la transaction.
 - Déplacer un objet ou supprimer un agenda entier ne prévient personne.
-- Bornes : 200 messages par changement, 1 000 par personne et par jour (`507`).
+- Bornes : 200 messages par changement, 1 000 par personne et par jour UTC (`507`), effacés compris.
 - Boîte de départ : annoncée, vide ; la question des disponibilités (`POST`) vient au 18b2.
 
 ## Fonctions publiques

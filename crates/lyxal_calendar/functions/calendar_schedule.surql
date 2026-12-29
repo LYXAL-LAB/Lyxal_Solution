@@ -73,20 +73,24 @@ DEFINE FUNCTION OVERWRITE fn::calendar_messages_refusal($person: object, $messag
     IF array::is_empty($messages) { RETURN NONE; };
     -- Une session de personne ne peut pas parler au nom d'une adresse
     IF !fn::auth_session_valid({}).system { RETURN "CALENDAR_PERMISSION_DENIED"; };
-    LET $origin = $person.identity;
-    LET $since = time::now() - 1d;
-    LET $today = (SELECT VALUE count FROM ONLY (SELECT count() FROM calendar_message WHERE origin = $origin AND created_at > $since GROUP ALL) LIMIT 1) ?? 0;
-    RETURN IF $today + array::len($messages) > 1000 { "CALENDAR_MESSAGE_LIMIT" } ELSE { NONE };
-} COMMENT "Interne : refus des messages d'une écriture ($person, $messages), ou NONE : session système seule, 1 000 messages par personne et par jour";
+    LET $sent = (SELECT VALUE sent FROM ONLY fn::calendar_message_day($person.identity)) ?? 0;
+    RETURN IF $sent + array::len($messages) > 1000 { "CALENDAR_MESSAGE_LIMIT" } ELSE { NONE };
+} COMMENT "Interne : refus des messages d'une écriture ($person, $messages), ou NONE : session système seule, 1 000 messages par personne et par jour UTC";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_message_day($identity: record<auth_identity>) -> record {
+    RETURN type::record("calendar_message_day", [$identity, time::format(time::now(), "%Y-%m-%d")]);
+} COMMENT "Interne : compte du jour (UTC) des messages d'une personne";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_messages_insert($person: object, $messages: array) -> none {
     FOR $one IN $messages {
         CREATE ONLY $one.message CONTENT {
-            tenant: $person.tenant, origin: $person.identity, recipient: $one.recipient, method: $one.method, sender: $one.sender,
+            tenant: $person.tenant, recipient: $one.recipient, method: $one.method, sender: $one.sender,
             size: $one.size, content: $one.content, sealed_key: $one.sealed_key
         };
     };
-} COMMENT "Interne : range les messages d'une écriture, dans sa transaction ($person : qui écrit)";
+    IF !array::is_empty($messages) { UPSERT fn::calendar_message_day($person.identity) SET origin = $person.identity, sent = (sent ?? 0) + array::len($messages) RETURN NONE; };
+    RETURN NONE;
+} COMMENT "Interne : range et compte les messages d'une écriture, dans sa transaction ($person : qui écrit)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_uid_elsewhere($collection: object, $uid: string) -> option<object> {
     LET $home = $collection.id;

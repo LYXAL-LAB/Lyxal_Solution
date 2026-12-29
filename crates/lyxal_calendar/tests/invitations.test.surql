@@ -94,7 +94,7 @@ fn::calendar_schedule_people({ tenant: "auth_organization:alpha", addresses: ["M
     LET $put = fn::essai_put("agenda", "chantier", { person: $person, scheduling: true, messages: [fn::essai_message("marie", "REQUEST")] });
     LET $row = (SELECT * FROM ONLY calendar_message LIMIT 1);
     RETURN !$refused.ok AND $nothing == [0, 0] AND $put.ok AND fn::essai_count() == [1, 1]
-        AND $row.{ tenant, origin, recipient, method, state, attempts } == { tenant: auth_organization:alpha, origin: auth_identity:jean, recipient: auth_identity:marie, method: "REQUEST", state: "pending", attempts: 0 };
+        AND $row.{ tenant, recipient, method, state, attempts } == { tenant: auth_organization:alpha, recipient: auth_identity:marie, method: "REQUEST", state: "pending", attempts: 0 };
 };
 
 -- test: une réunion n'est que dans un agenda de son propriétaire
@@ -194,10 +194,12 @@ fn::calendar_inbox_list({}).data == { items: [], more: false } AND (SELECT id FR
     LET $box = fn::calendar_inbox_list({}).data.items;
     LET $page = fn::calendar_inbox_list({ limit: 1 }).data;
     LET $next = fn::calendar_inbox_list({ after: $page.items[0].name }).data;
-    LET $read = fn::calendar_inbox_get({ names: [$box[1].name, "absent.ics", "sans-suffixe", ".ics"] }).data;
+    LET $read = fn::calendar_inbox_get({ names: [$box[1].name, "absent.ics", "sans-suffixe", ".ics"], max_bytes: 1048576 }).data;
+    LET $sizes = fn::calendar_inbox_get({ names: [$box[1].name] }).data[0];
     LET $removed = fn::calendar_inbox_delete({ name: $box[0].name });
     RETURN array::len($box) == 2 AND $box.method == ["REQUEST", "REQUEST"] AND $page.more AND $next == { items: [$box[1]], more: false }
         AND $read.{ name, content } == [{ name: $box[1].name, content: <bytes> "message" }]
+        AND $sizes.size == $box[1].size AND $sizes.content IS NONE AND $sizes.sealed_key IS NONE
         AND $removed.ok AND fn::calendar_inbox_delete({ name: $box[0].name }).error.code == "CALENDAR_MESSAGE_NOT_FOUND"
         AND array::len(SELECT id FROM calendar_message) == 1;
 };
@@ -215,12 +217,14 @@ fn::calendar_inbox_list({ person: fn::essai_person("paul") }).error.code == "CAL
     LET $person = fn::essai_person("jean");
     LET $many = |$count: int| array::range(0, $count).map(|$n| fn::essai_message("marie", "REQUEST"));
     LET $wide = fn::essai_put("agenda", "large", { person: $person, messages: $many(201) });
-    FOR $n IN 0..5 { CREATE array::range(0, 199).map(|$m| type::record("calendar_message", string::concat("n", <string> $n, "-", <string> $m))) CONTENT {
-        tenant: auth_organization:alpha, origin: auth_identity:jean, recipient: auth_identity:paul, method: "REQUEST", sender: "jean@lyxal.test", size: 1, content: <bytes> "x", sealed_key: "enc:v2:cle-b:QUJD" }; };
+    -- Les messages effacés par leurs destinataires restent comptés
+    LET $day = fn::calendar_message_day(auth_identity:jean);
+    LET $noted = (SELECT VALUE sent FROM ONLY $day);
+    UPDATE $day SET sent = 998;
     LET $counted = fn::essai_count();
     LET $limit = fn::essai_put("agenda", "large", { person: $person, messages: $many(3) });
     LET $gone = fn::calendar_object_delete({ person: $person, calendar: "agenda", name: "accueil", messages: $many(3) });
-    RETURN $wide.error.code == "CALENDAR_INVALID_PARAMETERS" AND $limit.error.code == "CALENDAR_MESSAGE_LIMIT" AND $gone.error.code == "CALENDAR_MESSAGE_LIMIT"
+    RETURN $noted > (SELECT id FROM calendar_message WHERE sender = "jean@lyxal.test").len() AND $wide.error.code == "CALENDAR_INVALID_PARAMETERS" AND $limit.error.code == "CALENDAR_MESSAGE_LIMIT" AND $gone.error.code == "CALENDAR_MESSAGE_LIMIT"
         AND fn::essai_count() == $counted AND fn::essai_put("agenda", "large", { person: $person }).ok;
 };
 
@@ -240,9 +244,10 @@ fn::calendar_inbox_list({ person: fn::essai_person("paul") }).error.code == "CAL
 -- test: invitations effacées après 30 jours, par étapes
 {
     LET $none = fn::calendar_purge({ step: "messages" }).data;
+    CREATE calendar_message_day:vieux CONTENT { origin: auth_identity:paul, sent: 1, created_at: time::now() - 31d };
     CREATE calendar_message:vieux CONTENT { tenant: auth_organization:alpha, recipient: auth_identity:paul, method: "REPLY", sender: "x@lyxal.test", size: 1, content: <bytes> "x", sealed_key: "enc:v2:cle-b:QUJD", created_at: time::now() - 31d };
     LET $done = fn::calendar_purge({ step: "messages" }).data;
-    RETURN $none == { done: 0, after: NONE, more: false } AND $done.done == 1 AND !record::exists(calendar_message:vieux);
+    RETURN $none == { done: 0, after: NONE, more: false } AND $done.done == 1 AND !record::exists(calendar_message:vieux) AND !record::exists(calendar_message_day:vieux);
 };
 
 -- test: aides internes : contrôles, écriture d'un objet, file des messages, objet d'un autre agenda
@@ -256,7 +261,7 @@ fn::calendar_inbox_list({ person: fn::essai_person("paul") }).error.code == "CAL
     fn::calendar_messages_insert($paul, [$checked.value]);
     RETURN $stored.seq == $home.seq + 1 AND $refused.code == "CALENDAR_CHANGED"
         AND $checked.valid AND !fn::calendar_message_check(object::extend(fn::essai_message("paul", "REPLY"), { method: "PUBLISH" })).valid
-        AND (SELECT origin, method FROM ONLY $checked.value.message) == { origin: auth_identity:paul, method: "REPLY" }
+        AND (SELECT recipient, method FROM ONLY $checked.value.message) == { method: "REPLY", recipient: auth_identity:paul }
         AND fn::calendar_uid_elsewhere({ id: NONE, owner: $paul.identity, tenant: $paul.tenant }, "interne").name == "interne.ics" AND fn::calendar_uid_elsewhere($home, "interne") == NONE
         AND fn::calendar_messages_refusal($paul, []) IS NONE AND fn::calendar_messages_refusal($paul, [1]) IS NONE
         AND fn::calendar_addresses($paul) == ["paul@lyxal.test"] AND fn::calendar_addresses({ identity: auth_identity:autre, tenant: auth_organization:alpha }) == []

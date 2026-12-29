@@ -23,11 +23,6 @@ DEFINE FIELD OVERWRITE tenant ON TABLE calendar_message
     READONLY
     COMMENT "Organisation";
 
-DEFINE FIELD OVERWRITE origin ON TABLE calendar_message
-    TYPE option<record<auth_identity>>
-    REFERENCE ON DELETE UNSET
-    COMMENT "Personne dont l'écriture a causé le message (NONE : supprimée)";
-
 DEFINE FIELD OVERWRITE recipient ON TABLE calendar_message
     TYPE record<auth_identity>
     REFERENCE ON DELETE CASCADE
@@ -106,6 +101,5 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE calendar_message
 
 DEFINE INDEX OVERWRITE calendar_message_due ON TABLE calendar_message FIELDS state, due_at;
 DEFINE INDEX OVERWRITE calendar_message_inbox ON TABLE calendar_message FIELDS recipient, state;
-DEFINE INDEX OVERWRITE calendar_message_origin ON TABLE calendar_message FIELDS origin, created_at;
 DEFINE INDEX OVERWRITE calendar_message_age ON TABLE calendar_message FIELDS created_at;
 DEFINE INDEX OVERWRITE calendar_message_key ON TABLE calendar_message FIELDS tenant, key_id;

@@ -96,7 +96,7 @@ Une réponse suit le même chemin vers l'organisateur.
 ### Règles
 
 * **Adresses d'une personne** : adresses électroniques vérifiées de son identité, adresses de son
-  compte de courrier, alias qu'elle peut utiliser comme expéditeur. Une adresse désigne un collègue
+  compte de courrier, alias qu'elle peut utiliser comme expéditeur ou qui ne mènent qu'à elle. Une adresse désigne un collègue
   si elle est la sienne, ou un alias qui ne mène qu'à lui.
 * Destinataire interne : adhésion active **et** `calendar.access`. Sinon, traité comme extérieur ;
   rien n'est dit de plus à l'organisateur.
@@ -108,7 +108,8 @@ Une réponse suit le même chemin vers l'organisateur.
 * Même `UID` d'une réunion dans deux agendas d'une personne : refusé
   (`unique-scheduling-object-resource`).
 * Déplacer un objet ou supprimer un agenda entier n'envoie rien (comme sabre).
-* Bornes : 200 destinataires par changement, 1 000 messages par personne et par jour.
+* Bornes : 200 destinataires par changement, 1 000 messages par personne et par jour UTC
+  (table `calendar_message_day`, `fn::calendar_message_day` interne).
 
 ### Fonctions SurrealQL
 
@@ -117,7 +118,7 @@ Une réponse suit le même chemin vers l'organisateur.
 | `fn::auth_member_addresses` | `lyxal_auth` | Adresses vérifiées d'un membre actif |
 | `fn::auth_address_members` | `lyxal_auth` | Membres actifs à qui sont ces adresses |
 | `fn::auth_members_permitted` | `lyxal_auth` | Parmi des identités, membres qui ont une permission |
-| `fn::mail_person_addresses` | `lyxal_mail` | Adresses sous lesquelles une personne peut écrire |
+| `fn::mail_person_addresses` | `lyxal_mail` | Adresses qui désignent une personne |
 | `fn::mail_address_people` | `lyxal_mail` | Personnes à qui mènent ces adresses |
 | `fn::calendar_addresses` (interne) | `lyxal_calendar` | Réunion des deux premières |
 | `fn::calendar_schedule_context` | `lyxal_calendar` | Adresses et fuseau du propriétaire d'un agenda |
@@ -160,7 +161,7 @@ Core : `fn::validation_*` et `fn::sanitize_lowercase`, rien à ajouter. Textes s
 | :--- | :--- |
 | Transactions | utilisées : événement et messages ensemble, objet reçu et message ensemble |
 | Événements | utilisés : publication de la remise |
-| Index | `(state, due_at)` pour la réserve, `(recipient, state)` pour la boîte, `(origin, created_at)` pour la borne du jour |
+| Index | `(state, due_at)` pour la réserve, `(recipient, state)` pour la boîte |
 | Permissions, accès | boîte lisible et effaçable par son destinataire ; écriture par l'hôte seul |
 | Relations | non : une relation disparaît avec l'un de ses bouts, un message doit survivre à l'événement supprimé (c'est l'annulation) |
 | `LIVE SELECT` | non : le worker est réveillé dans le processus, et relit toutes les 15 s pour les messages d'un autre nœud |
