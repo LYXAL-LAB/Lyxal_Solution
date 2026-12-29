@@ -101,7 +101,8 @@
 {
     LET $key = fn::essai_partage().calendar;
     LET $saved = fn::calendar_collection_update({ calendar: $key, name: "Jean (chantier)", color: "#ff0000" });
-    RETURN $saved.data.name == "Jean (chantier)" AND $saved.data.level == "read";
+    LET $refused = fn::calendar_collection_update({ calendar: $key, name: "Autre", timezone: "Europe/Paris" }).error.code;
+    RETURN $saved.data.name == "Jean (chantier)" AND $saved.data.level == "read" AND $refused == "CALENDAR_ACCESS_DENIED" AND fn::essai_partage().name == "Jean (chantier)";
 };
 
 -- test: ceux de Jean n'ont pas bougé
@@ -196,6 +197,15 @@ fn::essai_partage() == NONE AND fn::calendar_shared_list({}).data == [];
 -- attendu-erreur: CALENDAR_QUOTA_EXCEEDED
 -- en tant que: paul
 fn::essai_put(fn::essai_partage().calendar, "trop.ics", { size: 200 });
+
+-- test: un objet déplacé chez Jean compte aussi dans son volume
+-- attendu-erreur: CALENDAR_QUOTA_EXCEEDED
+-- en tant que: paul
+{
+    fn::calendar_home_open({});
+    fn::essai_put("agenda", "gros.ics", { size: 200 });
+    RETURN fn::calendar_object_move({ calendar: "agenda", name: "gros.ics", to_calendar: fn::essai_partage().calendar, to_name: "gros.ics" });
+};
 
 -- test: niveau manage : Marie partage à son tour, et ne supprime pas l'agenda de Jean
 -- en tant que: jean

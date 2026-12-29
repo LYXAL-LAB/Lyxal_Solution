@@ -16,7 +16,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_refusal($previous: any, $next: any
     IF $next.size > $limits.max_object_bytes AND $next.size > ($previous.size ?? 0) { RETURN "CALENDAR_OBJECT_TOO_LARGE"; };
     LET $entering = $previous == NONE OR $previous.collection != $next.collection;
     IF $entering AND $collection.object_count >= $limits.max_objects { RETURN "CALENDAR_OBJECT_LIMIT"; };
-    LET $added = $next.size - ($previous.size ?? 0);
+    -- Venu de l'agenda d'un autre, l'objet compte en entier pour son nouveau propriétaire
+    LET $counted = IF $entering AND $previous != NONE AND $previous.collection.owner != $collection.owner { 0 } ELSE { $previous.size ?? 0 };
+    LET $added = $next.size - $counted;
     IF $added > 0 AND $collection.owner IS NOT NONE
         AND math::sum(SELECT VALUE total_size FROM calendar_collection WHERE owner = $collection.owner AND state = "active" AND tenant = $collection.tenant) + $added > $limits.quota_bytes { RETURN "CALENDAR_QUOTA_EXCEEDED"; };
     RETURN NONE;

@@ -219,6 +219,15 @@ fn::essai_partage() == NONE AND fn::contacts_shared_list({}).data == [];
 -- en tant que: paul
 fn::essai_put(fn::essai_partage().book, "trop.vcf", { size: 200 });
 
+-- test: un contact déplacé chez Jean compte aussi dans son volume
+-- attendu-erreur: CONTACTS_QUOTA_EXCEEDED
+-- en tant que: paul
+{
+    fn::contacts_home_open({});
+    fn::essai_put("contacts", "gros.vcf", { size: 200 });
+    RETURN fn::contacts_card_move({ book: "contacts", name: "gros.vcf", to_book: fn::essai_partage().book, to_name: "gros.vcf" });
+};
+
 -- test: niveau manage : Marie partage à son tour, et ne supprime pas le carnet de Jean
 -- en tant que: jean
 {
