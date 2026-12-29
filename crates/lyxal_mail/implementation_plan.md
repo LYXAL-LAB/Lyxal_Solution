@@ -1,0 +1,607 @@
+# Lot 12 — JMAP pour le courrier : plan détaillé
+
+> **Validé par le CTO le 2026-12-29 (délégation)**, décisions J1 à J16 telles que recommandées ; J16 : l'anti-spam (11d à 11f) est fusionné, 12a peut commencer. J10 : mise en commun d'un code existant, aucune primitive cryptographique. Aucune extension cryptographique n'est validée ici.
+>
+> **Origine.** Étude en lecture seule : rien n'a été compilé, exécuté ni modifié dans le dépôt.
+> Base lue : `pr348`, commit `3cf40cea0`. Chemins relatifs à la racine du dépôt.
+>
+> **Marques.** « **à vérifier** » : non constaté. « **(estim.)** » : estimation. Sans marque, un fait sur l'existant vient du fichier cité ; un fait de norme vient de la section citée.
+> Abréviations : `lm` = `crates/lyxal_mail`, `lmp` = `crates/lyxal_mail_proto`, `hôte` = `apps/lyxal-groupware`.
+
+---
+
+## 1. Ce que le lot apporte
+
+JMAP est l'accès moderne au courrier : du JSON sur HTTPS, plusieurs demandes par aller-retour. Aujourd'hui le courrier se lit par IMAP et POP3 et part par SMTP. Après ce lot :
+
+* un logiciel JMAP lit, cherche, range, écrit et envoie avec **une seule adresse et un seul mot de passe d'application** ;
+* il se resynchronise en ne recevant **que ce qui a changé**, et affiche les conversations ;
+* il est **prévenu tout de suite** d'un message, application ouverte (EventSource, WebSocket) ou fermée (push) ;
+* la personne peut **différer un envoi** et **l'annuler**, régler sa **réponse d'absence** sans écrire de script, gérer ses signatures ;
+* le **futur webmail** a son interface (`docs/14-roadmap/ROADMAP_NOYAU.md:66-67` : il suit JMAP, sur son propre plan).
+
+IMAP, POP3 et JMAP voient les mêmes messages : aucune copie, aucune conversion.
+
+## 2. Périmètre
+
+Le programme prévoit : « Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve », RFC 8620, 8621, **8887** (`implementation_plan.md:292`).
+
+### 2.1 Dans le lot
+
+| Norme | Contenu |
+| :--- | :--- |
+| RFC 8620 | session, API, références, `get`/`changes`/`set`/`copy`/`query`/`queryChanges`, blobs, EventSource, PushSubscription |
+| RFC 8621 | Mailbox, Thread, Email, SearchSnippet, Identity, EmailSubmission, VacationResponse |
+| RFC 8887 | JMAP sur WebSocket |
+| RFC 9425 | Quota (lecture) |
+| RFC 9661 | SieveScript |
+| RFC 9749 | VAPID, pour que le push vers un navigateur fonctionne |
+
+RFC 9425, 9661 et 9749 ne sont pas nommées dans le programme : seuls « quotas », « Sieve » et « push » le sont (décision J13).
+
+### 2.2 Repoussé
+
+| Sujet | Raison |
+| :--- | :--- |
+| Agendas, contacts | lot 20 (`implementation_plan.md:301`) ; le cœur est écrit pour les accueillir (§6) |
+| Fichiers JMAP | hors périmètre (`implementation_plan.md:376`) |
+| Partage de boîtes (RFC 9670), comptes délégués | le modèle n'a qu'un titulaire par boîte ; à traiter avec les dossiers partagés |
+| Avis de lecture MDN (RFC 9007) | utile au webmail ; `mdnBlobIds` rendu vide |
+| `Blob/upload`, `Blob/get`, `Blob/lookup` (RFC 9404) | extension facultative ; `Blob/copy` et les routes HTTP suffisent |
+| OpenPGP | lot 12 bis, optionnel (`implementation_plan.md:293`) |
+| S/MIME | besoin cryptographique propre |
+| `Authorization: Bearer`, CORS, WebSocket depuis un navigateur | avec le webmail (décision J3) |
+| Libellés (un message dans plusieurs dossiers) | modèle arrêté « un message, un dossier » (`lm/ROADMAP.md:435`) ; les libellés sont des mots-clés |
+| WebSocket sur HTTP/2 (CONNECT étendu) | RFC 8887 §4.2 permet HTTP/1.1 ; à reprendre si un client l'exige |
+
+---
+
+## 3. Existant réutilisé, et ce qui manque
+
+### 3.1 Réutilisé
+
+| Besoin | Existant vérifié |
+| :--- | :--- |
+| Identifiant et fil d'un message | `mail_message.email_id` (`lm/schema/07_mail_message.surql:113-118`, gardé par un déplacement) ; `thread` (`:130-135`, jamais fusionné) |
+| Numéro de modification | `mail_account.modseq` (`lm/schema/03_mail_account.surql:85-89`) ; `modseq`, `create_modseq` ; index `(account, modseq)` (`07_…:306`) |
+| Effacements | `mail_tombstone` et ses index (`08_mail_tombstone.surql`) ; plancher rendu en `MAIL_CHANGES_TOO_OLD` |
+| Lire ce qui a changé | `fn::mail_message_changes` (`lm/functions/mail_message.surql:265`) |
+| Agir sur les messages | `flags_set` 335, `move` 387, `copy` 441, `expunge` 493 (500 au plus), `fn::mail_thread_get` 546 |
+| Dossiers | `create`, `get`, `list`, `update` 115, `delete` 240, `fn::mail_mailbox_scope` 276 (`mail_mailbox.surql`) ; abonnements : `fn::mail_subscription_set` (`mail_subscription.surql:47`) |
+| Recherche | `fn::mail_message_search` (`mail_search.surql:53`), `fn::mail_search_text_resolve` (`:377`), `SearchIndex` (`lm/src/search/mod.rs`) : **un dossier à la fois** |
+| Lire un message chiffré, même en partie | `MailContent::open` / `read` (`lm/src/content.rs`) ; position des parties (`lyxal_mail_proto::mime::PartPosition`) |
+| Ranger un message | `MailIngest::deliver` (`lm/src/ingest.rs:217`) |
+| File d'envoi | `queue_submission` (`lm/src/submission/queue.rs:34`), `fn::mail_submission_begin` 152, `commit` 327, `get` 393, `cancel` 421 ; `prepare_message` (`lm/src/submission/message.rs:122`, retire `Bcc`) ; `fn::mail_sender_check` |
+| Absence | nom de script `vacation` déjà réservé au lot 12 (`mail_sieve.surql:23-31`) ; `lm/ROADMAP.md:94` |
+| Scripts Sieve | `fn::mail_sieve_script_*` ; compilateur `lyxal_mail_proto::sieve` |
+| Réveil en temps réel | `ChangeHub`, `ImapChangesWorker` : **une** requête `LIVE SELECT id, modseq FROM mail_account` par nœud (`lm/src/imap/idle.rs:46`), repli par relecture ; son en-tête annonce JMAP |
+| Authentification | `AppProtocol::Jmap` existe déjà (`crates/lyxal_auth/src/services/app_password.rs:64,72,86`) ; `AppLogins`, `UserSession` (`hôte/src/login.rs`) |
+| Écoute HTTPS | `hôte/src/net/https.rs` (choix du site par nom), corps bornés de `hôte/src/dav/body.rs` ; `lyxal_host::http::serve_connection` garde déjà les « upgrades » HTTP/1.1 (`crates/lyxal_host/src/http.rs:229`) |
+| Limites | `AccountLimits` (`lm/src/net/account.rs:71,105`), `MemoryBudget` (`lm/src/net/memory.rs`) |
+| Fichiers | `StorageService::put` 165, `open` 307, `delete` 408 (`crates/lyxal_storage/src/service.rs`) |
+| Push | `lyxal_crypto::webpush_encrypt` (`crates/lyxal_crypto/src/webpush.rs:44`), `EcdsaP256SigningKey::sign_es256` ; `lyxal_outbound`, `Destination::UserChosen` (`src/destination.rs:169`) |
+| Découverte DNS | `fn::mail__dns_dav_records` (`mail_dns.surql:87`), modèle pour `_jmap._tcp` |
+
+### 3.2 Manques
+
+1. **Rien ne dit si un message est « nouveau » depuis un état donné.** Un déplacement crée une fiche au même `email_id` (`create_modseq` neuf) : il paraîtrait créé.
+2. **Pas d'index sur `email_id`** (`07_…:302-309`) ; la pierre tombale ne porte ni `email_id` ni fil.
+3. **La vue par date est par dossier** (`mail_message_date`) ; décision déjà renvoyée au lot 12 (`lm/ROADMAP.md:243`).
+4. **`unseen` n'est pas `unreadEmails`** : il compte tout message sans `$seen` (`mail_guard.surql:323,347,357`), brouillons et `\Deleted` compris ; RFC 8621 §2 exclut les brouillons, §4.1.1 interdit de compter les `\Deleted`. **Aucun compteur de fils.**
+5. Pas de recherche sur tout un compte.
+6. Pas d'identité, de téléversement, d'abonnement push ni d'envoi différé. `mail_submission` n'a ni message source, ni fil, ni identité, ni date d'envoi, ni index par compte ; ses fiches sont purgées après 14 jours.
+7. **Pas d'aperçu**, et il ne peut pas être en clair en base : ni corps ni aperçu (`07_…:16`, `lm/src/models/message.rs:23`).
+8. `SessionIssued` ne rend pas le mot de passe d'application utilisé (`crates/lyxal_auth/src/models/access.rs:297-322`), alors que `auth_session.app_password` le connaît (`crates/lyxal_auth/schema/`, champ `app_password`). Nécessaire au §9.3.
+9. `MailProtocol` n'a pas de valeur JMAP ; `app_logins` ne s'ouvre pas pour `[jmap]` (`hôte/src/login.rs:58-64`).
+10. `lyxal_storage` refuse l'envoi **reprenable** dans un bucket chiffré (`functions/storage_object.surql:147`) : téléversement en un seul envoi.
+
+---
+
+## 4. Modèle de synchronisation (cœur du lot)
+
+### 4.1 Identifiants
+
+| Objet JMAP | Identifiant |
+| :--- | :--- |
+| Compte | clé de `mail_account` |
+| Mailbox | clé de `mail_mailbox` |
+| Email | `email_id` |
+| Thread | `thread` |
+| EmailSubmission | clé de `mail_submission` (`s` + UUID, `mail_submission.surql:238`) |
+| Identity, SieveScript, PushSubscription | clé de leur fiche |
+| VacationResponse | `singleton` (RFC 8621 §8) |
+
+Toutes ces clés tiennent dans l'alphabet JMAP (lettres, chiffres, `-`, `_`, 255 au plus ; RFC 8620 §1.2), **à vérifier** pour les comptes et les dossiers. Un identifiant d'un autre compte répond comme un identifiant absent.
+
+### 4.2 Un message `\Deleted` n'existe pas pour JMAP
+
+RFC 8621 §4.1.1 : il ne doit être ni visible, ni compté. Donc : drapeau posé par IMAP → l'Email est **détruit** ; drapeau retiré avant `EXPUNGE` → l'Email **réapparaît**, vu comme créé.
+
+### 4.3 Champs ajoutés
+
+* `mail_message.visible_modseq` : numéro à partir duquel cet Email est visible sans interruption (inscription, copie, ou retrait de `\Deleted`). **Recopié par un déplacement.**
+* `mail_tombstone.email_id`, `.thread`, `.visible_modseq` : recopiés du message.
+* Index `mail_message (account, email_id)`.
+* `mail_account.states` : dernier numéro par type (`mailbox`, `email`, `thread`, `delivery`, `submission`, `identity`, `vacation`, `sieve`, `quota`), écrit dans la **même** mise à jour du compte que `modseq` (`mail_guard.surql`, `fn::mail_counters_apply`). Les types sans rapport avec les messages prennent aussi leur numéro dans `modseq` : un seul compteur. (Noms de champ à confirmer.)
+
+### 4.4 États et changements
+
+`state` = numéro du type, en texte opaque avec un préfixe de version. RFC 8620 §5.1 exige qu'il change si les données changent.
+
+| Méthode | Règle |
+| :--- | :--- |
+| `Email/changes` | fiches et tombales au numéro > `since`. Visible : **créé** si `visible_modseq > since`, sinon **modifié**. Devenu `\Deleted`, ou tombale sans autre fiche visible : **détruit**. Tombale d'un déplacement : absorbée par la fiche nouvelle |
+| `Thread/changes` | fils touchés par une apparition ou une disparition : **créé** si tous ses messages visibles sont nés depuis, **détruit** s'il n'en reste aucun, sinon **modifié** |
+| `Mailbox/changes` | `modseq` du dossier (propriétés) contre `highest_modseq` (contenu) ; si seuls les compteurs ont changé, `updatedProperties` est rempli (RFC 8621 §2.2) |
+| `Identity`, `EmailSubmission`, `Quota` | numéro sur la fiche ; tombales de sorte nouvelle (`identity`, `submission`) |
+
+* Un numéro n'est **jamais coupé** entre deux pages (déjà vrai de `fn::mail_message_changes`) ; sinon un client perdrait des changements. Si un seul numéro dépasse `maxChanges`, la réponse est `cannotCalculateChanges`.
+* Un Email créé puis détruit depuis `since` peut rester dans `destroyed` (RFC 8620 §5.2).
+* État plus ancien que le plancher : `cannotCalculateChanges`. 30 jours gardés, conforme au conseil de RFC 8620 §5.2. Le réglage `tombstone_retention_days` admet 7 jours (`01_mail_settings.surql`) : documenter l'écart.
+
+### 4.5 `queryChanges`
+
+RFC 8620 §5.6 permet de renvoyer dans `removed` **et** `added` tout ce qui a *pu* changer. Le calcul est exact et bon marché quand le tri ne dépend que de valeurs fixes.
+
+| Requête | `canCalculateChanges` |
+| :--- | :--- |
+| Tri `receivedAt`, sans filtre ou avec `inMailbox` seul, `collapseThreads` faux | **vrai** |
+| Autre filtre ou tri, texte, `collapseThreads` vrai | **faux** : le client relance la requête |
+
+Élargissement décidé au 12h selon ce que les vrais clients demandent (décision J5).
+
+### 4.6 Parcours par date de tout le compte
+
+Requête sans dossier, triée par date : la plus courante des vues « tous les messages ». Trois voies :
+
+1. fusionner les vues par dossier : coût proportionnel au nombre de dossiers (jusqu'à 10 000) ;
+2. un index `(account, received_at)` : le dépôt a mesuré que `LIMIT` n'arrête un parcours que si la plage est dans `FROM` ;
+3. **recommandé** : `mail_message_date` porte aussi une ligne de compte, clé `<compte>_<instant>_<email_id>`, tenue par les mêmes gardes. Coût : une écriture de plus par message, **à mesurer** sur la remise.
+
+### 4.7 Compteurs
+
+* `mail_mailbox` : ajouter `visible_total` et `unread` (ni `$seen`, ni `$draft`, ni `\Deleted`) ; IMAP garde `total` et `unseen`.
+* `totalThreads`, `unreadThreads` : table `mail_thread`, une fiche par fil avec ses comptes par dossier et ses non-lus (corbeille à part, règle de RFC 8621 §2) ; compteurs de fils du dossier mis à jour quand un compte passe de 0 à 1 ou l'inverse. Le compte est déjà écrit à chaque changement de message : pas de point de conflit nouveau. **À mesurer.** Solution de repli : calcul à la lecture, avec cache par état.
+
+### 4.8 Aperçu (`preview`)
+
+RFC 8621 §4.2 le classe parmi les propriétés rapides. **Recommandation** : calculé à la lecture (premiers 4 Kio de la partie texte, par plage chiffrée), gardé dans un cache mémoire borné par nœud, avec l'identifiant du contenu pour clé (un contenu ne change pas). Si l'objectif du §14 n'est pas tenu, ranger un aperçu **scellé**, jamais en clair (décision J7).
+
+---
+
+## 5. Méthodes JMAP, une par une
+
+Légende : **E** existe et sert ; **M** à modifier ; **N** nouvelle.
+
+### 5.1 Cœur
+
+| Méthode | Données et règle |
+| :--- | :--- |
+| Session | comptes de la personne, capacités, limites, `state` ; construite depuis `fn::mail_account_list` (`mail_account.surql:89`) et **N** `fn::mail_jmap_session` |
+| `Core/echo` | rend les arguments (RFC 8620 §4) |
+| Références `#x`, identifiants de création | `lmp::jmap`, en Rust ; portée : la requête |
+| `Blob/copy` | un seul compte par personne en pratique : contrôle des deux comptes ; copie refusée si l'un n'est pas à l'appelant |
+
+### 5.2 Dossiers et fils
+
+| Méthode | Données et règle |
+| :--- | :--- |
+| `Mailbox/get` | **M** `fn::mail_mailbox_list` : compteurs nouveaux, `isSubscribed` (de `mail_subscription`), `myRights` (titulaire : tout, sauf renommer ou supprimer les dossiers à rôle) |
+| `Mailbox/changes` | **N** `fn::mail_mailbox_changes` |
+| `Mailbox/query`, `queryChanges` | tri et filtre en Rust sur la liste du compte, `sortAsTree`, `filterAsTree` ; `queryChanges` : `cannotCalculateChanges` |
+| `Mailbox/set` | **E** create, update, delete, subscription. Sans `onDestroyRemoveEmails`, un dossier non vide répond `mailboxHasEmail` ; avec, ses messages sont **effacés** (un message n'a qu'un dossier) ; environ 6 ms par message aujourd'hui (`lm/ROADMAP.md:245-251`), donc borné à un nombre de messages par appel, refus explicite au-delà (code au 12e). `mailboxHasChild` si enfants |
+| `Thread/get` | **M** `fn::mail_thread_get` : jusqu'à 500 fils par appel, messages visibles, triés par date |
+| `Thread/changes` | **N** `fn::mail_thread_changes` |
+
+### 5.3 Messages
+
+| Méthode | Données et règle |
+| :--- | :--- |
+| `Email/get` | **N** `fn::mail_email_get` (par `email_id`, 500 au plus, champs demandés seulement). Métadonnées et `bodyStructure` depuis la fiche, **sans ouvrir le fichier** ; en-têtes bruts, corps, aperçu : `MailContent::read` par plage. `textBody` / `htmlBody` / `attachments` : algorithme de RFC 8621 §4.1.4. `maxBodyValueBytes` coupe sur un caractère entier |
+| `Email/changes` | **N** `fn::mail_email_changes` (§4.4) |
+| `Email/query` | **N** `fn::mail_email_query`. Filtres de §4.4.1 traduits en programme de `mail_search`. Tris : `receivedAt` d'abord ; `sentAt`, `size`, `from`, `to`, `subject`, `hasKeyword` par le tri borné de l'IMAP ; `allInThreadHaveKeyword`, `someInThreadHaveKeyword` non annoncés. `collapseThreads` : page lue en sautant les fils déjà vus. `calculateTotal` : exact ; au-delà d'une borne de parcours, erreur explicite de méthode, jamais un total faux (code **à trancher au 12d**, RFC 8620 §5.5) |
+| `Email/queryChanges` | §4.5 |
+| `Email/set` créer | message écrit par `mail-builder` (déjà dépendance de `lmp`), rangé par `MailIngest` ; contraintes de §4.6 contrôlées dans `lmp::jmap` ; `blobNotFound`, `tooManyKeywords` |
+| `Email/set` modifier | mots-clés : `fn::mail_message_flags_set` ; `mailboxIds` : `fn::mail_message_move`. Exactement un dossier, sinon `tooManyMailboxes`. Les gestes anti-spam (`fn::mail_spam_gesture`) jouent comme en IMAP. **Atomicité par objet** exigée (§5.3 de 8620) : **N** `fn::mail_email_update` réunit les deux dans une transaction |
+| `Email/set` détruire | **M** `fn::mail_message_expunge` par `email_id` |
+| `Email/copy` | entre deux comptes distincts seulement (§4.7) ; deux comptes de la même personne ; contenu relu et rangé de nouveau, la clé dépendant du compte (**à vérifier**) |
+| `Email/import` | `MailIngest::deliver` depuis un blob ; lecture par `parse_deposit` ; `invalidEmail` ; doublons permis |
+| `Email/parse` | en mémoire réservée, rien d'écrit |
+| `SearchSnippet/get` | texte relu, 255 octets au plus, `<mark>`, HTML échappé (§5) ; budget de lecture par appel |
+
+Texte cherché dans tout le compte : **N** `fn::mail_search_account_resolve` (même session système après contrôle du titulaire que la recherche d'IMAP). Un contenu pas encore indexé est vérifié en lisant le message, dans des bornes, comme en IMAP ; au-delà, l'erreur est explicite : jamais un résultat incomplet présenté comme complet.
+
+### 5.4 Envoi, absence, scripts, quota
+
+| Méthode | Données et règle |
+| :--- | :--- |
+| `Identity/get`, `changes`, `set` | **N** table `mail_identity` ; §8.1 |
+| `EmailSubmission/get`, `changes`, `query`, `queryChanges`, `set` | §8 |
+| `VacationResponse/get`, `set` | §8.4 |
+| `SieveScript/get`, `query`, `set`, `validate` (RFC 9661) | **M** `fn::mail_sieve_script_*` par identifiant ; texte par blob ; le script d'absence n'y figure pas (J11) |
+| `Quota/get`, `changes`, `query`, `queryChanges` (RFC 9425) | **E** `fn::mail_quota_get` : portée `account` seule ; les portées d'organisation sont réservées aux administrateurs (§8) |
+| `PushSubscription/get`, `set` | §9.3 |
+
+---
+
+## 6. Place du code et dépendances
+
+| Place | Contenu | Interdit |
+| :--- | :--- | :--- |
+| `lyxal_mail_proto::jmap` | types, JSON borné, pointeurs, références, erreurs, capacités, trames RFC 8887, découpage du corps, construction d'un message | base, réseau, horloge |
+| `lyxal_mail::jmap` | exécution des méthodes, états, blobs, push ; registre `JmapService` par capacité | HTTP |
+| `hôte/src/jmap` | routes, authentification, EventSource, WebSocket, section `[jmap]` | règle métier |
+
+* **Lot 20.** Agendas et contacts ne doivent pas dépendre de `lyxal_mail` pour le cœur. Le registre est donc écrit sans rien du courrier, dans un sous-module à part. **À décider au lot 20** : l'extraire en crate s'il sert à trois modules ; ne pas créer ce crate maintenant.
+* **Licence.** Les trois places sont AGPL-3.0-only ; aucun paquet permissif ne les lie (`scripts/ci/check_agpl_isolation.py`).
+* **Origine.** Structure et comportements suivis sur Stalwart `jmap-proto` et `jmap` ; `lmp/SOURCES.md` et `lm/SOURCES.md` tenus à chaque PR. Fichiers et extraits `LicenseRef-SEL` **non lus et non portés** : dans `jmap`, `api/acl.rs`, `api/mod.rs`, `blob/download.rs`, `email/copy.rs`, `file/mod.rs`, `principal/{get,query}.rs`, `registry/*` (`lm/SOURCES.md:113-171`) ; dans `jmap-proto`, un extrait de `error/request.rs` (`lmp/SOURCES.md:38`). Le téléchargement de blob et `Email/copy` sont donc **écrits depuis les RFC**.
+* **Dépendances.** `axum` 0.7.9 (fonction `ws`) tire `tokio-tungstenite` 0.24, alors que l'arbre a déjà 0.28 par `surrealdb`. Recommandation : `tokio-tungstenite` 0.28 en direct dans l'hôte, poignée de main faite sur l'« upgrade » d'hyper. Son usage de `sha1` est indirect ; `check_crypto_dependencies.py` ne vise que les dépendances directes. Licence **à vérifier**. Le `jmap-tools` de Stalwart n'est pas repris.
+
+---
+
+## 7. HTTP, blobs, droits et bornes
+
+### 7.1 Routes de l'hôte
+
+| Route | Rôle |
+| :--- | :--- |
+| `GET /.well-known/jmap` | session (RFC 8620 §2.2) ; redirection ou réponse directe |
+| `POST /jmap/api` | requête JMAP |
+| `POST /jmap/upload/{accountId}` | téléversement |
+| `GET /jmap/download/{accountId}/{blobId}/{name}` | téléchargement |
+| `GET /jmap/events` | EventSource |
+| `GET /jmap/ws` | WebSocket |
+
+Même écoute HTTPS que DAV, nom d'hôte propre possible (décision J4) ; `Role::Sites` de `net/https.rs` gagne `jmap`. **Attention** : une réponse que personne ne lit est abandonnée après 60 s (`STALLED`, `https.rs:59`) et une écriture bloquée après 30 s (`WRITE_IDLE`, `:55`) ; EventSource et WebSocket doivent envoyer un signe de vie plus fréquent et n'être comptés arrêtés que s'ils ont des octets en attente.
+
+SRV `_jmap._tcp` déclaré à `lyxal_infra` par `fn::mail_dns_*`, seulement si `[jmap]` est actif.
+
+### 7.2 Blobs
+
+Trois sortes, identifiant opaque, compte **toujours** recontrôlé :
+
+* **message entier** : désigne l'Email ;
+* **partie d'un message** : Email et numéro de partie ; lecture par plage, décodage base64 ou quoted-printable en flux. Partie d'un message joint encodé (position absente) : relecture bornée en mémoire ;
+* **téléversement** : table `mail_upload`, fichier dans le bucket chiffré du courrier.
+
+**Envoi** : corps lu en flux vers `StorageService::put`, jamais entier en mémoire ; taille bornée avant et pendant la lecture. Un client peut perdre sa connexion : l'envoi est à refaire (pas de reprise en bucket chiffré).
+**Durée** (RFC 8620 §6) : un téléversement non utilisé vit 1 h au moins, 24 h par défaut ; visible de celui qui l'a envoyé seulement ; quota propre, distinct de la boîte ; au-delà, le plus ancien de plus d'une heure part d'abord ; jamais effacé pendant l'appel qui l'utilise.
+**Téléchargement** : en flux, déchiffrement par segment, connexion coupée au premier segment faux (règle 11 du §11.3) ; `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, CSP `sandbox`, `Cache-Control: private, immutable` (§6.2).
+
+### 7.3 Droits et isolation
+
+* Mot de passe d'application de protocole `jmap`, permission `mail.mailbox.access` ; `mail.send` en plus pour `EmailSubmission/set`. Mauvais mot de passe et mauvais protocole : même refus.
+* Tout est lu et écrit **au nom de la personne** (`UserSession::client`), donc sous les permissions des tables. Seules exceptions, déjà en usage en IMAP : lectures de masse par la session système **après un** contrôle du titulaire (`MailboxGrant`, `lm/src/grant.rs:36`). JMAP demande l'équivalent pour un compte : **N** `AccountGrant`.
+* `accountId` d'autrui : `accountNotFound`, réponse identique qu'il existe ou non. Essais croisés sur **chaque** méthode, blob, état et canal de push, entre deux personnes et entre deux organisations.
+* Un administrateur d'organisation ne lit pas le courrier (décision M11).
+* Longue connexion (EventSource, WebSocket) : droits recontrôlés au renouvellement du jeton ; connexion fermée si le mot de passe est révoqué.
+
+### 7.4 Bornes proposées
+
+| Limite | Valeur | Repère |
+| :--- | :--- | :--- |
+| `maxSizeRequest` | 10 Mo | minimum conseillé, §2 |
+| `maxCallsInRequest` | 16 | idem |
+| `maxObjectsInGet` / `InSet` | 500 / 500 | idem ; égal au lot de `expunge` |
+| `maxConcurrentRequests` | 4 par compte, commun à HTTP et WebSocket | §2 ; RFC 8887 §4.3 |
+| `maxConcurrentUpload` | 4 | §2 |
+| `maxSizeUpload` | 50 Mo, au plus `max_message_bytes` | §2 |
+| Réponse JSON | plafonnée, mémoire réservée sur `MemoryBudget` ; `requestTooLarge` au-delà | |
+| Profondeur JSON, résultats d'une référence | 32 ; 5 000 identifiants | |
+| Requêtes | 600 / min / compte, comme DAV | |
+| EventSource + WebSocket | 10 par compte, plafond par nœud ; file de sortie bornée, client trop lent déconnecté | |
+| Durée d'une méthode | 30 s | |
+
+Les méthodes d'une requête s'exécutent **dans l'ordre**, une à la fois (§3.10). Mémoire indisponible : `503` avant lecture du corps, comme DAV.
+
+---
+
+## 8. Envoi (`EmailSubmission`)
+
+### 8.1 Identités
+
+`mail_identity` : compte, adresse (fixe, RFC 8621 §6), nom, `replyTo`, `bcc`, deux signatures bornées, numéro de modification. Une identité par adresse autorisée est créée au premier usage. Une adresse n'est acceptée que si `fn::mail_sender_allowed` l'admet, contrôle **refait à chaque envoi** : une adresse retirée ne peut plus servir. HTML d'une signature rendu tel quel : l'afficheur doit l'assainir.
+
+### 8.2 Parcours d'un envoi
+
+1. Lire l'Email, l'identité, l'enveloppe (sinon tirée de `Sender`/`From` et de `To`, `Cc`, `Bcc`, §7).
+2. Contrôler : `From` conforme à l'identité (§9.4), droit d'expéditeur, nombre de destinataires, taille, quota d'envoi.
+3. Passer **les mêmes** contrôles que les ports 587 et 465 — antivirus, `prepare_message` (retrait de `Bcc`), DKIM, limites. Ils sont aujourd'hui dans la session SMTP (`lm/src/smtp/session/submission.rs:509`) : les **extraire** en une fonction commune, sans copie.
+4. Déposer par `queue_submission` ; la clé d'idempotence est tirée du compte et de l'identifiant de l'envoi.
+5. `onSuccessUpdateEmail`, `onSuccessDestroyEmail` : `Email/set` implicite rendu dans la réponse. Si cette suite échoue, l'envoi reste acquis et l'erreur est visible.
+
+`deliveryStatus` : `scheduled`, `running` → `queued` ; `delivered` → `yes` ; `relayed` → `unknown` (relais extérieur, §7) ; `failed`, `expired`, `bounced`, `canceled` → `no`. `dsnBlobIds` désigne l'avis reçu si on peut le retrouver (**à vérifier**), sinon vide.
+Détruire un EmailSubmission **n'arrête pas** l'envoi (§7).
+
+### 8.3 Différé et annulation
+
+* `mail_submission.send_at` ; premier essai à cette date ; expiration et avis de retard comptés à partir d'elle (l'avis part aujourd'hui de la mise en file, `mail_queue.surql:405`) ; fichier gardé jusque-là. `maxDelayedSend` : 30 jours proposés ; demandé par `HOLDFOR` / `HOLDUNTIL` (FUTURERELEASE, RFC 4865 : noms des paramètres relevés dans RFC 8621 ; détail **à vérifier** dans RFC 4865).
+* `undoStatus` : `pending` tant que **tout** est en attente ; `canceled` après annulation ; `final` dès le premier essai. `fn::mail_submission_cancel` n'arrête que les destinataires en attente : **M**, annulation **tout ou rien**, sinon `cannotUnsend`.
+* Délai d'annulation : réglage d'organisation, 0 par défaut ; un logiciel demande lui-même quelques secondes.
+* Droit d'expéditeur, compte actif et organisation active **recontrôlés au moment du départ**.
+
+### 8.4 Réponse d'absence
+
+Un script `vacation` engendré depuis les champs de `VacationResponse`, compilé et exécuté par le moteur du lot 10 : une seule implantation des règles anti-boucle. Un seul script peut être actif par compte (index unique, `21_mail_sieve_script.surql`) : activer l'absence désactiverait les filtres de la personne. **Recommandation** : l'absence a son propre emplacement, exécuté **en plus** du script actif, avant la garde finale. RFC 9661 §4 n'impose de l'exposer comme script que s'il vit parmi ceux de la personne : ici, il n'apparaît pas dans `SieveScript` (décision J11).
+
+### 8.5 Conservation
+
+Fiches d'envoi purgées après 14 jours : `EmailSubmission/get` ne montre que l'historique récent ; une tombale est posée à la purge. Documenté.
+
+---
+
+## 9. Notifications
+
+### 9.1 Source commune
+
+`ChangeHub` sort de `imap` vers `lm/src/changes`, sert IMAP et JMAP. La requête `LIVE` lit aussi `states` : le nœud sait **quel type** a changé sans rien relire. Repli existant par relecture si `LIVE` tombe. Regroupement : au plus un `StateChange` par compte et par seconde. `EmailDelivery` ne change que pour un message **reçu**.
+
+### 9.2 EventSource et WebSocket
+
+* **EventSource** (§7.3 de 8620) : `types`, `closeafter`, `ping` (borné de 30 à 300 s) ; l'identifiant d'événement est l'ensemble des états : à la reconnexion (`Last-Event-ID`), un `StateChange` part tout de suite si quelque chose a changé.
+* **WebSocket** (RFC 8887) : sous-protocole `jmap`, texte seulement, mêmes limites et même exécuteur que `POST` ; plusieurs requêtes en vol, réponse reliée par `requestId` ; `WebSocketPushEnable` avec `pushState` ; clôtures 1003, 1007, 1008 ; arrêt de l'hôte annoncé par une clôture normale du protocole WebSocket (code **à fixer** au 12h, RFC 8887 n'en impose pas). En-tête `Origin` refusé tant qu'aucun navigateur n'est autorisé.
+
+### 9.3 PushSubscription
+
+Table `mail_push_subscription` (session système et propriétaire). Règles de RFC 8620 §7.2 :
+
+* **liée aux identifiants** : au mot de passe d'application. Révoqué → abonnement détruit. Un champ de référence `ON DELETE CASCADE` ne suffit pas si le mot de passe est révoqué sans être supprimé : abonnement à l'événement `auth.app_password.revoked` (`crates/lyxal_auth/events/auth_events.surql:387`), **et** contrôle avant chaque envoi ;
+* `url` et `keys` jamais rendus ; `url` scellée en base, car elle suffit à écrire au téléphone de la personne ;
+* **vérification** avant tout autre envoi ; code tiré par `OsRng` ;
+* expiration bornée entre 48 h et 30 jours, 7 jours par défaut ;
+* chiffrement RFC 8291 dès que `keys` est fourni ; **recommandation : exiger `keys`** ;
+* 20 abonnements par compte ; créations et vérifications limitées par heure (§8.6).
+
+**SSRF** : `lyxal_outbound` en `UserChosen` : HTTPS, adresse résolue, vérifiée et épinglée, réseaux internes refusés, aucune redirection. Recommandation : liste d'hôtes de services push connus, élargie par l'exploitant (décision J9) ; une liste proche existe déjà dans `crates/lyxal_notification/src/provider/push.rs:81`.
+**Envoi** : `LyxalWorker` supervisé `lyxal_mail:mail.jmap_push`, un seul par base sous bail, réservation à génération, un message en attente par abonnement (le plus récent remplace), `TTL`, recul après `429` et `5xx`, abonnement supprimé après `404` ou `410`. Contenu : des états, **jamais** de sujet ni d'adresse.
+**VAPID** (RFC 9749) : clé P-256 du nœud logique, générée par `lyxal_crypto` et rangée dans `lyxal_secrets` ; composition du jeton : celle de `lyxal_notification` (`push.rs:425`) n'est pas appelable d'ici (sens des dépendances) ; décision J10.
+
+---
+
+## 10. SurrealQL
+
+### 10.1 Tables
+
+| Table | Rôle |
+| :--- | :--- |
+| `34_mail_thread` | comptes d'un fil par dossier (§4.7) |
+| `35_mail_identity` | identités |
+| `36_mail_upload` | téléversements |
+| `37_mail_push_subscription` | abonnements push |
+
+Modifiées : `mail_message`, `mail_tombstone`, `mail_message_date`, `mail_mailbox`, `mail_account`, `mail_submission` (`email_id`, `thread`, `identity`, `send_at`, `modseq`, index `(account, modseq)` et `(account, send_at)`), `mail_sieve_script`, `mail_settings`. Migration unique `0001_initial.surql` réécrite (régime §0).
+
+### 10.2 Fonctions nouvelles
+
+Toutes en `($params: object)`, retour `fn::result_ok` / `fn::error_result`, `COMMENT`, moins de 300 lignes, entrées par `fn::validation_fields_execute`.
+
+| Fonction | Rôle |
+| :--- | :--- |
+| `fn::mail_jmap_session` | comptes, droits, limites et états de l'appelant |
+| `fn::mail_jmap_states` | états courants d'un compte |
+| `fn::mail_account_scope` | un contrôle du titulaire pour un compte (modèle `fn::mail_mailbox_scope`) |
+| `fn::mail_mailbox_changes` | §4.4 |
+| `fn::mail_email_get`, `_changes`, `_query`, `_query_changes` | §5.3 |
+| `fn::mail_email_update` | mots-clés et dossier, une transaction par message |
+| `fn::mail_thread_changes` | §4.4 |
+| `fn::mail_search_account_resolve` | texte sur le compte, session système |
+| `fn::mail_identity_list`, `_changes`, `_create`, `_update`, `_delete` | §8.1 |
+| `fn::mail_submission_list`, `_changes` | §5.4 |
+| `fn::mail_vacation_get`, `_set` | §8.4 |
+| `fn::mail_upload_begin`, `_commit`, `_open`, `_purge` | §7.2 |
+| `fn::mail_push_subscription_create`, `_list`, `_update`, `_verify`, `_delete` | §9.3 |
+| `fn::mail_push_claim`, `_record`, `fn::mail_push_revoke` | worker, session système |
+
+Modifiées : `fn::mail_message_create`, `_move`, `_copy`, `_flags_set`, `_expunge`, `fn::mail_counters_apply` (`mail_guard.surql:230`), `fn::mail_message_date_page`, `fn::mail_thread_get`, `fn::mail_mailbox_list`, `fn::mail_submission_begin`, `_cancel`, `_get`, `fn::mail_sieve_script_*`, `fn::mail_dns_*`.
+
+Validation par `lyxal_core` : chaînes, longueurs, énumérations, tableaux d'entiers (primitives déjà appelées dans `mail_search.surql` et `mail_sieve.surql`), `fn::validation_url`, `fn::validation_identifier`.
+
+### 10.3 Erreurs
+
+Thème `error/jmap/` : `MAIL_EMAIL_NOT_FOUND`, `MAIL_IDENTITY_NOT_FOUND`, `MAIL_IDENTITY_ADDRESS_FORBIDDEN`, `MAIL_UPLOAD_NOT_FOUND`, `MAIL_UPLOAD_QUOTA_EXCEEDED`, `MAIL_PUSH_LIMIT_REACHED`, `MAIL_PUSH_VERIFICATION_INVALID`, `MAIL_QUERY_CHANGES_UNSUPPORTED`, `MAIL_SEND_AT_INVALID`, `MAIL_SUBMISSION_NOT_CANCELABLE`. Réutilisées : `MAIL_CHANGES_TOO_OLD`, `MAIL_WRITE_FORBIDDEN`, `MAIL_SEARCH_LIMIT`. Une table unique en Rust traduit chaque code en erreur JMAP ; un code inconnu donne `serverFail`, journalisé.
+
+---
+
+## 11. Possibilités SurrealDB évaluées
+
+« Non retenue » par raisonnement sauf mention. **Aucun essai n'a été fait pour ce plan** ; ceux marqués ⏱ sont à faire sur le binaire 3.3.4 au début du 12a.
+
+| Possibilité | Choix |
+| :--- | :--- |
+| **Tables de relation** (`->`, `<-`) | **non retenues** : un message a un dossier et un fil ; un lien indexé suffit, et le modèle existant n'en a pas. À réexaminer pour le partage (repoussé) |
+| **Recherche plein texte** | **utilisée** : index `mail_search_terms` (`20_mail_search_doc.surql:164`), étendu à tout un compte. `search::score` non retenu : jetons opaques, et JMAP trie par date |
+| **Similarité (`HNSW`)** | **non retenue** : aucune méthode ne la demande ; un vecteur en clair révélerait le contenu |
+| **`LIVE SELECT`** | **utilisée** : la requête unique par nœud, étendue à `states`. Une requête par client : non retenue (coût par connexion) |
+| **`CHANGEFEED`, `SHOW CHANGES`** | **non retenu** : il journalise des fiches entières par table ; il ne distingue pas un déplacement d'un effacement, ne se filtre pas par compte ni par droits (**à vérifier** ⏱) ; les numéros et tombales existent |
+| **Séquences (`DEFINE SEQUENCE`)** | **non retenues** : le numéro doit avancer dans la transaction du changement et par compte ; une séquence peut laisser des trous et n'est pas liée à la validation (**à vérifier** ⏱) |
+| **Compteurs** | **utilisés** : `modseq`, `states`, compteurs du dossier et du fil |
+| **Vues (`AS SELECT`)** | **non retenues** pour les compteurs : 2,3 % d'échecs par conflit avec 20 écrivains, déjà mesuré (`lm/README.md:3090`) ; pas de regroupement à deux niveaux pour les fils |
+| **Champs `VALUE`** | **utilisés** : `updated_at`, comme les autres tables |
+| **Champs `COMPUTED`** | **non retenus** pour l'état ou `unread` : à trier ou à lire en masse (indexation d'un champ calculé **à vérifier** ⏱) |
+| **Index uniques** | **utilisés** : identité (compte, adresse) ; `(account, email_id)` unique si le déplacement le permet dans sa transaction ⏱, sinon simple |
+| **Index composés** | **utilisés** : (compte, modseq) pour envois et identités ; (compte, créé le) pour les téléversements |
+| **Index `COUNT`** | **non retenu** : compteurs tenus, exacts et déjà lus avec la fiche ; `calculateTotal` filtré ne s'y prête pas |
+| **`DEFINE EVENT`** | **utilisés** : gardes et compteurs existants étendus aux nouvelles tables ; événements métier par `fn::event_publish` seulement |
+| **Permissions par table** | **utilisées** : règle allégée du titulaire (~13 µs par fiche contre 360 µs par `fn::mail_can`, `08_mail_tombstone.surql`) |
+| **Permissions par champ** | **utilisées** pour l'adresse et les clés de `mail_push_subscription` (jamais lisibles) |
+| **`DEFINE ACCESS`** | **réutilisé** : l'accès de `lyxal_auth` ; aucun nouveau |
+| **Transactions** | **utilisées** : une par objet pour `Email/set` ; jamais une pour toute la requête (RFC 8620 §5.3 n'exige l'atomicité que par objet) |
+| **Objets imbriqués** | **utilisés** : `states`, comptes par dossier de `mail_thread`, adresses `replyTo` et `bcc` d'une identité |
+| **`FLEXIBLE`** | **non retenu** : formes connues ; un champ libre laisserait passer des données non contrôlées |
+
+---
+
+## 12. Besoins signalés (aucune implémentation sans validation)
+
+* **Core** : normalisation Unicode NFC des noms de dossier (RFC 8621 §2) ; aucune primitive dans `lyxal_core` ; besoin déjà signalé (`lm/ROADMAP.md:301`). D'ici là, faite en Rust avec `unicode-normalization`, déjà dépendance de `lyxal_mail`.
+* **Crypto** : aucune primitive nouvelle identifiée. Seule la **mise en commun** du jeton VAPID est à trancher (J10).
+* **`lyxal_auth`** : `SessionIssued` rend l'identifiant du mot de passe d'application.
+* **`lyxal_storage`** : rien d'obligatoire ; l'envoi reprenable en bucket chiffré reste absent.
+* **`lyxal_infra`** : rien ; contrat public existant.
+
+---
+
+## 13. Découpage
+
+Une PR par sous-lot, dans cet ordre. Lignes : code, SurrealQL et essais **(estim.)**, à réviser après le 12a. Pour mémoire, la source Stalwart équivalente fait environ 42 000 lignes (`implementation_plan.md:134`).
+
+| PR | Contenu | Livré et vérifiable | Lignes (estim.) | Taille |
+| :--- | :--- | :--- | ---: | :--- |
+| **12a** Socle de synchronisation | §4 : champs, index, tombales, vue de compte, fils, compteurs, `*_changes`, `fn::mail_account_scope` | IMAP inchangé, `changes` prouvés par essais SurrealQL et modèle aléatoire ; coût sur la remise mesuré | 4 000 | L |
+| **12b** Types et syntaxe | `lyxal_mail_proto::jmap`, fuzzing | exemples des RFC relus | 5 000 | L |
+| **12c** Serveur en lecture | `[jmap]`, session, API, `Core/echo`, `Mailbox`, `Thread`, `Email` en `get` et `changes`, `Email/parse`, téléchargement, `Quota`, SRV | un client **lit et synchronise** une boîte | 6 000 | XL |
+| **12d** Recherche | `Mailbox/query`, `Email/query`, `queryChanges`, `SearchSnippet` | listes, recherche | 4 000 | L |
+| **12e** Écriture | téléversement, `Mailbox/set`, `Email/set`, `import`, `copy`, `Blob/copy` | ranger, écrire un brouillon | 5 000 | L |
+| **12f** Envoi | tronc commun du dépôt, `Identity`, `EmailSubmission`, différé, annulation | envoyer, annuler | 4 500 | L |
+| **12g** Absence et Sieve | `VacationResponse`, `SieveScript` | régler son absence | 2 000 | M |
+| **12h** Temps réel | `ChangeHub` commun, EventSource, WebSocket | être prévenu, application ouverte | 3 000 | M |
+| **12i** Push | `PushSubscription`, worker, VAPID, révocation | être prévenu, application fermée | 3 000 | M |
+| **12j** Conformité et mesures | suites, clients, charge, corrections, documentation | rapport de conformité | 2 000 | M |
+
+Total ≈ 38 500 lignes (estim.). Dépendances : 12a et 12b peuvent avancer en parallèle ; 12c exige les deux ; 12d et 12e suivent 12c ; 12f suit 12e ; 12g suit 12c ; 12h suit 12c ; 12i suit 12h. **Première valeur utile à 12f** : lire, ranger, envoyer.
+
+**Conflits de fichiers** : 12a touche `mail_guard.surql`, `mail_message.surql` et `0001_initial.surql`, que les sous-lots anti-spam restants (11d à 11f) touchent aussi : ne pas les mener ensemble.
+
+---
+
+## 14. Essais, fuzzing, mesures
+
+**Normes.** Exemples de RFC 8620, 8621, 8887 rejoués ; structure de §4.1.4 (parties A à K) transposée ; chaque erreur nommée du §5 provoquée au moins une fois.
+
+**Modèle aléatoire** (le plus important). Suites d'opérations IMAP, JMAP et remises mêlées ; un client simulé n'applique que les `changes` ; son état final doit être **identique** à une lecture complète, pour Email, Thread, Mailbox, `queryChanges` et compteurs, à toute taille de page.
+
+**Suites extérieures** (hors du dépôt, comme `imaptest`) :
+
+* `jmapio/jmap-test-suite` : Node, RFC 8620 et 8621, connexion Basic, boîte vide, deux comptes ; licence **non trouvée, à vérifier** ;
+* `fastmail/JMAP-TestSuite` : Perl, licence MIT-0, extensions comprises et WebSocket par `JMAP::Tester::WebSocket`.
+
+Les tests de Stalwart ne sont pas dans l'arbre local : **à vérifier** s'ils apportent des cas en plus.
+
+**Clients indépendants.** `jmap-client` (Rust, Apache-2.0 ou MIT, 0.4.5) en essai automatique — même auteur que Stalwart, donc peu indépendant ; `jmaplib` (Python, licence à vérifier) ; un logiciel réel à la main (candidats et état JMAP **à vérifier**). Client réel et push réel : essais réels du lot 22 (`lm/ROADMAP.md:501`).
+
+**Isolation.** Tableau « chaque méthode × (propriétaire, autre personne, autre organisation, administrateur, mot de passe d'un autre protocole, révoqué) ».
+
+**Pannes.** Coupure pendant un téléversement ; arrêt entre dépôt et réponse (pas de double envoi) ; `LIVE` perdue ; mot de passe révoqué avec une connexion ouverte ; deux clients qui modifient le même message (`ifInState`) ; conflits rejoués.
+
+**Fuzzing.** Cibles neuves : requête JSON, pointeurs et références, filtre vers programme de recherche, identifiants de blob, trames WebSocket, `PatchObject`, message construit puis relu.
+
+**Mesures** (machine de référence des lots précédents, boîte de 100 000 messages). Objectifs proposés, **aucun n'est vérifié** :
+
+Repères connus : lire un message de 10 Kio ou poser un drapeau prend 52 ms p95 en IMAP, de bout en bout ; effacer, environ 6 ms par message (`lm/ROADMAP.md:245-262`). L'aperçu à froid de 50 messages suppose donc des lectures en parallèle et sera sans doute l'objectif le plus difficile.
+
+| Mesure | Objectif p95 |
+| :--- | ---: |
+| Session | 50 ms |
+| `Email/query` 50 + `Email/get` métadonnées, un dossier | 100 ms |
+| la même, avec aperçu, cache froid / chaud | 300 / 120 ms |
+| la même, tout le compte | 120 ms |
+| `Email/changes`, 100 changements | 60 ms |
+| `Mailbox/get`, 100 dossiers | 50 ms |
+| `Email/set`, 100 mots-clés | 1 s |
+| Réception → `StateChange` | 1,5 s |
+| Coût du 12a sur la remise | moins de 5 % |
+| 1 000 EventSource inactifs | mémoire par connexion à relever |
+
+---
+
+## 15. Risques
+
+| Risque | Parade |
+| :--- | :--- |
+| **États faux** : un client perd un message sans le savoir | modèle aléatoire dès le 12a ; en cas de doute, `cannotCalculateChanges` |
+| **Le 12a ralentit la remise** (trois écritures de plus) | mesuré avant de continuer ; replis de §4.6 et §4.7 |
+| Aperçu lent (fichier chiffré à ouvrir par message) | cache, puis aperçu scellé |
+| `\Deleted` d'IMAP disparaît de JMAP | exigé par la norme ; à dire dans la documentation |
+| Effacement d'un grand dossier trop long pour une requête HTTP | borne par appel, le logiciel recommence ; alléger les gardes reste une décision ouverte du lot 8 |
+| Double envoi | clé d'idempotence ; file existante |
+| Contournement des contrôles SMTP par JMAP | une seule fonction commune (12f) ; mêmes essais sur les deux voies |
+| SSRF et relais d'attaque par le push | §9.3 |
+| HTML hostile servi depuis notre domaine | téléchargement forcé, CSP `sandbox` ; nom d'hôte distinct du futur webmail |
+| Connexions longues qui épuisent le nœud | plafonds, clients lents coupés |
+| Volume : dix PR | utilisable dès 12f |
+| Cœur trop lié au courrier pour le lot 20 | registre neutre (§6) |
+
+---
+
+## 16. Décisions à prendre
+
+| N° | Question | Recommandation |
+| :--- | :--- | :--- |
+| **J1** | Un message dans plusieurs dossiers ? | **Non** : `maxMailboxesPerEmail` = 1, permis par la norme ; libellés = mots-clés |
+| **J2** | Messages `\Deleted` | **Masqués**, détruits pour JMAP : exigé par RFC 8621 §4.1.1 |
+| **J3** | Connexion | **Basic avec mot de passe d'application** maintenant ; `Bearer` et CORS avec le webmail. RFC 8620 §8.2 déconseille Basic, sauf mot de passe propre à l'application : c'est notre cas |
+| **J4** | Écoute | **Même écoute HTTPS que DAV**, section `[jmap]` propre, nom d'hôte distinct possible |
+| **J5** | Portée de `queryChanges` | tri par date, sans filtre ou `inMailbox` ; élargir au 12j selon les clients |
+| **J6** | Vue de compte et fils | **ligne de compte dans `mail_message_date`** et **table `mail_thread`**, sous réserve de la mesure du 12a |
+| **J7** | Aperçu | **calculé et gardé en mémoire** ; scellé en base seulement si l'objectif est manqué ; jamais en clair |
+| **J8** | Téléversements | 24 h, 50 Mo par fichier, 1 Gio et 1 000 fichiers par compte, hors quota de la boîte |
+| **J9** | Adresses de push | **liste d'hôtes connus**, élargie par l'exploitant ; `keys` **obligatoire**. Conséquence : un service push auto-hébergé doit être ajouté. L'obligation de `keys` est plus stricte que la norme |
+| **J10** | Jeton VAPID | le **composer une seule fois** : déplacer la composition dans `lyxal_outbound` (authentification sans état, comme ses autres jetons), appelée aussi par `lyxal_notification` ; aucune primitive nouvelle |
+| **J11** | Absence et script actif | **emplacement séparé** : l'absence ne coupe pas les filtres |
+| **J12** | Envoi différé | oui, **30 jours au plus** ; délai d'annulation réglable, 0 par défaut |
+| **J13** | RFC 9425, 9661, 9749 | **oui** : elles rendent réels « quotas », « Sieve » et « push » du programme |
+| **J14** | Mots-clés | limite actuelle 128 caractères ; RFC 8621 §4.1.1 permet 255 : **passer à 255** au 12a |
+| **J15** | WebSocket | **oui, au 12h**, avec `tokio-tungstenite` 0.28 en direct dans l'hôte |
+| **J16** | Ordre avec l'anti-spam | **12a après 11f**, ou 11f gelé pendant 12a |
+
+## 17. Suite
+
+Après accord, chaque sous-lot a son plan court (signatures exactes, essais SurrealDB ⏱, codes d'erreur) avant tout code, selon §3 de `.agents/AGENTS.md`. Points « à vérifier » à lever d'abord : essais SurrealDB du §11, coût du 12a, licences de `jmap-test-suite`, `jmaplib` et `tokio-tungstenite`, RFC 4865.
+
+---
+
+# Sous-lot 12b — types et syntaxe JMAP (`lyxal_mail_proto::jmap`)
+
+> **À valider par le CTO** (validation faite par le pilote).
+
+## B1. Objet
+
+Tout ce que JMAP demande de lire et d'écrire **sans base, réseau ni horloge** : l'exécution des méthodes (12c à 12j) n'a plus qu'à lire des valeurs déjà contrôlées et à remplir des réponses. Deux sous-modules :
+
+* `jmap::core` (RFC 8620, 8887, 9749) ne sait rien du courrier : le lot 20 s'en servira ;
+* `jmap::mail` (RFC 8621, 9425, 9661) s'appuie sur `core` et sur `mime`.
+
+Écrit pour Lyxal OS d'après les RFC ; aucun code de Stalwart repris, `jmap-tools` non repris. Aucune dépendance nouvelle : `serde`, `serde_json`, `mail-parser`, `mail-builder`, `time`, `base64` sont déjà celles du paquet.
+
+## B2. Contrat Rust public
+
+| Module | Contenu |
+| :--- | :--- |
+| `core::json` | `parse_json`, `JsonLimits`, `JsonError` : valeur JSON sous bornes, membres en double refusés (I-JSON) |
+| `core::types` | `Id`, `IdRef` (`#création`), `UtcDate`, `Date`, `UnsignedInt`, `Int` |
+| `core::fields` | `Fields` : lecture typée des arguments et des objets, propriétés fausses réunies |
+| `core::request` | `Request`, `Invocation`, `Response`, `CreatedIds`, `CoreLimits` |
+| `core::pointer` | `Pointer` (RFC 6901, et `*` de RFC 8620 §3.7), `resolve_references` |
+| `core::error` | `RequestError`, `MethodError`, `SetError` |
+| `core::method` | arguments et réponses communs : `get`, `changes`, `set`, `copy`, `query`, `queryChanges`, `Blob/copy` |
+| `core::patch` | `PatchObject` |
+| `core::filter` | `Filter<C>` en ordre postfixe |
+| `core::session` | `Session`, `Account`, capacités du cœur, de WebSocket et de VAPID |
+| `core::push` | `StateChange`, `PushVerification`, `PushSubscription`, paramètres d'EventSource |
+| `core::websocket` | trames RFC 8887 |
+| `mail::method` | `MailMethod` : nom, type et capacité de chaque méthode du plan |
+| `mail::{mailbox, thread, identity, submission, vacation, sieve, quota, snippet}` | objets, arguments propres, filtres et tris |
+| `mail::email` | arguments d'`Email/*`, propriétés demandées, formes d'en-têtes, corps |
+| `mail::body` | découpage `textBody` / `htmlBody` / `attachments` (§4.1.4), valeurs de corps |
+| `mail::search` | filtre d'`Email/query` → programme postfixe de critères, tris |
+| `mail::draft`, `mail::build` | création d'un Email contrôlée (§4.6), message écrit par `mail-builder` |
+| `mail::blob` | identifiants de blob des trois sortes |
+
+## B3. Bornes
+
+| Borne | Valeur |
+| :--- | :--- |
+| Corps d'une requête, appels, objets par appel | `CoreLimits` : 10 000 000 octets, 16, 500 |
+| JSON | 32 niveaux, 200 000 valeurs |
+| Référence de résultat | 5 000 valeurs, 512 Kio, 32 niveaux ; 8 références par appel ; pointeur de 32 segments |
+| Filtre | 1 000 pas une fois traduit, borne du programme de `fn::mail_search` |
+| Mot-clé, identifiant | 255 caractères |
+| Message construit | 1 000 parties, 20 niveaux (`MimeLimits`) ; 1 000 en-têtes |
+
+## B4. Essais
+
+Exemples des RFC 8620, 8621, 8887, 9425 et 9661 rejoués ; algorithme de §4.1.4 transposé et comparé sur l'exemple de la RFC et sur des arbres tirés au hasard ; chaque erreur ; message construit puis relu par `mime::parse`. Cinq cibles de fuzzing : `jmap_request`, `jmap_reference`, `jmap_patch`, `jmap_filter`, `jmap_message`.
+
+## B5. Possibilités SurrealDB évaluées
+
+**Sans objet** : ce sous-lot n'écrit ni table, ni fonction, ni requête ; il ne connaît pas la base. Les choix du lot sont au §11 et reviennent aux sous-lots 12a et 12c à 12j.
