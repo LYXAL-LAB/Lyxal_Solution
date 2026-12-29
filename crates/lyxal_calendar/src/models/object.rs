@@ -2,7 +2,9 @@
 
 //! Objets d'un agenda.
 
-use super::{AccessLevel, CalendarBytes, CalendarDatetime, CalendarRecordId, ExpectedEntry};
+use super::{
+    AccessLevel, CalendarBytes, CalendarDatetime, CalendarRecordId, ExpectedEntry, OutgoingMessage,
+};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -181,6 +183,9 @@ pub(crate) struct ObjectPutParams {
     pub(crate) content: CalendarBytes,
     pub(crate) sealed_key: String,
     pub(crate) expected: Vec<ExpectedEntry>,
+    pub(crate) scheduling: bool,
+    pub(crate) messages: Vec<OutgoingMessage>,
+    pub(crate) person: Option<PersonRef>,
 }
 
 /// Objet écrit ou déplacé : son nouvel état.
@@ -196,13 +201,12 @@ pub struct ObjectWritten {
 
 /// Paramètres de `fn::calendar_object_delete`.
 #[derive(Clone, SurrealValue)]
-pub struct ObjectDeleteParams {
-    /// Agenda.
-    pub calendar: String,
-    /// Objet.
-    pub name: String,
-    /// États attendus.
-    pub expected: Vec<ExpectedEntry>,
+pub(crate) struct ObjectDeleteParams {
+    pub(crate) calendar: String,
+    pub(crate) name: String,
+    pub(crate) expected: Vec<ExpectedEntry>,
+    pub(crate) messages: Vec<OutgoingMessage>,
+    pub(crate) person: Option<PersonRef>,
 }
 
 /// Objet supprimé.

@@ -9,7 +9,10 @@ mod common;
 use common::{at, calendar, paris};
 use lyxal_dav::{
     ical::{parse_calendar, Calendar},
-    itip::{Applied, Changes, ItipError, Message, Method, Received, Scheduling, MAX_ATTENDEES},
+    itip::{
+        with_statuses, Applied, Changes, ItipError, Message, Method, Received, Scheduling,
+        MAX_ATTENDEES,
+    },
     Address, Limits,
 };
 
@@ -949,4 +952,37 @@ fn a_whole_exchange_settles() {
         Received::Reply,
     );
     assert!(text(&event).contains("ATTENDEE;PARTSTAT=DECLINED"));
+}
+
+#[test]
+fn a_delivery_is_noted_on_its_lines() {
+    let event = meeting(DAILY);
+    let limits = Limits::default();
+    let status = |one: &Address| match one.as_str() {
+        BRUNO => Some("1.2"),
+        CLAIRE => Some("5.2"),
+        _ => None,
+    };
+    let sent = with_statuses(&event, Method::Request, status, &limits).unwrap();
+    assert!(plain(&sent).contains("SCHEDULE-STATUS=1.2:mailto:bruno@example.org"));
+    assert!(plain(&sent).contains("SCHEDULE-STATUS=5.2:mailto:claire@example.org"));
+    assert_eq!(plain(&sent).matches("SCHEDULE-STATUS").count(), 2);
+    let again = with_statuses(&read(&sent), Method::Request, status, &limits).unwrap();
+    assert_eq!(again, sent);
+    let reply = with_statuses(&event, Method::Reply, |_| Some("1.2"), &limits).unwrap();
+    assert!(plain(&reply).contains("ORGANIZER;SCHEDULE-STATUS=1.2:mailto:anne@example.org"));
+    assert_eq!(plain(&reply).matches("SCHEDULE-STATUS").count(), 1);
+    // Rien n'en sort
+    let moved = read(&sent.replace("COUNT=10", "COUNT=9"));
+    let message = message_to(CLAIRE, Some(&read(&sent)), Some(&moved));
+    assert!(!plain(&message).contains("SCHEDULE-STATUS"));
+}
+
+#[test]
+fn only_a_meeting_of_the_owner_concerns_them() {
+    let shared = meeting(DAILY);
+    let concerns = |owner| with(owner, NOW, |one| one.concerns(&shared));
+    assert!(concerns(ANNE) && concerns(CLAIRE) && !concerns("david@example.org"));
+    let alone = event("DTSTART:20260601T100000Z\n");
+    assert!(!with(ANNE, NOW, |one| one.concerns(&alone)));
 }

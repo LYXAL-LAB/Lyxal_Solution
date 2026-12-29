@@ -288,6 +288,17 @@ impl DavResource {
             if collection.types.iter().any(calendar) {
                 privileges.push(ReadFreeBusy);
             }
+            let boxed = |name| {
+                let mut types = collection.types.iter();
+                types.any(|one: &XmlName| one.is(&XmlNamespace::CalDav, name))
+            };
+            if boxed("schedule-inbox") {
+                privileges.push(Unbind);
+                privileges.extend(DELIVER.map(Schedule));
+            }
+            if boxed("schedule-outbox") {
+                privileges.extend(SEND.map(Schedule));
+            }
         }
         if self.rights == Rights::Write {
             privileges.extend([Write, WriteContent, WriteProperties]);
@@ -299,11 +310,26 @@ impl DavResource {
     }
 }
 
+/// Droits d'une boîte d'arrivée, puis de départ ; le premier réunit les autres.
+const DELIVER: [&str; 4] = [
+    "schedule-deliver",
+    "schedule-deliver-invite",
+    "schedule-deliver-reply",
+    "schedule-query-freebusy",
+];
+const SEND: [&str; 4] = [
+    "schedule-send",
+    "schedule-send-invite",
+    "schedule-send-reply",
+    "schedule-send-freebusy",
+];
+
 impl Privilege {
     /// Nom de l'élément.
     pub(super) fn name(self) -> XmlName {
         dav(match self {
             Self::ReadFreeBusy => return XmlName::new(XmlNamespace::CalDav, "read-free-busy"),
+            Self::Schedule(name) => return XmlName::new(XmlNamespace::CalDav, name),
             Self::Read => "read",
             Self::ReadPrivileges => "read-current-user-privilege-set",
             Self::Write => "write",

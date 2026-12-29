@@ -251,10 +251,10 @@ fn::calendar_inbox_list({ person: fn::essai_person("paul") }).error.code == "CAL
     LET $home = (SELECT * FROM ONLY calendar_collection WHERE owner = auth_identity:paul LIMIT 1);
     LET $draft = fn::essai_object("interne");
     LET $stored = fn::calendar_object_store($home, NONE, object::extend($draft, { object: type::record($draft.object), name: "interne.ics" }));
-    LET $refused = fn::calendar_object_store(object::extend($home, { components: ["VTODO"] }), NONE, object::extend(fn::essai_object("autre"), { object: calendar_object:absent, name: "autre.ics", component: "VAUTRE" }));
+    LET $refused = fn::calendar_object_store($home, NONE, object::extend(fn::essai_object("autre"), { object: calendar_object:absent, name: "autre.ics" }));
     LET $checked = fn::calendar_message_check(fn::essai_message("paul", "REPLY"));
     fn::calendar_messages_insert($paul, [$checked.value]);
-    RETURN $stored.seq == $home.seq + 1 AND $refused.code == "CALENDAR_COMPONENT_NOT_SUPPORTED"
+    RETURN $stored.seq == $home.seq + 1 AND $refused.code == "CALENDAR_CHANGED"
         AND $checked.valid AND !fn::calendar_message_check(object::extend(fn::essai_message("paul", "REPLY"), { method: "PUBLISH" })).valid
         AND (SELECT origin, method FROM ONLY $checked.value.message) == { origin: auth_identity:paul, method: "REPLY" }
         AND fn::calendar_uid_elsewhere({ id: NONE, owner: $paul.identity, tenant: $paul.tenant }, "interne").name == "interne.ics" AND fn::calendar_uid_elsewhere($home, "interne") == NONE

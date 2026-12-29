@@ -77,6 +77,11 @@ pub enum DavCondition {
     ResourceMustBeNull,
     /// `CALDAV:max-attendees-per-instance`.
     MaxAttendees,
+    /// `CALDAV:unique-scheduling-object-resource` (RFC 6638 §3.2.4.1) : la réunion est déjà là.
+    UniqueScheduling(ResourcePath),
+    /// `CALDAV:same-organizer-in-all-components` (RFC 6638 §3.2.4.2), changement d'organisateur
+    /// compris.
+    SameOrganizer,
     /// `CALDAV:valid-filter` (RFC 4791 §7.8) : filtre mal formé.
     ValidFilter,
     /// `CALDAV:supported-filter` : critère que ce serveur ne connaît pas.
@@ -145,6 +150,8 @@ impl DavCondition {
             | Self::NoUidConflict(_)
             | Self::MaxResourceSize
             | Self::MaxAttendees
+            | Self::UniqueScheduling(_)
+            | Self::SameOrganizer
             | Self::ValidFilter
             | Self::SupportedFilter
             | Self::SupportedCollation
@@ -173,6 +180,8 @@ impl DavCondition {
             Self::MaxResourceSize => "max-resource-size",
             Self::ResourceMustBeNull => "resource-must-be-null",
             Self::MaxAttendees => "max-attendees-per-instance",
+            Self::UniqueScheduling(_) => "unique-scheduling-object-resource",
+            Self::SameOrganizer => "same-organizer-in-all-components",
             Self::ValidFilter => "valid-filter",
             Self::SupportedFilter => "supported-filter",
             Self::SupportedCollation => "supported-collation",
@@ -180,7 +189,9 @@ impl DavCondition {
             Self::Card(condition) => condition.name(),
         };
         xml.start(&XmlName::new(self.namespace(), name), &[])?;
-        if let Self::NoUidConflict(holder) | Self::Card(CardCondition::NoUidConflict(holder)) = self
+        if let Self::NoUidConflict(holder)
+        | Self::UniqueScheduling(holder)
+        | Self::Card(CardCondition::NoUidConflict(holder)) = self
         {
             text_element(xml, "href", &holder.to_string())?;
         }
