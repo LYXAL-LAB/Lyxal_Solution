@@ -653,6 +653,12 @@ code : des classes, que chaque appelant traduit.
 | **HE7** | Budget | une date exclue, ou calculée hors de la fenêtre, coûte cinq unités de plus : une requête hostile tenait un cœur 0,4 s ; tout le corpus tient encore dans un seul budget |
 | **HE8** | Fuzzing | quinze minutes par cible au lieu d'une heure ; l'heure complète est au lot 21 |
 
+### 14.2. Lot 19 : complément, **validé par le CTO le 2026-12-29 (délégation)**
+
+| N° | Sujet | Choix fait |
+| :- | :--- | :--- |
+| **HE9** | « Ma fiche » d'Apple (`me-card`), propriété du dossier rangée avec un carnet | `fn::contacts_home_property_set({ name, value, book })`, résultat `{ changed }` ; Rust `HomePropertyParams`, `HomePropertySet`. Une transaction pour tous les carnets de la personne ; deux réglages simultanés se heurtent et sont rejoués. Entrées par `fn::validation_fields_execute` ; codes existants `CONTACTS_INVALID_PARAMETERS`, `CONTACTS_NOT_FOUND`, `CONTACTS_PERMISSION_DENIED`, `CONTACTS_WRITE_FORBIDDEN` ; aucun besoin nouveau du Core ni de cryptographie. SurrealDB : transaction de la fonction utilisée ; index unique non retenu (la propriété est un élément d'une liste) |
+
 ---
 
 ## 15. Checklist (§13 des standards)

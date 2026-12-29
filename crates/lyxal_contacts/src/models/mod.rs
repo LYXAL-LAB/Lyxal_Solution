@@ -11,7 +11,7 @@ mod types;
 pub use book::{
     Book, BookCreateParams, BookDeleteParams, BookDeleted, BookGetParams, BookListParams, BookPage,
     BookSummary, BookTransferParams, BookTransferred, BookUpdateParams, ContactsHomeParams,
-    ExpectedEntry, StoredProperty,
+    ExpectedEntry, HomePropertyParams, HomePropertySet, StoredProperty,
 };
 pub use card::{
     BookChange, BookChanges, Card, CardDeleteParams, CardDeleted, CardGetParams, CardListParams,

@@ -47,6 +47,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | :--- | :--- |
 | `fn::contacts_home_open` | carnets de la personne ; crée « Contacts » si elle n'en a aucun |
 | `fn::contacts_book_create`, `_get`, `_update`, `_delete` | un carnet |
+| `fn::contacts_home_property_set` | propriété du dossier (« ma fiche »), gardée par un seul carnet |
 | `fn::contacts_book_list`, `_transfer` | administration |
 | `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche |
 | `fn::contacts_card_get_many`, `_list`, `fn::contacts_changes` | lectures par noms, par page, depuis un numéro |
