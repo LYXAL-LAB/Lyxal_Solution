@@ -2,7 +2,7 @@
 
 //! Objets d'un agenda.
 
-use super::{CalendarBytes, CalendarDatetime, CalendarRecordId, ExpectedEntry};
+use super::{AccessLevel, CalendarBytes, CalendarDatetime, CalendarRecordId, ExpectedEntry};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -83,6 +83,7 @@ pub(crate) struct FoundObject {
 #[derive(Clone, SurrealValue)]
 pub(crate) struct FoundObjects {
     pub(crate) epoch: String,
+    pub(crate) level: AccessLevel,
     pub(crate) items: Vec<FoundObject>,
 }
 
@@ -110,6 +111,8 @@ pub struct ObjectListParams {
 pub struct ObjectPage {
     /// Époque de l'agenda.
     pub epoch: String,
+    /// Niveau de la personne.
+    pub level: AccessLevel,
     /// Objets.
     pub items: Vec<CalendarObject>,
     /// Il en reste.
@@ -151,6 +154,8 @@ pub struct CalendarChange {
 pub struct CalendarChanges {
     /// Époque.
     pub epoch: String,
+    /// Niveau de la personne.
+    pub level: AccessLevel,
     /// Numéro atteint.
     pub seq: i64,
     /// Borne haute, à redonner aux pages suivantes.

@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Événements privés d'un agenda partagé : « Occupé », dates seules, pour qui n'y écrit pas.
+
+use lyxal_dav::{
+    ical::{parse_calendar, write_calendar, Component, ComponentDraft, ComponentKind},
+    ical::{Calendar, ComponentId, Entry, Property, Value},
+    text::Param,
+    DavFormatError, Limits,
+};
+
+/// Au-delà, la lecture quitte la boucle asynchrone (règle de `lyxal_dav`).
+const INLINE_BYTES: usize = 64 * 1024;
+const PRODID: &str = "-//Lyxal//Lyxal OS//FR";
+const BUSY: &str = "Occupé";
+/// Ce qui reste d'un fuseau.
+const ZONE: [&str; 8] = [
+    "TZID",
+    "DTSTART",
+    "TZOFFSETFROM",
+    "TZOFFSETTO",
+    "TZNAME",
+    "RRULE",
+    "RDATE",
+    "EXDATE",
+];
+/// Ce qui reste d'un événement, d'une tâche ou d'une note.
+const DATES: [&str; 12] = [
+    "UID",
+    "DTSTAMP",
+    "DTSTART",
+    "DTEND",
+    "DUE",
+    "DURATION",
+    "RRULE",
+    "RDATE",
+    "EXDATE",
+    "RECURRENCE-ID",
+    "SEQUENCE",
+    "TRANSP",
+];
+
+/// Texte que voit un lecteur seul : celui reçu, ou sa version masquée. `None` : lecture interrompue.
+pub(crate) async fn for_reader(text: Vec<u8>) -> Option<Result<Vec<u8>, DavFormatError>> {
+    if text.len() <= INLINE_BYTES {
+        return Some(mask(text));
+    }
+    let masked = tokio::task::spawn_blocking(move || mask(text));
+    masked.await.ok()
+}
+
+/// Une seule date privée masque toute la série : une exception sans `CLASS` la décrirait.
+fn mask(text: Vec<u8>) -> Result<Vec<u8>, DavFormatError> {
+    let limits = Limits::default();
+    let calendar = parse_calendar(&text, &limits)?.value;
+    if !calendar
+        .top_level()
+        .any(|(_, component)| private(component))
+    {
+        return Ok(text);
+    }
+    let mut masked = ComponentDraft::calendar(PRODID);
+    masked.children = calendar
+        .top_level()
+        .map(|(id, component)| match component.kind() {
+            ComponentKind::VTimeZone => zone(&calendar, id, component),
+            _ => busy(component),
+        })
+        .collect();
+    write_calendar(&masked, &limits).map(String::into_bytes)
+}
+
+/// Seule `PUBLIC`, valeur par défaut, laisse lire : une classe inconnue vaut `PRIVATE` (RFC 5545
+/// §3.8.1.3).
+fn private(component: &Component) -> bool {
+    component.entries_named(&Property::Class).any(|class| {
+        !class
+            .text()
+            .is_some_and(|text| text.trim().eq_ignore_ascii_case("PUBLIC"))
+    })
+}
+
+fn zone(calendar: &Calendar, id: ComponentId, component: &Component) -> ComponentDraft {
+    let mut draft = ComponentDraft::new(component.kind().clone());
+    draft.entries = kept(component, &ZONE);
+    draft.children = calendar
+        .children(id)
+        .map(|(id, child)| zone(calendar, id, child))
+        .collect();
+    draft
+}
+
+fn busy(component: &Component) -> ComponentDraft {
+    let mut draft = ComponentDraft::new(component.kind().clone());
+    draft.entries = kept(component, &DATES);
+    // Un événement annulé n'occupe personne ; l'état d'une tâche, lui, est privé
+    if *component.kind() == ComponentKind::VEvent {
+        draft.entries.extend(kept(component, &["STATUS"]));
+    }
+    draft.entries.extend([
+        Entry::new(Property::Class, Value::Text("PRIVATE".into())),
+        Entry::new(Property::Summary, Value::Text(BUSY.into())),
+    ]);
+    draft
+}
+
+/// Propriétés nommées, sans leurs paramètres libres ; une valeur illisible peut dire n'importe quoi.
+fn kept(component: &Component, names: &[&str]) -> Vec<Entry> {
+    let named = |entry: &&Entry| {
+        let name = entry.name().as_str();
+        names.iter().any(|kept| name.eq_ignore_ascii_case(kept))
+    };
+    let entries = component.entries().iter().filter(named);
+    entries.filter_map(bare).collect()
+}
+
+fn bare(entry: &Entry) -> Option<Entry> {
+    let (first, rest) = entry.values().split_first()?;
+    if entry
+        .values()
+        .iter()
+        .any(|value| matches!(value, Value::Raw(_)))
+    {
+        return None;
+    }
+    let mut bare = Entry::new(entry.name().clone(), first.clone());
+    for value in rest {
+        bare = bare.with_value(value.clone());
+    }
+    for name in ["TZID", "RANGE"] {
+        if let Some(value) = entry.param(name) {
+            bare = bare.with_param(Param::new(name, value));
+        }
+    }
+    bare.to_line().is_ok().then_some(bare)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::mask;
+
+    fn masked(components: &str) -> String {
+        let text = format!("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:x\n{components}END:VCALENDAR\n");
+        String::from_utf8(mask(text.replace('\n', "\r\n").into_bytes()).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn a_series_with_one_private_date_is_masked_whole() {
+        let text = masked(
+            "BEGIN:VTIMEZONE\nTZID:Paris\nCOMMENT:secret\nBEGIN:STANDARD\nDTSTART:19701025T030000\n\
+             TZOFFSETFROM:+0200\nTZOFFSETTO:+0100\nEND:STANDARD\nEND:VTIMEZONE\n\
+             BEGIN:VEVENT\nUID:a\nDTSTAMP:20270101T000000Z\nDTSTART;TZID=Paris;X-L=secret:20270110T090000\n\
+             RRULE:FREQ=DAILY;COUNT=3\nSUMMARY:secret\nSTATUS:CANCELLED\nEND:VEVENT\n\
+             BEGIN:VEVENT\nUID:a\nDTSTAMP:20270101T000000Z\nRECURRENCE-ID;TZID=Paris:20270111T090000\n\
+             DTSTART;TZID=Paris:20270111T100000\nCLASS:X-DIRECTION\nLOCATION:secret\nRDATE:secret\nEND:VEVENT\n",
+        );
+        assert!(
+            !text.contains("secret") && !text.contains("RDATE"),
+            "{text}"
+        );
+        for kept in [
+            "TZOFFSETTO:+0100",
+            "DTSTART;TZID=Paris:20270110T090000",
+            "RECURRENCE-ID;TZID=Paris:20270111T090000",
+            "STATUS:CANCELLED",
+        ] {
+            assert!(text.contains(kept), "{kept} : {text}");
+        }
+        assert_eq!(text.matches("SUMMARY:Occupé").count(), 2);
+    }
+
+    #[test]
+    fn a_public_event_is_left_untouched() {
+        let text = "BEGIN:VTODO\nUID:a\nDTSTAMP:20270101T000000Z\nCLASS:public\nSTATUS:COMPLETED\nEND:VTODO\n";
+        assert!(masked(text).contains("PRODID:x"));
+        let private = masked(&text.replace("public", "PRIVATE"));
+        assert!(!private.contains("COMPLETED"), "{private}");
+    }
+}

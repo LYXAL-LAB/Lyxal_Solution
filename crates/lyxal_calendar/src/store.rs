@@ -60,6 +60,34 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_access_grant`.
+    pub async fn access_grant(&self, params: AccessGrantParams) -> Call<AccessGranted> {
+        self.call_fn_replayed(REPLAY, "calendar_access_grant", params)
+            .await
+    }
+
+    /// `fn::calendar_access_revoke`.
+    pub async fn access_revoke(&self, params: AccessRevokeParams) -> Call<AccessRevoked> {
+        self.call_fn_replayed(REPLAY, "calendar_access_revoke", params)
+            .await
+    }
+
+    /// `fn::calendar_access_list`.
+    pub async fn access_list(&self, params: AccessListParams) -> Call<Vec<Access>> {
+        self.call_fn("calendar_access_list", params).await
+    }
+
+    /// `fn::calendar_shared_list`.
+    pub async fn shared_list(&self, params: SharedListParams) -> Call<Vec<SharedCalendar>> {
+        self.call_fn("calendar_shared_list", params).await
+    }
+
+    /// `fn::calendar_shared_set`.
+    pub async fn shared_set(&self, params: SharedSetParams) -> Call<SharedSet> {
+        self.call_fn_replayed(REPLAY, "calendar_shared_set", params)
+            .await
+    }
+
     /// `fn::calendar_collection_list` (administrateur).
     pub async fn collection_list(&self, params: CalendarListParams) -> Call<CalendarPage> {
         self.call_fn("calendar_collection_list", params).await

@@ -5,14 +5,15 @@
 //! Adresses : `<dossier personnel>/<agenda>/<objet>`. `ETag` et jetons : [`StoreToken`].
 //!
 //! Chaque opération passe d'abord par la session de la personne : la base y juge son droit. Seules
-//! les lectures d'objets qui suivent prennent celle de l'hôte, en son nom.
+//! les lectures d'objets qui suivent prennent celle de l'hôte, en son nom. Dans un agenda partagé où
+//! elle n'écrit pas, les événements privés sont masqués avant tout usage, recherche comprise.
 
 mod properties;
 
 use crate::{
     models::*,
     object::{datetime, timestamp, CalendarText},
-    CalendarError, CalendarStore,
+    privacy, CalendarError, CalendarStore,
 };
 use async_trait::async_trait;
 use lyxal_dav::{
@@ -67,6 +68,38 @@ enum Place<'p> {
     Calendar(&'p str),
     Object(&'p str, &'p str),
     Nothing,
+}
+
+/// État d'un agenda tel que le voit la personne : époque et niveau.
+type Seen<'s> = (&'s str, AccessLevel);
+
+/// Lettre ajoutée à l'époque chez un lecteur seul. Il reçoit d'autres textes sous les mêmes numéros :
+/// si son niveau change, `ETag` et jetons ne valent plus et son logiciel relit tout.
+const READER: char = 'r';
+const EPOCH: usize = 12;
+
+fn seen_epoch((epoch, level): Seen<'_>) -> String {
+    let mut epoch = epoch.to_string();
+    if !level.writes() {
+        epoch.push(READER);
+    }
+    epoch
+}
+
+/// Époque de la base sous celle qu'a reçue un lecteur.
+fn base_epoch(epoch: String) -> String {
+    match epoch.strip_suffix(READER) {
+        Some(base) if base.len() == EPOCH => base.to_string(),
+        _ => epoch,
+    }
+}
+
+fn rights(level: AccessLevel) -> Rights {
+    if level.writes() {
+        Rights::Write
+    } else {
+        Rights::Read
+    }
 }
 
 type Written<T> = Result<Result<T, WriteRefusal>, DavFailure>;
@@ -149,6 +182,11 @@ impl CalendarDav {
         }
     }
 
+    /// Adresse du propriétaire ; celle d'un autre n'est pas connue ici.
+    fn owner(&self, level: AccessLevel) -> Option<ResourcePath> {
+        (level == AccessLevel::Owner).then(|| self.person.principal.clone())
+    }
+
     fn describe(
         &self,
         calendar: &Calendar,
@@ -161,12 +199,15 @@ impl CalendarDav {
                 reports: ["calendar-query", "calendar-multiget"]
                     .map(|name| XmlName::new(XmlNamespace::CalDav, name))
                     .to_vec(),
-                sync_token: Some(StoreToken::new(&calendar.epoch, calendar.seq).to_string()),
+                sync_token: Some(
+                    StoreToken::new(&seen_epoch((&calendar.epoch, calendar.level)), calendar.seq)
+                        .to_string(),
+                ),
                 zone: calendar.timezone.as_deref().and_then(Zone::iana),
                 leaf: true,
             }),
-            rights: Rights::Write,
-            owner: Some(self.person.principal.clone()),
+            rights: rights(calendar.level),
+            owner: self.owner(calendar.level),
             etag: None,
             modified: timestamp(&calendar.modified_at),
             created: timestamp(&calendar.created_at),
@@ -177,7 +218,7 @@ impl CalendarDav {
     fn describe_object(
         &self,
         calendar: &str,
-        epoch: &str,
+        seen: Seen<'_>,
         object: &CalendarObject,
     ) -> Result<DavResource, DavFailure> {
         let component = object.component.to_ascii_lowercase();
@@ -187,9 +228,9 @@ impl CalendarDav {
                 content_type: format!("{CONTENT_TYPE}; charset=utf-8; component={component}"),
                 length: u64::try_from(object.size).unwrap_or(0),
             }),
-            rights: Rights::Write,
-            owner: Some(self.person.principal.clone()),
-            etag: ETag::strong(format!("{epoch}-{}", object.seq)),
+            rights: rights(seen.1),
+            owner: self.owner(seen.1),
+            etag: ETag::strong(format!("{}-{}", seen_epoch(seen), object.seq)),
             modified: timestamp(&object.modified_at),
             created: timestamp(&object.created_at),
             properties: Vec::new(),
@@ -231,13 +272,13 @@ impl CalendarDav {
         calendar: &str,
         name: &str,
         content: bool,
-    ) -> Result<Option<(String, FoundObject)>, DavFailure> {
+    ) -> Result<Option<((String, AccessLevel), FoundObject)>, DavFailure> {
         let found = self.objects(calendar, vec![name.to_string()], content, None);
         let Some(mut found) = found.await? else {
             return Ok(None);
         };
         let one = found.items.pop().filter(|one| one.object.is_some());
-        Ok(one.map(|one| (found.epoch, one)))
+        Ok(one.map(|one| ((found.epoch, found.level), one)))
     }
 
     /// Fiche et texte en clair d'un objet, lus ensemble.
@@ -245,16 +286,20 @@ impl CalendarDav {
         &self,
         calendar: &str,
         name: &str,
-    ) -> Result<Option<(String, CalendarObject, Vec<u8>)>, DavFailure> {
-        let Some((epoch, one)) = self.object(calendar, name, true).await? else {
+    ) -> Result<Option<((String, AccessLevel), CalendarObject, Vec<u8>)>, DavFailure> {
+        let Some(((epoch, level), one)) = self.object(calendar, name, true).await? else {
             return Ok(None);
         };
-        let (object, text) = self.open(one).await?;
-        Ok(Some((epoch, object, text)))
+        let (object, text) = self.open(one, level).await?;
+        Ok(Some(((epoch, level), object, text)))
     }
 
-    /// Texte en clair d'un objet lu avec lui.
-    async fn open(&self, one: FoundObject) -> Result<(CalendarObject, Vec<u8>), DavFailure> {
+    /// Texte en clair d'un objet lu avec lui, tel que ce niveau le voit.
+    async fn open(
+        &self,
+        one: FoundObject,
+        level: AccessLevel,
+    ) -> Result<(CalendarObject, Vec<u8>), DavFailure> {
         let (Some(object), Some(content), Some(key)) = (one.object, one.content, one.sealed_key)
         else {
             tracing::error!("objet d'agenda sans texte");
@@ -265,7 +310,16 @@ impl CalendarDav {
             .bodies
             .open(organization, &object.object, &content, &key);
         let text = text.await.map_err(failure)?;
-        Ok((object, text))
+        if level.writes() {
+            return Ok((object, text));
+        }
+        match privacy::for_reader(text).await {
+            Some(Ok(text)) => Ok((object, text)),
+            _ => {
+                tracing::error!("objet d'agenda impossible à masquer");
+                Err(DavFailure::Store)
+            }
+        }
     }
 
     /// Objets d'un agenda après `after`, choisis par `wanted`.
@@ -289,7 +343,8 @@ impl CalendarDav {
         let Some(found) = found(self.host.object_list(params).await)? else {
             return Ok(MemberPage::default());
         };
-        let describe = |one: &CalendarObject| self.describe_object(calendar, &found.epoch, one);
+        let describe =
+            |one: &CalendarObject| self.describe_object(calendar, (&found.epoch, found.level), one);
         let members: Result<_, _> = found.items.iter().map(describe).collect();
         Ok(MemberPage {
             members: members?,
@@ -319,7 +374,7 @@ impl CalendarDav {
                     let tag = etag.as_deref().map(|etag| etag.trim_matches('"'));
                     if let Some(tag) = tag.or(state.sync_token.as_deref()) {
                         let token = StoreToken::parse(tag)?;
-                        entry.epoch = Some(token.epoch);
+                        entry.epoch = Some(base_epoch(token.epoch));
                         entry.seq = Some(token.seq);
                     }
                     entry.modified_at = match state.modified {
@@ -364,9 +419,11 @@ impl CalendarDav {
             Some(
                 "CALENDAR_QUOTA_EXCEEDED" | "CALENDAR_OBJECT_LIMIT" | "CALENDAR_COLLECTION_LIMIT",
             ) => WriteRefusal::Full,
-            Some("CALENDAR_PERMISSION_DENIED" | "CALENDAR_WRITE_FORBIDDEN") => {
-                WriteRefusal::Denied(vec![(path.clone(), privilege)])
-            }
+            Some(
+                "CALENDAR_PERMISSION_DENIED"
+                | "CALENDAR_ACCESS_DENIED"
+                | "CALENDAR_WRITE_FORBIDDEN",
+            ) => WriteRefusal::Denied(vec![(path.clone(), privilege)]),
             _ => return Err(failure(error)),
         })
     }
@@ -430,6 +487,14 @@ impl CalendarDav {
         missing: WriteRefusal,
     ) -> Result<WriteRefusal, DavFailure> {
         let error = CalendarError::from(error);
+        // Le fuseau d'un agenda partagé reste à son propriétaire
+        if error.refusal() == Some("CALENDAR_ACCESS_DENIED") {
+            let mut refused = asked.refusals(std::iter::once("timezone"));
+            for one in &mut refused {
+                one.status = DavStatus::Forbidden;
+            }
+            return Ok(WriteRefusal::Properties(refused));
+        }
         if error.refusal() == Some("CALENDAR_INVALID_PARAMETERS") {
             let fields = details(&error).and_then(|details| details.get("fields")?.as_object());
             let fields = fields.into_iter().flat_map(|fields| fields.keys());
@@ -512,7 +577,8 @@ impl DavStore for CalendarDav {
         };
         let describe = |one: &FoundObject| {
             let object = one.object.as_ref();
-            let object = object.map(|one| self.describe_object(calendar, &found.epoch, one));
+            let object =
+                object.map(|one| self.describe_object(calendar, (&found.epoch, found.level), one));
             object.transpose()
         };
         found.items.iter().map(describe).collect()
@@ -558,9 +624,11 @@ impl DavStore for CalendarDav {
                     read.push(ContentRead::TooLong(length));
                     return Ok(read);
                 }
-                let (object, bytes) = self.open(one).await?;
+                let (mut object, bytes) = self.open(one, found.level).await?;
                 left = left.saturating_sub(bytes.len());
-                let resource = self.describe_object(calendar, &found.epoch, &object)?;
+                object.size = i64::try_from(bytes.len()).unwrap_or(i64::MAX);
+                let seen = (found.epoch.as_str(), found.level);
+                let resource = self.describe_object(calendar, seen, &object)?;
                 read.push(ContentRead::Found(Box::new(Content { resource, bytes })));
             }
         }
@@ -646,13 +714,23 @@ impl DavStore for CalendarDav {
             Some(Some(token)) => Some(token),
             Some(None) => return Ok(None),
         };
-        if self.calendar(calendar).await?.is_none() {
+        let Some(level) = self.calendar(calendar).await?.map(|one| one.level) else {
+            return Ok(None);
+        };
+        // Jeton reçu à un autre niveau : tout est à relire
+        let stale = |token: &StoreToken| {
+            token.epoch != {
+                let base = base_epoch(token.epoch.clone());
+                seen_epoch((&base, level))
+            }
+        };
+        if token.as_ref().is_some_and(stale) {
             return Ok(None);
         }
         let initial = token.as_ref().is_none_or(|token| token.initial);
         let params = ChangesParams {
             calendar: calendar.to_string(),
-            epoch: token.as_ref().map(|token| token.epoch.clone()),
+            epoch: token.as_ref().map(|token| base_epoch(token.epoch.clone())),
             since: token.as_ref().map(|token| token.seq),
             until: token.as_ref().and_then(|token| token.until),
             initial: Some(initial),
@@ -671,11 +749,12 @@ impl DavStore for CalendarDav {
         let token = StoreToken {
             until: found.more.then_some(found.until),
             initial,
-            ..StoreToken::new(&found.epoch, found.seq)
+            ..StoreToken::new(&seen_epoch((&found.epoch, found.level)), found.seq)
         };
         let changes = found.changes.iter().map(|change| {
             let object = change.object.as_ref();
-            let object = object.map(|one| self.describe_object(calendar, &found.epoch, one));
+            let object =
+                object.map(|one| self.describe_object(calendar, (&found.epoch, found.level), one));
             Ok(SyncChange {
                 path: self.object_path(calendar, &change.name)?,
                 resource: object.transpose()?,
@@ -799,16 +878,18 @@ impl DavStore for CalendarDav {
                     // L'agenda introuvable est celui d'arrivée si `field` le dit
                     let error = CalendarError::from(error);
                     let arrival = details(&error).is_some_and(|all| all.get("field").is_some());
-                    let missing = if arrival {
-                        WriteRefusal::NoParent
+                    let (path, privilege, missing) = if arrival {
+                        (to, Privilege::Bind, WriteRefusal::NoParent)
+                    } else if error.refusal() == Some("CALENDAR_ACCESS_DENIED") {
+                        (from, Privilege::Unbind, WriteRefusal::NotFound)
                     } else {
-                        WriteRefusal::NotFound
+                        (to, Privilege::Bind, WriteRefusal::NotFound)
                     };
-                    Err(self.refusal(error, to, Privilege::Bind, missing)?)
+                    Err(self.refusal(error, path, privilege, missing)?)
                 }
             });
         }
-        let Some((epoch, object, bytes)) = self.text(source.0, source.1).await? else {
+        let Some(((epoch, level), object, bytes)) = self.text(source.0, source.1).await? else {
             return Ok(Err(WriteRefusal::NotFound));
         };
         if !relocation.overwrite {
@@ -824,13 +905,30 @@ impl DavStore for CalendarDav {
             });
         }
         // La copie est celle du texte lu ici
-        expected.push(ExpectedEntry {
+        let read = ExpectedEntry {
             calendar: source.0.to_string(),
             name: Some(source.1.to_string()),
             seq: Some(object.seq),
             epoch: Some(epoch),
             ..ExpectedEntry::default()
-        });
+        };
+        if level.writes() {
+            expected.push(read);
+        } else {
+            // Un lecteur seul ne voit pas la fiche de l'objet dans son écriture : jugée ici
+            let of_source =
+                |entry: &ExpectedEntry| entry.calendar == read.calendar && entry.name == read.name;
+            let holds = |entry: &ExpectedEntry| {
+                entry.absent != Some(true)
+                    && entry.seq.is_none_or(|seq| Some(seq) == read.seq)
+                    && (entry.epoch.is_none() || entry.epoch == read.epoch)
+                    && entry.modified_at.is_none_or(|at| at == object.modified_at)
+            };
+            if !expected.iter().filter(|one| of_source(one)).all(holds) {
+                return Ok(Err(WriteRefusal::Changed));
+            }
+            expected.retain(|entry| !of_source(entry));
+        }
         match CalendarText::read(bytes).await.ok_or(DavFailure::Store)? {
             Ok(text) => self.store(to, target, text, expected).await,
             Err(condition) => Ok(Err(WriteRefusal::Condition(condition))),

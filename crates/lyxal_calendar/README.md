@@ -55,10 +55,31 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 
 | Permission | Pour qui | Effet |
 | :--- | :--- | :--- |
-| `calendar.access` | membres | ses propres agendas ; utilisable par un mot de passe d'application |
+| `calendar.access` | membres | ses propres agendas et ceux qu'on partage avec elle ; utilisable par un mot de passe d'application |
 | `calendar.manage` | administrateurs de l'organisation | limites, liste des agendas (compteurs, jamais un nom ni un contenu), transfert de l'agenda d'une personne partie ; celui d'une personne présente est refusé |
 | `calendar.installation.manage` | administrateurs de la plateforme | limites de l'installation |
 | `calendar.worker` | compte de service | maintenance |
+
+### Partage
+
+La relation `calendar_access` donne un niveau sur un agenda à une personne, à un rôle ou à toute
+l'organisation ; le meilleur niveau reçu l'emporte.
+
+| Niveau | Effet |
+| :--- | :--- |
+| `freebusy` | occupé ou libre ; l'agenda n'apparaît pas dans son dossier |
+| `read`, `respond` | lire, événements privés masqués (`respond` servira aux invitations) |
+| `write` | lire tout, écrire, déplacer |
+| `manage` | écrire et partager |
+
+- Chacun garde son nom, sa couleur et son adresse pour un agenda reçu ; le fuseau reste au
+  propriétaire. L'effacer l'ôte de chez soi seulement (`fn::calendar_shared_set` le remontre).
+- Un événement dont une date au moins n'est pas `CLASS:PUBLIC` est rendu « Occupé », dates seules, à
+  qui n'écrit pas (`src/privacy.rs`) ; la recherche, l'export et la copie portent sur ce texte. Seule
+  la taille annoncée dans une liste reste celle du texte complet.
+- Un lecteur seul reçoit d'autres `ETag` et jetons : si son niveau change, son logiciel relit tout et
+  une copie masquée ne peut pas écraser l'événement.
+- Les objets écrits par un autre comptent dans la limite du propriétaire.
 
 ## Fonctions publiques
 
@@ -67,6 +88,8 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `fn::calendar_home_open` | agendas de la personne ; crée « Agenda » si elle n'en a aucun |
 | `fn::calendar_collection_create`, `_get`, `_update`, `_delete` | un agenda |
 | `fn::calendar_collection_list`, `_transfer` | administration |
+| `fn::calendar_access_grant`, `_revoke`, `_list` | partages d'un agenda (niveau `manage`) |
+| `fn::calendar_shared_list`, `_set` | agendas reçus ; ôter de chez soi ou remontrer |
 | `fn::calendar_object_put`, `_delete`, `_move` | écritures d'un objet |
 | `fn::calendar_object_get_many`, `_list` | lectures par noms ; par page, avec une période facultative |
 | `fn::calendar_changes` | changements depuis un numéro |
@@ -78,7 +101,7 @@ Les lectures d'objets acceptent `person`, réservé à la session système : l'h
 personne dont il vient de contrôler le droit.
 
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
-`calendar.object.changed`.
+`calendar.object.changed`, `calendar.access.granted`, `.revoked`.
 
 Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
 l'agenda, base en mémoire, médianes) :
