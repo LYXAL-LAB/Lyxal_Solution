@@ -176,6 +176,21 @@ async fn a_delegate_invites_for_the_owner() {
     assert_eq!(bench.deliver().await, 1);
     let copy = listed(&bruno, "agenda/").await.remove(0);
     assert!(read(&bruno, &copy).await.contains("ORGANIZER:mailto:anne"));
+
+    // Un lecteur seul n'invite personne
+    let grant = AccessGrantParams {
+        calendar: "agenda".into(),
+        grantee: "auth_identity:claire".into(),
+        level: AccessLevel::Read,
+        name: None,
+    };
+    anne.calendars.access_grant(grant).await.unwrap();
+    let later = sent.replace("T090000Z", "T093000Z");
+    for name in ["reunion.ics", "autre.ics"] {
+        let refused = claire.put(&format!("{shared}/{name}"), &later).await;
+        assert_eq!(refused.status, 403, "{}", refused.body);
+    }
+    assert_eq!(bench.deliver().await, 0);
 }
 
 #[tokio::test(flavor = "multi_thread")]

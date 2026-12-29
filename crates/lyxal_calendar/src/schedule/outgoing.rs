@@ -35,6 +35,8 @@ pub(crate) struct Invitations {
 /// Suites d'une écriture.
 #[derive(Default)]
 pub(crate) struct Planned {
+    /// Une réunion a été comparée : la suite ne vaut que pour la version lue.
+    pub(crate) judged: bool,
     /// L'objet est une réunion du propriétaire de l'agenda.
     pub(crate) scheduling: bool,
     /// Texte à ranger à la place de celui reçu.
@@ -107,6 +109,7 @@ impl Invitations {
             None => None,
         };
         Ok(Ok(Planned {
+            judged: true,
             scheduling,
             text,
             messages,

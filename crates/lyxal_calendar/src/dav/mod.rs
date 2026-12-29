@@ -465,25 +465,34 @@ impl CalendarDav {
         })
     }
 
-    /// Fiche et texte rangés à cette adresse, si la personne y écrit : ce que l'écriture remplace.
+    /// Fiche et texte que l'écriture remplace ; `None` si la personne n'écrit pas dans cet agenda :
+    /// la base dira pourquoi.
     async fn replaced(
         &self,
         calendar: &str,
         name: &str,
-    ) -> Result<Option<(CalendarObject, Vec<u8>)>, DavFailure> {
-        match self.object(calendar, name, true).await? {
-            Some(((_, level), one)) if level.writes() => self.open(one, level).await.map(Some),
-            _ => Ok(None),
-        }
+    ) -> Result<Option<Option<(CalendarObject, Vec<u8>)>>, DavFailure> {
+        let found = self.objects(calendar, vec![name.to_string()], true, None);
+        let Some(mut found) = found.await?.filter(|found| found.level.writes()) else {
+            return Ok(None);
+        };
+        Ok(Some(match found.items.pop() {
+            Some(one) if one.object.is_some() => Some(self.open(one, found.level).await?),
+            _ => None,
+        }))
     }
 
     /// Invitations que demande le passage de `old` à `new`, pour le propriétaire de l'agenda.
     async fn plan(
         &self,
         calendar: &str,
+        writes: bool,
         old: Option<Vec<u8>>,
         new: Option<Parsed>,
     ) -> Result<Result<Planned, DavCondition>, DavFailure> {
+        if !writes {
+            return Ok(Ok(Planned::default()));
+        }
         let invitations = Invitations {
             host: self.host.clone(),
             texts: self.bodies.clone(),
@@ -521,9 +530,11 @@ impl CalendarDav {
             round += 1;
             // La clé du texte est liée à l'objet : celui qui est là, ou un nouveau. Un autre arrivé
             // entre-temps est refusé par la base (`CALENDAR_CHANGED`).
-            let (previous, old) = self.replaced(calendar, name).await?.unzip();
+            let there = self.replaced(calendar, name).await?;
+            let writes = there.is_some();
+            let (previous, old) = there.flatten().unzip();
             let planned = self
-                .plan(calendar, old, Some(text.calendar.clone()))
+                .plan(calendar, writes, old, Some(text.calendar.clone()))
                 .await?;
             let planned = match planned {
                 Ok(planned) => planned,
@@ -547,8 +558,8 @@ impl CalendarDav {
             let sealed = self.bodies.seal(organization, &object, &kept.text).await;
             let sealed = sealed.map_err(failure)?;
             let mut expected = expected.clone();
-            let sends = !planned.messages.is_empty();
-            if sends {
+            let (sends, judged) = (!planned.messages.is_empty(), planned.judged);
+            if judged {
                 expected.push(compared(calendar, name, previous.as_ref()));
             }
             let params = ObjectPutParams {
@@ -580,7 +591,7 @@ impl CalendarDav {
                 Err(error) => CalendarError::from(error),
             };
             // Comparé à un texte changé depuis, sans que le client l'interdise : à refaire
-            if sends && !own && round < ROUNDS && error.refusal() == Some("CALENDAR_CHANGED") {
+            if judged && !own && round < ROUNDS && error.refusal() == Some("CALENDAR_CHANGED") {
                 continue;
             }
             let content = Privilege::WriteContent;
@@ -605,8 +616,10 @@ impl CalendarDav {
         let mut round = 0;
         loop {
             round += 1;
-            let (previous, old) = self.replaced(calendar, name).await?.unzip();
-            let planned = match self.plan(calendar, old, None).await? {
+            let there = self.replaced(calendar, name).await?;
+            let writes = there.is_some();
+            let (previous, old) = there.flatten().unzip();
+            let planned = match self.plan(calendar, writes, old, None).await? {
                 Ok(planned) => planned,
                 // Une suppression n'est jamais refusée pour ce qu'elle devait annoncer
                 Err(_) => {
@@ -615,8 +628,8 @@ impl CalendarDav {
                 }
             };
             let mut expected = expected.clone();
-            let sends = !planned.messages.is_empty();
-            if sends {
+            let (sends, judged) = (!planned.messages.is_empty(), planned.judged);
+            if judged {
                 expected.push(compared(calendar, name, previous.as_ref()));
             }
             let params = ObjectDeleteParams {
@@ -636,7 +649,7 @@ impl CalendarDav {
                 }
                 Err(error) => CalendarError::from(error),
             };
-            if sends && !own && round < ROUNDS && error.refusal() == Some("CALENDAR_CHANGED") {
+            if judged && !own && round < ROUNDS && error.refusal() == Some("CALENDAR_CHANGED") {
                 continue;
             }
             return Ok(Err(self.refusal(
