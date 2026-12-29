@@ -170,8 +170,8 @@ fn::calendar_home_open({}).ok AND fn::calendar_access_grant({ calendar: "agenda"
     LET $people = fn::calendar_busy_people({ person: { identity: "auth_identity:jean", tenant: "auth_organization:alpha" }, addresses: ["marie@lyxal.test", "jean@lyxal.test"] }).data.people;
     LET $marie = $people.find(|$one| $one.identity = auth_identity:marie);
     RETURN $marie.availability == calendar_inbox:marie AND $people.find(|$one| $one.identity = auth_identity:jean).availability IS NONE
-        AND fn::calendar_busy_availability({ availability: <string> $marie.availability }).data == { content: <bytes> "encore", sealed_key: "enc:v2:cle-a:QUJD" }
-        AND fn::calendar_busy_availability({ availability: "calendar_inbox:absent" }).data == { content: NONE, sealed_key: NONE }
+        AND fn::calendar_busy_availability({ availability: <string> $marie.availability }).data == { inbox: calendar_inbox:marie, content: <bytes> "encore", sealed_key: "enc:v2:cle-a:QUJD" }
+        AND fn::calendar_busy_availability({ availability: "calendar_inbox:absent" }).data == { inbox: NONE, content: NONE, sealed_key: NONE }
         AND fn::calendar_busy_availability({ availability: "calendar_object:x" }).error.code == "CALENDAR_INVALID_PARAMETERS";
 };
 

@@ -269,6 +269,17 @@ impl Person {
         headers: &[(&str, &str)],
         body: &str,
     ) -> Reply {
+        self.try_send(method, address, headers, body).await.unwrap()
+    }
+
+    /// Comme [`Person::send`] ; `None` : le magasin est en panne.
+    pub async fn try_send(
+        &self,
+        method: &str,
+        address: &str,
+        headers: &[(&str, &str)],
+        body: &str,
+    ) -> Option<Reply> {
         let context = DavContext {
             principal: self.principal.clone(),
             principals: path("/dav/alpha/principals/"),
@@ -289,7 +300,7 @@ impl Person {
         let reply = engine
             .answer(&address, &headers, call.unwrap(), &mut Unlimited)
             .await
-            .unwrap();
+            .ok()?;
         let mut text = String::new();
         match reply.body {
             DavBody::Empty | DavBody::Length(_) => {}
@@ -301,11 +312,11 @@ impl Person {
                 }
             }
         }
-        Reply {
+        Some(Reply {
             status: reply.status,
             headers: reply.headers,
             body: text,
-        }
+        })
     }
 
     pub async fn put(&self, address: &str, text: &str) -> Reply {

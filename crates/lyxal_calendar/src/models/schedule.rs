@@ -95,6 +95,8 @@ pub(crate) struct TargetObject {
 pub(crate) struct ScheduleWrite {
     pub(crate) collection: String,
     pub(crate) seq: Option<i64>,
+    /// Rien que des réponses d'invités : le `Schedule-Tag` reste.
+    pub(crate) answers: bool,
     pub(crate) object: String,
     pub(crate) uid: String,
     pub(crate) component: String,
@@ -202,6 +204,51 @@ pub struct InboxDeleted {
     pub deleted: bool,
 }
 
+/// Paramètres de `fn::calendar_inbox_settings`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct InboxSettingsParams {
+    pub(crate) content: bool,
+}
+
+/// Réglages de la boîte d'arrivée.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct InboxSettings {
+    pub(crate) inbox: Option<CalendarRecordId>,
+    /// Agenda qui reçoit les invitations.
+    pub(crate) calendar: Option<String>,
+    pub(crate) availability: Option<InboxHours>,
+}
+
+/// Heures de travail chiffrées.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct InboxHours {
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+}
+
+/// Paramètres de `fn::calendar_inbox_settings_set`.
+#[derive(Clone, Default, SurrealValue)]
+pub(crate) struct InboxSettingsSetParams {
+    pub(crate) calendar: Option<String>,
+    pub(crate) availability: Option<InboxHoursDraft>,
+    pub(crate) clear: Vec<String>,
+}
+
+/// Heures de travail à ranger ; `inbox` : la fiche à laquelle la clé du texte est liée.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct InboxHoursDraft {
+    pub(crate) inbox: String,
+    pub(crate) size: i64,
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+}
+
+/// Résultat de `fn::calendar_inbox_settings_set`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct InboxSettingsWritten {
+    pub(crate) inbox: Option<CalendarRecordId>,
+}
+
 /// Paramètres de `fn::calendar_busy_people`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct BusyPeopleParams {
@@ -222,6 +269,8 @@ pub(crate) struct BusyColleague {
     pub(crate) identity: CalendarRecordId,
     pub(crate) addresses: Vec<String>,
     pub(crate) calendars: Vec<BusyAgenda>,
+    /// Fiche de ses heures de travail.
+    pub(crate) availability: Option<CalendarRecordId>,
 }
 
 /// Agenda d'un collègue.
@@ -229,6 +278,20 @@ pub(crate) struct BusyColleague {
 pub(crate) struct BusyAgenda {
     pub(crate) calendar: CalendarRecordId,
     pub(crate) timezone: Option<String>,
+}
+
+/// Paramètres de `fn::calendar_busy_availability`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyAvailabilityParams {
+    pub(crate) availability: String,
+}
+
+/// Heures de travail chiffrées ; vide : retirées depuis.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyAvailability {
+    pub(crate) inbox: Option<CalendarRecordId>,
+    pub(crate) content: Option<CalendarBytes>,
+    pub(crate) sealed_key: Option<String>,
 }
 
 /// Paramètres de `fn::calendar_busy_texts`.

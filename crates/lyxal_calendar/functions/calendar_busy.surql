@@ -54,9 +54,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_busy_availability($params: object) {
     LET $p = $report.value;
     -- Un texte entier : jamais à une session de personne
     IF !fn::auth_session_valid({}).system { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
-    LET $row = (SELECT content, sealed_key FROM ONLY $p.availability);
-    RETURN fn::result_ok({ content: $row.content, sealed_key: $row.sealed_key });
-} COMMENT "Heures de travail d'une personne rendue par fn::calendar_busy_people ({ availability }) : { content (texte chiffré), sealed_key }, absents si elle les a retirées depuis. Session système";
+    LET $row = (SELECT id, content, sealed_key FROM ONLY $p.availability);
+    RETURN fn::result_ok({ inbox: $row.id, content: $row.content, sealed_key: $row.sealed_key });
+} COMMENT "Heures de travail d'une personne rendue par fn::calendar_busy_people ({ availability }) : { inbox (sa fiche), content (texte chiffré), sealed_key }, absents si elle les a retirées depuis. Session système";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_busy_texts($params: object) {
     LET $report = fn::validation_fields_execute($params, {

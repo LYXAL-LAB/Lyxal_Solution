@@ -67,6 +67,8 @@ pub struct ExpectedEntry {
     pub absent: Option<bool>,
     /// Numéro.
     pub seq: Option<i64>,
+    /// Numéro du `Schedule-Tag`, d'une réunion.
+    pub schedule_seq: Option<i64>,
     /// Époque.
     pub epoch: Option<String>,
     /// Date de modification.

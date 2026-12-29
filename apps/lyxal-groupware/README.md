@@ -561,7 +561,7 @@ Section `[dav]`, désactivée par défaut. Services inscrits, chacun annoncé et
 
 | Service | Module | Permission | Capacité | DNS |
 | :--- | :--- | :--- | :--- | :--- |
-| agendas (`src/calendar.rs`) | `lyxal_calendar` | `calendar.access` | `calendar-access`, `calendar-auto-schedule` | `_caldavs._tcp` |
+| agendas (`src/calendar.rs`) | `lyxal_calendar` | `calendar.access` | `calendar-access`, `calendar-auto-schedule`, `calendar-availability` | `_caldavs._tcp` |
 | contacts (`src/contacts.rs`) | `lyxal_contacts` | `contacts.access` | `addressbook` | `_carddavs._tcp` |
 
 * **Écoute** : worker `lyxal_mail:mail.https`. Une même adresse sert `[dav]` et `[mta_sts]`. Le nom

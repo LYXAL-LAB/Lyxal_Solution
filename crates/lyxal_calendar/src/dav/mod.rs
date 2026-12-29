@@ -251,6 +251,9 @@ impl CalendarDav {
             kind: DavKind::Object(Object {
                 content_type: format!("{CONTENT_TYPE}; charset=utf-8; component={component}"),
                 length: u64::try_from(object.size).unwrap_or(0),
+                schedule_tag: object
+                    .schedule_seq
+                    .and_then(|seq| ETag::strong(format!("{}-{seq}", seen_epoch(seen)))),
             }),
             rights: rights(seen.1),
             owner: self.owner(seen.1),
@@ -403,6 +406,11 @@ impl CalendarDav {
                         entry.epoch = Some(base_epoch(token.epoch));
                         entry.seq = Some(token.seq);
                     }
+                    if let Some(tag) = &state.schedule_tag {
+                        let token = StoreToken::parse(tag.to_string().trim_matches('"'))?;
+                        entry.epoch = Some(base_epoch(token.epoch));
+                        entry.schedule_seq = Some(token.seq);
+                    }
                     entry.modified_at = match state.modified {
                         Some(at) => Some(datetime(at)?),
                         None => None,
@@ -492,6 +500,7 @@ impl CalendarDav {
         writes: bool,
         old: Option<Vec<u8>>,
         new: Option<Parsed>,
+        keep: bool,
     ) -> Result<Result<Planned, DavCondition>, DavFailure> {
         if !writes {
             return Ok(Ok(Planned::default()));
@@ -502,7 +511,7 @@ impl CalendarDav {
             organization: self.person.organization.clone(),
             person: self.reader(),
         };
-        let planned = invitations.plan(calendar, old, new).await;
+        let planned = invitations.plan(calendar, old, new, keep).await;
         // Agenda disparu entre-temps : l'écriture le dira
         match planned {
             Err(error) if error.refusal() == Some("CALENDAR_NOT_FOUND") => {
@@ -525,9 +534,10 @@ impl CalendarDav {
                 DavCondition::ValidCalendarObject,
             )));
         }
-        let own = expected
+        let own = pinned(&expected, calendar, name);
+        let keep = expected
             .iter()
-            .any(|one| one.calendar == calendar && one.name.as_deref() == Some(name));
+            .any(|one| names(one, calendar, name) && one.schedule_seq.is_some());
         let mut round = 0;
         loop {
             round += 1;
@@ -537,7 +547,7 @@ impl CalendarDav {
             let writes = there.is_some();
             let (previous, old) = there.flatten().unzip();
             let planned = self
-                .plan(calendar, writes, old, Some(text.calendar.clone()))
+                .plan(calendar, writes, old, Some(text.calendar.clone()), keep)
                 .await?;
             let planned = match planned {
                 Ok(planned) => planned,
@@ -613,16 +623,14 @@ impl CalendarDav {
         (calendar, name): (&str, &str),
         expected: Vec<ExpectedEntry>,
     ) -> Written<()> {
-        let own = expected
-            .iter()
-            .any(|one| one.calendar == calendar && one.name.as_deref() == Some(name));
+        let own = pinned(&expected, calendar, name);
         let mut round = 0;
         loop {
             round += 1;
             let there = self.replaced(calendar, name).await?;
             let writes = there.is_some();
             let (previous, old) = there.flatten().unzip();
-            let planned = match self.plan(calendar, writes, old, None).await? {
+            let planned = match self.plan(calendar, writes, old, None, false).await? {
                 Ok(planned) => planned,
                 // Une suppression n'est jamais refusée pour ce qu'elle devait annoncer
                 Err(_) => {
@@ -701,7 +709,21 @@ fn stored(written: ObjectWritten, unchanged: bool) -> Stored {
     Stored {
         created: written.created,
         etag: etag.filter(|_| unchanged),
+        schedule_tag: written
+            .schedule_seq
+            .and_then(|seq| ETag::strong(format!("{}-{seq}", written.epoch))),
     }
+}
+
+fn names(entry: &ExpectedEntry, calendar: &str, name: &str) -> bool {
+    entry.calendar == calendar && entry.name.as_deref() == Some(name)
+}
+
+/// Le logiciel n'écrit que sur la version qu'il a lue. Un `Schedule-Tag` seul n'y suffit pas : une
+/// réponse arrivée depuis fait recommencer la comparaison.
+fn pinned(expected: &[ExpectedEntry], calendar: &str, name: &str) -> bool {
+    let mut named = expected.iter().filter(|one| names(one, calendar, name));
+    named.any(|one| one.seq.is_some() || one.absent == Some(true) || one.modified_at.is_some())
 }
 
 /// L'objet tel qu'il a été comparé : les messages ne valent que pour lui.
@@ -762,7 +784,7 @@ impl DavStore for CalendarDav {
                 let one = calendar.map(|calendar| self.describe(&calendar, query));
                 return Ok(vec![one.transpose()?]);
             }
-            Place::Inbox => return Ok(vec![Some(self.describe_box(INBOX)?)]),
+            Place::Inbox => return Ok(vec![Some(self.describe_inbox(query).await?)]),
             Place::Outbox => return Ok(vec![Some(self.describe_box(OUTBOX)?)]),
             Place::Message(_) => return self.messages(paths, max_bytes).await,
             Place::Object(calendar, _) => calendar,
@@ -877,14 +899,24 @@ impl DavStore for CalendarDav {
 
     async fn busy_people(
         &self,
+        _outbox: &ResourcePath,
         organizer: &Address,
         guests: &[Address],
     ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
         self.colleagues(organizer, guests).await
     }
 
+    async fn busy_availability(
+        &self,
+        _outbox: &ResourcePath,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
+        self.working_hours(availability).await
+    }
+
     async fn busy_texts(
         &self,
+        _outbox: &ResourcePath,
         calendar: &str,
         period: (Timestamp, Timestamp),
         after: Option<&str>,
@@ -910,9 +942,8 @@ impl DavStore for CalendarDav {
                 let calendars = self.user.home_open(CalendarHomeParams::default()).await;
                 let calendars = calendars.map_err(failure)?.into_iter();
                 let mut all = Vec::new();
-                for name in [INBOX, OUTBOX] {
-                    all.push((name.to_string(), self.describe_box(name)?));
-                }
+                all.push((INBOX.to_string(), self.describe_inbox(query).await?));
+                all.push((OUTBOX.to_string(), self.describe_box(OUTBOX)?));
                 for calendar in calendars {
                     let member = self.describe(&calendar, query)?;
                     all.push((calendar.calendar, member));
@@ -1171,6 +1202,9 @@ impl DavStore for CalendarDav {
             let holds = |entry: &ExpectedEntry| {
                 entry.absent != Some(true)
                     && entry.seq.is_none_or(|seq| Some(seq) == read.seq)
+                    && entry
+                        .schedule_seq
+                        .is_none_or(|seq| Some(seq) == object.schedule_seq)
                     && (entry.epoch.is_none() || entry.epoch == read.epoch)
                     && entry.modified_at.is_none_or(|at| at == object.modified_at)
             };
@@ -1238,7 +1272,8 @@ impl DavStore for CalendarDav {
         let calendar = match self.place(path) {
             Place::Calendar(calendar) => self.calendar(calendar).await?,
             Place::Nothing => None,
-            Place::Home | Place::Inbox | Place::Message(_) | Place::Outbox => {
+            Place::Inbox => return self.settle(changes).await,
+            Place::Home | Place::Message(_) | Place::Outbox => {
                 return denied(path, Privilege::WriteProperties)
             }
             Place::Object(calendar, name) => {

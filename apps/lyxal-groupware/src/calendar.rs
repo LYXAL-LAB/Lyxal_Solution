@@ -33,7 +33,11 @@ pub(crate) fn service(
     DavService {
         segment: "calendars",
         permission: "calendar.access",
-        capabilities: &["calendar-access", "calendar-auto-schedule"],
+        capabilities: &[
+            "calendar-access",
+            "calendar-auto-schedule",
+            "calendar-availability",
+        ],
         home: XmlName::new(XmlNamespace::CalDav, "calendar-home-set"),
         store: Arc::new(move |user, owner| {
             let person = CalendarPerson {

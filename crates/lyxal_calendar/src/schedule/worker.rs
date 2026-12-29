@@ -57,7 +57,8 @@ impl<E: Into<CalendarError>> From<E> for Failure {
 }
 
 /// Ce qu'un message change à l'objet rangé ; `None` : rien.
-type Outcome = Result<Option<String>, ItipError>;
+/// Texte à ranger, et s'il n'apporte que des réponses d'invités.
+type Outcome = Result<Option<(String, bool)>, ItipError>;
 
 impl CalendarScheduleWorker {
     /// `store` : session système ; `signal` : celui des magasins DAV du nœud.
@@ -186,7 +187,7 @@ impl CalendarScheduleWorker {
         };
         let done = tokio::task::spawn_blocking(work).await;
         let done = done.map_err(|_| CalendarError::Interrupted)?;
-        let Some(text) = done.map_err(|error| Failure::Refused(reason(error)))? else {
+        let Some((text, answers)) = done.map_err(|error| Failure::Refused(reason(error)))? else {
             return Ok(None);
         };
         let Some(collection) = target.collection else {
@@ -206,6 +207,7 @@ impl CalendarScheduleWorker {
         Ok(Some(ScheduleWrite {
             collection: collection.to_sql(),
             seq: target.found.map(|found| found.seq),
+            answers,
             object: object.to_sql(),
             uid: read.uid,
             component: read.component.to_string(),
@@ -253,7 +255,7 @@ fn receive(
     let stored = stored.map(read).transpose()?;
     let applied = scheduling.receive(stored.as_ref(), &read(message)?, sender)?;
     Ok(match applied {
-        Applied::Store { text, .. } => Some(text),
+        Applied::Store { change, text } => Some((text, change.keeps_schedule_tag())),
         Applied::Unchanged | Applied::Outdated => None,
     })
 }

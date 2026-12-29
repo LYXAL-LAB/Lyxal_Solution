@@ -88,13 +88,14 @@ pub trait DavStore: Send + Sync {
 
     /// Ce que la personne connectée peut savoir du temps de `guests` : une place pour chacun, `None`
     /// s'il est inconnu ou ne se laisse pas interroger. `None` en tout : `organizer` n'est pas une
-    /// adresse de la personne connectée. Un magasin sans boîte de départ n'y répond pas.
+    /// adresse de la personne connectée. `outbox` : la boîte de départ interrogée. Un magasin sans boîte de départ n'y répond pas.
     async fn busy_people(
         &self,
+        outbox: &ResourcePath,
         organizer: &Address,
         guests: &[Address],
     ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
-        let _ = (organizer, guests);
+        let _ = (outbox, organizer, guests);
         Err(DavFailure::Store)
     }
 
@@ -102,12 +103,13 @@ pub trait DavStore: Send + Sync {
     /// `max_bytes` en tout.
     async fn busy_texts(
         &self,
+        outbox: &ResourcePath,
         calendar: &str,
         period: (Timestamp, Timestamp),
         after: Option<&str>,
         max_bytes: usize,
     ) -> Result<BusyPage, DavFailure> {
-        let _ = (calendar, period, after, max_bytes);
+        let _ = (outbox, calendar, period, after, max_bytes);
         Err(DavFailure::Store)
     }
 
@@ -115,8 +117,12 @@ pub trait DavStore: Send + Sync {
     /// `None` : retirées depuis.
     ///
     /// [`MAX_AVAILABILITY`]: crate::webdav::MAX_AVAILABILITY
-    async fn busy_availability(&self, availability: &str) -> Result<Option<String>, DavFailure> {
-        let _ = availability;
+    async fn busy_availability(
+        &self,
+        outbox: &ResourcePath,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
+        let _ = (outbox, availability);
         Err(DavFailure::Store)
     }
 

@@ -3,19 +3,26 @@
 //! Boîtes des invitations (RFC 6638 §2). Un message y est déjà appliqué à l'agenda : le logiciel le
 //! signale, puis l'efface.
 
-use super::{failure, page, CalendarDav, Written, CONTENT_TYPE, INBOX, OUTBOX};
-use crate::{models::*, object::timestamp};
+use super::{failure, page, CalendarDav, Place, Written, CONTENT_TYPE, INBOX, OUTBOX, ROUNDS};
+use crate::{models::*, object::timestamp, CalendarError};
+use jiff::Timestamp;
 use lyxal_dav::{
     webdav::{
-        Collection, Content, ContentRead, DavFailure, DavKind, DavProperty, DavResource, ETag,
-        MemberPage, Object, Privilege, PropertyQuery, PropertyValue, ResourcePath, Rights,
-        WriteRefusal,
+        valid_availability, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
+        DavProperty, DavResource, DavStatus, ETag, MemberPage, Object, Privilege, PropertyChange,
+        PropertyQuery, PropertyRefusal, PropertyValue, ResourcePath, Rights, WriteRefusal,
     },
-    xml::{XmlName, XmlNamespace},
+    xml::{XmlName, XmlNamespace, XmlNode, XmlValue},
 };
+use lyxal_surreal::ToSql;
+use uuid::Uuid;
 
 /// Octets demandés à la base au plus par lecture.
 const MAX_READ: usize = 128 << 20;
+
+/// Heures de travail (RFC 7953 §7.2.4) et agenda des invitations (RFC 6638 §9.2).
+const AVAILABILITY: &str = "calendar-availability";
+const DEFAULT: &str = "schedule-default-calendar-URL";
 
 fn caldav(name: &'static str) -> XmlName {
     XmlName::new(XmlNamespace::CalDav, name)
@@ -45,6 +52,137 @@ impl CalendarDav {
         })
     }
 
+    /// Boîte d'arrivée et ses réglages, lus seulement s'ils sont demandés.
+    pub(super) async fn describe_inbox(
+        &self,
+        query: &PropertyQuery,
+    ) -> Result<DavResource, DavFailure> {
+        let mut inbox = self.describe_box(INBOX)?;
+        let content = query.wants(&caldav(AVAILABILITY), false);
+        if !content && !query.wants(&caldav(DEFAULT), false) {
+            return Ok(inbox);
+        }
+        let params = InboxSettingsParams { content };
+        let found = self.user.inbox_settings(params).await.map_err(failure)?;
+        if let Some(calendar) = &found.calendar {
+            let address = self.calendar_path(calendar)?.to_string();
+            inbox.properties.push(DavProperty {
+                name: caldav(DEFAULT),
+                value: PropertyValue::Addresses(vec![address]),
+            });
+        }
+        if let (Some(id), Some(hours)) = (&found.inbox, &found.availability) {
+            let text = self.hours(id, &hours.content, &hours.sealed_key).await?;
+            inbox.properties.push(DavProperty {
+                name: caldav(AVAILABILITY),
+                value: PropertyValue::Text(text),
+            });
+        }
+        Ok(inbox)
+    }
+
+    /// Heures de travail en clair, liées à la fiche `inbox`.
+    pub(super) async fn hours(
+        &self,
+        inbox: &CalendarRecordId,
+        content: &CalendarBytes,
+        key: &str,
+    ) -> Result<String, DavFailure> {
+        let organization = &self.person.organization;
+        let text = self.bodies.open(organization, inbox, content, key).await;
+        String::from_utf8(text.map_err(failure)?).map_err(|_| DavFailure::Store)
+    }
+
+    /// Écrit les réglages de la boîte d'arrivée, tous ou aucun.
+    pub(super) async fn settle(&self, changes: &[PropertyChange]) -> Written<()> {
+        let draft = Settings::read(changes, |address| self.own_calendar(address));
+        if !draft.refused.is_empty() {
+            return Ok(Err(WriteRefusal::Properties(draft.refused)));
+        }
+        if let Some(Some(text)) = draft.hours.clone() {
+            // Une longue règle se développe en quelques millisecondes
+            let judge = move || valid_availability(&text, Timestamp::now());
+            let judged = tokio::task::spawn_blocking(judge).await;
+            if !judged.map_err(|_| DavFailure::Store)? {
+                return Ok(Err(refused(AVAILABILITY, DavCondition::ValidCalendarData)));
+            }
+        }
+        let mut round = 0;
+        loop {
+            round += 1;
+            let params = self.sealed_settings(&draft).await?;
+            let Err(error) = self.user.inbox_settings_set(params).await else {
+                return Ok(Ok(()));
+            };
+            let error = CalendarError::from(error);
+            return match error.refusal() {
+                // Fiche créée entre-temps : la clé du texte est liée à son identifiant
+                Some("CALENDAR_CHANGED") if round < ROUNDS => continue,
+                Some(
+                    "CALENDAR_NOT_FOUND"
+                    | "CALENDAR_ACCESS_DENIED"
+                    | "CALENDAR_COMPONENT_NOT_SUPPORTED",
+                ) => Ok(Err(refused(
+                    DEFAULT,
+                    DavCondition::ValidScheduleDefaultCalendar,
+                ))),
+                _ => {
+                    let inbox = self.calendar_path(INBOX)?;
+                    let write = Privilege::WriteProperties;
+                    let refusal = self.refusal(error, &inbox, write, WriteRefusal::NotFound);
+                    Ok(Err(refusal?))
+                }
+            };
+        }
+    }
+
+    async fn sealed_settings(
+        &self,
+        draft: &Settings,
+    ) -> Result<InboxSettingsSetParams, DavFailure> {
+        let mut params = InboxSettingsSetParams::default();
+        match &draft.calendar {
+            Some(Some(calendar)) => params.calendar = Some(calendar.clone()),
+            Some(None) => params.clear.push("calendar".to_string()),
+            None => {}
+        }
+        match &draft.hours {
+            Some(Some(text)) => {
+                let light = InboxSettingsParams { content: false };
+                let found = self.user.inbox_settings(light).await.map_err(failure)?;
+                let fresh = || format!("i{}", Uuid::now_v7().simple());
+                let inbox = found
+                    .inbox
+                    .unwrap_or_else(|| CalendarRecordId::new("calendar_inbox", fresh()));
+                let organization = &self.person.organization;
+                let sealed = self.bodies.seal(organization, &inbox, text.as_bytes());
+                let sealed = sealed.await.map_err(failure)?;
+                params.availability = Some(InboxHoursDraft {
+                    inbox: inbox.to_sql(),
+                    size: i64::try_from(text.len()).unwrap_or(i64::MAX),
+                    content: sealed.content.into(),
+                    sealed_key: sealed.sealed_key,
+                });
+            }
+            Some(None) => params.clear.push("availability".to_string()),
+            None => {}
+        }
+        Ok(params)
+    }
+
+    /// Segment de l'agenda de la personne à cette adresse. Seul le chemin est lu : elle n'écrit que
+    /// dans son dossier, sous quelque nom que le logiciel connaisse ce serveur.
+    fn own_calendar(&self, address: &str) -> Option<String> {
+        let address = address.trim();
+        let authority = address.split_once("://");
+        let authority = authority.map_or("", |(_, rest)| rest.split('/').next().unwrap_or(rest));
+        let path = ResourcePath::resolve(address, authority).ok()?;
+        match self.place(&path) {
+            Place::Calendar(calendar) => Some(calendar.to_string()),
+            _ => None,
+        }
+    }
+
     fn describe_message(
         &self,
         name: &str,
@@ -56,6 +194,7 @@ impl CalendarDav {
             kind: DavKind::Object(Object {
                 content_type: format!("{CONTENT_TYPE}; charset=utf-8"),
                 length: u64::try_from(size).unwrap_or(0),
+                schedule_tag: None,
             }),
             rights: Rights::Read,
             owner: Some(self.person.principal.clone()),
@@ -109,7 +248,7 @@ impl CalendarDav {
         max_bytes: usize,
     ) -> Result<Vec<Option<DavResource>>, DavFailure> {
         let names = paths.iter().map_while(|path| match self.place(path) {
-            super::Place::Message(name) => Some(name.to_string()),
+            Place::Message(name) => Some(name.to_string()),
             _ => None,
         });
         let names: Vec<_> = names.take(page(max_bytes)).collect();
@@ -202,4 +341,60 @@ impl CalendarDav {
         }
         Ok(found)
     }
+}
+
+/// Réglages demandés. Premier niveau absent : inchangé ; second : retiré.
+#[derive(Default)]
+struct Settings {
+    calendar: Option<Option<String>>,
+    hours: Option<Option<String>>,
+    refused: Vec<PropertyRefusal>,
+}
+
+impl Settings {
+    fn read(changes: &[PropertyChange], place: impl Fn(&str) -> Option<String>) -> Self {
+        let mut all = Self::default();
+        for change in changes {
+            let (name, value) = match change {
+                PropertyChange::Set(value) => (&value.start.name, Some(value)),
+                PropertyChange::Remove(name) => (name, None),
+            };
+            if *name == caldav(AVAILABILITY) {
+                all.hours = Some(value.map(|value| value.text().into_owned()));
+            } else if *name == caldav(DEFAULT) {
+                let address = value.and_then(address).filter(|one| !one.trim().is_empty());
+                let calendar = address.as_deref().map(&place);
+                if calendar == Some(None) {
+                    let condition = Some(DavCondition::ValidScheduleDefaultCalendar);
+                    all.refused.push(refusal(name.clone(), condition));
+                }
+                all.calendar = Some(calendar.flatten());
+            } else {
+                // Rien d'autre ne se range ici
+                all.refused.push(refusal(name.clone(), None));
+            }
+        }
+        all
+    }
+}
+
+/// Adresse que porte une propriété ; vide si elle n'en a pas.
+fn address(value: &XmlValue) -> Option<String> {
+    let href = XmlName::new(XmlNamespace::Dav, "href");
+    value.children.iter().find_map(|child| match child {
+        XmlNode::Element(one) if one.start.name == href => Some(one.text().into_owned()),
+        _ => None,
+    })
+}
+
+fn refusal(name: XmlName, condition: Option<DavCondition>) -> PropertyRefusal {
+    PropertyRefusal {
+        name,
+        status: DavStatus::Forbidden,
+        condition,
+    }
+}
+
+fn refused(name: &'static str, condition: DavCondition) -> WriteRefusal {
+    WriteRefusal::Properties(vec![refusal(caldav(name), Some(condition))])
 }

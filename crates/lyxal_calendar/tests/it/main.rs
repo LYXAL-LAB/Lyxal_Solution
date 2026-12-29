@@ -7,6 +7,7 @@ mod dav;
 mod invitations;
 mod maintenance;
 mod measures;
+mod planning;
 mod sharing;
 mod support;
 mod tasks;

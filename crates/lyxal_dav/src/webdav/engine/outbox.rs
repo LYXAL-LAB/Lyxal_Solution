@@ -77,7 +77,7 @@ impl DavEngine {
         let asked: Vec<_> = guests.filter_map(|(address, _)| address.clone()).collect();
         let found = self
             .store
-            .busy_people(&question.organizer.0, &asked)
+            .busy_people(path, &question.organizer.0, &asked)
             .await?;
         let Some(found) = found else {
             return DavReply::forbidden(&DavCondition::ValidOrganizer);
@@ -104,7 +104,7 @@ impl DavEngine {
                 Some(_) if written > MAX_ANSWER => (UNAVAILABLE, None),
                 Some(person) => {
                     hold(memory, PAGE_MEMORY + (2 + READING) * TEXTS + 2 * written)?;
-                    match self.times(person, question.period, &mut left).await? {
+                    match self.times(path, person, question.period, &mut left).await? {
                         None => (UNAVAILABLE, None),
                         Some(times) => {
                             let answer = BusyAnswer {
@@ -147,6 +147,7 @@ impl DavEngine {
     /// Temps occupé d'une personne ; `None` si tout n'a pas pu être lu.
     async fn times(
         &self,
+        outbox: &ResourcePath,
         person: BusyPerson,
         period: (Timestamp, Timestamp),
         left: &mut Option<Left>,
@@ -160,7 +161,7 @@ impl DavEngine {
             .of(person.addresses);
         let mut whole = true;
         if let Some(hours) = person.availability {
-            if let Some(text) = self.store.busy_availability(&hours).await? {
+            if let Some(text) = self.store.busy_availability(outbox, &hours).await? {
                 if text.len() > MAX_AVAILABILITY || text.len() > bytes {
                     return Err(DavFailure::Store);
                 }
@@ -183,7 +184,9 @@ impl DavEngine {
             let mut after: Option<String> = None;
             while whole {
                 let last = after.as_deref();
-                let page = self.store.busy_texts(&calendar.key, period, last, TEXTS);
+                let page = self
+                    .store
+                    .busy_texts(outbox, &calendar.key, period, last, TEXTS);
                 let BusyPage { texts, next } = page.await?;
                 let read: usize = texts.iter().map(String::len).sum();
                 if read > bytes {

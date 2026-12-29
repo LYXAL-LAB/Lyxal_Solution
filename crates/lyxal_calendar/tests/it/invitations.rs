@@ -6,10 +6,10 @@ use crate::support::{bench, event, Bench, Person, Reply};
 use lyxal_calendar::models::{AccessGrantParams, AccessLevel, SharedListParams};
 use std::time::Instant;
 
-const DEPTH: &[(&str, &str)] = &[("depth", "1")];
+pub const DEPTH: &[(&str, &str)] = &[("depth", "1")];
 
 /// Réunion d'Anne, avec `guests`.
-fn meeting(guests: &[&str]) -> String {
+pub fn meeting(guests: &[&str]) -> String {
     let mut lines = String::from(
         "SUMMARY:Chantier\r\nORGANIZER:mailto:anne@lyxal.test\r\n\
          ATTENDEE;PARTSTAT=ACCEPTED:mailto:anne@lyxal.test\r\n",
@@ -20,7 +20,7 @@ fn meeting(guests: &[&str]) -> String {
     event("reunion", "x").replace("SUMMARY:x\r\n", &lines)
 }
 
-async fn team() -> (Bench, Person, Person) {
+pub async fn team() -> (Bench, Person, Person) {
     let bench = bench().await;
     let anne = bench.colleague("anne").await;
     let bruno = bench.colleague("bruno").await;
@@ -31,7 +31,7 @@ async fn team() -> (Bench, Person, Person) {
 }
 
 /// Texte déplié d'un objet.
-async fn read(person: &Person, address: &str) -> String {
+pub async fn read(person: &Person, address: &str) -> String {
     let reply = person.send("GET", address, &[], "").await;
     assert_eq!(reply.status, 200, "{}", reply.body);
     reply.body.replace("\r\n ", "")
@@ -44,7 +44,7 @@ fn members(reply: &Reply) -> Vec<String> {
     all.filter(|one| one.ends_with(".ics")).collect()
 }
 
-async fn listed(person: &Person, address: &str) -> Vec<String> {
+pub async fn listed(person: &Person, address: &str) -> Vec<String> {
     members(&person.send("PROPFIND", address, DEPTH, "").await)
 }
 
@@ -272,7 +272,7 @@ async fn measures_of_a_large_meeting() {
 }
 
 /// Demande d'Anne sur la journée des essais.
-fn question(guests: &[&str]) -> String {
+pub fn question(guests: &[&str]) -> String {
     let guests = guests
         .iter()
         .map(|one| format!("ATTENDEE:mailto:{one}\r\n"));
@@ -285,7 +285,7 @@ fn question(guests: &[&str]) -> String {
     )
 }
 
-const CALENDAR: &[(&str, &str)] = &[("content-type", "text/calendar; charset=utf-8")];
+pub const CALENDAR: &[(&str, &str)] = &[("content-type", "text/calendar; charset=utf-8")];
 
 /// Anne voit quand Bruno est pris, par ses événements et par ses réponses, sans aucun titre.
 #[tokio::test(flavor = "multi_thread")]

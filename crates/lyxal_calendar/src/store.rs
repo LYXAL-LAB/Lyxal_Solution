@@ -156,6 +156,14 @@ impl CalendarStore {
         self.call_fn("calendar_busy_people", params).await
     }
 
+    /// `fn::calendar_busy_availability`.
+    pub(crate) async fn busy_availability(
+        &self,
+        params: BusyAvailabilityParams,
+    ) -> Call<BusyAvailability> {
+        self.call_fn("calendar_busy_availability", params).await
+    }
+
     /// `fn::calendar_busy_texts`.
     pub(crate) async fn busy_texts(&self, params: BusyTextsParams) -> Call<BusyTexts> {
         self.call_fn("calendar_busy_texts", params).await
@@ -204,6 +212,20 @@ impl CalendarStore {
     /// `fn::calendar_inbox_delete`.
     pub async fn inbox_delete(&self, params: InboxDeleteParams) -> Call<InboxDeleted> {
         self.call_fn_replayed(REPLAY, "calendar_inbox_delete", params)
+            .await
+    }
+
+    /// `fn::calendar_inbox_settings`.
+    pub(crate) async fn inbox_settings(&self, params: InboxSettingsParams) -> Call<InboxSettings> {
+        self.call_fn("calendar_inbox_settings", params).await
+    }
+
+    /// `fn::calendar_inbox_settings_set`.
+    pub(crate) async fn inbox_settings_set(
+        &self,
+        params: InboxSettingsSetParams,
+    ) -> Call<InboxSettingsWritten> {
+        self.call_fn_replayed(REPLAY, "calendar_inbox_settings_set", params)
             .await
     }
 

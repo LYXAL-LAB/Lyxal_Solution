@@ -493,6 +493,7 @@ impl DavStore for MemoryStore {
 
     async fn busy_people(
         &self,
+        _outbox: &ResourcePath,
         organizer: &Address,
         guests: &[Address],
     ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
@@ -525,7 +526,11 @@ impl DavStore for MemoryStore {
         Ok(Some(guests.iter().map(person).collect()))
     }
 
-    async fn busy_availability(&self, availability: &str) -> Result<Option<String>, DavFailure> {
+    async fn busy_availability(
+        &self,
+        _outbox: &ResourcePath,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
         let people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
         let person = people.get(availability.parse::<usize>().unwrap());
         Ok(person.and_then(|one| one.hours.clone()))
@@ -534,6 +539,7 @@ impl DavStore for MemoryStore {
     /// Tous les textes : le magasin peut ignorer la période.
     async fn busy_texts(
         &self,
+        _outbox: &ResourcePath,
         calendar: &str,
         _: (Timestamp, Timestamp),
         after: Option<&str>,

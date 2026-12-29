@@ -44,6 +44,7 @@ impl CalendarDav {
             let person = BusyPerson {
                 addresses: addresses(&one.addresses),
                 calendars: calendars.collect(),
+                availability: one.availability.map(|hours| hours.to_sql()),
             };
             (one.identity.to_sql(), person)
         });
@@ -53,6 +54,23 @@ impl CalendarDav {
         let known: HashMap<_, _> = known.collect();
         let place = |guest| people.get(&known.get(guest)?.to_sql()).cloned();
         Ok(Some(guests.iter().map(place).collect()))
+    }
+
+    pub(super) async fn working_hours(
+        &self,
+        availability: &str,
+    ) -> Result<Option<String>, DavFailure> {
+        let params = BusyAvailabilityParams {
+            availability: availability.to_string(),
+        };
+        let found = self.host.busy_availability(params).await;
+        let found = found.map_err(failure)?;
+        match (&found.inbox, &found.content, &found.sealed_key) {
+            (Some(inbox), Some(content), Some(key)) => {
+                self.hours(inbox, content, key).await.map(Some)
+            }
+            _ => Ok(None),
+        }
     }
 
     pub(super) async fn occupied(
