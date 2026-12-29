@@ -10,6 +10,7 @@ mod content;
 mod dkim;
 mod dns;
 mod domain;
+mod key;
 mod mailbox;
 mod message;
 mod quarantine;
@@ -44,13 +45,14 @@ pub use dkim::{
     DkimRecord, DkimSignerKey, DkimSigners, DkimSignersParams,
 };
 pub use dns::{
-    DnsDeclareParams, DnsDeclared, DnsMtaStsConfig, DnsMxHost, DnsPublishConfig, DnsRecordState,
-    DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
+    DnsDavConfig, DnsDeclareParams, DnsDeclared, DnsMtaStsConfig, DnsMxHost, DnsPublishConfig,
+    DnsRecordState, DnsSyncParams, DnsSynced, DomainDns, DomainDnsState,
 };
 pub use domain::{
     Deleted, Domain, DomainCreateParams, DomainList, DomainListParams, DomainMtaSts,
     DomainRefParams, DomainUpdateParams,
 };
+pub(crate) use key::{KeyResealList, KeyResealListParams, KeyResealParams, KeyResealed};
 pub use mailbox::{
     Mailbox, MailboxCreateParams, MailboxDeleteParams, MailboxDeleted, MailboxListParams,
     MailboxRefParams, MailboxScope, MailboxScopeParams, MailboxUpdateParams,

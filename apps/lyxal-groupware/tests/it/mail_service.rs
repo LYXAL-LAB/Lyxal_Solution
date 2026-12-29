@@ -94,7 +94,7 @@ pub(crate) async fn start(config: &GroupwareConfig, client: &Surreal<Any>) -> St
         config,
         &client.clone().into(),
         bind_listeners(config).expect("liaison"),
-        lyxal_groupware::net::mta_sts::bind(config).expect("liaison MTA-STS"),
+        lyxal_groupware::net::https::HttpsSockets::bind(config).expect("liaison HTTPS"),
         None,
     )
     .await
@@ -386,7 +386,7 @@ async fn without_master_key_an_existing_encrypted_bucket_stops_the_start() {
         &keyless,
         &client.clone().into(),
         bind_listeners(&keyless).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         None,
     )
     .await

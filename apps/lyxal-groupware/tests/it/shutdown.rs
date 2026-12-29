@@ -67,6 +67,8 @@ async fn host_starts_serves_health_and_drains_on_shutdown() {
         "lyxal_scheduler",
         "lyxal_infra",
         "lyxal_mail",
+        "lyxal_calendar",
+        "lyxal_contacts",
     ] {
         assert_eq!(
             runtime.module_state(&ModuleId::new(module)),
@@ -81,7 +83,7 @@ async fn host_starts_serves_health_and_drains_on_shutdown() {
             "RETURN count(SELECT * FROM error_definition WHERE string::starts_with(code, 'GROUPWARE_'));"
         )
         .await,
-        10
+        15
     );
 
     // Santé et mesures

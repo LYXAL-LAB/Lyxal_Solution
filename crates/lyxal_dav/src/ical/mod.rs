@@ -12,6 +12,7 @@
 //! Une règle de récurrence est ici un texte ([`Value::Recur`]) : [`crate::recur`] l'interprète.
 
 mod address;
+mod merge;
 mod model;
 mod names;
 mod parse;
@@ -21,6 +22,8 @@ mod split;
 mod value;
 mod write;
 
+pub use merge::CalendarMerge;
+pub(crate) use merge::PRODID;
 pub use model::{Calendar, Component, ComponentId, Entry};
 pub use names::{Classification, ComponentKind, Property, Status, ValueType};
 pub use parse::{parse_calendar, parse_calendar_import};

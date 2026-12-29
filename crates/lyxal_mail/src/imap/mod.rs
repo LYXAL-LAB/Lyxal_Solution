@@ -49,14 +49,13 @@ pub use metrics::ImapMetrics;
 
 use async_trait::async_trait;
 use lyxal_mail_proto::imap::ImapLimits;
-use std::collections::{BTreeMap, HashMap};
-use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{Duration, Instant};
+use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use crate::content::MailContent;
 use crate::ingest::MailIngest;
 use crate::login::MailAuthenticator;
-use crate::net::{MailProtocol, MemoryBudget, Session, SessionEnd, SessionHandler};
+use crate::net::{AccountLimits, MailProtocol, MemoryBudget, Session, SessionEnd, SessionHandler};
 use crate::search::SearchIndex;
 use session::ImapSession;
 
@@ -152,128 +151,5 @@ impl SessionHandler for ImapHandler {
 
     async fn handle(&self, session: Session) -> SessionEnd {
         ImapSession::new(self.shared.clone(), session).run().await
-    }
-}
-
-/// Fenêtre de la cadence des commandes par compte.
-const COMMAND_WINDOW: Duration = Duration::from_secs(60);
-
-#[derive(Debug)]
-struct AccountEntry {
-    connections: u32,
-    window_start: Instant,
-    commands: u32,
-}
-
-/// Connexions et cadence des commandes par compte, sur ce nœud (décision I31 ; sur plusieurs
-/// nœuds, les limites s'additionnent).
-pub(crate) struct AccountLimits {
-    max_connections: u32,
-    commands_per_window: u32,
-    entries: Mutex<HashMap<String, AccountEntry>>,
-}
-
-impl AccountLimits {
-    pub(crate) fn new(max_connections: u32, commands_per_window: u32) -> Self {
-        Self {
-            max_connections,
-            commands_per_window,
-            entries: Mutex::new(HashMap::new()),
-        }
-    }
-
-    /// Réserve une connexion du compte ; `None` au plafond.
-    pub(crate) fn acquire(self: &Arc<Self>, account: &str) -> Option<AccountGuard> {
-        let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
-        let entry = entries
-            .entry(account.to_string())
-            .or_insert_with(|| AccountEntry {
-                connections: 0,
-                window_start: Instant::now(),
-                commands: 0,
-            });
-        if entry.connections >= self.max_connections {
-            if entry.connections == 0 {
-                entries.remove(account);
-            }
-            return None;
-        }
-        entry.connections += 1;
-        Some(AccountGuard {
-            limits: self.clone(),
-            account: account.to_string(),
-        })
-    }
-
-    /// Compte une commande du compte ; rend le retard à appliquer au-delà de la cadence.
-    pub(crate) fn command(&self, account: &str) -> Option<Duration> {
-        let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
-        let entry = entries.get_mut(account)?;
-        let now = Instant::now();
-        if now.duration_since(entry.window_start) >= COMMAND_WINDOW {
-            entry.window_start = now;
-            entry.commands = 0;
-        }
-        entry.commands = entry.commands.saturating_add(1);
-        (entry.commands > self.commands_per_window)
-            .then(|| (entry.window_start + COMMAND_WINDOW).saturating_duration_since(now))
-    }
-
-    fn release(&self, account: &str) {
-        let mut entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(entry) = entries.get_mut(account) {
-            entry.connections = entry.connections.saturating_sub(1);
-            if entry.connections == 0 {
-                entries.remove(account);
-            }
-        }
-    }
-}
-
-/// Connexion réservée d'un compte, rendue à la libération.
-pub(crate) struct AccountGuard {
-    limits: Arc<AccountLimits>,
-    account: String,
-}
-
-impl AccountGuard {
-    /// Compte réservé.
-    pub(crate) fn account(&self) -> &str {
-        &self.account
-    }
-}
-
-impl Drop for AccountGuard {
-    fn drop(&mut self) {
-        self.limits.release(&self.account);
-    }
-}
-
-#[cfg(test)]
-#[allow(clippy::expect_used)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn account_connections_are_capped_and_released() {
-        let limits = Arc::new(AccountLimits::new(2, 3));
-        let first = limits.acquire("a").expect("première");
-        let second = limits.acquire("a").expect("deuxième");
-        assert!(limits.acquire("a").is_none());
-        assert!(limits.acquire("b").is_some());
-        drop(first);
-        let third = limits.acquire("a").expect("place rendue");
-        assert_eq!(third.account(), "a");
-        // Cadence : la quatrième commande de la fenêtre est retardée
-        for _ in 0..3 {
-            assert!(limits.command("a").is_none());
-        }
-        assert!(limits.command("a").is_some());
-        drop((second, third));
-        assert!(limits
-            .entries
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .is_empty());
     }
 }

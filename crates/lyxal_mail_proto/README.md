@@ -893,7 +893,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   seule ligne), `spam_analyze` (sous-lot 11a : message, entrée et réponses aux questions tirés
   des octets, analyse toujours terminée, questions bornées) et `spam_expr` (expressions
   quelconques compilées et évaluées sans arrêt), paquet hors du workspace ;
-  cibles lancées 60 s chacune à leur création, longuement au lot 21
+  lancées par la CI (`scripts/ci/groupware_fuzz.sh lyxal_mail_proto`) : 30 s par cible sur une
+  demande qui touche le crate, 600 s chaque semaine ; une heure par cible au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
   dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un
   essai), puis a tourné 120 s sans incident ; les quatre autres cibles IMAP, 60 s sans incident.

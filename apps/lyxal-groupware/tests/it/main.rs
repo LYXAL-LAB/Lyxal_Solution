@@ -8,6 +8,10 @@
 
 mod binary;
 mod config;
+mod dav;
+#[allow(dead_code)]
+#[path = "../../../../crates/lyxal_dav/tests/support/memory_store.rs"]
+mod dav_store;
 mod http_port;
 mod imap;
 mod imaptest;

@@ -377,3 +377,52 @@ DEFINE FUNCTION OVERWRITE fn::mail_alias_sending_check($tenant: record<auth_orga
     };
     RETURN NONE;
 } COMMENT "Interne : contrôle des champs d'envoi d'un alias ($tenant ; $senders : comptes vivants de l'organisation ; $forward_to : adresses hors des domaines de courrier de l'installation, §13) : NONE, ou { code : MAIL_ALIAS_TARGET_INVALID, details : { field } }";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_person_addresses, fn::mail_address_people
+-- ----------------------------------------------------------------------------
+-- Contrat des adresses pour les autres modules (lyxal_calendar : invitations), qui ne lisent ni
+-- mail_account ni mail_address.
+
+DEFINE FUNCTION OVERWRITE fn::mail_person_addresses($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    IF !fn::mail_can({ action: "manage", tenant: $p.tenant }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    LET $tenant = $p.tenant;
+    LET $identity = $p.identity;
+    LET $account = (SELECT id, state FROM ONLY mail_account WHERE tenant = $tenant AND identity = $identity LIMIT 1);
+    IF $account == NONE OR $account.state != "active" { RETURN fn::result_ok([]); };
+    LET $id = $account.id;
+    LET $own = (SELECT VALUE address FROM mail_address WHERE account = $id AND state = "active" AND domain.state = "active");
+    LET $shared = (SELECT VALUE address FROM mail_address WHERE senders CONTAINS $id AND kind = "alias" AND state = "active" AND domain.state = "active");
+    -- Même règle que fn::mail_address_people
+    LET $received = (SELECT VALUE address FROM mail_address WHERE targets CONTAINS $id AND kind = "alias" AND array::len(targets) = 1 AND array::is_empty(forward_to) AND state = "active" AND domain.state = "active");
+    RETURN fn::result_ok(array::sort(array::distinct(array::concat($own, $shared, $received))));
+} COMMENT "Adresses qui désignent une personne dans une organisation ({ tenant, identity }) : celles de son compte, les alias qui le nomment parmi leurs expéditeurs et ceux qui ne mènent qu'à lui, actives, triées ; ne donne aucun droit d'envoi ; [] sans compte actif. Droit : gestion du courrier de l'organisation";
+
+DEFINE FUNCTION OVERWRITE fn::mail_address_people($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        addresses: { checks: [|$v: any| fn::validation_array_of_strings($v, false, NONE, NONE), |$v: any| fn::validation_array_length($v, 1, 200)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    IF !fn::mail_can({ action: "manage", tenant: $p.tenant }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    LET $tenant = $p.tenant;
+    RETURN fn::result_ok($p.addresses.map(|$given| {
+        LET $address = fn::sanitize_lowercase($given);
+        LET $row = (SELECT kind, account, targets, forward_to, state, tenant, domain.state AS domain_state FROM ONLY mail_address WHERE address = $address LIMIT 1);
+        IF $row == NONE OR $row.tenant != $tenant OR $row.state != "active" OR $row.domain_state != "active" { RETURN NONE; };
+        -- Un alias qui mène ailleurs qu'à une seule personne reste une adresse de groupe
+        LET $account = IF $row.kind = "account" { $row.account }
+            ELSE IF $row.kind = "alias" AND array::len($row.targets) = 1 AND array::is_empty($row.forward_to) { $row.targets[0] } ELSE { NONE };
+        LET $holder = IF $account IS NONE { NONE } ELSE { (SELECT identity, state FROM ONLY $account) };
+        RETURN IF $holder == NONE OR $holder.state != "active" { NONE } ELSE { { address: $given, identity: $holder.identity } };
+    }).filter(|$one| $one != NONE));
+} COMMENT "Personnes à qui mènent des adresses de courrier d'une organisation ({ tenant, addresses (1 à 200) }) : [{ address (telle que donnée), identity }]. Une adresse de compte, ou un alias vers ce seul compte et sans transfert extérieur ; les autres sont omises. Droit : gestion du courrier de l'organisation";

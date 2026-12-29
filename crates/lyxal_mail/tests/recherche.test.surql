@@ -231,6 +231,35 @@ UPDATE type::record(fn::essai_id("jean")) SET search_key = NONE;
     RETURN $resealed.key_id == "files-2" AND $resealed.created_at == $key.created_at;
 };
 
+-- test: rotation de la clé « fichiers » : clé de recherche listée puis rescellée, même création
+{
+    LET $jean = type::record(fn::essai_id("jean"));
+    LET $old = (SELECT VALUE search_key FROM ONLY $jean);
+    LET $tenant = <string> (SELECT VALUE tenant FROM ONLY $jean);
+    LET $list = fn::mail_key_reseal_list({ tenant: $tenant, key_id: "files-1", retired_at: time::now() });
+    LET $next = fn::mail_key_reseal_list({ tenant: $tenant, key_id: "files-1", retired_at: time::now() - 2h, after: <string> $jean });
+    LET $params = { tenant: $tenant, account: <string> $jean, expected_key_id: "files-1", sealed: "enc:v2:files-2:Tk9VVkVMTEU", key_id: "files-2" };
+    LET $done = fn::mail_key_reseal($params);
+    LET $again = fn::mail_key_reseal($params);
+    LET $new = (SELECT VALUE search_key FROM ONLY $jean);
+    LET $left = fn::mail_key_reseal_list({ tenant: $tenant, key_id: "files-1", retired_at: time::now() - 2h });
+    UPDATE $jean SET search_key = $old;
+    RETURN (<string> $jean) INSIDE $list.data.accounts.map(|$a| <string> $a.id) AND $list.data.waiting AND !$next.data.waiting
+        AND $done.data.resealed AND !$again.data.resealed AND $new.key_id = "files-2" AND $new.created_at = $old.created_at
+        AND (<string> $jean) NOTINSIDE $left.data.accounts.map(|$a| <string> $a.id)
+        AND fn::mail_key_reseal(object::extend($params, { key_id: "files-3" })).error.code = "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: rotation de la clé « fichiers » : clé de hachage de l'anti-spam rescellée
+{
+    LET $tenant = <string> (SELECT VALUE tenant FROM ONLY type::record(fn::essai_id("jean")));
+    fn::mail_spam_key_set({ tenant: $tenant, sealed: "enc:v2:files-9:QUJD", key_id: "files-9" });
+    LET $list = fn::mail_key_reseal_list({ tenant: $tenant, key_id: "files-9", retired_at: time::now() - 2h }).data;
+    LET $done = fn::mail_key_reseal({ tenant: $tenant, expected_key_id: "files-9", sealed: "enc:v2:files-10:QUJD", key_id: "files-10" });
+    RETURN $list = { accounts: [], model: "enc:v2:files-9:QUJD", waiting: false } AND $done.data.resealed
+        AND fn::mail_key_reseal_list({ tenant: $tenant, key_id: "files-9", retired_at: time::now() - 2h }).data.model IS NONE;
+};
+
 -- ============================================================================
 -- Écriture des jetons, réservation, échecs, réindexation
 -- ============================================================================

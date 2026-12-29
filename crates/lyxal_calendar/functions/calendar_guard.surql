@@ -1,0 +1,66 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- ============================================================================
+-- FONCTIONS : gardes des écritures et compteurs (internes)
+-- MODULE    : lyxal_calendar
+-- ============================================================================
+-- Appelées par les événements des tables, dans la transaction de l'écriture, et par les fonctions
+-- publiques avant d'écrire : une règle n'existe qu'ici.
+
+DEFINE FUNCTION OVERWRITE fn::calendar_object_refusal($previous: any, $next: any) -> option<string> {
+    LET $collection = (SELECT * FROM ONLY $next.collection);
+    IF $collection == NONE OR $collection.state != "active" OR $collection.tenant != $next.tenant { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+    IF $previous != NONE AND $previous.tenant != $next.tenant { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+    IF $next.seq != $collection.seq + 1 { RETURN "CALENDAR_CHANGED"; };
+    IF $next.component NOT IN $collection.components { RETURN "CALENDAR_COMPONENT_NOT_SUPPORTED"; };
+    LET $limits = fn::calendar_settings_effective({ tenant: $next.tenant });
+    IF $next.size > $limits.max_object_bytes AND $next.size > ($previous.size ?? 0) { RETURN "CALENDAR_OBJECT_TOO_LARGE"; };
+    LET $entering = $previous == NONE OR $previous.collection != $next.collection;
+    IF $entering AND $collection.object_count >= $limits.max_objects { RETURN "CALENDAR_OBJECT_LIMIT"; };
+    -- Venu de l'agenda d'un autre, l'objet compte en entier pour son nouveau propriétaire
+    LET $counted = IF $entering AND $previous != NONE AND $previous.collection.owner != $collection.owner { 0 } ELSE { $previous.size ?? 0 };
+    LET $added = $next.size - $counted;
+    IF $added > 0 AND $collection.owner IS NOT NONE
+        AND math::sum(SELECT VALUE total_size FROM calendar_collection WHERE owner = $collection.owner AND state = "active" AND tenant = $collection.tenant) + $added > $limits.quota_bytes { RETURN "CALENDAR_QUOTA_EXCEEDED"; };
+    RETURN NONE;
+} COMMENT "Interne : code du refus d'une écriture d'objet ($previous, $next), ou NONE : agenda actif de la même organisation, numéro suivant de l'agenda, composant accepté, taille, nombre d'objets et volume de la personne. Un objet déjà trop gros peut encore rapetisser, et une écriture qui n'ajoute rien passe toujours";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_object_apply($previous: any, $next: any) -> none {
+    -- L'objet quitte son agenda : supprimé, déplacé ou renommé
+    IF $previous != NONE AND ($next == NONE OR $next.collection != $previous.collection OR $next.name != $previous.name) {
+        LET $home = $previous.collection;
+        LET $name = $previous.name;
+        LET $left = (SELECT id, tenant, seq, state FROM ONLY $home);
+        IF $left != NONE AND $left.state = "active" AND record::exists($left.tenant) {
+            LET $seq = IF $next != NONE AND $next.collection = $previous.collection { $next.seq } ELSE { $left.seq + 1 };
+            DELETE calendar_tombstone WHERE collection = $home AND name = $name;
+            CREATE calendar_tombstone CONTENT { tenant: $left.tenant, collection: $left.id, name: $previous.name, seq: $seq };
+            IF $next == NONE OR $next.collection != $previous.collection {
+                UPDATE $left.id SET seq = $seq, object_count -= 1, total_size -= $previous.size;
+            };
+        };
+    };
+    IF $next == NONE { RETURN NONE; };
+    LET $same = $previous != NONE AND $previous.collection = $next.collection;
+    LET $place = $next.collection;
+    LET $arriving = $next.name;
+    IF !$same OR $previous.name != $next.name { DELETE calendar_tombstone WHERE collection = $place AND name = $arriving; };
+    UPDATE $next.collection SET seq = $next.seq, object_count += IF $same { 0 } ELSE { 1 }, total_size += $next.size - IF $same { $previous.size } ELSE { 0 };
+    RETURN NONE;
+} COMMENT "Interne : suites d'une écriture d'objet ($previous, $next) : numéro et compteurs de l'agenda, pierre tombale posée où il n'est plus et retirée où il arrive. Sans effet dans un agenda en cours de suppression";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_collection_refusal($previous: any, $next: any) -> option<string> {
+    IF $previous == NONE {
+        IF $next.state != "active" OR $next.seq != 0 OR $next.floor != 0 OR $next.object_count != 0 OR $next.total_size != 0 OR $next.departed_at IS NOT NONE { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+        LET $limit = fn::calendar_settings_effective({ tenant: $next.tenant }).max_calendars;
+        RETURN IF array::len(SELECT VALUE id FROM calendar_collection WHERE owner = $next.owner AND state = "active" AND tenant = $next.tenant AND id != $next.id) >= $limit { "CALENDAR_COLLECTION_LIMIT" } ELSE { NONE };
+    };
+    IF $previous.state = "deleting" AND $next.state != "deleting" { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+    -- Un administrateur ne supprime pas l'agenda d'autrui
+    IF $previous.state != $next.state AND !fn::calendar_can({ action: "access", tenant: $next.tenant, owner: $previous.owner }) AND !fn::calendar_can({ action: "worker" }) { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+    IF $previous.owner = $next.owner OR $next.owner IS NONE { RETURN NONE; };
+    -- Transfert : administrateur, propriétaire parti, destinataire membre actif, d'où que vienne l'écriture
+    IF !fn::calendar_can({ action: "manage", tenant: $next.tenant }) { RETURN "CALENDAR_WRITE_FORBIDDEN"; };
+    IF fn::calendar_owner_present($previous) != false { RETURN "CALENDAR_OWNER_PRESENT"; };
+    LET $member = fn::auth_organization_member_check({ organization: <string> $next.tenant, identity: <string> $next.owner });
+    RETURN IF $member.ok AND $member.data.member { NONE } ELSE { "CALENDAR_WRITE_FORBIDDEN" };
+} COMMENT "Interne : code du refus d'une écriture d'agenda ($previous, $next), ou NONE : créé vide et actif, dans la limite d'agendas de la personne ; jamais rouvert ; fermé par son propriétaire ou la maintenance ; donné par un administrateur à un membre actif, une fois le propriétaire parti";

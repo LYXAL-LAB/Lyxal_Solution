@@ -7,9 +7,10 @@
 mod accept;
 pub mod bind;
 pub mod certificates;
+pub mod https;
 mod listener;
 pub mod metrics;
-pub mod mta_sts;
+mod mta_sts;
 pub mod proxy;
 pub mod tls;
 
@@ -17,6 +18,7 @@ use crate::config::{GroupwareConfig, LogClientIp};
 use crate::error::GroupwareError;
 use bind::BoundListener;
 use certificates::{Certificates, CertificatesSnapshot};
+use https::{HttpsMetrics, HttpsSnapshot};
 use lyxal_host::net::IpNetwork;
 use lyxal_mail::imap::ImapHandler;
 use lyxal_mail::managesieve::ManageSieveHandler;
@@ -40,6 +42,7 @@ use std::time::Duration;
 use tokio::net::TcpListener;
 
 pub use listener::ListenerWorker;
+pub(crate) use mta_sts::PolicyService;
 use tls::ListenerTls;
 
 /// Écriture bloquée tolérée (client qui ne lit plus).
@@ -186,6 +189,8 @@ pub struct MailNet {
     reports_sent: Option<lyxal_mail::report::ReportSender>,
     /// Anti-spam de la remise du nœud, pour ses mesures.
     spam: Option<lyxal_mail::SpamEngine>,
+    /// Écoute HTTPS du nœud (politiques MTA-STS, DAV), pour ses mesures.
+    https: Option<HttpsMetrics>,
 }
 
 impl MailNet {
@@ -290,6 +295,7 @@ impl MailNet {
             outbound: None,
             reports_sent: None,
             spam: None,
+            https: None,
         })
     }
 
@@ -345,6 +351,18 @@ impl MailNet {
     pub fn with_spam_metrics(mut self, spam: Option<lyxal_mail::SpamEngine>) -> Self {
         self.spam = spam;
         self
+    }
+
+    /// Mesures de l'écoute HTTPS ajoutées à celles des écoutes (`/metrics`), si `[mta_sts]` ou
+    /// `[dav]` est actif.
+    pub fn with_https_metrics(mut self, https: Option<HttpsMetrics>) -> Self {
+        self.https = https;
+        self
+    }
+
+    /// Limites et budget partagés par toutes les écoutes du nœud.
+    pub(crate) fn acceptance(&self) -> Arc<Acceptance> {
+        self.acceptance.clone()
     }
 
     /// Workers des écoutes (`lyxal_mail:mail.listener.<id>`) et, si des certificats sont
@@ -421,6 +439,7 @@ impl MailNet {
             outbound: self.outbound.as_ref().map(|metrics| metrics.snapshot()),
             reports_sent: self.reports_sent.as_ref().map(|sender| sender.snapshot()),
             spam: self.spam.as_ref().map(lyxal_mail::SpamEngine::snapshot),
+            https: self.https.as_ref().map(HttpsMetrics::snapshot),
         }
     }
 
@@ -471,6 +490,8 @@ pub struct MailSnapshot {
     /// règle, refus, transferts sautés), sans adresse, domaine, adresse IP ni sujet ; absent si
     /// l'anti-spam n'est pas actif sur ce nœud.
     pub spam: Option<BTreeMap<String, u64>>,
+    /// Écoute HTTPS et requêtes DAV ; absent sans `[mta_sts]` ni `[dav]`.
+    pub https: Option<HttpsSnapshot>,
 }
 
 /// Budget mémoire des connexions.

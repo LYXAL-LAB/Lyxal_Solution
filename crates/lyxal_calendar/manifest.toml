@@ -1,0 +1,72 @@
+# Module lyxal_calendar : agendas CalDAV, hébergé par l'hôte lyxal-groupware.
+manifest_version = 1
+id = "lyxal_calendar"
+name = "Lyxal Calendar"
+version = "0.1.0"
+description = "Agendas de Lyxal OS : événements et tâches chiffrés au repos, synchronisation, limites et droits par organisation"
+capabilities = ["database", "events", "calendar"]
+
+[runtime]
+min_version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_core"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_error"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_event"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_auth"
+version = ">=0.1.0"
+
+# Registre des modules qui scellent par la clé « fichiers » (fn::secrets_key_user_declare)
+[[dependencies]]
+id = "lyxal_secrets"
+version = ">=0.1.0"
+
+# Adresses de courrier des personnes, pour les invitations
+[[dependencies]]
+id = "lyxal_mail"
+version = ">=0.1.0"
+
+[resources]
+schemas = [
+    "schema/01_calendar_settings.surql",
+    "schema/02_calendar_collection.surql",
+    "schema/03_calendar_view.surql",
+    "schema/04_calendar_object.surql",
+    "schema/05_calendar_body.surql",
+    "schema/06_calendar_tombstone.surql",
+    "schema/07_calendar_access.surql",
+    "schema/08_calendar_message.surql",
+    "schema/09_calendar_message_day.surql"
+]
+functions = [
+    "functions/calendar_access.surql",
+    "functions/calendar_guard.surql",
+    "functions/calendar_share.surql",
+    "functions/calendar_settings.surql",
+    "functions/calendar_collection.surql",
+    "functions/calendar_object.surql",
+    "functions/calendar_schedule.surql",
+    "functions/calendar_inbox.surql",
+    "functions/calendar_read.surql",
+    "functions/calendar_key.surql",
+    "functions/calendar_maintenance.surql"
+]
+error_definitions = [
+    "error/parametres/error_parametres.surql",
+    "error/droits/error_droits.surql",
+    "error/agendas/error_agendas.surql",
+    "error/objets/error_objets.surql",
+    "error/invitations/error_invitations.surql",
+    "error/synchronisation/error_synchronisation.surql"
+]
+events = ["events/calendar_guards.surql", "events/calendar_events.surql"]
+seeds = ["seeds/calendar_auth.surql"]

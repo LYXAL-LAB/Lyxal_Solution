@@ -41,3 +41,9 @@ IF array::len(SELECT VALUE id FROM auth_role_grants WHERE in = auth_role:organiz
 IF array::len(SELECT VALUE id FROM auth_role_grants WHERE in = auth_role:platform_admin AND out = auth_permission:⟨storage.installation.manage⟩) = 0 THEN (
     RELATE auth_role:platform_admin->auth_role_grants->auth_permission:⟨storage.installation.manage⟩
 ) END;
+
+-- Utilisateur de la clé « fichiers » du coffre-fort : consulté avant la destruction d'une clé retirée
+{
+    LET $declared = fn::secrets_key_user_declare({ module: "lyxal_storage" });
+    IF !$declared.ok { THROW $declared.error.code; };
+};

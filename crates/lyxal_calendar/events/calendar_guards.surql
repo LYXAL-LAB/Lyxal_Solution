@@ -1,0 +1,31 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
+-- ============================================================================
+-- EVENTS : lyxal_calendar — gardes des écritures et compteurs
+-- MODULE : lyxal_calendar
+-- RÔLE   : Refuser une écriture qui casse une règle, puis tenir numéros, compteurs et pierres tombales
+-- ============================================================================
+-- Dans la transaction de chaque écriture, d'où qu'elle vienne. Un refus (THROW du code CALENDAR_*)
+-- annule l'écriture ; la fonction publique l'a rendu lisible avant.
+
+DEFINE EVENT OVERWRITE calendar_collection_guard ON TABLE calendar_collection
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::calendar_collection_refusal($before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+DEFINE EVENT OVERWRITE calendar_object_guard ON TABLE calendar_object
+WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
+THEN {
+    LET $refusal = IF $after == NONE { NONE } ELSE { fn::calendar_object_refusal($before, $after) };
+    IF $refusal IS NOT NONE { THROW $refusal; };
+    fn::calendar_object_apply($before, $after);
+};
+
+DEFINE EVENT OVERWRITE calendar_access_guard ON TABLE calendar_access
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    -- Seule la garde sait si le bénéficiaire existe : qui partage ne lit pas forcément l'annuaire
+    LET $refusal = IF record::exists($after.in) { fn::calendar_access_refusal($before, $after) } ELSE { "CALENDAR_GRANTEE_INVALID" };
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};

@@ -29,13 +29,12 @@ use super::metrics::Pop3Metrics;
 use super::Shared;
 use crate::error::MailError;
 use crate::grant::MailboxGrant;
-use crate::imap::AccountGuard;
 use crate::login::{LoginAttempt, LoginRefusal, MailUser};
 use crate::models::{
     AccountGetParams, ExpungeParams, FlagsSetParams, MailboxListParams, MessageKeysParams,
     MessageListParams, MessageTarget,
 };
-use crate::net::{MailProtocol, NetError, Session, SessionEnd};
+use crate::net::{AccountGuard, MailProtocol, NetError, Session, SessionEnd};
 use crate::smtp::Network;
 use crate::store::MailStore;
 

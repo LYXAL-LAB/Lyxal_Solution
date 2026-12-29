@@ -73,3 +73,9 @@ IF !record::exists(auth_permission:⟨mail.report.read⟩) THEN (
 IF array::len(SELECT VALUE id FROM auth_role_grants WHERE in = auth_role:organization_admin AND out = auth_permission:⟨mail.report.read⟩) = 0 THEN (
     RELATE auth_role:organization_admin->auth_role_grants->auth_permission:⟨mail.report.read⟩
 ) END;
+
+-- Utilisateur de la clé « fichiers » du coffre-fort : consulté avant la destruction d'une clé retirée
+{
+    LET $declared = fn::secrets_key_user_declare({ module: "lyxal_mail" });
+    IF !$declared.ok { THROW $declared.error.code; };
+};

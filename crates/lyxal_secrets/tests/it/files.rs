@@ -9,7 +9,7 @@ use lyxal_runtime::worker::CancellationToken;
 use lyxal_secrets::{FileKeys, MasterKeys, RotatorRegistry, SecretsMaintenance};
 use lyxal_surreal::RecordId;
 
-use crate::support::{bench, Bench, ALPHA};
+use crate::support::{self, Bench, ALPHA};
 
 fn alpha() -> RecordId {
     RecordId::parse_simple(ALPHA).expect("organisation")
@@ -27,7 +27,23 @@ fn context(record: &str) -> SecretContext {
 }
 
 fn keys(bench: &Bench, master: Option<MasterKeys>) -> FileKeys {
-    FileKeys::new(bench.store.clone(), master)
+    FileKeys::new(bench.store.clone(), master, "lyxal_storage")
+}
+
+/// Coffre-fort où `lyxal_storage` est déclaré utilisateur de la clé « fichiers ».
+async fn bench() -> Bench {
+    let bench = support::bench().await;
+    declare(&bench, "lyxal_storage").await;
+    bench
+}
+
+/// Module déclaré, comme le fait son seed.
+async fn declare(bench: &Bench, module: &str) {
+    bench
+        .run(&format!(
+            "LET $declared = fn::secrets_key_user_declare({{ module: '{module}' }}); IF !$declared.ok {{ THROW $declared.error.code }};"
+        ))
+        .await;
 }
 
 /// Chiffre avec une clé, déchiffre avec l'autre : vrai si elles sont égales.
@@ -140,7 +156,7 @@ async fn without_master_key_no_file_key_is_sealed_or_opened() {
 }
 
 #[tokio::test]
-async fn a_files_key_rotation_reseals_then_destroys_on_the_host_advice() {
+async fn a_files_key_rotation_reseals_then_destroys_once_every_module_released_it() {
     let bench = bench().await;
     let files = keys(&bench, Some(bench.master.clone()));
     let key = StreamKey::generate().expect("clé");
@@ -175,7 +191,7 @@ async fn a_files_key_rotation_reseals_then_destroys_on_the_host_advice() {
     .await
     .expect("maintenance");
     assert_eq!(report.tenant_keys_rotated, 1, "{report:?}");
-    // La maintenance du coffre-fort ne détruit pas une clé « fichiers » : seul l'hôte sait
+    // La maintenance du coffre-fort ne détruit pas une clé « fichiers » : seuls ses modules utilisateurs le font
     assert_eq!(report.destroyed_keys, 0);
     let retired = files.retired(10, 0).await.expect("retirées");
     assert_eq!(retired.len(), 1);
@@ -193,16 +209,22 @@ async fn a_files_key_rotation_reseals_then_destroys_on_the_host_advice() {
         .expect("ouverture");
     assert!(same_key(&key, &opened, &context("o1")));
 
-    // Destruction : refusée tant que l'hôte dit la clé utilisée
-    let error = files
-        .destroy(sealed.key_id(), true)
+    // Destruction : seulement quand tous les modules déclarés l'ont libérée ; un module non déclaré
+    // n'ouvre ni ne libère rien
+    let mail = files.for_module("lyxal_mail");
+    let error = mail
+        .open(Some(&alpha()), &sealed, &context("o1"))
         .await
-        .expect_err("clé utilisée");
-    assert_eq!(error.code(), "SECRETS_TENANT_KEY_CONFLICT");
-    assert!(files
-        .destroy(sealed.key_id(), false)
+        .expect_err("module non déclaré");
+    assert_eq!(error.code(), "SECRETS_KEY_USER_UNKNOWN");
+    declare(&bench, "lyxal_mail").await;
+    assert!(!files.release(sealed.key_id()).await.expect("libération"));
+    assert!(files.retired(10, 0).await.expect("retirées").is_empty());
+    assert_eq!(mail.retired(10, 0).await.expect("retirées").len(), 1);
+    mail.open(Some(&alpha()), &sealed, &context("o1"))
         .await
-        .expect("destruction"));
+        .expect("encore lisible pour l'autre module");
+    assert!(mail.release(sealed.key_id()).await.expect("libération"));
     assert!(files.retired(10, 0).await.expect("retirées").is_empty());
     let error = files
         .open(Some(&alpha()), &sealed, &context("o1"))
@@ -297,6 +319,13 @@ async fn the_cache_serves_openings_only_and_never_seals() {
         ),
         (2, 1, 1)
     );
+    // Un module non déclaré ne profite pas d'une clé gardée par un autre
+    let error = cached
+        .for_module("inconnu")
+        .open(Some(&alpha()), &sealed, &context("o1"))
+        .await
+        .expect_err("module non déclaré");
+    assert_eq!(error.code(), "SECRETS_KEY_USER_UNKNOWN");
     // Une copie partage le cache ; une enveloppe recopiée d'un autre fichier reste refusée
     let copy = cached.clone();
     let error = copy
@@ -335,7 +364,7 @@ async fn the_cache_serves_openings_only_and_never_seals() {
         .await
         .expect("ouverture sur l'autre nœud");
     assert!(other_node
-        .destroy(sealed.key_id(), false)
+        .release(sealed.key_id())
         .await
         .expect("destruction"));
     let error = other_node

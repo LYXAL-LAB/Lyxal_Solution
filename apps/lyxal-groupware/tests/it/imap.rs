@@ -297,7 +297,7 @@ async fn an_imap_listener_requires_the_application_key() {
         &config,
         &client.clone().into(),
         lyxal_groupware::net::bind::bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         certificates_loaded,
     )
     .await;

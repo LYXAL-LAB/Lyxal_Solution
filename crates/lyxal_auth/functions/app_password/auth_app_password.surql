@@ -306,22 +306,21 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_eligible($params: object) {
 -- sans recherche de l'empreinte).
 
 DEFINE FUNCTION OVERWRITE fn::auth_app_password_failure_record($params: object) {
-    LET $report = fn::validation_object_execute($params, {
-        fields: {
-            ip_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
-            identifier_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
-            identity: { pipeline: [{ rule: "record", options: { expected_table: "auth_identity" } }] },
-            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
-        },
-        unknown_keys: "reject"
-    }, 20);
+    -- Appelée à chaque échec : contrôles nommés un par un, sans charger tout le
+    -- catalogue du Core (fn::validation_fields_execute, AGENTS.md §5.7.8)
+    LET $report = fn::validation_fields_execute($params, {
+        ip_hash: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
+        identifier_hash: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
     IF !$report.valid {
         RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
-    LET $p = fn::sanitize_object_execute($report.value, { fields: {
-        ip_hash: { pipeline: [{ rule: "lowercase" }] },
-        identifier_hash: { pipeline: [{ rule: "lowercase" }] }
-    }, unknown_keys: "keep" }, 20);
+    LET $p = object::extend($report.value, {
+        ip_hash: fn::sanitize_lowercase($report.value.ip_hash),
+        identifier_hash: fn::sanitize_lowercase($report.value.identifier_hash)
+    });
     IF !fn::auth_session_valid({}).system { RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, {}); };
     LET $window = duration::from_secs(fn::auth_policy_value({ theme: "lockout", key: "window_seconds", default: 900 }));
     LET $lock = duration::from_secs(fn::auth_policy_value({ theme: "lockout", key: "lock_seconds", default: 900 }));
@@ -460,38 +459,37 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_session_open($params: object) ->
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::auth_app_password_verify($params: object) {
-    LET $report = fn::validation_object_execute($params, {
-        fields: {
-            password_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
-            identifier: { pipeline: [{ rule: "email", options: { max_length: 254 } }], required: true },
-            protocol: { pipeline: [{ rule: "enum", options: { allowed: fn::auth_app_password_protocols({}), case_sensitive: true } }], required: true },
-            client: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
-                ip: { pipeline: [{ rule: "ip" }], required: true },
-                user_agent: { pipeline: [{ rule: "optional_string", options: { max_length: 512 } }] }
-            }, unknown_keys: "reject" } } }], required: true },
-            client_name: { pipeline: [{ rule: "optional_string", options: { max_length: 128 } }] },
-            ip_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
-            identifier_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
-            access_slot: { pipeline: [{ rule: "enum", options: { allowed: ["a", "b"], case_sensitive: true } }], required: true },
-            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
-        },
-        unknown_keys: "reject"
-    }, 40);
+    -- Appelée à chaque connexion d'un logiciel : contrôles nommés un par un, sans charger tout le
+    -- catalogue du Core (fn::validation_fields_execute, AGENTS.md §5.7.8)
+    LET $report = fn::validation_fields_execute($params, {
+        password_hash: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
+        identifier: { checks: [|$v: any| fn::validation_email($v, 254)], required: true },
+        protocol: { checks: [|$v: any| fn::validation_enum($v, fn::auth_app_password_protocols({}), true)], required: true },
+        client: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            ip: { checks: [|$v: any| fn::validation_ip($v, NONE)], required: true },
+            user_agent: { checks: [|$v: any| fn::validation_optional_string($v, NONE, 512)] }
+        }, "reject")], required: true },
+        client_name: { checks: [|$v: any| fn::validation_optional_string($v, NONE, 128)] },
+        ip_hash: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
+        identifier_hash: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
+        access_slot: { checks: [|$v: any| fn::validation_enum($v, ["a", "b"], true)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
     IF !$report.valid {
         RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
-    LET $p = fn::sanitize_object_execute($report.value, { fields: {
-        password_hash: { pipeline: [{ rule: "lowercase" }] },
-        ip_hash: { pipeline: [{ rule: "lowercase" }] },
-        identifier_hash: { pipeline: [{ rule: "lowercase" }] }
-    }, unknown_keys: "keep" }, 20);
+    LET $p = object::extend($report.value, {
+        password_hash: fn::sanitize_lowercase($report.value.password_hash),
+        ip_hash: fn::sanitize_lowercase($report.value.ip_hash),
+        identifier_hash: fn::sanitize_lowercase($report.value.identifier_hash)
+    });
     IF !fn::auth_session_valid({}).system { RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, {}); };
     -- Adresse IP bloquée pour les mots de passe d'application : refus sans compter
     IF fn::auth_login_failure_status({ ip_hash: $p.ip_hash, ip_kind: "app_password_ip" }).locked {
         RETURN fn::error_result("AUTH_TOO_MANY_ATTEMPTS", $p.language, {});
     };
     LET $app = (SELECT id, identity FROM ONLY auth_app_password WHERE password_hash = $p.password_hash LIMIT 1);
-    LET $email = fn::sanitize_pipeline_execute($p.identifier, [{ rule: "email" }], 5);
+    LET $email = fn::sanitize_email($p.identifier);
     LET $identity = (SELECT VALUE identity FROM ONLY auth_credential_identifier WHERE type = "email" AND value = $email LIMIT 1);
     -- Mot de passe inconnu, ou présenté avec l'identifiant d'une autre identité (pas d'emprunt
     -- d'identité) : échec compté
@@ -517,14 +515,13 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_verify($params: object) {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::auth_app_password_session_renew($params: object) {
-    LET $report = fn::validation_object_execute($params, {
-        fields: {
-            session: { pipeline: [{ rule: "record", options: { expected_table: "auth_session" } }], required: true },
-            access_slot: { pipeline: [{ rule: "enum", options: { allowed: ["a", "b"], case_sensitive: true } }], required: true },
-            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
-        },
-        unknown_keys: "reject"
-    }, 20);
+    -- Appelée pour chaque connexion longue : contrôles nommés un par un, sans charger tout le
+    -- catalogue du Core (fn::validation_fields_execute, AGENTS.md §5.7.8)
+    LET $report = fn::validation_fields_execute($params, {
+        session: { checks: [|$v: any| fn::validation_record($v, "auth_session")], required: true },
+        access_slot: { checks: [|$v: any| fn::validation_enum($v, ["a", "b"], true)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
     IF !$report.valid {
         RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };

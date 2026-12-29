@@ -137,3 +137,30 @@ IF !record::exists(error_definition:SECRETS_TENANT_KEY_CONFLICT) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:SECRETS_KEY_USER_UNKNOWN) THEN (
+    CREATE error_definition:SECRETS_KEY_USER_UNKNOWN CONTENT {
+        code: "SECRETS_KEY_USER_UNKNOWN",
+        module: "secrets",
+        domain: "cles",
+        category: "internal",
+        severity: "error",
+        message: "Undeclared user of the files key",
+        default_language: "fr",
+        http_status: 500,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Module non déclaré",
+                description: "Ce module n'est pas déclaré comme utilisateur de la clé « fichiers » (détail : module) : une rotation pourrait détruire une clé dont il a besoin.",
+                resolution: "Déclarez le module dans son seed (fn::secrets_key_user_declare) puis réinstallez-le."
+            },
+            en: {
+                label: "Undeclared module",
+                description: "This module is not declared as a user of the files key (detail: module): a rotation could destroy a key it needs.",
+                resolution: "Declare the module in its seed (fn::secrets_key_user_declare), then reinstall it."
+            }
+        }
+    }
+) END;

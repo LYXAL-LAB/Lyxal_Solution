@@ -10,9 +10,21 @@
 //! maintenance du coffre-fort) restent réservées par ses nœuds : sur une base partagée, ce sont
 //! elles qui retirent les octets des fichiers supprimés du courrier et rescellent leurs clés.
 
+use crate::calendar::{
+    self, CalendarMaintenanceHandler, CALENDAR_MAINTENANCE_EVERY, CALENDAR_MAINTENANCE_SCHEDULE,
+    CALENDAR_MAINTENANCE_TASK,
+};
 use crate::config::{GroupwareConfig, ENV_PREFIX};
+use crate::contacts::{
+    self, ContactsMaintenanceHandler, CONTACTS_MAINTENANCE_EVERY, CONTACTS_MAINTENANCE_SCHEDULE,
+    CONTACTS_MAINTENANCE_TASK,
+};
+use crate::dav::DavService;
 use crate::error::GroupwareError;
+use crate::login::{app_logins, mail_authenticator, AppLogins};
 use async_trait::async_trait;
+use lyxal_calendar::{CalendarMaintenance, CalendarScheduleWorker, CalendarStore, ScheduleSignal};
+use lyxal_contacts::{ContactsMaintenance, ContactsStore};
 use lyxal_host::database::Database;
 use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_mail::auth::EmbeddedSuffixList;
@@ -126,6 +138,8 @@ pub struct MailHost {
     /// Envoi des rapports émis (tâche `mail.report_send`), pour ses mesures, si `[reports]
     /// enabled` et que ce nœud a le DNS.
     pub report_sender: Option<ReportSender>,
+    /// Mots de passe d'application (DAV), si un protocole du nœud en demande.
+    pub logins: Option<AppLogins>,
     /// Anti-spam de la remise (lot 11, sous-lot 11c), pour ses mesures, si `[spam] enabled` et
     /// que ce nœud a le DNS.
     pub spam: Option<lyxal_mail::SpamEngine>,
@@ -137,6 +151,8 @@ pub struct HostedServices {
     pub mail: MailHost,
     /// Sonde du courrier (base, supports, clés), composée avec celle des écoutes.
     pub mail_probe: Arc<dyn ModuleHealthCheck>,
+    /// Services DAV.
+    pub dav: Vec<DavService>,
     scheduler: SchedulerEngine,
     workers: u32,
     has_master_key: bool,
@@ -152,6 +168,7 @@ pub fn register_services(
     database: &Database,
     config: &GroupwareConfig,
     budget: &MemoryBudget,
+    dav: Option<Vec<DavService>>,
 ) -> Result<HostedServices, GroupwareError> {
     let master = master_keys(&config.secrets, ENV_PREFIX)?;
     match &master {
@@ -192,7 +209,8 @@ pub fn register_services(
     // Clés « fichiers » ouvertes gardées 60 s (lectures des messages, décision S13) ; aucun
     // antivirus sur les écritures du stockage : le message est analysé une fois, en tête de la
     // chaîne de remise (décision S9)
-    let file_keys = FileKeys::new(secrets_store.clone(), master).with_cache();
+    let file_keys =
+        FileKeys::new(secrets_store.clone(), master, lyxal_mail::MODULE_ID).with_cache();
     let storage = StorageService::new(storage_store.clone(), backends)
         .with_file_keys(file_keys.clone(), storage_store);
     if let Some(scanner) = &scanner {
@@ -353,8 +371,9 @@ pub fn register_services(
         }
         _ => None,
     };
-    // Mots de passe d'application : un authentificateur pour le dépôt, IMAP et POP3
-    let authenticator = crate::login::authenticator(config, database)?;
+    // Mots de passe d'application : une vérification pour tous les protocoles du nœud
+    let logins = app_logins(config, database)?;
+    let authenticator = logins.as_ref().map(mail_authenticator);
     let submission = crate::submission::submission_handler(
         config,
         database,
@@ -523,6 +542,24 @@ pub fn register_services(
         }
         _ => None,
     };
+    let bodies = lyxal_calendar::sealed_texts(&file_keys);
+    let cards = lyxal_contacts::sealed_texts(&file_keys);
+    let signal = ScheduleSignal::default();
+    let dav = dav.unwrap_or_else(|| {
+        vec![
+            calendar::service(database, &bodies, &signal),
+            contacts::service(database, &cards),
+        ]
+    });
+    let calendar_store = CalendarStore::new(database.clone());
+    runtime.register_worker(Arc::new(CalendarScheduleWorker::new(
+        calendar_store.clone(),
+        bodies.clone(),
+        signal,
+    )?))?;
+    let contacts_store = ContactsStore::new(database.clone());
+    let contacts_maintenance = ContactsMaintenance::new(contacts_store, cards, MAINTENANCE_BATCH);
+    let calendar_maintenance = CalendarMaintenance::new(calendar_store, bodies, MAINTENANCE_BATCH);
     let spam_trainer = spam.as_ref().and_then(|engine| engine.trainer().cloned());
     let mail = MailHost {
         submission,
@@ -532,13 +569,15 @@ pub fn register_services(
         imap,
         pop3,
         managesieve,
-        maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH),
+        maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH)
+            .with_file_keys(file_keys.clone()),
         system: system.clone(),
         smtp,
         blocks,
         outbound,
         report_ledger: report_ledger.clone(),
         report_sender: report_sender.clone(),
+        logins,
         spam,
     };
     if let Some(ledger) = report_ledger {
@@ -575,12 +614,18 @@ pub fn register_services(
             maintenance: mail.maintenance.clone(),
         }))
         .map_err(|error| install_error(error.code()))?;
+    handlers
+        .register(Arc::new(CalendarMaintenanceHandler(calendar_maintenance)))
+        .map_err(|error| install_error(error.code()))?;
+    handlers
+        .register(Arc::new(ContactsMaintenanceHandler(contacts_maintenance)))
+        .map_err(|error| install_error(error.code()))?;
     // Publication DNS des domaines par lyxal_infra ([dns.publish]) : sans elle, les clés DKIM
     // sont activées quand le résolveur du nœud montre l'enregistrement publié à la main
-    let dns_publish = config.dns_publish();
+    let dns_publish = config.dns_publish(&dav);
     match &dns_publish {
         Some(_) => tracing::info!(
-            "publication DNS des domaines de courrier par lyxal_infra active (MX, SPF, DMARC, DKIM)"
+            "publication DNS des domaines de courrier par lyxal_infra active (MX, SPF, DMARC, DKIM, découverte des agendas et des contacts servis)"
         ),
         None => tracing::info!(
             "publication DNS des domaines de courrier coupée (dns.publish.enabled, ou smtp.hostname absent) : enregistrements à publier à la main"
@@ -622,6 +667,7 @@ pub fn register_services(
 
     Ok(HostedServices {
         mail,
+        dav,
         mail_probe,
         scheduler,
         workers: config.scheduler.workers,
@@ -706,12 +752,32 @@ pub async fn complete_services(
         retrain_spec,
     );
     spam_retrain.overlap = Some(Overlap::Skip);
+    let mut calendar_spec = ScheduleSpec::new("UTC");
+    calendar_spec.every = vec![CALENDAR_MAINTENANCE_EVERY.into()];
+    calendar_spec.jitter = Some(JITTER.into());
+    let mut calendar = ScheduleCreateParams::new(
+        CALENDAR_MAINTENANCE_SCHEDULE,
+        CALENDAR_MAINTENANCE_TASK,
+        calendar_spec,
+    );
+    calendar.overlap = Some(Overlap::Skip);
+    let mut contacts_spec = ScheduleSpec::new("UTC");
+    contacts_spec.every = vec![CONTACTS_MAINTENANCE_EVERY.into()];
+    contacts_spec.jitter = Some(JITTER.into());
+    let mut contacts = ScheduleCreateParams::new(
+        CONTACTS_MAINTENANCE_SCHEDULE,
+        CONTACTS_MAINTENANCE_TASK,
+        contacts_spec,
+    );
+    contacts.overlap = Some(Overlap::Skip);
     for (task, params) in [
         (MAIL_MAINTENANCE_TASK, params),
         (MAIL_DKIM_TASK, dkim),
         (MAIL_STS_REFRESH_TASK, sts),
         (MAIL_REPORT_SEND_TASK, report_send),
         (MAIL_SPAM_RETRAIN_TASK, spam_retrain),
+        (CALENDAR_MAINTENANCE_TASK, calendar),
+        (CONTACTS_MAINTENANCE_TASK, contacts),
     ] {
         match client.schedule(params).await {
             Ok(_) => tracing::info!(task, "tâche de fond planifiée"),
@@ -773,6 +839,9 @@ impl TaskHandler for MailMaintenanceHandler {
                     reports,
                     report_rows,
                     report_tallies,
+                    keys_resealed,
+                    keys_released,
+                    keys_failed,
                 } = report;
                 let mut result = Object::new();
                 for (name, value) in [
@@ -791,6 +860,9 @@ impl TaskHandler for MailMaintenanceHandler {
                     ("reports", reports),
                     ("report_rows", report_rows),
                     ("report_tallies", report_tallies),
+                    ("keys_resealed", keys_resealed),
+                    ("keys_released", keys_released),
+                    ("keys_failed", keys_failed),
                 ] {
                     result.insert(name, count(value).into_value());
                 }

@@ -31,8 +31,10 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 /// Modules déclarés par le nœud de `lyxal-groupware` (ordre alphabétique de `runtime_node`).
-const GROUPWARE_MODULES: [&str; 9] = [
+const GROUPWARE_MODULES: [&str; 11] = [
     "lyxal_auth",
+    "lyxal_calendar",
+    "lyxal_contacts",
     "lyxal_core",
     "lyxal_error",
     "lyxal_event",
@@ -221,7 +223,7 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
         &config,
         groupware_database,
         bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         None,
     )
     .await
@@ -300,10 +302,10 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
     assert!(plan.actions.is_empty(), "{:?}", plan.actions);
     assert_eq!(
         plan.foreign_modules,
-        vec![ForeignModule {
-            module_id: ModuleId::new("lyxal_mail"),
+        ["lyxal_calendar", "lyxal_contacts", "lyxal_mail"].map(|module| ForeignModule {
+            module_id: ModuleId::new(module),
             hosts: vec!["lyxal_groupware".to_string()],
-        }]
+        })
     );
 
     // La réception SMTP répond (lot 5)
@@ -329,7 +331,7 @@ async fn two_hosts(server_database: &Database, groupware_database: &Database, ba
         &config,
         groupware_database,
         bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         None,
     )
     .await
@@ -376,7 +378,7 @@ async fn lyxal_server_creates_the_infra_schedules_after_groupware_installed_lyxa
         &config,
         &client.clone().into(),
         bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         None,
     )
     .await
@@ -449,7 +451,7 @@ async fn groupware_beside_lyxal_server_on_a_remote_server() {
 }
 
 /// Session système d'un hôte sur le serveur d'essai : pool de trois connexions.
-async fn remote(namespace: &str, database: &str) -> Database {
+pub(crate) async fn remote(namespace: &str, database: &str) -> Database {
     let password = std::env::var("LYXAL_SURREAL_PASS").expect("LYXAL_SURREAL_PASS");
     connect_database(&DatabaseConfig {
         endpoint: std::env::var("LYXAL_SURREAL_WS_URL").expect("LYXAL_SURREAL_WS_URL"),

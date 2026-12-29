@@ -9,6 +9,7 @@
 
 use crate::database::Database;
 use crate::health::{HealthRegistry, HealthSnapshot, HealthState};
+use crate::net::log_network;
 use crate::HostError;
 use axum::extract::{ConnectInfo, State};
 use axum::http::StatusCode;
@@ -17,7 +18,7 @@ use axum::routing::get;
 use axum::{Json, Router};
 use hyper::body::Incoming;
 use hyper::Request;
-use hyper_util::rt::{TokioExecutor, TokioIo};
+use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use hyper_util::server::conn::auto::Builder;
 use hyper_util::server::graceful::{GracefulShutdown, Watcher};
 use lyxal_runtime::health::{GlobalHealthStatus, HealthConfig, HealthStatus};
@@ -107,7 +108,7 @@ pub async fn serve_prepared(
                             stream,
                             remote,
                             router.clone(),
-                            write_idle,
+                            ConnectionLimits::internal(write_idle),
                             watcher,
                         ));
                     }
@@ -116,8 +117,14 @@ pub async fn serve_prepared(
                         let router = router.clone();
                         tokio::spawn(async move {
                             if let Some((stream, remote)) = prepared.await {
-                                serve_connection(stream, remote, router, write_idle, watcher)
-                                    .await;
+                                serve_connection(
+                                    stream,
+                                    remote,
+                                    router,
+                                    ConnectionLimits::internal(write_idle),
+                                    watcher,
+                                )
+                                .await;
                             }
                         });
                     }
@@ -138,33 +145,93 @@ pub async fn serve_prepared(
     }
 }
 
-/// Sert `router` sur une connexion déjà acceptée (`remote` : adresse du client), avec le délai
-/// d'écriture `write_idle`, sous la surveillance de `watcher` (arrêt gracieux). Le futur rendu
+/// En-têtes d'une requête reçus en entier dans ce délai, attente entre deux requêtes comprise
+/// ([`ConnectionLimits::exposed`]).
+const HEADER_READ: Duration = Duration::from_secs(30);
+/// Tampon de lecture HTTP/1.1, fenêtre et tampon d'envoi d'une requête HTTP/2
+/// ([`ConnectionLimits::exposed`]) : un client ne fait garder que cela avant que la route lise.
+const EXPOSED_BUFFER: u32 = 64 * 1024;
+/// Requêtes HTTP/2 en même temps sur une connexion ([`ConnectionLimits::exposed`]).
+const EXPOSED_STREAMS: u32 = 16;
+/// Sonde d'une connexion HTTP/2 muette, et délai de sa réponse ([`ConnectionLimits::exposed`]).
+const EXPOSED_PING: (Duration, Duration) = (Duration::from_secs(60), Duration::from_secs(20));
+
+/// Bornes d'une connexion HTTP.
+#[derive(Debug, Clone, Copy)]
+pub struct ConnectionLimits {
+    write_idle: Duration,
+    exposed: bool,
+}
+
+impl ConnectionLimits {
+    /// Port interne ou derrière un répartiteur : le seul délai d'écriture (client qui ne lit
+    /// plus), les autres bornes appartenant au répartiteur.
+    pub fn internal(write_idle: Duration) -> Self {
+        Self {
+            write_idle,
+            exposed: false,
+        }
+    }
+
+    /// Port ouvert à Internet : aussi un délai pour les en-têtes, des tampons de 64 Kio, seize
+    /// requêtes HTTP/2 à la fois et une sonde des connexions HTTP/2 muettes.
+    pub fn exposed(write_idle: Duration) -> Self {
+        Self {
+            write_idle,
+            exposed: true,
+        }
+    }
+
+    fn builder(self) -> Builder<TokioExecutor> {
+        let mut builder = Builder::new(TokioExecutor::new());
+        if self.exposed {
+            builder
+                .http1()
+                .timer(TokioTimer::new())
+                .header_read_timeout(HEADER_READ)
+                .max_buf_size(EXPOSED_BUFFER as usize);
+            builder
+                .http2()
+                .timer(TokioTimer::new())
+                .max_concurrent_streams(EXPOSED_STREAMS)
+                .initial_stream_window_size(EXPOSED_BUFFER)
+                .initial_connection_window_size(EXPOSED_BUFFER)
+                .max_send_buf_size(EXPOSED_BUFFER as usize)
+                .keep_alive_interval(EXPOSED_PING.0)
+                .keep_alive_timeout(EXPOSED_PING.1);
+        }
+        builder
+    }
+}
+
+/// Sert `router` sur une connexion déjà acceptée (`remote` : adresse du client), dans les bornes
+/// `limits`, sous la surveillance de `watcher` (arrêt gracieux). Le futur rendu
 /// se termine à la fermeture de la connexion ; l'appelant le confie à une tâche.
 pub fn serve_connection<S>(
     stream: S,
     remote: SocketAddr,
     router: Router,
-    write_idle: Duration,
+    limits: ConnectionLimits,
     watcher: Watcher,
 ) -> impl Future<Output = ()> + Send + 'static
 where
     S: AsyncRead + AsyncWrite + Send + Unpin + 'static,
 {
     let mut stream = TimeoutStream::new(stream);
-    stream.set_write_timeout(Some(write_idle));
+    stream.set_write_timeout(Some(limits.write_idle));
     let service = hyper::service::service_fn(move |mut request: Request<Incoming>| {
         request.extensions_mut().insert(ConnectInfo(remote));
         router.clone().call(request)
     });
     let connection = watcher.watch(
-        Builder::new(TokioExecutor::new())
+        limits
+            .builder()
             .serve_connection_with_upgrades(TokioIo::new(Box::pin(stream)), service)
             .into_owned(),
     );
     async move {
         if let Err(error) = connection.await {
-            tracing::debug!(%remote, %error, "connexion fermée sur erreur");
+            tracing::debug!(network = %log_network(remote.ip()), %error, "connexion fermée sur erreur");
         }
     }
 }

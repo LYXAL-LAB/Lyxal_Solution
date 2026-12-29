@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Agendas sur une base embarquée, par le moteur DAV, comme chez l'hôte.
+
+mod clients;
+mod dav;
+mod invitations;
+mod maintenance;
+mod measures;
+mod sharing;
+mod support;
+mod tasks;

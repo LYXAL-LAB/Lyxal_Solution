@@ -1,6 +1,6 @@
 # Feuille de route — `lyxal_calendar`
 
-Évolutions à venir du crate (à créer). Son objet est décrit par le [`README.md`](README.md),
+Évolutions à venir du module. Son objet est décrit par le [`README.md`](README.md),
 l'étude des sources par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance par
 [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la racine du
 dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -10,10 +10,8 @@ dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de 
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 16 — CalDAV | Création du module (`Cargo.toml` sous `AGPL-3.0-only`, exception nommée dans `deny.toml`) : agendas, événements, recherche par période, lecture groupée, propriétés Apple, restitution à l'octet près ; chiffrement au repos (niveau A) | Stalwart `dav/calendar`, `groupware/calendar` ; sabre/dav (modèle SQL, tests) | lot 15 |
-| 17 — Tâches, partage, disponibilités | `VTODO`, `VJOURNAL`, partage lecture / écriture, délégation, `free-busy-query`, alarmes et rappels | idem ; RustiCal (partage par groupes) | lot 16 |
-| 18 — Planification | Boîtes `schedule-inbox` / `-outbox`, invitations internes, invitations par e-mail (envoi et réception), réponses, contre-propositions | Stalwart `groupware/scheduling` ; sabre/dav `Schedule` | lots 5, 6, 17 |
-| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
+| 18 — Planification | `Schedule-Tag`, disponibilités par la boîte de départ, heures de travail, invitations par e-mail (envoi et réception), réponses, contre-propositions | Stalwart `groupware/scheduling` ; sabre/dav `Schedule` | lots 5, 6 |
+| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP ; adresse d'abonnement `.ics` secrète, import d'un fichier, rappels par `lyxal_notification` | Stalwart `jmap` (agendas) | lots 12, 18, 19 |
 | 21 — Durcissement et conformité | Suites de conformité (CalDAVTester, `caldav-server-tester`, litmus), essais de charge, corrections | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 

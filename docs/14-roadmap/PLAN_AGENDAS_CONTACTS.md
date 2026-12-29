@@ -1,9 +1,10 @@
 # Plan d'ensemble — agendas et contacts (lots 14 à 19)
 
-**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Sous-lots 14a à 14d réalisés, le reste à venir. Les décisions
+**État : validé par le CTO le 2026-12-25 (délégation)** (`.agents/AGENTS.md` §3). Lots 14 à 16
+réalisés ([`crates/lyxal_calendar`](../../crates/lyxal_calendar/README.md)), le reste à venir. Les décisions
 AG1 à AG20 sont au §14 ; les recommandations sont retenues telles quelles. Chaque lot garde
-son propre plan détaillé, validé avant son code ; celui du lot 14 est
-[`crates/lyxal_dav/implementation_plan.md`](../../crates/lyxal_dav/implementation_plan.md).
+son propre plan détaillé, validé avant son code. Ce que le lot 14 donne aux suivants est dans
+[`crates/lyxal_dav/README.md`](../../crates/lyxal_dav/README.md) (« Pour les lots 15 à 19 »).
 
 Références : programme courrier (`implementation_plan.md` à la racine, F1 à F5, P1 à P15, lots 14
 à 19) ; [`ROADMAP_NOYAU.md`](ROADMAP_NOYAU.md) (ordre du 25 décembre 2026) ;
@@ -57,31 +58,34 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **14b** | fuseaux (IANA, Windows, `VTIMEZONE` propres) ; récurrences par fenêtre, bornes d'une série | 14a | L |
 | **14c** | vCard 2.1, 3.0 et 4.0 lus ; 3.0 et 4.0 écrits ; projections d'un contact | 14a | M |
 | **14d** | XML borné : lecteur, écrivain, noms, valeurs inconnues conservées | — | S |
-| **14e** | conformité (corpus), fuzzing, mesures, documents | 14a à 14d | S |
-| **15a** | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
+| **14e** | conformité (corpus, cas de sabre/vobject), fuzzing, mesures, documents ; reste : exports réels (P11, lot 22) | 14a à 14d | S |
+| **15a** (réalisé) | grammaire DAV : `PROPFIND`, `PROPPATCH`, `REPORT`, `MKCOL`, `ACL`, `If`, `Depth`, préconditions ; `207` écrit en flux | 14d | M |
 | **15b** | hôte : écoute HTTPS `[dav]`, authentification Basic, cache de session, `/.well-known`, `OPTIONS`, principals, limites | 15a | L |
 | **15c** | moteur commun : trait `DavStore`, propriétés, droits rendus, synchronisation, lecture groupée ; magasin d'essai en mémoire | 15a | M |
-| **15d** | enregistrements SRV et TXT par `lyxal_infra` ; profil Apple ; essais litmus applicables | 15b, 15c | S |
+| **15d** | enregistrements SRV et TXT par `lyxal_infra` ; essais litmus applicables | 15b, 15c | S |
 | **16a** | `lyxal_calendar` : schéma, droits, gardes, fonctions, erreurs, événements | 14b | L |
 | **16b** | magasin Rust : dépôt, lecture chiffrée, projections, numéros, quotas | 16a, 15c | M |
 | **16c** | CalDAV : `MKCALENDAR`, `calendar-query`, `calendar-multiget`, `sync-collection`, filtres, expansion, `COPY`, `MOVE` | 16b | L |
 | **16d** | propriétés Apple et vues par personne, cas des logiciels du §4 rejoués | 16c | M |
-| **16e** | maintenance, export, sauvegarde, CalDAVTester et `caldav-server-tester`, mesures | 16d | S |
+| **16e** | maintenance, export, sauvegarde, `caldav-server-tester`, mesures ; CalDAVTester au lot 21 | 16d | S |
 | **19a** | `lyxal_contacts` : schéma, droits, fonctions, magasin Rust | 14c, 15c, 16b (motifs) | M |
 | **19b** | CardDAV : `addressbook-query`, multiget, synchronisation, conversion 3.0 / 4.0, groupes | 19a | M |
-| **19c** | complétion et recherche, annuaire de l'organisation en lecture seule, import et export | 19b | M |
+| **19c** | complétion et recherche, annuaire de l'organisation en lecture seule, export (import d'un fichier : lot 20) | 19b | M |
 | **17a** | `VTODO` et `VJOURNAL`, tâches récurrentes, filtres sans date | 16c | S |
 | **17b** | partage (personne, rôle, organisation), vues, masquage des événements privés, délégation ; carnets compris | 16d, 19b | L |
-| **17c** | disponibilités : `free-busy-query`, `VAVAILABILITY`, transparence | 17b | M |
-| **17d** | adresse d'abonnement `.ics` secrète, import ; rappels par `lyxal_notification` (AG16) | 17b | S |
-| **18a** | moteur iTIP pur : différence de deux versions, messages, application d'un message | 16c | L |
-| **18b** | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` | 17c, 18a | L |
+| **17c** | disponibilités : `free-busy-query` d'un agenda, transparence | 17b | S |
+| **18a** (réalisé) | moteur iTIP pur : différence de deux versions, messages, application d'un message | 16c | L |
+| **18b** (18b1 réalisé : boîtes, invitations internes) | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` (niveau `freebusy` compris), heures de travail (`VAVAILABILITY` : la RFC 7953 les range sur la boîte d'arrivée, qui naît ici) | 17c, 18a | L |
 | **18c** | invitations envoyées par courrier (iMIP) | 18b, lot 6 | M |
 | **18d** | invitations et réponses reçues par courrier | 18c, lot 5 | M |
 | **18e** | conformité RFC 6638, contre-propositions, logiciels réels simulés | 18d | M |
 
 Après 16e, le service d'agendas est complet pour une personne seule ; après 19c, contacts compris ;
 après 17c, pour une équipe. On peut s'arrêter à chacun de ces points.
+
+L'adresse d'abonnement `.ics` secrète, l'import d'un fichier et les rappels par `lyxal_notification` (AG16),
+d'abord prévus au 17d, sont au lot 20 : ils se règlent depuis l'interface web, et les logiciels d'agenda
+importent et rappellent eux-mêmes. Validé par le CTO le 2026-12-29 (délégation).
 
 ---
 
@@ -184,7 +188,7 @@ non vérifié.
 
 ### 4.3. Fichiers réels : pièges de format
 
-Détail et réponses au plan du lot 14 (§6). Les plus fréquents : `X-APPLE-*` à conserver ; séries
+Réponses dans `lyxal_dav` (`README.md`, « Règles à connaître »). Les plus fréquents : `X-APPLE-*` à conserver ; séries
 Apple dont le `DTSTART` ne suit pas la règle ; noms de fuseaux de Windows ; `VTIMEZONE` propre sous
 un nom inconnu ; `DTEND` égal à `DTSTART` ; `mailto:` en majuscules ; adresse écrite dans `EMAIL=`
 seulement ; dates vCard sans année ; année 1604 d'Apple ; vCard 3 avec propriétés de la 4 ;
@@ -213,7 +217,7 @@ des comportements ; leur code n'est pas repris.
 | :--- | :--- |
 | toutes les occurrences calculées et rangées au dépôt, 3 000 au plus depuis le début | développement par fenêtre : une série quotidienne ancienne ne disparaît pas (AG6) |
 | texte rendu depuis l'arbre analysé | texte reçu, à l'octet près (AG2) |
-| fuseau inconnu remplacé en silence par le fuseau par défaut | `VTIMEZONE` du fichier interprété ; sinon signalé (plan du lot 14) |
+| fuseau inconnu remplacé en silence par le fuseau par défaut | `VTIMEZONE` du fichier interprété ; sinon signalé (`lyxal_dav`) |
 | `max-attendees` à 20 | 200 (AG11) : 20 empêche une réunion ordinaire de service |
 
 ---
@@ -235,13 +239,13 @@ avec `tenant` et les liens `REFERENCE`.
 | `calendar_tombstone` | agenda, nom, `seq` de la suppression | (agenda, seq) ; (agenda, nom) unique ; date |
 | `calendar_participant` **(relation, lot 18)** | objet → identité interne : rôle, réponse, statut d'envoi | `out` ; (`in`, `out`) unique |
 | `calendar_message` (lot 18) | boîte d'arrivée : message iTIP chiffré | (identité, seq) |
-| `calendar_feed` (17d) | abonnement : empreinte de l'adresse, agenda, niveau, échéance | empreinte unique |
+| `calendar_feed` (20) | abonnement : empreinte de l'adresse, agenda, niveau, échéance | empreinte unique |
 | `calendar_settings` | réglages de l'installation et des organisations | — |
 
 ### 6.2. `lyxal_contacts`
 
 `contacts_book`, `contacts_view`, `contacts_access` (relation), `contacts_card`, `contacts_body`,
-`contacts_tombstone`, `contacts_member` (relation carte de groupe → carte, lot 19b),
+`contacts_tombstone`, 
 `contacts_settings`. Une carte projette : nom affiché, organisation, adresses électroniques, sorte
 (personne, groupe) ; **ni téléphone, ni adresse postale, ni naissance, ni note** hors du texte
 chiffré.
@@ -413,13 +417,13 @@ Tout est dans SurrealDB ; il faut la base **et** la clé maîtresse de `lyxal_se
 moment. Procédure de restauration : hôte arrêté, base restaurée, `fn::calendar_sync_reset` et
 `fn::contacts_sync_reset` (changent `epoch`), hôte démarré ; chaque logiciel refait une
 synchronisation complète. Une modification faite après la sauvegarde et déjà partie du téléphone est
-perdue ; elle n'est jamais écrasée en silence, car les anciens ETag ne correspondent plus. À
-essayer au 16e.
+perdue ; elle n'est jamais écrasée en silence, car les anciens ETag ne correspondent plus. Essayé
+au 16e pour les agendas, sur un export relu dans une base neuve. L'export de SurrealDB se prend
+sans les accès (`--accesses false`), dont il masque les clés : la base refuserait de le relire.
 
-**Point ouvert existant** : la rotation de la clé « fichiers » ne détruit une ancienne clé que sur
-l'avis de `lyxal_storage`, qui ne connaît pas les autres utilisateurs de `FileKeys` (déjà relevé
-pour les clés de recherche du courrier). Il faut le corriger **avant** 16b, sinon une rotation
-rendrait des agendas illisibles (AG14).
+**Rotation de la clé « fichiers »** : une ancienne clé n'est détruite que lorsque tous les modules
+utilisateurs déclarés (`secrets_key_user`) l'ont libérée (AG14, fait) ; `lyxal_calendar` se déclare,
+rescelle ses corps et libère l'ancienne clé en 16b.
 
 ### 9.5. Quotas et limites (AG11)
 
@@ -449,20 +453,18 @@ du correctif suivant de Stalwart sur les disponibilités.
 * **HTTPS obligatoire** ; en HTTP clair, `/.well-known` redirige vers HTTPS et toute autre adresse
   répond `403` sans demander le mot de passe.
 * **Session** : les logiciels renvoient le mot de passe à chaque requête et un iPhone en envoie des
-  dizaines d'affilée. Cache par nœud des identités vérifiées, 60 s, clé = HMAC de l'identifiant et
-  du mot de passe sous une clé tirée au démarrage ; une révocation prend effet au plus tard après
-  60 s (AG17). À réutiliser : le contrat d'authentification commun de l'hôte (protocole `dav`,
-  permission, clé applicative, refus identiques). Il est dans `lyxal_mail::login` : `lyxal_contacts`
-  ne doit pas en dépendre, c'est l'hôte qui l'appelle.
+  dizaines d'affilée. `lyxal_auth` garde déjà en mémoire les mots de passe vérifiés et recontrôle la
+  session à chaque usage : une révocation prend effet à la requête suivante (AG17). La connexion
+  commune à tous les protocoles est dans l'hôte (`login.rs`).
 * **Réponses** `207` écrites en flux, mémoire réservée sur le budget du nœud, délais, compression.
-* **Découverte** : SRV `_caldavs._tcp`, `_carddavs._tcp` et TXT `path=/dav/` déclarés par
-  `lyxal_calendar` et `lyxal_contacts` à `lyxal_infra` (contrat public ; le type `SRV` y est déjà
-  admis) ; publication à la main sinon.
+* **Découverte** : SRV `_caldavs._tcp`, `_carddavs._tcp` et TXT `path=/dav/` déclarés à
+  `lyxal_infra` par `lyxal_mail`, qui seul connaît les domaines, quand l'hôte
+  sert le service ; publication à la main sinon.
 * **Méthodes** : `OPTIONS`, `GET`, `HEAD`, `PUT`, `DELETE`, `PROPFIND`, `PROPPATCH`, `REPORT`,
   `MKCALENDAR`, `MKCOL`, `COPY`, `MOVE`, `POST` (boîte de départ). `LOCK` et `UNLOCK` : `405`, et
   la classe 2 n'est pas annoncée (AG18) ; aucun des logiciels lus ne verrouille.
-* **Profil Apple** (`.mobileconfig`) : généré sans mot de passe, non signé au lot 15d. Signé
-  plus tard si le CTO le veut (besoin cryptographique, §11.3).
+* **Profil Apple** (`.mobileconfig`) : aucun : non signé, l'appareil
+  l'afficherait comme non vérifié. À reprendre, signé, si le CTO le veut (besoin cryptographique, §11.3).
 
 ---
 
@@ -470,7 +472,7 @@ du correctif suivant de Stalwart sur les disponibilités.
 
 ### 11.1. Fonctions de `lyxal_core`
 
-Vérifié dans `crates/lyxal_core/functions` (488 fonctions).
+Vérifié dans `crates/lyxal_core/functions` (490 fonctions).
 
 **Réutilisées** : `fn::validation_fields_execute`, `fn::validation_object_execute`,
 `fn::validation_checks_report` (import par lots seulement, sur décision du CTO),
@@ -481,7 +483,7 @@ Vérifié dans `crates/lyxal_core/functions` (488 fonctions).
 `fn::sanitize_remove_control_chars`, `fn::sanitize_safe_filename` (export) ;
 `fn::utils_engine_*` par le moteur.
 
-**Manquantes, signalées et non ajoutées** (AG19) :
+**Manquantes, signalées** (AG19) ; les deux premières ajoutées au lot 16 :
 
 | Besoin | État du Core | Proposition |
 | :--- | :--- | :--- |
@@ -502,7 +504,7 @@ lignes. Types Rust `XxxParams` / `XxxResult`, un `store.call_fn` chacune.
 | 16 | `fn::calendar_collection_create`, `_get`, `_list`, `_update`, `_delete`, `_transfer` ; `fn::calendar_view_update` ; `fn::calendar_object_put`, `_get_many`, `_query`, `_delete`, `_move` ; `fn::calendar_changes` ; `fn::calendar_settings_get`, `_set` ; `fn::calendar_purge`, `fn::calendar_sync_reset` (système) |
 | 17 | `fn::calendar_access_grant`, `_revoke`, `_list` ; `fn::calendar_busy_candidates` ; `fn::calendar_feed_create`, `_revoke`, `_open` |
 | 18 | `fn::calendar_schedule_apply`, `fn::calendar_inbox_list`, `_ack` ; `fn::calendar_participant_set` |
-| 19 | `fn::contacts_book_*`, `fn::contacts_view_update`, `fn::contacts_card_put`, `_get_many`, `_list`, `_delete`, `_move`, `fn::contacts_changes`, `fn::contacts_complete`, `fn::contacts_access_*`, `fn::contacts_settings_*`, `fn::contacts_purge`, `fn::contacts_sync_reset` |
+| 19 | `fn::contacts_book_*`, `fn::contacts_card_put`, `_get_many`, `_list`, `_delete`, `_move`, `fn::contacts_changes`, `fn::contacts_complete`, `fn::contacts_settings_*`, `fn::contacts_purge`, `fn::contacts_sync_reset` |
 
 Internes : `fn::calendar_can`, `fn::contacts_can`, règles de lecture par fiche.
 
@@ -513,8 +515,8 @@ Internes : `fn::calendar_can`, `fn::contacts_can`, règles de lecture par fiche.
 | Chiffrement des textes | 16b | **couvert** par `StreamKey` et `FileKeys` (AG3) |
 | Clé par agenda et scellement `enc:v2` de petits objets, si le scellement par objet se révèle trop lent à l'import | 16b | demanderait d'ouvrir `lyxal_secrets` à une clé de données par collection ; à décider sur mesure |
 | Scellement groupé de clés (`FileKeys::seal_many`) | 16b | `lyxal_secrets`, pas de primitive nouvelle ; utile à l'import |
-| HMAC du cache de session, de l'adresse d'abonnement | 15b, 17d | couvert |
-| Signature d'un profil Apple (CMS / PKCS#7) | 15d | **absent** de `lyxal_crypto` ; profil non signé en attendant |
+| HMAC du cache de session, de l'adresse d'abonnement | 15b, 20 | couvert |
+| Signature d'un profil Apple (CMS / PKCS#7) | 15d | **absent** de `lyxal_crypto` ; aucun profil en attendant |
 | SHA-1 (UUID de version 5) dans la conversion JSCalendar de Stalwart | 20 | **absent**, non repris au lot 14 ; à traiter au lot 20 |
 | Signature des invitations (S/MIME) | — | non demandé |
 
@@ -583,7 +585,6 @@ code : des classes, que chaque appelant traduit.
   environ, `fn::event_publish` et le scellement en plus).
 * `LIVE` essayé avec un seul abonné ; la charge de centaines d'abonnés ne l'est pas.
 * Aucune compilation : les tailles et les dépendances viennent de la lecture.
-* La déclaration de SRV à `lyxal_infra` par deux modules : type admis vu, parcours non essayé.
 
 ### 13.3. Sources lues le 24 et 25 décembre 2026
 
@@ -625,7 +626,7 @@ code : des classes, que chaque appelant traduit.
 | **AG2** | Texte reçu | conservé et rendu à l'octet près ; toute modification du serveur est une édition ciblée |
 | **AG3** | Chiffrement | une `StreamKey` par objet scellée par `FileKeys`, texte dans SurrealDB (pas `lyxal_storage`) |
 | **AG4** | Synchronisation | compteur par agenda, numéro sur la fiche, pierres tombales ; ni `CHANGEFEED` ni `SEQUENCE` |
-| **AG5** | `TYPE RELATION` pour `calendar_access`, `contacts_access`, puis `calendar_participant` et `contacts_member` (arbitrage exigé par l'audit des relations) | oui : même vitesse, intégrité tenue par la base |
+| **AG5** | `TYPE RELATION` pour `calendar_access`, `contacts_access`, puis `calendar_participant` (arbitrage exigé par l'audit des relations) | oui : même vitesse, intégrité tenue par la base. Groupes de contacts : pas de relation, un groupe arrive souvent avant ses membres ; la fiche garde leurs `UID` (lot 19) |
 | **AG6** | Occurrences | développées par fenêtre à la lecture ; bornes seules rangées |
 | **AG7** | Identifiant des fiches | opaque ; nom de ressource en champ indexé |
 | **AG8** | Nom, organisation et adresses électroniques d'un contact lisibles en base pour la complétion en plein texte | oui, comme l'enveloppe du courrier. Autre choix : jetons opaques du lot 9, plus discrets, sans plein texte natif |
@@ -634,13 +635,32 @@ code : des classes, que chaque appelant traduit.
 | **AG11** | Limites du §9.5 | telles quelles, réglables par organisation sous le plafond de l'installation |
 | **AG12** | Conservation des pierres tombales | 90 jours, puis synchronisation complète demandée |
 | **AG13** | Départ d'une personne | ses agendas gardés 30 jours, transfert possible par `calendar.manage` sans lecture |
-| **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b |
+| **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b — **fait** (`secrets_key_user`, `fn::secrets_tenant_key_release`) |
 | **AG15** | Port | écoute HTTPS propre `[dav]`, 443 en production ; un même nom peut servir la politique MTA-STS |
-| **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au 17d, par événement et sans dépendance |
-| **AG17** | Cache de session | 60 s ; révocation effective en une minute au plus |
+| **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au lot 20, par événement et sans dépendance |
+| **AG17** | Cache de session | celui de `lyxal_auth`, session recontrôlée à chaque requête ; révocation immédiate |
 | **AG18** | Verrous WebDAV | non offerts |
 | **AG19** | Extensions du Core | `fn::validation_color` et `fn::validation_path_segment`, sur accord explicite ; sinon `fn::validation_regex` avec un motif unique par module en attendant |
 | **AG20** | Invitation d'un inconnu | laissée dans la boîte, jamais ajoutée seule à l'agenda |
+
+### 14.1. Sous-lot 14e : décisions hors plan, **validées par le CTO le 2026-12-26 (délégation)**
+
+| N° | Sujet | Choix fait |
+| :- | :--- | :--- |
+| **HE1** | Durée vide (`TRIGGER:P` d'Outlook) | lue comme une durée nulle et signalée ; elle faisait perdre l'alarme |
+| **HE2** | `TZID` qui nomme un décalage (`UTC-04:00`, `GMT+0530`) | décalage fixe (`ZoneOrigin::Offset`) ; avant, fuseau de l'agenda |
+| **HE3** | `VTIMEZONE` avec un numéro d'Exchange | la définition l'emporte sur le numéro, ambigu (2 : Lisbonne ou Sarajevo). Un nom IANA ou de Windows l'emporte toujours sur la définition (FA6) |
+| **HE4** | Adresse d'une carte écrite `http\://` (Google) | échappements retirés à la lecture et dans une carte convertie ; texte reçu inchangé |
+| **HE5** | Écarts avec sabre/vobject | gardés quand la norme donne raison à `lyxal_dav` ; liste et raisons dans `tests/vobject.rs` |
+| **HE6** | Fenêtre dont un bord tombe au milieu d'une seconde | comparée exactement, avant comme après 1970 |
+| **HE7** | Budget | une date exclue, ou calculée hors de la fenêtre, coûte cinq unités de plus : une requête hostile tenait un cœur 0,4 s ; tout le corpus tient encore dans un seul budget |
+| **HE8** | Fuzzing | quinze minutes par cible au lieu d'une heure ; l'heure complète est au lot 21 |
+
+### 14.2. Lot 19 : complément, **validé par le CTO le 2026-12-29 (délégation)**
+
+| N° | Sujet | Choix fait |
+| :- | :--- | :--- |
+| **HE9** | « Ma fiche » d'Apple (`me-card`), propriété du dossier rangée avec un carnet | `fn::contacts_home_property_set({ name, value, book })`, résultat `{ changed }` ; Rust `HomePropertyParams`, `HomePropertySet`. Une transaction pour tous les carnets de la personne ; deux réglages simultanés se heurtent et sont rejoués. Entrées par `fn::validation_fields_execute` ; codes existants `CONTACTS_INVALID_PARAMETERS`, `CONTACTS_NOT_FOUND`, `CONTACTS_PERMISSION_DENIED`, `CONTACTS_WRITE_FORBIDDEN` ; aucun besoin nouveau du Core ni de cryptographie. SurrealDB : transaction de la fonction utilisée ; index unique non retenu (la propriété est un élément d'une liste) |
 
 ---
 

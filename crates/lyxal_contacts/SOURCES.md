@@ -40,7 +40,7 @@ Extraits retirés dans les fichiers de contacts :
 
 ## 3. Éléments portés
 
-Aucun à ce jour (crate à créer). Chaque lot ajoute ses lignes.
+Aucun à ce jour : le lot 19 est écrit pour Lyxal, sur le modèle de `lyxal_calendar`.
 
 | Élément de Lyxal (fichier ou dossier) | Projet | Commit | Licence | Chemin d'origine | Nature (porté / modèle) | Lot |
 | :--- | :--- | :--- | :--- | :--- | :--- | :- |

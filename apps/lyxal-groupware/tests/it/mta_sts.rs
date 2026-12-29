@@ -19,7 +19,7 @@ use tokio::net::TcpStream;
 
 use crate::support::{database, toml, try_config, TestCertificates};
 
-const MTA_STS: &str =
+pub(crate) const MTA_STS: &str =
     "[mta_sts]\nenabled = true\nbind = [\"127.0.0.1:0\"]\nhost = \"mta-sts.lyxal.test\"\n";
 
 #[test]
@@ -35,7 +35,7 @@ fn the_mta_sts_sections_are_validated() {
     .expect("valide");
     assert!(ok.mta_sts.enabled && ok.reports.enabled);
     let publish = ok
-        .dns_publish()
+        .dns_publish(&[])
         .and_then(|dns| dns.mta_sts)
         .expect("écoute publiée");
     assert_eq!(publish.host, "mta-sts.lyxal.test");
@@ -50,7 +50,7 @@ fn the_mta_sts_sections_are_validated() {
 
     // Écoute coupée : rien de publié
     let off = try_config(&toml("s_off", "")).expect("valide");
-    assert!(off.dns_publish().expect("publication").mta_sts.is_none());
+    assert!(off.dns_publish(&[]).expect("publication").mta_sts.is_none());
 
     for (name, extra) in [
         ("sans certificat", MTA_STS.to_string()),
@@ -87,7 +87,12 @@ fn the_mta_sts_sections_are_validated() {
 
 /// Requête HTTP/1.1 en TLS vers `address`, poignée de main pour `sni`, en-tête `Host: host` :
 /// statut, type et corps de la réponse.
-async fn get(address: SocketAddr, sni: &str, host: &str, path: &str) -> (u16, String, String) {
+pub(crate) async fn get(
+    address: SocketAddr,
+    sni: &str,
+    host: &str,
+    path: &str,
+) -> (u16, String, String) {
     let connector = HostTlsConnector::new().unwrap();
     let tcp = TcpStream::connect(address).await.unwrap();
     let (mut tls, _) = connector
@@ -159,8 +164,8 @@ async fn the_host_serves_the_policy_of_a_domain_only_for_its_own_name() {
         &format!("{}{MTA_STS}", certificates.tls_section()),
     ))
     .expect("valide");
-    let sockets = lyxal_groupware::net::mta_sts::bind(&config).expect("liaison");
-    let address = sockets[0].local_addr().unwrap();
+    let sockets = lyxal_groupware::net::https::HttpsSockets::bind(&config).expect("liaison");
+    let address = sockets.mta_sts_addrs()[0];
     let client = database("mta_sts_serve").await;
     let started = lyxal_groupware::runtime::start(
         &config,

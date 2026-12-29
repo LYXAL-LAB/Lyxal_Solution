@@ -1,6 +1,7 @@
 # Cibles de fuzzing de lyxal_dav (cargo-fuzz) : ical_parse, ical_roundtrip et ical_edit (sous-lot
 # 14a), recur_expand et tz_custom (sous-lot 14b), vcard_parse et vcard_convert (sous-lot 14c),
-# xml_read (sous-lot 14d) ; lancées brièvement à leur création, longuement au lot 21 :
+# xml_read (sous-lot 14d), webdav_request (sous-lot 15a), webdav_engine (sous-lot 15c),
+# ical_merge (sous-lot 16e), itip (sous-lot 18a) ; lancées quinze minutes chacune à leur lot, une heure au lot 21 :
 #   cargo +nightly-2026-10-20 fuzz run <cible>      (depuis crates/lyxal_dav)
 # Paquet hors du workspace (son propre `[workspace]`) : ni la CI ni `cargo build --workspace` ne
 # le compilent.
@@ -16,6 +17,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
+async-trait = "0.1"
 jiff = "0.2.41"
 lyxal_dav = { path = ".." }
 
@@ -36,6 +38,20 @@ bench = false
 [[bin]]
 name = "ical_edit"
 path = "fuzz_targets/ical_edit.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ical_merge"
+path = "fuzz_targets/ical_merge.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "itip"
+path = "fuzz_targets/itip.rs"
 test = false
 doc = false
 bench = false
@@ -71,6 +87,20 @@ bench = false
 [[bin]]
 name = "xml_read"
 path = "fuzz_targets/xml_read.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "webdav_request"
+path = "fuzz_targets/webdav_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "webdav_engine"
+path = "fuzz_targets/webdav_engine.rs"
 test = false
 doc = false
 bench = false

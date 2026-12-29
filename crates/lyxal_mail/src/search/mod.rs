@@ -195,7 +195,7 @@ impl SearchKeys {
         }
     }
 
-    fn context(tenant: &RecordId, account: &RecordId) -> MailResult<SecretContext> {
+    pub(crate) fn context(tenant: &RecordId, account: &RecordId) -> MailResult<SecretContext> {
         let organization = FileKeys::context_tenant(Some(tenant))?;
         Ok(SecretContext::with_tenant(
             &organization,

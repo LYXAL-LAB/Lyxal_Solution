@@ -246,3 +246,15 @@ log_client_ip = "network"
 # bind = ["0.0.0.0:443", "[::]:443"]
 # host = "mta-sts.exemple.fr"
 # proxy_networks = ["10.0.0.0/8"]
+#
+# Agendas et contacts en HTTPS (désactivés par défaut ; aucun service avant le lot 16 : d'ici là,
+# toute connexion est refusée). bind peut reprendre les adresses de [mta_sts], avec les mêmes
+# proxy_networks ; le nom demandé choisit. Un certificat pour host est à fournir dans [tls].
+# [dav]
+# enabled = true
+# bind = ["0.0.0.0:443", "[::]:443"]
+# redirect_bind = ["0.0.0.0:80", "[::]:80"]
+# host = "dav.exemple.fr"
+# proxy_networks = ["10.0.0.0/8"]
+# requests_per_minute_per_account = 600
+# concurrent_requests_per_account = 8

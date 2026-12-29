@@ -28,14 +28,13 @@ use super::config::MAX_AUTH_FAILURES;
 use super::errors::response_for;
 use super::Shared;
 use crate::error::MailError;
-use crate::imap::AccountGuard;
 use crate::login::{LoginAttempt, LoginRefusal, MailUser};
 use crate::models::{
     AccountGetParams, SettingsGetParams, SieveActivateParams, SieveRenameParams,
     SieveScriptGetParams, SieveScriptListParams, SieveScriptPutParams, SieveScriptRefParams,
     SieveSpaceParams, SieveSummary,
 };
-use crate::net::{MailProtocol, NetError, Session, SessionEnd};
+use crate::net::{AccountGuard, MailProtocol, NetError, Session, SessionEnd};
 use crate::smtp::Network;
 use crate::store::MailStore;
 

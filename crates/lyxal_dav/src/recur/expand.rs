@@ -19,6 +19,9 @@ use std::collections::HashSet;
 
 /// Occurrences rendues pour un agenda.
 const MAX_OCCURRENCES: usize = 3_000;
+/// Travail compté en plus pour une date lue puis exclue, ou placée hors de la fenêtre : elle coûte
+/// plus qu'un pas de règle. Une série ordinaire n'en a presque pas.
+const DATE_FOR_NOTHING: u64 = 5;
 
 /// Fenêtre de temps, fin exclue.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -133,6 +136,38 @@ pub fn overlaps(
     }
 }
 
+/// Exceptions sans effet dans la fenêtre : ni leur date, ni celle qu'elles remplacent ne la
+/// touchent. Aucune si le budget ne permet plus d'en juger.
+pub(crate) fn unaffected(
+    calendar: &Calendar,
+    window: &Window,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Vec<ComponentId> {
+    let mut context = Context::new(calendar, zones, budget);
+    let search = Search::new(window, 1);
+    let mut found = Vec::new();
+    for series in &series::read(&mut context) {
+        for exception in &series.overrides {
+            let event = &exception.event;
+            let origin = &exception.origin;
+            let end = context.after(&event.start, event.length, &event.end_zone);
+            let replaced = series.masters.first().is_some_and(|master| {
+                let end = context.after(origin, master.event.length, &master.event.end_zone);
+                search.meets(&master.event, origin, &end)
+            });
+            let follows = exception.following && (origin.at, false) < search.to;
+            if !(replaced || follows || search.meets(event, &event.start, &end)) {
+                found.push(event.id);
+            }
+        }
+    }
+    if context.budget.is_exhausted() {
+        found.clear();
+    }
+    found
+}
+
 /// Occurrence trouvée et ce qui sert à la trier.
 struct Found {
     series: usize,
@@ -242,6 +277,7 @@ impl Search {
                 context.budget,
             );
             while let Some(local) = starts.next(context.budget) {
+                context.budget.spend(DATE_FOR_NOTHING);
                 skipped.exact.insert(if start.is_floating() {
                     local
                 } else {
@@ -362,7 +398,7 @@ impl Search {
         };
         let end = context.after(&start, length, end_zone);
         if !self.meets(event, &start, &end) {
-            return true;
+            return context.budget.spend(DATE_FOR_NOTHING);
         }
         let origin = master.recurring.then_some(origin);
         self.push(context, event, key, origin, &start, &end)

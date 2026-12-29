@@ -7,8 +7,8 @@
 
 use super::{custom, names, CustomZone, Zone};
 use crate::{
-    ical::{Calendar, Component, ComponentId, ComponentKind, Property, Value},
-    Budget, DiagnosticKind,
+    ical::{parse_calendar, Calendar, Component, ComponentId, ComponentKind, Property, Value},
+    Budget, DiagnosticKind, Limits,
 };
 use jiff::tz::Offset;
 use std::{collections::HashMap, fmt};
@@ -55,6 +55,18 @@ pub enum ZoneOrigin {
     Offset,
     /// Fuseau par défaut de l'agenda : le nom est inconnu.
     Default,
+}
+
+/// Fuseau du premier `VTIMEZONE` de ce texte : celui qu'un logiciel donne à un agenda ou à une
+/// recherche. `None` si le texte est illisible ou n'en définit aucun qui se comprenne.
+pub fn calendar_zone(text: &str) -> Option<Zone> {
+    let calendar = parse_calendar(text.trim().as_bytes(), &Limits::default()).ok()?;
+    let calendar = calendar.value;
+    let mut all = calendar.top_level();
+    let name = all.find_map(|(_, component)| component.text(&Property::Tzid))?;
+    let zones = ZoneResolver::for_calendar(&calendar, &Zone::Floating);
+    let found = zones.resolve(name, &mut Budget::default());
+    (found.origin != ZoneOrigin::Default).then_some(found.zone)
 }
 
 impl<'c> ZoneResolver<'c> {
@@ -145,6 +157,13 @@ fn alias(name: &str, component: Option<&Component>) -> Option<Zone> {
             })
             .find_map(|entry| prefixed(entry.text()?))
     })
+}
+
+/// Fuseau qu'un nom ou les alias de son `VTIMEZONE` désignent, sans lire ses règles.
+pub(crate) fn known_zone(name: &str, component: &Component) -> Option<Zone> {
+    Zone::iana(name)
+        .or_else(|| alias(name, Some(component)))
+        .or_else(|| windows(name))
 }
 
 /// Nom de Windows, au besoin précédé de son décalage (`(UTC+01:00) Berlin`).

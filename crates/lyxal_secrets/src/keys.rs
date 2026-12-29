@@ -168,10 +168,11 @@ impl Scope {
         self.tenant.as_deref()
     }
 
-    fn ring_params(&self, purpose: KeyPurpose) -> TenantKeyRingParams {
+    fn ring_params(&self, purpose: KeyPurpose, module: Option<&str>) -> TenantKeyRingParams {
         TenantKeyRingParams {
             tenant: self.tenant.clone(),
             purpose,
+            module: module.map(str::to_string),
         }
     }
 
@@ -391,6 +392,8 @@ pub(crate) struct TenantKeys {
     system: SecretsStore,
     master: Option<MasterKeys>,
     purpose: KeyPurpose,
+    /// Module utilisateur de la clé « fichiers » (`FileKeys`) ; absent pour le coffre-fort.
+    module: Option<String>,
 }
 
 impl TenantKeys {
@@ -403,6 +406,7 @@ impl TenantKeys {
             system,
             master,
             purpose,
+            module: None,
         }
     }
 
@@ -412,7 +416,21 @@ impl TenantKeys {
             system: self.system.clone(),
             master: self.master.clone(),
             purpose,
+            module: None,
         }
+    }
+
+    /// Mêmes clés, ouvertes au nom d'un module déclaré au registre des utilisateurs.
+    pub(crate) fn for_module(&self, module: &str) -> Self {
+        Self {
+            module: Some(module.to_string()),
+            ..self.clone()
+        }
+    }
+
+    /// Module utilisateur, s'il y en a un.
+    pub(crate) fn module(&self) -> Option<&str> {
+        self.module.as_deref()
     }
 
     /// Store de la session système.
@@ -431,7 +449,7 @@ impl TenantKeys {
         let master = self.master()?;
         let entries = self
             .system
-            .tenant_key_ring(scope.ring_params(self.purpose))
+            .tenant_key_ring(scope.ring_params(self.purpose, self.module.as_deref()))
             .await?
             .items;
         let mut keys = Vec::with_capacity(entries.len());
@@ -483,7 +501,7 @@ impl TenantKeys {
         self.master()?;
         let active = self
             .system
-            .tenant_key_ring(scope.ring_params(self.purpose))
+            .tenant_key_ring(scope.ring_params(self.purpose, self.module.as_deref()))
             .await?
             .items
             .into_iter()

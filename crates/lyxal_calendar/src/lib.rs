@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Agendas de Lyxal OS (README du module).
+//!
+//! Les règles (droits, numéros, limites, suppressions) sont en SurrealQL ; ce crate lit et écrit
+//! l'iCalendar, chiffre les textes et répond au moteur DAV de `lyxal_dav` ([`CalendarDav`]).
+//!
+//! **Deux sessions** : la personne ouvre son agenda et écrit sous la sienne ; les lectures
+//! d'objets passent par celle de l'hôte, après ce contrôle, car la base relit sinon les droits de
+//! chaque objet.
+
+// Erreurs du SDK dans les signatures : même choix que les autres stores (Clippy 1.98).
+#![allow(clippy::result_large_err)]
+
+mod dav;
+mod error;
+mod maintenance;
+pub mod models;
+mod module;
+mod object;
+mod privacy;
+mod schedule;
+mod store;
+
+use lyxal_secrets::{FileKeys, SealedTexts};
+
+pub use dav::{CalendarDav, CalendarPerson};
+pub use error::CalendarError;
+pub use maintenance::{CalendarMaintenance, MaintenanceReport};
+pub use module::CalendarModule;
+pub use schedule::{CalendarScheduleWorker, ScheduleSignal};
+pub use store::CalendarStore;
+
+/// Identifiant du module.
+pub const MODULE_ID: &str = "lyxal_calendar";
+
+/// Textes chiffrés des agendas, sur les clés « fichiers » du coffre-fort.
+pub fn sealed_texts(keys: &FileKeys) -> SealedTexts {
+    SealedTexts::new(keys, MODULE_ID, "object")
+}

@@ -67,10 +67,17 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
   fichier) est fourni par le module qui range les fichiers ; le coffre-fort ne lit aucune de ses
   tables. `seal_hmac_key` / `open_hmac_key` font de même pour une clé HMAC d'un module (clé de
   recherche d'une boîte du courrier, lot 9, décision Q1 du CTO : `HmacKey::seal` / `open` de
-  `lyxal_crypto`), cache compris ; `reseal` la rescelle comme une clé de fichier. **Attention** :
-  la destruction d'une clé « fichiers » retirée suit l'avis du seul nettoyage de `lyxal_storage`
-  (`destroy(key_id, in_use)`), qui ne connaît pas ces clés HMAC (question au CTO, plan du lot 9
-  de `lyxal_mail`, note « 9b réalisé »).
+  `lyxal_crypto`), cache compris ; `reseal` la rescelle comme une clé de fichier.
+* **Registre des utilisateurs** (`secrets_key_user`) : chaque module qui scelle par la clé
+  « fichiers » se déclare dans son seed (`fn::secrets_key_user_declare({ module })`, rejouable) ;
+  `FileKeys::new(store, clé maîtresse, module)` porte son nom (`for_module` : même cache, autre
+  module) et un module non déclaré n'ouvre aucun trousseau (`SECRETS_KEY_USER_UNKNOWN`). Après une
+  rotation, chaque module liste les clés retirées qu'il n'a pas libérées (`retired`), rescelle ses
+  enveloppes, puis libère la clé (`release`, `fn::secrets_tenant_key_release`) ; elle est détruite
+  dans la transaction de la dernière libération. Utilisateurs : `lyxal_storage` (clés des
+  fichiers), `lyxal_mail` (clés de recherche des comptes, clé de hachage de l'anti-spam). Un module
+  déclaré qui n'est plus hébergé retient les anciennes clés : elles restent lisibles, jamais
+  perdues.
 * **Cache des clés « fichiers »** (`FileKeys::with_cache`, facultatif, activé par l'hôte `lyxal-groupware` ;
   décisions M19 et S13 du programme courrier). Mesure du 26 novembre 2026 (serveur SurrealDB
   3.3.4 en mémoire, `ws://`) : `seal` et `open` coûtent chacun environ 2,5 ms, presque entièrement
@@ -78,7 +85,7 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
   courrier (13 ms et 15 % avant que cette fonction ne contrôle ses paramètres par
   `fn::validation_fields_execute`). Avec le cache, une clé
   « fichiers » ouverte est gardée en mémoire **60 secondes** au plus
-  (`FILE_KEY_CACHE_SECONDS`), par organisation et identifiant de clé, **1 024 entrées** au plus
+  (`FILE_KEY_CACHE_SECONDS`), par module, organisation et identifiant de clé, **1 024 entrées** au plus
   (`FILE_KEY_CACHE_ENTRIES` ; cache plein : entrées échues retirées, puis la plus ancienne),
   dans un `SecretBytes` effacé à l'éviction. Il ne sert qu'à **ouvrir** (`open`) : une ouverture
   servie par le cache ne lit plus la base. Il ne sert **jamais à sceller** : seule la clé
@@ -95,10 +102,9 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
   active, l'ancienne ne sert plus qu'à relire ; la maintenance rescelle toutes les versions
   (`reencrypt_if_needed`, puis `fn::secrets_version_reseal`), puis détruit l'ancienne.
 * **Rotation de la clé « fichiers »** (à échéance de `files_key_rotation_days`, 365 jours par
-  défaut) : la maintenance la remplace ; l'hôte (nettoyage de `lyxal_storage`) liste les clés
-  retirées (`fn::secrets_tenant_key_retired`), rescelle les clés de fichiers qu'elles scellent,
-  puis les fait détruire en disant qu'elles ne servent plus (`fn::secrets_tenant_key_destroy`,
-  `in_use` faux).
+  défaut) : la maintenance la remplace ; chaque module utilisateur (nettoyage de `lyxal_storage`,
+  tâche `mail.maintenance` de `lyxal_mail`) rescelle ses enveloppes puis la libère ; elle est
+  détruite quand tous l'ont libérée.
 * **Rotation de la clé maîtresse** : la nouvelle est fournie comme clé active, l'ancienne à côté
   en lecture seule ; la maintenance rescelle les clés des organisations de tous usages
   (`fn::secrets_tenant_key_rewrap`) ; la sonde annonce la fin, puis l'ancienne est retirée.
@@ -120,7 +126,8 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
 | `SecretsService::propose` | nouvelle valeur d'un secret protégé : scellée et écrite en version `proposed` (jamais servie avant l'application), puis demande de changement ouverte au nom de l'appelant |
 | `SecretsService::rotate_now`, `check_rotation` | rotation immédiate (dont l'urgence ; sans rotateur, l'urgence coupe la version courante et la rotation échoue aussitôt, `SECRETS_ROTATOR_UNAVAILABLE`) ; essai sans bascule de la valeur en service, outil du worker et de la session système (pas de route HTTP) |
 | `SecretsClient` | lecture et écriture des modules de l'hôte par organisation et chemin, session système, module annoncé comme consommateur ; jetons renouvelés par le module (sorte `managed_token`) : `create_managed_token`, `write_managed_token`, `seal_managed_token` (prochaine version scellée, écrite par le module dans sa transaction gardée), `read_managed_token` (sans ticket : `fn::secrets_managed_token_read` ; un refus est journalisé), `delete_managed_token` (purge immédiate) |
-| `FileKeys`, `SealedFileKey`, `FileKeyCacheStats` | clés des fichiers chiffrés des modules de l'hôte (session système) : `seal`, `open`, `seal_hmac_key`, `open_hmac_key` (clé HMAC d'un module), `reseal`, `retired` (clés « fichiers » retirées), `destroy` (sur l'avis de l'hôte : `in_use`) ; `context_tenant` (organisation du contexte de scellement) ; `with_cache` (cache facultatif des ouvertures, 60 s, 1 024 entrées), `cache_stats` ; enveloppe au `Debug` masqué |
+| `FileKeys`, `SealedFileKey`, `FileKeyCacheStats` | clés des fichiers chiffrés des modules de l'hôte (session système) : `seal`, `open`, `seal_hmac_key`, `open_hmac_key` (clé HMAC d'un module), `reseal`, `retired` (clés « fichiers » retirées que ce module n'a pas libérées), `release` (ce module ne s'en sert plus), `for_module` ; `context_tenant` (organisation du contexte de scellement) ; `with_cache` (cache facultatif des ouvertures, 60 s, 1 024 entrées), `cache_stats` ; enveloppe au `Debug` masqué |
+| `SealedTexts`, `SealedText`, `ResealReport` | textes chiffrés d'un module (objets d'agenda, fiches de contact) : une clé neuve à chaque écriture, liée à l'organisation et à l'enregistrement, scellée par la clé « fichiers » ; `reseal_retired` rescelle par lots après une rotation, puis libère l'ancienne clé |
 | `SecretsMaintenance` | maintenance, une opération (`run`) interrompue entre deux éléments à l'arrêt ; aucun `LyxalWorker` : l'hôte la fait exécuter toutes les 10 min par `lyxal_scheduler` (tâche `secrets.maintenance` qu'il déclare lui-même, `lyxal_secrets` ne dépendant pas du planificateur) : purge à échéance, alertes d'échéance et rappels de rotation, démarrage des rotations dues qu'un rotateur sait faire, rotation des clés d'organisation échues (« secrets » et « fichiers »), avancement des rotations réservées, expiration des demandes et retrait des accès finis, expiration des partages, rescellement des versions puis des clés d'organisation, destruction des clés « secrets » inutilisées, résumé journalier des `managed_token` ; bilan `MaintenanceReport` |
 | `SecretsModule`, `SecretsHealthCheck` | descripteur du module ; sonde : base joignable, clé maîtresse présente, clés scellées par une clé maîtresse absente du trousseau (dégradé), rescellements en attente |
 | `SecretsError` | code `SECRETS_*` de la base, ou cause constatée par le service (`SECRETS_CRYPTO_UNAVAILABLE`, `SECRETS_VALUE_TOO_LARGE`, `SECRETS_VALUE_CORRUPTED`, `SECRETS_TENANT_KEY_UNAVAILABLE`) ; jamais de valeur |
@@ -302,7 +309,7 @@ Aucune table n'a de `CHANGEFEED` ni d'historique natif : une version détruite d
 | Versions | `secrets_version_add`, `_list`, `_label`, `_disable`, `_enable`, `_destroy`, `_reseal` |
 | Lecture | `secrets_read_begin`, `secrets_read_envelope` (session système) |
 | Journal | `secrets_audit_list`, `secrets_audit_verify`, `secrets_audit_denied` (session système) |
-| Clés | `secrets_tenant_key_ring`, `_create` (par usage), `_rewrap`, `_destroy` (clé « fichiers » : `in_use` fourni par l'hôte), `_retired` (clés retirées d'un usage), `secrets_rewrap_list` (session système ou worker) ; `secrets_tenant_key_rotate_allowed` (droit de réglage) |
+| Clés | `secrets_tenant_key_ring`, `_create` (par usage), `_rewrap`, `_destroy` (clé « secrets »), `_retired` (clés retirées d'un usage), `_release` (clé « fichiers » libérée par un module), `secrets_rewrap_list` (session système ou worker) ; `secrets_tenant_key_rotate_allowed` (droit de réglage) ; `secrets_key_user_declare` (session système) |
 | Rotation | `secrets_rotation_begin`, `_cancel`, `_get` ; `_claim`, `_step`, `_finish`, `_fail`, `_check_record` (worker ou session système) |
 | Accès | `secrets_grant_create`, `_revoke`, `_list`, `secrets_access_emergency` |
 | Demandes | `secrets_request_access`, `_change`, `_approve`, `_reject`, `_cancel`, `_apply`, `_get`, `_list` |
@@ -325,7 +332,8 @@ chiffré : `fn::validation_fields_execute`) ; écritures vérifiées (`SECRETS_W
 `SECRETS_ENVELOPE_INVALID`. `lecture` : `SECRETS_REVEAL_FORBIDDEN`,
 `SECRETS_CONSUMER_NOT_ALLOWED`, `SECRETS_READ_TICKET_INVALID`. `cles` :
 `SECRETS_CRYPTO_UNAVAILABLE`, `SECRETS_VALUE_TOO_LARGE`, `SECRETS_VALUE_CORRUPTED`,
-`SECRETS_TENANT_KEY_UNAVAILABLE`, `SECRETS_TENANT_KEY_CONFLICT`. `rotation` :
+`SECRETS_TENANT_KEY_UNAVAILABLE`, `SECRETS_TENANT_KEY_CONFLICT`,
+`SECRETS_KEY_USER_UNKNOWN`. `rotation` :
 `SECRETS_ROTATION_IN_PROGRESS`, `_NOT_FOUND`, `_STATE_INVALID`, `_TEST_FAILED`,
 `SECRETS_ROTATOR_UNAVAILABLE`. `acces` : `SECRETS_GRANT_NOT_FOUND`, `_INVALID`,
 `SECRETS_REQUEST_NOT_FOUND`, `_STATE_INVALID`, `_SELF_APPROVAL`, `_ALREADY_DECIDED`,
@@ -347,7 +355,7 @@ version ou étiquettes, échéance, rotation et code d'erreur, auteur ; jamais d
 
 Banc SurrealQL (`tests/*.test.surql`, exécuté par `scripts/ci/test_lyxal_modules.py`) : fiches,
 versions, lecture (dont double facteur), journal (dont falsification), droits, réglages,
-fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, destruction sur l'avis de l'hôte) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, purge immédiate malgré la protection, chaîne vérifiée ; destruction immédiate d'un secret ordinaire par son seul consommateur et ses refus) ; 288 assertions.
+fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, modules utilisateurs et libération) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, purge immédiate malgré la protection, chaîne vérifiée ; destruction immédiate d'un secret ordinaire par son seul consommateur et ses refus) ; 289 assertions.
 
 Tests Rust (`tests/it/`, base embarquée, sessions de personnes et de programmes par jetons de
 test) : valeur écrite puis relue, 64 Kio acceptés et au-delà refusés, enveloppe recopiée ou
@@ -362,6 +370,6 @@ servie seulement après approbations et application, changement d'urgence, maint
 destruction au cinquième essai, lien réservé à l'organisation ou à l'installation, retrait, échéance), version `pending` d'un
 autre auteur jamais mise en service, `LIVE SELECT` sans enveloppe ; clés de fichiers (clé
 « fichiers » distincte de la clé « secrets », scellement lié au fichier et à l'organisation, sans
-clé maîtresse, rotation puis rescellement et destruction sur l'avis de l'hôte, rotation de la clé
+clé maîtresse, rotation puis rescellement et destruction une fois libérée par tous ses modules, rotation de la clé
 maîtresse ; cache : ouvertures servies sans relire la base, jamais de scellement par une clé gardée, clé retirée encore ouverte, clé détruite oubliée aussitôt par le nœud qui la détruit, expiration à 60 s, éviction à 1 024 entrées) ; `managed_token` par le client d'un module (écritures et lectures sans entrée de journal, deux versions, autre consommateur refusé et journalisé, résumé journalier par la maintenance, purge immédiate malgré la protection) ; 55 tests et 5 tests unitaires. Hôte :
 `apps/lyxal-server/tests/secrets_http.rs` (routes HTTP de bout en bout) et `apps/lyxal-server/tests/secrets.rs`.

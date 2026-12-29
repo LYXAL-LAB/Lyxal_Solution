@@ -201,7 +201,6 @@ impl SecretsMaintenance {
                 match system
                     .tenant_key_destroy(TenantKeyDestroyParams {
                         key_id: key_id.clone(),
-                        in_use: None,
                     })
                     .await
                 {

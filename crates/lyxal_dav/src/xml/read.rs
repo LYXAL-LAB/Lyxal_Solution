@@ -33,6 +33,9 @@ pub struct XmlLimits {
     pub max_elements: usize,
     /// Attributs d'un élément, déclarations d'espaces de noms comprises.
     pub max_attributes: usize,
+    /// Attributs de tout le document, sans ces déclarations : c'est cette borne, avec
+    /// `max_elements`, qui tient la mémoire d'un arbre.
+    pub max_total_attributes: usize,
     /// Espaces de noms déclarés à la fois, tous parents compris.
     pub max_namespaces: usize,
     /// Texte d'un élément, sans celui de ses enfants, en octets.
@@ -44,8 +47,9 @@ impl Default for XmlLimits {
         Self {
             max_input_bytes: 1024 * 1024,
             max_depth: 32,
-            max_elements: 50_000,
+            max_elements: 20_000,
             max_attributes: 64,
+            max_total_attributes: 50_000,
             max_namespaces: 64,
             max_text_bytes: 256 * 1024,
         }
@@ -71,6 +75,7 @@ pub struct XmlReader<'x> {
     open: Vec<Open>,
     bindings: Vec<Binding>,
     elements: usize,
+    attributes: usize,
     /// Événement lu après un texte, à traiter au prochain appel.
     pending: Option<Event<'x>>,
     failed: Option<XmlError>,
@@ -126,6 +131,7 @@ impl<'x> XmlReader<'x> {
             open: Vec::new(),
             bindings: Vec::new(),
             elements: 0,
+            attributes: 0,
             pending: None,
             failed: None,
         })
@@ -141,15 +147,20 @@ impl<'x> XmlReader<'x> {
             return Err(error);
         }
         self.read().map_err(|kind| {
-            let position = usize::try_from(self.xml.buffer_position()).unwrap_or(usize::MAX);
-            let before = self.text.as_bytes().get(..position);
             let error = XmlError {
                 kind,
-                line: line_after(before.unwrap_or(self.text.as_bytes())),
+                line: self.line(),
             };
             self.failed = Some(error);
             error
         })
+    }
+
+    /// Ligne atteinte, comptée depuis 1 ; recalculée depuis le début du document.
+    pub(crate) fn line(&self) -> u32 {
+        let position = usize::try_from(self.xml.buffer_position()).unwrap_or(usize::MAX);
+        let before = self.text.as_bytes().get(..position);
+        line_after(before.unwrap_or(self.text.as_bytes()))
     }
 
     /// Passe le reste de l'élément ouvert en dernier, fin comprise. Son contenu est contrôlé comme
@@ -186,13 +197,16 @@ impl<'x> XmlReader<'x> {
                     parents.push(std::mem::replace(&mut value, child));
                 }
                 XmlEvent::Text(text) => value.children.push(XmlNode::Text(text.into_owned())),
-                XmlEvent::End => match parents.pop() {
-                    Some(parent) => {
-                        let child = std::mem::replace(&mut value, parent);
-                        value.children.push(XmlNode::Element(child));
-                    }
-                    None => break,
-                },
+                XmlEvent::End => {
+                    // Une liste réserve quatre places dès la première : beaucoup, multiplié par
+                    // vingt mille éléments.
+                    value.children.shrink_to_fit();
+                    let Some(parent) = parents.pop() else {
+                        break;
+                    };
+                    let child = std::mem::replace(&mut value, parent);
+                    value.children.push(XmlNode::Element(child));
+                }
             }
         }
         Ok(value)
@@ -340,7 +354,13 @@ impl<'x> XmlReader<'x> {
                 Some(("xmlns", prefix)) if !prefix.is_empty() => {
                     self.bind(prefix, &value, bindings)?
                 }
-                _ => raw.push((name.to_string(), value.into_owned())),
+                _ => {
+                    self.attributes += 1;
+                    if self.attributes > self.limits.max_total_attributes {
+                        return Err(XmlErrorKind::TooLarge(XmlLimit::Attributes));
+                    }
+                    raw.push((name.to_string(), value.into_owned()));
+                }
             }
         }
         let tag_name = tag.name();

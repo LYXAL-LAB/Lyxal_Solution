@@ -26,10 +26,11 @@ use crate::models::{
     SecretVersion, SettingsGetParams, SettingsSetParams, SettingsView, Share, ShareConsumeParams,
     ShareConsumed, ShareCreateParams, ShareDueParams, ShareDueReport, ShareFailed, ShareList,
     ShareListParams, ShareLoaded, ShareRefParams, StoredSettings, TenantKeyCreateParams,
-    TenantKeyCreated, TenantKeyDestroyParams, TenantKeyDestroyed, TenantKeyRetiredParams,
-    TenantKeyRewrapParams, TenantKeyRewrapped, TenantKeyRing, TenantKeyRingParams, TenantRef,
-    TokenActivityParams, TokenActivityReport, VersionAddParams, VersionAdded, VersionLabelParams,
-    VersionList, VersionListParams, VersionRefParams, VersionResealParams,
+    TenantKeyCreated, TenantKeyDestroyParams, TenantKeyDestroyed, TenantKeyReleaseParams,
+    TenantKeyReleased, TenantKeyRetiredParams, TenantKeyRewrapParams, TenantKeyRewrapped,
+    TenantKeyRing, TenantKeyRingParams, TenantRef, TokenActivityParams, TokenActivityReport,
+    VersionAddParams, VersionAdded, VersionLabelParams, VersionList, VersionListParams,
+    VersionRefParams, VersionResealParams,
 };
 
 /// Store de `lyxal_secrets` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -242,6 +243,15 @@ impl SecretsStore {
         params: TenantKeyDestroyParams,
     ) -> Call<TenantKeyDestroyed> {
         self.call_fn("secrets_tenant_key_destroy", params).await
+    }
+
+    /// `fn::secrets_tenant_key_release` : clé « fichiers » retirée libérée par un module (session
+    /// système).
+    pub(crate) async fn tenant_key_release(
+        &self,
+        params: TenantKeyReleaseParams,
+    ) -> Call<TenantKeyReleased> {
+        self.call_fn("secrets_tenant_key_release", params).await
     }
 
     /// `fn::secrets_tenant_key_retired` : clés retirées d'un usage (session système).

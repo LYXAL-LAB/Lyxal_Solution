@@ -179,6 +179,8 @@ pub struct Bench {
     pub storage: StorageService,
     /// Clés « fichiers » du coffre-fort (mesures).
     pub file_keys: FileKeys,
+    /// Trousseau maître du coffre-fort (rotation).
+    pub master: MasterKeys,
     pub ingest: MailIngest,
     pub content: MailContent,
     pub maintenance: MailMaintenance,
@@ -236,16 +238,21 @@ pub async fn bench_with(database: SurrealPool) -> Bench {
             .expect("support"),
     );
     let storage_store = StorageStore::new(database.clone());
-    let file_keys = FileKeys::new(SecretsStore::new(database.clone()), Some(master.clone()));
+    let file_keys = FileKeys::new(
+        SecretsStore::new(database.clone()),
+        Some(master.clone()),
+        lyxal_mail::MODULE_ID,
+    );
     let storage = StorageService::new(storage_store.clone(), backends.clone())
         .with_file_keys(file_keys.clone(), storage_store.clone());
     let system = MailStore::new(database);
     let bench = Bench {
         ingest: MailIngest::new(system.clone(), storage.clone(), "default"),
         content: MailContent::new(storage.clone()),
-        maintenance: MailMaintenance::new(system.clone(), 100),
+        maintenance: MailMaintenance::new(system.clone(), 100).with_file_keys(file_keys.clone()),
         storage,
         file_keys,
+        master,
         client,
         system,
         storage_store,

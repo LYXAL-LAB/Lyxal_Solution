@@ -103,7 +103,7 @@ impl Calendar {
     }
 
     /// Octets reçus d'un composant, de son `BEGIN` à son `END`.
-    pub(super) fn raw(&self, component: &Component) -> &str {
+    pub(crate) fn raw(&self, component: &Component) -> &str {
         self.source
             .raw_lines(component.begin, component.end)
             .unwrap_or_default()
@@ -136,13 +136,18 @@ impl Component {
         self.begin
     }
 
+    /// Ligne `END`.
+    pub(crate) fn end(&self) -> LineId {
+        self.end
+    }
+
     /// Édition qui retire le composant entier, enfants compris.
     pub fn removal(&self) -> Edit {
         Edit::remove_lines(self.begin, self.end)
     }
 
     /// Texte de la première propriété de ce nom.
-    pub(crate) fn text(&self, name: &Property) -> Option<&str> {
+    pub fn text(&self, name: &Property) -> Option<&str> {
         self.entry(name)?.text()
     }
 }
@@ -174,6 +179,18 @@ impl Entry {
     pub fn with_param(mut self, param: Param) -> Self {
         self.params.retain(|other| !other.is(param.name()));
         self.params.push(param);
+        self
+    }
+
+    /// Retire un paramètre, sans casse.
+    pub(crate) fn without_param(mut self, name: &str) -> Self {
+        self.params.retain(|param| !param.is(name));
+        self
+    }
+
+    /// La même, sans sa ligne d'origine : elle s'écrit telle qu'elle est maintenant.
+    pub(crate) fn detached(mut self) -> Self {
+        self.line = None;
         self
     }
 

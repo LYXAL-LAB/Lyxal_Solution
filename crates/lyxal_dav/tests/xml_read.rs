@@ -259,6 +259,7 @@ fn every_limit_stops_the_reading() {
         max_depth: 3,
         max_elements: 6,
         max_attributes: 3,
+        max_total_attributes: 4,
         max_namespaces: 2,
         max_text_bytes: 10,
     };
@@ -287,6 +288,11 @@ fn every_limit_stops_the_reading() {
     check(
         "<a b='' c='' xmlns='u'/>",
         "<a b='' c='' xmlns='u' xmlns:p='v'/>",
+        XmlLimit::Attributes,
+    );
+    check(
+        "<a b='' c=''><d b='' c='' xmlns='u'/></a>",
+        "<a b='' c=''><d b='' c=''/><d b=''/></a>",
         XmlLimit::Attributes,
     );
     check(

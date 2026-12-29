@@ -112,6 +112,11 @@ impl XmlName {
         &self.local
     }
 
+    /// Peut s'écrire.
+    pub(crate) fn is_valid(&self) -> bool {
+        is_local_name(&self.local)
+    }
+
     /// Compare l'espace et le nom local.
     pub fn is(&self, namespace: &XmlNamespace, local: &str) -> bool {
         self.local == local && self.namespace == *namespace

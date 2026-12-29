@@ -173,7 +173,7 @@ IF !record::exists(error_definition:GROUPWARE_APPLICATION_KEY_MISSING) THEN (
         domain: "auth",
         category: "internal",
         severity: "error",
-        message: "A submission listener is declared: the application key is required",
+        message: "A listener or DAV needs application passwords: the application key is required",
         default_language: "fr",
         http_status: 500,
         retryable: false,
@@ -181,13 +181,13 @@ IF !record::exists(error_definition:GROUPWARE_APPLICATION_KEY_MISSING) THEN (
         translations: {
             fr: {
                 label: "Clé applicative absente",
-                description: "Une écoute submission (ports 587 et 465) est déclarée, mais la clé applicative de lyxal-server n'est pas fournie : les mots de passe d'application ne peuvent pas être vérifiés. L'hôte refuse de démarrer.",
-                resolution: "Fournir la clé applicative de lyxal-server : variable LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY (même valeur que LYXAL__CRYPTO__APPLICATION_KEY) et crypto.application_key_id, ou retirer l'écoute submission."
+                description: "Une écoute submission, imap, pop3 ou managesieve est déclarée, ou [dav] est actif, mais la clé applicative de lyxal-server n'est pas fournie : les mots de passe d'application ne peuvent pas être vérifiés. L'hôte refuse de démarrer.",
+                resolution: "Fournir la clé applicative de lyxal-server : variable LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY (même valeur que LYXAL__CRYPTO__APPLICATION_KEY) et crypto.application_key_id, ou retirer ces écoutes et couper [dav]."
             },
             en: {
                 label: "Application key missing",
-                description: "A submission listener is declared: the application key is required to verify application passwords.",
-                resolution: "Provide the lyxal-server application key: LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY (same value as LYXAL__CRYPTO__APPLICATION_KEY) and crypto.application_key_id, or remove the submission listener."
+                description: "A submission, imap, pop3 or managesieve listener is declared, or [dav] is enabled: the application key is required to verify application passwords.",
+                resolution: "Provide the lyxal-server application key: LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY (same value as LYXAL__CRYPTO__APPLICATION_KEY) and crypto.application_key_id, or remove these listeners and disable [dav]."
             }
         }
     }
@@ -269,6 +269,141 @@ IF !record::exists(error_definition:GROUPWARE_TELEMETRY_INIT_FAILED) THEN (
                 label: "Logging not initialized",
                 description: "Logging could not be initialized.",
                 resolution: "Fix observability.log_filter."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_DAV_BAD_REQUEST) THEN (
+    CREATE error_definition:GROUPWARE_DAV_BAD_REQUEST CONTENT {
+        code: "GROUPWARE_DAV_BAD_REQUEST",
+        module: "groupware",
+        domain: "dav",
+        category: "validation",
+        severity: "error",
+        message: "The DAV request is malformed",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Requête DAV illisible",
+                description: "Le corps ou un en-tête de la requête n'est pas conforme aux normes WebDAV, CalDAV ou CardDAV, ou dépasse une borne.",
+                resolution: "Mettre à jour le logiciel d'agenda ou de contacts ; signaler sa version si le refus persiste."
+            },
+            en: {
+                label: "Malformed DAV request",
+                description: "The body or a header of the request does not follow WebDAV, CalDAV or CardDAV, or exceeds a limit.",
+                resolution: "Update the calendar or contacts software; report its version if the refusal persists."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_DAV_UNAUTHORIZED) THEN (
+    CREATE error_definition:GROUPWARE_DAV_UNAUTHORIZED CONTENT {
+        code: "GROUPWARE_DAV_UNAUTHORIZED",
+        module: "groupware",
+        domain: "dav",
+        category: "authentication",
+        severity: "error",
+        message: "DAV sign-in refused",
+        default_language: "fr",
+        http_status: 401,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Connexion DAV refusée",
+                description: "Mot de passe d'application absent, faux, révoqué ou expiré, compte inconnu, protocole ou droit manquant, ou adresse bloquée après trop d'échecs. Le logiciel ne reçoit jamais la raison.",
+                resolution: "Vérifier l'adresse et le mot de passe d'application, et que ce mot de passe permet les agendas et les contacts (dav)."
+            },
+            en: {
+                label: "DAV sign-in refused",
+                description: "Application password missing, wrong, revoked or expired, unknown account, missing protocol or permission, or address blocked after too many failures. The software never receives the reason.",
+                resolution: "Check the address and the application password, and that this password allows calendars and contacts (dav)."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_DAV_RATE_LIMITED) THEN (
+    CREATE error_definition:GROUPWARE_DAV_RATE_LIMITED CONTENT {
+        code: "GROUPWARE_DAV_RATE_LIMITED",
+        module: "groupware",
+        domain: "dav",
+        category: "rate_limit",
+        severity: "error",
+        message: "Too many DAV requests for this account",
+        default_language: "fr",
+        http_status: 429,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Trop de requêtes DAV pour ce compte",
+                description: "Le compte a dépassé son nombre de requêtes par minute ou de requêtes en même temps.",
+                resolution: "Attendre le délai rendu ; sinon régler dav.requests_per_minute_per_account ou dav.concurrent_requests_per_account."
+            },
+            en: {
+                label: "Too many DAV requests",
+                description: "The account exceeded its requests per minute or its concurrent requests.",
+                resolution: "Wait for the returned delay; otherwise adjust dav.requests_per_minute_per_account or dav.concurrent_requests_per_account."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_DAV_TOO_LARGE) THEN (
+    CREATE error_definition:GROUPWARE_DAV_TOO_LARGE CONTENT {
+        code: "GROUPWARE_DAV_TOO_LARGE",
+        module: "groupware",
+        domain: "dav",
+        category: "validation",
+        severity: "error",
+        message: "The DAV request is too large",
+        default_language: "fr",
+        http_status: 413,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Requête DAV trop grande",
+                description: "Le corps dépasse 1 Mio, ou la requête demande plus d'adresses que permis.",
+                resolution: "Demander moins de ressources à la fois."
+            },
+            en: {
+                label: "DAV request too large",
+                description: "The body exceeds 1 MiB, or the request names more addresses than allowed.",
+                resolution: "Request fewer resources at once."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:GROUPWARE_DAV_UNAVAILABLE) THEN (
+    CREATE error_definition:GROUPWARE_DAV_UNAVAILABLE CONTENT {
+        code: "GROUPWARE_DAV_UNAVAILABLE",
+        module: "groupware",
+        domain: "dav",
+        category: "dependency",
+        severity: "error",
+        message: "The DAV service is temporarily unavailable",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Service DAV indisponible",
+                description: "La mémoire réservée aux connexions, la base ou les clés du nœud ne permettent pas de répondre.",
+                resolution: "Vérifier la base, la clé applicative et limits.memory_budget_bytes ; le logiciel réessaie seul."
+            },
+            en: {
+                label: "DAV service unavailable",
+                description: "The memory reserved for connections, the database or the node keys do not allow an answer.",
+                resolution: "Check the database, the application key and limits.memory_budget_bytes; the software retries by itself."
             }
         }
     }

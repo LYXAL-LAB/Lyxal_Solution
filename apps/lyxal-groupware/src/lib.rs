@@ -12,7 +12,10 @@
 #![deny(clippy::unwrap_used, clippy::expect_used)]
 
 pub mod bootstrap;
+pub mod calendar;
 pub mod config;
+pub mod contacts;
+pub mod dav;
 pub mod error;
 pub mod http;
 pub mod login;

@@ -154,7 +154,7 @@ pub(crate) async fn tls(stream: impl Stream + 'static) -> impl Stream {
 
 /// Configuration : support disque, clé maîtresse, clé applicative si `with_application_key`,
 /// écoutes `submission` (587 en STARTTLS) et `submissions` (465 en TLS implicite).
-fn config(
+pub(crate) fn config(
     database: &str,
     root: &std::path::Path,
     certificates: &TestCertificates,
@@ -196,14 +196,14 @@ pub(crate) async fn start(config: &GroupwareConfig, client: &Surreal<Any>) -> St
         config,
         &client.clone().into(),
         lyxal_groupware::net::bind::bind_listeners(config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         certificates,
     )
     .await
     .expect("démarrage")
 }
 
-async fn run(client: &Surreal<Any>, query: &str) {
+pub(crate) async fn run(client: &Surreal<Any>, query: &str) {
     client
         .query(query)
         .await
@@ -212,7 +212,7 @@ async fn run(client: &Surreal<Any>, query: &str) {
         .unwrap_or_else(|error| panic!("{query} : {error}"));
 }
 
-async fn value<T: lyxal_surreal::SurrealValue>(client: &Surreal<Any>, query: &str) -> T {
+pub(crate) async fn value<T: lyxal_surreal::SurrealValue>(client: &Surreal<Any>, query: &str) -> T {
     let mut response = client.query(query).await.expect("requête");
     let value: Option<T> = response.take(0).expect("résultat");
     value.expect("valeur")
@@ -230,6 +230,10 @@ pub(crate) struct Passwords {
     /// « Filtres » : `mail.mailbox.access`, protocole `managesieve` seul (refusé par IMAP et
     /// POP3).
     pub(crate) sieve: String,
+    /// « Agendas » : `calendar.access`, `contacts.access` et `mail.mailbox.access`, protocole `dav`.
+    pub(crate) dav: String,
+    /// « Agendas sans droit » : `mail.send`, protocole `dav`.
+    pub(crate) dav_send: String,
 }
 
 /// Organisation, domaine de courrier, identités jean et paul (membres : `mail.send` par le rôle
@@ -340,6 +344,13 @@ pub(crate) async fn people(
             &[AppProtocol::ManageSieve],
         )
         .await,
+        dav: issue(
+            "Agendas",
+            &["calendar.access", "contacts.access", "mail.mailbox.access"],
+            &[AppProtocol::Dav],
+        )
+        .await,
+        dav_send: issue("Agendas sans droit", &["mail.send"], &[AppProtocol::Dav]).await,
     }
 }
 
@@ -352,7 +363,11 @@ async fn stored(client: &Surreal<Any>, config: &GroupwareConfig, object: &str) -
     let backends =
         Arc::new(lyxal_host::services::storage_backends(&config.storage).expect("supports"));
     let storage = StorageService::new(store.clone(), backends).with_file_keys(
-        FileKeys::new(SecretsStore::new(client.clone()), Some(master)),
+        FileKeys::new(
+            SecretsStore::new(client.clone()),
+            Some(master),
+            lyxal_mail::MODULE_ID,
+        ),
         store,
     );
     let mut opened = storage
@@ -634,7 +649,7 @@ async fn a_submission_listener_requires_the_application_key() {
         &config,
         &client.clone().into(),
         lyxal_groupware::net::bind::bind_listeners(&config).expect("liaison"),
-        Vec::new(),
+        Default::default(),
         certificates_loaded,
     )
     .await

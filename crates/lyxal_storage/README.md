@@ -166,8 +166,9 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY)
 * **Rotation** : quand `lyxal_secrets` remplace la clé « fichiers » d'une organisation (période
   `files_key_rotation_days`, 365 jours par défaut), l'ancienne ne sert plus qu'à relire ; le
   nettoyage rescelle les clés de fichiers qu'elle scelle (`fn::storage_object_rekey_list`,
-  `fn::storage_object_rekey`), **sans réécrire aucun fichier**, puis la fait détruire quand
-  aucune fiche ni aucune écriture en attente ouverte avant son retrait ne peut plus s'en servir.
+  `fn::storage_object_rekey`), **sans réécrire aucun fichier**, puis la libère quand
+  aucune fiche ni aucune écriture en attente ouverte avant son retrait ne peut plus s'en servir ;
+  `lyxal_secrets` la détruit quand tous ses modules utilisateurs l'ont libérée.
 * La purge d'une fiche efface sa clé scellée : des octets restés dans une sauvegarde du support
   ne s'ouvrent plus sans une sauvegarde de la base du même moment.
 * Déduplication impossible (une clé par fichier).
@@ -267,7 +268,7 @@ bucket `lyxal-mail` du courrier).
 | `content::detect` | type réel d'un fichier, reconnu à ses premiers octets (`infer`) |
 | `ContentScanner`, `ClamAvScanner`, `ScannerConfig` | antivirus branché sur l'écriture : service `clamd` de ClamAV, en TCP ou par socket Unix (`clamav-client`) |
 | `StorageService` (`upload`) | envoi reprenable : `upload_create`, `upload_status`, `upload_append` (octets à une position), `upload_complete` (assemblage), `upload_terminate` |
-| `StorageCleanup` | nettoyage, une opération (`run`) interrompue entre deux éléments à l'arrêt, qui rend son bilan `CleanupReport` : écritures abandonnées, envois reprenables complets restés sans assemblage, fichiers supprimés hors délai, octets des buckets supprimés et des parties d'envois terminés ; avec `with_file_keys`, clés de fichiers rescellées après la rotation de la clé « fichiers » d'une organisation (`rekeyed`) et anciennes clés détruites (`retired_keys_destroyed`). Aucun `LyxalWorker` : l'hôte la fait exécuter toutes les 10 min par `lyxal_scheduler` (tâche `storage.cleanup` qu'il déclare lui-même, `lyxal_storage` ne dépendant pas du planificateur) |
+| `StorageCleanup` | nettoyage, une opération (`run`) interrompue entre deux éléments à l'arrêt, qui rend son bilan `CleanupReport` : écritures abandonnées, envois reprenables complets restés sans assemblage, fichiers supprimés hors délai, octets des buckets supprimés et des parties d'envois terminés ; avec `with_file_keys`, clés de fichiers rescellées après la rotation de la clé « fichiers » d'une organisation (`rekeyed`) et anciennes clés libérées (`retired_keys_released`, dont détruites : `retired_keys_destroyed`). Aucun `LyxalWorker` : l'hôte la fait exécuter toutes les 10 min par `lyxal_scheduler` (tâche `storage.cleanup` qu'il déclare lui-même, `lyxal_storage` ne dépendant pas du planificateur) |
 | `StorageModule`, `StorageHealthCheck` | module `LyxalModule` ; la sonde écrit, relit et retire un fichier témoin sur chaque support |
 | `StorageError` | erreur SurrealQL, du support ou du service de clés ; `code()`, `is_retryable()` |
 

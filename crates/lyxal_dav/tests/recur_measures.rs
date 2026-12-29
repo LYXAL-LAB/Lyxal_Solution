@@ -134,4 +134,21 @@ fn hostile_rules() {
         );
         assert!(time < Duration::from_secs(1));
     }
+
+    // Des millions de dates calculées, dont aucune n'est à rendre.
+    let day = common::window("2060-01-01T00:00:00Z", "2060-01-02T00:00:00Z");
+    let missed =
+        "DTSTART;TZID=Europe/Paris:19000101T000000\nDURATION:P1DT1S\nRRULE:FREQ=SECONDLY\n\
+                  END:VEVENT\nBEGIN:VEVENT\nUID:1\n\
+                  RECURRENCE-ID;RANGE=THISANDFUTURE:21900102T000000Z\n\
+                  DTSTART;TZID=Australia/Sydney:21900102T000000\nDURATION:P90000W";
+    let excluded = "DTSTART;TZID=Europe/Paris:19900101T000000\nDURATION:P9000W\n\
+                    EXRULE:FREQ=SECONDLY\nRRULE:FREQ=DAILY";
+    for (name, lines) in [("hors de la fenêtre", missed), ("exclues", excluded)] {
+        let mut budget = Budget::default();
+        let start = Instant::now();
+        let found = count(&event(lines), &day, &mut budget);
+        println!("dates {name} : {:?}, {found:?}", start.elapsed());
+        assert!(budget.is_exhausted());
+    }
 }
