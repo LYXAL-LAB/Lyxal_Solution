@@ -110,6 +110,7 @@ mémoire, médianes) :
 | Demande | Durée |
 | :--- | -: |
 | enregistrer une fiche ; la lire | 71 ms ; 20 ms |
+| lire une fiche d'un carnet partagé avec toute l'organisation (200 fiches) | 46 ms |
 | complétion, 2 lettres ; 2 mots | 20 ms ; 13 ms |
 | première synchronisation ; recherche CardDAV ; export | 0,6 s ; 1,8 s ; 1,9 s |
 
