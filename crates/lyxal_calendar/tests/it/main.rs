@@ -4,6 +4,7 @@
 
 mod clients;
 mod dav;
+mod invitations;
 mod maintenance;
 mod measures;
 mod sharing;
