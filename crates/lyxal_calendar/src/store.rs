@@ -151,6 +151,16 @@ impl CalendarStore {
         self.call_fn("calendar_schedule_people", params).await
     }
 
+    /// `fn::calendar_busy_people`.
+    pub(crate) async fn busy_people(&self, params: BusyPeopleParams) -> Call<BusyPeople> {
+        self.call_fn("calendar_busy_people", params).await
+    }
+
+    /// `fn::calendar_busy_texts`.
+    pub(crate) async fn busy_texts(&self, params: BusyTextsParams) -> Call<BusyTexts> {
+        self.call_fn("calendar_busy_texts", params).await
+    }
+
     /// `fn::calendar_message_claim`.
     pub(crate) async fn message_claim(
         &self,

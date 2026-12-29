@@ -2,8 +2,8 @@
 
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
-`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues servies (18b1) ; suite :
-`Schedule-Tag`, disponibilités par la boîte de départ, invitations par courrier (18)
+`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1) et disponibilités (18b2) servies ; suite :
+`Schedule-Tag`, heures de travail, invitations par courrier (18)
 ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -39,7 +39,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_tombstone` | objets supprimés, pour la synchronisation |
 | `calendar_message` | invitation, réponse ou annulation : destinataire, sorte, texte chiffré, état de la remise |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
-| `calendar_settings` | limites de l'installation et des organisations |
+| `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
 
 * **Numéros.** Chaque écriture d'un objet avance d'un le numéro (`seq`) de son agenda, que l'objet
   reçoit : il ordonne la synchronisation et fait l'ETag avec l'époque. Une époque nouvelle
@@ -108,7 +108,14 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   droit jugé dans la transaction.
 - Déplacer un objet ou supprimer un agenda entier ne prévient personne.
 - Bornes : 200 messages par changement, 1 000 par personne et par jour UTC (`507`), effacés compris.
-- Boîte de départ : annoncée, vide ; la question des disponibilités (`POST`) vient au 18b2.
+- Boîte de départ : vide ; elle répond aux questions de disponibilités (`POST`, RFC 6638 §5), 200
+  personnes et 366 jours au plus. Chaque collègue répond pour tous ses agendas d'événements, sauf ceux
+  qu'il a mis hors de ses disponibilités ; ses propres réponses comptent (refusé : libre ; sans réponse
+  ou peut-être : `BUSY-TENTATIVE`). Des périodes seulement, jamais un titre. Un agenda qui n'a pas pu
+  être lu en entier rend `5.1`, jamais « libre » ; un inconnu et une personne qui ne se laisse pas
+  interroger rendent la même réponse (`3.7`).
+- `freebusy_open` de `calendar_settings` (oui sans réglage, par installation ou par organisation) : les
+  collègues voient quand chacun est occupé. Fermé, il faut un partage, au niveau `freebusy` au moins.
 
 ## Fonctions publiques
 
@@ -125,6 +132,7 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 | `fn::calendar_message_claim`, `_fail`, `fn::calendar_schedule_open`, `_apply` | remise des messages (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
+| `fn::calendar_busy_people`, `fn::calendar_busy_texts` | temps occupé d'un collègue (session système) |
 | `fn::calendar_settings_get`, `_set` | limites |
 | `fn::calendar_purge`, `fn::calendar_sync_reset` | maintenance |
 | `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
@@ -188,7 +196,7 @@ fermeture par ligne coûte cinq fois plus.
   période (`tests/it/tasks.rs`).
 * **Occupé ou libre** (`free-busy-query`) : les périodes occupées d'un agenda que la personne lit, sans titre
   ni nom, `TENTATIVE` à part ; un événement privé compte. Lire celles d'un collègue dont on ne lit pas
-  l'agenda (niveau `freebusy`) passe par la boîte de départ, au 18b2.
+  l'agenda passe par la boîte de départ.
 * **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
   boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
@@ -218,7 +226,8 @@ l'hôte complet. Relevé du 28 décembre 2026, avec 1 500 objets : 113 fonctions
 
 | Fonction | Raison |
 | :--- | :--- |
-| disponibilités d'un collègue au niveau `freebusy`, heures de travail | 18b2 |
+| disponibilités d'un collègue | réalisées au 18b2, relevé à refaire au 18e |
+| heures de travail | 18b3 |
 | recherche de personnes | personne n'est trouvé avant l'annuaire du lot 17 |
 | couleur donnée par son nom (`blue`) | refusée : seuls `#RRGGBB` et `#RRGGBBAA` sont gardés |
 | agenda créé en y accédant | jamais : `MKCALENDAR` |

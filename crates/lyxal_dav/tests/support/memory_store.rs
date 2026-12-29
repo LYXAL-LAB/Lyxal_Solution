@@ -7,13 +7,14 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use lyxal_dav::{
     webdav::{
-        CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
-        DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage,
-        NewCollection, Object, PrincipalSearch, Privilege, PropertyChange, PropertyQuery,
-        PropertyRefusal, PropertyValue, Relocation, RelocationMode, ResourcePath, Rights, Stored,
-        SyncChange, SyncPage, WriteRefusal,
+        BusyCalendar, BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead,
+        DavCondition, DavFailure, DavKind, DavProperty, DavResource, DavStatus, DavStore, ETag,
+        ExpectedState, MemberPage, NewCollection, Object, PrincipalSearch, Privilege,
+        PropertyChange, PropertyQuery, PropertyRefusal, PropertyValue, Relocation, RelocationMode,
+        ResourcePath, Rights, Stored, SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlStart, XmlValue},
+    Address,
 };
 use std::{
     collections::BTreeMap,
@@ -42,9 +43,15 @@ pub struct Node {
 pub enum NodeKind {
     Principal,
     Folder,
-    Calendar { id: u64 },
+    /// Boîte de départ des invitations.
+    Outbox,
+    Calendar {
+        id: u64,
+    },
     AddressBook,
-    Object { content: Vec<u8> },
+    Object {
+        content: Vec<u8>,
+    },
 }
 
 #[derive(Default)]
@@ -65,6 +72,8 @@ pub struct MemoryStore {
     page: usize,
     /// Écrits par un autre juste avant la prochaine lecture de textes.
     late: Mutex<Vec<(String, String)>>,
+    /// Personnes dont on peut demander le temps : leurs adresses, et leurs agendas.
+    people: Mutex<Vec<(Vec<Address>, Vec<String>)>>,
 }
 
 pub fn dav(local: &'static str) -> XmlName {
@@ -110,7 +119,7 @@ impl Node {
     fn is_collection(&self) -> bool {
         matches!(
             self.kind,
-            NodeKind::Folder | NodeKind::Calendar { .. } | NodeKind::AddressBook
+            NodeKind::Folder | NodeKind::Outbox | NodeKind::Calendar { .. } | NodeKind::AddressBook
         )
     }
 
@@ -185,6 +194,10 @@ impl State {
                 ]
                 .map(dav)
                 .to_vec(),
+                ..Collection::default()
+            }),
+            NodeKind::Outbox => DavKind::Collection(Collection {
+                types: vec![XmlName::new(XmlNamespace::CalDav, "schedule-outbox")],
                 ..Collection::default()
             }),
             NodeKind::Calendar { id } => DavKind::Collection(Collection {
@@ -344,6 +357,14 @@ impl MemoryStore {
         late.push((address.to_string(), content.to_string()));
     }
 
+    /// Personne qui se laisse interroger ; la première est celle qui demande.
+    pub fn add_person(&self, addresses: &[&str], calendars: &[&str]) {
+        let addresses = addresses.iter().map(|one| Address::new(one).unwrap());
+        let calendars = calendars.iter().map(|one| one.to_string());
+        let mut people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
+        people.push((addresses.collect(), calendars.collect()));
+    }
+
     pub fn remove(&self, address: &str) {
         self.lock().remove(&key(&path(address)));
     }
@@ -424,6 +445,54 @@ impl DavStore for MemoryStore {
             found.push(one);
         }
         Ok(found)
+    }
+
+    async fn busy_people(
+        &self,
+        organizer: &Address,
+        guests: &[Address],
+    ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
+        let people = self.people.lock().unwrap_or_else(PoisonError::into_inner);
+        if !people.first().is_some_and(|one| one.0.contains(organizer)) {
+            return Ok(None);
+        }
+        let person = |guest| {
+            let (addresses, calendars) = people.iter().find(|one| one.0.contains(guest))?;
+            let calendar = |key: &String| BusyCalendar {
+                key: key.clone(),
+                zone: None,
+            };
+            Some(BusyPerson {
+                addresses: addresses.clone(),
+                calendars: calendars.iter().map(calendar).collect(),
+            })
+        };
+        Ok(Some(guests.iter().map(person).collect()))
+    }
+
+    /// Tous les textes : le magasin peut ignorer la période.
+    async fn busy_texts(
+        &self,
+        calendar: &str,
+        _: (Timestamp, Timestamp),
+        after: Option<&str>,
+        max_bytes: usize,
+    ) -> Result<BusyPage, DavFailure> {
+        let state = self.lock();
+        let parent = key(&path(calendar));
+        let mut texts = Vec::new();
+        for key in state.under(&parent) {
+            let name = key.last().cloned().unwrap_or_default();
+            if key.len() == parent.len() + 1 && after.is_none_or(|after| *name > *after) {
+                if let NodeKind::Object { content } = &state.nodes[&key].kind {
+                    texts.push((name, String::from_utf8_lossy(content).into_owned()));
+                }
+            }
+        }
+        let more = self.cut(&mut texts, max_bytes, |one| one.1.len());
+        let next = texts.last().filter(|_| more).map(|one| one.0.clone());
+        let texts = texts.into_iter().map(|one| one.1).collect();
+        Ok(BusyPage { texts, next })
     }
 
     async fn contents(

@@ -10,8 +10,10 @@ mod busy;
 mod data;
 mod filter;
 mod query;
+mod question;
 
-pub(super) use busy::{BusyError, BusyTimes};
+pub(super) use busy::{BusyAnswer, BusyError, BusyTimes};
 pub(super) use data::Rendered;
 pub(super) use query::closed_period;
 pub use query::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};
+pub(super) use question::BusyQuestion;

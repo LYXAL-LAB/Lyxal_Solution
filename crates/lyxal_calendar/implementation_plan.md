@@ -2,13 +2,14 @@
 
 **Validé par le CTO le 2026-12-29 (délégation).** Règles d'ensemble :
 [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille les
-sous-lots 18a et 18b1 ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
+sous-lots 18a, 18b1 et 18b2 ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
 
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
 | 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | fusionné |
-| 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | réalisé |
-| 18b2 | `Schedule-Tag`, disponibilités par `POST`, heures de travail, agenda par défaut choisi | à détailler |
+| 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | fusionné |
+| 18b2 | Disponibilités des collègues par `POST` | réalisé |
+| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | à détailler |
 | 18c | Invitations envoyées par courrier | à détailler |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
@@ -173,3 +174,60 @@ Core : `fn::validation_*` et `fn::sanitize_lowercase`, rien à ajouter. Textes s
 SurrealQL : `tests/invitations.test.surql` (transaction, bornes, forgerie refusée, bail, organisation
 voisine, boîte d'autrui). Rust : invitation, réponse, changement, annulation entre deux personnes ;
 agenda délégué ; message rejoué ; personne sans agenda ; mesure à 200 invités.
+
+## 18b2 — Disponibilités des collègues
+
+**Validé par le CTO le 2026-12-29 (délégation)**, visibilité par défaut comprise.
+
+### Déroulement
+
+1. Le logiciel envoie à la boîte de départ un `VFREEBUSY` `METHOD:REQUEST` : un organisateur, 1 à 200
+   personnes, une période de 366 jours au plus (RFC 6638 §5).
+2. `lyxal_dav` contrôle la question et demande au magasin qui se laisse interroger, et par quels
+   agendas ; il lit leurs textes par pages, hors de la boucle asynchrone, et n'en rend que des périodes.
+3. Réponse `schedule-response` : pour chaque personne `2.0` et ses périodes, `3.7` si elle est inconnue
+   ou ne se laisse pas interroger (même réponse), `5.1` si tout n'a pas pu être lu.
+
+### Règles
+
+* L'organisateur est la personne connectée (`valid-organizer` sinon).
+* Comptent : les agendas d'événements de la personne, sauf ceux qu'elle a rendus transparents. Pas ceux
+  qu'on lui partage.
+* Sa réponse à une invitation : refusée ou déléguée, libre ; peut-être ou sans réponse,
+  `BUSY-TENTATIVE`. Celui qui invite est occupé.
+* **Visibilité (décision)** : dans une organisation, chacun voit quand ses collègues sont occupés, comme
+  chez Google et Microsoft. Le réglage `freebusy_open` (installation, organisation) le referme : il faut
+  alors un partage, au niveau `freebusy` au moins. Une autre organisation ne voit rien.
+* Bornes par question : 32 Mio de textes, 4 Mio de réponse, un budget de calcul. Au-delà, `5.1` pour
+  ceux qui restent.
+
+### Contrat
+
+| Élément | Rôle |
+| :--- | :--- |
+| `DavMethod::Post`, `DavCall::Post` | Méthode, offerte sur la boîte de départ seule |
+| `DavStore::busy_people`, `DavStore::busy_texts` | Qui répond et par quels agendas ; page de textes (`BusyPerson`, `BusyCalendar`, `BusyPage`) |
+| `DavCondition::ValidSchedulingMessage`, `ValidOrganizer` | Refus de la RFC 6638 §5.2 |
+| `fn::calendar_busy_people` | Collègues interrogeables parmi des adresses, leurs adresses et leurs agendas ; session système |
+| `fn::calendar_busy_calendars` (interne) | Agendas d'un collègue qui répondent à une personne |
+| `fn::calendar_busy_texts` | Page de textes chiffrés d'un agenda sur une période ; session système |
+| `calendar_settings.freebusy_open` | Réglage de visibilité, lu par `fn::calendar_settings_effective`, écrit par `fn::calendar_settings_set` |
+
+Aucun code d'erreur nouveau. Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune
+primitive ; textes ouverts par `SealedTexts`.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Index | `calendar_object_ends` : les années passées ne sont pas relues |
+| Relations | `calendar_access` lue quand l'organisation ferme les disponibilités |
+| Permissions, accès | textes entiers rendus à la seule session système, contrôlé dans la fonction |
+| Vues, champs calculés | non : les périodes viennent de textes chiffrés que la base ne lit pas |
+| `LIVE`, `CHANGEFEED`, événements, plein texte, séquences, transactions, champs souples | sans objet : une lecture seule, sur demande |
+
+### Preuves
+
+`lyxal_dav/tests/busy_people.rs` (réponse par personne, réponses aux invitations, texte illisible et
+budget épuisé, refus), cible de fuzzing `webdav_engine` étendue, `tests/disponibilites.test.surql`,
+`a_colleague_says_when_they_are_busy`. Mesure : 20 collègues de 100 événements, une semaine : 0,57 s.

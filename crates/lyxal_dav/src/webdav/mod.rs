@@ -36,10 +36,11 @@ pub use addressbook::{AddressbookQuery, CardData, CardFilter};
 pub use calendar::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};
 pub use condition::{IfHeader, IfState};
 pub use engine::{
-    Collection, Content, ContentRead, DavBody, DavCall, DavContext, DavEngine, DavFailure, DavKind,
-    DavListing, DavMemory, DavMethod, DavProperty, DavReply, DavResource, DavStore, ExpectedState,
-    MemberPage, NewCollection, Object, Privilege, PropertyRefusal, PropertyValue, Relocation,
-    RelocationMode, ResourceState, Rights, Stored, SyncChange, SyncPage, WriteRefusal, METHODS,
+    BusyCalendar, BusyPage, BusyPerson, Collection, Content, ContentRead, DavBody, DavCall,
+    DavContext, DavEngine, DavFailure, DavKind, DavListing, DavMemory, DavMethod, DavProperty,
+    DavReply, DavResource, DavStore, ExpectedState, MemberPage, NewCollection, Object, Privilege,
+    PropertyRefusal, PropertyValue, Relocation, RelocationMode, ResourceState, Rights, Stored,
+    SyncChange, SyncPage, WriteRefusal, METHODS,
 };
 pub use error::{DavHeader, DavLimit, DavRequestError};
 pub use etag::{ETag, ETagCondition, ETagOutcome};

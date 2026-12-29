@@ -12,6 +12,7 @@ mod busy;
 mod call;
 mod conditions;
 mod listing;
+mod outbox;
 mod properties;
 mod report;
 mod store;
@@ -122,6 +123,9 @@ impl DavReply {
                 DavKind::Collection(_) if resource.is_calendar() || resource.is_addressbook() => {
                     "OPTIONS, GET, HEAD, DELETE, PROPFIND, PROPPATCH, REPORT, COPY, MOVE"
                 }
+                DavKind::Collection(_) if resource.is_outbox() => {
+                    "OPTIONS, HEAD, POST, PROPFIND, REPORT"
+                }
                 DavKind::Collection(_) => {
                     "OPTIONS, HEAD, DELETE, PROPFIND, PROPPATCH, REPORT, COPY, MOVE"
                 }
@@ -160,6 +164,10 @@ impl DavEngine {
         hold(memory, DavResource::MAX_WEIGHT)?;
         match call {
             DavCall::Put(content) => self.put(path, headers, &content).await,
+            DavCall::Post(content) => {
+                let kind = headers.content_type.as_deref();
+                self.ask_busy(path, kind, content, memory).await
+            }
             DavCall::Mkcol(properties) => self.create(path, headers, properties).await,
             DavCall::Mkcalendar(properties) => {
                 self.create_calendar(path, headers, properties).await

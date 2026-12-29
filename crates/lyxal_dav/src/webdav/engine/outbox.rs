@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! `POST` sur la boîte de départ : temps occupé de plusieurs personnes (RFC 6638 §5).
+//!
+//! Le magasin dit quels agendas la personne connectée peut interroger. Une réponse incomplète n'est
+//! jamais donnée pour entière : ceux qu'il reste à lire quand une borne est atteinte sont « service
+//! indisponible », pas libres.
+
+use super::{
+    hold,
+    listing::{PAGE_MEMORY, READING},
+    store::{BusyPage, BusyPerson, DavFailure, DavResource},
+    DavBody, DavEngine, DavMemory, DavReply,
+};
+use crate::{
+    tz::Zone,
+    webdav::{
+        calendar::{BusyAnswer, BusyError, BusyQuestion, BusyTimes},
+        response::text_element,
+        DavCondition, ResourcePath,
+    },
+    xml::{XmlName, XmlNamespace, XmlWriter},
+    Budget,
+};
+use jiff::Timestamp;
+use std::sync::mpsc;
+
+/// Octets d'événements lus au plus pour une question.
+const MAX_READ: usize = 32 << 20;
+/// Octets de la réponse, avant ceux de la personne suivante.
+const MAX_ANSWER: usize = 4 << 20;
+/// Octets d'une page de textes.
+const TEXTS: usize = DavResource::MAX_WEIGHT;
+
+const SUCCESS: &str = "2.0;Success";
+const UNKNOWN: &str = "3.7;Invalid calendar user";
+const UNAVAILABLE: &str = "5.1;Service unavailable";
+
+fn caldav(name: &'static str) -> XmlName {
+    XmlName::new(XmlNamespace::CalDav, name)
+}
+
+/// Ce qu'il reste à dépenser pour la question entière.
+struct Left {
+    budget: Budget,
+    bytes: usize,
+}
+
+impl DavEngine {
+    pub(super) async fn ask_busy(
+        &self,
+        path: &ResourcePath,
+        content_type: Option<&str>,
+        content: Vec<u8>,
+        memory: &mut dyn DavMemory,
+    ) -> Result<DavReply, DavFailure> {
+        let Some(target) = self.read(path, &super::named()).await? else {
+            return Ok(DavReply::status(404));
+        };
+        if !target.is_outbox() {
+            return Ok(DavReply::not_allowed(&target));
+        }
+        let kind = content_type.map(|kind| kind.split(';').next().unwrap_or_default().trim());
+        if kind.is_some_and(|kind| !kind.eq_ignore_ascii_case("text/calendar")) {
+            return DavReply::forbidden(&DavCondition::SupportedCalendarData);
+        }
+        hold(memory, PAGE_MEMORY + READING * content.len())?;
+        let question = self.away(move || BusyQuestion::read(&content)).await?;
+        let question = match question {
+            Ok(question) => question,
+            Err(condition @ DavCondition::ValidSchedulingMessage) => {
+                return DavReply::refused(400, &condition)
+            }
+            Err(condition) => return DavReply::forbidden(&condition),
+        };
+        let guests = question.guests.iter();
+        let asked: Vec<_> = guests.filter_map(|(address, _)| address.clone()).collect();
+        let found = self
+            .store
+            .busy_people(&question.organizer.0, &asked)
+            .await?;
+        let Some(found) = found else {
+            return DavReply::forbidden(&DavCondition::ValidOrganizer);
+        };
+        if found.len() != asked.len() {
+            return Err(DavFailure::Store);
+        }
+        let mut found = found.into_iter();
+        let mut left = Some(Left {
+            budget: Budget::default(),
+            bytes: MAX_READ,
+        });
+        let mut xml =
+            XmlWriter::document(String::new(), &[XmlNamespace::Dav, XmlNamespace::CalDav])?;
+        xml.start(&caldav("schedule-response"), &[])?;
+        for (address, href) in &question.guests {
+            let person = match address {
+                Some(_) => found.next().ok_or(DavFailure::Store)?,
+                None => None,
+            };
+            let written = xml.output().len();
+            let (status, text) = match person {
+                None => (UNKNOWN, None),
+                Some(_) if written > MAX_ANSWER => (UNAVAILABLE, None),
+                Some(person) => {
+                    hold(memory, PAGE_MEMORY + (2 + READING) * TEXTS + 2 * written)?;
+                    match self.times(person, question.period, &mut left).await? {
+                        None => (UNAVAILABLE, None),
+                        Some(times) => {
+                            let answer = BusyAnswer {
+                                uid: &question.uid,
+                                organizer: &question.organizer.1,
+                                guest: href,
+                            };
+                            let text = times.finish(Timestamp::now(), Some(answer));
+                            (SUCCESS, Some(text.map_err(|_| DavFailure::Store)?))
+                        }
+                    }
+                }
+            };
+            xml.start(&caldav("response"), &[])?;
+            xml.start(&caldav("recipient"), &[])?;
+            text_element(&mut xml, "href", href)?;
+            xml.end()?;
+            let mut element = |name, text: &str| {
+                xml.start(&caldav(name), &[])?;
+                xml.text(text)?;
+                xml.end()
+            };
+            element("request-status", status)?;
+            if let Some(text) = text {
+                element("calendar-data", &text)?;
+            }
+            xml.end()?;
+        }
+        xml.end()?;
+        let reply = DavReply {
+            body: DavBody::Document(xml.finish()?),
+            ..DavReply::status(200)
+        };
+        Ok(reply.with("cache-control", "no-store"))
+    }
+
+    /// Temps occupé d'une personne ; `None` si tout n'a pas pu être lu.
+    async fn times(
+        &self,
+        person: BusyPerson,
+        period: (Timestamp, Timestamp),
+        left: &mut Option<Left>,
+    ) -> Result<Option<BusyTimes>, DavFailure> {
+        // Pris : une question à bout de ressources le reste
+        let Some(Left { budget, mut bytes }) = left.take() else {
+            return Ok(None);
+        };
+        let mut busy = BusyTimes::new(period, Zone::Utc)
+            .with_budget(budget)
+            .of(person.addresses);
+        let mut whole = true;
+        for calendar in person.calendars {
+            busy.place(calendar.zone.unwrap_or(Zone::Utc));
+            let mut after: Option<String> = None;
+            while whole {
+                let last = after.as_deref();
+                let page = self.store.busy_texts(&calendar.key, period, last, TEXTS);
+                let BusyPage { texts, next } = page.await?;
+                let read: usize = texts.iter().map(String::len).sum();
+                if read > bytes {
+                    return Ok(None);
+                }
+                bytes -= read;
+                let done = self.away(move || {
+                    let read = texts.iter().try_for_each(|text| busy.add(text));
+                    (busy, read)
+                });
+                let (back, read) = done.await?;
+                busy = back;
+                match read {
+                    Ok(()) => {}
+                    Err(BusyError::TooMuch) => return Ok(None),
+                    Err(BusyError::Unreadable) => whole = false,
+                }
+                if next.is_none() {
+                    break;
+                }
+                if next <= after {
+                    return Err(DavFailure::Store);
+                }
+                after = next;
+            }
+        }
+        *left = Some(Left {
+            budget: busy.budget().clone(),
+            bytes,
+        });
+        Ok(whole.then_some(busy))
+    }
+
+    /// Exécute `work` hors de la boucle asynchrone.
+    async fn away<T: Send + 'static>(
+        &self,
+        work: impl FnOnce() -> T + Send + 'static,
+    ) -> Result<T, DavFailure> {
+        let (sender, receiver) = mpsc::sync_channel(1);
+        let work = move || {
+            // Personne n'attend plus : la requête est abandonnée
+            let _ = sender.send(work());
+        };
+        self.store.compute(Box::new(work)).await?;
+        receiver.try_recv().map_err(|_| DavFailure::Store)
+    }
+}

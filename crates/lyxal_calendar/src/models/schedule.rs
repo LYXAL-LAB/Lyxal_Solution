@@ -201,3 +201,57 @@ pub struct InboxDeleted {
     /// Toujours vrai : un message absent est un refus.
     pub deleted: bool,
 }
+
+/// Paramètres de `fn::calendar_busy_people`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyPeopleParams {
+    pub(crate) person: PersonRef,
+    pub(crate) addresses: Vec<String>,
+}
+
+/// Collègues qui se laissent interroger.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyPeople {
+    pub(crate) addresses: Vec<Colleague>,
+    pub(crate) people: Vec<BusyColleague>,
+}
+
+/// L'un d'eux et ses agendas qui comptent.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyColleague {
+    pub(crate) identity: CalendarRecordId,
+    pub(crate) addresses: Vec<String>,
+    pub(crate) calendars: Vec<BusyAgenda>,
+}
+
+/// Agenda d'un collègue.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyAgenda {
+    pub(crate) calendar: CalendarRecordId,
+    pub(crate) timezone: Option<String>,
+}
+
+/// Paramètres de `fn::calendar_busy_texts`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyTextsParams {
+    pub(crate) calendar: String,
+    pub(crate) from: CalendarDatetime,
+    pub(crate) until: CalendarDatetime,
+    pub(crate) after: Option<String>,
+    pub(crate) max_bytes: i64,
+}
+
+/// Page de textes chiffrés.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyTexts {
+    pub(crate) items: Vec<BusyText>,
+    pub(crate) next: Option<String>,
+}
+
+/// Texte chiffré d'un événement.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct BusyText {
+    pub(crate) object: CalendarRecordId,
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+}

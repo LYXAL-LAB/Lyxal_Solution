@@ -23,7 +23,7 @@ use support::{
     memory_store::{MemoryStore, Node, NodeKind},
 };
 
-const METHODS: [&str; 14] = [
+const METHODS: [&str; 15] = [
     "PROPFIND",
     "PROPPATCH",
     "REPORT",
@@ -38,8 +38,9 @@ const METHODS: [&str; 14] = [
     "LOCK",
     "OPTIONS",
     "MKCALENDAR",
+    "POST",
 ];
-const PATHS: [&str; 9] = [
+const PATHS: [&str; 10] = [
     "/",
     "/dav/",
     ME,
@@ -49,6 +50,7 @@ const PATHS: [&str; 9] = [
     "/dav/alpha/cal2/",
     "/dav/alpha/cache/",
     "/dav/alpha/cache/tresor.ics",
+    "/dav/alpha/outbox/",
 ];
 
 const EVENT: &str = "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:u\r\nDTSTART:20270105T090000Z\r\n\
@@ -64,6 +66,8 @@ fuzz_target!(|data: &[u8]| {
     hidden.hidden = true;
     store.add("/dav/alpha/cache/", hidden);
     store.add_object("/dav/alpha/cache/tresor.ics", "SECRET\n");
+    store.add("/dav/alpha/outbox/", Node::new(NodeKind::Outbox));
+    store.add_person(&["a@b.c"], &["/dav/alpha/cal/", "/dav/alpha/cal2/"]);
     let store = Arc::new(store);
     // Une requête peut avoir écrit le mot elle-même
     let written = data.windows(6).any(|word| word == b"SECRET");
@@ -86,12 +90,16 @@ fuzz_target!(|data: &[u8]| {
             ("Depth", pick(&["0", "1", "infinity"], *depth)),
             ("Overwrite", pick(&["T", "F"], *depth / 3)),
             ("Destination", pick(&PATHS, *destination)),
-            ("Content-Type", "text/xml"),
         ];
         if !condition.is_empty() {
             headers.push((named, &condition));
         }
         let method = pick(&METHODS, *method);
+        let kind = match method {
+            "POST" => "text/calendar",
+            _ => "text/xml",
+        };
+        headers.push(("Content-Type", kind));
         let budget = &mut Budget::unlimited();
         let path = pick(&PATHS, *path);
         if method == "PUT" {

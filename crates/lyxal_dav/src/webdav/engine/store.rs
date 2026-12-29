@@ -9,6 +9,7 @@ use crate::{
         PropertyQuery, ResourcePath,
     },
     xml::{XmlName, XmlNamespace, XmlNode, XmlValue},
+    Address,
 };
 use async_trait::async_trait;
 use jiff::Timestamp;
@@ -82,6 +83,31 @@ pub trait DavStore: Send + Sync {
         max_bytes: usize,
     ) -> Result<MemberPage, DavFailure> {
         let _ = (collection, scope, after, query, max_bytes);
+        Err(DavFailure::Store)
+    }
+
+    /// Ce que la personne connectée peut savoir du temps de `guests` : une place pour chacun, `None`
+    /// s'il est inconnu ou ne se laisse pas interroger. `None` en tout : `organizer` n'est pas une
+    /// adresse de la personne connectée. Un magasin sans boîte de départ n'y répond pas.
+    async fn busy_people(
+        &self,
+        organizer: &Address,
+        guests: &[Address],
+    ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
+        let _ = (organizer, guests);
+        Err(DavFailure::Store)
+    }
+
+    /// Textes d'un agenda de [`BusyPerson`] qui peuvent toucher `period`, après `after`, au plus
+    /// `max_bytes` en tout.
+    async fn busy_texts(
+        &self,
+        calendar: &str,
+        period: (Timestamp, Timestamp),
+        after: Option<&str>,
+        max_bytes: usize,
+    ) -> Result<BusyPage, DavFailure> {
+        let _ = (calendar, period, after, max_bytes);
         Err(DavFailure::Store)
     }
 
@@ -332,6 +358,11 @@ impl DavResource {
         }
     }
 
+    pub(super) fn is_outbox(&self) -> bool {
+        matches!(&self.kind, DavKind::Collection(one)
+            if one.types.iter().any(|name| name.is(&XmlNamespace::CalDav, "schedule-outbox")))
+    }
+
     pub(super) fn is_calendar(&self) -> bool {
         let calendar = |name: &XmlName| name.is(&XmlNamespace::CalDav, "calendar");
         matches!(&self.kind, DavKind::Collection(collection) if collection.types.iter().any(calendar))
@@ -512,4 +543,31 @@ pub struct PropertyRefusal {
     pub status: DavStatus,
     /// Précondition.
     pub condition: Option<DavCondition>,
+}
+
+/// Personne dont on demande le temps occupé.
+#[derive(Clone)]
+pub struct BusyPerson {
+    /// Ses adresses : sa réponse à une invitation se lit sur leur ligne.
+    pub addresses: Vec<Address>,
+    /// Ses agendas qui comptent.
+    pub calendars: Vec<BusyCalendar>,
+}
+
+/// Agenda de cette personne.
+#[derive(Clone)]
+pub struct BusyCalendar {
+    /// Nom pour le magasin, jamais montré.
+    pub key: String,
+    /// Fuseau des heures flottantes.
+    pub zone: Option<Zone>,
+}
+
+/// Textes d'un agenda, sans rien d'autre.
+#[derive(Default)]
+pub struct BusyPage {
+    /// Textes.
+    pub texts: Vec<String>,
+    /// Où reprendre, plus grand à chaque page ; `None` : fin.
+    pub next: Option<String>,
 }

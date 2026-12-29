@@ -9,6 +9,7 @@
 //! elle n'écrit pas, les événements privés sont masqués avant tout usage, recherche comprise.
 
 mod inbox;
+mod outbox;
 mod properties;
 
 use crate::{
@@ -19,17 +20,19 @@ use crate::{
     CalendarError, CalendarStore,
 };
 use async_trait::async_trait;
+use jiff::Timestamp;
 use lyxal_dav::{
     ical::Calendar as Parsed,
     tz::Zone,
     webdav::{
-        CalendarScope, Collection, Content, ContentRead, DavCondition, DavFailure, DavKind,
-        DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState, MemberPage,
-        NewCollection, Object, PrincipalSearch, Privilege, PropertyChange, PropertyQuery,
-        PropertyRefusal, Relocation, RelocationMode, ResourcePath, Rights, StoreToken, Stored,
-        SyncChange, SyncPage, WriteRefusal,
+        BusyPage, BusyPerson, CalendarScope, Collection, Content, ContentRead, DavCondition,
+        DavFailure, DavKind, DavProperty, DavResource, DavStatus, DavStore, ETag, ExpectedState,
+        MemberPage, NewCollection, Object, PrincipalSearch, Privilege, PropertyChange,
+        PropertyQuery, PropertyRefusal, Relocation, RelocationMode, ResourcePath, Rights,
+        StoreToken, Stored, SyncChange, SyncPage, WriteRefusal,
     },
     xml::{XmlName, XmlNamespace},
+    Address,
 };
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
@@ -870,6 +873,24 @@ impl DavStore for CalendarDav {
             ..ObjectListParams::default()
         };
         self.list(calendar, after, params, max_bytes).await
+    }
+
+    async fn busy_people(
+        &self,
+        organizer: &Address,
+        guests: &[Address],
+    ) -> Result<Option<Vec<Option<BusyPerson>>>, DavFailure> {
+        self.colleagues(organizer, guests).await
+    }
+
+    async fn busy_texts(
+        &self,
+        calendar: &str,
+        period: (Timestamp, Timestamp),
+        after: Option<&str>,
+        max_bytes: usize,
+    ) -> Result<BusyPage, DavFailure> {
+        self.occupied(calendar, period, after, max_bytes).await
     }
 
     async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure> {

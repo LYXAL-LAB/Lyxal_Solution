@@ -75,7 +75,7 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **17b** | partage (personne, rôle, organisation), vues, masquage des événements privés, délégation ; carnets compris | 16d, 19b | L |
 | **17c** | disponibilités : `free-busy-query` d'un agenda, transparence | 17b | S |
 | **18a** (réalisé) | moteur iTIP pur : différence de deux versions, messages, application d'un message | 16c | L |
-| **18b** (18b1 réalisé : boîtes, invitations internes) | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` (niveau `freebusy` compris), heures de travail (`VAVAILABILITY` : la RFC 7953 les range sur la boîte d'arrivée, qui naît ici) | 17c, 18a | L |
+| **18b** (18b1 réalisé : boîtes, invitations internes ; 18b2 réalisé : disponibilités) | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` (niveau `freebusy` compris), heures de travail (`VAVAILABILITY` : la RFC 7953 les range sur la boîte d'arrivée, qui naît ici) | 17c, 18a | L |
 | **18c** | invitations envoyées par courrier (iMIP) | 18b, lot 6 | M |
 | **18d** | invitations et réponses reçues par courrier | 18c, lot 5 | M |
 | **18e** | conformité RFC 6638, contre-propositions, logiciels réels simulés | 18d | M |
