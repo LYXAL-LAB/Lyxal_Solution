@@ -21,3 +21,11 @@ THEN {
     IF $refusal IS NOT NONE { THROW $refusal; };
     fn::contacts_card_apply($before, $after);
 };
+
+DEFINE EVENT OVERWRITE contacts_access_guard ON TABLE contacts_access
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    -- Seule la garde sait si le bénéficiaire existe : qui partage ne lit pas forcément l'annuaire
+    LET $refusal = IF record::exists($after.in) { fn::contacts_access_refusal($before, $after) } ELSE { "CONTACTS_GRANTEE_INVALID" };
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};

@@ -30,9 +30,9 @@ use std::{
 /// Texte écrit avant de le rendre.
 const CHUNK: usize = 64 * 1024;
 /// Ce qu'une page demande au plus, avec le morceau en cours.
-const PAGE_MEMORY: usize = PAGE_BYTES + DavResource::MAX_WEIGHT + 2 * CHUNK;
+pub(super) const PAGE_MEMORY: usize = PAGE_BYTES + DavResource::MAX_WEIGHT + 2 * CHUNK;
 /// Mémoire de la lecture d'un objet, en fois son texte (mesuré : 6 à 9).
-const READING: usize = 10;
+pub(super) const READING: usize = 10;
 /// Adresses demandées au magasin en une fois, et changements d'une page.
 pub(super) const PAGE_ITEMS: usize = 500;
 

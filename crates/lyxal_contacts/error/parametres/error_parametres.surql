@@ -7,7 +7,7 @@
 IF !record::exists(error_definition:CONTACTS_INVALID_PARAMETERS) THEN (
     CREATE error_definition:CONTACTS_INVALID_PARAMETERS CONTENT {
         code: "CONTACTS_INVALID_PARAMETERS",
-        module: "book",
+        module: "contacts",
         domain: "parametres",
         category: "validation",
         severity: "error",

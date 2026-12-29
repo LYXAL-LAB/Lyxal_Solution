@@ -115,10 +115,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_collection_update($params: object) {
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
     LET $pick = |$names: array<string>| object::from_entries($names.filter(|$name| $p[$name] IS NOT NONE OR $name IN $p.clear).map(|$name| [$name, IF $name IN $p.clear { NONE } ELSE { $p[$name] }]));
     LET $changes = $pick(["name", "description", "color", "sort_order", "transparent", "properties"]);
-    -- Nom retiré : l'adresse en tient lieu
-    LET $view = (UPDATE ONLY $found.view.id MERGE IF "name" IN $p.clear { object::extend($changes, { name: $found.view.key }) } ELSE { $changes });
     LET $own = $pick(["timezone"]);
     IF !object::is_empty($own) AND $found.level != "owner" { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, { field: "timezone" }); };
+    -- Nom retiré : l'adresse en tient lieu
+    LET $view = (UPDATE ONLY $found.view.id MERGE IF "name" IN $p.clear { object::extend($changes, { name: $found.view.key }) } ELSE { $changes });
     LET $collection = IF object::is_empty($own) { $found.collection } ELSE { (UPDATE ONLY $found.collection.id MERGE $own) };
     IF $view == NONE OR $collection == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     RETURN fn::result_ok(fn::calendar_project($view, $collection, $found.level));

@@ -68,6 +68,14 @@ enum Place<'p> {
     Nothing,
 }
 
+fn rights(level: AccessLevel) -> Rights {
+    if level.writes() {
+        Rights::Write
+    } else {
+        Rights::Read
+    }
+}
+
 type Written<T> = Result<Result<T, WriteRefusal>, DavFailure>;
 
 /// Panne : le journal a le code, le client une erreur sans détail.
@@ -199,6 +207,11 @@ impl ContactsDav {
         Ok(Ok(()))
     }
 
+    /// Adresse du propriétaire ; celle d'un autre n'est pas connue ici.
+    fn owner(&self, level: AccessLevel) -> Option<ResourcePath> {
+        (level == AccessLevel::Owner).then(|| self.person.principal.clone())
+    }
+
     fn describe(&self, book: &Book, query: &PropertyQuery) -> Result<DavResource, DavFailure> {
         Ok(DavResource {
             path: self.book_path(&book.book)?,
@@ -211,8 +224,8 @@ impl ContactsDav {
                 zone: None,
                 leaf: true,
             }),
-            rights: Rights::Write,
-            owner: Some(self.person.principal.clone()),
+            rights: rights(book.level),
+            owner: self.owner(book.level),
             etag: None,
             modified: timestamp(&book.modified_at),
             created: timestamp(&book.created_at),
@@ -223,7 +236,7 @@ impl ContactsDav {
     fn describe_card(
         &self,
         book: &str,
-        epoch: &str,
+        (epoch, level): (&str, AccessLevel),
         card: &Card,
     ) -> Result<DavResource, DavFailure> {
         Ok(DavResource {
@@ -232,8 +245,8 @@ impl ContactsDav {
                 content_type: format!("{CONTENT_TYPE}; charset=utf-8"),
                 length: u64::try_from(card.size).unwrap_or(0),
             }),
-            rights: Rights::Write,
-            owner: Some(self.person.principal.clone()),
+            rights: rights(level),
+            owner: self.owner(level),
             etag: ETag::strong(format!("{epoch}-{}", card.seq)),
             modified: timestamp(&card.modified_at),
             created: timestamp(&card.created_at),
@@ -325,7 +338,7 @@ impl ContactsDav {
         let Some(found) = found(self.host.card_list(params).await)? else {
             return Ok(MemberPage::default());
         };
-        let describe = |one: &Card| self.describe_card(book, &found.epoch, one);
+        let describe = |one: &Card| self.describe_card(book, (&found.epoch, found.level), one);
         let members: Result<_, _> = found.items.iter().map(describe).collect();
         Ok(MemberPage {
             members: members?,
@@ -397,9 +410,11 @@ impl ContactsDav {
             Some("CONTACTS_QUOTA_EXCEEDED" | "CONTACTS_CARD_LIMIT" | "CONTACTS_BOOK_LIMIT") => {
                 WriteRefusal::Full
             }
-            Some("CONTACTS_PERMISSION_DENIED" | "CONTACTS_WRITE_FORBIDDEN") => {
-                WriteRefusal::Denied(vec![(path.clone(), privilege)])
-            }
+            Some(
+                "CONTACTS_PERMISSION_DENIED"
+                | "CONTACTS_ACCESS_DENIED"
+                | "CONTACTS_WRITE_FORBIDDEN",
+            ) => WriteRefusal::Denied(vec![(path.clone(), privilege)]),
             _ => return Err(failure(error)),
         })
     }
@@ -555,7 +570,7 @@ impl DavStore for ContactsDav {
         };
         let describe = |one: &FoundCard| {
             let card = one.card.as_ref();
-            let card = card.map(|one| self.describe_card(book, &found.epoch, one));
+            let card = card.map(|one| self.describe_card(book, (&found.epoch, found.level), one));
             card.transpose()
         };
         found.items.iter().map(describe).collect()
@@ -603,7 +618,7 @@ impl DavStore for ContactsDav {
                 }
                 let (card, bytes) = self.open(one).await?;
                 left = left.saturating_sub(bytes.len());
-                let resource = self.describe_card(book, &found.epoch, &card)?;
+                let resource = self.describe_card(book, (&found.epoch, found.level), &card)?;
                 read.push(ContentRead::Found(Box::new(Content { resource, bytes })));
             }
         }
@@ -695,7 +710,7 @@ impl DavStore for ContactsDav {
         };
         let changes = found.changes.iter().map(|change| {
             let card = change.card.as_ref();
-            let card = card.map(|one| self.describe_card(book, &found.epoch, one));
+            let card = card.map(|one| self.describe_card(book, (&found.epoch, found.level), one));
             Ok(SyncChange {
                 path: self.card_path(book, &change.name)?,
                 resource: card.transpose()?,
@@ -819,12 +834,14 @@ impl DavStore for ContactsDav {
                     // Le carnet introuvable est celui d'arrivée si `field` le dit
                     let error = ContactsError::from(error);
                     let arrival = details(&error).is_some_and(|all| all.get("field").is_some());
-                    let missing = if arrival {
-                        WriteRefusal::NoParent
+                    let (path, privilege, missing) = if arrival {
+                        (to, Privilege::Bind, WriteRefusal::NoParent)
+                    } else if error.refusal() == Some("CONTACTS_ACCESS_DENIED") {
+                        (from, Privilege::Unbind, WriteRefusal::NotFound)
                     } else {
-                        WriteRefusal::NotFound
+                        (to, Privilege::Bind, WriteRefusal::NotFound)
                     };
-                    Err(self.refusal(error, to, Privilege::Bind, missing)?)
+                    Err(self.refusal(error, path, privilege, missing)?)
                 }
             });
         }

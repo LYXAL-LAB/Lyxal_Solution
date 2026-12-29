@@ -30,7 +30,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_get_many($params: object) {
     LET $home = $found.book.id;
     -- Un contact introuvable garde sa place, avec son seul nom
     LET $rows = fn::contacts_cards_project($p.names.map(|$name| (SELECT * FROM ONLY contacts_card WHERE book = $home AND name = $name LIMIT 1) ?? { name: $name }));
-    IF !$p.content { RETURN fn::result_ok({ epoch: $found.book.epoch, items: (SELECT name, IF id != NONE { $this } AS card FROM $rows) }); };
+    IF !$p.content { RETURN fn::result_ok({ epoch: $found.book.epoch, level: $found.level, items: (SELECT name, IF id != NONE { $this } AS card FROM $rows) }); };
     -- Tailles relues avec les textes : au-delà de max_bytes, le contact suivant est rendu sans le sien et clôt la réponse
     LET $kept = IF $p.max_bytes != NONE {
         array::fold($rows, { count: 0, bytes: 0 }, |$acc, $one| {
@@ -43,8 +43,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_get_many($params: object) {
         (SELECT name, card, body.content AS content, body.sealed_key AS sealed_key FROM $read),
         (SELECT name, $this AS card, true AS too_long FROM array::slice($rows, $kept, $kept + 1))
     );
-    RETURN fn::result_ok({ epoch: $found.book.epoch, items: $items });
-} COMMENT "Lit des contacts par leur nom ({ book, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, items : { name, card (absent : introuvable), content, sealed_key, too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout le carnet. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
+    RETURN fn::result_ok({ epoch: $found.book.epoch, level: $found.level, items: $items });
+} COMMENT "Lit des contacts par leur nom ({ book, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, level, items : { name, card (absent : introuvable), content, sealed_key, too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout le carnet. Droit : lire le carnet, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -65,8 +65,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_list($params: object) {
     LET $id = $found.book.id;
     LET $previous_name = $p.after ?? "";
     LET $rows = (SELECT * FROM contacts_card WHERE book = $id AND name > $previous_name ORDER BY name LIMIT $p.limit + 1);
-    RETURN fn::result_ok({ epoch: $found.book.epoch, items: fn::contacts_cards_project(array::slice($rows, 0, $p.limit)), more: array::len($rows) > $p.limit });
-} COMMENT "Contacts d'un carnet, triés par nom ({ book, after (dernier nom reçu), limit }) : { epoch, items, more }. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
+    RETURN fn::result_ok({ epoch: $found.book.epoch, level: $found.level, items: fn::contacts_cards_project(array::slice($rows, 0, $p.limit)), more: array::len($rows) > $p.limit });
+} COMMENT "Contacts d'un carnet, triés par nom ({ book, after (dernier nom reçu), limit }) : { epoch, level, items, more }. Droit : lire le carnet, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_changes($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -100,5 +100,5 @@ DEFINE FUNCTION OVERWRITE fn::contacts_changes($params: object) {
     LET $cut = IF array::len($sorted) <= $p.limit { NONE } ELSE IF $sorted[$p.limit - 1].seq = $sorted[$p.limit].seq { $p.limit + 1 } ELSE { $p.limit };
     LET $page = IF $cut IS NONE { $sorted } ELSE { array::slice($sorted, 0, $cut) };
     LET $more = array::len($sorted) > array::len($page);
-    RETURN fn::result_ok({ epoch: $book.epoch, seq: IF $more { array::last($page).seq } ELSE { $until }, until: $until, more: $more, changes: $page });
-} COMMENT "Changements d'un carnet depuis un numéro ({ book, epoch, since, until (borne haute de la première page, à redonner aux suivantes), initial (première synchronisation : présents seulement), limit }) : { epoch, seq (numéro atteint : le prochain since), until, more, changes : { name, seq, card (absent : supprimé) } }, triés par numéro. CONTACTS_SYNC_TOKEN_EXPIRED : autre époque, suppressions oubliées ou numéro inconnu. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
+    RETURN fn::result_ok({ epoch: $book.epoch, level: $found.level, seq: IF $more { array::last($page).seq } ELSE { $until }, until: $until, more: $more, changes: $page });
+} COMMENT "Changements d'un carnet depuis un numéro ({ book, epoch, since, until (borne haute de la première page, à redonner aux suivantes), initial (première synchronisation : présents seulement), limit }) : { epoch, level, seq (numéro atteint : le prochain since), until, more, changes : { name, seq, card (absent : supprimé) } }, triés par numéro. CONTACTS_SYNC_TOKEN_EXPIRED : autre époque, suppressions oubliées ou numéro inconnu. Droit : lire le carnet, ou session système au nom de person ({ identity, tenant })";

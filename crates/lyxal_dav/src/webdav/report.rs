@@ -7,13 +7,14 @@
 
 use super::{
     addressbook::AddressbookQuery,
-    calendar::CalendarQuery,
+    calendar::{closed_period, CalendarQuery},
     error::{DavHeader, DavLimit, DavRequestError},
     grammar::{Body, DavLimits, RequestedProperty},
     headers::Depth,
     request::PropertyQuery,
 };
 use crate::xml::{XmlName, XmlNamespace, XmlStart};
+use jiff::Timestamp;
 use std::{borrow::Cow, fmt};
 
 type Result<T> = std::result::Result<T, DavRequestError>;
@@ -28,6 +29,8 @@ pub enum Report {
     CalendarQuery(CalendarQuery),
     /// `calendar-multiget` (RFC 4791 §7.9).
     CalendarMultiget(Multiget),
+    /// `free-busy-query` (RFC 4791 §7.10) : début et fin.
+    FreeBusy(Timestamp, Timestamp),
     /// `addressbook-query` (RFC 6352 §8.6).
     AddressbookQuery(AddressbookQuery),
     /// `addressbook-multiget` (RFC 6352 §8.7).
@@ -169,6 +172,19 @@ pub fn parse_report(body: &[u8], limits: &DavLimits) -> Result<Report> {
         }
         (XmlNamespace::CalDav, "calendar-multiget") => {
             Report::CalendarMultiget(multiget(&mut body)?)
+        }
+        (XmlNamespace::CalDav, "free-busy-query") => {
+            let mut period = None;
+            while let Some(start) = body.child()? {
+                if start.name.is(&XmlNamespace::CalDav, "time-range") {
+                    let read = closed_period(&body.value(start)?)?;
+                    body.once(&mut period, read)?;
+                } else {
+                    body.skip()?;
+                }
+            }
+            let (start, end) = body.required(period)?;
+            Report::FreeBusy(start, end)
         }
         (XmlNamespace::CardDav, "addressbook-query") => {
             Report::AddressbookQuery(AddressbookQuery::read(&mut body)?)

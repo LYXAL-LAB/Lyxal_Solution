@@ -151,6 +151,9 @@ fermeture par ligne coûte cinq fois plus.
   trouve par son échéance, sa durée, ou ses dates de création et de fin ; sans aucune date, elle est de
   toutes les périodes. Une date d'une tâche répétée se termine seule. Une note sans date n'est d'aucune
   période (`tests/it/tasks.rs`).
+* **Occupé ou libre** (`free-busy-query`) : les périodes occupées d'un agenda que la personne lit, sans titre
+  ni nom, `TENTATIVE` à part ; un événement privé compte. Lire celles d'un collègue dont on ne lit pas
+  l'agenda (niveau `freebusy`) passe par la boîte de départ, au lot 18.
 * **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
   boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
@@ -180,7 +183,7 @@ l'hôte complet. Relevé du 28 décembre 2026, avec 1 500 objets : 113 fonctions
 
 | Fonction | Raison |
 | :--- | :--- |
-| disponibilités, invitations | lots 17 et 18 |
+| disponibilités d'un collègue au niveau `freebusy`, heures de travail, invitations | lot 18 |
 | recherche de personnes | personne n'est trouvé avant l'annuaire du lot 17 |
 | couleur donnée par son nom (`blue`) | refusée : seuls `#RRGGBB` et `#RRGGBBAA` sont gardés |
 | agenda créé en y accédant | jamais : `MKCALENDAR` |

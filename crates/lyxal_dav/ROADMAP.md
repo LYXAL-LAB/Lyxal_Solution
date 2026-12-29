@@ -9,7 +9,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 17 — Tâches, partage, disponibilités | Droits complets, délégation, `free-busy-query` | Stalwart `dav/calendar` ; RustiCal | — |
+| 17 — Tâches, partage, disponibilités | Disponibilités entre collègues : lot 18 | Stalwart `dav/calendar` ; RustiCal | — |
 | 21 — Durcissement et conformité | Fuzzing d'une heure par cible, suites de conformité (CalDAVTester, `caldav-server-tester`, litmus en outils externes) | Tests de sabre/dav et de RustiCal transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, documents définitifs | — | lot 21, moyens P11 |
 

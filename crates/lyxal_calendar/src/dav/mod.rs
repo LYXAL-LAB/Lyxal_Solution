@@ -196,7 +196,7 @@ impl CalendarDav {
             path: self.calendar_path(&calendar.calendar)?,
             kind: DavKind::Collection(Collection {
                 types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
-                reports: ["calendar-query", "calendar-multiget"]
+                reports: ["calendar-query", "calendar-multiget", "free-busy-query"]
                     .map(|name| XmlName::new(XmlNamespace::CalDav, name))
                     .to_vec(),
                 sync_token: Some(

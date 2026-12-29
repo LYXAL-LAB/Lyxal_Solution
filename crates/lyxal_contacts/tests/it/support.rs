@@ -153,12 +153,13 @@ impl Bench {
             principal: path(&format!("/dav/alpha/principals/{name}/")),
         };
         let store = ContactsDav::new(
-            ContactsStore::new(user),
+            ContactsStore::new(user.clone()),
             ContactsStore::new(self.client.clone()),
             self.bodies.clone(),
             person.clone(),
         );
         Person {
+            books: ContactsStore::new(user),
             store: Arc::new(store),
             principal: person.principal,
             home: person.home.to_string(),
@@ -196,6 +197,7 @@ impl DavMemory for Unlimited {
 
 pub struct Person {
     pub store: Arc<dyn DavStore>,
+    pub books: ContactsStore,
     principal: ResourcePath,
     home: String,
 }

@@ -15,7 +15,9 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_refusal($previous: any, $next: any) 
     IF $next.size > $limits.max_card_bytes AND $next.size > ($previous.size ?? 0) { RETURN "CONTACTS_CARD_TOO_LARGE"; };
     LET $entering = $previous == NONE OR $previous.book != $next.book;
     IF $entering AND $book.card_count >= $limits.max_cards { RETURN "CONTACTS_CARD_LIMIT"; };
-    LET $added = $next.size - ($previous.size ?? 0);
+    -- Venu du carnet d'un autre, le contact compte en entier pour son nouveau propriétaire
+    LET $counted = IF $entering AND $previous != NONE AND $previous.book.owner != $book.owner { 0 } ELSE { $previous.size ?? 0 };
+    LET $added = $next.size - $counted;
     IF $added > 0 AND $book.owner IS NOT NONE
         AND math::sum(SELECT VALUE total_size FROM contacts_book WHERE owner = $book.owner AND state = "active" AND tenant = $book.tenant) + $added > $limits.quota_bytes { RETURN "CONTACTS_QUOTA_EXCEEDED"; };
     RETURN NONE;

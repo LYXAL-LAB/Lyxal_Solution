@@ -5,7 +5,7 @@
 
 use crate::support::{bench, card};
 use lyxal_contacts::{
-    models::{CompleteParams, PersonRef},
+    models::{AccessGrantParams, AccessLevel, CompleteParams, PersonRef, SharedListParams},
     ContactsStore,
 };
 use std::time::{Duration, Instant};
@@ -67,15 +67,43 @@ async fn a_book_of_two_thousand_cards() {
         show(name, spent);
     }
 
+    // Marie lit et complète dans le carnet que Jean partage avec l'organisation
+    let marie = bench.person("marie").await;
+    let params = AccessGrantParams {
+        book: "contacts".into(),
+        grantee: "auth_organization:alpha".into(),
+        level: AccessLevel::Read,
+        name: None,
+    };
+    jean.books.access_grant(params).await.unwrap();
+    marie.send("PROPFIND", "", &[("depth", "1")], "").await;
+    let shared = marie.books.shared_list(SharedListParams::default()).await;
+    let shared = shared.unwrap().remove(0).book.unwrap();
+    let mut spent = Vec::new();
+    for _ in 0..50 {
+        let start = Instant::now();
+        let read = marie
+            .send("GET", &format!("{shared}/n7.vcf"), &[], "")
+            .await;
+        spent.push(start.elapsed());
+        assert_eq!(read.status, 200);
+    }
+    show("GET d'une fiche partagée", spent);
+
     let host = ContactsStore::new(bench.client.clone());
-    for text in ["el", "elodie mar", "zzz"] {
+    for (person, text) in [
+        ("jean", "el"),
+        ("jean", "elodie mar"),
+        ("jean", "zzz"),
+        ("marie", "elodie mar"),
+    ] {
         let mut spent = Vec::new();
         for _ in 0..50 {
             let params = CompleteParams {
                 search: text.to_string(),
                 limit: None,
                 person: Some(PersonRef {
-                    identity: "auth_identity:jean".to_string(),
+                    identity: format!("auth_identity:{person}"),
                     tenant: "auth_organization:alpha".to_string(),
                 }),
             };
@@ -83,6 +111,6 @@ async fn a_book_of_two_thousand_cards() {
             host.complete(params).await.unwrap();
             spent.push(start.elapsed());
         }
-        show(&format!("complétion « {text} »"), spent);
+        show(&format!("complétion « {text} » ({person})"), spent);
     }
 }

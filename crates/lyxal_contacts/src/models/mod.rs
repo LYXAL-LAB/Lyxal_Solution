@@ -3,11 +3,16 @@
 //! Paramètres et résultats des fonctions SurrealQL. Une structure qui porte un nom, un `UID` ou un
 //! texte ne les écrit pas dans `Debug`.
 
+mod access;
 mod book;
 mod card;
 mod settings;
 mod types;
 
+pub use access::{
+    Access, AccessGrantParams, AccessGranted, AccessLevel, AccessListParams, AccessRevokeParams,
+    AccessRevoked, SharedBook, SharedListParams, SharedSet, SharedSetParams,
+};
 pub use book::{
     Book, BookCreateParams, BookDeleteParams, BookDeleted, BookGetParams, BookListParams, BookPage,
     BookSummary, BookTransferParams, BookTransferred, BookUpdateParams, ContactsHomeParams,

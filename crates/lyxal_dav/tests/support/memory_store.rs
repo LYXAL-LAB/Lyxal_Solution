@@ -189,7 +189,7 @@ impl State {
             }),
             NodeKind::Calendar { id } => DavKind::Collection(Collection {
                 types: vec![XmlName::new(XmlNamespace::CalDav, "calendar")],
-                reports: ["calendar-multiget", "calendar-query"]
+                reports: ["calendar-multiget", "calendar-query", "free-busy-query"]
                     .map(|name| XmlName::new(XmlNamespace::CalDav, name))
                     .to_vec(),
                 zone: None,
@@ -273,10 +273,17 @@ impl State {
     }
 
     /// La collection qui reçoit `key`, visible et modifiable.
-    fn receive(&self, key: &[String]) -> Result<(), WriteRefusal> {
+    fn receive(&self, key: &[String], collection: bool) -> Result<(), WriteRefusal> {
         let parent = &key[..key.len().saturating_sub(1)];
         match self.visible(parent).filter(|node| node.is_collection()) {
             None => Err(WriteRefusal::NoParent),
+            // Rien que des objets dans un agenda ou un carnet
+            Some(node)
+                if collection
+                    && matches!(node.kind, NodeKind::Calendar { .. } | NodeKind::AddressBook) =>
+            {
+                Err(WriteRefusal::Condition(DavCondition::CalendarLocation))
+            }
             Some(node) if node.read_only => Err(denied(parent, Privilege::Bind)),
             // Nom pris par une ressource qu'elle ne voit pas
             Some(_) if self.nodes.get(key).is_some_and(|node| node.hidden) => {
@@ -669,7 +676,7 @@ impl DavStore for MemoryStore {
                     )]))
                 }
                 Some(_) => {}
-                None => state.receive(&key)?,
+                None => state.receive(&key, false)?,
             }
             if content_type.is_some_and(|kind| kind.starts_with("image/")) {
                 return Err(WriteRefusal::Condition(DavCondition::NeedPrivileges(
@@ -739,7 +746,7 @@ impl DavStore for MemoryStore {
             if moved.read_only && relocation.mode == RelocationMode::Move {
                 return Err(denied(&from[..from.len() - 1], Privilege::Unbind));
             }
-            state.receive(&to)?;
+            state.receive(&to, moved.is_collection())?;
             if relocation.mode == RelocationMode::Move {
                 state.removable(&from)?;
             }
@@ -783,7 +790,7 @@ impl DavStore for MemoryStore {
             if state.visible(&key).is_some() {
                 return Err(WriteRefusal::Exists);
             }
-            state.receive(&key)?;
+            state.receive(&key, true)?;
             let kind = match collection.types.as_slice() {
                 [] => NodeKind::Folder,
                 [name] if name.is(&XmlNamespace::CalDav, "calendar") => {

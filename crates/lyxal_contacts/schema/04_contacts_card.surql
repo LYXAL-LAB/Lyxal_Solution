@@ -7,18 +7,19 @@
 -- Ce qui sert à trouver, compléter une adresse et synchroniser ; le texte entier est à part, chiffré
 -- (contacts_body) : téléphone, adresse postale, naissance et note ne sont que là. Le nom, l'UID et les
 -- valeurs d'une fiche sont ceux d'un tiers : jamais dans un événement ni un journal. Droit de lecture
--- par fiche : règle allégée, par le propriétaire du carnet ; un transfert ne réécrit donc qu'une ligne.
+-- par fiche : règle allégée, par le propriétaire du carnet, puis par ceux qui le lisent ; un transfert ne réécrit donc qu'une ligne.
 
 DEFINE TABLE OVERWRITE contacts_card
     TYPE NORMAL
     SCHEMAFULL
     PERMISSIONS
-        FOR select WHERE type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
+        FOR select WHERE (type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
             AND ((book.owner IS NOT NONE AND $auth.identity = book.owner AND $auth.organization = tenant AND $token.permissions CONTAINS "contacts.access") OR $token.permissions CONTAINS "contacts.worker")
             AND ($auth.identity ?? $auth.application).state = "active"
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
-            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
-        FOR create, update, delete WHERE fn::contacts_can({ action: "access", tenant: tenant, owner: book.owner }) OR fn::contacts_can({ action: "worker" })
+            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version)
+            OR fn::contacts_can({ action: "read", book: book })
+        FOR create, update, delete WHERE fn::contacts_can({ action: "access", tenant: tenant, owner: book.owner }) OR fn::contacts_can({ action: "write", book: book }) OR fn::contacts_can({ action: "worker" })
     COMMENT "Contacts d'un carnet";
 
 DEFINE FIELD OVERWRITE tenant ON TABLE contacts_card

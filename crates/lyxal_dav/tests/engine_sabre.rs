@@ -96,6 +96,27 @@ fn wanted(kinds: &str, others: &str) -> String {
     format!("<?xml version=\"1.0\"?>\n<mkcol xmlns=\"DAV:\">\n  <set>\n    <prop>\n        <resourcetype>{kinds}</resourcetype>{others}\n    </prop>\n  </set>\n</mkcol>")
 }
 
+/// RFC 4791 §4.2 : aucun agenda dans un agenda, créé, copié ou déplacé.
+#[test]
+fn a_calendar_holds_no_collection() {
+    let store = MemoryStore::new();
+    store.add("/dav/alpha/cal/", Node::new(NodeKind::Calendar { id: 1 }));
+    store.add("/dav/alpha/cal2/", Node::new(NodeKind::Calendar { id: 2 }));
+    let store = Arc::new(store);
+    let inside = "/dav/alpha/cal/b/";
+    let to = [("Destination", inside)];
+    for (method, path, headers) in [
+        ("MKCALENDAR", inside, &[][..]),
+        ("MKCOL", inside, &[]),
+        ("COPY", "/dav/alpha/cal2/", &to),
+        ("MOVE", "/dav/alpha/cal2/", &to),
+    ] {
+        let reply = send(&store, method, path, headers, "");
+        assert_eq!(reply.status, 403, "{method}");
+        assert!(reply.body.contains("calendar-collection-location-ok"));
+    }
+}
+
 #[test]
 fn collections_are_created_whole_or_not_at_all() {
     let store = store();

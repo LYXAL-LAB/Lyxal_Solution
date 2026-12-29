@@ -220,14 +220,12 @@ DEFINE FUNCTION OVERWRITE fn::auth_organization_member_check($params: object) {
 -- fn::auth_organization_member_check, contrôlés avant la lecture.
 
 DEFINE FUNCTION OVERWRITE fn::auth_organization_member_roles($params: object) {
-    LET $report = fn::validation_object_execute($params, {
-        fields: {
-            organization: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
-            identity: { pipeline: [{ rule: "record", options: { expected_table: "auth_identity" } }], required: true },
-            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
-        },
-        unknown_keys: "reject"
-    }, 20);
+    -- Appelée à chaque lecture d'un agenda ou d'un carnet partagé : seuls les validateurs nommés sont chargés
+    LET $report = fn::validation_fields_execute($params, {
+        organization: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
+        identity: { checks: [|$v: any| fn::validation_record($v, "auth_identity")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
     IF !$report.valid {
         RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };

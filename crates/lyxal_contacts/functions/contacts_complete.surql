@@ -39,7 +39,9 @@ DEFINE FUNCTION OVERWRITE fn::contacts_complete($params: object) {
     -- Débuts rendus par l'analyseur : un mot plus long que 12 lettres, tel quel, ne trouverait rien
     LET $starts = array::distinct(search::analyze("contacts_words", $p.search));
     IF array::is_empty($starts) { RETURN fn::result_ok([]); };
-    LET $books = (SELECT VALUE book FROM contacts_view WHERE identity = $person.identity AND tenant = $person.tenant).filter(|$book| $book.state = "active");
+    LET $own = (SELECT VALUE id FROM contacts_book WHERE owner = $person.identity AND state = "active" AND tenant = $person.tenant);
+    -- Un carnet partagé que la personne a ôté de chez elle ne propose plus rien
+    LET $books = array::concat($own, fn::contacts_shared($person).filter(|$one| $one.view.hidden != true).map(|$one| $one.book.id));
     LET $found = array::flatten($books.map(|$book| fn::contacts_book_search($book, $starts, $limit)));
     LET $kept = array::slice((SELECT * FROM $found ORDER BY display_name COLLATE, id), 0, $limit);
     LET $cards = $kept.map(|$card| {
@@ -57,4 +59,4 @@ DEFINE FUNCTION OVERWRITE fn::contacts_complete($params: object) {
     LET $known = array::flatten($cards.emails).map(|$email| string::lowercase($email));
     LET $people = (SELECT "directory" AS source, "individual" AS kind, name AS display_name, [email] AS emails FROM $directory.data WHERE string::lowercase(email) NOT IN $known);
     RETURN fn::result_ok(array::concat($cards, array::slice($people, 0, $left)));
-} COMMENT "Propose des destinataires au fil de la frappe ({ search (débuts de mots, 2 à 100 caractères, sans accent ni casse), limit (1 à 50, 10 par défaut), person }) : contacts et groupes des carnets de la personne ({ source: contact, kind, display_name, organization, emails, card ; groupe : members ({ display_name, email }, 500 au plus) et more }), par nom, puis, si l'organisation a ouvert son annuaire, ses personnes ({ source: directory, kind, display_name, emails }) absentes des premiers. L'annuaire n'est rendu qu'à la session système au nom de person ({ identity, tenant }), ou à qui lit les membres (auth.member.read). Droit : propriétaire";
+} COMMENT "Propose des destinataires au fil de la frappe ({ search (débuts de mots, 2 à 100 caractères, sans accent ni casse), limit (1 à 50, 10 par défaut), person }) : contacts et groupes de ses carnets et de ceux partagés avec elle ({ source: contact, kind, display_name, organization, emails, card ; groupe : members ({ display_name, email }, 500 au plus) et more }), par nom, puis, si l'organisation a ouvert son annuaire, ses personnes ({ source: directory, kind, display_name, emails }) absentes des premiers. L'annuaire n'est rendu qu'à la session système au nom de person ({ identity, tenant }), ou à qui lit les membres (auth.member.read). Droit : contacts.access";
