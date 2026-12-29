@@ -2,7 +2,7 @@
 
 //! Écriture d'un message ou d'un objet à partir de composants reçus.
 
-use super::view::REPLIED;
+use super::view::{DATED, REPLIED};
 use crate::{
     ical::{Calendar, Component, ComponentId, ComponentKind, DateTime, Entry, Property, Value},
     text::{push_line, Caret, ContentLine, Edit},
@@ -12,11 +12,12 @@ use jiff::{tz::Offset, Timestamp};
 use std::collections::BTreeSet;
 
 /// Paramètres propres au serveur et à son client (RFC 6638 §7) : ils ne sortent pas.
-const PRIVATE: [&str; 4] = [
+const PRIVATE: [&str; 5] = [
     "SCHEDULE-AGENT",
     "SCHEDULE-FORCE-SEND",
     "SCHEDULE-STATUS",
     REPLIED,
+    DATED,
 ];
 
 /// Composants écrits, et fuseaux qu'ils nomment.

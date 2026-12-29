@@ -45,7 +45,10 @@ sous-lot 18a ; 18b à 18e y seront détaillés, fonctions SurrealQL nommées, av
    Un message plus ancien que l'objet est écarté, un message rejoué ne change rien.
 9. **Ordre des réponses** : l'heure de la dernière réponse appliquée est gardée sur la ligne de
    l'invité (`X-LYXAL-REPLIED`), jamais envoyée.
-10. Bornes : 200 invités, 16 Mio de messages par changement.
+10. **Messages en retard** : désinviter avance `SEQUENCE`, pour qu'une nouvelle invitation passe ; une
+    date annulée garde l'âge de son annulation (`X-LYXAL-REVOKED`) ; une réponse vaut tant que les
+    dates n'ont pas changé depuis (`X-LYXAL-DATED`). Ces marques ne sont jamais envoyées.
+11. Bornes : 200 invités, 16 Mio de messages par changement.
 
 ### Écarts choisis
 

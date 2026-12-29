@@ -30,6 +30,12 @@ const STATUSES: [&str; 7] = [
 /// remplace pas. Jamais envoyé.
 pub(super) const REPLIED: &str = "X-LYXAL-REPLIED";
 
+/// `SEQUENCE` à laquelle les dates ont changé pour la dernière fois, sur la ligne de
+/// l'organisateur : une réponse donnée depuis vaut toujours. Jamais envoyé.
+pub(super) const DATED: &str = "X-LYXAL-DATED";
+/// `SEQUENCE` et `DTSTAMP` de l'annulation d'une occurrence, sur la date qui la retire.
+pub(super) const REVOKED: &str = "X-LYXAL-REVOKED";
+
 /// Un entier d'agenda tient sur 32 bits (RFC 5545 §3.3.8).
 const MAX_SEQUENCE: i64 = i32::MAX as i64;
 
@@ -43,6 +49,9 @@ pub(super) struct Origin {
     /// `RANGE=THISANDFUTURE`.
     pub following: bool,
 }
+
+/// Âge d'un composant : `SEQUENCE`, puis `DTSTAMP` (RFC 5546 §2.1.5).
+pub(super) type Rank = (i64, Option<i64>);
 
 /// Dates d'un composant. Deux valeurs égales : personne n'a à répondre de nouveau.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -88,6 +97,8 @@ pub(super) struct View<'c> {
     pub parts: BTreeMap<Instance, Part<'c>>,
     /// Occurrences retirées, et la date qui les retire.
     pub excluded: BTreeMap<i64, Entry>,
+    /// Occurrences que l'organisateur a annulées : âge de l'annulation, et sa ligne.
+    pub revoked: BTreeMap<i64, (Rank, &'c Entry)>,
 }
 
 impl Scheduling<'_> {
@@ -116,6 +127,7 @@ impl Scheduling<'_> {
                 organizer,
                 parts: BTreeMap::new(),
                 excluded: BTreeMap::new(),
+                revoked: BTreeMap::new(),
             });
             if view.uid != uid {
                 return Err(ItipError::UidMismatch);
@@ -140,6 +152,7 @@ impl Scheduling<'_> {
             let part = dates.part(id, component);
             if instance.is_none() && !view.parts.contains_key(&None) {
                 view.excluded = dates.exclusions(component);
+                view.revoked = dates.revocations(component);
             }
             view.parts.entry(instance).or_insert(part);
         }
@@ -175,6 +188,20 @@ impl<'c> Dates<'c, '_> {
                     let date = date.timestamp.as_second();
                     found.insert(date, dated(Property::Exdate, entry, value));
                 }
+            }
+        }
+        found
+    }
+
+    fn revocations(&mut self, component: &'c Component) -> BTreeMap<i64, (Rank, &'c Entry)> {
+        let mut found = BTreeMap::new();
+        for entry in component.entries_named(&Property::Exdate) {
+            let mark = entry.param(REVOKED).and_then(|mark| mark.split_once('.'));
+            let Some((sequence, stamp)) = mark else {
+                continue;
+            };
+            if let (Ok(sequence), Some((at, ..))) = (sequence.parse(), self.first(entry)) {
+                found.insert(at, ((sequence, stamp.parse().ok()), entry));
             }
         }
         found
@@ -376,6 +403,18 @@ impl View<'_> {
 }
 
 impl Part<'_> {
+    pub(super) fn rank(&self) -> Rank {
+        (self.sequence.unwrap_or(0), self.stamp)
+    }
+
+    /// `SEQUENCE` à partir de laquelle une réponse vaut encore.
+    pub(super) fn dated(&self) -> i64 {
+        let organizer = self.component.entry(&Property::Organizer);
+        let written = organizer.and_then(|entry| entry.param(DATED)?.parse().ok());
+        let sequence = self.sequence.unwrap_or(0);
+        written.map_or(sequence, |written: i64| written.min(sequence))
+    }
+
     pub(super) fn guest(&self, addresses: &[Address]) -> Option<&Guest<'_>> {
         let mut guests = self.guests.iter();
         guests.find(|guest| addresses.contains(&guest.address))

@@ -5,7 +5,7 @@
 
 use super::{
     render::{self, Draft},
-    view::{dated, Instance, Part, View, NEEDS_ACTION, REPLIED},
+    view::{dated, Instance, Part, View, DATED, NEEDS_ACTION, REPLIED},
     Changes, ItipError, Message, Method, Scheduling, MAX_ATTENDEES,
 };
 use crate::{
@@ -179,16 +179,32 @@ impl Scheduling<'_> {
             let (moved, redated) = match (known, instance, old_series) {
                 (Some(known), ..) => (
                     known.timing.reschedules(&part.timing),
-                    known.timing != part.timing || known.cancelled != part.cancelled,
+                    known.timing != part.timing
+                        || known.cancelled != part.cancelled
+                        || self.lost(known, part),
                 ),
                 (None, Some(origin), Some(series)) => {
                     (series.timing.moves(*origin, &part.timing), true)
                 }
                 (None, ..) => (false, old.is_some()),
             };
-            if let Some(next) = next.filter(|_| redated) {
-                if part.sequence.unwrap_or(0) < next {
-                    edits.push(render::set(part.component, &render::sequence(next))?);
+            let mut sequence = part.sequence.unwrap_or(0);
+            if let Some(next) = next.filter(|next| redated && sequence < *next) {
+                edits.push(render::set(part.component, &render::sequence(next))?);
+                sequence = next;
+            }
+            // Les dates n'ont pas changé : une réponse à la version d'avant, en route, vaut encore
+            let organizer = part.component.entry(&Property::Organizer);
+            if let Some((organizer, line)) = organizer.and_then(|one| Some((one, one.line()?))) {
+                let dated = known.filter(|_| !moved).map(Part::dated);
+                let dated = dated.filter(|dated| *dated < sequence);
+                let dated = dated.map(|dated| dated.to_string());
+                match (organizer.param(DATED), dated) {
+                    (written, Some(dated)) if written != Some(dated.as_str()) => {
+                        edits.push(Edit::set_param(line, Param::new(DATED, dated)));
+                    }
+                    (Some(_), None) => edits.push(Edit::remove_param(line, DATED)),
+                    _ => {}
                 }
             }
             for guest in &part.guests {
@@ -209,6 +225,16 @@ impl Scheduling<'_> {
             return Ok(None);
         }
         Ok(Some(new.calendar.apply(edits, self.limits)?.value))
+    }
+
+    /// Un invité de `old` ne l'est plus : il reçoit une annulation, d'une version de plus. S'il est
+    /// réinvité, l'invitation doit être au moins aussi récente.
+    fn lost(&self, old: &Part<'_>, new: &Part<'_>) -> bool {
+        let still: BTreeSet<&Address> = new.guests.iter().map(|guest| &guest.address).collect();
+        let mut before = old.guests.iter();
+        before.any(|guest| {
+            guest.served && !still.contains(&guest.address) && !self.owner.contains(&guest.address)
+        })
     }
 
     fn request(&self, view: &View<'_>, seats: &Seats) -> Result<String, ItipError> {

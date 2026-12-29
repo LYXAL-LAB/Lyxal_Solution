@@ -660,7 +660,16 @@ fn a_cancellation_marks_the_copy() {
         receive(CLAIRE, Some(&copy), cancel, ANNE),
         Received::Cancellation,
     );
-    has(&text(&copy), &["EXDATE:20260602T080000Z"]);
+    has(
+        &text(&copy),
+        &["EXDATE;X-LYXAL-REVOKED=1.1780272000:20260602T080000Z"],
+    );
+    // La première invitation, rejouée, ne rétablit pas cette date
+    let again = receive(CLAIRE, Some(&copy), &invitation, ANNE);
+    assert!(
+        matches!(again, Ok(Applied::Unchanged | Applied::Outdated)),
+        "{again:?}"
+    );
     assert_eq!(
         receive(CLAIRE, Some(&copy), cancel, ANNE),
         Ok(Applied::Unchanged)
@@ -699,6 +708,8 @@ fn an_answer_changes_only_its_line() {
     for late in [
         reply("DECLINED", "20260501T000000Z", "SEQUENCE:2\r\n"),
         reply("DECLINED", "20260503T000000Z", "SEQUENCE:1\r\n"),
+        // Sans numéro, c'est la première version (RFC 5545 §3.8.7.4)
+        reply("DECLINED", "20260503T000000Z", ""),
     ] {
         assert_eq!(
             receive(ANNE, Some(&after), &late, CLAIRE),
@@ -794,6 +805,68 @@ fn an_answer_for_the_series_and_one_date_are_read_together() {
     assert_eq!(
         receive(ANNE, Some(&after), &both, CLAIRE),
         Ok(Applied::Unchanged)
+    );
+}
+
+#[test]
+fn a_guest_removed_then_invited_again_gets_the_meeting_back() {
+    let first = meeting(SINGLE);
+    let invitation = message_to(CLAIRE, None, Some(&first));
+    let copy = stored(
+        receive(CLAIRE, None, &invitation, ANNE),
+        Received::Invitation,
+    );
+    let guests = GUESTS.replace(
+        "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:claire@example.org\n",
+        "",
+    );
+    let without = event(&format!("{guests}{SINGLE}"));
+    let found = changes(ANNE, Some(&first), Some(&without));
+    let cancel = &found.messages[0].text;
+    let copy = stored(
+        receive(CLAIRE, Some(&copy), cancel, ANNE),
+        Received::Cancellation,
+    );
+    let kept = read(found.text.as_ref().unwrap());
+    has(&text(&kept), &["SEQUENCE:1"]);
+    let back = read(
+        &kept
+            .source()
+            .as_str()
+            .replace("DTSTART", "ATTENDEE:mailto:claire@example.org\r\nDTSTART"),
+    );
+    let copy = receive(
+        CLAIRE,
+        Some(&copy),
+        &message_to(CLAIRE, Some(&kept), Some(&back)),
+        ANNE,
+    );
+    lacks(&text(&stored(copy, Received::Update)), &["CANCELLED"]);
+    // Bruno avait répondu à la version d'avant ; les dates sont les mêmes, sa réponse vaut
+    let late = reply("DECLINED", "20260502T000000Z", "").replace(CLAIRE, BRUNO);
+    stored(receive(ANNE, Some(&back), &late, BRUNO), Received::Reply);
+    lacks(&message_to(BRUNO, Some(&kept), Some(&back)), &["X-LYXAL"]);
+}
+
+#[test]
+fn a_late_exception_does_not_come_back() {
+    let series = meeting(&format!("SEQUENCE:2\n{DAILY}"));
+    let copy = read(
+        &series
+            .source()
+            .as_str()
+            .replace("20260101T000000Z", "20260301T000000Z"),
+    );
+    let late = |stamp: &str| {
+        let lines = "SEQUENCE:1\nRECURRENCE-ID:20260602T080000Z\nDTSTART:20260602T120000Z";
+        let part = one(&format!("{GUESTS}{lines}")).replace("20260101T000000Z", stamp);
+        format!("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:x\nMETHOD:REQUEST\n{part}END:VCALENDAR\n")
+    };
+    let applied = receive(CLAIRE, Some(&copy), &late("20260201T000000Z"), ANNE);
+    assert_eq!(applied, Ok(Applied::Outdated));
+    stored(
+        receive(CLAIRE, Some(&copy), &late("20260401T000000Z"), ANNE),
+        Received::Update,
     );
 }
 
