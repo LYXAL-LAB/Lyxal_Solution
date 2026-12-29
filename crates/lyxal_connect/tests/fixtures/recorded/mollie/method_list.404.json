@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "sequence_type": "oneoff",
+    "locale": "en_US",
+    "resource": "payments",
+    "billing_country": "DE",
+    "include_wallets": "applepay,googlepay",
+    "order_line_categories": "eco,meal",
+    "profile_id": "pfl_5B8cwPMGnU",
+    "include": "issuers",
+    "testmode": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/methods",
+    "query": {
+      "sequenceType": "oneoff",
+      "locale": "en_US",
+      "resource": "payments",
+      "billingCountry": "DE",
+      "includeWallets": "applepay,googlepay",
+      "orderLineCategories": "eco,meal",
+      "profileId": "pfl_5B8cwPMGnU",
+      "include": "issuers",
+      "testmode": "false"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "field": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

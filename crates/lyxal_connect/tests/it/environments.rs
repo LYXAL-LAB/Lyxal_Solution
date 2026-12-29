@@ -541,6 +541,18 @@ async fn an_authorization_names_its_external_account() {
             ("CR123", "Atelier (+1)"),
         ),
         (
+            "mollie",
+            json!({}),
+            "https://my.mollie.com/oauth2/authorize?",
+            "/oauth2/tokens",
+            "organizations.read",
+            Some((
+                "/v2/organizations/me",
+                json!({ "resource": "organization", "id": "org_12345678", "name": "Atelier Exemple" }),
+            )),
+            ("org_12345678", "Atelier Exemple"),
+        ),
+        (
             "test_auth",
             json!({}),
             "https://api.auth.lyxal.test/oauth/authorize?",
@@ -567,6 +579,7 @@ async fn an_authorization_names_its_external_account() {
         "procore",
         "inqom",
         "gocardless",
+        "mollie",
     ]
     .map(package)
     .to_vec();

@@ -825,6 +825,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "mailgun",
             "mailjet",
             "microsoft",
+            "mollie",
             "mon_entreprise",
             "monday",
             "nocrm",

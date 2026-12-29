@@ -453,6 +453,8 @@ pub const NOCRM: EmbeddedPackage = embedded!("nocrm");
 pub const SALESFORCE: EmbeddedPackage = embedded!("salesforce");
 /// Connecteur GoCardless (prélèvements et mandats, lot P3).
 pub const GOCARDLESS: EmbeddedPackage = embedded!("gocardless");
+/// Connecteur Mollie (paiements en ligne, lot P3).
+pub const MOLLIE: EmbeddedPackage = embedded!("mollie");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -595,6 +597,7 @@ pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
     NOCRM,
     SALESFORCE,
     GOCARDLESS,
+    MOLLIE,
 ];
 
 /// Module `lyxal_connect`.

@@ -3692,3 +3692,33 @@ IF !record::exists(i18n_translation:["connect.gocardless.events", "fr", "install
 IF !record::exists(i18n_translation:["connect.gocardless.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.gocardless.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.gocardless.events⟩, locale: i18n_locale:⟨en⟩, text: "GoCardless event (payment, mandate, subscription, payout)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement GoCardless (paiement, mandat, abonnement, virement)"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.mollie.name⟩) THEN (
+    CREATE i18n_key:⟨connect.mollie.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "mollie.name", full_key: "connect.mollie.name", description: "Nom du connecteur mollie", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.name⟩, locale: i18n_locale:⟨fr⟩, text: "Mollie", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mollie"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.name⟩, locale: i18n_locale:⟨en⟩, text: "Mollie", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Mollie"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mollie.description⟩) THEN (
+    CREATE i18n_key:⟨connect.mollie.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "mollie.description", full_key: "connect.mollie.description", description: "Description du connecteur mollie", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiements Mollie : paiements, liens de paiement, remboursements, clients, mandats, abonnements, soldes et factures", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Mollie : paiements, liens de paiement, remboursements, clients, mandats, abonnements, soldes et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.description⟩, locale: i18n_locale:⟨en⟩, text: "Mollie payments: payments, payment links, refunds, customers, mandates, subscriptions, balances and invoices", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements Mollie : paiements, liens de paiement, remboursements, clients, mandats, abonnements, soldes et factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.mollie.events⟩) THEN (
+    CREATE i18n_key:⟨connect.mollie.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "mollie.events", full_key: "connect.mollie.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Mollie (paiement, lien, facture, virement)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Mollie (paiement, lien, facture, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.mollie.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.mollie.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.mollie.events⟩, locale: i18n_locale:⟨en⟩, text: "Mollie event (payment, link, invoice, transfer)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Mollie (paiement, lien, facture, virement)"), created_at: time::now(), updated_at: time::now() }
+) END;

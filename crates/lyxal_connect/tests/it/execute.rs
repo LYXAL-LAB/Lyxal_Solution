@@ -31,13 +31,13 @@ use lyxal_connect::{
     INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
     INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE,
     LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN,
-    MAILJET, MICROSOFT, MONDAY, MON_ENTREPRISE, NOCRM, NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF,
-    OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO,
-    QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE, SCALEWAY, SELLSY, SENDCLOUD,
-    SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY,
-    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP,
-    TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT,
-    WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    MAILJET, MICROSOFT, MOLLIE, MONDAY, MON_ENTREPRISE, NOCRM, NOTION, ODOO, OPENDATASOFT,
+    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE,
+    QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE, SCALEWAY, SELLSY,
+    SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ,
+    TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION,
+    TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, WEBFLOW,
+    WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -274,6 +274,7 @@ const HOSTS: &[&str] = &[
     "exemple.my.salesforce.com",
     "exemple--essai.sandbox.my.salesforce.com",
     "api.gocardless.com",
+    "api.mollie.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1851,7 +1852,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "magento",
     ],
     &["close", "folk", "aircall", "crisp", "nocrm", "salesforce"],
-    &["gocardless"],
+    &["gocardless", "mollie"],
     &[
         "http",
         "test_shop",
@@ -1992,6 +1993,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "aircall" => AIRCALL,
         "folk" => FOLK,
         "close" => CLOSE,
+        "mollie" => MOLLIE,
         "gocardless" => GOCARDLESS,
         "magento" => MAGENTO,
         "wordpress" => WORDPRESS,
