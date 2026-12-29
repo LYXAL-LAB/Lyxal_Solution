@@ -2,7 +2,7 @@
 
 //! Carnets.
 
-use super::{ContactsDatetime, ContactsRecordId};
+use super::{AccessLevel, ContactsDatetime, ContactsRecordId};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -20,6 +20,10 @@ pub struct StoredProperty {
 pub struct Book {
     /// Identifiant.
     pub id: ContactsRecordId,
+    /// Propriétaire (`None` : personne supprimée).
+    pub owner: Option<ContactsRecordId>,
+    /// Niveau de la personne.
+    pub level: AccessLevel,
     /// Segment de son adresse.
     pub book: String,
     /// Nom affiché.

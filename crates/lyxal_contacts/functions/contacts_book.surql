@@ -3,11 +3,11 @@
 -- FONCTIONS : carnets
 -- MODULE    : lyxal_contacts
 -- ============================================================================
--- Lus et écrits par leur propriétaire. Un carnet invisible est introuvable. L'adresse et le nom
+-- Lus par leur propriétaire et par ceux avec qui il les partage. Un carnet invisible est introuvable. L'adresse et le nom
 -- sont dans la vue de la personne ; une écriture touche la vue et le carnet ensemble, ou rien.
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_insert($person: object, $key: string, $name: string, $fields: object) -> object {
-    IF fn::contacts_resolve($person, $key) != NONE { RETURN { code: "CONTACTS_KEY_EXISTS" }; };
+    IF (SELECT VALUE id FROM ONLY contacts_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1) IS NOT NONE { RETURN { code: "CONTACTS_KEY_EXISTS" }; };
     LET $draft = {
         tenant: $person.tenant, owner: $person.identity, epoch: rand::string(12)
     };
@@ -21,7 +21,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_insert($person: object, $key: string
     });
     -- Carnet sans vue : invisible à jamais ; la transaction est annulée
     IF $view == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
-    RETURN { book: fn::contacts_project($view, $book) };
+    RETURN { book: fn::contacts_project($view, $book, "owner") };
 } COMMENT "Interne : crée un carnet et la vue de son propriétaire ($person, $key, $name, $fields) : { book } ou { code }";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_home_open($params: object) {
@@ -32,16 +32,23 @@ DEFINE FUNCTION OVERWRITE fn::contacts_home_open($params: object) {
     LET $p = $report.value;
     LET $person = fn::contacts_person({});
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
-    LET $views = (SELECT * FROM contacts_view WHERE identity = $person.identity AND tenant = $person.tenant ORDER BY key LIMIT 1000);
+    -- Un carnet partagé reçoit son adresse et sa vue à la première ouverture
+    FOR $one IN fn::contacts_shared($person).filter(|$one| $one.view == NONE) {
+        LET $opened = (CREATE ONLY contacts_view CONTENT { tenant: $person.tenant, identity: $person.identity, book: $one.book.id, key: string::concat("partage-", rand::string(16)), name: $one.name });
+        IF $opened == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
+    };
+    LET $views = (SELECT * FROM contacts_view WHERE identity = $person.identity AND tenant = $person.tenant AND !hidden ORDER BY key LIMIT 1000);
     LET $known = $views.map(|$view| {
         LET $book = (SELECT * FROM ONLY $view.book);
-        RETURN IF $book == NONE OR $book.state != "active" { NONE } ELSE { fn::contacts_project($view, $book) };
+        IF $book == NONE OR $book.state != "active" { RETURN NONE; };
+        LET $level = fn::contacts_level($person, $book);
+        RETURN IF $level IS NONE { NONE } ELSE { fn::contacts_project($view, $book, $level) };
     }).filter(|$book| $book != NONE);
-    IF array::len($known) > 0 { RETURN fn::result_ok($known); };
+    IF $known.any(|$book| $book.level = "owner") { RETURN fn::result_ok($known); };
     LET $created = fn::contacts_book_insert($person, "contacts", "Contacts", {});
     IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
-    RETURN fn::result_ok([$created.book]);
-} COMMENT "Carnets de la personne dans son organisation active ({}), triés par adresse ; un premier carnet (« Contacts ») est créé si elle n'en a aucun : un appareil sans carnet ne propose pas d'écrire. Droit : contacts.access";
+    RETURN fn::result_ok(array::concat([$created.book], $known));
+} COMMENT "Carnets de la personne et ceux partagés avec elle, dans son organisation active ({}), triés par adresse ; un premier carnet (« Contacts ») est créé si elle n'en possède aucun : un appareil sans carnet ne propose pas d'écrire. Droit : contacts.access";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_create($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -75,7 +82,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_get($params: object) {
     IF $person == NONE { RETURN fn::error_result("CONTACTS_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
-    RETURN fn::result_ok(fn::contacts_project($found.view, $found.book));
+    RETURN fn::result_ok(fn::contacts_project($found.view, $found.book, $found.level));
 } COMMENT "Lit un carnet de la personne ({ book }). Droit : contacts.access";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_update($params: object) {
@@ -102,8 +109,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_update($params: object) {
     -- Nom retiré : l'adresse en tient lieu
     LET $view = (UPDATE ONLY $found.view.id MERGE IF "name" IN $p.clear { object::extend($changes, { name: $found.view.key }) } ELSE { $changes });
     IF $view == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_view" }); };
-    RETURN fn::result_ok(fn::contacts_project($view, $found.book));
-} COMMENT "Modifie un carnet ({ book, name, description, properties (remplace la liste entière), clear : champs effacés, expected }), en entier ou pas du tout ; un champ absent est gardé. Droit : propriétaire";
+    RETURN fn::result_ok(fn::contacts_project($view, $found.book, $found.level));
+} COMMENT "Modifie un carnet ({ book, name, description, properties (remplace la liste entière), clear : champs effacés, expected }), en entier ou pas du tout ; un champ absent est gardé. Tout est propre à la personne. Droit : lire le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -118,11 +125,16 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_delete($params: object) {
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    -- Partagé : ôté de chez soi seulement (fn::contacts_shared_set le remontre)
+    IF $found.level != "owner" {
+        IF (UPDATE ONLY $found.view.id SET hidden = true) == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_view" }); };
+        RETURN fn::result_ok({ book: $found.book.id });
+    };
     LET $closed = (UPDATE ONLY $found.book.id SET state = "deleting");
     IF $closed == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_book" }); };
     DELETE contacts_view WHERE book = $closed.id;
     RETURN fn::result_ok({ book: $closed.id });
-} COMMENT "Supprime un carnet ({ book, expected }) : invisible tout de suite, adresse libérée ; ses contacts sont effacés ensuite par étapes (fn::contacts_purge). Droit : propriétaire";
+} COMMENT "Supprime un carnet ({ book, expected }) : invisible tout de suite, adresse libérée ; ses contacts sont effacés ensuite par étapes (fn::contacts_purge). Partagé : masqué chez la personne seulement. Droit : lire le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_book_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -167,7 +179,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_book_transfer($params: object) {
     IF $present { RETURN fn::error_result("CONTACTS_OWNER_PRESENT", $p.language, {}); };
     LET $moved = (UPDATE ONLY $book.id SET owner = $p.identity, departed_at = NONE);
     IF $moved == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_book" }); };
-    DELETE contacts_view WHERE book = $moved.id;
+    DELETE contacts_view WHERE book = $moved.id AND identity IN [$book.owner, $p.identity];
     CREATE contacts_view CONTENT { tenant: $moved.tenant, identity: $p.identity, book: $moved.id, key: string::concat("transfert-", <string> record::id($moved.id)), name: "Carnet transféré" };
     RETURN fn::result_ok({ book: $moved.id, owner: $moved.owner });
 } COMMENT "Donne le carnet d'une personne partie à un membre actif de l'organisation ({ book, identity }), sans le lire : il apparaît chez lui sous « Carnet transféré ». CONTACTS_OWNER_PRESENT si le propriétaire est encore membre. Droits : contacts.manage et auth.member.read";

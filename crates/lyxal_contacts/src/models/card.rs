@@ -2,7 +2,7 @@
 
 //! Contacts d'un carnet.
 
-use super::{ContactsBytes, ContactsDatetime, ContactsRecordId, ExpectedEntry};
+use super::{AccessLevel, ContactsBytes, ContactsDatetime, ContactsRecordId, ExpectedEntry};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -83,6 +83,7 @@ pub(crate) struct FoundCard {
 #[derive(Clone, SurrealValue)]
 pub(crate) struct FoundCards {
     pub(crate) epoch: String,
+    pub(crate) level: AccessLevel,
     pub(crate) items: Vec<FoundCard>,
 }
 
@@ -104,6 +105,8 @@ pub struct CardListParams {
 pub struct CardPage {
     /// Époque du carnet.
     pub epoch: String,
+    /// Niveau de la personne.
+    pub level: AccessLevel,
     /// Contacts.
     pub items: Vec<Card>,
     /// Il en reste.
@@ -145,6 +148,8 @@ pub struct BookChange {
 pub struct BookChanges {
     /// Époque.
     pub epoch: String,
+    /// Niveau de la personne.
+    pub level: AccessLevel,
     /// Numéro atteint.
     pub seq: i64,
     /// Borne haute, à redonner aux pages suivantes.

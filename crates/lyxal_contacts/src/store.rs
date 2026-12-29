@@ -66,6 +66,34 @@ impl ContactsStore {
             .await
     }
 
+    /// `fn::contacts_access_grant`.
+    pub async fn access_grant(&self, params: AccessGrantParams) -> Call<AccessGranted> {
+        self.call_fn_replayed(REPLAY, "contacts_access_grant", params)
+            .await
+    }
+
+    /// `fn::contacts_access_revoke`.
+    pub async fn access_revoke(&self, params: AccessRevokeParams) -> Call<AccessRevoked> {
+        self.call_fn_replayed(REPLAY, "contacts_access_revoke", params)
+            .await
+    }
+
+    /// `fn::contacts_access_list`.
+    pub async fn access_list(&self, params: AccessListParams) -> Call<Vec<Access>> {
+        self.call_fn("contacts_access_list", params).await
+    }
+
+    /// `fn::contacts_shared_list`.
+    pub async fn shared_list(&self, params: SharedListParams) -> Call<Vec<SharedBook>> {
+        self.call_fn("contacts_shared_list", params).await
+    }
+
+    /// `fn::contacts_shared_set`.
+    pub async fn shared_set(&self, params: SharedSetParams) -> Call<SharedSet> {
+        self.call_fn_replayed(REPLAY, "contacts_shared_set", params)
+            .await
+    }
+
     /// `fn::contacts_book_list` (administrateur).
     pub async fn book_list(&self, params: BookListParams) -> Call<BookPage> {
         self.call_fn("contacts_book_list", params).await

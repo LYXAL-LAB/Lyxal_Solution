@@ -222,7 +222,7 @@ UPDATE contacts_book SET state = "deleting" WHERE owner = auth_identity:marie AN
     RETURN fn::contacts_can({ action: "worker" }) AND fn::contacts_owner_present({ tenant: auth_organization:alpha, owner: NONE }) == false
         AND fn::contacts_book_refusal($c, object::extend($c, { state: "deleting" })) == NONE
         AND fn::contacts_book_insert({ identity: auth_identity:admin, tenant: auth_organization:alpha }, "k", "K", {}).book.book == "k"
-        AND fn::contacts_project({ key: "a", updated_at: d"2027-01-01T00:00:00Z" }, { updated_at: d"2028-01-01T00:00:00Z" }).modified_at == d"2028-01-01T00:00:00Z";
+        AND fn::contacts_project({ key: "a", updated_at: d"2027-01-01T00:00:00Z" }, { updated_at: d"2028-01-01T00:00:00Z" }, "owner").modified_at == d"2028-01-01T00:00:00Z";
 };
 
 -- test: suppression d'une organisation : rien ne reste

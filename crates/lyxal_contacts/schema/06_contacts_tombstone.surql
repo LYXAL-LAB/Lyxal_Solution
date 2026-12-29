@@ -11,11 +11,12 @@ DEFINE TABLE OVERWRITE contacts_tombstone
     TYPE NORMAL
     SCHEMAFULL
     PERMISSIONS
-        FOR select WHERE type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
+        FOR select WHERE (type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
             AND ((book.owner IS NOT NONE AND $auth.identity = book.owner AND $auth.organization = tenant AND $token.permissions CONTAINS "contacts.access") OR $token.permissions CONTAINS "contacts.worker")
             AND ($auth.identity ?? $auth.application).state = "active"
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
-            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
+            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version)
+            OR fn::contacts_can({ action: "read", book: book })
         FOR create, update NONE
         FOR delete WHERE fn::contacts_can({ action: "worker" })
     COMMENT "Contacts supprimés, pour la synchronisation";

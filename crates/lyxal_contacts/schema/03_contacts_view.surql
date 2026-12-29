@@ -65,6 +65,11 @@ DEFINE FIELD OVERWRITE properties[*].value ON TABLE contacts_view
     TYPE string
     COMMENT "Élément XML";
 
+DEFINE FIELD OVERWRITE hidden ON TABLE contacts_view
+    TYPE bool
+    DEFAULT false
+    COMMENT "Carnet partagé que la personne a ôté de chez elle";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE contacts_view
     TYPE datetime
     DEFAULT time::now()

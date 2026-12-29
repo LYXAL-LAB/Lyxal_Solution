@@ -22,8 +22,18 @@ DEFINE FUNCTION OVERWRITE fn::contacts_can($params: object) -> bool {
         RETURN $params.tenant IS NOT NONE AND $params.owner IS NOT NONE AND $auth IS NOT NONE AND $params.owner = $auth.identity
             AND fn::auth_has_permission({ permission: "contacts.access", tenant: $params.tenant });
     };
+    IF $params.action = "shared" {
+        LET $person = fn::contacts_person({});
+        RETURN $person != NONE AND $person.tenant = $params.tenant AND ($params.grantee = $person.identity OR $params.grantee IN fn::contacts_grantees($person));
+    };
+    IF $params.action IN ["read", "write", "share"] {
+        LET $person = fn::contacts_person({});
+        IF $person == NONE { RETURN false; };
+        LET $book = (SELECT id, tenant, owner, state FROM ONLY $params.book);
+        RETURN $book != NONE AND $book.state = "active" AND fn::contacts_level_allows(fn::contacts_level($person, $book), $params.action);
+    };
     RETURN false;
-} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, owner }) : session système → toujours ; access → la personne elle-même, avec contacts.access dans l'organisation ; manage → contacts.manage dans l'organisation (contacts.installation.manage sans tenant), jamais un contenu ; settings → lecture des limites ; worker → contacts.worker. Jamais d'erreur";
+} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, owner, book, grantee }) : session système → toujours ; access → la personne elle-même, avec contacts.access dans l'organisation ; manage → contacts.manage dans l'organisation (contacts.installation.manage sans tenant), jamais un contenu ; settings → lecture des limites ; worker → contacts.worker ; read, write, share → son niveau sur le carnet book ; shared → le partage au bénéficiaire grantee le concerne. Jamais d'erreur";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_settings_effective($params: object) -> object {
     LET $base = (SELECT * FROM ONLY contacts_settings WHERE scope_key = "installation" LIMIT 1) ?? {};
@@ -50,20 +60,45 @@ DEFINE FUNCTION OVERWRITE fn::contacts_person($params: object) -> option<object>
     RETURN IF fn::contacts_can({ action: "access", tenant: $person.tenant, owner: $person.identity }) { $person } ELSE { NONE };
 } COMMENT "Interne : personne de la session ({}) : { identity, tenant (organisation active) } si elle peut se servir de ses carnets, sinon NONE ; { person } : cette personne, pour la session système seule";
 
+DEFINE FUNCTION OVERWRITE fn::contacts_grantees($person: object) -> array {
+    LET $roles = fn::auth_organization_member_roles({ organization: <string> $person.tenant, identity: <string> $person.identity });
+    RETURN IF $roles.ok AND $roles.data.member { array::concat([$person.identity, $person.tenant], $roles.data.roles.map(|$key| type::record("auth_role", $key))) } ELSE { [] };
+} COMMENT "Interne : ce au nom de quoi une personne ($person : { identity, tenant }) reçoit un partage : elle-même, son organisation, les rôles de son adhésion ; [] sans adhésion active";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_best_level($levels: array) -> option<string> {
+    RETURN array::last(["read", "write", "manage", "owner"].filter(|$level| $level IN $levels));
+} COMMENT "Interne : le plus fort des niveaux donnés, ou NONE";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_level($person: object, $book: object) -> option<string> {
+    IF $book.tenant != $person.tenant { RETURN NONE; };
+    IF $book.owner = $person.identity { RETURN "owner"; };
+    LET $id = $book.id;
+    LET $shares = (SELECT in, level FROM contacts_access WHERE out = $id);
+    IF array::is_empty($shares) { RETURN NONE; };
+    LET $grantees = fn::contacts_grantees($person);
+    RETURN fn::contacts_best_level($shares.filter(|$share| $share.in IN $grantees).level);
+} COMMENT "Interne : niveau d'une personne ($person) sur un carnet ($book : { id, tenant, owner }) : owner, sinon le plus fort de ses partages ; NONE sans partage";
+
+DEFINE FUNCTION OVERWRITE fn::contacts_level_allows($level: option<string>, $action: string) -> bool {
+    RETURN $level IS NOT NONE AND $level IN (IF $action = "read" { ["read", "write", "manage", "owner"] } ELSE IF $action = "write" { ["write", "manage", "owner"] } ELSE { ["manage", "owner"] });
+} COMMENT "Interne : vrai si un niveau permet de lire (read), d'écrire (write) ou de partager (share)";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_resolve($person: object, $key: any) -> option<object> {
     LET $view = (SELECT * FROM ONLY contacts_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1);
-    IF $view == NONE { RETURN NONE; };
+    IF $view == NONE OR $view.hidden { RETURN NONE; };
     LET $book = (SELECT * FROM ONLY $view.book);
-    RETURN IF $book == NONE OR $book.state != "active" { NONE } ELSE { { view: $view, book: $book } };
-} COMMENT "Interne : carnet que la personne ($person : { identity, tenant }) voit à cette adresse ($key) : { view, book }, ou NONE";
+    IF $book == NONE OR $book.state != "active" { RETURN NONE; };
+    LET $level = fn::contacts_level($person, $book);
+    RETURN IF $level IS NONE { NONE } ELSE { { view: $view, book: $book, level: $level } };
+} COMMENT "Interne : carnet que la personne ($person : { identity, tenant }) lit à cette adresse ($key), le sien ou partagé : { view, book, level }, ou NONE";
 
-DEFINE FUNCTION OVERWRITE fn::contacts_project($view: object, $book: object) -> object {
+DEFINE FUNCTION OVERWRITE fn::contacts_project($view: object, $book: object, $level: string) -> object {
     RETURN {
-        id: $book.id, book: $view.key, name: $view.name, description: $view.description, properties: $view.properties,
+        id: $book.id, owner: $book.owner, level: $level, book: $view.key, name: $view.name, description: $view.description, properties: $view.properties,
         epoch: $book.epoch, seq: $book.seq, card_count: $book.card_count, total_size: $book.total_size,
         created_at: $book.created_at, modified_at: time::max([$view.updated_at, $book.updated_at])
     };
-} COMMENT "Interne : carnet rendu à une personne : sa vue ($view) et l'état du carnet ($book)";
+} COMMENT "Interne : carnet rendu à une personne : sa vue ($view), l'état du carnet ($book) et son niveau ($level)";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_expected_holds($person: object, $expected: array) -> bool {
     RETURN array::all($expected, |$state| {

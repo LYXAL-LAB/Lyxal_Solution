@@ -7,7 +7,7 @@
 IF !record::exists(error_definition:CONTACTS_NOT_FOUND) THEN (
     CREATE error_definition:CONTACTS_NOT_FOUND CONTENT {
         code: "CONTACTS_NOT_FOUND",
-        module: "book",
+        module: "contacts",
         domain: "carnets",
         category: "not_found",
         severity: "error",
@@ -34,7 +34,7 @@ IF !record::exists(error_definition:CONTACTS_NOT_FOUND) THEN (
 IF !record::exists(error_definition:CONTACTS_KEY_EXISTS) THEN (
     CREATE error_definition:CONTACTS_KEY_EXISTS CONTENT {
         code: "CONTACTS_KEY_EXISTS",
-        module: "book",
+        module: "contacts",
         domain: "carnets",
         category: "conflict",
         severity: "error",
@@ -61,7 +61,7 @@ IF !record::exists(error_definition:CONTACTS_KEY_EXISTS) THEN (
 IF !record::exists(error_definition:CONTACTS_BOOK_LIMIT) THEN (
     CREATE error_definition:CONTACTS_BOOK_LIMIT CONTENT {
         code: "CONTACTS_BOOK_LIMIT",
-        module: "book",
+        module: "contacts",
         domain: "carnets",
         category: "business",
         severity: "error",
@@ -88,7 +88,7 @@ IF !record::exists(error_definition:CONTACTS_BOOK_LIMIT) THEN (
 IF !record::exists(error_definition:CONTACTS_OWNER_PRESENT) THEN (
     CREATE error_definition:CONTACTS_OWNER_PRESENT CONTENT {
         code: "CONTACTS_OWNER_PRESENT",
-        module: "book",
+        module: "contacts",
         domain: "carnets",
         category: "conflict",
         severity: "error",

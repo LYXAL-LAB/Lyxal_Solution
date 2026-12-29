@@ -7,7 +7,7 @@
 IF !record::exists(error_definition:CONTACTS_CARD_NOT_FOUND) THEN (
     CREATE error_definition:CONTACTS_CARD_NOT_FOUND CONTENT {
         code: "CONTACTS_CARD_NOT_FOUND",
-        module: "book",
+        module: "contacts",
         domain: "contacts",
         category: "not_found",
         severity: "error",
@@ -34,7 +34,7 @@ IF !record::exists(error_definition:CONTACTS_CARD_NOT_FOUND) THEN (
 IF !record::exists(error_definition:CONTACTS_NAME_EXISTS) THEN (
     CREATE error_definition:CONTACTS_NAME_EXISTS CONTENT {
         code: "CONTACTS_NAME_EXISTS",
-        module: "book",
+        module: "contacts",
         domain: "contacts",
         category: "conflict",
         severity: "error",
@@ -61,7 +61,7 @@ IF !record::exists(error_definition:CONTACTS_NAME_EXISTS) THEN (
 IF !record::exists(error_definition:CONTACTS_UID_CONFLICT) THEN (
     CREATE error_definition:CONTACTS_UID_CONFLICT CONTENT {
         code: "CONTACTS_UID_CONFLICT",
-        module: "book",
+        module: "contacts",
         domain: "contacts",
         category: "conflict",
         severity: "error",
@@ -88,7 +88,7 @@ IF !record::exists(error_definition:CONTACTS_UID_CONFLICT) THEN (
 IF !record::exists(error_definition:CONTACTS_CHANGED) THEN (
     CREATE error_definition:CONTACTS_CHANGED CONTENT {
         code: "CONTACTS_CHANGED",
-        module: "book",
+        module: "contacts",
         domain: "contacts",
         category: "conflict",
         severity: "error",
@@ -115,7 +115,7 @@ IF !record::exists(error_definition:CONTACTS_CHANGED) THEN (
 IF !record::exists(error_definition:CONTACTS_CARD_TOO_LARGE) THEN (
     CREATE error_definition:CONTACTS_CARD_TOO_LARGE CONTENT {
         code: "CONTACTS_CARD_TOO_LARGE",
-        module: "book",
+        module: "contacts",
         domain: "contacts",
         category: "business",
         severity: "error",
@@ -142,7 +142,7 @@ IF !record::exists(error_definition:CONTACTS_CARD_TOO_LARGE) THEN (
 IF !record::exists(error_definition:CONTACTS_CARD_LIMIT) THEN (
     CREATE error_definition:CONTACTS_CARD_LIMIT CONTENT {
         code: "CONTACTS_CARD_LIMIT",
-        module: "book",
+        module: "contacts",
         domain: "contacts",
         category: "business",
         severity: "error",
@@ -169,7 +169,7 @@ IF !record::exists(error_definition:CONTACTS_CARD_LIMIT) THEN (
 IF !record::exists(error_definition:CONTACTS_QUOTA_EXCEEDED) THEN (
     CREATE error_definition:CONTACTS_QUOTA_EXCEEDED CONTENT {
         code: "CONTACTS_QUOTA_EXCEEDED",
-        module: "book",
+        module: "contacts",
         domain: "contacts",
         category: "business",
         severity: "error",

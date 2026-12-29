@@ -4,7 +4,7 @@
 -- MODULE : lyxal_contacts
 -- RÔLE   : Carnets
 -- ============================================================================
--- Un carnet appartient à une personne (owner). Ce qu'elle en voit (adresse, nom) est dans
+-- Un carnet appartient à une personne (owner). Ce que chacun en voit (adresse, nom) est dans
 -- contacts_view. seq avance d'un à chaque contact écrit ou supprimé : il ordonne la synchronisation, et
 -- deux écritures simultanées se heurtent sur cette ligne, donc un numéro plus petit n'apparaît jamais
 -- après un plus grand. epoch change après une restauration de la base : les ETag et les jetons d'avant
@@ -19,7 +19,7 @@ DEFINE TABLE OVERWRITE contacts_book
             AND ($auth.identity ?? $auth.application).state = "active"
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
             AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version)
-            OR fn::contacts_can({ action: "manage", tenant: tenant })
+            OR fn::contacts_can({ action: "manage", tenant: tenant }) OR fn::contacts_can({ action: "read", book: id })
         FOR create WHERE fn::contacts_can({ action: "access", tenant: tenant, owner: owner })
         FOR update WHERE fn::contacts_can({ action: "access", tenant: tenant, owner: owner }) OR fn::contacts_can({ action: "worker" }) OR fn::contacts_can({ action: "manage", tenant: tenant })
         FOR delete WHERE fn::contacts_can({ action: "worker" })

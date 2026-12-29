@@ -7,7 +7,7 @@
 IF !record::exists(error_definition:CONTACTS_SYNC_TOKEN_EXPIRED) THEN (
     CREATE error_definition:CONTACTS_SYNC_TOKEN_EXPIRED CONTENT {
         code: "CONTACTS_SYNC_TOKEN_EXPIRED",
-        module: "book",
+        module: "contacts",
         domain: "synchronisation",
         category: "conflict",
         severity: "error",

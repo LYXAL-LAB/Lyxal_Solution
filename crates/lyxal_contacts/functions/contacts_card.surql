@@ -33,6 +33,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_put($params: object) {
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    IF !fn::contacts_level_allows($found.level, "write") { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
     LET $book = $found.book;
     LET $home = $book.id;
     LET $name = $p.name;
@@ -56,7 +57,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_put($params: object) {
     LET $stored = IF $previous == NONE { (CREATE ONLY $body CONTENT $content) } ELSE { (UPDATE ONLY $body MERGE $content) };
     IF $stored == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
     RETURN fn::result_ok({ created: $previous == NONE, epoch: $book.epoch, seq: $saved.seq });
-} COMMENT "Écrit un contact ({ book, name, card (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, kind (individual, group), display_name, organization, emails (50 au plus), members (UID des membres d'un groupe, 5 000 au plus), size (avant chiffrement), content (texte chiffré), sealed_key, expected }) : { created, epoch, seq } (ETag). CONTACTS_CHANGED si un état attendu ne vaut plus ; CONTACTS_UID_CONFLICT ({ name } : le contact qui porte l'UID, ou le contact remplacé s'il en porte un autre, RFC 6352 §6.3.2.1) ; CONTACTS_CARD_TOO_LARGE, CONTACTS_CARD_LIMIT, CONTACTS_QUOTA_EXCEEDED. Droit : propriétaire";
+} COMMENT "Écrit un contact ({ book, name, card (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, kind (individual, group), display_name, organization, emails (50 au plus), members (UID des membres d'un groupe, 5 000 au plus), size (avant chiffrement), content (texte chiffré), sealed_key, expected }) : { created, epoch, seq } (ETag). CONTACTS_CHANGED si un état attendu ne vaut plus ; CONTACTS_UID_CONFLICT ({ name } : le contact qui porte l'UID, ou le contact remplacé s'il en porte un autre, RFC 6352 §6.3.2.1) ; CONTACTS_CARD_TOO_LARGE, CONTACTS_CARD_LIMIT, CONTACTS_QUOTA_EXCEEDED. Droit : écrire dans le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -72,6 +73,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_delete($params: object) {
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    IF !fn::contacts_level_allows($found.level, "write") { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
     LET $home = $found.book.id;
     LET $name = $p.name;
     LET $card = (SELECT VALUE id FROM ONLY contacts_card WHERE book = $home AND name = $name LIMIT 1);
@@ -79,7 +81,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_delete($params: object) {
     LET $removed = (DELETE ONLY $card RETURN BEFORE);
     IF $removed == NONE { RETURN fn::error_result("CONTACTS_WRITE_FORBIDDEN", $p.language, { table: "contacts_card" }); };
     RETURN fn::result_ok({ card: $card });
-} COMMENT "Supprime un contact et son texte ({ book, name, expected }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : propriétaire";
+} COMMENT "Supprime un contact et son texte ({ book, name, expected }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : écrire dans le carnet";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_card_move($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -98,8 +100,10 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_move($params: object) {
     IF !fn::contacts_expected_holds($person, $p.expected) { RETURN fn::error_result("CONTACTS_CHANGED", $p.language, {}); };
     LET $found = fn::contacts_resolve($person, $p.book);
     IF $found == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, {}); };
+    IF !fn::contacts_level_allows($found.level, "write") { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, {}); };
     LET $to = IF $p.to_book = $p.book { $found } ELSE { fn::contacts_resolve($person, $p.to_book) };
     IF $to == NONE { RETURN fn::error_result("CONTACTS_NOT_FOUND", $p.language, { field: "to_book" }); };
+    IF !fn::contacts_level_allows($to.level, "write") { RETURN fn::error_result("CONTACTS_ACCESS_DENIED", $p.language, { field: "to_book" }); };
     IF $p.to_book = $p.book AND $p.to_name = $p.name { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", $p.language, { fields: { to_name: ["same"] } }); };
     LET $home = $found.book.id;
     LET $away = $to.book.id;
@@ -122,4 +126,4 @@ DEFINE FUNCTION OVERWRITE fn::contacts_card_move($params: object) {
     IF $moved == NONE { THROW "CONTACTS_WRITE_FORBIDDEN"; };
     UPDATE type::record("contacts_body", record::id($card.id)) SET book = $to.book.id;
     RETURN fn::result_ok({ created: $target IS NONE, epoch: $to.book.epoch, seq: $moved.seq });
-} COMMENT "Déplace ou renomme un contact ({ book, name, to_book, to_name, overwrite, expected }), sans toucher à son texte : { created, epoch, seq }. Une pierre tombale reste à l'ancienne adresse. CONTACTS_NAME_EXISTS sans overwrite, CONTACTS_UID_CONFLICT, et les refus d'une écriture. Droit : propriétaire des deux carnets";
+} COMMENT "Déplace ou renomme un contact ({ book, name, to_book, to_name, overwrite, expected }), sans toucher à son texte : { created, epoch, seq }. Une pierre tombale reste à l'ancienne adresse. CONTACTS_NAME_EXISTS sans overwrite, CONTACTS_UID_CONFLICT, et les refus d'une écriture. Droit : écrire dans les deux carnets";
