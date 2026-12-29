@@ -22,13 +22,14 @@ DEFINE FUNCTION OVERWRITE fn::calendar_busy_people($params: object) {
     LET $grantees = IF $open { [] } ELSE { fn::calendar_grantees($person) };
     LET $people = array::distinct($found.data.identity).map(|$identity| {
         LET $known = fn::calendar_busy_calendars($person, $identity, $open, $grantees);
-        RETURN IF $known IS NONE { NONE } ELSE { { identity: $identity, addresses: fn::calendar_addresses({ identity: $identity, tenant: $person.tenant }), calendars: $known } };
+        LET $hours = (SELECT VALUE id FROM ONLY calendar_inbox WHERE identity = $identity AND tenant = $person.tenant AND size IS NOT NONE LIMIT 1);
+        RETURN IF $known IS NONE { NONE } ELSE { { identity: $identity, addresses: fn::calendar_addresses({ identity: $identity, tenant: $person.tenant }), calendars: $known, availability: $hours } };
     }).filter(|$one| $one != NONE);
     RETURN fn::result_ok({
         people: $people,
         addresses: $found.data.filter(|$one| $one.identity IN $people.identity)
     });
-} COMMENT "Collègues dont une personne peut connaître le temps occupé, parmi des adresses ({ person ({ identity, tenant }), addresses (1 à 200) }) : { addresses : [{ address (telle que donnée), identity }], people : [{ identity, addresses (toutes les siennes), calendars : [{ calendar, timezone }] }] } ; inconnus et refusés sont omis. Session système";
+} COMMENT "Collègues dont une personne peut connaître le temps occupé, parmi des adresses ({ person ({ identity, tenant }), addresses (1 à 200) }) : { addresses : [{ address (telle que donnée), identity }], people : [{ identity, addresses (toutes les siennes), calendars : [{ calendar, timezone }], availability (fiche de ses heures de travail, si elle en a) }] } ; inconnus et refusés sont omis. Session système";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_busy_calendars($person: object, $identity: record<auth_identity>, $open: bool, $grantees: array) -> option<array> {
     LET $tenant = $person.tenant;
@@ -43,6 +44,19 @@ DEFINE FUNCTION OVERWRITE fn::calendar_busy_calendars($person: object, $identity
     LET $ignored = (SELECT VALUE collection FROM calendar_view WHERE identity = $identity AND tenant = $tenant AND transparent = true);
     RETURN $seen.filter(|$one| $one.id NOT IN $ignored).map(|$one| { calendar: $one.id, timezone: $one.timezone });
 } COMMENT "Interne : agendas d'un collègue ($identity) qui disent à une personne ($person) s'il est occupé : tous si l'organisation l'ouvre ($open) ou s'il s'agit d'elle-même, sinon ceux partagés avec elle ($grantees), à partir du niveau freebusy ; sans ceux que leur propriétaire a mis hors de ses disponibilités. NONE : il ne lui dit rien";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_busy_availability($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        availability: { checks: [|$v: any| fn::validation_record($v, "calendar_inbox")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
+    LET $p = $report.value;
+    -- Un texte entier : jamais à une session de personne
+    IF !fn::auth_session_valid({}).system { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
+    LET $row = (SELECT content, sealed_key FROM ONLY $p.availability);
+    RETURN fn::result_ok({ content: $row.content, sealed_key: $row.sealed_key });
+} COMMENT "Heures de travail d'une personne rendue par fn::calendar_busy_people ({ availability }) : { content (texte chiffré), sealed_key }, absents si elle les a retirées depuis. Session système";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_busy_texts($params: object) {
     LET $report = fn::validation_fields_execute($params, {

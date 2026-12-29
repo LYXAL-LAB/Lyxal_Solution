@@ -114,13 +114,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_expected_holds($person: object, $expected
         LET $home = $found.collection.id;
         LET $name = $state.name;
         LET $object = IF $found == NONE OR $name IS NONE { NONE } ELSE {
-            (SELECT seq, updated_at FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1)
+            (SELECT seq, schedule_seq, updated_at FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1)
         };
         LET $present = IF $state.name IS NONE { $found != NONE } ELSE { $object != NONE };
         IF !$present { RETURN $state.absent == true; };
         IF $state.absent == true { RETURN false; };
         LET $seq = $object.seq ?? $found.collection.seq;
         LET $modified = $object.updated_at ?? time::max([$found.view.updated_at, $found.collection.updated_at]);
-        RETURN ($state.seq IS NONE OR $state.seq = $seq) AND ($state.epoch IS NONE OR $state.epoch = $found.collection.epoch) AND ($state.modified_at IS NONE OR $state.modified_at = $modified);
+        RETURN ($state.seq IS NONE OR $state.seq = $seq) AND ($state.schedule_seq IS NONE OR $state.schedule_seq = $object.schedule_seq) AND ($state.epoch IS NONE OR $state.epoch = $found.collection.epoch) AND ($state.modified_at IS NONE OR $state.modified_at = $modified);
     });
-} COMMENT "Interne : vrai si chaque état lu par l'appelant vaut encore, dans la transaction de l'écriture ($expected : { calendar, name (absent : l'agenda lui-même), absent, seq, epoch, modified_at }, chacun facultatif). Une ressource invisible compte comme absente";
+} COMMENT "Interne : vrai si chaque état lu par l'appelant vaut encore, dans la transaction de l'écriture ($expected : { calendar, name (absent : l'agenda lui-même), absent, seq, schedule_seq (réunion), epoch, modified_at }, chacun facultatif). Une ressource invisible compte comme absente";

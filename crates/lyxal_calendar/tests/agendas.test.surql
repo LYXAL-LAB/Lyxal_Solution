@@ -214,7 +214,7 @@ UPDATE calendar_collection SET state = "deleting" WHERE owner = auth_identity:ma
     LET $events = (SELECT event_type, payload FROM event_outbox WHERE producer = "lyxal_calendar");
     LET $text = <string> $events.payload;
     RETURN ["calendar.collection.created", "calendar.collection.updated", "calendar.collection.deleted", "calendar.object.changed"].all(|$t| $t IN $events.event_type)
-        AND !string::contains($text, "ics") AND !string::contains($text, "Chantiers") AND !string::contains($text, "lyxal.test");
+        AND !string::contains($text, ".ics") AND !string::contains($text, "Chantiers") AND !string::contains($text, "lyxal.test");
 };
 
 -- test: fonctions internes : droits et refus

@@ -144,14 +144,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_open($params: object) {
     IF $message.method != "REQUEST" { RETURN fn::result_ok({ addresses: $addresses, collection: NONE, timezone: NONE, found: NONE }); };
     LET $owner = $person.identity;
     LET $tenant = $person.tenant;
-    LET $component = $p.component;
-    LET $home = (SELECT id, timezone, created_at FROM calendar_collection WHERE owner = $owner AND state = "active" AND tenant = $tenant AND components CONTAINS $component ORDER BY created_at, id LIMIT 1)[0];
+    LET $home = fn::calendar_inbox_default($person, $p.component);
     IF $home != NONE { RETURN fn::result_ok({ addresses: $addresses, collection: $home.id, timezone: $home.timezone, found: NONE }); };
     LET $taken = (SELECT VALUE id FROM ONLY calendar_view WHERE identity = $owner AND tenant = $tenant AND key = "agenda" LIMIT 1) IS NOT NONE;
     LET $created = fn::calendar_collection_insert($person, IF $taken { string::concat("agenda-", rand::string(16)) } ELSE { "agenda" }, "Agenda", {});
     IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
     RETURN fn::result_ok({ addresses: $addresses, collection: $created.calendar.collection, timezone: NONE, found: NONE });
-} COMMENT "Où appliquer un message chez son destinataire ({ message, uid, component }) : { addresses (les siennes), collection, timezone, found : { object, seq, content, sealed_key } }. found : l'objet de cet UID dans un de ses agendas ; NONE : à créer dans collection, son premier agenda qui l'accepte, ouvert au besoin pour une invitation (NONE pour une réponse ou une annulation). Droit : calendar.worker (session système)";
+} COMMENT "Où appliquer un message chez son destinataire ({ message, uid, component }) : { addresses (les siennes), collection, timezone, found : { object, seq, content, sealed_key } }. found : l'objet de cet UID dans un de ses agendas ; NONE : à créer dans collection, l'agenda de ses invitations (fn::calendar_inbox_default), ouvert au besoin pour une invitation (NONE pour une réponse ou une annulation). Droit : calendar.worker (session système)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_schedule_apply($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -160,6 +159,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_apply($params: object) {
         write: { checks: [|$v: any| fn::validation_fields_execute($v, {
             collection: { checks: [|$x: any| fn::validation_record($x, "calendar_collection")], required: true },
             seq: { checks: [|$x: any| fn::validation_integer($x, 1, NONE)] },
+            answers: { checks: [|$x: any| fn::validation_boolean($x)], default: false },
             object: { checks: [|$x: any| fn::validation_record($x, "calendar_object")], required: true },
             uid: { checks: [|$x: any| fn::validation_required_string($x, 1, 1024)], required: true },
             component: { checks: [|$x: any| fn::validation_enum($x, ["VEVENT", "VTODO", "VJOURNAL"], true)], required: true },
@@ -188,12 +188,12 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_apply($params: object) {
             IF $previous != NONE OR fn::calendar_uid_elsewhere({ id: NONE, owner: $message.recipient, tenant: $message.tenant }, $uid) != NONE { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
         } ELSE IF $previous == NONE OR $previous.seq != $write.seq OR $previous.collection != $collection.id OR $previous.uid != $uid { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
         LET $name = $previous.name ?? string::concat(<string> record::id($write.object), ".ics");
-        LET $stored = fn::calendar_object_store($collection, $previous, object::extend($write, { name: $name }));
+        LET $stored = fn::calendar_object_store($collection, $previous, object::extend($write, { name: $name, scheduling: true }));
         IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, {}); };
     };
     UPDATE $message.id SET state = "delivered", lease = NONE, reason = NONE;
     RETURN fn::result_ok({ stored: $write IS NOT NONE });
-} COMMENT "Conclut un message réservé ({ message, lease, write }) : l'objet du destinataire et la remise dans la même transaction. write : { collection, seq (numéro lu ; absent : objet nouveau), object, uid, component, size, starts_at, ends_at, recurring, content, sealed_key }, absent si le message ne change rien. CALENDAR_CHANGED : relire et recommencer ; CALENDAR_MESSAGE_NOT_FOUND : bail perdu. Droit : calendar.worker";
+} COMMENT "Conclut un message réservé ({ message, lease, write }) : l'objet du destinataire et la remise dans la même transaction. write : { collection, seq (numéro lu ; absent : objet nouveau), answers (rien que des réponses d'invités : le Schedule-Tag reste), object, uid, component, size, starts_at, ends_at, recurring, content, sealed_key }, absent si le message ne change rien. CALENDAR_CHANGED : relire et recommencer ; CALENDAR_MESSAGE_NOT_FOUND : bail perdu. Droit : calendar.worker";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_message_fail($params: object) {
     LET $report = fn::validation_fields_execute($params, {
