@@ -9,6 +9,22 @@
 -- Les clés d'une recherche par index sont mises dans des variables simples : SurrealDB 3.3.4 parcourt
 -- tout l'agenda quand elles sont lues dans un objet qui porte des octets (0,4 s pour 10 000 objets).
 
+DEFINE FUNCTION OVERWRITE fn::calendar_object_store($collection: object, $previous: any, $p: object) -> object {
+    LET $next = {
+        tenant: $collection.tenant, collection: $collection.id, name: $p.name, uid: $p.uid, component: $p.component, seq: $collection.seq + 1,
+        size: $p.size, starts_at: $p.starts_at, ends_at: $p.ends_at, recurring: $p.recurring
+    };
+    LET $refusal = fn::calendar_object_refusal($previous, $next);
+    IF $refusal IS NOT NONE { RETURN { code: $refusal, details: {} }; };
+    LET $body = type::record("calendar_body", record::id($p.object));
+    LET $content = { tenant: $collection.tenant, object: $p.object, collection: $collection.id, content: $p.content, sealed_key: $p.sealed_key };
+    LET $saved = IF $previous == NONE { (CREATE ONLY $p.object CONTENT $next) } ELSE { (UPDATE ONLY $p.object MERGE $next) };
+    IF $saved == NONE { RETURN { code: "CALENDAR_WRITE_FORBIDDEN", details: { table: "calendar_object" } }; };
+    LET $stored = IF $previous == NONE { (CREATE ONLY $body CONTENT $content) } ELSE { (UPDATE ONLY $body MERGE $content) };
+    IF $stored == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
+    RETURN { seq: $saved.seq };
+} COMMENT "Interne : écrit la fiche et le texte d'un objet ($collection, $previous : la fiche remplacée ou NONE, $p : { object, name, uid, component, size, starts_at, ends_at, recurring, content, sealed_key }) : { seq }, ou { code, details }";
+
 DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
@@ -23,13 +39,16 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
         content: { checks: [|$v: any| fn::validation_bytes($v, 1, 1114112)], required: true },
         sealed_key: { checks: [|$v: any| fn::validation_required_string($v, 8, 1024), |$v: any| fn::validation_starts_with($v, ["enc:v2:"], true, false)], required: true },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        messages: { checks: [|$v: any| fn::validation_array_length($v, 0, 200), |$v: any| $v.map(|$one| fn::calendar_message_check($one))], default: [] },
+        scheduling: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        person: { checks: [|$v: any| fn::calendar_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     LET $order = fn::validation_compare($p.ends_at, $p.starts_at, "gte");
     IF !$order.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { ends_at: [$order.code] } }); };
-    LET $person = fn::calendar_person({});
+    LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
@@ -45,31 +64,32 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $holder = IF $previous == NONE { (SELECT VALUE name FROM ONLY calendar_object WHERE collection = $home AND uid = $uid LIMIT 1) }
         ELSE IF $previous.uid != $p.uid { $previous.name } ELSE { NONE };
     IF $holder IS NOT NONE { RETURN fn::error_result("CALENDAR_UID_CONFLICT", $p.language, { name: $holder }); };
-    LET $next = {
-        tenant: $collection.tenant, collection: $collection.id, name: $p.name, uid: $p.uid, component: $p.component, seq: $collection.seq + 1,
-        size: $p.size, starts_at: $p.starts_at, ends_at: $p.ends_at, recurring: $p.recurring
+    LET $elsewhere = IF $p.scheduling { fn::calendar_uid_elsewhere($collection, $uid) } ELSE { NONE };
+    IF $elsewhere != NONE {
+        LET $place = $elsewhere.collection;
+        LET $key = (SELECT VALUE key FROM ONLY calendar_view WHERE collection = $place AND identity = $person.identity LIMIT 1);
+        RETURN fn::error_result("CALENDAR_SCHEDULE_CONFLICT", $p.language, IF $key IS NONE { {} } ELSE { { calendar: $key, name: $elsewhere.name } });
     };
-    LET $refusal = fn::calendar_object_refusal($previous, $next);
-    IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
-    LET $body = type::record("calendar_body", record::id($p.object));
-    LET $content = { tenant: $collection.tenant, object: $p.object, collection: $collection.id, content: $p.content, sealed_key: $p.sealed_key };
-    LET $saved = IF $previous == NONE { (CREATE ONLY $p.object CONTENT $next) } ELSE { (UPDATE ONLY $p.object MERGE $next) };
-    IF $saved == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_object" }); };
-    LET $stored = IF $previous == NONE { (CREATE ONLY $body CONTENT $content) } ELSE { (UPDATE ONLY $body MERGE $content) };
-    IF $stored == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
-    RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $saved.seq });
-} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected }) : { created, epoch, seq } (ETag). CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
+    LET $refused = fn::calendar_messages_refusal($person, $p.messages);
+    IF $refused IS NOT NONE { RETURN fn::error_result($refused, $p.language, {}); };
+    LET $stored = fn::calendar_object_store($collection, $previous, $p);
+    IF $stored.code IS NOT NONE { RETURN fn::error_result($stored.code, $p.language, $stored.details); };
+    fn::calendar_messages_insert($person, $p.messages);
+    RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $stored.seq });
+} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected, scheduling (réunion : son UID ne sert qu'une fois chez son propriétaire), messages (invitations écrites avec lui, fn::calendar_message_check ; session système), person (session système) }) : { created, epoch, seq } (ETag). CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_SCHEDULE_CONFLICT ({ calendar, name }) ; CALENDAR_MESSAGE_LIMIT ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         calendar: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
         name: { checks: [|$v: any| fn::validation_path_segment($v, 255)], required: true },
         expected: { checks: [|$v: any| fn::validation_array_objects($v, false), |$v: any| fn::validation_array_length($v, 0, 128)], default: [] },
+        messages: { checks: [|$v: any| fn::validation_array_length($v, 0, 200), |$v: any| $v.map(|$one| fn::calendar_message_check($one))], default: [] },
+        person: { checks: [|$v: any| fn::calendar_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
-    LET $person = fn::calendar_person({});
+    LET $person = fn::calendar_person({ person: $p.person });
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
@@ -79,10 +99,13 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     LET $name = $p.name;
     LET $object = (SELECT VALUE id FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1);
     IF $object IS NONE { RETURN fn::error_result("CALENDAR_OBJECT_NOT_FOUND", $p.language, {}); };
+    LET $refused = fn::calendar_messages_refusal($person, $p.messages);
+    IF $refused IS NOT NONE { RETURN fn::error_result($refused, $p.language, {}); };
     LET $removed = (DELETE ONLY $object RETURN BEFORE);
     IF $removed == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_object" }); };
+    fn::calendar_messages_insert($person, $p.messages);
     RETURN fn::result_ok({ object: $object });
-} COMMENT "Supprime un objet et son texte ({ calendar, name, expected }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : écrire dans l'agenda";
+} COMMENT "Supprime un objet et son texte ({ calendar, name, expected, messages (comme fn::calendar_object_put), person (session système) }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : écrire dans l'agenda";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     LET $report = fn::validation_fields_execute($params, {
