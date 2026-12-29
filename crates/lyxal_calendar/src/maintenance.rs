@@ -17,6 +17,8 @@ pub struct MaintenanceReport {
     pub deleting: u64,
     /// Suppressions oubliées.
     pub tombstones: u64,
+    /// Invitations de plus de 30 jours effacées.
+    pub messages: u64,
     /// Agendas de personnes parties : datés, rendus ou supprimés.
     pub departed: u64,
     /// Textes rescellés.
@@ -55,6 +57,7 @@ impl CalendarMaintenance {
             ("departed", &mut report.departed),
             ("deleting", &mut report.deleting),
             ("tombstones", &mut report.tombstones),
+            ("messages", &mut report.messages),
         ] {
             *count = self.purge(step, cancellation).await?;
         }

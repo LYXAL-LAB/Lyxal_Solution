@@ -67,7 +67,15 @@ pub async fn bench() -> Bench {
     lyxal_runtime::schema::install_runtime_schema(&client)
         .await
         .unwrap();
-    for name in ["lyxal_event", "lyxal_auth", "lyxal_secrets", MODULE_ID] {
+    for name in [
+        "lyxal_event",
+        "lyxal_auth",
+        "lyxal_secrets",
+        "lyxal_storage",
+        "lyxal_infra",
+        "lyxal_mail",
+        MODULE_ID,
+    ] {
         let (manifest, folder) = load(name);
         lyxal_runtime::schema::install_resources(&client, &manifest, &folder)
             .await

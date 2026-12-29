@@ -15,6 +15,9 @@ pub enum CalendarError {
     /// Coffre-fort, ou texte illisible (code `SECRETS_*`).
     #[error("{0}")]
     Secrets(Box<SecretsError>),
+    /// Calcul arrêté avant sa fin.
+    #[error("calcul interrompu")]
+    Interrupted,
 }
 
 impl CalendarError {
@@ -40,6 +43,7 @@ impl CalendarError {
                 ),
             },
             Self::Secrets(error) => error.code(),
+            Self::Interrupted => "INTERRUPTED".to_string(),
         }
     }
 }

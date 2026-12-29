@@ -136,33 +136,49 @@ impl CalendarStore {
     }
 
     /// `fn::calendar_schedule_context`.
-    pub(crate) async fn schedule_context(&self, params: ScheduleContextParams) -> Call<ScheduleContext> {
+    pub(crate) async fn schedule_context(
+        &self,
+        params: ScheduleContextParams,
+    ) -> Call<ScheduleContext> {
         self.call_fn("calendar_schedule_context", params).await
     }
 
     /// `fn::calendar_schedule_people`.
-    pub(crate) async fn schedule_people(&self, params: SchedulePeopleParams) -> Call<Vec<Colleague>> {
+    pub(crate) async fn schedule_people(
+        &self,
+        params: SchedulePeopleParams,
+    ) -> Call<Vec<Colleague>> {
         self.call_fn("calendar_schedule_people", params).await
     }
 
     /// `fn::calendar_message_claim`.
-    pub(crate) async fn message_claim(&self, params: MessageClaimParams) -> Call<Vec<ClaimedMessage>> {
-        self.call_fn_replayed(REPLAY, "calendar_message_claim", params).await
+    pub(crate) async fn message_claim(
+        &self,
+        params: MessageClaimParams,
+    ) -> Call<Vec<ClaimedMessage>> {
+        self.call_fn_replayed(REPLAY, "calendar_message_claim", params)
+            .await
     }
 
     /// `fn::calendar_schedule_open`.
     pub(crate) async fn schedule_open(&self, params: ScheduleOpenParams) -> Call<ScheduleTarget> {
-        self.call_fn_replayed(REPLAY, "calendar_schedule_open", params).await
+        self.call_fn_replayed(REPLAY, "calendar_schedule_open", params)
+            .await
     }
 
     /// `fn::calendar_schedule_apply`.
-    pub(crate) async fn schedule_apply(&self, params: ScheduleApplyParams) -> Call<ScheduleApplied> {
-        self.call_fn_replayed(REPLAY, "calendar_schedule_apply", params).await
+    pub(crate) async fn schedule_apply(
+        &self,
+        params: ScheduleApplyParams,
+    ) -> Call<ScheduleApplied> {
+        self.call_fn_replayed(REPLAY, "calendar_schedule_apply", params)
+            .await
     }
 
     /// `fn::calendar_message_fail`.
     pub(crate) async fn message_fail(&self, params: MessageFailParams) -> Call<MessageFailed> {
-        self.call_fn_replayed(REPLAY, "calendar_message_fail", params).await
+        self.call_fn_replayed(REPLAY, "calendar_message_fail", params)
+            .await
     }
 
     /// `fn::calendar_inbox_list`.
@@ -177,7 +193,8 @@ impl CalendarStore {
 
     /// `fn::calendar_inbox_delete`.
     pub async fn inbox_delete(&self, params: InboxDeleteParams) -> Call<InboxDeleted> {
-        self.call_fn_replayed(REPLAY, "calendar_inbox_delete", params).await
+        self.call_fn_replayed(REPLAY, "calendar_inbox_delete", params)
+            .await
     }
 
     /// `fn::calendar_settings_get`.

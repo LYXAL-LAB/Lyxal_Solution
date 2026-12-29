@@ -6,6 +6,7 @@
 mod access;
 mod collection;
 mod object;
+mod schedule;
 mod settings;
 mod types;
 
@@ -19,11 +20,16 @@ pub use collection::{
     CalendarTransferred, CalendarUpdateParams, ExpectedEntry, StoredProperty,
 };
 pub use object::{
-    CalendarChange, CalendarChanges, CalendarObject, ChangesParams, ObjectDeleteParams,
-    ObjectDeleted, ObjectGetParams, ObjectListParams, ObjectMoveParams, ObjectPage, ObjectWritten,
-    PersonRef,
+    CalendarChange, CalendarChanges, CalendarObject, ChangesParams, ObjectDeleted, ObjectGetParams,
+    ObjectListParams, ObjectMoveParams, ObjectPage, ObjectWritten, PersonRef,
 };
-pub(crate) use object::{FoundObject, FoundObjects, ObjectPutParams};
+pub(crate) use object::{FoundObject, FoundObjects, ObjectDeleteParams, ObjectPutParams};
+pub(crate) use schedule::{
+    ClaimedMessage, Colleague, InboxGetParams, InboxMessage, MessageClaimParams, MessageFailParams,
+    MessageFailed, OutgoingMessage, ScheduleApplied, ScheduleApplyParams, ScheduleContext,
+    ScheduleContextParams, ScheduleOpenParams, SchedulePeopleParams, ScheduleTarget, ScheduleWrite,
+};
+pub use schedule::{InboxDeleteParams, InboxDeleted, InboxEntry, InboxListParams, InboxPage};
 pub use settings::{
     CalendarLimits, CalendarSettings, PurgeParams, PurgeStep, SettingsGetParams, SettingsSetParams,
     SyncResetParams,

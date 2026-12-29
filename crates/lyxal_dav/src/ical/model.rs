@@ -147,7 +147,7 @@ impl Component {
     }
 
     /// Texte de la première propriété de ce nom.
-    pub(crate) fn text(&self, name: &Property) -> Option<&str> {
+    pub fn text(&self, name: &Property) -> Option<&str> {
         self.entry(name)?.text()
     }
 }
