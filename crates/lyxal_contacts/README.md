@@ -20,6 +20,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | `contacts_card` | fiche : nom, UID, sorte, nom affiché, organisation, adresses électroniques, membres d'un groupe, numéro, taille |
 | `contacts_body` | fiche entière, chiffrée par `lyxal_secrets::SealedTexts` |
 | `contacts_tombstone` | fiches supprimées, pour la synchronisation |
+| `contacts_access` | partages : relation personne, rôle ou organisation → carnet, avec un niveau |
 | `contacts_settings` | limites ; ouverture de l'annuaire par une organisation |
 
 * **En clair** : nom, organisation et adresses électroniques, pour la complétion. Téléphone, adresse
@@ -36,10 +37,16 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 
 | Permission | Pour qui | Effet |
 | :--- | :--- | :--- |
-| `contacts.access` | membres | ses propres carnets ; utilisable par un mot de passe d'application |
+| `contacts.access` | membres | ses propres carnets et ceux qu'on partage avec elle ; utilisable par un mot de passe d'application |
 | `contacts.manage` | administrateurs de l'organisation | limites, annuaire, liste des carnets (compteurs, jamais un contenu), transfert du carnet d'une personne partie |
 | `contacts.installation.manage` | administrateurs de la plateforme | limites de l'installation |
 | `contacts.worker` | compte de service | maintenance |
+
+### Partage
+
+Même modèle que les agendas ([`lyxal_calendar`](../lyxal_calendar/README.md#partage)), à trois niveaux :
+`read` (lire), `write` (écrire), `manage` (écrire et partager). Rien n'est masqué dans un carnet : qui le
+lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire commun.
 
 ## Fonctions publiques
 
@@ -49,6 +56,8 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | `fn::contacts_book_create`, `_get`, `_update`, `_delete` | un carnet |
 | `fn::contacts_home_property_set` | propriété du dossier (« ma fiche »), gardée par un seul carnet |
 | `fn::contacts_book_list`, `_transfer` | administration |
+| `fn::contacts_access_grant`, `_revoke`, `_list` | partages d'un carnet (niveau `manage`) |
+| `fn::contacts_shared_list`, `_set` | carnets reçus ; ôter de chez soi ou remontrer |
 | `fn::contacts_card_put`, `_delete`, `_move` | écritures d'une fiche |
 | `fn::contacts_card_get_many`, `_list`, `fn::contacts_changes` | lectures par noms, par page, depuis un numéro |
 | `fn::contacts_complete` | destinataires proposés au fil de la frappe |
@@ -57,7 +66,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | `fn::contacts_key_reseal_list`, `fn::contacts_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
 
 Événements, sans nom, UID ni adresse : `contacts.book.created`, `.updated`, `.deleted`,
-`contacts.card.changed`.
+`contacts.card.changed`, `contacts.access.granted`, `.revoked`.
 
 ### Complétion
 
@@ -65,6 +74,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
   adresses : « elo mar » trouve « Élodie Martin ». Index plein texte de SurrealDB ; la clé du carnet est un
   mot de l'index, sans quoi la recherche lirait les fiches de toutes les organisations.
 * **Groupe** : proposé avec ceux de ses membres qui ont une adresse, 500 au plus.
+* **Carnets partagés** : compris, même jamais ouverts, sauf ceux que la personne a ôtés de chez elle.
 * **Annuaire** : fermé tant que l'organisation ne l'ouvre pas (`fn::contacts_settings_set`, `directory`).
   Nom et adresse électronique des personnes actives de la même organisation, rien d'autre, par
   `fn::auth_organization_directory`. Une personne ne lit pas ses collègues par sa propre session : seul

@@ -1,7 +1,7 @@
 # Plan — sous-lot 17b : partage des agendas et des carnets
 
 Validé par le CTO le 2026-12-29 (délégation). Cadre : `docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md` (§8, AG5,
-AG9, AG10). Le 17a (tâches et notes), le 17b1 et le 17b2 sont réalisés. Supprimé à la fin du lot.
+AG9, AG10). Le 17a (tâches et notes), les 17b1, 17b2 et 17b3 sont réalisés. Supprimé à la fin du lot.
 
 ## Étapes
 
@@ -10,7 +10,7 @@ AG9, AG10). Le 17a (tâches et notes), le 17b1 et le 17b2 sont réalisés. Suppr
 | 17b1 | Agendas, base : relation `calendar_access`, niveau d'une personne, vues des agendas partagés, fonctions, essais |
 | 17b2 | Agendas, Rust : droits rendus par CalDAV, événements privés masqués, essais à deux personnes |
 | 17b3 | Carnets : même modèle (`contacts_access` ; niveaux `read`, `write`, `manage`) ; complétion dans les carnets partagés |
-| 17b4 | Partage depuis Calendrier d'Apple (`calendarserver-sharing`) ; documents ; mesures |
+| 17b4 | Documents ; mesures. Le partage depuis Calendrier d'Apple (`calendarserver-sharing`, extension sans norme) attend le lot 21 : il s'écrit avec un appareil Apple pour vérifier ses échanges ; d'ici là un partage se règle par les fonctions publiques |
 
 ## Modèle
 
@@ -58,6 +58,11 @@ la base ne peut pas masquer un texte chiffré.
 * **Événements** : `calendar.access.granted`, `.revoked`, sans nom ni adresse.
 * **Cryptographie** : aucun besoin nouveau.
 
+* **Carnets** : `fn::contacts_access_grant({ book, grantee, level, name })`, `_revoke`, `_list`,
+  `fn::contacts_shared_list({})`, `fn::contacts_shared_set({ id, hidden })`, mêmes internes ; relation
+  `contacts_access` ; `CONTACTS_ACCESS_DENIED`, `CONTACTS_GRANTEE_INVALID`, `CONTACTS_ACCESS_LIMIT` ;
+  événements `contacts.access.granted`, `.revoked`.
+
 ## Possibilités SurrealDB évaluées
 
 | Possibilité | Choix |
@@ -70,8 +75,8 @@ la base ne peut pas masquer un texte chiffré.
 
 ## À vérifier en écrivant
 
-Fait pour les agendas (`tests/partage.test.surql`, `tests/it/sharing.rs`) ; à refaire pour les carnets, sauf 2, 4 et 5
-(aucun contact n'est masqué).
+Fait pour les agendas et les carnets (`tests/partage.test.surql`, `tests/it/sharing.rs`). Carnets : 2, 4 et 5 sans
+objet, aucun contact n'est masqué ; la session d'un lecteur ouvre donc les fiches en direct.
 
 1. Volume du propriétaire : `fn::calendar_object_refusal` additionne ses agendas. Appelée au nom d'un
    bénéficiaire, elle n'en verrait qu'une partie ; la garde doit le compter en entier.
