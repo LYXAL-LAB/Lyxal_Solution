@@ -6,7 +6,7 @@
 //! Une requête devient un type, une réponse devient du texte.
 //!
 //! * [`DavHeaders::read`] : `Depth`, `Destination`, `Overwrite`, `If`, `If-Match`,
-//!   `If-None-Match`, `Prefer` et `Brief` d'une requête, en une fois ;
+//!   `If-None-Match`, `If-Schedule-Tag-Match`, `Prefer` et `Brief` d'une requête, en une fois ;
 //! * [`parse_propfind`], [`parse_proppatch`], [`parse_mkcol`], [`parse_report`] : corps des
 //!   requêtes. Éléments et attributs inconnus ignorés, ordre libre (RFC 4918 §17) ; élément
 //!   obligatoire absent, répété ou en trop : refus ;
@@ -33,7 +33,10 @@ mod response;
 mod stored;
 
 pub use addressbook::{AddressbookQuery, CardData, CardFilter};
-pub use calendar::{CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange};
+pub use calendar::{
+    valid_availability, CalendarData, CalendarFilter, CalendarQuery, CalendarScope, TimeRange,
+    MAX_AVAILABILITY,
+};
 pub use condition::{IfHeader, IfState};
 pub use engine::{
     BusyCalendar, BusyPage, BusyPerson, Collection, Content, ContentRead, DavBody, DavCall,

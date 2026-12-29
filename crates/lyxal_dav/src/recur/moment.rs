@@ -90,6 +90,20 @@ pub(crate) fn placed(
     dates.map(|date| date.shown()).collect()
 }
 
+/// Fin d'une durée qui commence à la date `start`.
+pub(crate) fn lasting(
+    calendar: &Calendar,
+    start: &Entry,
+    length: &Duration,
+    zones: &ZoneResolver<'_>,
+    budget: &mut Budget,
+) -> Option<Timestamp> {
+    let mut context = Context::new(calendar, zones, budget);
+    let start = context.moment(start, start.values().first()?)?;
+    let end = context.after(&start, Length::signed(length), &start.zone);
+    Some(civil::timestamp(end.at))
+}
+
 /// Instants que couvrent les dates d'une propriété : un jour entier va jusqu'au minuit local
 /// suivant, exclu ; une heure n'a pas de fin.
 pub(crate) fn covered(

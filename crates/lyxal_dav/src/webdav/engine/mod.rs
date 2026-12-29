@@ -449,6 +449,9 @@ fn described(resource: &DavResource, object: &Object, body: DavBody) -> DavReply
     if let Some(tag) = &resource.etag {
         reply = reply.with("etag", tag);
     }
+    if let Some(tag) = &object.schedule_tag {
+        reply = reply.with("schedule-tag", tag);
+    }
     if let Some(date) = resource.modified.and_then(super::date::format) {
         reply = reply.with("last-modified", date);
     }

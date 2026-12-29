@@ -15,7 +15,7 @@ use super::{
 use crate::{
     tz::Zone,
     webdav::{
-        calendar::{BusyAnswer, BusyError, BusyQuestion, BusyTimes},
+        calendar::{BusyAnswer, BusyError, BusyQuestion, BusyTimes, MAX_AVAILABILITY},
         response::text_element,
         DavCondition, ResourcePath,
     },
@@ -159,6 +159,25 @@ impl DavEngine {
             .with_budget(budget)
             .of(person.addresses);
         let mut whole = true;
+        if let Some(hours) = person.availability {
+            if let Some(text) = self.store.busy_availability(&hours).await? {
+                if text.len() > MAX_AVAILABILITY || text.len() > bytes {
+                    return Err(DavFailure::Store);
+                }
+                bytes -= text.len();
+                let done = self.away(move || {
+                    let read = busy.hours(&text);
+                    (busy, read)
+                });
+                let (back, read) = done.await?;
+                busy = back;
+                match read {
+                    Ok(()) => {}
+                    Err(BusyError::TooMuch) => return Ok(None),
+                    Err(BusyError::Unreadable) => whole = false,
+                }
+            }
+        }
         for calendar in person.calendars {
             busy.place(calendar.zone.unwrap_or(Zone::Utc));
             let mut after: Option<String> = None;

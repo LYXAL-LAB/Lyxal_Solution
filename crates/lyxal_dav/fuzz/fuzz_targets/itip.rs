@@ -45,6 +45,16 @@ fuzz_target!(|data: &[u8]| {
                 assert!(sent.is_some() || data.len() > 1024, "message illisible");
             }
         }
+        // Reprendre deux fois les mêmes réponses ne change plus rien
+        if let Ok(Some(text)) = scheduling.keep_answers(&old, &new) {
+            match read(text.as_bytes(), &limits) {
+                Some(merged) => {
+                    let again = scheduling.keep_answers(&old, &merged);
+                    assert!(!matches!(again, Ok(Some(_))), "réponses reprises deux fois");
+                }
+                None => assert!(data.len() > 1024, "texte illisible"),
+            }
+        }
         for sender in &people {
             let Ok(Applied::Store { text, .. }) = scheduling.receive(Some(&old), &new, sender)
             else {

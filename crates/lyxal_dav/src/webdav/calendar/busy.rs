@@ -4,6 +4,7 @@
 //! des périodes, jamais un titre.
 //! Écrit pour Lyxal.
 
+use super::availability::{Hours, Line};
 use crate::{
     ical::{
         parse_calendar, write_calendar, Component, ComponentDraft, ComponentKind, DateTime, Entry,
@@ -31,6 +32,8 @@ pub(in crate::webdav) struct BusyTimes {
     undated: usize,
     /// Adresses de la personne : sa réponse à une invitation compte.
     person: Vec<Address>,
+    /// Hors des heures de travail.
+    away: Line,
 }
 
 /// Réponse à une question posée à la boîte de départ.
@@ -64,6 +67,7 @@ impl BusyTimes {
             tentative: Vec::new(),
             undated: 0,
             person: Vec::new(),
+            away: Line::new((start, end)),
         }
     }
 
@@ -119,14 +123,30 @@ impl BusyTimes {
         Ok(())
     }
 
+    /// Ajoute les heures de travail de la personne : le reste du temps, elle n'est pas disponible.
+    /// Un événement l'emporte sur elles.
+    pub(in crate::webdav) fn hours(&mut self, text: &str) -> Result<(), BusyError> {
+        let hours = Hours::read(text).ok_or(BusyError::Unreadable)?;
+        let away = hours.away((self.start, self.window.end), &mut self.budget);
+        self.away = away.ok_or(BusyError::TooMuch)?;
+        Ok(())
+    }
+
     /// Réponse : un `VFREEBUSY` (`COMMENT` compte les événements qu'aucune date ne place), périodes triées, celles d'une même sorte qui se touchent réunies.
     pub(in crate::webdav) fn finish(
         self,
         now: Timestamp,
         answer: Option<BusyAnswer<'_>>,
     ) -> Result<String, DavFormatError> {
-        let mut all: Vec<_> = merged(self.sure).map(|one| (one, true)).collect();
-        all.extend(merged(self.tentative).map(|one| (one, false)));
+        let mut away = self.away;
+        let mut all = Vec::new();
+        for (times, kind) in [(self.sure, "BUSY"), (self.tentative, "BUSY-TENTATIVE")] {
+            for one in merged(times) {
+                away.paint(one, None);
+                all.push((one, kind));
+            }
+        }
+        all.extend(away.periods());
         all.sort_unstable();
         let date = |name, at| Entry::new(name, Value::DateTime(utc(at)));
         let uid = match &answer {
@@ -161,8 +181,7 @@ impl BusyTimes {
                 .push(Entry::new(Property::Comment, Value::Text(note)));
         }
         busy.entries
-            .extend(all.into_iter().map(|((start, end), sure)| {
-                let kind = if sure { "BUSY" } else { "BUSY-TENTATIVE" };
+            .extend(all.into_iter().map(|((start, end), kind)| {
                 let period = Period::Range(utc(start), utc(end));
                 Entry::new(Property::Freebusy, Value::Period(Box::new(period)))
                     .with_param(Param::new("FBTYPE", kind))

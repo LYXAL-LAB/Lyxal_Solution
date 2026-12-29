@@ -3,7 +3,7 @@
 //! Suite de requêtes quelconques sur le magasin d'essai : aucun arrêt, réponse toujours lisible,
 //! rien de ce qui est caché n'est montré. Chaque requête tient sur une ligne : un octet choisit la
 //! méthode, un l'adresse, un la destination, un la profondeur ; le reste, jusqu'à l'octet nul, va
-//! dans l'en-tête `If` ou `If-Match` ; après lui, le corps.
+//! dans l'en-tête `If`, `If-Match` ou `If-Schedule-Tag-Match` ; après lui, le corps.
 #![no_main]
 
 #[allow(dead_code)]
@@ -68,6 +68,8 @@ fuzz_target!(|data: &[u8]| {
     store.add_object("/dav/alpha/cache/tresor.ics", "SECRET\n");
     store.add("/dav/alpha/outbox/", Node::new(NodeKind::Outbox));
     store.add_person(&["a@b.c"], &["/dav/alpha/cal/", "/dav/alpha/cal2/"]);
+    // Des heures de travail illisibles, ou celles de l'essai
+    store.set_hours(&String::from_utf8_lossy(data));
     let store = Arc::new(store);
     // Une requête peut avoir écrit le mot elle-même
     let written = data.windows(6).any(|word| word == b"SECRET");
@@ -83,6 +85,8 @@ fuzz_target!(|data: &[u8]| {
         let body = String::from_utf8_lossy(parts.next().unwrap_or_default());
         let named = if condition.starts_with(['(', '<']) {
             "If"
+        } else if condition.starts_with("\"s") {
+            "If-Schedule-Tag-Match"
         } else {
             "If-Match"
         };

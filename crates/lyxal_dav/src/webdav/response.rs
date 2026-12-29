@@ -86,6 +86,9 @@ pub enum DavCondition {
     ValidSchedulingMessage,
     /// `CALDAV:valid-organizer` (RFC 6638 §5.2.2) : on ne demande qu'en son nom.
     ValidOrganizer,
+    /// `CALDAV:valid-schedule-default-calendar-URL` (RFC 6638 §4.3.1.2) : pas un agenda où ranger
+    /// une invitation.
+    ValidScheduleDefaultCalendar,
     /// `CALDAV:valid-filter` (RFC 4791 §7.8) : filtre mal formé.
     ValidFilter,
     /// `CALDAV:supported-filter` : critère que ce serveur ne connaît pas.
@@ -158,6 +161,7 @@ impl DavCondition {
             | Self::SameOrganizer
             | Self::ValidSchedulingMessage
             | Self::ValidOrganizer
+            | Self::ValidScheduleDefaultCalendar
             | Self::ValidFilter
             | Self::SupportedFilter
             | Self::SupportedCollation
@@ -190,6 +194,7 @@ impl DavCondition {
             Self::SameOrganizer => "same-organizer-in-all-components",
             Self::ValidSchedulingMessage => "valid-scheduling-message",
             Self::ValidOrganizer => "valid-organizer",
+            Self::ValidScheduleDefaultCalendar => "valid-schedule-default-calendar-URL",
             Self::ValidFilter => "valid-filter",
             Self::SupportedFilter => "supported-filter",
             Self::SupportedCollation => "supported-collation",

@@ -111,6 +111,15 @@ pub trait DavStore: Send + Sync {
         Err(DavFailure::Store)
     }
 
+    /// Texte des heures de travail d'une [`BusyPerson`], de [`MAX_AVAILABILITY`] octets au plus ;
+    /// `None` : retirées depuis.
+    ///
+    /// [`MAX_AVAILABILITY`]: crate::webdav::MAX_AVAILABILITY
+    async fn busy_availability(&self, availability: &str) -> Result<Option<String>, DavFailure> {
+        let _ = availability;
+        Err(DavFailure::Store)
+    }
+
     /// Exécute `work`, un calcul de quelques millisecondes ou plus, hors de la boucle asynchrone.
     async fn compute(&self, work: Box<dyn FnOnce() + Send>) -> Result<(), DavFailure>;
 
@@ -253,6 +262,8 @@ pub struct Object {
     pub content_type: String,
     /// `getcontentlength`.
     pub length: u64,
+    /// `Schedule-Tag`, pour une réunion du titulaire (RFC 6638 §3.2.10).
+    pub schedule_tag: Option<ETag>,
 }
 
 impl Object {
@@ -384,6 +395,13 @@ impl DavResource {
         (!name.is_empty()).then_some(name)
     }
 
+    pub(super) fn schedule_tag(&self) -> Option<&ETag> {
+        match &self.kind {
+            DavKind::Object(object) => object.schedule_tag.as_ref(),
+            _ => None,
+        }
+    }
+
     /// Jeton d'une collection synchronisée.
     pub(super) fn sync_token(&self) -> Option<&str> {
         match &self.kind {
@@ -463,6 +481,9 @@ pub struct ResourceState {
     pub modified: Option<Timestamp>,
     /// Jeton de la collection, sans préfixe.
     pub sync_token: Option<String>,
+    /// `Schedule-Tag`, donné quand le client en dépend. Les réponses d'invités rangées
+    /// depuis sont alors à garder dans le texte écrit (RFC 6638 §3.2.10.1).
+    pub schedule_tag: Option<ETag>,
 }
 
 /// Objet écrit.
@@ -472,6 +493,8 @@ pub struct Stored {
     /// `ETag`, seulement si le texte rangé est celui qui a été reçu, à l'octet près
     /// (RFC 4791 §5.3.4).
     pub etag: Option<ETag>,
+    /// `Schedule-Tag` d'une réunion, même si l'`ETag` est tu.
+    pub schedule_tag: Option<ETag>,
 }
 
 /// Copie ou déplacement.
@@ -552,6 +575,8 @@ pub struct BusyPerson {
     pub addresses: Vec<Address>,
     /// Ses agendas qui comptent.
     pub calendars: Vec<BusyCalendar>,
+    /// Nom de ses heures de travail pour le magasin, jamais montré ; `None` : elle n'en dit rien.
+    pub availability: Option<String>,
 }
 
 /// Agenda de cette personne.
