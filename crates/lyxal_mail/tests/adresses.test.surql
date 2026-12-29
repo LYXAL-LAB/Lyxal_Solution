@@ -283,3 +283,30 @@ UPDATE mail_address SET targets = [type::record(fn::essai_id("jean"))] WHERE add
     RETURN $found.{ kind, address, tenant, accounts, forward_to } == { kind: "trap", address: "offres@alpha.test", tenant: auth_organization:alpha, accounts: [], forward_to: [] }
         AND $found.max_message_bytes > 0 AND fn::mail_recipient_resolve({ address: "offres@alpha.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
 };
+
+-- test: adresses d'une personne et personnes d'une adresse ; alias de plusieurs, transféré, piège ou coupé : personne
+{
+    CREATE auth_identity:zoe CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "zoe@lyxal.test" } };
+    RELATE auth_identity:zoe->auth_member_of->auth_organization:alpha;
+    LET $domain = (SELECT VALUE id FROM ONLY mail_domain WHERE name = "alpha.test" LIMIT 1);
+    LET $made = fn::mail_account_create({ identity: "auth_identity:zoe", domain: <string> $domain, local_part: "zoe" });
+    LET $account = (SELECT VALUE id FROM ONLY mail_account WHERE identity = auth_identity:zoe LIMIT 1);
+    LET $other = (SELECT VALUE id FROM ONLY mail_account WHERE identity != auth_identity:zoe AND tenant = auth_organization:alpha AND state = "active" LIMIT 1);
+    FOR $one IN [["z-seule", [$account], [$account], []], ["z-groupe", [$account, $other], [], []], ["z-dehors", [$account], [], ["zoe@ailleurs.test"]]] {
+        CREATE mail_address CONTENT { tenant: auth_organization:alpha, domain: $domain, local_part: $one[0], address: string::concat($one[0], "@alpha.test"), kind: "alias", targets: $one[1], senders: $one[2], forward_to: $one[3] };
+    };
+    LET $all = ["Zoe@alpha.test", "z-seule@alpha.test", "z-groupe@alpha.test", "z-dehors@alpha.test", "offres@alpha.test", "inconnu@alpha.test"];
+    LET $found = fn::mail_address_people({ tenant: "auth_organization:alpha", addresses: $all }).data;
+    LET $own = |$tenant: string| fn::mail_person_addresses({ tenant: $tenant, identity: "auth_identity:zoe" }).data;
+    LET $before_close = $own("auth_organization:alpha");
+    LET $away = fn::mail_address_people({ tenant: "auth_organization:beta", addresses: $all }).data;
+    UPDATE $account SET state = "disabled";
+    RETURN $made.ok AND $found == [{ address: "Zoe@alpha.test", identity: auth_identity:zoe }, { address: "z-seule@alpha.test", identity: auth_identity:zoe }]
+        AND $before_close == ["z-seule@alpha.test", "zoe@alpha.test"] AND $own("auth_organization:beta") == [] AND $away == []
+        AND $own("auth_organization:alpha") == [] AND fn::mail_address_people({ tenant: "auth_organization:alpha", addresses: $all }).data == [];
+};
+
+-- test: adresses des personnes refusées à qui ne gère pas le courrier
+-- en tant que: jean
+fn::mail_address_people({ tenant: "auth_organization:alpha", addresses: ["zoe@alpha.test"] }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_person_addresses({ tenant: "auth_organization:alpha", identity: "auth_identity:jean" }).error.code == "MAIL_PERMISSION_DENIED";
