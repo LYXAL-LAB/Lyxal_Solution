@@ -11,7 +11,7 @@ use crate::{
     recur::{expand, Window},
     text::Param,
     tz::{Zone, ZoneResolver},
-    Budget, DavFormatError, Limits,
+    Budget, DavFormatError, Diagnostic, DiagnosticKind, Limits,
 };
 use jiff::{tz::Offset, Timestamp};
 
@@ -26,6 +26,8 @@ pub(in crate::webdav) struct BusyTimes {
     budget: Budget,
     sure: Vec<(Timestamp, Timestamp)>,
     tentative: Vec<(Timestamp, Timestamp)>,
+    /// Événements sans date lisible.
+    undated: usize,
 }
 
 /// Ce qui empêche une réponse entière.
@@ -50,6 +52,7 @@ impl BusyTimes {
             budget: Budget::default(),
             sure: Vec::new(),
             tentative: Vec::new(),
+            undated: 0,
         }
     }
 
@@ -64,6 +67,8 @@ impl BusyTimes {
         if !found.complete {
             return Err(BusyError::TooMuch);
         }
+        let undated = |one: &&Diagnostic| one.kind == DiagnosticKind::MissingStart;
+        self.undated += found.diagnostics.iter().filter(undated).count();
         for one in found.occurrences {
             let start = one.start.timestamp.max(self.start);
             let end = one.end.timestamp.min(self.window.end);
@@ -83,7 +88,7 @@ impl BusyTimes {
         Ok(())
     }
 
-    /// Réponse : un `VFREEBUSY`, périodes triées, celles d'une même sorte qui se touchent réunies.
+    /// Réponse : un `VFREEBUSY` (`COMMENT` compte les événements qu'aucune date ne place), périodes triées, celles d'une même sorte qui se touchent réunies.
     pub(in crate::webdav) fn finish(self, now: Timestamp) -> Result<String, DavFormatError> {
         let mut all: Vec<_> = merged(self.sure).map(|one| (one, true)).collect();
         all.extend(merged(self.tentative).map(|one| (one, false)));
@@ -97,6 +102,14 @@ impl BusyTimes {
             date(Property::Dtstart, self.start),
             date(Property::Dtend, self.window.end),
         ];
+        if self.undated > 0 {
+            let note = format!(
+                "Événements sans date lisible, non comptés : {}",
+                self.undated
+            );
+            busy.entries
+                .push(Entry::new(Property::Comment, Value::Text(note)));
+        }
         busy.entries
             .extend(all.into_iter().map(|((start, end), sure)| {
                 let kind = if sure { "BUSY" } else { "BUSY-TENTATIVE" };

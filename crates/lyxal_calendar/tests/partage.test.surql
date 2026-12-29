@@ -177,6 +177,9 @@ fn::essai_partage() == NONE AND fn::calendar_shared_list({}).data == [] AND fn::
 -- en tant que: autre
 fn::essai_partage() == NONE AND fn::calendar_shared_list({}).data == [];
 
+-- test: l'hôte non plus, en son nom
+array::len(SELECT VALUE id FROM calendar_access WHERE in = auth_identity:autre) == 1 AND fn::calendar_shared({ identity: auth_identity:autre, tenant: auth_organization:beta }) == [];
+
 -- test: qui peut lire les membres apprend l'erreur
 -- en tant que: admin
 {

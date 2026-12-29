@@ -198,6 +198,13 @@ fn::essai_partage() == NONE AND fn::contacts_shared_list({}).data == [] AND fn::
 -- en tant que: autre
 fn::essai_partage() == NONE AND fn::contacts_shared_list({}).data == [];
 
+-- test: l'hôte non plus, en son nom : rien d'une autre organisation dans la complétion
+{
+    LET $person = { identity: auth_identity:autre, tenant: auth_organization:beta };
+    LET $found = fn::contacts_complete({ search: "elo", person: { identity: "auth_identity:autre", tenant: "auth_organization:beta" } });
+    RETURN array::len(SELECT VALUE id FROM contacts_access WHERE in = auth_identity:autre) == 1 AND $found.ok AND $found.data == [] AND fn::contacts_shared($person) == [];
+};
+
 -- test: qui peut lire les membres apprend l'erreur
 -- en tant que: admin
 {

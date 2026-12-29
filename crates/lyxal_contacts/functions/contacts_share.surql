@@ -92,7 +92,8 @@ DEFINE FUNCTION OVERWRITE fn::contacts_access_list($params: object) {
 
 DEFINE FUNCTION OVERWRITE fn::contacts_shared($person: object) -> array {
     LET $grantees = fn::contacts_grantees($person);
-    LET $rows = (SELECT out, level, name, created_at FROM contacts_access WHERE in IN $grantees ORDER BY created_at);
+    LET $where = $person.tenant;
+    LET $rows = (SELECT out, level, name, created_at FROM contacts_access WHERE in IN $grantees AND tenant = $where ORDER BY created_at);
     RETURN array::distinct($rows.out).map(|$id| {
         LET $book = (SELECT * FROM ONLY $id);
         LET $mine = (SELECT * FROM ONLY contacts_view WHERE book = $id AND identity = $person.identity LIMIT 1);

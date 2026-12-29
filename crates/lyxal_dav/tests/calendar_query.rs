@@ -486,6 +486,24 @@ fn free_busy_joins_and_cuts() {
     }
 }
 
+/// Un événement sans date lisible n'est pas tu.
+#[test]
+fn free_busy_tells_what_it_cannot_place() {
+    let text = |uid: &str, start: &str| {
+        object(&format!("BEGIN:VEVENT\nUID:{uid}\nDTSTAMP:20270101T000000Z\nDTSTART:{start}\nDURATION:PT1H\nEND:VEVENT\n"))
+    };
+    let objects = [
+        ("a", text("a", "illisible")),
+        ("b", text("b", "20270110T090000Z")),
+    ];
+    let day = "start=\"20270110T000000Z\" end=\"20270111T000000Z\"";
+    let reply = busy(&store(None, &objects), day);
+    assert_eq!(periods(&reply), ["BUSY:20270110T090000Z/20270110T100000Z"]);
+    assert!(reply.body.contains("non comptés : 1"), "{}", reply.body);
+    let whole = busy(&store(None, &objects[1..]), day);
+    assert!(!whole.body.contains("COMMENT"));
+}
+
 /// Une série trop longue à calculer est refusée, jamais donnée pour libre.
 #[test]
 fn free_busy_is_whole_or_refused() {
