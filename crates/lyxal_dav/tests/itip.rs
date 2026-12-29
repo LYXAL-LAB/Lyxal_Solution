@@ -1,0 +1,847 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Invitations. Les cas suivent ceux de sabre/vobject (commit `07b55f4`, `tests/VObject/ITip/`,
+//! BSD-3-Clause, `LICENSES/BSD-3-Clause-vobject.txt`), écrits pour Lyxal ; les écarts sont
+//! commentés.
+
+mod common;
+
+use common::{at, calendar, paris};
+use lyxal_dav::{
+    ical::{parse_calendar, Calendar},
+    itip::{Applied, Changes, ItipError, Message, Method, Received, Scheduling, MAX_ATTENDEES},
+    Address, Limits,
+};
+
+const ANNE: &str = "anne@example.org";
+const BRUNO: &str = "bruno@example.org";
+const CLAIRE: &str = "claire@example.org";
+const GUESTS: &str = "ORGANIZER:mailto:anne@example.org\n\
+    ATTENDEE;PARTSTAT=ACCEPTED:mailto:anne@example.org\n\
+    ATTENDEE;PARTSTAT=ACCEPTED;RSVP=TRUE:mailto:bruno@example.org\n\
+    ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:claire@example.org\n";
+const DAILY: &str = "DTSTART;TZID=Europe/Paris:20260601T100000\n\
+    DTEND;TZID=Europe/Paris:20260601T110000\nRRULE:FREQ=DAILY;COUNT=10\n";
+
+fn address(text: &str) -> Address {
+    Address::new(text).unwrap()
+}
+
+fn with<T>(owner: &str, now: &str, run: impl FnOnce(Scheduling<'_>) -> T) -> T {
+    run(Scheduling {
+        owner: &[address(owner)],
+        zone: &paris(),
+        now: at(now),
+        limits: &Limits::default(),
+    })
+}
+
+const NOW: &str = "2026-05-01T08:00:00Z";
+
+fn changes(owner: &str, old: Option<&Calendar>, new: Option<&Calendar>) -> Changes {
+    with(owner, NOW, |one| one.changes(old, new)).unwrap()
+}
+
+fn receive(
+    owner: &str,
+    stored: Option<&Calendar>,
+    message: &str,
+    sender: &str,
+) -> Result<Applied, ItipError> {
+    with(owner, NOW, |one| {
+        one.receive(stored, &read(message), &address(sender))
+    })
+}
+
+fn stored(applied: Result<Applied, ItipError>, expected: Received) -> Calendar {
+    match applied {
+        Ok(Applied::Store { change, text }) if change == expected => read(&text),
+        other => panic!("{expected:?} attendu, {other:?} rendu"),
+    }
+}
+
+fn read(text: &str) -> Calendar {
+    parse_calendar(text.as_bytes(), &Limits::default())
+        .unwrap()
+        .value
+}
+
+/// Texte déplié, pour y chercher une ligne.
+fn plain(text: &str) -> String {
+    text.replace("\r\n ", "").replace("\r\n", "\n")
+}
+
+fn text(calendar: &Calendar) -> String {
+    plain(calendar.source().as_str())
+}
+
+fn one(lines: &str) -> String {
+    format!(
+        "BEGIN:VEVENT\nUID:u1\nDTSTAMP:20260101T000000Z\n{}\nEND:VEVENT\n",
+        lines.trim()
+    )
+}
+
+fn event(lines: &str) -> Calendar {
+    calendar(&one(lines))
+}
+
+fn meeting(lines: &str) -> Calendar {
+    event(&format!("{GUESTS}{lines}"))
+}
+
+const SINGLE: &str = "SUMMARY:Réunion\nDTSTART:20260601T080000Z\nDTEND:20260601T090000Z";
+
+fn sent(message: &Message) -> (Method, Vec<&str>, bool) {
+    let recipients = message.recipients.iter().map(Address::as_str).collect();
+    (message.method, recipients, message.significant)
+}
+
+fn has(text: &str, lines: &[&str]) {
+    let text = plain(text);
+    for line in lines {
+        assert!(
+            text.lines().any(|one| one == *line),
+            "{line} absent de\n{text}"
+        );
+    }
+}
+
+fn lacks(text: &str, words: &[&str]) {
+    let text = plain(text);
+    for word in words {
+        assert!(!text.contains(word), "{word} présent dans\n{text}");
+    }
+}
+
+// --- L'organisateur ---
+
+#[test]
+fn a_new_meeting_invites_everyone_but_its_organizer() {
+    let new = meeting(&format!(
+        "{SINGLE}\nBEGIN:VALARM\nACTION:DISPLAY\nTRIGGER:-PT15M\nEND:VALARM"
+    ));
+    let found = changes(ANNE, None, Some(&new));
+    assert_eq!(found.text, None);
+    let [message] = &found.messages[..] else {
+        panic!("{found:?}")
+    };
+    assert_eq!(sent(message), (Method::Request, vec![BRUNO, CLAIRE], true));
+    assert_eq!(message.sender.as_str(), ANNE);
+    has(
+        &message.text,
+        &[
+            "METHOD:REQUEST",
+            "DTSTAMP:20260501T080000Z",
+            "SUMMARY:Réunion",
+        ],
+    );
+    lacks(&message.text, &["VALARM", "20260101T000000Z"]);
+}
+
+#[test]
+fn nothing_is_sent_without_a_meeting() {
+    let alone = event(SINGLE);
+    let nobody_organizes = event(&format!("ATTENDEE:mailto:bruno@example.org\n{SINGLE}"));
+    let elsewhere = meeting(SINGLE);
+    let journal = calendar(
+        "BEGIN:VJOURNAL\nUID:u1\nORGANIZER:mailto:anne@example.org\n\
+         ATTENDEE:mailto:bruno@example.org\nEND:VJOURNAL",
+    );
+    for (owner, new) in [
+        (ANNE, &alone),
+        (ANNE, &nobody_organizes),
+        ("david@example.org", &elsewhere),
+        (ANNE, &journal),
+    ] {
+        assert_eq!(changes(owner, None, Some(new)), Changes::default());
+        assert_eq!(changes(owner, Some(new), None), Changes::default());
+    }
+}
+
+#[test]
+fn the_server_stays_silent_when_the_client_sends() {
+    let new = event(&format!(
+        "ORGANIZER:mailto:anne@example.org\n\
+         ATTENDEE;SCHEDULE-AGENT=CLIENT:mailto:bruno@example.org\n\
+         ATTENDEE;SCHEDULE-AGENT=NONE:mailto:claire@example.org\n\
+         ATTENDEE:urn:uuid:sans-adresse\n{SINGLE}"
+    ));
+    let found = changes(ANNE, None, Some(&new));
+    assert!(found.messages.is_empty());
+    // Une personne sans adresse n'est pas oubliée en silence
+    assert_eq!(found.unreachable, 1);
+    assert!(changes(ANNE, Some(&new), None).messages.is_empty());
+}
+
+#[test]
+fn a_new_time_asks_everyone_again() {
+    let old = meeting(SINGLE);
+    let new = meeting(&SINGLE.replace("T080000Z", "T070000Z"));
+    let found = changes(ANNE, Some(&old), Some(&new));
+    let [message] = &found.messages[..] else {
+        panic!("{found:?}")
+    };
+    assert_eq!(sent(message), (Method::Request, vec![BRUNO, CLAIRE], true));
+    for text in [&message.text, found.text.as_ref().unwrap()] {
+        has(
+            text,
+            &[
+                "SEQUENCE:1",
+                "ATTENDEE;PARTSTAT=ACCEPTED:mailto:anne@example.org",
+                "ATTENDEE;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:bruno@example.org",
+            ],
+        );
+    }
+}
+
+#[test]
+fn a_new_title_is_sent_without_asking_again() {
+    let old = meeting(SINGLE);
+    let new = meeting(&SINGLE.replace("Réunion", "Point"));
+    let found = changes(ANNE, Some(&old), Some(&new));
+    assert_eq!(found.text, None);
+    assert_eq!(
+        sent(&found.messages[0]),
+        (Method::Request, vec![BRUNO, CLAIRE], false)
+    );
+    assert!(plain(&found.messages[0].text).contains("PARTSTAT=ACCEPTED;RSVP=TRUE"));
+}
+
+#[test]
+fn a_rewritten_but_equal_meeting_sends_nothing() {
+    let old = meeting(&format!(
+        "{DAILY}EXDATE;TZID=Europe/Paris:20260603T100000,20260604T100000"
+    ));
+    // Ordre des dates, de la règle et des lignes, fin écrite en durée, fuseau en UTC, champs du client
+    let new = event(
+        "X-MOZ-GENERATION:4\nLAST-MODIFIED:20260401T000000Z\nTRANSP:TRANSPARENT\n\
+         RRULE:COUNT=10;FREQ=DAILY\nDURATION:PT1H\n\
+         EXDATE:20260604T080000Z\nEXDATE:20260603T080000Z\n\
+         DTSTART;TZID=Europe/Paris:20260601T100000\n\
+         ATTENDEE:mailto:anne@example.org\n\
+         ATTENDEE:mailto:claire@example.org\n\
+         ATTENDEE;PARTSTAT=ACCEPTED:MAILTO:Bruno@example.org\n\
+         ORGANIZER;CN=Anne:mailto:ANNE@example.org",
+    );
+    assert_eq!(changes(ANNE, Some(&old), Some(&new)), Changes::default());
+}
+
+#[test]
+fn a_forced_message_is_sent_and_the_request_forgotten() {
+    let old = meeting(SINGLE);
+    let new = calendar(
+        &text(&old)
+            .lines()
+            .filter(|line| {
+                !["BEGIN:VCALENDAR", "END:VCALENDAR", "VERSION:2.0"].contains(line)
+                    && !line.starts_with("PRODID")
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+            .replace(
+                "ATTENDEE;PARTSTAT=NEEDS-ACTION",
+                "ATTENDEE;PARTSTAT=NEEDS-ACTION;SCHEDULE-FORCE-SEND=REQUEST;SCHEDULE-STATUS=1.2",
+            ),
+    );
+    let found = changes(ANNE, Some(&old), Some(&new));
+    assert_eq!(
+        sent(&found.messages[0]),
+        (Method::Request, vec![CLAIRE], true)
+    );
+    lacks(&found.messages[0].text, &["SCHEDULE-"]);
+    lacks(found.text.as_ref().unwrap(), &["FORCE-SEND"]);
+}
+
+#[test]
+fn a_removed_guest_is_told_and_the_others_get_the_new_list() {
+    let old = meeting(SINGLE);
+    let guests = GUESTS.replace(
+        "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:claire@example.org\n",
+        "",
+    );
+    let new = event(&format!("{guests}{SINGLE}"));
+    let found = changes(ANNE, Some(&old), Some(&new));
+    let [cancel, request] = &found.messages[..] else {
+        panic!("{found:?}")
+    };
+    assert_eq!(sent(cancel), (Method::Cancel, vec![CLAIRE], true));
+    has(
+        &cancel.text,
+        &["METHOD:CANCEL", "STATUS:CANCELLED", "SEQUENCE:1", "UID:u1"],
+    );
+    lacks(&cancel.text, &["bruno"]);
+    assert_eq!(sent(request), (Method::Request, vec![BRUNO], false));
+}
+
+#[test]
+fn deleting_or_cancelling_tells_everyone_once() {
+    let old = meeting(SINGLE);
+    let cancelled = meeting(&format!("{SINGLE}\nSTATUS:CANCELLED"));
+    let private = event(SINGLE);
+    for new in [None, Some(&cancelled), Some(&private)] {
+        let found = changes(ANNE, Some(&old), new);
+        assert_eq!(found.messages.len(), 1);
+        assert_eq!(
+            sent(&found.messages[0]),
+            (Method::Cancel, vec![BRUNO, CLAIRE], true)
+        );
+    }
+    assert!(changes(ANNE, Some(&cancelled), None).messages.is_empty());
+}
+
+#[test]
+fn removing_a_date_asks_nobody_again() {
+    let old = meeting(DAILY);
+    for lines in [
+        format!("{DAILY}EXDATE;TZID=Europe/Paris:20260603T100000"),
+        DAILY.replace("COUNT=10", "UNTIL=20260603T080000Z"),
+    ] {
+        let old = match lines.contains("UNTIL") {
+            true => meeting(&DAILY.replace(";COUNT=10", "")),
+            false => old.clone(),
+        };
+        let found = changes(ANNE, Some(&old), Some(&meeting(&lines)));
+        assert!(found.messages[0].significant);
+        let kept = found.text.unwrap();
+        has(&kept, &["SEQUENCE:1"]);
+        assert!(plain(&kept).contains("ACCEPTED;RSVP"), "{kept}");
+    }
+    // Rendre une date, ou en ajouter, redemande une réponse
+    let fewer = meeting(&format!("{DAILY}EXDATE;TZID=Europe/Paris:20260603T100000"));
+    let more = meeting(&DAILY.replace("COUNT=10", "COUNT=11"));
+    for (old, new) in [(&fewer, &old), (&old, &more)] {
+        let kept = changes(ANNE, Some(old), Some(new)).text.unwrap();
+        assert!(!plain(&kept).contains("ACCEPTED;RSVP"), "{kept}");
+    }
+}
+
+/// Le 2 juin : Claire n'y est pas, David seulement là.
+fn with_exception() -> Calendar {
+    let exception = "ORGANIZER:mailto:anne@example.org\n\
+        ATTENDEE;PARTSTAT=ACCEPTED:mailto:bruno@example.org\n\
+        ATTENDEE:mailto:david@example.org\n\
+        RECURRENCE-ID;TZID=Europe/Paris:20260602T100000\n\
+        DTSTART;TZID=Europe/Paris:20260602T100000\nDTEND;TZID=Europe/Paris:20260602T110000";
+    calendar(&format!(
+        "{}{}",
+        one(&format!("{GUESTS}{DAILY}")),
+        one(exception)
+    ))
+}
+
+#[test]
+fn a_guest_only_gets_the_dates_he_is_invited_to() {
+    let found = changes(ANNE, None, Some(&with_exception()));
+    let by = |name: &str| {
+        let mut all = found.messages.iter();
+        let one = all.find(|one| one.recipients.contains(&address(name)));
+        one.unwrap()
+    };
+    assert_eq!(found.messages.len(), 3);
+    assert_eq!(by(BRUNO).text.matches("BEGIN:VEVENT").count(), 2);
+    lacks(&by(BRUNO).text, &["EXDATE"]);
+    let claire = &by(CLAIRE).text;
+    assert_eq!(claire.matches("BEGIN:VEVENT").count(), 1);
+    has(
+        claire,
+        &[
+            "EXDATE;TZID=Europe/Paris:20260602T100000",
+            "RRULE:FREQ=DAILY;COUNT=10",
+        ],
+    );
+    let david = &by("david@example.org").text;
+    lacks(david, &["RRULE"]);
+    has(david, &["RECURRENCE-ID;TZID=Europe/Paris:20260602T100000"]);
+}
+
+#[test]
+fn a_moved_date_only_asks_again_for_itself() {
+    let old = meeting(DAILY);
+    let exception = format!(
+        "{GUESTS}RECURRENCE-ID;TZID=Europe/Paris:20260602T100000\n\
+         DTSTART;TZID=Europe/Paris:20260602T150000\nDTEND;TZID=Europe/Paris:20260602T160000"
+    );
+    let new = calendar(&format!(
+        "{}{}",
+        one(&format!("{GUESTS}{DAILY}")),
+        one(&exception)
+    ));
+    let found = changes(ANNE, Some(&old), Some(&new));
+    assert_eq!(
+        sent(&found.messages[0]),
+        (Method::Request, vec![BRUNO, CLAIRE], true)
+    );
+    let kept = plain(found.text.as_ref().unwrap());
+    assert_eq!(kept.matches("PARTSTAT=ACCEPTED;RSVP").count(), 1);
+    assert_eq!(kept.matches("SEQUENCE:1").count(), 1);
+    // L'occurrence retirée ensuite : les invités de la série la perdent, David est prévenu
+    let found = changes(ANNE, Some(&with_exception()), Some(&old));
+    assert_eq!(
+        sent(&found.messages[0]),
+        (Method::Cancel, vec!["david@example.org"], true)
+    );
+    has(
+        &found.messages[0].text,
+        &["RECURRENCE-ID;TZID=Europe/Paris:20260602T100000"],
+    );
+    assert_eq!(
+        sent(&found.messages[1]),
+        (Method::Request, vec![BRUNO, CLAIRE], true)
+    );
+}
+
+#[test]
+fn too_many_guests_and_a_replaced_organizer_are_refused() {
+    let guests: String = (0..=MAX_ATTENDEES)
+        .map(|n| format!("ATTENDEE:mailto:n{n}@example.org\n"))
+        .collect();
+    let many = event(&format!(
+        "ORGANIZER:mailto:anne@example.org\n{guests}{SINGLE}"
+    ));
+    let refused = with(ANNE, NOW, |one| one.changes(None, Some(&many)));
+    assert_eq!(refused, Err(ItipError::TooManyAttendees));
+    let old = meeting(SINGLE);
+    let taken = event(&format!(
+        "ORGANIZER:mailto:bruno@example.org\nATTENDEE:mailto:anne@example.org\n{SINGLE}"
+    ));
+    for owner in [ANNE, BRUNO] {
+        let refused = with(owner, NOW, |one| one.changes(Some(&old), Some(&taken)));
+        assert_eq!(refused, Err(ItipError::OrganizerMismatch));
+    }
+}
+
+// --- L'invité ---
+
+fn answered(calendar: &Calendar, status: &str) -> Calendar {
+    let text = calendar.source().as_str();
+    read(&text.replace(
+        "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:claire",
+        &format!("ATTENDEE;PARTSTAT={status}:mailto:claire"),
+    ))
+}
+
+#[test]
+fn an_answer_goes_to_the_organizer() {
+    let old = meeting(&format!("SEQUENCE:3\n{SINGLE}"));
+    let new = answered(&old, "TENTATIVE");
+    let found = changes(CLAIRE, Some(&old), Some(&new));
+    let [message] = &found.messages[..] else {
+        panic!("{found:?}")
+    };
+    assert_eq!(sent(message), (Method::Reply, vec![ANNE], true));
+    assert_eq!(message.sender.as_str(), CLAIRE);
+    has(
+        &message.text,
+        &[
+            "METHOD:REPLY",
+            "SEQUENCE:3",
+            "ATTENDEE;PARTSTAT=TENTATIVE:mailto:claire@example.org",
+        ],
+    );
+    lacks(&message.text, &["bruno"]);
+    assert!(changes(CLAIRE, Some(&new), Some(&new)).messages.is_empty());
+    // Un titre changé chez soi ne regarde personne
+    let renamed = read(&new.source().as_str().replace("Réunion", "Avec Anne"));
+    assert!(changes(CLAIRE, Some(&new), Some(&renamed))
+        .messages
+        .is_empty());
+}
+
+#[test]
+fn deleting_an_invitation_declines_it() {
+    let open = meeting(SINGLE);
+    let found = changes(CLAIRE, Some(&open), None);
+    has(
+        &found.messages[0].text,
+        &["ATTENDEE;PARTSTAT=DECLINED:mailto:claire@example.org"],
+    );
+    let declined = answered(&open, "DECLINED");
+    let cancelled = meeting(&format!("{SINGLE}\nSTATUS:CANCELLED"));
+    let by_client = read(
+        &open
+            .source()
+            .as_str()
+            .replace("ORGANIZER:", "ORGANIZER;SCHEDULE-AGENT=CLIENT:"),
+    );
+    for old in [declined, cancelled, by_client] {
+        assert!(changes(CLAIRE, Some(&old), None).messages.is_empty());
+    }
+}
+
+#[test]
+fn a_date_removed_by_a_guest_is_declined() {
+    let old = answered(&meeting(DAILY), "ACCEPTED");
+    let new = read(
+        &old.source()
+            .as_str()
+            .replace("RRULE", "EXDATE;TZID=Europe/Paris:20260603T100000\r\nRRULE"),
+    );
+    let found = changes(CLAIRE, Some(&old), Some(&new));
+    has(
+        &found.messages[0].text,
+        &[
+            "RECURRENCE-ID;TZID=Europe/Paris:20260603T100000",
+            "ATTENDEE;PARTSTAT=DECLINED:mailto:claire@example.org",
+        ],
+    );
+    lacks(&found.messages[0].text, &["RRULE", "EXDATE"]);
+    // Et l'inverse : la date remise reprend la réponse de la série
+    let back = changes(CLAIRE, Some(&new), Some(&old));
+    has(
+        &back.messages[0].text,
+        &[
+            "RECURRENCE-ID;TZID=Europe/Paris:20260603T100000",
+            "ATTENDEE;PARTSTAT=ACCEPTED:mailto:claire@example.org",
+        ],
+    );
+}
+
+#[test]
+fn an_answer_for_one_date_names_it() {
+    let old = meeting(DAILY);
+    let exception = format!(
+        "{}RECURRENCE-ID;TZID=Europe/Paris:20260602T100000\n\
+         DTSTART;TZID=Europe/Paris:20260602T100000",
+        GUESTS.replace("NEEDS-ACTION", "DECLINED")
+    );
+    let new = calendar(&format!(
+        "{}{}",
+        one(&format!("{GUESTS}{DAILY}")),
+        one(&exception)
+    ));
+    let found = changes(CLAIRE, Some(&old), Some(&new));
+    assert_eq!(found.messages[0].text.matches("BEGIN:VEVENT").count(), 1);
+    has(
+        &found.messages[0].text,
+        &["RECURRENCE-ID;TZID=Europe/Paris:20260602T100000"],
+    );
+}
+
+// --- Messages reçus ---
+
+/// Message que reçoit `to` quand Anne passe de `old` à `new`.
+fn message_to(to: &str, old: Option<&Calendar>, new: Option<&Calendar>) -> String {
+    let all = changes(ANNE, old, new).messages;
+    let mut all = all
+        .into_iter()
+        .filter(|one| one.recipients.contains(&address(to)));
+    all.next_back().unwrap().text
+}
+
+#[test]
+fn an_invitation_is_stored_then_updated_with_what_its_guest_added() {
+    let first = meeting(SINGLE);
+    let invitation = message_to(CLAIRE, None, Some(&first));
+    let copy = stored(
+        receive(CLAIRE, None, &invitation, ANNE),
+        Received::Invitation,
+    );
+    lacks(&text(&copy), &["METHOD"]);
+    assert_eq!(
+        receive(CLAIRE, Some(&copy), &invitation, ANNE),
+        Ok(Applied::Unchanged)
+    );
+
+    let mine = read(&answered(&copy, "ACCEPTED").source().as_str().replace(
+        "END:VEVENT",
+        "TRANSP:TRANSPARENT\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT5M\r\nEND:VALARM\r\nEND:VEVENT",
+    ));
+    // Le titre change : réponse, rappel et temps libre sont gardés
+    let second = meeting(&SINGLE.replace("Réunion", "Point"));
+    let update = message_to(CLAIRE, Some(&first), Some(&second));
+    let copy = stored(
+        receive(CLAIRE, Some(&mine), &update, ANNE),
+        Received::Update,
+    );
+    has(
+        &text(&copy),
+        &[
+            "SUMMARY:Point",
+            "TRANSP:TRANSPARENT",
+            "TRIGGER:-PT5M",
+            "ATTENDEE;PARTSTAT=ACCEPTED:mailto:claire@example.org",
+        ],
+    );
+    assert_eq!(
+        receive(CLAIRE, Some(&copy), &update, ANNE),
+        Ok(Applied::Unchanged)
+    );
+    // L'heure change : il faut répondre de nouveau, le rappel reste
+    let third = meeting(&format!(
+        "SEQUENCE:1\n{}",
+        SINGLE.replace("T080000Z", "T070000Z")
+    ));
+    let update = message_to(CLAIRE, Some(&second), Some(&third));
+    let copy = stored(
+        receive(CLAIRE, Some(&copy), &update, ANNE),
+        Received::Update,
+    );
+    has(
+        &text(&copy),
+        &[
+            "TRIGGER:-PT5M",
+            "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:claire@example.org",
+        ],
+    );
+    // L'ancien message, arrivé en retard, ne revient pas en arrière
+    assert_eq!(
+        receive(CLAIRE, Some(&copy), &invitation, ANNE),
+        Ok(Applied::Outdated)
+    );
+}
+
+#[test]
+fn an_invitation_to_one_date_leaves_the_others() {
+    let series = meeting(DAILY);
+    let copy = stored(
+        receive(CLAIRE, None, &message_to(CLAIRE, None, Some(&series)), ANNE),
+        Received::Invitation,
+    );
+    let one_date = format!(
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nMETHOD:REQUEST\r\n{}END:VCALENDAR\r\n",
+        one(&format!(
+            "{GUESTS}SEQUENCE:1\nRECURRENCE-ID:20260602T080000Z\n\
+             DTSTART;TZID=Europe/Paris:20260602T180000\nDTEND;TZID=Europe/Paris:20260602T190000"
+        ))
+        .replace("20260101T000000Z", "20260601T000000Z")
+        .replace('\n', "\r\n")
+    );
+    let copy = stored(
+        receive(CLAIRE, Some(&copy), &one_date, ANNE),
+        Received::Update,
+    );
+    assert_eq!(text(&copy).matches("BEGIN:VEVENT").count(), 2);
+    assert_eq!(
+        receive(CLAIRE, Some(&copy), &one_date, ANNE),
+        Ok(Applied::Unchanged)
+    );
+}
+
+#[test]
+fn a_cancellation_marks_the_copy() {
+    let series = meeting(DAILY);
+    let invitation = message_to(CLAIRE, None, Some(&series));
+    let copy = stored(
+        receive(CLAIRE, None, &invitation, ANNE),
+        Received::Invitation,
+    );
+    let cancel = message_to(CLAIRE, Some(&series), None);
+    let gone = stored(
+        receive(CLAIRE, Some(&copy), &cancel, ANNE),
+        Received::Cancellation,
+    );
+    has(&text(&gone), &["STATUS:CANCELLED", "SEQUENCE:1"]);
+    assert_eq!(
+        receive(CLAIRE, Some(&gone), &cancel, ANNE),
+        Ok(Applied::Unchanged)
+    );
+    assert_eq!(
+        receive(CLAIRE, None, &cancel, ANNE),
+        Err(ItipError::Unknown)
+    );
+    // Supprimer ensuite l'événement annulé ne répond rien
+    assert!(changes(CLAIRE, Some(&gone), None).messages.is_empty());
+    // Une seule date
+    let cancel = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nMETHOD:CANCEL\r\nBEGIN:VEVENT\r\n\
+        UID:u1\r\nDTSTAMP:20260601T000000Z\r\nSEQUENCE:1\r\nORGANIZER:mailto:anne@example.org\r\n\
+        RECURRENCE-ID:20260602T080000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    let copy = stored(
+        receive(CLAIRE, Some(&copy), cancel, ANNE),
+        Received::Cancellation,
+    );
+    has(&text(&copy), &["EXDATE:20260602T080000Z"]);
+    assert_eq!(
+        receive(CLAIRE, Some(&copy), cancel, ANNE),
+        Ok(Applied::Unchanged)
+    );
+}
+
+fn reply(status: &str, stamp: &str, more: &str) -> String {
+    format!(
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:u1\r\n\
+         DTSTAMP:{stamp}\r\nORGANIZER:mailto:anne@example.org\r\n{more}\
+         ATTENDEE;PARTSTAT={status}:mailto:claire@example.org\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    )
+}
+
+#[test]
+fn an_answer_changes_only_its_line() {
+    let event = meeting(&format!("SEQUENCE:2\n{SINGLE}"));
+    let accepted = reply("ACCEPTED", "20260502T000000Z", "SEQUENCE:2\r\n");
+    let after = stored(
+        receive(ANNE, Some(&event), &accepted, CLAIRE),
+        Received::Reply,
+    );
+    let changed: Vec<_> = text(&after)
+        .lines()
+        .zip(text(&event).lines())
+        .filter(|(after, before)| after != before)
+        .map(|(after, _)| after.to_string())
+        .collect();
+    assert_eq!(changed.len(), 1);
+    assert!(changed[0].starts_with("ATTENDEE;PARTSTAT=ACCEPTED;X-LYXAL-REPLIED="));
+    assert_eq!(
+        receive(ANNE, Some(&after), &accepted, CLAIRE),
+        Ok(Applied::Unchanged)
+    );
+    // Une réponse écrite avant, arrivée après, ou donnée à une version dépassée
+    for late in [
+        reply("DECLINED", "20260501T000000Z", "SEQUENCE:2\r\n"),
+        reply("DECLINED", "20260503T000000Z", "SEQUENCE:1\r\n"),
+    ] {
+        assert_eq!(
+            receive(ANNE, Some(&after), &late, CLAIRE),
+            Ok(Applied::Outdated)
+        );
+    }
+    // La marque interne ne sort pas
+    let renamed = read(&after.source().as_str().replace("Réunion", "Point"));
+    lacks(
+        &changes(ANNE, Some(&after), Some(&renamed)).messages[0].text,
+        &["X-LYXAL"],
+    );
+}
+
+#[test]
+fn an_answer_for_one_date_describes_it_apart() {
+    let series = meeting(&format!(
+        "SUMMARY:Point\n{DAILY}BEGIN:VALARM\nACTION:DISPLAY\nTRIGGER:-PT5M\nEND:VALARM"
+    ));
+    // Date écrite en UTC par l'invité, en heure de Paris chez l'organisateur
+    let declined = reply(
+        "DECLINED",
+        "20260502T000000Z",
+        "RECURRENCE-ID:20260603T080000Z\r\n",
+    );
+    let after = stored(
+        receive(ANNE, Some(&series), &declined, CLAIRE),
+        Received::Reply,
+    );
+    let all = text(&after);
+    let apart = all.split("BEGIN:VEVENT").nth(2).unwrap();
+    has(
+        apart,
+        &[
+            "RECURRENCE-ID;TZID=Europe/Paris:20260603T100000",
+            "DTSTART;TZID=Europe/Paris:20260603T100000",
+            "DTEND;TZID=Europe/Paris:20260603T110000",
+            "SUMMARY:Point",
+            "TRIGGER:-PT5M",
+            "ATTENDEE;PARTSTAT=DECLINED;X-LYXAL-REPLIED=1777680000:mailto:claire@example.org",
+        ],
+    );
+    lacks(apart, &["RRULE"]);
+    let again = receive(ANNE, Some(&after), &declined, CLAIRE);
+    assert_eq!(again, Ok(Applied::Unchanged));
+    assert_eq!(all.matches("PARTSTAT=NEEDS-ACTION").count(), 1);
+    // Cette description n'annonce rien aux autres : leurs occurrences sont les mêmes
+    let unknown = reply(
+        "DECLINED",
+        "20260502T000000Z",
+        "RECURRENCE-ID:20260603T090000Z\r\n",
+    );
+    assert_eq!(
+        receive(ANNE, Some(&series), &unknown, CLAIRE),
+        Err(ItipError::Unknown)
+    );
+    // Toute la journée
+    let days = meeting("DTSTART;VALUE=DATE:20260601\nRRULE:FREQ=DAILY;COUNT=3");
+    let declined = reply(
+        "DECLINED",
+        "20260502T000000Z",
+        "RECURRENCE-ID;VALUE=DATE:20260602\r\n",
+    );
+    let after = stored(
+        receive(ANNE, Some(&days), &declined, CLAIRE),
+        Received::Reply,
+    );
+    has(
+        &text(&after),
+        &[
+            "RECURRENCE-ID;VALUE=DATE:20260602",
+            "DTSTART;VALUE=DATE:20260602",
+        ],
+    );
+}
+
+#[test]
+fn a_message_from_someone_else_is_refused() {
+    let event = meeting(SINGLE);
+    let accepted = reply("ACCEPTED", "20260502T000000Z", "");
+    // sabre ajoute à la liste celui qui répond sans être invité ; Lyxal le refuse
+    let crasher = accepted.replace(CLAIRE, "david@example.org");
+    let invitation = message_to(CLAIRE, None, Some(&event));
+    let replaced = invitation.replace("ORGANIZER:mailto:anne", "ORGANIZER:mailto:david");
+    for (owner, stored, message, sender, refusal) in [
+        (ANNE, Some(&event), &accepted, BRUNO, ItipError::NotInvited),
+        (
+            ANNE,
+            Some(&event),
+            &crasher,
+            "david@example.org",
+            ItipError::NotInvited,
+        ),
+        (ANNE, None, &accepted, CLAIRE, ItipError::Unknown),
+        (
+            BRUNO,
+            Some(&event),
+            &accepted,
+            CLAIRE,
+            ItipError::OrganizerMismatch,
+        ),
+        (
+            CLAIRE,
+            None,
+            &invitation,
+            BRUNO,
+            ItipError::OrganizerMismatch,
+        ),
+        (
+            CLAIRE,
+            Some(&event),
+            &replaced,
+            "david@example.org",
+            ItipError::OrganizerMismatch,
+        ),
+        (
+            "david@example.org",
+            None,
+            &invitation,
+            ANNE,
+            ItipError::NotInvited,
+        ),
+    ] {
+        assert_eq!(receive(owner, stored, message, sender), Err(refusal));
+    }
+    for method in ["PUBLISH", "COUNTER", "REFRESH"] {
+        let other = invitation.replace("METHOD:REQUEST", &format!("METHOD:{method}"));
+        assert_eq!(
+            receive(CLAIRE, None, &other, ANNE),
+            Err(ItipError::Unsupported)
+        );
+    }
+}
+
+#[test]
+fn a_whole_exchange_settles() {
+    let event = meeting(DAILY);
+    let invitation = message_to(CLAIRE, None, Some(&event));
+    let copy = stored(
+        receive(CLAIRE, None, &invitation, ANNE),
+        Received::Invitation,
+    );
+    let yes = answered(&copy, "ACCEPTED");
+    let answer = changes(CLAIRE, Some(&copy), Some(&yes)).messages.remove(0);
+    let event = stored(
+        receive(ANNE, Some(&event), &answer.text, CLAIRE),
+        Received::Reply,
+    );
+    assert!(text(&event).contains("ATTENDEE;PARTSTAT=ACCEPTED;X-LYXAL"));
+    let found = with(CLAIRE, NOW, |one| one.changes(Some(&yes), None)).unwrap();
+    let event = stored(
+        receive(ANNE, Some(&event), &found.messages[0].text, CLAIRE),
+        Received::Reply,
+    );
+    assert!(text(&event).contains("ATTENDEE;PARTSTAT=DECLINED"));
+}

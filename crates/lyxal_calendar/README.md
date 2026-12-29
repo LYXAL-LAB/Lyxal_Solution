@@ -2,7 +2,7 @@
 
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
-`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; suite : partage et disponibilités (17), invitations (18)
+`calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; suite : invitations (18)
 ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -211,9 +211,8 @@ Lyxal. Chaque élément porté est inscrit dans [`SOURCES.md`](SOURCES.md).
 | Lot | Apport à ce crate |
 | :- | :--- |
 | 16 — CalDAV | Création du module : agendas, événements, recherche par période, lecture groupée, propriétés Apple |
-| 17 — Tâches, partage, disponibilités | `VTODO`, `VJOURNAL`, partage, délégation, `free-busy-query`, alarmes et rappels |
 | 18 — Planification | iTIP / iMIP : invitations internes et par e-mail, réponses, contre-propositions |
-| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP |
+| 20 — JMAP agendas et contacts | JSCalendar, méthodes JMAP, abonnement `.ics`, import, rappels |
 | 21, 22 — Durcissement, essais réels, clôture | Conformité, essais sur appareils réels, audit |
 
 Prérequis : lots 1 (mots de passe d'application, réalisé), 3 (hôte), 14 et 15 (`lyxal_dav`) ;

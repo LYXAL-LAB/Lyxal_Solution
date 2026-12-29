@@ -1,0 +1,459 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Application d'un message reçu à l'objet rangé (RFC 5546 §3.2, RFC 6638 §4).
+
+use super::{
+    render::{self, Draft},
+    view::{self, dated, Instance, Origin, Part, View, NEEDS_ACTION, REPLIED},
+    Applied, ItipError, Received, Scheduling,
+};
+use crate::{
+    ical::{Calendar, ComponentKind, DateTime, Entry, Property, Value},
+    recur::{expand, Occurrence, Window},
+    text::{ContentLine, Edit, LineId, Param},
+    tz::ZoneResolver,
+    Address, Budget,
+};
+use jiff::Timestamp;
+use std::collections::{BTreeMap, BTreeSet, HashSet};
+
+/// Sortes de messages traitées.
+fn method(message: &Calendar) -> Option<Received> {
+    let root = message.component(*message.roots().first()?)?;
+    match root.text(&Property::Method)?.trim() {
+        name if name.eq_ignore_ascii_case("REQUEST") => Some(Received::Update),
+        name if name.eq_ignore_ascii_case("CANCEL") => Some(Received::Cancellation),
+        name if name.eq_ignore_ascii_case("REPLY") => Some(Received::Reply),
+        _ => None,
+    }
+}
+
+impl Scheduling<'_> {
+    pub(super) fn apply(
+        &self,
+        stored: Option<&Calendar>,
+        message: &Calendar,
+        sender: &Address,
+    ) -> Result<Applied, ItipError> {
+        let method = method(message).ok_or(ItipError::Unsupported)?;
+        let message = self.view(message)?.ok_or(ItipError::Unsupported)?;
+        let stored = stored.map(|one| self.view(one)).transpose()?.flatten();
+        if let Some(stored) = &stored {
+            if stored.uid != message.uid {
+                return Err(ItipError::UidMismatch);
+            }
+            if stored.organizer_address() != message.organizer_address() {
+                return Err(ItipError::OrganizerMismatch);
+            }
+        }
+        if method == Received::Reply {
+            let organizer = message.organizer_address();
+            if !organizer.is_some_and(|organizer| self.owner.contains(&organizer)) {
+                return Err(ItipError::OrganizerMismatch);
+            }
+            let stored = stored.ok_or(ItipError::Unknown)?;
+            return self.receive_reply(&stored, &message, sender);
+        }
+        if message.organizer_address().as_ref() != Some(sender) {
+            return Err(ItipError::OrganizerMismatch);
+        }
+        let mut parts = message.parts.values();
+        let invited = parts.any(|part| part.guest(self.owner).is_some());
+        if method == Received::Cancellation {
+            // Une annulation ne nomme pas toujours les personnes qu'elle vise
+            let named = message.parts.values().any(|part| !part.guests.is_empty());
+            if named && !invited {
+                return Err(ItipError::NotInvited);
+            }
+            let stored = stored.ok_or(ItipError::Unknown)?;
+            return self.receive_cancel(&stored, &message);
+        }
+        if !invited {
+            return Err(ItipError::NotInvited);
+        }
+        self.receive_request(stored.as_ref(), &message)
+    }
+
+    fn receive_request(
+        &self,
+        stored: Option<&View<'_>>,
+        message: &View<'_>,
+    ) -> Result<Applied, ItipError> {
+        let Some(stored) = stored else {
+            let mut draft = Draft::new(self.limits);
+            for part in message.parts.values() {
+                self.receive_part(&mut draft, None, message, part)?;
+            }
+            let calendar = message.calendar;
+            let text = draft.finish(calendar, None, &[calendar])?;
+            let change = Received::Invitation;
+            return Ok(Applied::Store { change, text });
+        };
+        // La série vient avec toutes ses exceptions ; une exception vient seule
+        let whole = message.parts.contains_key(&None);
+        let current = |instance: &Instance, part: &Part<'_>| {
+            let known = stored.parts.get(instance);
+            known.is_none_or(|known| !older(part, known))
+        };
+        let news = message.parts.iter();
+        let news: BTreeSet<&Instance> = news
+            .filter(|(instance, part)| current(instance, part))
+            .map(|(instance, _)| instance)
+            .collect();
+        if news.is_empty() || (whole && !news.contains(&None)) {
+            return Ok(Applied::Outdated);
+        }
+        let mut draft = Draft::new(self.limits);
+        let kept = stored.parts.keys().filter(|instance| {
+            !news.contains(instance) && (!whole || message.parts.contains_key(instance))
+        });
+        let all: BTreeSet<&Instance> = kept.chain(news.iter().copied()).collect();
+        for instance in all {
+            let new = message.parts.get(instance);
+            if let Some(part) = new.filter(|_| news.contains(instance)) {
+                self.receive_part(&mut draft, Some((stored, *instance)), message, part)?;
+            } else if let Some(part) = stored.parts.get(instance) {
+                draft.boundary("BEGIN", part.component.kind())?;
+                for entry in part.component.entries() {
+                    draft.entry(stored.calendar, entry)?;
+                }
+                draft.children(stored.calendar, part.id, |_| true);
+                draft.boundary("END", part.component.kind())?;
+            }
+        }
+        let sources = [message.calendar, stored.calendar];
+        let text = draft.finish(stored.calendar, None, &sources)?;
+        let source = stored.calendar.source().as_str();
+        if text == source {
+            return Ok(Applied::Unchanged);
+        }
+        let change = Received::Update;
+        Ok(Applied::Store { change, text })
+    }
+
+    /// Écrit un composant reçu, avec ce que le titulaire avait ajouté au sien : rappels, temps
+    /// occupé, couleur. Sa réponse est gardée si les dates n'ont pas changé.
+    fn receive_part(
+        &self,
+        draft: &mut Draft<'_>,
+        stored: Option<(&View<'_>, Instance)>,
+        message: &View<'_>,
+        part: &Part<'_>,
+    ) -> Result<(), ItipError> {
+        let same = stored.and_then(|(view, instance)| view.parts.get(&instance));
+        let mine = same.or_else(|| stored.and_then(|(view, _)| view.parts.get(&None)));
+        let answer = mine.and_then(|mine| {
+            let moved = match (same, stored) {
+                (None, Some((_, Some(origin)))) => mine.timing.moves(origin, &part.timing),
+                _ => mine.timing.reschedules(&part.timing),
+            };
+            let status = mine.guest(self.owner)?.status;
+            (!moved && status != NEEDS_ACTION).then_some(status)
+        });
+        // L'organisateur a déjà la réponse : la sienne fait foi
+        let asked = part
+            .guest(self.owner)
+            .is_some_and(|me| me.status == NEEDS_ACTION);
+        let answer = answer.filter(|_| asked);
+        let own: HashSet<&Property> = mine
+            .map(|mine| mine.component.entries())
+            .unwrap_or_default()
+            .iter()
+            .filter(|entry| personal(entry))
+            .map(Entry::name)
+            .collect();
+        let calendar = message.calendar;
+        let kind = part.component.kind();
+        draft.boundary("BEGIN", kind)?;
+        for entry in part.component.entries() {
+            if own.contains(entry.name()) {
+                continue;
+            }
+            let address = entry.address();
+            let me = *entry.name() == Property::Attendee
+                && address.is_some_and(|address| self.owner.contains(&address));
+            match answer.filter(|_| me) {
+                Some(answer) => {
+                    let entry = entry.clone().with_param(Param::new("PARTSTAT", answer));
+                    draft.entry(calendar, &entry.detached())?;
+                }
+                None => draft.entry(calendar, entry)?,
+            }
+        }
+        if let (Some(mine), Some((view, _))) = (mine, stored) {
+            for entry in mine.component.entries().iter().filter(|one| personal(one)) {
+                draft.entry(view.calendar, entry)?;
+            }
+        }
+        draft.children(calendar, part.id, |kind| *kind != ComponentKind::VAlarm);
+        if let (Some(mine), Some((view, _))) = (mine, stored) {
+            draft.children(view.calendar, mine.id, |kind| {
+                *kind == ComponentKind::VAlarm
+            });
+        }
+        draft.boundary("END", kind)?;
+        Ok(())
+    }
+
+    /// L'événement annulé reste visible, marqué annulé. Une occurrence que rien ne décrit à part
+    /// est retirée de la série.
+    fn receive_cancel(&self, stored: &View<'_>, message: &View<'_>) -> Result<Applied, ItipError> {
+        let mut edits = Vec::new();
+        let mut outdated = false;
+        let mut cancel = |part: &Part<'_>, sequence: i64| -> Result<(), ItipError> {
+            if part.cancelled {
+                return Ok(());
+            }
+            edits.push(render::set(part.component, &render::cancelled())?);
+            if sequence > part.sequence.unwrap_or(0) {
+                edits.push(render::set(part.component, &render::sequence(sequence))?);
+            }
+            Ok(())
+        };
+        let mut removed = Vec::new();
+        for (instance, part) in &message.parts {
+            let series = stored.parts.get(&None);
+            let known = stored.parts.get(instance).or(series);
+            if known.is_some_and(|known| part.sequence.unwrap_or(0) < known.sequence.unwrap_or(0)) {
+                outdated = true;
+                continue;
+            }
+            let sequence = part.sequence.unwrap_or(0);
+            match (instance, stored.parts.get(instance), series) {
+                (None, ..) => {
+                    for part in stored.parts.values() {
+                        cancel(part, sequence)?;
+                    }
+                    // Le reste du message est compris dedans
+                    break;
+                }
+                (Some(_), Some(known), _) => cancel(known, sequence)?,
+                (Some(origin), None, Some(series)) => {
+                    let date = part.component.entry(&Property::RecurrenceId);
+                    let date = date.and_then(|date| Some((date, date.values().first()?)));
+                    if let Some((date, value)) = date {
+                        if !stored.excluded.contains_key(&origin.at) && !series.cancelled {
+                            let entry = dated(Property::Exdate, date, value);
+                            removed.push(Edit::insert_after(
+                                series.component.begin(),
+                                entry.to_line()?,
+                            ));
+                        }
+                    }
+                }
+                (Some(_), None, None) => {}
+            }
+        }
+        edits.extend(removed);
+        if edits.is_empty() {
+            return Ok(if outdated {
+                Applied::Outdated
+            } else {
+                Applied::Unchanged
+            });
+        }
+        self.edited(stored, edits, Received::Cancellation)
+    }
+
+    fn receive_reply(
+        &self,
+        stored: &View<'_>,
+        message: &View<'_>,
+        sender: &Address,
+    ) -> Result<Applied, ItipError> {
+        let sender = std::slice::from_ref(sender);
+        let mut edits = Vec::new();
+        let mut outdated = false;
+        let mut exceptions: BTreeMap<i64, (&'static str, String)> = BTreeMap::new();
+        for (instance, part) in &message.parts {
+            let guest = part.guest(sender).ok_or(ItipError::NotInvited)?;
+            let status = view::status(guest.entry).ok_or(ItipError::Unsupported)?;
+            let described = stored.parts.get(instance);
+            let known = described.or_else(|| stored.parts.get(&None));
+            let known = known.ok_or(ItipError::Unknown)?;
+            let target = known.guest(sender).ok_or(ItipError::NotInvited)?;
+            if part
+                .sequence
+                .is_some_and(|one| one < known.sequence.unwrap_or(0))
+            {
+                outdated = true;
+                continue;
+            }
+            let stamp = part.stamp.map(|at| at.to_string()).unwrap_or_default();
+            if let (
+                None,
+                Some(Origin {
+                    at,
+                    following: false,
+                }),
+            ) = (described, instance)
+            {
+                if status != target.status {
+                    exceptions.insert(*at, (status, stamp));
+                }
+                continue;
+            }
+            if described.is_none() {
+                return Err(ItipError::Unknown);
+            }
+            let last = target
+                .entry
+                .param(REPLIED)
+                .and_then(|last| last.parse::<i64>().ok());
+            if last.zip(part.stamp).is_some_and(|(last, now)| now < last) {
+                outdated = true;
+                continue;
+            }
+            let Some(line) = target.entry.line() else {
+                continue;
+            };
+            let seen = target.entry.param(REPLIED) == Some(stamp.as_str()) || stamp.is_empty();
+            if status == target.status && seen {
+                continue;
+            }
+            edits.push(Edit::set_param(line, Param::new("PARTSTAT", status)));
+            edits.push(Edit::remove_param(line, "RSVP"));
+            if !stamp.is_empty() {
+                edits.push(Edit::set_param(line, Param::new(REPLIED, stamp)));
+            }
+        }
+        if let (Some(series), false) = (stored.parts.get(&None), exceptions.is_empty()) {
+            edits.extend(self.exceptions(stored, series, &exceptions, sender)?);
+        }
+        if edits.is_empty() {
+            return Ok(if outdated {
+                Applied::Outdated
+            } else {
+                Applied::Unchanged
+            });
+        }
+        self.edited(stored, edits, Received::Reply)
+    }
+
+    fn edited(
+        &self,
+        stored: &View<'_>,
+        edits: Vec<Edit>,
+        change: Received,
+    ) -> Result<Applied, ItipError> {
+        let edited = stored.calendar.apply(edits, self.limits)?.value;
+        let text = edited.source().as_str().to_string();
+        Ok(Applied::Store { change, text })
+    }
+
+    /// Décrit à part les occurrences dont la réponse n'est pas celle de la série.
+    fn exceptions(
+        &self,
+        stored: &View<'_>,
+        series: &Part<'_>,
+        answers: &BTreeMap<i64, (&'static str, String)>,
+        sender: &[Address],
+    ) -> Result<Vec<Edit>, ItipError> {
+        let calendar = stored.calendar;
+        let zones = ZoneResolver::for_calendar(calendar, self.zone);
+        let mut budget = Budget::default();
+        let mut edits = Vec::new();
+        for (&at, (status, stamp)) in answers {
+            let start = Timestamp::from_second(at).map_err(|_| ItipError::Unknown)?;
+            let end =
+                Timestamp::from_second(at.saturating_add(1)).map_err(|_| ItipError::Unknown)?;
+            let window = Window {
+                start: Some(start),
+                end,
+            };
+            let found = expand(calendar, &window, &zones, &mut budget).occurrences;
+            let mut found = found.into_iter().filter(|one| one.component == series.id);
+            let found = found.find(|one| {
+                let origin = one.recurrence_id.as_ref();
+                origin.is_some_and(|origin| origin.timestamp.as_second() == at)
+            });
+            let lines = exception(stored, series, &found.ok_or(ItipError::Unknown)?, |entry| {
+                let address = entry.address();
+                let answers = address.is_some_and(|address| sender.contains(&address));
+                answers.then(|| {
+                    let entry = entry.clone().without_param("RSVP");
+                    let mut entry = entry.with_param(Param::new("PARTSTAT", *status));
+                    if !stamp.is_empty() {
+                        entry = entry.with_param(Param::new(REPLIED, stamp));
+                    }
+                    entry.detached()
+                })
+            })?;
+            let last = series.component.end();
+            edits.extend(lines.into_iter().map(|line| Edit::insert_after(last, line)));
+        }
+        Ok(edits)
+    }
+}
+
+/// Le message est-il plus ancien que ce qui est rangé (RFC 5546 §2.1.5) ?
+fn older(message: &Part<'_>, stored: &Part<'_>) -> bool {
+    let rank = |part: &Part<'_>| (part.sequence.unwrap_or(0), part.stamp);
+    rank(message) < rank(stored)
+}
+
+/// Propriété que chacun règle dans sa copie.
+fn personal(entry: &Entry) -> bool {
+    matches!(entry.name(), Property::Transp | Property::Color)
+        || ["X-MOZ-", "X-APPLE-"]
+            .iter()
+            .any(|prefix| view::starts_with(entry.name(), prefix))
+}
+
+/// Composant d'une seule occurrence, copié de sa série ; `answer` rend la ligne changée d'un invité.
+fn exception(
+    stored: &View<'_>,
+    series: &Part<'_>,
+    occurrence: &Occurrence,
+    answer: impl Fn(&Entry) -> Option<Entry>,
+) -> Result<Vec<ContentLine>, ItipError> {
+    let component = series.component;
+    let source = stored.calendar.source();
+    let by_line: BTreeMap<LineId, &Entry> = component
+        .entries()
+        .iter()
+        .filter_map(|entry| Some((entry.line()?, entry)))
+        .collect();
+    let mut lines = Vec::new();
+    for line in (component.begin().0..=component.end().0).map(LineId) {
+        let written = match by_line.get(&line) {
+            Some(entry) => match entry.name() {
+                Property::Rrule | Property::Exrule | Property::Rdate | Property::Exdate => continue,
+                Property::Dtstart => {
+                    if let Some(origin) = &occurrence.recurrence_id {
+                        let origin = at(entry, origin.local, origin.date_only);
+                        lines.push(dated(Property::RecurrenceId, entry, &origin).to_line()?);
+                    }
+                    let start = &occurrence.start;
+                    let start = at(entry, start.local, start.date_only);
+                    Some(dated(Property::Dtstart, entry, &start).to_line()?)
+                }
+                name @ (Property::Dtend | Property::Due) => {
+                    let end = &occurrence.end;
+                    let end = at(entry, end.local, end.date_only);
+                    Some(dated(name.clone(), entry, &end).to_line()?)
+                }
+                Property::Attendee => answer(entry).map(|entry| entry.to_line()).transpose()?,
+                _ => None,
+            },
+            None => None,
+        };
+        match (written, source.unfolded(line)) {
+            (Some(written), _) => lines.push(written),
+            (None, Some(line)) if !line.is_empty() => {
+                lines.push(ContentLine::received(line.into_owned())?);
+            }
+            _ => {}
+        }
+    }
+    Ok(lines)
+}
+
+/// Date écrite comme l'est celle de `like` : en UTC ou à l'heure de son fuseau.
+fn at(like: &Entry, local: jiff::civil::DateTime, date_only: bool) -> Value {
+    if date_only {
+        return Value::Date(local.date());
+    }
+    let utc = matches!(like.values().first(), Some(Value::DateTime(date)) if date.utc);
+    Value::DateTime(DateTime { local, utc })
+}
