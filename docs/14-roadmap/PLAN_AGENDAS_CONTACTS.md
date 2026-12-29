@@ -74,7 +74,6 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 | **17a** | `VTODO` et `VJOURNAL`, tâches récurrentes, filtres sans date | 16c | S |
 | **17b** | partage (personne, rôle, organisation), vues, masquage des événements privés, délégation ; carnets compris | 16d, 19b | L |
 | **17c** | disponibilités : `free-busy-query` d'un agenda, transparence | 17b | S |
-| **17d** | adresse d'abonnement `.ics` secrète, import ; rappels par `lyxal_notification` (AG16) | 17b | S |
 | **18a** | moteur iTIP pur : différence de deux versions, messages, application d'un message | 16c | L |
 | **18b** | boîtes d'arrivée et de départ, invitations internes, `Schedule-Tag`, disponibilités par `POST` (niveau `freebusy` compris), heures de travail (`VAVAILABILITY` : la RFC 7953 les range sur la boîte d'arrivée, qui naît ici) | 17c, 18a | L |
 | **18c** | invitations envoyées par courrier (iMIP) | 18b, lot 6 | M |
@@ -83,6 +82,10 @@ Ce sont des estimations. Chaque sous-lot est une demande de fusion qui compile e
 
 Après 16e, le service d'agendas est complet pour une personne seule ; après 19c, contacts compris ;
 après 17c, pour une équipe. On peut s'arrêter à chacun de ces points.
+
+L'adresse d'abonnement `.ics` secrète, l'import d'un fichier et les rappels par `lyxal_notification` (AG16),
+d'abord prévus au 17d, sont au lot 20 : ils se règlent depuis l'interface web, et les logiciels d'agenda
+importent et rappellent eux-mêmes. Validé par le CTO le 2026-12-29 (délégation).
 
 ---
 
@@ -236,7 +239,7 @@ avec `tenant` et les liens `REFERENCE`.
 | `calendar_tombstone` | agenda, nom, `seq` de la suppression | (agenda, seq) ; (agenda, nom) unique ; date |
 | `calendar_participant` **(relation, lot 18)** | objet → identité interne : rôle, réponse, statut d'envoi | `out` ; (`in`, `out`) unique |
 | `calendar_message` (lot 18) | boîte d'arrivée : message iTIP chiffré | (identité, seq) |
-| `calendar_feed` (17d) | abonnement : empreinte de l'adresse, agenda, niveau, échéance | empreinte unique |
+| `calendar_feed` (20) | abonnement : empreinte de l'adresse, agenda, niveau, échéance | empreinte unique |
 | `calendar_settings` | réglages de l'installation et des organisations | — |
 
 ### 6.2. `lyxal_contacts`
@@ -512,7 +515,7 @@ Internes : `fn::calendar_can`, `fn::contacts_can`, règles de lecture par fiche.
 | Chiffrement des textes | 16b | **couvert** par `StreamKey` et `FileKeys` (AG3) |
 | Clé par agenda et scellement `enc:v2` de petits objets, si le scellement par objet se révèle trop lent à l'import | 16b | demanderait d'ouvrir `lyxal_secrets` à une clé de données par collection ; à décider sur mesure |
 | Scellement groupé de clés (`FileKeys::seal_many`) | 16b | `lyxal_secrets`, pas de primitive nouvelle ; utile à l'import |
-| HMAC du cache de session, de l'adresse d'abonnement | 15b, 17d | couvert |
+| HMAC du cache de session, de l'adresse d'abonnement | 15b, 20 | couvert |
 | Signature d'un profil Apple (CMS / PKCS#7) | 15d | **absent** de `lyxal_crypto` ; aucun profil en attendant |
 | SHA-1 (UUID de version 5) dans la conversion JSCalendar de Stalwart | 20 | **absent**, non repris au lot 14 ; à traiter au lot 20 |
 | Signature des invitations (S/MIME) | — | non demandé |
@@ -634,7 +637,7 @@ code : des classes, que chaque appelant traduit.
 | **AG13** | Départ d'une personne | ses agendas gardés 30 jours, transfert possible par `calendar.manage` sans lecture |
 | **AG14** | Rotation de la clé « fichiers » | registre des utilisateurs de `FileKeys` dans `lyxal_secrets`, sur son propre plan, avant 16b — **fait** (`secrets_key_user`, `fn::secrets_tenant_key_release`) |
 | **AG15** | Port | écoute HTTPS propre `[dav]`, 443 en production ; un même nom peut servir la politique MTA-STS |
-| **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au 17d, par événement et sans dépendance |
+| **AG16** | Rappels | laissés aux appareils ; envoi par `lyxal_notification` en option au lot 20, par événement et sans dépendance |
 | **AG17** | Cache de session | celui de `lyxal_auth`, session recontrôlée à chaque requête ; révocation immédiate |
 | **AG18** | Verrous WebDAV | non offerts |
 | **AG19** | Extensions du Core | `fn::validation_color` et `fn::validation_path_segment`, sur accord explicite ; sinon `fn::validation_regex` avec un motif unique par module en attendant |
