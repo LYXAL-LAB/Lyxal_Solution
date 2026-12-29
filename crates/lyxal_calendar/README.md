@@ -124,6 +124,10 @@ fermeture par ligne coûte cinq fois plus.
 * **Abonnement** à un agenda publié (`calendarserver:subscribed`) : création refusée, `403` et
   `valid-resourcetype`. L'accepter créerait un agenda vide ; ce que macOS fait du refus reste à voir
   sur un Mac réel.
+* **Tâches et notes** (`VTODO`, `VJOURNAL`) : une liste peut n'accepter que l'une des sortes. Une tâche se
+  trouve par son échéance, sa durée, ou ses dates de création et de fin ; sans aucune date, elle est de
+  toutes les périodes. Une date d'une tâche répétée se termine seule. Une note sans date n'est d'aucune
+  période (`tests/it/tasks.rs`).
 * **Recherche** (`calendar-query`) : la base écarte par sorte et par période (`fn::calendar_object_list`),
   avec un index ; les occurrences et les autres critères se jugent sur le texte déchiffré, hors de la
   boucle asynchrone. Une recherche par mot lit donc tous les textes de l'agenda. Les heures sans fuseau
