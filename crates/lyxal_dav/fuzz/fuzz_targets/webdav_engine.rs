@@ -24,8 +24,20 @@ use support::{
 };
 
 const METHODS: [&str; 14] = [
-    "PROPFIND", "PROPPATCH", "REPORT", "GET", "HEAD", "PUT", "DELETE", "MKCOL", "COPY", "MOVE",
-    "ACL", "LOCK", "OPTIONS", "MKCALENDAR",
+    "PROPFIND",
+    "PROPPATCH",
+    "REPORT",
+    "GET",
+    "HEAD",
+    "PUT",
+    "DELETE",
+    "MKCOL",
+    "COPY",
+    "MOVE",
+    "ACL",
+    "LOCK",
+    "OPTIONS",
+    "MKCALENDAR",
 ];
 const PATHS: [&str; 9] = [
     "/",
@@ -87,8 +99,10 @@ fuzz_target!(|data: &[u8]| {
             unreadable |= file.add(&body).is_err();
         }
         let reply = match try_send(&store, method, path, &headers, &body, budget) {
-            // Export coupé plutôt qu'incomplet
-            Err(DavFailure::Store) if method == "GET" && path.ends_with('/') && unreadable => {
+            // Export ou temps occupé coupé plutôt qu'incomplet
+            Err(DavFailure::Store)
+                if matches!(method, "GET" | "REPORT") && path.ends_with('/') && unreadable =>
+            {
                 continue
             }
             reply => reply.unwrap(),
