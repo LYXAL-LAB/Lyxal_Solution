@@ -18,6 +18,7 @@ mod maintenance;
 pub mod models;
 mod module;
 mod object;
+mod privacy;
 mod store;
 
 use lyxal_secrets::{FileKeys, SealedTexts};

@@ -21,3 +21,11 @@ THEN {
     IF $refusal IS NOT NONE { THROW $refusal; };
     fn::calendar_object_apply($before, $after);
 };
+
+DEFINE EVENT OVERWRITE calendar_access_guard ON TABLE calendar_access
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    -- Seule la garde sait si le bénéficiaire existe : qui partage ne lit pas forcément l'annuaire
+    LET $refusal = IF record::exists($after.in) { fn::calendar_access_refusal($before, $after) } ELSE { "CALENDAR_GRANTEE_INVALID" };
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};

@@ -1,7 +1,7 @@
 # Plan — sous-lot 17b : partage des agendas et des carnets
 
 Validé par le CTO le 2026-12-29 (délégation). Cadre : `docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md` (§8, AG5,
-AG9, AG10). Le 17a (tâches et notes) est réalisé. Supprimé à la fin du lot.
+AG9, AG10). Le 17a (tâches et notes), le 17b1 et le 17b2 sont réalisés. Supprimé à la fin du lot.
 
 ## Étapes
 
@@ -14,9 +14,10 @@ AG9, AG10). Le 17a (tâches et notes) est réalisé. Supprimé à la fin du lot.
 
 ## Modèle
 
-* **`calendar_access`**, `TYPE RELATION IN auth_identity | auth_role | auth_organization OUT calendar_collection
-  ENFORCED` : `tenant`, `level`, `granted_by`, dates. Unique (`in`, `out`), index `out`. Le bénéficiaire est de
-  l'organisation de l'agenda : contrôlé par une garde, d'où que vienne l'écriture.
+* **`calendar_access`**, `TYPE RELATION IN auth_identity | auth_role | auth_organization OUT calendar_collection` :
+  `tenant`, `level`, `name` (proposé au bénéficiaire), `granted_by`, dates. Unique (`in`, `out`), index `out`,
+  200 partages par agenda. Le bénéficiaire existe et est de l'organisation de l'agenda : contrôlé par une garde,
+  d'où que vienne l'écriture (sans `ENFORCED`, dont le refus n'a pas de code).
 * **Niveau d'une personne** (`fn::calendar_level`, interne) : propriétaire, sinon le plus haut de ce qu'elle
   reçoit par elle-même, ses rôles ou l'organisation. Calculé à chaque appel : un retrait vaut tout de suite.
 * **Vue** (`calendar_view`) : créée pour le bénéficiaire à l'ouverture de son dossier, adresse tirée au
@@ -42,16 +43,18 @@ la base ne peut pas masquer un texte chiffré.
 
 * **Core réutilisées** : `fn::validation_fields_execute`, `path_segment`, `enum`, `record`, `array_*`. Aucune
   ne manque.
-* **Nouvelles, agendas** : `fn::calendar_access_grant({ calendar, grantee, level, expected })`, `_revoke`, `_list`
-  (propriétaire ou `manage`) ; internes `fn::calendar_level`, garde des partages. `fn::calendar_can` gagne
-  les actions `read` et `write` sur un agenda.
+* **Nouvelles, agendas** : `fn::calendar_access_grant({ calendar, grantee, level, name })`, `_revoke`, `_list`
+  (propriétaire ou `manage`) ; `fn::calendar_shared_list({})` et `fn::calendar_shared_set({ collection, hidden })`
+  (agendas reçus, les ôter de chez soi ou les remontrer). Internes : `fn::calendar_level`, `_best_level`,
+  `_level_allows`, `_grantees`, `_shared`, `_access_refusal`, `_grantee_check`. `fn::calendar_can` gagne les
+  actions `read`, `write`, `share` et `shared`.
 * **Modifiées** : `fn::calendar_resolve` rend aussi `level` ; chaque écriture exige `write` ;
   `timezone` et la suppression restent au propriétaire ; `fn::calendar_project` rend `level` et le propriétaire.
-* **`lyxal_auth`, contrat à ajouter** : rôles d'une personne dans une organisation, rôles inclus compris. Les
-  agendas ne lisent pas ses tables.
+* **`lyxal_auth`** : contrat existant `fn::auth_organization_member_roles`, sans changement (rôles donnés à la
+  personne ; un rôle inclus dans un autre se partage à part).
 * **Rust** : `AccessGrantParams`, `AccessRevokeParams`, `AccessListParams`, `Access` ; un appel par fonction.
 * **Erreurs** : `CALENDAR_ACCESS_DENIED` (agenda visible, niveau trop bas : `403`),
-  `CALENDAR_GRANTEE_INVALID`. Carnets : mêmes causes.
+  `CALENDAR_GRANTEE_INVALID`, `CALENDAR_ACCESS_LIMIT`. Carnets : mêmes causes.
 * **Événements** : `calendar.access.granted`, `.revoked`, sans nom ni adresse.
 * **Cryptographie** : aucun besoin nouveau.
 
@@ -59,13 +62,16 @@ la base ne peut pas masquer un texte chiffré.
 
 | Possibilité | Choix |
 | :--- | :--- |
-| Relations | **Utilisées** : mesurées au plan d'ensemble (0,9 contre 0,8 ms ; 20 000 partages), extrémités garanties, trois sortes de bénéficiaires |
+| Relations | **Utilisées** : mesurées au plan d'ensemble (0,9 contre 0,8 ms ; 20 000 partages), partages effacés avec leurs extrémités, trois sortes de bénéficiaires |
 | Permissions par ligne | **Utilisées** : propriétaire jugé d'abord, sans parcours ; le parcours ne coûte qu'aux partages |
 | Requête en direct | Prête pour le webmail : un partage retiré n'émet plus rien (essai du plan d'ensemble) |
 | Champs calculés | Non : le niveau dépend de qui lit |
 | `CHANGEFEED`, séquence, plein texte, vecteurs | Non : rien à y gagner ici |
 
 ## À vérifier en écrivant
+
+Fait pour les agendas (`tests/partage.test.surql`, `tests/it/sharing.rs`) ; à refaire pour les carnets, sauf 2, 4 et 5
+(aucun contact n'est masqué).
 
 1. Volume du propriétaire : `fn::calendar_object_refusal` additionne ses agendas. Appelée au nom d'un
    bénéficiaire, elle n'en verrait qu'une partie ; la garde doit le compter en entier.

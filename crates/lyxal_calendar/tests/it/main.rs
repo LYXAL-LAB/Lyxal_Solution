@@ -6,5 +6,6 @@ mod clients;
 mod dav;
 mod maintenance;
 mod measures;
+mod sharing;
 mod support;
 mod tasks;

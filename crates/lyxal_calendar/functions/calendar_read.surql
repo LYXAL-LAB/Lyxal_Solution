@@ -27,10 +27,11 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    IF $p.person IS NONE AND !fn::calendar_level_allows($found.level, "write") { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, {}); };
     LET $home = $found.collection.id;
     -- Un objet introuvable garde sa place, avec son seul nom
     LET $rows = fn::calendar_objects_project($p.names.map(|$name| (SELECT * FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1) ?? { name: $name }));
-    IF !$p.content { RETURN fn::result_ok({ epoch: $found.collection.epoch, items: (SELECT name, IF object != NONE { $this } AS object FROM $rows) }); };
+    IF !$p.content { RETURN fn::result_ok({ epoch: $found.collection.epoch, level: $found.level, items: (SELECT name, IF object != NONE { $this } AS object FROM $rows) }); };
     -- Tailles relues avec les textes : au-delà de max_bytes, l'objet suivant est rendu sans le sien et clôt la réponse
     LET $kept = IF $p.max_bytes != NONE {
         array::fold($rows, { count: 0, bytes: 0 }, |$acc, $one| {
@@ -43,8 +44,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_get_many($params: object) {
         (SELECT name, object, body.content AS content, body.sealed_key AS sealed_key FROM $read),
         (SELECT name, $this AS object, true AS too_long FROM array::slice($rows, $kept, $kept + 1))
     );
-    RETURN fn::result_ok({ epoch: $found.collection.epoch, items: $items });
-} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, items : { name, object (absent : introuvable), content, sealed_key, too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout l'agenda. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
+    RETURN fn::result_ok({ epoch: $found.collection.epoch, level: $found.level, items: $items });
+} COMMENT "Lit des objets par leur nom ({ calendar, names (1 à 1 000), content (texte chiffré et clé scellée compris), max_bytes (octets de texte en tout) }) : { epoch, level, items : { name, object (absent : introuvable), content, sealed_key, too_long } }, dans l'ordre demandé ; le premier texte qui dépasserait max_bytes n'est pas lu (too_long) et clôt la réponse. Une égalité par nom : IN parcourrait tout l'agenda. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -65,6 +66,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    IF $p.person IS NONE AND !fn::calendar_level_allows($found.level, "write") { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, {}); };
     LET $id = $found.collection.id;
     LET $previous_name = $p.after ?? "";
     LET $kinds = $p.components ?? ["VEVENT", "VTODO", "VJOURNAL"];
@@ -76,8 +78,8 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_list($params: object) {
         -- Index des fins imposé : une période récente ne relit pas les années passées
         (SELECT * FROM calendar_object WITH INDEX calendar_object_ends WHERE collection = $id AND ends_at >= $from AND starts_at <= $until AND name > $previous_name AND component IN $kinds ORDER BY name LIMIT $p.limit + 1)
     };
-    RETURN fn::result_ok({ epoch: $found.collection.epoch, items: fn::calendar_objects_project(array::slice($rows, 0, $p.limit)), more: array::len($rows) > $p.limit });
-} COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, items, more }. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
+    RETURN fn::result_ok({ epoch: $found.collection.epoch, level: $found.level, items: fn::calendar_objects_project(array::slice($rows, 0, $p.limit)), more: array::len($rows) > $p.limit });
+} COMMENT "Objets d'un agenda, triés par nom ({ calendar, after (dernier nom reçu), from et until (chacun facultatif : ceux qui peuvent toucher cette période, bornes comprises ; les occurrences se jugent sur le texte), components, limit }) : { epoch, level, items, more }. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant })";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -98,6 +100,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
     IF $person == NONE { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    IF $p.person IS NONE AND !fn::calendar_level_allows($found.level, "write") { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, {}); };
     LET $collection = $found.collection;
     LET $until = $p.until ?? $collection.seq;
     IF ($p.epoch IS NOT NONE AND $p.epoch != $collection.epoch) OR (!$p.initial AND ($p.epoch IS NONE OR $p.since < $collection.floor)) OR $p.since > $until OR $until > $collection.seq {
@@ -111,5 +114,5 @@ DEFINE FUNCTION OVERWRITE fn::calendar_changes($params: object) {
     LET $cut = IF array::len($sorted) <= $p.limit { NONE } ELSE IF $sorted[$p.limit - 1].seq = $sorted[$p.limit].seq { $p.limit + 1 } ELSE { $p.limit };
     LET $page = IF $cut IS NONE { $sorted } ELSE { array::slice($sorted, 0, $cut) };
     LET $more = array::len($sorted) > array::len($page);
-    RETURN fn::result_ok({ epoch: $collection.epoch, seq: IF $more { array::last($page).seq } ELSE { $until }, until: $until, more: $more, changes: $page });
-} COMMENT "Changements d'un agenda depuis un numéro ({ calendar, epoch, since, until (borne haute de la première page, à redonner aux suivantes), initial (première synchronisation : présents seulement), limit }) : { epoch, seq (numéro atteint : le prochain since), until, more, changes : { name, seq, object (absent : supprimé) } }, triés par numéro. CALENDAR_SYNC_TOKEN_EXPIRED : autre époque, suppressions oubliées ou numéro inconnu. Droit : propriétaire, ou session système au nom de person ({ identity, tenant })";
+    RETURN fn::result_ok({ epoch: $collection.epoch, level: $found.level, seq: IF $more { array::last($page).seq } ELSE { $until }, until: $until, more: $more, changes: $page });
+} COMMENT "Changements d'un agenda depuis un numéro ({ calendar, epoch, since, until (borne haute de la première page, à redonner aux suivantes), initial (première synchronisation : présents seulement), limit }) : { epoch, level, seq (numéro atteint : le prochain since), until, more, changes : { name, seq, object (absent : supprimé) } }, triés par numéro. CALENDAR_SYNC_TOKEN_EXPIRED : autre époque, suppressions oubliées ou numéro inconnu. Droit : écrire dans l'agenda, ou session système au nom de person ({ identity, tenant })";

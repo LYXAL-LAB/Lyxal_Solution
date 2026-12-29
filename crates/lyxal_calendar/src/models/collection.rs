@@ -2,7 +2,7 @@
 
 //! Agendas.
 
-use super::{CalendarDatetime, CalendarRecordId};
+use super::{AccessLevel, CalendarDatetime, CalendarRecordId};
 use lyxal_surreal::SurrealValue;
 use std::fmt;
 
@@ -20,6 +20,10 @@ pub struct StoredProperty {
 pub struct Calendar {
     /// Identifiant.
     pub collection: CalendarRecordId,
+    /// Propriétaire (`None` : personne supprimée).
+    pub owner: Option<CalendarRecordId>,
+    /// Niveau de la personne.
+    pub level: AccessLevel,
     /// Segment de son adresse.
     pub calendar: String,
     /// Nom affiché.

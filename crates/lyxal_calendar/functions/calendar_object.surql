@@ -34,6 +34,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    IF !fn::calendar_level_allows($found.level, "write") { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, {}); };
     LET $collection = $found.collection;
     LET $home = $collection.id;
     LET $name = $p.name;
@@ -57,7 +58,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_put($params: object) {
     LET $stored = IF $previous == NONE { (CREATE ONLY $body CONTENT $content) } ELSE { (UPDATE ONLY $body MERGE $content) };
     IF $stored == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     RETURN fn::result_ok({ created: $previous == NONE, epoch: $collection.epoch, seq: $saved.seq });
-} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected }) : { created, epoch, seq } (ETag). CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : propriétaire";
+} COMMENT "Écrit un objet ({ calendar, name, object (identifiant lié à la clé du texte : celui de la fiche, ou un nouveau), uid, component, size (avant chiffrement), starts_at, ends_at, recurring, content (texte chiffré), sealed_key, expected }) : { created, epoch, seq } (ETag). CALENDAR_CHANGED si un état attendu ne vaut plus ; CALENDAR_UID_CONFLICT ({ name } : l'objet qui porte l'UID, ou l'objet remplacé s'il en porte un autre, RFC 4791 §5.3.2.1) ; CALENDAR_COMPONENT_NOT_SUPPORTED, CALENDAR_OBJECT_TOO_LARGE, CALENDAR_OBJECT_LIMIT, CALENDAR_QUOTA_EXCEEDED. Droit : écrire dans l'agenda";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -73,6 +74,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    IF !fn::calendar_level_allows($found.level, "write") { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, {}); };
     LET $home = $found.collection.id;
     LET $name = $p.name;
     LET $object = (SELECT VALUE id FROM ONLY calendar_object WHERE collection = $home AND name = $name LIMIT 1);
@@ -80,7 +82,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_delete($params: object) {
     LET $removed = (DELETE ONLY $object RETURN BEFORE);
     IF $removed == NONE { RETURN fn::error_result("CALENDAR_WRITE_FORBIDDEN", $p.language, { table: "calendar_object" }); };
     RETURN fn::result_ok({ object: $object });
-} COMMENT "Supprime un objet et son texte ({ calendar, name, expected }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : propriétaire";
+} COMMENT "Supprime un objet et son texte ({ calendar, name, expected }) ; une pierre tombale en garde le nom pour la synchronisation. Droit : écrire dans l'agenda";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -99,8 +101,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     IF !fn::calendar_expected_holds($person, $p.expected) { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
     LET $found = fn::calendar_resolve($person, $p.calendar);
     IF $found == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, {}); };
+    IF !fn::calendar_level_allows($found.level, "write") { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, {}); };
     LET $to = IF $p.to_calendar = $p.calendar { $found } ELSE { fn::calendar_resolve($person, $p.to_calendar) };
     IF $to == NONE { RETURN fn::error_result("CALENDAR_NOT_FOUND", $p.language, { field: "to_calendar" }); };
+    IF !fn::calendar_level_allows($to.level, "write") { RETURN fn::error_result("CALENDAR_ACCESS_DENIED", $p.language, { field: "to_calendar" }); };
     IF $p.to_calendar = $p.calendar AND $p.to_name = $p.name { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", $p.language, { fields: { to_name: ["same"] } }); };
     LET $home = $found.collection.id;
     LET $away = $to.collection.id;
@@ -123,4 +127,4 @@ DEFINE FUNCTION OVERWRITE fn::calendar_object_move($params: object) {
     IF $moved == NONE { THROW "CALENDAR_WRITE_FORBIDDEN"; };
     UPDATE type::record("calendar_body", record::id($object.id)) SET collection = $to.collection.id;
     RETURN fn::result_ok({ created: $target IS NONE, epoch: $to.collection.epoch, seq: $moved.seq });
-} COMMENT "Déplace ou renomme un objet ({ calendar, name, to_calendar, to_name, overwrite, expected }), sans toucher à son texte : { created, epoch, seq }. Une pierre tombale reste à l'ancienne adresse. CALENDAR_NAME_EXISTS sans overwrite, CALENDAR_UID_CONFLICT, et les refus d'une écriture. Droit : propriétaire des deux agendas";
+} COMMENT "Déplace ou renomme un objet ({ calendar, name, to_calendar, to_name, overwrite, expected }), sans toucher à son texte : { created, epoch, seq }. Une pierre tombale reste à l'ancienne adresse. CALENDAR_NAME_EXISTS sans overwrite, CALENDAR_UID_CONFLICT, et les refus d'une écriture. Droit : écrire dans l'agenda des deux agendas";

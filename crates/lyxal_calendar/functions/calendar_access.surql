@@ -22,8 +22,18 @@ DEFINE FUNCTION OVERWRITE fn::calendar_can($params: object) -> bool {
         RETURN $params.tenant IS NOT NONE AND $params.owner IS NOT NONE AND $auth IS NOT NONE AND $params.owner = $auth.identity
             AND fn::auth_has_permission({ permission: "calendar.access", tenant: $params.tenant });
     };
+    IF $params.action = "shared" {
+        LET $person = fn::calendar_person({});
+        RETURN $person != NONE AND $person.tenant = $params.tenant AND ($params.grantee = $person.identity OR $params.grantee IN fn::calendar_grantees($person));
+    };
+    IF $params.action IN ["read", "write", "share"] {
+        LET $person = fn::calendar_person({});
+        IF $person == NONE { RETURN false; };
+        LET $collection = (SELECT id, tenant, owner, state FROM ONLY $params.collection);
+        RETURN $collection != NONE AND $collection.state = "active" AND fn::calendar_level_allows(fn::calendar_level($person, $collection), $params.action);
+    };
     RETURN false;
-} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, owner }) : session système → toujours ; access → la personne elle-même, avec calendar.access dans l'organisation ; manage → calendar.manage dans l'organisation (calendar.installation.manage sans tenant), jamais un contenu ; settings → lecture des limites ; worker → calendar.worker. Jamais d'erreur";
+} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, owner, collection, grantee }) : session système → toujours ; access → la personne elle-même, avec calendar.access dans l'organisation ; manage → calendar.manage dans l'organisation (calendar.installation.manage sans tenant), jamais un contenu ; settings → lecture des limites ; worker → calendar.worker ; read, write, share → son niveau sur l'agenda collection ; shared → le partage au bénéficiaire grantee le concerne. Jamais d'erreur";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_settings_effective($params: object) -> object {
     LET $base = (SELECT * FROM ONLY calendar_settings WHERE scope_key = "installation" LIMIT 1) ?? {};
@@ -49,21 +59,46 @@ DEFINE FUNCTION OVERWRITE fn::calendar_person($params: object) -> option<object>
     RETURN IF fn::calendar_can({ action: "access", tenant: $person.tenant, owner: $person.identity }) { $person } ELSE { NONE };
 } COMMENT "Interne : personne de la session ({}) : { identity, tenant (organisation active) } si elle peut se servir de ses agendas, sinon NONE ; { person } : cette personne, pour la session système seule";
 
+DEFINE FUNCTION OVERWRITE fn::calendar_grantees($person: object) -> array {
+    LET $roles = fn::auth_organization_member_roles({ organization: <string> $person.tenant, identity: <string> $person.identity });
+    RETURN IF $roles.ok AND $roles.data.member { array::concat([$person.identity, $person.tenant], $roles.data.roles.map(|$key| type::record("auth_role", $key))) } ELSE { [] };
+} COMMENT "Interne : ce au nom de quoi une personne ($person : { identity, tenant }) reçoit un partage : elle-même, son organisation, les rôles de son adhésion ; [] sans adhésion active";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_best_level($levels: array) -> option<string> {
+    RETURN array::last(["freebusy", "read", "respond", "write", "manage", "owner"].filter(|$level| $level IN $levels));
+} COMMENT "Interne : le plus fort des niveaux donnés, ou NONE";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_level($person: object, $collection: object) -> option<string> {
+    IF $collection.tenant != $person.tenant { RETURN NONE; };
+    IF $collection.owner = $person.identity { RETURN "owner"; };
+    LET $id = $collection.id;
+    LET $shares = (SELECT in, level FROM calendar_access WHERE out = $id);
+    IF array::is_empty($shares) { RETURN NONE; };
+    LET $grantees = fn::calendar_grantees($person);
+    RETURN fn::calendar_best_level($shares.filter(|$share| $share.in IN $grantees).level);
+} COMMENT "Interne : niveau d'une personne ($person) sur un agenda ($collection : { id, tenant, owner }) : owner, sinon le plus fort de ses partages ; NONE sans partage";
+
+DEFINE FUNCTION OVERWRITE fn::calendar_level_allows($level: option<string>, $action: string) -> bool {
+    RETURN $level IS NOT NONE AND $level IN (IF $action = "read" { ["read", "respond", "write", "manage", "owner"] } ELSE IF $action = "write" { ["write", "manage", "owner"] } ELSE { ["manage", "owner"] });
+} COMMENT "Interne : vrai si un niveau permet de lire (read), d'écrire (write) ou de partager (share)";
+
 DEFINE FUNCTION OVERWRITE fn::calendar_resolve($person: object, $key: any) -> option<object> {
     LET $view = (SELECT * FROM ONLY calendar_view WHERE identity = $person.identity AND tenant = $person.tenant AND key = $key LIMIT 1);
-    IF $view == NONE { RETURN NONE; };
+    IF $view == NONE OR $view.hidden { RETURN NONE; };
     LET $collection = (SELECT * FROM ONLY $view.collection);
-    RETURN IF $collection == NONE OR $collection.state != "active" { NONE } ELSE { { view: $view, collection: $collection } };
-} COMMENT "Interne : agenda que la personne ($person : { identity, tenant }) voit à cette adresse ($key) : { view, collection }, ou NONE";
+    IF $collection == NONE OR $collection.state != "active" { RETURN NONE; };
+    LET $level = fn::calendar_level($person, $collection);
+    RETURN IF fn::calendar_level_allows($level, "read") { { view: $view, collection: $collection, level: $level } } ELSE { NONE };
+} COMMENT "Interne : agenda que la personne ($person : { identity, tenant }) lit à cette adresse ($key), le sien ou partagé : { view, collection, level }, ou NONE";
 
-DEFINE FUNCTION OVERWRITE fn::calendar_project($view: object, $collection: object) -> object {
+DEFINE FUNCTION OVERWRITE fn::calendar_project($view: object, $collection: object, $level: string) -> object {
     RETURN {
-        collection: $collection.id, calendar: $view.key, name: $view.name, description: $view.description, color: $view.color, sort_order: $view.sort_order,
+        collection: $collection.id, owner: $collection.owner, level: $level, calendar: $view.key, name: $view.name, description: $view.description, color: $view.color, sort_order: $view.sort_order,
         transparent: $view.transparent, properties: $view.properties, components: $collection.components, timezone: $collection.timezone,
         epoch: $collection.epoch, seq: $collection.seq, object_count: $collection.object_count, total_size: $collection.total_size,
         created_at: $collection.created_at, modified_at: time::max([$view.updated_at, $collection.updated_at])
     };
-} COMMENT "Interne : agenda rendu à une personne : sa vue ($view) et l'état de l'agenda ($collection)";
+} COMMENT "Interne : agenda rendu à une personne : sa vue ($view), l'état de l'agenda ($collection) et son niveau ($level)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_expected_holds($person: object, $expected: array) -> bool {
     RETURN array::all($expected, |$state| {

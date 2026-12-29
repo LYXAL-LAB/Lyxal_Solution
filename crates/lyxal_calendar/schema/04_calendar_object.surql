@@ -8,18 +8,20 @@
 -- Bornes toujours présentes : série sans fin, ends_at en l'an 9999 ; tâche sans date, de l'an 1 à
 -- l'an 9999 (RFC 4791 §9.9 : elle répond à toute période). Le nom et l'UID peuvent contenir une adresse :
 -- jamais dans un événement ni un journal. Droit de lecture par fiche : règle allégée, par le propriétaire
--- de l'agenda ; un transfert ne réécrit donc qu'une ligne.
+-- de l'agenda, puis par qui peut y écrire ; un transfert ne réécrit donc qu'une ligne. Un lecteur seul
+-- n'ouvre aucune fiche : l'hôte lit en son nom et masque les événements privés.
 
 DEFINE TABLE OVERWRITE calendar_object
     TYPE NORMAL
     SCHEMAFULL
     PERMISSIONS
-        FOR select WHERE type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
+        FOR select WHERE (type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
             AND ((collection.owner IS NOT NONE AND $auth.identity = collection.owner AND $auth.organization = tenant AND $token.permissions CONTAINS "calendar.access") OR $token.permissions CONTAINS "calendar.worker")
             AND ($auth.identity ?? $auth.application).state = "active"
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
-            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
-        FOR create, update, delete WHERE fn::calendar_can({ action: "access", tenant: tenant, owner: collection.owner }) OR fn::calendar_can({ action: "worker" })
+            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version)
+            OR fn::calendar_can({ action: "write", collection: collection })
+        FOR create, update, delete WHERE fn::calendar_can({ action: "access", tenant: tenant, owner: collection.owner }) OR fn::calendar_can({ action: "write", collection: collection }) OR fn::calendar_can({ action: "worker" })
     COMMENT "Événements, tâches et notes d'un agenda";
 
 DEFINE FIELD OVERWRITE tenant ON TABLE calendar_object

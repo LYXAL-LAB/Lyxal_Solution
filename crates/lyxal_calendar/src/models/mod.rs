@@ -3,11 +3,16 @@
 //! Paramètres et résultats des fonctions SurrealQL. Une structure qui porte un nom, un `UID` ou un
 //! texte ne les écrit pas dans `Debug`.
 
+mod access;
 mod collection;
 mod object;
 mod settings;
 mod types;
 
+pub use access::{
+    Access, AccessGrantParams, AccessGranted, AccessLevel, AccessListParams, AccessRevokeParams,
+    AccessRevoked, SharedCalendar, SharedListParams, SharedSet, SharedSetParams,
+};
 pub use collection::{
     Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted, CalendarGetParams,
     CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary, CalendarTransferParams,

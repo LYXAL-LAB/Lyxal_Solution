@@ -57,3 +57,84 @@ IF !record::exists(error_definition:CALENDAR_WRITE_FORBIDDEN) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CALENDAR_ACCESS_DENIED) THEN (
+    CREATE error_definition:CALENDAR_ACCESS_DENIED CONTENT {
+        code: "CALENDAR_ACCESS_DENIED",
+        module: "calendar",
+        domain: "droits",
+        category: "authorization",
+        severity: "error",
+        message: "Access level too low",
+        default_language: "fr",
+        http_status: 403,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Partage insuffisant",
+                description: "Cet agenda est partagé avec vous, mais pas pour cette action.",
+                resolution: "Demandez un niveau plus élevé à son propriétaire."
+            },
+            en: {
+                label: "Access level too low",
+                description: "This calendar is shared with you, but not for this action.",
+                resolution: "Ask its owner for a higher level."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CALENDAR_GRANTEE_INVALID) THEN (
+    CREATE error_definition:CALENDAR_GRANTEE_INVALID CONTENT {
+        code: "CALENDAR_GRANTEE_INVALID",
+        module: "calendar",
+        domain: "droits",
+        category: "validation",
+        severity: "error",
+        message: "Invalid grantee",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Bénéficiaire refusé",
+                description: "Un agenda se partage avec une autre personne, un rôle ou l'ensemble de la même organisation.",
+                resolution: "Choisissez un membre, un rôle ou votre organisation."
+            },
+            en: {
+                label: "Invalid grantee",
+                description: "A calendar is shared with another person, a role or the whole of the same organization.",
+                resolution: "Choose a member, a role or your organization."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CALENDAR_ACCESS_LIMIT) THEN (
+    CREATE error_definition:CALENDAR_ACCESS_LIMIT CONTENT {
+        code: "CALENDAR_ACCESS_LIMIT",
+        module: "calendar",
+        domain: "droits",
+        category: "business",
+        severity: "error",
+        message: "Too many shares",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Trop de partages",
+                description: "Cet agenda a atteint son nombre maximal de partages (200).",
+                resolution: "Partagez-le avec un rôle ou l'organisation."
+            },
+            en: {
+                label: "Too many shares",
+                description: "This calendar has reached its maximum number of shares (200).",
+                resolution: "Share it with a role or the organization."
+            }
+        }
+    }
+) END;

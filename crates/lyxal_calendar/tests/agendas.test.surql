@@ -223,7 +223,7 @@ UPDATE calendar_collection SET state = "deleting" WHERE owner = auth_identity:ma
     RETURN fn::calendar_can({ action: "worker" }) AND fn::calendar_owner_present({ tenant: auth_organization:alpha, owner: NONE }) == false
         AND fn::calendar_collection_refusal($c, object::extend($c, { state: "deleting" })) == NONE
         AND fn::calendar_collection_insert({ identity: auth_identity:admin, tenant: auth_organization:alpha }, "k", "K", {}).calendar.calendar == "k"
-        AND fn::calendar_project({ key: "a", updated_at: d"2027-01-01T00:00:00Z" }, { updated_at: d"2028-01-01T00:00:00Z" }).modified_at == d"2028-01-01T00:00:00Z";
+        AND fn::calendar_project({ key: "a", updated_at: d"2027-01-01T00:00:00Z" }, { updated_at: d"2028-01-01T00:00:00Z" }, "owner").modified_at == d"2028-01-01T00:00:00Z";
 };
 
 -- test: suppression d'une organisation : rien ne reste

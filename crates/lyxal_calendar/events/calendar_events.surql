@@ -2,7 +2,8 @@
 -- ============================================================================
 -- EVENTS : lyxal_calendar — publications
 -- MODULE : lyxal_calendar
--- RÔLE   : calendar.collection.created, .updated, .deleted ; calendar.object.changed
+-- RÔLE   : calendar.collection.created, .updated, .deleted ; calendar.object.changed ;
+--          calendar.access.granted, .revoked
 -- ============================================================================
 -- Publiés par fn::event_publish dans la transaction de la mutation ; une publication refusée l'annule.
 -- Identifiants, organisation, sorte et numéro seulement : ni nom, ni UID, ni adresse. L'effacement par
@@ -73,6 +74,20 @@ THEN {
         producer: "lyxal_calendar",
         source: ($after ?? $before).id,
         payload: { object_id: <string> ($after ?? $before).id, collection_id: <string> ($after ?? $before).collection, tenant: <string> ($after ?? $before).tenant, change: IF $event = "CREATE" { "created" } ELSE IF $event = "UPDATE" { "updated" } ELSE { "deleted" }, seq: (SELECT VALUE seq FROM ONLY ($after ?? $before).collection) },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+DEFINE EVENT OVERWRITE calendar_access_event ON TABLE calendar_access
+WHEN $event IN ["CREATE", "UPDATE", "DELETE"] AND (SELECT VALUE state FROM ONLY ($after ?? $before).out) = "active" AND record::exists(($after ?? $before).tenant)
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: IF $event = "DELETE" { "calendar.access.revoked" } ELSE { "calendar.access.granted" },
+        producer: "lyxal_calendar",
+        source: ($after ?? $before).out,
+        payload: { collection_id: <string> ($after ?? $before).out, tenant: <string> ($after ?? $before).tenant, grantee_id: <string> ($after ?? $before).in, level: ($after ?? $before).level },
         metadata: {}
     });
     IF !$published.ok { THROW $published.error.code; };
