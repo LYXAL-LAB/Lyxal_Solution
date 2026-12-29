@@ -2,14 +2,14 @@
 
 **Validé par le CTO le 2026-12-29 (délégation).** Règles d'ensemble :
 [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille les
-sous-lots 18a, 18b1 et 18b2 ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
+sous-lots 18a et 18b1 à 18b3 ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
 
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
 | 18a | Moteur des invitations dans `lyxal_dav`, sans base ni réseau | fusionné |
 | 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | fusionné |
 | 18b2 | Disponibilités des collègues par `POST` | réalisé |
-| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | à détailler |
+| 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | à valider par le CTO |
 | 18c | Invitations envoyées par courrier | à détailler |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
@@ -231,3 +231,92 @@ primitive ; textes ouverts par `SealedTexts`.
 `lyxal_dav/tests/busy_people.rs` (réponse par personne, réponses aux invitations, texte illisible et
 budget épuisé, refus), cible de fuzzing `webdav_engine` étendue, `tests/disponibilites.test.surql`,
 `a_colleague_says_when_they_are_busy`. Mesure : 20 collègues de 100 événements, une semaine : 0,57 s.
+
+## 18b3 — `Schedule-Tag`, heures de travail, agenda par défaut
+
+**À valider par le CTO.**
+
+### Déroulement
+
+1. **`Schedule-Tag`** (RFC 6638 §3.2.10) : second numéro de version d'une réunion, qui ne bouge pas quand
+   une réponse d'invité est appliquée. Un logiciel modifie la réunion avec `If-Schedule-Tag-Match` : les
+   réponses arrivées depuis sa lecture ne le bloquent pas, et ne sont pas perdues.
+2. **Heures de travail** (RFC 7953) : le logiciel écrit `calendar-availability` sur sa boîte d'arrivée.
+   Une question posée à la boîte de départ rend le reste du temps `BUSY-UNAVAILABLE`.
+3. **Agenda par défaut** : le logiciel écrit `schedule-default-calendar-URL` sur sa boîte d'arrivée ; les
+   nouvelles invitations y arrivent.
+
+### Règles
+
+* `Schedule-Tag` :
+  * seuls les objets que le propriétaire de l'agenda organise, ou où il est invité, en ont un. En-tête de
+    `GET`, `HEAD`, `PUT`, `COPY`, `MOVE`, et propriété hors `allprop` ;
+  * inchangé quand un message n'apporte que des réponses : celle d'un invité chez l'organisateur, celles
+    des autres chez un invité. Nouveau dans tous les autres cas ;
+  * `If-Schedule-Tag-Match` porte sur l'adresse de la requête ; tag différent ou ressource sans tag :
+    `412`. Recontrôlé dans la transaction de l'écriture ;
+  * `PUT` ainsi conditionné : la ligne de chaque invité autre que le titulaire reprend la réponse rangée,
+    occurrence par occurrence (§3.2.10.1). Si une réponse arrive entre la lecture et l'écriture, la
+    comparaison est refaite. Le texte rangé n'étant pas celui reçu, l'`ETag` est tu et le
+    `Schedule-Tag` rendu.
+* Heures de travail :
+  * un `VCALENDAR` d'un à 64 `VAVAILABILITY` et de leurs fuseaux, 64 Kio au plus ; illisible, sans fuseau
+    sur une date, ou trop long à calculer : `valid-calendar-data` et rien n'est écrit ;
+  * priorités de la RFC 7953 : la plus haute (1) recouvre les autres, une priorité absente est la plus
+    basse ; à égalité, `BUSY` l'emporte sur `BUSY-UNAVAILABLE`, puis `BUSY-TENTATIVE` ;
+  * un événement l'emporte sur les heures de travail ; un texte illisible ou trop de calcul donne `5.1`,
+    jamais « libre » ;
+  * rien dans `free-busy-query`, qui parle d'un agenda.
+* Agenda par défaut : à soi, actif, d'événements, sinon `403` `valid-schedule-default-calendar-URL`. Un
+  `href` vide ou la propriété retirée rendent le choix au serveur : le premier créé. Le choix est rejugé
+  à chaque lecture : agenda supprimé ou transféré, le premier le remplace.
+
+### Écarts avec les RFC (décisions)
+
+| Texte | Choix |
+| :--- | :--- |
+| RFC 6638 §4.3 : refuser la suppression de l'agenda par défaut (`default-calendar-needed`) | acceptée : l'agenda suivant prend la place, et un premier est créé au besoin. Le refus bloquerait qui veut ranger ses agendas |
+| RFC 7953 §7.2.4 : un seul `VAVAILABILITY` dans la propriété | jusqu'à 64 : sans cela, les priorités n'auraient pas d'objet. Une exception (congés) s'écrit à côté des heures habituelles |
+| RFC 7953 §7.2.4 : des `VAVAILABILITY` rangés dans les agendas | non lus : la propriété suffit |
+
+### Contrat
+
+| Élément | Rôle |
+| :--- | :--- |
+| `DavHeaders::if_schedule_tag_match`, `DavHeader::IfScheduleTagMatch` | Condition |
+| `Object`, `Stored`, `ResourceState` : `schedule_tag` | Tag rendu et recontrôlé |
+| `Received::Answers`, `Received::keeps_schedule_tag` | Message qui n'apporte que des réponses |
+| `Scheduling::keep_answers` | Reprend dans un texte reçu les réponses rangées |
+| `valid_availability`, `DavStore::busy_availability`, `BusyPerson::availability` | Contrôle du texte ; heures d'une personne, lues après réservation de mémoire |
+| `DavCondition::ValidScheduleDefaultCalendar` | Refus de la RFC 6638 §4.3.1.2 |
+| `calendar_object.schedule_seq` | Numéro du tag ; absent si l'objet n'est pas une réunion |
+| table `calendar_inbox` | Réglages de la boîte d'arrivée d'une personne dans une organisation : agenda choisi, heures chiffrées |
+| `fn::calendar_inbox_settings` | Réglages de la personne connectée, agenda effectif compris |
+| `fn::calendar_inbox_settings_set` | Les écrit ensemble, ou rien |
+| `fn::calendar_inbox_default` (interne) | Agenda qui reçoit les invitations d'une personne : le sien choisi, sinon le premier ; lu aussi par `fn::calendar_schedule_open` |
+| `fn::calendar_busy_availability` | Heures chiffrées d'une personne ; session système |
+
+Étendues : `fn::calendar_object_put`, `_store`, `_move`, `_refusal`, `fn::calendar_objects_project`,
+`fn::calendar_expected_holds`, `fn::calendar_schedule_open`, `_apply`, `fn::calendar_busy_people`,
+`fn::calendar_sealed_check`, `fn::calendar_key_reseal_list`, `fn::calendar_key_reseal`.
+
+Aucun code d'erreur nouveau. Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune
+primitive ; heures scellées par `SealedTexts`, liées à leur fiche, rescellées avec les autres textes.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Liens, relations | un lien `record<calendar_collection>` : un seul agenda choisi, rien à parcourir |
+| Index | unique sur personne et organisation ; clé de scellement pour le rescellement |
+| Événements | la garde de `calendar_object` refuse un `schedule_seq` que la personne forgerait |
+| Permissions, accès | sa fiche à la personne seule ; heures des collègues à la seule session système |
+| Transactions | tag, version comparée et écriture dans la même fonction |
+| Champs calculés, vues | non : l'agenda effectif dépend de la personne et change avec les agendas ; calculé à la lecture |
+| Séquences | non : le numéro est celui de l'agenda, déjà compté |
+| `LIVE`, `CHANGEFEED`, plein texte, champs souples | sans objet : réglages lus à la demande |
+
+### Preuves
+
+`lyxal_dav` : `tests/schedule_tag.rs`, `tests/availability.rs`, `tests/itip.rs`, cibles de fuzzing
+étendues ; `tests/planification.test.surql` ; essais entre deux personnes dans `tests/it/planning.rs`.
