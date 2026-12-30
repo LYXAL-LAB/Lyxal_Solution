@@ -1194,13 +1194,18 @@ async fn a_refused_request_says_only_what_the_standard_asks() {
     // Méthodes des sous-lots suivants, et capacité non citée
     let account = key(&host.account);
     let own = json!({ "accountId": account });
-    for method in ["EmailSubmission/set", "Identity/get", "x"] {
+    for method in ["VacationResponse/get", "PushSubscription/get", "x"] {
         let reply = jean.call(method, own.clone()).await;
         assert_eq!(reply["type"], "unknownMethod", "{method}");
     }
-    let body = json!({ "using": [CORE], "methodCalls": [["Mailbox/get", own, "0"]] }).to_string();
+    let body = json!({ "using": [CORE], "methodCalls": [["Mailbox/get", own, "0"], ["Identity/get", own, "1"]] }).to_string();
     let reply = jean.send("POST", "/jmap/api", JSON, &body).await;
-    assert!(reply.body.contains("unknownMethod"), "{}", reply.body);
+    assert_eq!(
+        reply.body.matches("unknownMethod").count(),
+        2,
+        "{}",
+        reply.body
+    );
     eventually("mémoire rendue : requêtes refusées", || {
         host.memory() == 0
     })
