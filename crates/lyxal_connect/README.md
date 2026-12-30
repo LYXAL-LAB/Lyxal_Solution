@@ -2556,7 +2556,7 @@ la liste et champs `created_at`, `is_paid` et `paid_at` de ses lignes ; Stancer 
 **Essais.** Cas rejoués (`recorded_cases_lot_p3`) et un fichier SurrealQL par connecteur, qui éprouve les
 fonctions écrites à la main, dont les curseurs des trois interrogations.
 
-## Décisions prises au lot P3, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P3, absentes du plan (validées par le CTO le 2026-12-30, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
@@ -2655,7 +2655,7 @@ l'application OAuth.
 n'atteint que la fiche nommée »), `tests/it/environments.rs` (parcours OAuth de Salesforce en production et en
 bac à sable, adresse d'un autre domaine refusée).
 
-## Décisions prises au lot P2, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P2, absentes du plan (validées par le CTO le 2026-12-30, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
