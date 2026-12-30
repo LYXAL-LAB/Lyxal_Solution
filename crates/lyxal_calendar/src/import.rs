@@ -124,11 +124,17 @@ impl Progress {
     }
 }
 
-/// Élément lu, prêt à chiffrer.
+/// Élément lu, prêt à chiffrer. L'arbre de la lecture n'est pas gardé : il pèse bien plus.
 struct Item {
     rank: usize,
     meeting: bool,
-    text: CalendarText,
+    text: Vec<u8>,
+    uid: String,
+    component: &'static str,
+    starts_at: CalendarDatetime,
+    ends_at: CalendarDatetime,
+    recurring: bool,
+    alarm: bool,
 }
 
 /// Éléments d'une transaction, et le premier du suivant.
@@ -228,8 +234,8 @@ impl CalendarImports {
             return Ok(None);
         }
         let announced = items.iter().map(|item| ImportPlanItem {
-            uid: item.text.uid.clone(),
-            size: number(item.text.text.len()),
+            uid: item.uid.clone(),
+            size: number(item.text.len()),
             meeting: item.meeting,
         });
         let params = ImportPlanParams {
@@ -295,7 +301,7 @@ impl CalendarImports {
             return false;
         };
         match self.bodies.open(&job.tenant, object, content, key).await {
-            Ok(text) => text == item.text.text,
+            Ok(text) => text == item.text,
             // Illisible : traité comme un texte différent
             Err(error) => {
                 tracing::warn!(object = %object.to_sql(), code = %error.code(), error = %error, "texte non comparé à celui d'un import");
@@ -321,7 +327,7 @@ impl CalendarImports {
                 };
                 let (bodies, tenant) = (self.bodies.clone(), job.tenant.clone());
                 sealing.spawn(async move {
-                    let done = bodies.seal(&tenant, &object, &item.text.text).await;
+                    let done = bodies.seal(&tenant, &object, &item.text).await;
                     done.map(|sealed| (index, item.sealed(&object, sealed)))
                 });
             }
@@ -371,13 +377,13 @@ impl Item {
     fn sealed(self, object: &CalendarRecordId, sealed: SealedText) -> ImportItem {
         ImportItem {
             object: object.to_sql(),
-            size: number(self.text.text.len()),
-            uid: self.text.uid,
-            component: self.text.component.to_string(),
-            starts_at: self.text.starts_at,
-            ends_at: self.text.ends_at,
-            recurring: self.text.recurring,
-            alarm: self.text.alarm,
+            size: number(self.text.len()),
+            uid: self.uid,
+            component: self.component.to_string(),
+            starts_at: self.starts_at,
+            ends_at: self.ends_at,
+            recurring: self.recurring,
+            alarm: self.alarm,
             meeting: self.meeting,
             content: sealed.content.into(),
             sealed_key: sealed.sealed_key,
@@ -395,17 +401,29 @@ impl Batch {
         let mut uids = HashSet::new();
         let mut bytes = 0;
         while batch.next < file.len() && batch.next - start < BATCH_ITEMS && bytes < BATCH_BYTES {
-            bytes += file.members(batch.next).map(<[u8]>::len).sum::<usize>();
             let rank = batch.next + 1;
             match read(file, batch.next) {
                 // Le même `UID` deux fois : le second attend de savoir ce qu'est devenu le premier
                 Ok((_, text)) if !uids.insert(text.uid.clone()) => break,
-                Ok((meeting, text)) => batch.items.push(Item {
-                    rank,
-                    meeting,
-                    text,
-                }),
-                Err(refused) => batch.refused.push((rank, code(refused))),
+                Ok((meeting, text)) => {
+                    // Taille du texte rendu : l'en-tête et les fuseaux y sont recopiés
+                    bytes += text.text.len();
+                    batch.items.push(Item {
+                        rank,
+                        meeting,
+                        text: text.text,
+                        uid: text.uid,
+                        component: text.component,
+                        starts_at: text.starts_at,
+                        ends_at: text.ends_at,
+                        recurring: text.recurring,
+                        alarm: text.alarm,
+                    });
+                }
+                Err(refused) => {
+                    bytes += file.members(batch.next).map(<[u8]>::len).sum::<usize>();
+                    batch.refused.push((rank, code(refused)));
+                }
             }
             batch.next = rank;
         }
@@ -441,6 +459,7 @@ fn read(file: &CalendarFile, index: usize) -> Result<(bool, CalendarText), DavCo
             edited.source().as_str().as_bytes().to_vec()
         }
     };
+    drop(calendar);
     let text = CalendarText::parse(text)?;
     if text.uid.chars().count() > MAX_UID {
         return Err(DavCondition::ValidCalendarData);
@@ -512,4 +531,38 @@ async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) 
 
 fn number(count: usize) -> i64 {
     i64::try_from(count).unwrap_or(i64::MAX)
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used)]
+
+    use super::*;
+
+    /// L'en-tête du fichier est recopié dans chaque élément : il compte dans la taille d'un lot.
+    #[test]
+    fn a_batch_is_bounded_by_the_texts_it_keeps() {
+        let header = format!("X-NOTE:{}\r\n", "a".repeat(5_000)).repeat(100);
+        let event = |rank| {
+            format!("BEGIN:VEVENT\r\nUID:{rank}\r\nDTSTART:20260101T090000Z\r\nDTSTAMP:20260101T090000Z\r\nEND:VEVENT\r\n")
+        };
+        let events: String = (0..100).map(event).collect();
+        let file = format!(
+            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//T//T//FR\r\n{header}{events}END:VCALENDAR\r\n"
+        );
+        let file = CalendarFile::scan(file.into_bytes(), &Limits::import(), MAX_ITEMS).unwrap();
+        let (mut next, mut read) = (0, 0);
+        while next < file.len() {
+            let batch = Batch::read(&file, next);
+            let kept: usize = batch.items.iter().map(|item| item.text.len()).sum();
+            assert!(
+                kept < BATCH_BYTES + Limits::default().max_input_bytes,
+                "{kept}"
+            );
+            assert!(batch.refused.is_empty());
+            read += batch.items.len();
+            next = batch.next;
+        }
+        assert_eq!(read, 100);
+    }
 }

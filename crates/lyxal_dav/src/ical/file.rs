@@ -6,7 +6,7 @@
 
 use super::{names::ComponentKind, parse::parse_calendar_import, split::split_by_uid};
 use crate::{
-    text::{boundary, unfolded, Boundary, Head, RawLines},
+    text::{boundary, decode_value, unescape_text, unfolded, Boundary, Caret, Head, RawLines},
     DavFormatError, Limit, Limits,
 };
 use std::{
@@ -27,7 +27,7 @@ pub struct CalendarFile {
 #[derive(Default)]
 struct Root {
     header: Vec<Range<usize>>,
-    zones: HashMap<Vec<u8>, Range<usize>>,
+    zones: HashMap<String, Range<usize>>,
 }
 
 /// Composant d'un objet, et le `VCALENDAR` d'où il vient.
@@ -231,7 +231,8 @@ impl Scan {
         if open.kind == ComponentKind::VTimeZone {
             // Deux fuseaux de même nom : le premier compte, comme à la lecture d'un objet
             if let (Some(root), Some(name)) = (self.file.roots.get_mut(root), name) {
-                root.zones.entry(zone_key(name.as_bytes())).or_insert(range);
+                let name = unescape_text(&name).trim_end().to_string();
+                root.zones.entry(name).or_insert(range);
             }
             return Ok(());
         }
@@ -293,8 +294,8 @@ fn property(line: &[u8], name: &str) -> Option<String> {
     named.then(|| head.value().to_string())
 }
 
-/// Noms de fuseaux que citent les paramètres `TZID`.
-fn zone_names(text: &[u8]) -> BTreeSet<Vec<u8>> {
+/// Noms de fuseaux que citent les paramètres `TZID`, décodés.
+fn zone_names(text: &[u8]) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for at in memchr::memchr_iter(b'=', text) {
         let (before, rest) = text.split_at(at);
@@ -308,15 +309,11 @@ fn zone_names(text: &[u8]) -> BTreeSet<Vec<u8>> {
             None => (rest, b";:,"),
         };
         let end = rest.iter().position(|b| ends.contains(b) || *b == b'\n');
-        names.insert(zone_key(rest.get(..end.unwrap_or(0)).unwrap_or_default()));
+        let name = rest.get(..end.unwrap_or(0)).unwrap_or_default();
+        let name = decode_value(&String::from_utf8_lossy(name), Caret::Encoded);
+        names.insert(name.trim_end().to_string());
     }
     names
-}
-
-/// Nom de fuseau, sans les échappements d'un texte ni les espaces de fin.
-fn zone_key(name: &[u8]) -> Vec<u8> {
-    let name = name.trim_ascii_end().iter();
-    name.copied().filter(|&byte| byte != b'\\').collect()
 }
 
 /// Texte borné, aux fins de ligne du fichier.
