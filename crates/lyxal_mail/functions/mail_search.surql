@@ -53,7 +53,7 @@
 DEFINE FUNCTION OVERWRITE fn::mail_message_search($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         mailbox: { checks: [|$v: any| fn::validation_record($v, "mail_mailbox")], required: true },
-        criteria: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| fn::validation_max_serialized_length($v, 16384), |$v: any| fn::mail_search_check($v)], required: true },
+        criteria: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| fn::validation_max_serialized_length($v, 16384), |$v: any| fn::mail_search_check($v, "mailbox")], required: true },
         uid_min: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
         uid_max: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1000, 50000)], default: 5000 },
@@ -152,8 +152,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_indexed($mailbox: record<mail_mailbox>
     RETURN IF array::len($found) > 500000 { NONE } ELSE { array::sort::asc($found) };
 } COMMENT "Interne : UID croissants des messages du dossier $mailbox d'UID compris entre $from et $to qui satisfont le programme $program, lus par les index (dossier, seen) et (dossier, deleted) quand le programme est une conjonction d'une ou deux feuilles \\Seen et \\Deleted, niées ou non (SEARCH UNSEEN, UNDELETED…), 500 000 trouvés au plus, permissions de la table comprises ; NONE pour tout autre programme ou au-delà (parcours par fenêtres de fn::mail_message_search)";
 
-DEFINE FUNCTION OVERWRITE fn::mail_search_check($criteria: any) -> object {
-    LET $leaves = ["all", "uid", "flag", "keyword", "larger", "smaller", "received_before", "received_since", "sent_before", "sent_since", "modseq", "email_id", "thread_id", "header", "text"];
+DEFINE FUNCTION OVERWRITE fn::mail_search_check($criteria: any, $scope: string) -> object {
+    LET $common = ["all", "flag", "keyword", "larger", "smaller", "received_before", "received_since", "header", "text"];
+    LET $leaves = array::concat($common, IF $scope = "account" { ["mailbox", "mailbox_other", "attachment", "thread_some", "thread_all"] }
+        ELSE { ["uid", "sent_before", "sent_since", "modseq", "email_id", "thread_id"] });
     LET $state = array::fold($criteria, { height: 0, depth: 0, error: NONE, position: 0 }, |$acc, $node, $position| {
         IF $acc.error IS NOT NONE { RETURN $acc; };
         LET $op = IF type::is_object($node) { $node.op } ELSE { NONE };
@@ -173,7 +175,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_check($criteria: any) -> object {
     RETURN IF $reason IS NONE { { valid: true, value: $criteria, code: NONE, details: {} } } ELSE {
         { valid: false, value: NONE, code: "format", details: { reason: $reason, position: $state.position } }
     };
-} COMMENT "Interne : contrôle d'un programme de critères de recherche ($criteria, liste déjà bornée) pour fn::validation_fields_execute : chaque nœud connu, ses valeurs contrôlées par les primitives de lyxal_core (fn::mail_search_leaf_valid), assez d'opérandes pour chaque opérateur, pile de 64 niveaux au plus, un seul résultat ; résultat d'un validateur ({ valid, value, code : format, details : { reason (op, value, count, operands, too_deep), position } })";
+} COMMENT "Interne : contrôle d'un programme de critères de recherche ($criteria, liste déjà bornée ; $scope : mailbox, feuilles d'IMAP dans un dossier, ou account, feuilles de JMAP dans tout un compte) pour fn::validation_fields_execute : chaque nœud connu, ses valeurs contrôlées par les primitives de lyxal_core (fn::mail_search_leaf_valid), assez d'opérandes pour chaque opérateur, pile de 64 niveaux au plus, un seul résultat ; résultat d'un validateur ({ valid, value, code : format, details : { reason (op, value, count, operands, too_deep), position } })";
 
 DEFINE FUNCTION OVERWRITE fn::mail_search_leaf_valid($node: object) -> bool {
     LET $op = $node.op;
@@ -195,6 +197,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_leaf_valid($node: object) -> bool {
                 AND type::is_string($node.value) AND fn::validation_max_length($node.value, 1024).valid
         }
         ELSE IF $op = "text" { $keys == ["set"] AND fn::validation_integer($node.set, 0, 31).valid }
+        ELSE IF $op = "attachment" { array::len($keys) == 0 }
+        ELSE IF $op = "mailbox" { $keys == ["value"] AND fn::validation_required_string($node.value, 1, 255).valid }
+        ELSE IF $op = "mailbox_other" { $keys == ["values"] AND fn::validation_array_length($node.values, 1, 500).valid AND fn::validation_array_of_strings($node.values, false, 1, 255).valid }
+        ELSE IF $op IN ["thread_some", "thread_all"] {
+            $keys == ["value"] AND fn::validation_required_string($node.value, 1, 255).valid AND fn::validation_regex($node.value, fn::mail_keyword_pattern()).valid
+        }
         ELSE { false };
 } COMMENT "Interne : vrai si la feuille de critère $node a exactement les champs de son opération et des valeurs valides (primitives de lyxal_core) : uid (1 à 1 000 intervalles { min, max } d'UID), flag (nom d'un drapeau système), keyword (atome IMAP), larger, smaller, modseq (entier positif), dates (datetime), email_id et thread_id (texte de 128 caractères au plus), header (champ de l'enveloppe, texte de 1 024 caractères au plus, vide permis : présence du champ), text (rang set de son ensemble dans le paramètre texts, 0 à 31)";
 
@@ -253,6 +261,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_match($program: array, $rows: array, $
             ELSE IF $node.op = "modseq" { $rows[WHERE modseq >= $wanted].uid }
             ELSE IF $node.op = "email_id" { $rows[WHERE email_id = $wanted].uid }
             ELSE IF $node.op = "thread_id" { $rows[WHERE thread = $wanted].uid }
+            -- Feuilles d'un compte entier (fn::mail_query_program)
+            ELSE IF $node.op = "mailbox" { $rows[WHERE mailbox = $wanted].uid }
+            ELSE IF $node.op = "mailbox_other" { $rows[WHERE mailbox NOT IN $node.values].uid }
+            ELSE IF $node.op = "attachment" { $rows[WHERE has_attachment = true].uid }
+            ELSE IF $node.op = "threads" { $rows[WHERE thread IN $node.values].uid }
             ELSE IF $node.field = "subject" { $rows[WHERE envelope.subject IS NOT NONE AND string::contains(string::lowercase(envelope.subject), $wanted)].uid }
             ELSE IF $node.field = "message-id" { $rows[WHERE message_id IS NOT NONE AND string::contains(string::lowercase(message_id), $wanted)].uid }
             ELSE IF $node.field = "in-reply-to" { $rows[WHERE envelope.in_reply_to IS NOT NONE AND string::contains(string::lowercase(array::join(envelope.in_reply_to, " ")), $wanted)].uid }
@@ -403,10 +416,37 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_text_resolve($params: object) {
     RETURN fn::result_ok({ found: array::map($sets.found, |$set| array::sort::asc($set)), unindexed: array::sort::asc($sets.unindexed) });
 } COMMENT "Ensembles d'UID d'un dossier pour des critères de texte, lus dans l'index plein texte de son compte ({ mailbox, account (compte du dossier, rendu par fn::mail_mailbox_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons opaques (16 caractères base32 en minuscules) }, text_version (version du découpage des jetons), uid_min, uid_max }) : { found : UID croissants trouvés par chaque feuille (contenus indexés à cette version qui portent un jeton de chaque groupe), unindexed : UID dont le contenu n'est pas indexé à cette version (pending, failed, autre version) } ; MAIL_SEARCH_LIMIT au-delà de 500 000 documents trouvés par un groupe ou de 50 000 documents du compte pas encore indexés ; dossier absent ou d'un autre compte : MAIL_MAILBOX_NOT_FOUND. Droit : session système de l'hôte seulement, après le contrôle du titulaire par fn::mail_mailbox_scope (décision du CTO après le sous-lot 9a)";
 
+DEFINE FUNCTION OVERWRITE fn::mail_search_account_resolve($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")], required: true },
+        leaves: { checks: [|$v: any| fn::validation_array_length($v, 1, 32), |$v: any| fn::validation_max_serialized_length($v, 65536), |$v: any| fn::mail_search_leaves_check($v)], required: true },
+        text_version: { checks: [|$v: any| fn::validation_integer($v, 1, 1000000)], required: true },
+        max_keys: { checks: [|$v: any| fn::validation_integer($v, 1, 10000000)], default: 10000 },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    -- Session système de l'hôte seulement, qui a déjà contrôlé le titulaire (fn::mail_account_scope)
+    IF !fn::auth_session_valid({}).system { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    LET $unindexed = fn::mail_search_unindexed($p.account, $p.text_version);
+    -- Une feuille (cas courant) : lue hors de toute fermeture
+    LET $found = IF array::len($p.leaves) = 1 { [fn::mail_search_contents($p.account, $p.leaves[0].terms, $p.text_version)] }
+        ELSE { array::map($p.leaves, |$leaf| fn::mail_search_contents($p.account, $leaf.terms, $p.text_version)) };
+    IF $unindexed IS NONE OR array::any($found, |$set| $set IS NONE OR array::len($set) > 50000) {
+        RETURN fn::error_result("MAIL_SEARCH_LIMIT", $p.language, { max_messages: 50000, max_unindexed_documents: 50000 });
+    };
+    LET $total = array::len($unindexed) + math::sum(array::map($found, |$set| array::len($set)));
+    IF $total > $p.max_keys { RETURN fn::result_ok({ found: [], unindexed: [], more: true, total: $total }); };
+    LET $keys = |$set: array| array::map($set, |$message| <string> record::id($message));
+    RETURN fn::result_ok({ found: array::map($found, |$set| $keys($set)), unindexed: $keys($unindexed), more: false, total: $total });
+} COMMENT "Messages d'un compte pour des critères de texte, lus dans son index plein texte ({ account (contrôlé par fn::mail_account_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons opaques }, text_version, max_keys (clés rendues au plus, tous ensembles réunis, 10 000 par défaut) }) : { found : clés de mail_message trouvées par chaque feuille, \\Deleted compris ; unindexed : clés dont le contenu n'est pas indexé à cette version, à vérifier en lisant le message ; more (vrai, sans aucune clé : elles dépassent max_keys) ; total (clés trouvées) } ; MAIL_SEARCH_LIMIT au-delà de 50 000 messages par feuille ou de 50 000 contenus pas encore indexés. Session système de l'hôte seulement : toute autre identité reçoit MAIL_PERMISSION_DENIED";
+
 DEFINE FUNCTION OVERWRITE fn::mail_search_leaves_check($leaves: any) -> object {
     LET $valid = array::all($leaves, |$leaf| type::is_object($leaf) AND object::keys($leaf) == ["terms"]
         AND fn::validation_array_length($leaf.terms, 1, 32).valid
         AND array::all($leaf.terms, |$group| fn::validation_array_length($group, 1, 16).valid
             AND array::all($group, |$term| fn::validation_regex($term, "^[a-z2-7]{16}$").valid)));
     RETURN IF $valid { { valid: true, value: $leaves, code: NONE, details: {} } } ELSE { { valid: false, value: NONE, code: "format", details: {} } };
-} COMMENT "Interne : contrôle des feuilles de texte de fn::mail_search_text_resolve ($leaves, liste déjà bornée : chacune { terms : 1 à 32 groupes de 1 à 16 jetons opaques de 16 caractères base32 en minuscules }) par les primitives de lyxal_core, pour fn::validation_fields_execute ; résultat d'un validateur (code format)";
+} COMMENT "Interne : contrôle des feuilles de texte de fn::mail_search_text_resolve et de fn::mail_search_account_resolve ($leaves, liste déjà bornée : chacune { terms : 1 à 32 groupes de 1 à 16 jetons opaques de 16 caractères base32 en minuscules }) par les primitives de lyxal_core, pour fn::validation_fields_execute ; résultat d'un validateur (code format)";

@@ -719,6 +719,29 @@ pub enum SearchNode {
         /// Texte cherché (vide : présence du champ).
         value: String,
     },
+    /// Message dans ce dossier (compte entier : `fn::mail_email_query`).
+    Mailbox {
+        /// Clé du dossier.
+        value: String,
+    },
+    /// Message dans un dossier hors de cette liste (compte entier).
+    MailboxOther {
+        /// Clés des dossiers (1 à 500).
+        values: Vec<String>,
+    },
+    /// Message avec une pièce jointe (compte entier).
+    Attachment,
+    /// Mot-clé d'un message du fil au moins (compte entier ; `$seen`, `$answered`, `$flagged` et
+    /// `$draft` : drapeaux).
+    ThreadSome {
+        /// Mot-clé.
+        value: String,
+    },
+    /// Mot-clé de tous les messages du fil (compte entier ; comme [`Self::ThreadSome`]).
+    ThreadAll {
+        /// Mot-clé.
+        value: String,
+    },
     /// Critère de texte servi par l'index plein texte : ensemble `set` du paramètre `texts`.
     Text {
         /// Rang de l'ensemble (0 à 31).

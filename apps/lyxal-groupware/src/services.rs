@@ -117,6 +117,8 @@ pub struct MailHost {
     pub ingest: MailIngest,
     /// Lecture des messages, entière ou par plage.
     pub content: MailContent,
+    /// Index plein texte, s'il est actif sur ce nœud.
+    pub search: Option<SearchIndex>,
     /// Stockage de l'hôte (session système, fichiers chiffrés) : contenus des envois déposés.
     pub storage: StorageService,
     /// Maintenance, exécutée par la tâche `mail.maintenance`.
@@ -586,6 +588,7 @@ pub fn register_services(
         submission,
         ingest,
         content,
+        search,
         storage,
         imap,
         pop3,

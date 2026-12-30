@@ -10,11 +10,11 @@
 //! POP3, ManageSieve) le reçoit par le contrat `lyxal_mail::login`, dont l'authentificateur
 //! n'est qu'une enveloppe ; DAV et JMAP l'appellent directement (`crate::web`).
 //!
-//! Une session ouvre un client SurrealDB **au nom de l'utilisateur** : clone de la connexion fixe
-//! de la session système, authentifié par le jeton d'accès rendu (accès
-//! `lyxal_auth_<emplacement>`), comme les routes de `lyxal-server` ; le pool reste à la session
-//! système. Les fonctions des modules s'y exécutent sous les droits de l'utilisateur, recalculés
-//! par la base ; le jeton est renouvelé (`AppPasswordService::renew`) avant son expiration, et
+//! Une session ouvre un client SurrealDB **au nom de l'utilisateur** : session neuve sur la
+//! connexion sans compte de l'hôte (`lyxal_host::persons`), rendue seulement une fois le jeton
+//! d'accès accepté (accès `lyxal_auth_<emplacement>`), comme les routes de `lyxal-server` ; un
+//! jeton renouvelé ouvre une autre session. Les fonctions des modules s'y exécutent sous les
+//! droits de l'utilisateur, recalculés par la base ; le jeton est renouvelé (`AppPasswordService::renew`) avant son expiration, et
 //! les permissions du protocole sont contrôlées de nouveau à chaque renouvellement. Le protocole
 //! de la session est contrôlé par `lyxal_auth` contre ceux choisis à la création du mot de passe
 //! (`AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED`) ; ce refus, comme celui d'un mot de passe qui n'a
@@ -31,6 +31,7 @@ use lyxal_auth::{
 };
 use lyxal_crypto::{SecretString, StaticKeyResolver};
 use lyxal_host::database::Database;
+use lyxal_host::persons::PersonSessions;
 use lyxal_mail::login::{
     required_permission, LoginAttempt, LoginRefusal, MailAuthenticator, MailUser,
 };
@@ -39,8 +40,6 @@ use lyxal_mail::MailStore;
 use lyxal_surreal::SurrealPool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use surrealdb::engine::any::Any;
-use surrealdb::Surreal;
 
 /// Un jeton d'accès est renouvelé quand il lui reste moins que cette durée.
 const RENEW_MARGIN: Duration = Duration::from_secs(60);
@@ -51,8 +50,7 @@ type Service = AppPasswordService<StaticKeyResolver>;
 #[derive(Clone)]
 pub struct AppLogins {
     service: Arc<Service>,
-    /// Connexion fixe de la session système, clonée pour chaque utilisateur.
-    connection: Surreal<Any>,
+    persons: PersonSessions,
 }
 
 /// Vérification du nœud si une écoute `submission`, `imap`, `pop3` ou `managesieve` est déclarée
@@ -86,7 +84,7 @@ pub fn app_logins(
     );
     Ok(Some(AppLogins {
         service,
-        connection: database.fixed().clone(),
+        persons: database.persons().clone(),
     }))
 }
 
@@ -113,7 +111,7 @@ impl AppLogins {
         }
         Ok(UserSession {
             service: self.service.clone(),
-            connection: self.connection.clone(),
+            persons: self.persons.clone(),
             login,
             permissions: permissions.to_vec(),
             opened: None,
@@ -125,7 +123,7 @@ impl AppLogins {
 /// usage.
 pub struct UserSession {
     service: Arc<Service>,
-    connection: Surreal<Any>,
+    persons: PersonSessions,
     login: AppPasswordLogin,
     /// Permissions du protocole, contrôlées de nouveau à chaque renouvellement.
     permissions: Vec<&'static str>,
@@ -145,30 +143,29 @@ impl UserSession {
     }
 
     /// Client SurrealDB au nom de l'utilisateur, jeton renouvelé avant son expiration. Un
-    /// renouvellement en échec sera refait au prochain appel.
+    /// renouvellement en échec sera refait au prochain appel ; la session périmée n'est jamais
+    /// rendue.
     pub async fn client(&mut self) -> Result<SurrealPool, LoginRefusal> {
-        let client = match &self.opened {
-            Some(opened) if Instant::now() < opened.renew_at => return Ok(opened.client.clone()),
-            Some(opened) => {
-                self.login = self.service.renew(&self.login).await.map_err(|error| {
-                    refused(&error, "renouvellement du jeton d'une session en échec")
-                })?;
-                if !permitted(&self.login, &self.permissions) {
-                    return Err(LoginRefusal::Forbidden);
-                }
-                opened.client.clone()
+        if let Some(opened) = &self.opened {
+            if Instant::now() < opened.renew_at {
+                return Ok(opened.client.clone());
             }
-            // Session à part, clonée de la connexion fixe : le pool reste à la session système
-            None => SurrealPool::from(self.connection.clone()),
-        };
-        client
-            .fixed()
-            .authenticate(self.login.access_token.expose_secret().to_string())
+            self.login = self.service.renew(&self.login).await.map_err(|error| {
+                refused(&error, "renouvellement du jeton d'une session en échec")
+            })?;
+            if !permitted(&self.login, &self.permissions) {
+                return Err(LoginRefusal::Forbidden);
+            }
+        }
+        let session = self
+            .persons
+            .open(self.login.access_token.expose_secret())
             .await
             .map_err(|error| {
                 tracing::warn!(error = %error, "session SurrealDB de l'utilisateur refusée");
                 LoginRefusal::Unavailable
             })?;
+        let client = SurrealPool::from(session);
         let valid_for = Duration::from_secs(u64::try_from(self.login.expires_in).unwrap_or(0));
         self.opened = Some(Opened {
             client: client.clone(),

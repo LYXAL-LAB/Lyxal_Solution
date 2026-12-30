@@ -11,6 +11,7 @@ pub mod decode;
 pub mod draft;
 pub mod email;
 pub mod header;
+pub mod highlight;
 pub mod identity;
 pub mod mailbox;
 pub mod method;

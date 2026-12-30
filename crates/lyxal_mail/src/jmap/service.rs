@@ -132,6 +132,11 @@ impl Meter {
         self.reservation.shrink_to(self.used);
     }
 
+    /// Rend `bytes` octets déjà pris, quel que soit ce qui a été pris depuis.
+    pub fn give_back(&mut self, bytes: u64) {
+        self.release_to(self.used.saturating_sub(bytes));
+    }
+
     /// Exécute `work` hors de la boucle asynchrone. Il emporte ce qui a été pris au-delà de `used` :
     /// abandonné par l'appelant (délai dépassé), il garde sa mémoire comptée jusqu'à sa fin.
     ///

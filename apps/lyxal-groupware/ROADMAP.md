@@ -6,7 +6,7 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 
 | Étape | Thème | Plan ou lot |
 | :--- | :--- | :--- |
-| 5 | JMAP : recherche, écriture, téléversement, notifications (lecture faite, sous-lot 12c) | lot 12 |
+| 5 | JMAP : écriture, téléversement, notifications (lecture et recherche faites, sous-lots 12c et 12d) | lot 12 |
 | 6 | Certificats de `lyxal_secrets`, ACME, échéances, OCSP ; signal de rechargement immédiat si le besoin apparaît | lot 13 |
 | 7 | DAV : découverte (15d), puis agendas (16) et contacts (19) | lots 15 à 19 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |

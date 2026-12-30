@@ -64,7 +64,7 @@ surrealdb::engine::any::Any
 
 Interdiction de créer des `enum (Ws/Mem)` locaux.
 
-Pour la session système d'un hôte, le store enveloppe un `lyxal_surreal::SurrealPool` : des clients `Surreal<Any>` de la même session, distribués à tour de rôle (`[database] connections`). Un client rendu par un pool ne reçoit jamais `authenticate`, `signin`, `use_ns`, `use_db` ni `set`. Une session d'utilisateur, une requête `LIVE`, un bail et le runtime prennent la connexion fixe du pool (`fixed()`).
+Pour la session système d'un hôte, le store enveloppe un `lyxal_surreal::SurrealPool` : des clients `Surreal<Any>` de la même session, distribués à tour de rôle (`[database] connections`). Un client rendu par un pool ne reçoit jamais `authenticate`, `signin`, `use_ns`, `use_db` ni `set`. Une requête `LIVE`, un bail et le runtime prennent la connexion fixe du pool (`fixed()`). Une session d'utilisateur ne se clone jamais d'une connexion système : l'hôte l'ouvre par `lyxal_host::persons` (`Database::persons().open(jeton)`), sur une connexion sans compte.
 
 ### Centralisation de `call_fn()`
 
@@ -104,6 +104,9 @@ wss://
 ```
 
 requièrent obligatoirement une authentification `Root` (`signin`).
+
+Seule exception : la connexion d'où sortent les sessions des personnes (`lyxal_host::persons`) ne
+reçoit **jamais** de compte. L'hôte prouve au démarrage qu'elle n'a aucun droit.
 
 ### Connexions Embarquées
 

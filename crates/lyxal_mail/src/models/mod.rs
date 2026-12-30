@@ -100,10 +100,11 @@ pub use report::{
     TlsFailureDetail, TlsReportRow, TlsRowsParams, TlsTallyKey,
 };
 pub use search::{
-    PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
-    SearchIndexItem, SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams,
-    SearchKeyRecord, SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams,
-    SearchReindexParams, SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
+    AccountResolution, AccountTexts, PendingSearchContent, SearchAccountResolveParams,
+    SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure, SearchIndexItem,
+    SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams, SearchKeyRecord,
+    SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams, SearchReindexParams,
+    SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
@@ -148,7 +149,9 @@ pub use subscription::{
     SubscriptionState,
 };
 pub use sync::{
-    AccountScope, AccountScopeParams, EmailGetParams, EmailPart, EmailRow, EmailRows, JmapChanges,
-    JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates, MailboxChanges, SyncPoint,
+    AccountScope, AccountScopeParams, EmailGetParams, EmailPart, EmailQueryChanges,
+    EmailQueryChangesParams, EmailQueryPage, EmailQueryParams, EmailRow, EmailRows, EmailSortKeys,
+    FoundEmail, JmapChanges, JmapChangesParams, JmapMailbox, JmapMailboxes, JmapStates,
+    MailboxChanges, RankedEmail, SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};

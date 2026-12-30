@@ -681,14 +681,14 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
     LET $tall = array::concat((<array> (0..65)).map(|$n| { op: "all" }), [{ op: "and", count: 65 }]);
     LET $wide = array::concat([{ op: "all" }], array::flatten((<array> (0..50)).map(|$n| [{ op: "all" }, { op: "and", count: 2 }])));
     RETURN $reason([{ op: "fuzzy", value: "x" }]) == ["format"]
-        AND fn::mail_search_check([{ op: "fuzzy", value: "x" }]).details == { reason: "op", position: 0 }
-        AND fn::mail_search_check([{ op: "text", value: "x" }]).details == { reason: "value", position: 0 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "flag", name: "recent" }]).details == { reason: "value", position: 1 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "and", count: 2 }]).details.reason == "operands"
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: 1 }]).details.reason == "count"
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }]).details.reason == "operands"
-        AND fn::mail_search_check($tall).details.reason == "too_deep"
-        AND fn::mail_search_check([{ op: "all" }, { op: "not" }]) == { valid: true, value: [{ op: "all" }, { op: "not" }], code: NONE, details: {} }
+        AND fn::mail_search_check([{ op: "fuzzy", value: "x" }], "mailbox").details == { reason: "op", position: 0 }
+        AND fn::mail_search_check([{ op: "text", value: "x" }], "mailbox").details == { reason: "value", position: 0 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "flag", name: "recent" }], "mailbox").details == { reason: "value", position: 1 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "and", count: 2 }], "mailbox").details.reason == "operands"
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: 1 }], "mailbox").details.reason == "count"
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }], "mailbox").details.reason == "operands"
+        AND fn::mail_search_check($tall, "mailbox").details.reason == "too_deep"
+        AND fn::mail_search_check([{ op: "all" }, { op: "not" }], "mailbox") == { valid: true, value: [{ op: "all" }, { op: "not" }], code: NONE, details: {} }
         AND fn::mail_search_leaf_valid({ op: "uid", ranges: [{ min: 3, max: 2 }] }) == false
         AND fn::mail_search_leaf_valid({ op: "uid", ranges: [[1, 2]] }) == false
         AND fn::mail_search_leaf_valid({ op: "uid", ranges: [{ min: 1, max: 2 }] })
@@ -718,11 +718,11 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         AND $refused([{ op: "all" }, { op: "all" }, { op: "or", count: 2.5 }]) == $expected
         AND $refused([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }]) == $expected
         AND $refused([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }]) == $expected
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and" }]).details == { reason: "count", position: 2 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: "x" }]).details == { reason: "count", position: 2 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }]).details == { reason: "count", position: 2 }
-        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }, { op: "all" }]).details == { reason: "operands", position: 2 }
-        AND fn::mail_search_check([{ op: "and", count: "x" }, { op: "all" }]).details == { reason: "count", position: 0 };
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and" }], "mailbox").details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: "x" }], "mailbox").details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }], "mailbox").details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }, { op: "all" }], "mailbox").details == { reason: "operands", position: 2 }
+        AND fn::mail_search_check([{ op: "and", count: "x" }, { op: "all" }], "mailbox").details == { reason: "count", position: 0 };
 };
 
 -- test: évaluation d'un programme sur une fenêtre (interne) : ensembles d'UID, champs absents, UID croissants

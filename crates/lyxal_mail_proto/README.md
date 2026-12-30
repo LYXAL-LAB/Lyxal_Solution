@@ -5,7 +5,7 @@ conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rappor
 reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
 rapports émis, découverte TLS-RPT) ; sous-lot 7f réalisé (paramètre et annonce `REQUIRETLS`) ;
 lot 7 réalisé (conformité : cas de Mox transposés, § « Conformité du lot 7 ») ; lot 11 réalisé
-(moteur d'analyse anti-spam, classifieur, conformité sur corpus) ; sous-lots 12b et 12c réalisés (syntaxe
+(moteur d'analyse anti-spam, classifieur, conformité sur corpus) ; sous-lots 12b à 12d réalisés (syntaxe
 JMAP).** Crate Rust membre du workspace,
 sous licence `AGPL-3.0-only`. Il contient quatorze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
@@ -821,8 +821,9 @@ Règles à connaître pour s'en servir :
 * le découpage `textBody` / `htmlBody` / `attachments` suit l'algorithme de la RFC 8621 §4.1.4 sans
   récursion. Les parties que ce code laisserait de côté vont dans `attachments` : aucune ne se perd ;
 * `SearchProgram` a la forme du programme de `fn::mail_message_search` de `lyxal_mail` (nœuds postfixes,
-  `and` et `or` à deux opérandes). Les critères de dossier, de fil et de pièce jointe sont propres à
-  JMAP : la recherche de `lyxal_mail` doit les apprendre avant de l'exécuter ;
+  `and` et `or` à deux opérandes), avec les critères de dossier, de fil et de pièce jointe en plus ;
+* `mail::highlight` marque les mots cherchés dans un texte comme l'index les trouve (forme, racine
+  ou début) et rend du HTML échappé, jamais coupé au milieu d'une marque ou d'une entité ;
 * `Draft::build` reçoit de l'appelant l'identifiant du message, la date et le début des séparateurs
   de parties, **tiré au sort pour chaque message**. Un blob est écrit en base64, à l'octet près ; un
   message joint reste tel quel s'il est transportable (lignes de 998 octets, CRLF, pas d'octet nul).
@@ -948,7 +949,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   `jmap_patch` (seules les propriétés nommées changent, une seconde application ne change rien),
   `jmap_filter` (programme borné, même réponse que le filtre d'origine) et `jmap_message` (message
   créé puis relu, sujet et texte gardés ; message quelconque lu avec toutes ses propriétés)
-  (sous-lot 12b, dictionnaire `fuzz/jmap.dict`), paquet hors du workspace ;
+  (sous-lot 12b, dictionnaire `fuzz/jmap.dict`), `jmap_snippet` (sous-lot 12d : extrait borné, marques
+  fermées, aucun autre HTML), paquet hors du workspace ;
   lancées par la CI (`scripts/ci/groupware_fuzz.sh lyxal_mail_proto`) : 30 s par cible sur une
   demande qui touche le crate, 600 s chaque semaine ; une heure par cible au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
@@ -966,7 +968,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   300 s pour `jmap_message`, graines tirées des exemples des RFC) : `jmap_request` 1 402 167
   exécutions, `jmap_reference` 3 392 580, `jmap_patch` 2 503 026, `jmap_filter` 2 937 280,
   `jmap_message` 518 539, aucun arrêt (l'assertion de `jmap_patch` était fausse au premier
-  passage : cible corrigée).
+  passage : cible corrigée). Sous-lot 12d : `jmap_snippet` 163 660 exécutions en 120 s,
+  `jmap_message` 179 729 en 60 s, aucun arrêt.
 * `tests/sieve.rs` (sous-lot 10a) : exemples des RFC 5228, 5229, 5230, 5231, 5232, 3894, 5173,
   5233, 5235, 5293, 5429, 5490, 6609 et 7352 ; extensions refusées et `include :global` ;
   position des erreurs ; borne de la taille du script ; bornes d'instructions, de mémoire,

@@ -286,8 +286,15 @@ fn https_worker(
             .logins
             .clone()
             .ok_or(GroupwareError::ApplicationKeyMissing)?;
-        let (store, content) = (host.system.clone(), host.content.clone());
-        let site = JmapSite::new(&config.jmap, name, logins, budget, store, content);
+        let site = JmapSite::new(
+            &config.jmap,
+            name,
+            logins,
+            budget,
+            host.system.clone(),
+            host.content.clone(),
+            host.search.clone(),
+        );
         Some(Arc::new(site))
     } else {
         None
