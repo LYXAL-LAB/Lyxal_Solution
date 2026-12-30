@@ -1052,7 +1052,7 @@ vérifiées sur `surreal` 3.3.4 par le banc `tests/authentifications.test.surql`
 `scripts/connect/openapi_draft.py` devient **`scripts/connect/generate.py`** (Python, hors
 exécution, jamais appelé par Lyxal en marche) :
 
-* **Entrées** : OpenAPI 3.0 et 3.1 (JSON, YAML), Swagger 2.0 converti ; GraphQL (schéma
+* **Entrées** : OpenAPI 3.0, 3.1 et 3.2 (JSON, YAML), Swagger 2.0 converti ; GraphQL (schéma
   d'introspection) ; Google Discovery ; Dropbox Stone ; fichier de réglages du connecteur
   `connectors/<id>/generate.toml` (source et adresse de la spécification, version lue, services
   par étiquette ou préfixe de chemin, opérations exclues avec la raison, noms stables imposés,
@@ -5174,8 +5174,7 @@ d'erreur, aucun moyen d'authentification, aucune dépendance nouveaux ; `lyxal_c
 inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
 
 **Pour reprendre.** Fait : les six connecteurs, leurs essais, les documents et les contrôles de la CI. Reste :
-validation par le CTO des décisions ci-dessous, essai `connectors_are_hosted_and_served_through_http` de
-`apps/lyxal-server` (liste mise à jour, essai non lancé), essais réels. Le lot P3 n'est pas commencé.
+essais réels.
 
 Bilan : `salesforce` (35 opérations), `aircall` (131), `crisp` (117), `nocrm` (72), `folk` (90) et `close` (259),
 un cas enregistré par opération au moins. Catalogue : 142 connecteurs dont 8 d'essai, 21 376 opérations
@@ -5238,6 +5237,83 @@ Salesforce et celui des corps de Close échouent sans le contrôle ; cas rejoué
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : étiquette `{nom.*}` et constantes des paquets, aucun `panic!`. Erreurs : codes existants,
 aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
+Validation CTO : obtenue le 2026-12-30 (délégation) pour les décisions ci-dessus.
+
+### 17.47. Lot P3 : GoCardless, Mollie, PayPal, PayPlug, Stancer et Square (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
+
+Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P3 », « Décisions prises au lot P3 »),
+`CONNECTORS.md` (§11, §13) et `ROADMAP.md` (« Compléments du lot P3 »). Aucune table, aucun code d'erreur, aucun
+moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet ni le Rust d'exécution ne changent ;
+`lyxal_core` et `lyxal_crypto` inchangés ; aucun compte créé, aucune API appelée avec des identifiants.
+
+**Pour reprendre.** Fait : les six connecteurs, leurs essais et les documents. Reste : les essais
+réels. Le lot P4 n'est pas commencé.
+
+Bilan : `gocardless` (119 opérations), `mollie` (155), `paypal` (137), `payplug` (16), `stancer` (66) et `square`
+(294), un cas enregistré par opération au moins. Catalogue : 148 connecteurs dont 8 d'essai, 22 163 opérations
+déclarées.
+
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
+
+1. **Moyens de paiement** : aucun numéro ni code de carte, aucun jeton de carte ou de portefeuille, en entrée ou en
+   sortie. Le client paie sur la page du service, ou par un moyen déjà enregistré, désigné par son identifiant.
+   Une opération qui n'existe que pour ces données est exclue ; un champ qui les porte n'est pas repris.
+2. **Montants** : gardés dans la forme du service (entier ou texte), jamais convertis.
+3. **Alertes** : reçues seulement quand la signature se vérifie avec le format actuel (GoCardless, Mollie, Square).
+   PayPal, PayPlug et Stancer sont interrogés à la place.
+4. **PayPal, transactions** : seules des fenêtres closes depuis trois heures sont lues, car PayPal annonce ce délai
+   avant qu'une transaction soit listée. Première passe sans rien signaler ; ni nom ni adresse du payeur.
+5. **PayPlug, paiements** : la liste n'a pas de filtre par date de paiement ; les paiements créés depuis 15 jours
+   sont relus et ceux qui viennent d'être payés sont signalés, avec 10 minutes de recouvrement.
+6. **Compte extérieur** : PayPal, PayPlug et Stancer n'ont pas d'adresse sûre qui nomme le compte ; l'essai fait
+   une lecture sans effet et le nom reste vide, plutôt que déduit.
+7. **Square** : sans jeton à usage unique ni numéro de carte cadeau ; version d'API fixée.
+8. **Mollie** : alertes de nouvelle génération seulement ; les anciennes ne sont pas signées.
+9. **Générateur** : OpenAPI 3.2 accepté, une forme propre à cette version (méthode `QUERY`, opérations
+   supplémentaires) étant refusée ; réglages `typed_texts`, `integers` avec `integer_bounds` ; une
+   propriété obligatoire redéclarée par `[inputs.added]` n'est plus exigée deux fois.
+10. **Microsoft, corps libres** : sur 14, les 13 écritures d'extensions ouvertes laissaient envoyer un corps sans
+   nom, refusé par Graph. Elles sont écrites à la main (`fn::connect_op_microsoft_v0_*_extension_*_request`) :
+   nom et données en entrées, valeurs simples ou listes de valeurs simples, portée de moindre privilège exigée.
+   Les colonnes d'un élément de liste SharePoint (`item_field_update` et `fields` à la création) restent libres.
+
+**Fonctions du Core réutilisées** : règles des catalogues pour toutes les entrées. **Manquantes** : aucune.
+
+| Fonction nouvelle (`$p: object`, pure, interne au connecteur) | Rôle |
+| :--- | :--- |
+| `fn::connect_op_gocardless_v0_*`, `_mollie_v0_*`, `_square_v0_*` | « qui suis-je » |
+| `fn::connect_op_paypal_v0_transaction_changes_*` | fenêtre à lire, transactions sans donnée du payeur, curseur |
+| `fn::connect_op_payplug_v0_*` | capture, abandon, arrêt d'un échéancier, essai, paiements réussis depuis le curseur |
+| `fn::connect_op_stancer_v0_payment_changes_*` | paiements nouveaux depuis le curseur |
+
+**Comparaison avec des projets ouverts** : README, même section.
+
+**Signalé, rien d'écrit** :
+
+* **besoins de `lyxal_crypto`** : signature des requêtes en ECDSA P-521 (RFC 9421) pour les virements sortants de
+  GoCardless ; signature par la clé de l'organisation pour les comptes professionnels de Mollie ; vérification
+  d'une alerte PayPal (chaîne de certificats X.509 à télécharger, RSA-SHA256, CRC32 du corps) ;
+* **format** : clé HMAC écrite en hexadécimal (`secret_encoding: "hex"`) pour Stancer, déjà utile à Close ;
+  révocation d'un jeton par `DELETE` (Mollie) ou par un en-tête propre (Square).
+
+**Risques** : la description de PayPlug, écrite d'après sa référence, peut s'écarter du service ; PayPlug n'offre
+pas de clé d'idempotence, donc un paiement d'issue inconnue doit être relu avant d'être recommencé ; une
+interrogation signale plus tard qu'une alerte ; données de paiement et données personnelles nombreuses.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Relations, plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Non retenues : fonctions pures sur une requête ou une réponse, aucune donnée nouvelle ; le catalogue garde son index plein texte |
+| Tables, index, événements, permissions, accès, transactions | Inchangés : paquets, curseurs et boîte d'arrivée passent par les tables existantes |
+| Objets imbriqués | Lus en entrée par les règles du Core ; sorties réduites par les trois fonctions d'interrogation |
+
+**Essais.** Un fichier SurrealQL par connecteur ; cas rejoués (`recorded_cases_lot_p3`) ; essais du générateur
+(OpenAPI 3.2, entiers bornés, propriété remplacée).
+
+**Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
+liste blanche. Rust : constantes des paquets et listes d'essais seulement. Erreurs : codes existants, aucun
+message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
 Validation CTO : à obtenir pour les décisions ci-dessus.
 
 ## Annexe A — Décisions L1 à L32 en vigueur

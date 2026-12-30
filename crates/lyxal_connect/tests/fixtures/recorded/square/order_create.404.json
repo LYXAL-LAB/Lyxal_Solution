@@ -1,0 +1,150 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "order": {
+      "discounts": [
+        {
+          "name": "Labor Day Sale",
+          "percentage": "5",
+          "scope": "ORDER",
+          "uid": "labor-day-sale"
+        },
+        {
+          "catalog_object_id": "DB7L55ZH2BGWI4H23ULIWOQ7",
+          "scope": "ORDER",
+          "uid": "membership-discount"
+        },
+        {
+          "amount_money": {
+            "amount": 100,
+            "currency": "USD"
+          },
+          "name": "Sale - $1.00 off",
+          "scope": "LINE_ITEM",
+          "uid": "one-dollar-off"
+        }
+      ],
+      "line_items": [
+        {
+          "base_price_money": {
+            "amount": 1599,
+            "currency": "USD"
+          },
+          "name": "New York Strip Steak",
+          "quantity": "1"
+        },
+        {
+          "applied_discounts": [
+            {
+              "discount_uid": "one-dollar-off"
+            }
+          ],
+          "catalog_object_id": "BEMYCSMIJL46OCDV4KYIKXIB",
+          "modifiers": [
+            {
+              "catalog_object_id": "CHQX7Y4KY6N5KINJKZCFURPZ"
+            }
+          ],
+          "quantity": "2"
+        }
+      ],
+      "location_id": "057P5VYJ4A5X1",
+      "reference_id": "my-order-001",
+      "taxes": [
+        {
+          "name": "State Sales Tax",
+          "percentage": "9",
+          "scope": "ORDER",
+          "uid": "state-sales-tax"
+        }
+      ]
+    },
+    "idempotency_key": "8193148c-9586-11e6-99f9-28cfe92138cf"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/orders",
+    "query": {},
+    "body_json": {
+      "order": {
+        "discounts": [
+          {
+            "name": "Labor Day Sale",
+            "percentage": "5",
+            "scope": "ORDER",
+            "uid": "labor-day-sale"
+          },
+          {
+            "catalog_object_id": "DB7L55ZH2BGWI4H23ULIWOQ7",
+            "scope": "ORDER",
+            "uid": "membership-discount"
+          },
+          {
+            "amount_money": {
+              "amount": 100,
+              "currency": "USD"
+            },
+            "name": "Sale - $1.00 off",
+            "scope": "LINE_ITEM",
+            "uid": "one-dollar-off"
+          }
+        ],
+        "line_items": [
+          {
+            "base_price_money": {
+              "amount": 1599,
+              "currency": "USD"
+            },
+            "name": "New York Strip Steak",
+            "quantity": "1"
+          },
+          {
+            "applied_discounts": [
+              {
+                "discount_uid": "one-dollar-off"
+              }
+            ],
+            "catalog_object_id": "BEMYCSMIJL46OCDV4KYIKXIB",
+            "modifiers": [
+              {
+                "catalog_object_id": "CHQX7Y4KY6N5KINJKZCFURPZ"
+              }
+            ],
+            "quantity": "2"
+          }
+        ],
+        "location_id": "057P5VYJ4A5X1",
+        "reference_id": "my-order-001",
+        "taxes": [
+          {
+            "name": "State Sales Tax",
+            "percentage": "9",
+            "scope": "ORDER",
+            "uid": "state-sales-tax"
+          }
+        ]
+      },
+      "idempotency_key": "8193148c-9586-11e6-99f9-28cfe92138cf"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": {
+        "0": {
+          "code": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

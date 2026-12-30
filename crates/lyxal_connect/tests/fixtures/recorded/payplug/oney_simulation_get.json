@@ -1,0 +1,134 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "amount": 200000,
+    "country": "FR",
+    "operations": [
+      "x3_with_fees"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/oney_payment_simulations",
+    "query": {},
+    "body_json": {
+      "amount": 200000,
+      "country": "FR",
+      "operations": [
+        "x3_with_fees"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "payplug-version": "2019-08-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "x3_with_fees": {
+        "down_payment_amount": 67667,
+        "nominal_annual_percentage_rate": 6.04,
+        "effective_annual_percentage_rate": 6.21,
+        "installments": [
+          {
+            "date": "2026-02-01T00:00:00.000Z",
+            "amount": 66667
+          }
+        ],
+        "total_cost": 1000
+      },
+      "x4_with_fees": {
+        "down_payment_amount": 67667,
+        "nominal_annual_percentage_rate": 6.04,
+        "effective_annual_percentage_rate": 6.21,
+        "installments": [
+          {
+            "date": "2026-02-01T00:00:00.000Z",
+            "amount": 66667
+          }
+        ],
+        "total_cost": 1000
+      },
+      "x3_without_fees": {
+        "down_payment_amount": 67667,
+        "nominal_annual_percentage_rate": 6.04,
+        "effective_annual_percentage_rate": 6.21,
+        "installments": [
+          {
+            "date": "2026-02-01T00:00:00.000Z",
+            "amount": 66667
+          }
+        ],
+        "total_cost": 1000
+      },
+      "x4_without_fees": {
+        "down_payment_amount": 67667,
+        "nominal_annual_percentage_rate": 6.04,
+        "effective_annual_percentage_rate": 6.21,
+        "installments": [
+          {
+            "date": "2026-02-01T00:00:00.000Z",
+            "amount": 66667
+          }
+        ],
+        "total_cost": 1000
+      }
+    }
+  },
+  "output": {
+    "x3_with_fees": {
+      "down_payment_amount": 67667,
+      "nominal_annual_percentage_rate": 6.04,
+      "effective_annual_percentage_rate": 6.21,
+      "installments": [
+        {
+          "date": "2026-02-01T00:00:00.000Z",
+          "amount": 66667
+        }
+      ],
+      "total_cost": 1000
+    },
+    "x4_with_fees": {
+      "down_payment_amount": 67667,
+      "nominal_annual_percentage_rate": 6.04,
+      "effective_annual_percentage_rate": 6.21,
+      "installments": [
+        {
+          "date": "2026-02-01T00:00:00.000Z",
+          "amount": 66667
+        }
+      ],
+      "total_cost": 1000
+    },
+    "x3_without_fees": {
+      "down_payment_amount": 67667,
+      "nominal_annual_percentage_rate": 6.04,
+      "effective_annual_percentage_rate": 6.21,
+      "installments": [
+        {
+          "date": "2026-02-01T00:00:00.000Z",
+          "amount": 66667
+        }
+      ],
+      "total_cost": 1000
+    },
+    "x4_without_fees": {
+      "down_payment_amount": 67667,
+      "nominal_annual_percentage_rate": 6.04,
+      "effective_annual_percentage_rate": 6.21,
+      "installments": [
+        {
+          "date": "2026-02-01T00:00:00.000Z",
+          "amount": 66667
+        }
+      ],
+      "total_cost": 1000
+    }
+  }
+}

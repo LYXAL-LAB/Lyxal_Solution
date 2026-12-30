@@ -53,8 +53,9 @@ Zoho CRM, Mailgun et Chargebee), le **lot C11 a** (connecteurs Pipedrive, Klaviy
 PostHog), le **lot C11 b** (connecteurs Hunter, Freshservice, Baserow, Tally, Fathom et BambooHR), le
 **lot C12 a** (connecteurs Cal.com, Attio, PandaDoc, Bitly et SurveyMonkey), les **environnements de
 test** de quinze connecteurs (production par défaut), le **lot P1** (sept logiciels à l'adresse
-saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento) et le
-**lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close) ; la suite est dans
+saisie : portails Opendatasoft et Data Fair, Odoo, PrestaShop, Dolibarr, WordPress, Magento), le
+**lot P2** (connecteurs Salesforce, Aircall, Crisp, noCRM.io, folk et Close) et le **lot P3**
+(connecteurs GoCardless, Mollie, PayPal, PayPlug, Stancer et Square) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -1777,7 +1778,7 @@ celle du fichier publié.
 | Élément | Valeur |
 | :--- | :--- |
 | Services | 29 services (plan §8.1) : `account`, `outlook`, `calendar`, `contacts`, `people`, `onedrive`, `excel`, `sharepoint`, `teams`, `chats`, `teamwork`, `communications`, `planner`, `todo`, `onenote`, `users`, `groups`, `directory`, `applications`, `identity`, `role_management`, `intune`, `devices`, `security`, `reports`, `bookings`, `education`, `subscriptions`, `search` |
-| Opérations | 2 671 : 2 659 générées, 12 écrites à la main ; 15 584 des 18 243 opérations de la description exclues avec leur raison : 15 549 hors du périmètre retenu (`[scope]`, comptées par raison dans `coverage.md` : `$count`, conversions de type OData, fonctions à paramètres dans le chemin, chemins secondaires d'un utilisateur ou d'un groupe, navigations profondes, Entra ID Governance, fonctions de calcul d'Excel, analyses d'Intune, contenus bruts `$value`…), 23 dépréciées, 13 à corps binaire (`application/octet-stream`, images), 3 dont l'objet est un secret (lot F4) |
+| Opérations | 2 671 : 2 646 générées, 25 écrites à la main (dont 13 écritures d'extensions ouvertes : nom en entrée, données à la racine du corps) ; 15 597 des 18 243 opérations de la description exclues avec leur raison : 15 549 hors du périmètre retenu (`[scope]`, comptées par raison dans `coverage.md` : `$count`, conversions de type OData, fonctions à paramètres dans le chemin, chemins secondaires d'un utilisateur ou d'un groupe, navigations profondes, Entra ID Governance, fonctions de calcul d'Excel, analyses d'Intune, contenus bruts `$value`…), 23 dépréciées, 13 à corps binaire (`application/octet-stream`, images), 3 dont l'objet est un secret (lot F4), 13 écrites à la main |
 | Périmètre | 127 règles `[[scope.rules]]` (chemin en expression régulière, méthodes, service ou raison d'exclusion), lues dans l'ordre ; chemins canoniques retenus sur deux ou trois niveaux (`/me/…` pour les ressources de l'utilisateur connecté, `/users/{id}` et `/groups/{id}` au premier niveau, `/sites`, `/teams`, `/drives`, `/planner`, `/deviceManagement`…) |
 | Moyens | OAuth 2.0 (code d'autorisation PKCE S256, locataire en étiquette d'adresse) et connexion d'application `client_credentials`, inchangés |
 | Portées | La description de Graph n'en déclare aucune : table des permissions de Microsoft (`microsoftgraph/microsoft-graph-devx-content`, `permissions/new/permissions.json`, licence MIT, recopiée compressée avec sa licence dans `specs/microsoft/permissions/`) lue par le générateur (`[permissions]`) ; chaque opération exige sa permission déléguée de moindre privilège (`User.ReadBasic.All` pour `user_list`), lue pour son chemin (1 517), son alias `/me` ↔ `/users/{id}` ou `/drives/{id}` ↔ `/me/drive`, ou sa collection parente (154) ; les permissions plus larges du même chemin offertes à l'autorisation (`offered_scopes` du moyen `oauth2_code`, 64) ; 53 opérations à permissions d'application seulement et 934 absentes de la table n'exigent aucune portée (refus de Graph en `403` traduit en `CONNECT_SCOPE_MISSING`) ; connexion d'application (`client_credentials`, portée `.default`) : aucune portée contrôlée à l'appel ; les opérations écrites à la main gardent les leurs |
@@ -2469,6 +2470,106 @@ pages par `tests/it/addresses.rs` (connecteur d'essai) et, pour `singlesend_sear
 lectures en POST de `microsoft`, marquées paginées par la description sans que la documentation décrive
 une page suivante, rendent maintenant leur réponse sans suite.
 
+## Connecteurs du lot P3 : encaissement
+
+Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
+API appelée avec une clé : essais réels à l'étape finale.
+
+| Connecteur | Source | Moyens | Opérations |
+| :--- | :--- | :--- | :--- |
+| `gocardless` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer`, ou OAuth 2.0 par code ; `environment` `production` ou `sandbox` | 119, dont 58 lectures ; `creditor_whoami` écrit à la main ; 21 exclues |
+| `mollie` | Blocs OpenAPI de la référence, non recopiés (empreinte) | clé d'API d'un profil ou jeton d'accès en `Bearer`, ou OAuth 2.0 par code | 155, dont 93 lectures ; deux « qui suis-je » écrits à la main ; 16 exclues |
+| `paypal` | 12 descriptions OpenAPI 3.2 servies par l'éditeur, non recopiées (adresses et empreinte) | identifiants d'une application (`client_credentials`) ; `environment` `production` ou `sandbox` | 137, dont 49 lectures ; `transaction_changes` écrite à la main ; 3 exclues |
+| `payplug` | Description écrite par Lyxal d'après la référence publique (`specs/payplug/`) | clé d'API en `Bearer`, de test ou réelle | 16, dont 8 lectures ; 5 écrites à la main ; 2 exclues |
+| `stancer` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API en `Basic`, de test ou réelle | 66, dont 38 lectures ; `payment_changes` écrite à la main ; 13 exclues |
+| `square` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | jeton d'accès en `Bearer`, ou OAuth 2.0 par code ; `environment` `production` ou `sandbox` | 294, dont 138 lectures ; `merchant_whoami` écrit à la main ; 39 exclues, dont 24 dépréciées |
+
+**Aucune donnée de carte.** Ni numéro, ni code, ni jeton de carte ou de portefeuille (Apple Pay, Google Pay) ne
+passe par Lyxal, en entrée ou en sortie. Le client paie sur la page du service ; on peut aussi débiter un moyen
+déjà enregistré chez lui, désigné par son identifiant (`card_…` chez PayPlug, `vault_id` chez PayPal). Square
+n'accepte qu'un paiement noté à la main (`CASH`, `EXTERNAL`) ou un moyen enregistré (`ccof:`, `gftc:`,
+`bact:`) ; un jeton à usage unique tiré par sa page de paiement est refusé avant l'envoi.
+
+**Montants.** Chaque service a sa forme, jamais convertie : l'entrée garde celle de la documentation.
+
+| Service | 12,50 € s'écrit |
+| :--- | :--- |
+| `gocardless`, `payplug`, `stancer`, `square` | `1250` (entier, plus petite unité de la monnaie) |
+| `mollie`, `paypal` | `"12.50"` (texte) ; le nombre de décimales dépend de la monnaie |
+
+**Payer deux fois.** Une écriture d'issue inconnue n'est jamais rejouée. La clé d'idempotence, donnée par
+l'appelant ou tirée par Lyxal, est la même à chaque essai :
+
+| Service | Clé |
+| :--- | :--- |
+| `gocardless` | en-tête `Idempotency-Key` sur les créations |
+| `mollie` | en-tête `Idempotency-Key`, gardée 1 heure |
+| `stancer` | en-tête `Idempotency-Key`, gardée 24 heures |
+| `paypal` | en-tête `PayPal-Request-Id`, là où la description le déclare |
+| `square` | champ `idempotency_key` du corps, donné par l'appelant |
+| `payplug` | aucune documentée : relire la liste des paiements avant de recommencer |
+
+**Compte de la connexion.** `gocardless` : le créancier ; `mollie` : l'organisation (et le profil d'une clé) ;
+`square` : le commerçant. Aucune adresse documentée chez les trois autres : l'essai de connexion fait une
+lecture sans effet (`service_check`, ou `webhook_list` pour PayPal) et n'affiche pas de nom de compte.
+
+**Déclencheurs.**
+
+| Connecteur | Déclencheur | Forme |
+| :--- | :--- | :--- |
+| `gocardless`, `mollie`, `square` | `events` | alerte signée (HMAC-SHA256), vérifiée ; le secret se copie de l'espace du service |
+| `paypal` | `transactions_polled` | interrogation toutes les 15 minutes, par fenêtres d'un jour closes trois heures plus tôt (délai annoncé par PayPal) ; demande « Transaction search » dans l'application |
+| `payplug` | `payments_polled` | interrogation toutes les 5 minutes ; paiements réussis, créés depuis moins de 15 jours |
+| `stancer` | `payments_polled` | interrogation toutes les 5 minutes ; paiements nouveaux |
+
+`transactions_polled` ne rend ni nom, ni adresse, ni courriel du payeur ; un changement d'état ultérieur
+n'est pas signalé.
+
+| Connecteur | Opérations exclues |
+| :--- | :--- |
+| `gocardless` | virements sortants (requête signée exigée), coordonnées bancaires chiffrées, fichiers à adresse signée, parcours réservé aux agréés, simulateur, dépréciées |
+| `mollie` | comptes professionnels et virements (requête signée exigée), rapports à adresse signée, codes d'appairage, session Apple Pay, dépôt de fichier, création d'alerte (rend un secret) |
+| `paypal` | adresse de rappel du marchand, ses certificats, vérification d'une alerte |
+| `payplug` | relevés comptables (adresse de téléchargement sans authentification) |
+| `stancer` | création d'une carte, création d'alerte (rend un secret), IBAN d'essai, dépréciées |
+| `square` | carte cadeau par numéro ou jeton, compte bancaire par jeton, codes de terminal, clés de signature, envois de fichiers, dépréciées |
+
+**Écritures sensibles.** Nommées dans `coverage.md` : paiements, captures, remboursements, prélèvements,
+virements, mandats, abonnements, annulations et suppressions.
+
+**Comparaison avec des projets ouverts** (n8n, Activepieces, Pipedream, Airbyte, Nango ; faits seulement) :
+
+| Connecteur | Ce qui a changé ou été confirmé |
+| :--- | :--- |
+| `gocardless` | Airbyte : même hôte de bac à sable, même en-tête de version, même suite `meta.cursors.after`, 500 fiches par page |
+| `mollie` | Nango : OAuth sans PKCE, repris ; Activepieces : montant en texte et `testmode` en paramètre, repris |
+| `paypal` | n8n : mêmes hôtes, même demande de jeton ; il fait vérifier l'alerte par PayPal et saute la vérification en bac à sable : non repris. Airbyte lit les transactions par fenêtres, 500 par page : repris |
+| `square` | Nango : `session=false`, sans PKCE, repris ; Activepieces : signature sur l'adresse puis le corps, reprise ; Airbyte envoie des versions d'API anciennes, nous celle de la description lue |
+| `payplug`, `stancer` | Absents de ces projets : la documentation fait foi seule |
+
+**Non confirmé sans compte réel** : GoCardless — nom rendu pour un compte à plusieurs créanciers ; Mollie —
+forme des alertes de nouvelle génération ; PayPal — date de fin rendue par la recherche de transactions,
+réponse à un litige sans pièce jointe, opérations ouvertes au compte ; PayPlug — toute la description, ordre de
+la liste et champs `created_at`, `is_paid` et `paid_at` de ses lignes ; Stancer — forme de `created` ; Square —
+échange du code en formulaire (la documentation montre du JSON) et renouvellement, fait après un `401`.
+
+**Essais.** Cas rejoués (`recorded_cases_lot_p3`) et un fichier SurrealQL par connecteur, qui éprouve les
+fonctions écrites à la main, dont les curseurs des trois interrogations.
+
+## Décisions prises au lot P3, absentes du plan (validées par le CTO le 2026-12-30, délégation)
+
+| Sujet | Décision |
+| :--- | :--- |
+| Moyens de paiement | Aucune donnée de carte ni jeton à usage unique, même quand le service l'accepte |
+| Mollie | Une clé de test et une clé réelle parlent au même hôte : pas d'étiquette d'environnement ; `testmode` en entrée avec un jeton d'accès |
+| Square, version | En-tête `Square-Version` fixé à celle de la description lue (`2026-12-16`) |
+| PayPal, alertes | Non reçues : la signature demande une vérification que le format n'offre pas ; interrogation à la place |
+| PayPal, transactions | Fenêtres closes seulement : aucune transaction oubliée, au prix de trois heures de retard |
+| PayPlug, Stancer | Interrogation à la place d'alertes non signées (PayPlug) ou à clé en hexadécimal (Stancer) |
+| PayPlug | Description écrite ; version d'API `2019-08-06` fixée ; relevés non repris |
+| Microsoft, extensions ouvertes | Contrôle des 14 corps libres du connecteur `microsoft` : 13 écritures d'extensions ont désormais des entrées déclarées (`extension_name`, `data`) ; un membre réservé (`id`, `extensionName`, nom à `@`) ou un objet imbriqué est refusé avant tout envoi. Le corps des colonnes d'un élément de liste SharePoint reste libre : leurs noms dépendent de chaque liste |
+| Générateur | OpenAPI 3.2 lu (ses formes nouvelles sont refusées, jamais ignorées) ; entier borné et type déclaré par réglage ; propriété obligatoire remplacée par une entrée ajoutée |
+
 ## Connecteurs du lot P2 : vente, téléphonie et messagerie
 
 Six connecteurs, en version `0.1.0`, un cas enregistré par opération au moins. Aucun compte créé, aucune
@@ -2554,7 +2655,7 @@ l'application OAuth.
 n'atteint que la fiche nommée »), `tests/it/environments.rs` (parcours OAuth de Salesforce en production et en
 bac à sable, adresse d'un autre domaine refusée).
 
-## Décisions prises au lot P2, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P2, absentes du plan (validées par le CTO le 2026-12-30, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
@@ -4457,8 +4558,9 @@ la clé ou à l'application, `hasNextPage` et `nextCursor` des listes de la vers
 Services prévus au lot C6 **reportés** (ROADMAP, « Compléments du lot C6 ») : Bridge (livré au
 lot CM2, après les en-têtes joints du lot M2),
 Fintecture (livré au lot CM3, après la signature HTTP du lot M3), Treezor (certificat client TLS),
-Powens, Mangopay, Stancer, PayPlug, Lemonway, HiPay, Lyra (PayZen, Systempay), Monext, Shine et
-Agicap (aucune description lisible par machine servie sans compte). Swan, reporté à ce lot, est
+Powens, Mangopay, Lemonway, HiPay, Lyra (PayZen, Systempay), Monext, Shine et
+Agicap (aucune description lisible par machine servie sans compte). Stancer et PayPlug sont
+livrés au lot P3. Swan, reporté à ce lot, est
 livré au lot C6 bis.
 
 ## Décisions prises au lot C6, absentes du plan (validées par le CTO le 2026-12-22, délégation)

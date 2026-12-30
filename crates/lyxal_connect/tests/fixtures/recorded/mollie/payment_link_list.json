@@ -1,0 +1,140 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "from": "pl_d9fQur83kFdhH8hIhaZfq",
+    "limit": 50,
+    "testmode": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payment-links",
+    "query": {
+      "from": "pl_d9fQur83kFdhH8hIhaZfq",
+      "limit": "50",
+      "testmode": "false"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "_embedded": {
+        "payment_links": [
+          {
+            "resource": "payment-link",
+            "id": "pl_4Y0eZitmBnQ6IDoMqZQKh",
+            "mode": "live",
+            "description": "Bicycle tires",
+            "amount": {
+              "currency": "EUR",
+              "value": "24.95"
+            },
+            "archived": false,
+            "redirectUrl": "https://webshop.example.org/thanks",
+            "webhookUrl": "https://webshop.example.org/payment-links/webhook",
+            "profileId": "pfl_QkEhN94Ba",
+            "createdAt": "2021-03-20T09:29:56+00:00",
+            "paidAt": "2022-03-20T09:29:56+00:00",
+            "expiresAt": "2023-06-06T11:00:00+00:00",
+            "reusable": false,
+            "allowedMethods": [
+              "ideal"
+            ],
+            "sequenceType": "oneoff",
+            "customerId": null,
+            "_links": {
+              "self": {
+                "href": "...",
+                "type": "application/hal+json"
+              },
+              "paymentLink": {
+                "href": "https://payment-links.mollie.com/payment/4Y0eZitmBnQ6IDoMqZQKh",
+                "type": "text/html"
+              }
+            }
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "previous": null,
+        "next": {
+          "href": "https://api.mollie.com/v2/payment-links?from=pl_ayGNzD4TYuQtUaxNyu8aH&limit=5",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "count": 1,
+    "_embedded": {
+      "payment_links": [
+        {
+          "resource": "payment-link",
+          "id": "pl_4Y0eZitmBnQ6IDoMqZQKh",
+          "mode": "live",
+          "description": "Bicycle tires",
+          "amount": {
+            "currency": "EUR",
+            "value": "24.95"
+          },
+          "archived": false,
+          "redirectUrl": "https://webshop.example.org/thanks",
+          "webhookUrl": "https://webshop.example.org/payment-links/webhook",
+          "profileId": "pfl_QkEhN94Ba",
+          "createdAt": "2021-03-20T09:29:56+00:00",
+          "paidAt": "2022-03-20T09:29:56+00:00",
+          "expiresAt": "2023-06-06T11:00:00+00:00",
+          "reusable": false,
+          "allowedMethods": [
+            "ideal"
+          ],
+          "sequenceType": "oneoff",
+          "customerId": null,
+          "_links": {
+            "self": {
+              "href": "...",
+              "type": "application/hal+json"
+            },
+            "paymentLink": {
+              "href": "https://payment-links.mollie.com/payment/4Y0eZitmBnQ6IDoMqZQKh",
+              "type": "text/html"
+            }
+          }
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "previous": null,
+      "next": {
+        "href": "https://api.mollie.com/v2/payment-links?from=pl_ayGNzD4TYuQtUaxNyu8aH&limit=5",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.mollie.com/v2/payment-links?from=pl_ayGNzD4TYuQtUaxNyu8aH&limit=5"
+  }
+}

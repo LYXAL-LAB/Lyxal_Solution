@@ -1,0 +1,79 @@
+{
+  "id": "stancer",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.stancer.name",
+    "description": "connect.stancer.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.stancer.com/en/API.html",
+  "hosts": {
+    "exact": [
+      "api.stancer.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.stancer.com",
+  "auth": [
+    {
+      "kind": "basic",
+      "apply": "basic"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "service_check"
+  },
+  "services": [
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements et remboursements",
+        "en": "Payments and refunds"
+      }
+    },
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients, moyens de paiement et mandats",
+        "en": "Customers, payment methods and mandates"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Versements et alertes",
+        "en": "Payouts and webhooks"
+      }
+    },
+    {
+      "id": "api",
+      "labels": {
+        "fr": "Vérification de la clé",
+        "en": "Key check"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "payments_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "operation": "payment_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.stancer.payments_polled"
+      }
+    }
+  ]
+}

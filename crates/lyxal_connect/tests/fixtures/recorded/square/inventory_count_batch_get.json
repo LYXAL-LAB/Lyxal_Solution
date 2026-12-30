@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "catalog_object_ids": [
+      "W62UWFY35CWMYGVWK6TWJDNI"
+    ],
+    "location_ids": [
+      "59TNP9SA8VGDA"
+    ],
+    "updated_after": "2016-11-16T00:00:00.000Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/inventory/counts/batch-retrieve",
+    "query": {},
+    "body_json": {
+      "catalog_object_ids": [
+        "W62UWFY35CWMYGVWK6TWJDNI"
+      ],
+      "location_ids": [
+        "59TNP9SA8VGDA"
+      ],
+      "updated_after": "2016-11-16T00:00:00.000Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "counts": [
+        {
+          "calculated_at": "2016-11-16T22:28:01.223Z",
+          "catalog_object_id": "W62UWFY35CWMYGVWK6TWJDNI",
+          "catalog_object_type": "ITEM_VARIATION",
+          "location_id": "59TNP9SA8VGDA",
+          "quantity": "79",
+          "state": "IN_STOCK"
+        }
+      ],
+      "errors": [],
+      "cursor": "c2"
+    }
+  },
+  "output": {
+    "counts": [
+      {
+        "calculated_at": "2016-11-16T22:28:01.223Z",
+        "catalog_object_id": "W62UWFY35CWMYGVWK6TWJDNI",
+        "catalog_object_type": "ITEM_VARIATION",
+        "location_id": "59TNP9SA8VGDA",
+        "quantity": "79",
+        "state": "IN_STOCK"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

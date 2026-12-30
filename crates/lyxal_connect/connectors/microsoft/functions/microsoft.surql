@@ -426,3 +426,75 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_drive_item_changes_respons
     });
     RETURN fn::connect_op_microsoft_v0_delta_response($p, $items);
 } COMMENT "Microsoft Graph GET …/root/delta : lit la réponse (fichiers et dossiers créés, modifiés ou supprimés : clé = « drive: » et empreinte de l'identifiant et de l'eTag, type file, folder ou deleted, résumé ; curseur = @odata.deltaLink ; page suivante = @odata.nextLink ; 410 : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- Extensions ouvertes (opentypeextension-post, opentypeextension-update) : le nom est une entrée,
+-- les données de l'appelant se mettent à la racine du corps, à côté de lui
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_extension_write($p: object, $method: string, $path: array) -> object {
+    -- Graph : valeurs simples ou listes de valeurs simples ; membres réservés donnés par le connecteur
+    LET $sound = array::all(object::entries($p.input.data), |$e| $e[0] NOT IN ["id", "extensionName"] AND !string::contains($e[0], "@") AND !type::is_object($e[1])
+        AND (!type::is_array($e[1]) OR array::all($e[1], |$v| !type::is_array($v) AND !type::is_object($v))));
+    LET $fixed = IF $method = "POST" { { "@odata.type": "microsoft.graph.openTypeExtension", extensionName: $p.input.extension_name } } ELSE { { "@odata.type": "#microsoft.graph.openTypeExtension" } };
+    RETURN {
+        method: $method,
+        -- Donnée refusée : segment absent, requête refusée par Rust (CONNECT_REQUEST_INVALID)
+        path: IF $sound { $path } ELSE { [NONE] },
+        query: {},
+        body: { json: object::extend($p.input.data, $fixed) },
+        auth: "default"
+    };
+} COMMENT "Microsoft Graph : écrit une extension ouverte (nom et données de l'appelant à la racine du corps)" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_contact_extension_create_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "POST", ["me", "contacts", $p.input.contact_id, "extensions"]);
+} COMMENT "Microsoft Graph POST /me/contacts/{contact-id}/extensions : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_contact_extension_update_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "PATCH", ["me", "contacts", $p.input.contact_id, "extensions", $p.input.extension_id]);
+} COMMENT "Microsoft Graph PATCH /me/contacts/{contact-id}/extensions/{extension-id} : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_device_extension_create_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "POST", ["devices", $p.input.device_id, "extensions"]);
+} COMMENT "Microsoft Graph POST /devices/{device-id}/extensions : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_device_extension_update_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "PATCH", ["devices", $p.input.device_id, "extensions", $p.input.extension_id]);
+} COMMENT "Microsoft Graph PATCH /devices/{device-id}/extensions/{extension-id} : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_event_extension_create_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "POST", ["me", "events", $p.input.event_id, "extensions"]);
+} COMMENT "Microsoft Graph POST /me/events/{event-id}/extensions : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_event_extension_update_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "PATCH", ["me", "events", $p.input.event_id, "extensions", $p.input.extension_id]);
+} COMMENT "Microsoft Graph PATCH /me/events/{event-id}/extensions/{extension-id} : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_list_extension_create_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "POST", ["me", "todo", "lists", $p.input.todo_task_list_id, "extensions"]);
+} COMMENT "Microsoft Graph POST /me/todo/lists/{todoTaskList-id}/extensions : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_list_extension_update_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "PATCH", ["me", "todo", "lists", $p.input.todo_task_list_id, "extensions", $p.input.extension_id]);
+} COMMENT "Microsoft Graph PATCH /me/todo/lists/{todoTaskList-id}/extensions/{extension-id} : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_mail_folder_message_extension_create_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "POST", ["me", "mailFolders", $p.input.mail_folder_id, "messages", $p.input.message_id, "extensions"]);
+} COMMENT "Microsoft Graph POST /me/mailFolders/{mailFolder-id}/messages/{message-id}/extensions : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_me_message_extension_create_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "POST", ["me", "messages", $p.input.message_id, "extensions"]);
+} COMMENT "Microsoft Graph POST /me/messages/{message-id}/extensions : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_message_extension_update_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "PATCH", ["me", "messages", $p.input.message_id, "extensions", $p.input.extension_id]);
+} COMMENT "Microsoft Graph PATCH /me/messages/{message-id}/extensions/{extension-id} : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_task_extension_create_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "POST", ["me", "todo", "lists", $p.input.todo_task_list_id, "tasks", $p.input.todo_task_id, "extensions"]);
+} COMMENT "Microsoft Graph POST /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}/extensions : construit la requête" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_task_extension_update_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_extension_write($p, "PATCH", ["me", "todo", "lists", $p.input.todo_task_list_id, "tasks", $p.input.todo_task_id, "extensions", $p.input.extension_id]);
+} COMMENT "Microsoft Graph PATCH /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}/extensions/{extension-id} : construit la requête" PERMISSIONS FULL;

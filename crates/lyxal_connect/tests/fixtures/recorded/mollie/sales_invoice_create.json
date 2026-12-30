@@ -1,0 +1,250 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "testmode": false,
+    "profile_id": "pfl_QkEhN94Ba",
+    "status": "draft",
+    "vat_scheme": "standard",
+    "vat_mode": "exclusive",
+    "memo": "This is a memo!",
+    "payment_term": "30 days",
+    "customer_id": "cst_8wmqcHMN4U",
+    "mandate_id": "mdt_pWUnw6pkBN",
+    "recipient_identifier": "customer-xyz-0123",
+    "recipient": {
+      "type": "consumer",
+      "title": "Mrs.",
+      "givenName": "Jane",
+      "familyName": "Doe",
+      "organizationName": "Organization Corp.",
+      "organizationNumber": "12345678",
+      "vatNumber": "NL123456789B01",
+      "email": "example@email.com",
+      "phone": "+0123456789",
+      "streetAndNumber": "Keizersgracht 126",
+      "streetAdditional": "4th floor",
+      "postalCode": "5678AB",
+      "city": "Amsterdam",
+      "region": "Noord-Holland",
+      "country": "NL",
+      "locale": "nl_NL"
+    },
+    "lines": [
+      {
+        "description": "LEGO 4440 Forest Police Station",
+        "quantity": 1,
+        "vatRate": "21.00",
+        "unitPrice": {
+          "currency": "EUR",
+          "value": "10.00"
+        }
+      }
+    ],
+    "is_e_invoice": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sales-invoices",
+    "query": {},
+    "body_json": {
+      "testmode": false,
+      "profileId": "pfl_QkEhN94Ba",
+      "status": "draft",
+      "vatScheme": "standard",
+      "vatMode": "exclusive",
+      "memo": "This is a memo!",
+      "paymentTerm": "30 days",
+      "customerId": "cst_8wmqcHMN4U",
+      "mandateId": "mdt_pWUnw6pkBN",
+      "recipientIdentifier": "customer-xyz-0123",
+      "recipient": {
+        "type": "consumer",
+        "title": "Mrs.",
+        "givenName": "Jane",
+        "familyName": "Doe",
+        "organizationName": "Organization Corp.",
+        "organizationNumber": "12345678",
+        "vatNumber": "NL123456789B01",
+        "email": "example@email.com",
+        "phone": "+0123456789",
+        "streetAndNumber": "Keizersgracht 126",
+        "streetAdditional": "4th floor",
+        "postalCode": "5678AB",
+        "city": "Amsterdam",
+        "region": "Noord-Holland",
+        "country": "NL",
+        "locale": "nl_NL"
+      },
+      "lines": [
+        {
+          "description": "LEGO 4440 Forest Police Station",
+          "quantity": 1,
+          "vatRate": "21.00",
+          "unitPrice": {
+            "currency": "EUR",
+            "value": "10.00"
+          }
+        }
+      ],
+      "isEInvoice": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "sales-invoice",
+      "id": "invoice_4Y0eZitmBnQ6IDoMqZQKh",
+      "mode": "live",
+      "profileId": "pfl_QkEhN94Ba",
+      "currency": "EUR",
+      "status": "draft",
+      "vatScheme": "standard",
+      "paymentTerm": "30 days",
+      "recipientIdentifier": "123532354",
+      "recipient": {
+        "type": "consumer",
+        "givenName": "Given",
+        "familyName": "Family",
+        "email": "given.family@mollie.com",
+        "streetAndNumber": "Street 1",
+        "postalCode": "1000 AA",
+        "city": "Amsterdam",
+        "country": "NL"
+      },
+      "lines": [
+        {
+          "description": "LEGO 4440 Forest Police Station",
+          "quantity": 1,
+          "vatRate": "21.00",
+          "unitPrice": {
+            "value": "89.00",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "amountDue": {
+        "value": "107.69",
+        "currency": "EUR"
+      },
+      "subtotalAmount": {
+        "value": "89.00",
+        "currency": "EUR"
+      },
+      "totalAmount": {
+        "value": "107.69",
+        "currency": "EUR"
+      },
+      "totalVatAmount": {
+        "value": "18.69",
+        "currency": "EUR"
+      },
+      "discountedSubtotalAmount": {
+        "value": "89.00",
+        "currency": "EUR"
+      },
+      "isEInvoice": false,
+      "createdAt": "2024-10-03T10:47:38+00:00",
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "invoicePayment": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "pdfLink": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "sales-invoice",
+    "id": "invoice_4Y0eZitmBnQ6IDoMqZQKh",
+    "mode": "live",
+    "profileId": "pfl_QkEhN94Ba",
+    "currency": "EUR",
+    "status": "draft",
+    "vatScheme": "standard",
+    "paymentTerm": "30 days",
+    "recipientIdentifier": "123532354",
+    "recipient": {
+      "type": "consumer",
+      "givenName": "Given",
+      "familyName": "Family",
+      "email": "given.family@mollie.com",
+      "streetAndNumber": "Street 1",
+      "postalCode": "1000 AA",
+      "city": "Amsterdam",
+      "country": "NL"
+    },
+    "lines": [
+      {
+        "description": "LEGO 4440 Forest Police Station",
+        "quantity": 1,
+        "vatRate": "21.00",
+        "unitPrice": {
+          "value": "89.00",
+          "currency": "EUR"
+        }
+      }
+    ],
+    "amountDue": {
+      "value": "107.69",
+      "currency": "EUR"
+    },
+    "subtotalAmount": {
+      "value": "89.00",
+      "currency": "EUR"
+    },
+    "totalAmount": {
+      "value": "107.69",
+      "currency": "EUR"
+    },
+    "totalVatAmount": {
+      "value": "18.69",
+      "currency": "EUR"
+    },
+    "discountedSubtotalAmount": {
+      "value": "89.00",
+      "currency": "EUR"
+    },
+    "isEInvoice": false,
+    "createdAt": "2024-10-03T10:47:38+00:00",
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "invoicePayment": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "pdfLink": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  }
+}

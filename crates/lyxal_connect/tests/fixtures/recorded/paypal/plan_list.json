@@ -1,0 +1,127 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/billing/plans",
+    "query": {
+      "page_size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "plans": [
+        {
+          "id": "exemplexxxxxxxxxxxxxxxxxxx",
+          "product_id": "exemplexxxxxxxxxxxxxxx",
+          "name": "exemple",
+          "status": "CREATED",
+          "description": "exemple",
+          "billing_cycles": [
+            {
+              "frequency": {
+                "interval_unit": "DAY"
+              },
+              "tenure_type": "REGULAR",
+              "sequence": 1
+            }
+          ],
+          "payment_preferences": {
+            "auto_bill_outstanding": false,
+            "setup_fee": {
+              "currency_code": "EUR",
+              "value": "1"
+            },
+            "setup_fee_failure_action": "CONTINUE",
+            "payment_failure_threshold": 1
+          },
+          "merchant_preferences": {
+            "return_url": "https://exemple.test/a",
+            "cancel_url": "https://exemple.test/a"
+          },
+          "taxes": {
+            "percentage": "1",
+            "inclusive": false
+          },
+          "quantity_supported": false,
+          "create_time": "exemplexxxxxxxxxxxxx",
+          "update_time": "exemplexxxxxxxxxxxxx",
+          "links": [
+            {
+              "href": "exemple",
+              "rel": "exemple"
+            }
+          ]
+        }
+      ],
+      "total_items": 1,
+      "total_pages": 1,
+      "links": [
+        {
+          "href": "exemple",
+          "rel": "exemple",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "plans": [
+      {
+        "id": "exemplexxxxxxxxxxxxxxxxxxx",
+        "product_id": "exemplexxxxxxxxxxxxxxx",
+        "name": "exemple",
+        "status": "CREATED",
+        "description": "exemple",
+        "billing_cycles": [
+          {
+            "frequency": {
+              "interval_unit": "DAY"
+            },
+            "tenure_type": "REGULAR",
+            "sequence": 1
+          }
+        ],
+        "payment_preferences": {
+          "auto_bill_outstanding": false,
+          "setup_fee": {
+            "currency_code": "EUR",
+            "value": "1"
+          },
+          "setup_fee_failure_action": "CONTINUE",
+          "payment_failure_threshold": 1
+        },
+        "merchant_preferences": {
+          "return_url": "https://exemple.test/a",
+          "cancel_url": "https://exemple.test/a"
+        },
+        "taxes": {
+          "percentage": "1",
+          "inclusive": false
+        },
+        "quantity_supported": false,
+        "create_time": "exemplexxxxxxxxxxxxx",
+        "update_time": "exemplexxxxxxxxxxxxx",
+        "links": [
+          {
+            "href": "exemple",
+            "rel": "exemple"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "settlement_id": "stl_5B8cwPMGnU",
+    "from": "tr_5B8cwPMGnU",
+    "limit": 50,
+    "sort": "desc",
+    "profile_id": "pfl_5B8cwPMGnU"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/settlements/stl_5B8cwPMGnU/payments",
+    "query": {
+      "from": "tr_5B8cwPMGnU",
+      "limit": "50",
+      "sort": "desc",
+      "profileId": "pfl_5B8cwPMGnU"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 1,
+      "_embedded": {
+        "payments": [
+          {
+            "resource": "payment",
+            "id": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+            "mode": "live",
+            "status": "paid",
+            "sequenceType": "oneoff",
+            "amount": {
+              "value": "75.00",
+              "currency": "EUR"
+            },
+            "description": "Order #12345",
+            "method": "ideal",
+            "metadata": null,
+            "details": null,
+            "profileId": "pfl_QkEhN94Ba",
+            "settlementId": "stl_jDk30akdN",
+            "redirectUrl": "https://webshop.example.org/order/12345/",
+            "createdAt": "2024-02-12T11:58:35+00:00",
+            "paidAt": "2024-02-12T12:01:35+00:00",
+            "_links": {
+              "self": {
+                "href": "...",
+                "type": "application/hal+json"
+              },
+              "dashboard": {
+                "href": "https://www.mollie.com/dashboard/org_12345678/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+                "type": "text/html"
+              }
+            }
+          }
+        ]
+      },
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "previous": null,
+        "next": {
+          "href": "https://api.mollie.com/v2/settlements/stl_jDk30akdN/payments?from=tr_SDkzMggpvx&limit=5",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "count": 1,
+    "_embedded": {
+      "payments": [
+        {
+          "resource": "payment",
+          "id": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+          "mode": "live",
+          "status": "paid",
+          "sequenceType": "oneoff",
+          "amount": {
+            "value": "75.00",
+            "currency": "EUR"
+          },
+          "description": "Order #12345",
+          "method": "ideal",
+          "metadata": null,
+          "details": null,
+          "profileId": "pfl_QkEhN94Ba",
+          "settlementId": "stl_jDk30akdN",
+          "redirectUrl": "https://webshop.example.org/order/12345/",
+          "createdAt": "2024-02-12T11:58:35+00:00",
+          "paidAt": "2024-02-12T12:01:35+00:00",
+          "_links": {
+            "self": {
+              "href": "...",
+              "type": "application/hal+json"
+            },
+            "dashboard": {
+              "href": "https://www.mollie.com/dashboard/org_12345678/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+              "type": "text/html"
+            }
+          }
+        }
+      ]
+    },
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "previous": null,
+      "next": {
+        "href": "https://api.mollie.com/v2/settlements/stl_jDk30akdN/payments?from=tr_SDkzMggpvx&limit=5",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  },
+  "next": {
+    "url": "https://api.mollie.com/v2/settlements/stl_jDk30akdN/payments?from=tr_SDkzMggpvx&limit=5"
+  }
+}

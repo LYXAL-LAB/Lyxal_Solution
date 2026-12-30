@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_id": "cst_5B8cwPMGnU",
+    "method": "directdebit",
+    "consumer_name": "John Doe",
+    "consumer_account": "NL55INGB0000000000",
+    "consumer_bic": "BANKBIC",
+    "consumer_email": "example@email.com",
+    "signature_date": "2025-01-01",
+    "mandate_reference": "ID-1023892",
+    "paypal_billing_agreement_id": "B-12A34567B8901234CD",
+    "pay_pal_vault_id": "8kk8451t",
+    "testmode": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/customers/cst_5B8cwPMGnU/mandates",
+    "query": {},
+    "body_json": {
+      "method": "directdebit",
+      "consumerName": "John Doe",
+      "consumerAccount": "NL55INGB0000000000",
+      "consumerBic": "BANKBIC",
+      "consumerEmail": "example@email.com",
+      "signatureDate": "2025-01-01",
+      "mandateReference": "ID-1023892",
+      "paypalBillingAgreementId": "B-12A34567B8901234CD",
+      "payPalVaultId": "8kk8451t",
+      "testmode": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "mandate",
+      "id": "mdt_h3gAaD5zP",
+      "mode": "live",
+      "status": "valid",
+      "method": "directdebit",
+      "details": {
+        "consumerName": "John Doe",
+        "consumerAccount": "NL55INGB0000000000",
+        "consumerBic": "INGBNL2A"
+      },
+      "mandateReference": "EXAMPLE-CORP-MD13804",
+      "signatureDate": "2023-05-07",
+      "customerId": "cst_4qqhO89gsT",
+      "scopes": [
+        "customer-not-present"
+      ],
+      "createdAt": "2023-05-07T10:49:08+00:00",
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "customer": {
+          "href": "https://api.mollie.com/v2/customers/cst_4qqhO89gsT",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "mandate",
+    "id": "mdt_h3gAaD5zP",
+    "mode": "live",
+    "status": "valid",
+    "method": "directdebit",
+    "details": {
+      "consumerName": "John Doe",
+      "consumerAccount": "NL55INGB0000000000",
+      "consumerBic": "INGBNL2A"
+    },
+    "mandateReference": "EXAMPLE-CORP-MD13804",
+    "signatureDate": "2023-05-07",
+    "customerId": "cst_4qqhO89gsT",
+    "scopes": [
+      "customer-not-present"
+    ],
+    "createdAt": "2023-05-07T10:49:08+00:00",
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "customer": {
+        "href": "https://api.mollie.com/v2/customers/cst_4qqhO89gsT",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  }
+}

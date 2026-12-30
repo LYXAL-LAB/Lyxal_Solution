@@ -1,0 +1,1539 @@
+{
+  "operations": [
+    {
+      "id": "event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements",
+        "en": "List events"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "billing_request": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "creditor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "export": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "instalment_schedule": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "outbound_payment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payer_authorisation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payment_account_transaction": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "payout": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "refund": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subscription": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "scheme_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_event": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "action": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "resource_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "billing_requests",
+                    "creditors",
+                    "customers",
+                    "exports",
+                    "instalment_schedules",
+                    "mandates",
+                    "organisations",
+                    "outbound_payments",
+                    "payer_authorisations",
+                    "payments",
+                    "payment_account_transactions",
+                    "payouts",
+                    "refunds",
+                    "scheme_identifiers",
+                    "subscriptions"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "billing_request",
+                    "creditor",
+                    "customer",
+                    "instalment_schedule",
+                    "mandate",
+                    "outbound_payment",
+                    "payer_authorisation",
+                    "payment",
+                    "payment_account_transaction",
+                    "payout",
+                    "refund",
+                    "scheme_identifier",
+                    "subscription"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "billing_request": "input.billing_request",
+          "creditor": "input.creditor",
+          "export": "input.export",
+          "instalment_schedule": "input.instalment_schedule",
+          "mandate": "input.mandate",
+          "outbound_payment": "input.outbound_payment",
+          "payer_authorisation": "input.payer_authorisation",
+          "payment": "input.payment",
+          "payment_account_transaction": "input.payment_account_transaction",
+          "payout": "input.payout",
+          "refund": "input.refund",
+          "subscription": "input.subscription",
+          "scheme_identifier": "input.scheme_identifier",
+          "parent_event": "input.parent_event",
+          "action": "input.action",
+          "resource_type": "input.resource_type",
+          "include": "input.include"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/events",
+        "key": "events",
+        "keep": {
+          "linked": "/linked"
+        },
+        "redact": [
+          "bank_account_token"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un événement",
+        "en": "Get a single event"
+      },
+      "input": {
+        "fields": {
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events",
+          "input.event_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements",
+        "en": "List payments"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "currency": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AUD",
+                    "CAD",
+                    "DKK",
+                    "EUR",
+                    "GBP",
+                    "NZD",
+                    "SEK",
+                    "USD"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "charge_date_gt": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "charge_date_lt": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "charge_date_gte": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "charge_date_lte": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "charge_date",
+                    "amount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "creditor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subscription": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pending_customer_approval",
+                    "pending_submission",
+                    "submitted",
+                    "confirmed",
+                    "paid_out",
+                    "cancelled",
+                    "customer_approval_denied",
+                    "failed",
+                    "charged_back"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "scheme": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "include": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payments"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "currency": "input.currency",
+          "charge_date[gt]": "input.charge_date_gt",
+          "charge_date[lt]": "input.charge_date_lt",
+          "charge_date[gte]": "input.charge_date_gte",
+          "charge_date[lte]": "input.charge_date_lte",
+          "customer": "input.customer",
+          "sort_field": "input.sort_field",
+          "sort_direction": "input.sort_direction",
+          "creditor": "input.creditor",
+          "subscription": "input.subscription",
+          "mandate": "input.mandate",
+          "status": "input.status",
+          "scheme": "input.scheme",
+          "include": "input.include"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payments",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un paiement (prélèvement)",
+        "en": "Create a payment"
+      },
+      "input": {
+        "fields": {
+          "payments": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AUD",
+                                "CAD",
+                                "DKK",
+                                "EUR",
+                                "GBP",
+                                "NZD",
+                                "SEK",
+                                "USD"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "charge_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "app_fee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "retry_if_possible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "faster_ach": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "psu_interaction_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "in_session",
+                                "off_session"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mandate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payments"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "payments": "input.payments"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "payment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paiement",
+        "en": "Get a single payment"
+      },
+      "input": {
+        "fields": {
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payments",
+          "input.payment_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un paiement",
+        "en": "Update a payment"
+      },
+      "input": {
+        "fields": {
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payments": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "retry_if_possible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "payments",
+          "input.payment_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "payments": "input.payments"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un paiement",
+        "en": "Cancel a payment"
+      },
+      "input": {
+        "fields": {
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payments": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payments",
+          "input.payment_id",
+          "actions",
+          "cancel"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "payments": "input.payments"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_retry",
+      "effect": "write",
+      "labels": {
+        "fr": "Relancer un paiement échoué",
+        "en": "Retry a payment"
+      },
+      "input": {
+        "fields": {
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "payments": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "charge_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payments",
+          "input.payment_id",
+          "actions",
+          "retry"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "payments": "input.payments"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "refund_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les remboursements",
+        "en": "List refunds"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "payment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "refund_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "mandate",
+                    "payment"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "refunds"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "payment": "input.payment",
+          "mandate": "input.mandate",
+          "refund_type": "input.refund_type"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/refunds",
+        "key": "refunds"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "refund_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser un paiement",
+        "en": "Create a refund"
+      },
+      "input": {
+        "fields": {
+          "refunds": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "total_amount_confirmation": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "payment": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "mandate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "refunds"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "refunds": "input.refunds"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "refund_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un remboursement",
+        "en": "Get a single refund"
+      },
+      "input": {
+        "fields": {
+          "refund_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "refunds",
+          "input.refund_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "refund_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un remboursement",
+        "en": "Update a refund"
+      },
+      "input": {
+        "fields": {
+          "refund_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "refunds": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "refunds",
+          "input.refund_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "refunds": "input.refunds"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    }
+  ]
+}

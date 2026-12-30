@@ -1,0 +1,119 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/capabilities",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 2,
+      "_embedded": {
+        "capabilities": [
+          {
+            "resource": "capability",
+            "name": "payments",
+            "status": "enabled",
+            "statusReason": null,
+            "requirements": []
+          },
+          {
+            "resource": "capability",
+            "name": "settlements",
+            "status": "pending",
+            "statusReason": "onboarding-information-needed",
+            "requirements": [
+              {
+                "id": "process-first-payment",
+                "dueDate": null,
+                "status": "requested",
+                "_links": {
+                  "dashboard": {
+                    "href": "https://my.mollie.com/dashboard/...",
+                    "type": "text/html"
+                  }
+                }
+              },
+              {
+                "id": "needs-data",
+                "dueDate": "2024-05-14T01:29:09+00:00",
+                "status": "past-due",
+                "_links": {
+                  "dashboard": {
+                    "href": "https://my.mollie.com/dashboard/...",
+                    "type": "text/html"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_links": {
+        "documentation": {
+          "href": "https://docs.mollie.com/reference/list-capabilities",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "count": 2,
+    "_embedded": {
+      "capabilities": [
+        {
+          "resource": "capability",
+          "name": "payments",
+          "status": "enabled",
+          "statusReason": null,
+          "requirements": []
+        },
+        {
+          "resource": "capability",
+          "name": "settlements",
+          "status": "pending",
+          "statusReason": "onboarding-information-needed",
+          "requirements": [
+            {
+              "id": "process-first-payment",
+              "dueDate": null,
+              "status": "requested",
+              "_links": {
+                "dashboard": {
+                  "href": "https://my.mollie.com/dashboard/...",
+                  "type": "text/html"
+                }
+              }
+            },
+            {
+              "id": "needs-data",
+              "dueDate": "2024-05-14T01:29:09+00:00",
+              "status": "past-due",
+              "_links": {
+                "dashboard": {
+                  "href": "https://my.mollie.com/dashboard/...",
+                  "type": "text/html"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "_links": {
+      "documentation": {
+        "href": "https://docs.mollie.com/reference/list-capabilities",
+        "type": "text/html"
+      }
+    }
+  }
+}

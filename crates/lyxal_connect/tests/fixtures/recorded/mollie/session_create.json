@@ -1,0 +1,227 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "amount": {
+      "currency": "EUR",
+      "value": "10.00"
+    },
+    "description": "Order #12345",
+    "lines": [
+      {
+        "type": "physical",
+        "description": "LEGO 4440 Forest Police Station",
+        "quantity": 1,
+        "quantityUnit": "pcs",
+        "unitPrice": {
+          "currency": "EUR",
+          "value": "10.00"
+        },
+        "totalAmount": {
+          "currency": "EUR",
+          "value": "10.00"
+        },
+        "vatRate": "21.00",
+        "sku": "9780241661628",
+        "imageUrl": "https://...",
+        "productUrl": "https://..."
+      }
+    ],
+    "redirect_url": "https://example.org/redirect",
+    "customer_id": "cst_5B8cwPMGnU",
+    "sequence_type": "oneoff",
+    "profile_id": "pfl_5B8cwPMGnU",
+    "testmode": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/sessions",
+    "query": {},
+    "body_json": {
+      "amount": {
+        "currency": "EUR",
+        "value": "10.00"
+      },
+      "description": "Order #12345",
+      "lines": [
+        {
+          "type": "physical",
+          "description": "LEGO 4440 Forest Police Station",
+          "quantity": 1,
+          "quantityUnit": "pcs",
+          "unitPrice": {
+            "currency": "EUR",
+            "value": "10.00"
+          },
+          "totalAmount": {
+            "currency": "EUR",
+            "value": "10.00"
+          },
+          "vatRate": "21.00",
+          "sku": "9780241661628",
+          "imageUrl": "https://...",
+          "productUrl": "https://..."
+        }
+      ],
+      "redirectUrl": "https://example.org/redirect",
+      "customerId": "cst_5B8cwPMGnU",
+      "sequenceType": "oneoff",
+      "profileId": "pfl_5B8cwPMGnU",
+      "testmode": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "session",
+      "id": "sess_CQBQJqxubaq4w6oresxMJ",
+      "mode": "live",
+      "clientAccessToken": "ewogICJzZXNzaW9uVG9rZW4iOiAic2Vzc19DUUJRSnF4dWJhcTR3Nm9yZXN4TUoiLAogICJzZWNyZXQiOiAiaGFja2Vycy1iZS1uaWNlIiwKICAidGVzdG1vZGUiOiBmYWxzZSwKICAicHJvZmlsZVRva2VuIjogInBmbF9Ra0VoTjk0QmEiLAogICJhdmFpbGFibGVQYXltZW50TWV0aG9kcyI6IFsKICAgICJpZGVhbCIsCiAgICAiY3JlZGl0Y2FyZCIsCiAgICAicGF5cGFsIiwKICAgICJwYXlieWJhbmsiLAogICAgImJhbmNvbnRhY3QiLAogICAgImFwcGxlcGF5IiwKICAgICJnb29nbGVwYXkiCiAgXSwKICAiYXZhaWxhYmxlQXV0aGVudGljYXRpb25NZXRob2RzIjogewogICAgImJhbmNvbnRhY3QiOiBbCiAgICAgICJtb2JpbGUiLAogICAgICAiY2FyZCIKICAgIF0KICB9LAogICJvcmdhbml6YXRpb25Db3VudHJ5Q29kZSI6ICJOTCIsCiAgIm1lcmNoYW50UHJvZmlsZU5hbWUiOiAiTW9sbGllIFN3YWcgU2hvcCIKfQ==",
+      "amount": {
+        "value": "10.00",
+        "currency": "EUR"
+      },
+      "description": "Order #12345",
+      "lines": [
+        {
+          "description": "T-shirt",
+          "quantity": 1,
+          "unitPrice": {
+            "value": "10.00",
+            "currency": "EUR"
+          },
+          "totalAmount": {
+            "value": "10.00",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "sequenceType": "oneoff",
+      "redirectUrl": "https://webshop.example.org/order/12345/",
+      "requiredCustomerDetails": [
+        "email",
+        "billing-address",
+        "shipping-address"
+      ],
+      "billingAddress": {
+        "givenName": "Piet",
+        "familyName": "Mondriaan",
+        "email": "piet@example.org",
+        "streetAndNumber": "Keizersgracht 126",
+        "city": "Amsterdam",
+        "region": "Noord-Holland",
+        "postalCode": "1015 CW",
+        "country": "NL"
+      },
+      "shippingAddress": {
+        "givenName": "Piet",
+        "familyName": "Mondriaan",
+        "streetAndNumber": "Keizersgracht 126",
+        "city": "Amsterdam",
+        "region": "Noord-Holland",
+        "postalCode": "1015 CW",
+        "country": "NL"
+      },
+      "payment": {
+        "webhookUrl": "https://webshop.example.org/payments/webhook/"
+      },
+      "metadata": {
+        "order_id": "12345"
+      },
+      "profileId": "pfl_QkEhN94Ba",
+      "status": "open",
+      "createdAt": "2024-03-20T09:13:37+00:00",
+      "expiresAt": "2024-03-20T09:28:37+00:00",
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "session",
+    "id": "sess_CQBQJqxubaq4w6oresxMJ",
+    "mode": "live",
+    "amount": {
+      "value": "10.00",
+      "currency": "EUR"
+    },
+    "description": "Order #12345",
+    "lines": [
+      {
+        "description": "T-shirt",
+        "quantity": 1,
+        "unitPrice": {
+          "value": "10.00",
+          "currency": "EUR"
+        },
+        "totalAmount": {
+          "value": "10.00",
+          "currency": "EUR"
+        }
+      }
+    ],
+    "sequenceType": "oneoff",
+    "redirectUrl": "https://webshop.example.org/order/12345/",
+    "requiredCustomerDetails": [
+      "email",
+      "billing-address",
+      "shipping-address"
+    ],
+    "billingAddress": {
+      "givenName": "Piet",
+      "familyName": "Mondriaan",
+      "email": "piet@example.org",
+      "streetAndNumber": "Keizersgracht 126",
+      "city": "Amsterdam",
+      "region": "Noord-Holland",
+      "postalCode": "1015 CW",
+      "country": "NL"
+    },
+    "shippingAddress": {
+      "givenName": "Piet",
+      "familyName": "Mondriaan",
+      "streetAndNumber": "Keizersgracht 126",
+      "city": "Amsterdam",
+      "region": "Noord-Holland",
+      "postalCode": "1015 CW",
+      "country": "NL"
+    },
+    "payment": {
+      "webhookUrl": "https://webshop.example.org/payments/webhook/"
+    },
+    "metadata": {
+      "order_id": "12345"
+    },
+    "profileId": "pfl_QkEhN94Ba",
+    "status": "open",
+    "createdAt": "2024-03-20T09:13:37+00:00",
+    "expiresAt": "2024-03-20T09:28:37+00:00",
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  }
+}

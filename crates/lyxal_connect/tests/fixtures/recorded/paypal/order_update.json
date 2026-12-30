@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "5O190127TN364715T",
+    "body": [
+      {
+        "op": "replace",
+        "path": "/purchase_units/@reference_id=='PUHF'/shipping/address",
+        "value": {
+          "address_line_1": "1 rue Exemple",
+          "address_line_2": "Bâtiment A",
+          "admin_area_2": "Villexemple",
+          "admin_area_1": "CA",
+          "postal_code": "95131",
+          "country_code": "US"
+        }
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v2/checkout/orders/5O190127TN364715T",
+    "query": {},
+    "body_json": [
+      {
+        "op": "replace",
+        "path": "/purchase_units/@reference_id=='PUHF'/shipping/address",
+        "value": {
+          "address_line_1": "1 rue Exemple",
+          "address_line_2": "Bâtiment A",
+          "admin_area_2": "Villexemple",
+          "admin_area_1": "CA",
+          "postal_code": "95131",
+          "country_code": "US"
+        }
+      }
+    ],
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

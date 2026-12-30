@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "idempotency_key": "9b7f2dcf-49da-4411-b23e-a2d6af21333a",
+    "amount_money": {
+      "amount": 1000,
+      "currency": "USD"
+    },
+    "app_fee_money": {
+      "amount": 10,
+      "currency": "USD"
+    },
+    "payment_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY",
+    "reason": "Example"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/refunds",
+    "query": {},
+    "body_json": {
+      "idempotency_key": "9b7f2dcf-49da-4411-b23e-a2d6af21333a",
+      "amount_money": {
+        "amount": 1000,
+        "currency": "USD"
+      },
+      "app_fee_money": {
+        "amount": 10,
+        "currency": "USD"
+      },
+      "payment_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY",
+      "reason": "Example"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "refund": {
+        "amount_money": {
+          "amount": 1000,
+          "currency": "USD"
+        },
+        "app_fee_money": {
+          "amount": 10,
+          "currency": "USD"
+        },
+        "created_at": "2021-10-13T21:23:19.116Z",
+        "id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY_KlWP8IC1557ddwc9QWTKrCVU6m0JXDz15R2Qym5eQfR",
+        "location_id": "L88917AVBK2S5",
+        "order_id": "1JLEUZeEooAIX8HMqm9kvWd69aQZY",
+        "payment_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY",
+        "reason": "Example",
+        "status": "PENDING",
+        "updated_at": "2021-10-13T21:23:19.508Z"
+      }
+    }
+  },
+  "output": {
+    "refund": {
+      "amount_money": {
+        "amount": 1000,
+        "currency": "USD"
+      },
+      "app_fee_money": {
+        "amount": 10,
+        "currency": "USD"
+      },
+      "created_at": "2021-10-13T21:23:19.116Z",
+      "id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY_KlWP8IC1557ddwc9QWTKrCVU6m0JXDz15R2Qym5eQfR",
+      "location_id": "L88917AVBK2S5",
+      "order_id": "1JLEUZeEooAIX8HMqm9kvWd69aQZY",
+      "payment_id": "R2B3Z8WMVt3EAmzYWLZvz7Y69EbZY",
+      "reason": "Example",
+      "status": "PENDING",
+      "updated_at": "2021-10-13T21:23:19.508Z"
+    }
+  }
+}

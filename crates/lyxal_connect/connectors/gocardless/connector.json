@@ -1,0 +1,142 @@
+{
+  "id": "gocardless",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.gocardless.name",
+    "description": "connect.gocardless.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.gocardless.com/docs/api-reference",
+  "hosts": {
+    "exact": [
+      "api-sandbox.gocardless.com",
+      "api.gocardless.com",
+      "connect-sandbox.gocardless.com",
+      "connect.gocardless.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://{environment.api}",
+  "address_labels": {
+    "environment": {
+      "source": "config",
+      "default": "production",
+      "hosts": {
+        "production": {
+          "api": "api.gocardless.com",
+          "connect": "connect.gocardless.com"
+        },
+        "sandbox": {
+          "api": "api-sandbox.gocardless.com",
+          "connect": "connect-sandbox.gocardless.com"
+        }
+      }
+    }
+  },
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{environment.connect}/oauth/authorize",
+      "token_url": "https://{environment.connect}/oauth/access_token",
+      "revoke_url": "https://{environment.connect}/oauth/revoke",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "read_write"
+      ]
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 20
+  },
+  "test": {
+    "operation": "creditor_whoami"
+  },
+  "whoami": {
+    "operation": "creditor_whoami"
+  },
+  "services": [
+    {
+      "id": "customers",
+      "labels": {
+        "fr": "Clients et comptes bancaires",
+        "en": "Customers and bank accounts"
+      }
+    },
+    {
+      "id": "mandates",
+      "labels": {
+        "fr": "Mandats de prélèvement",
+        "en": "Mandates"
+      }
+    },
+    {
+      "id": "billing_requests",
+      "labels": {
+        "fr": "Demandes de mandat et de paiement",
+        "en": "Billing requests"
+      }
+    },
+    {
+      "id": "payments",
+      "labels": {
+        "fr": "Paiements, remboursements et événements",
+        "en": "Payments, refunds and events"
+      }
+    },
+    {
+      "id": "subscriptions",
+      "labels": {
+        "fr": "Abonnements et échéanciers",
+        "en": "Subscriptions and instalments"
+      }
+    },
+    {
+      "id": "payouts",
+      "labels": {
+        "fr": "Virements reçus et soldes",
+        "en": "Payouts and balances"
+      }
+    },
+    {
+      "id": "outbound_payments",
+      "labels": {
+        "fr": "Virements émis et comptes de paiement",
+        "en": "Outbound payments and payment accounts"
+      }
+    },
+    {
+      "id": "creditors",
+      "labels": {
+        "fr": "Créanciers et réglages",
+        "en": "Creditors and settings"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "webhook-signature"
+      },
+      "secret": "supplied",
+      "items": "/events",
+      "event_id": "/id",
+      "event_type": "/resource_type",
+      "labels": {
+        "name": "connect.gocardless.events"
+      }
+    }
+  ]
+}

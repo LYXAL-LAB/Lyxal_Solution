@@ -1,0 +1,122 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_ids": [
+      "8DDA5NZVBZFGAX0V3HPF81HHE0",
+      "N18CPRVXR5214XPBBA6BZQWF3C",
+      "2GYD7WNXF7BJZW1PMGNXZ3Y8M8"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/customers/bulk-retrieve",
+    "query": {},
+    "body_json": {
+      "customer_ids": [
+        "8DDA5NZVBZFGAX0V3HPF81HHE0",
+        "N18CPRVXR5214XPBBA6BZQWF3C",
+        "2GYD7WNXF7BJZW1PMGNXZ3Y8M8"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "responses": {
+        "2GYD7WNXF7BJZW1PMGNXZ3Y8M8": {
+          "errors": [
+            {
+              "category": "INVALID_REQUEST_ERROR",
+              "code": "NOT_FOUND",
+              "detail": "Customer with ID `2GYD7WNXF7BJZW1PMGNXZ3Y8M8` not found."
+            }
+          ]
+        },
+        "8DDA5NZVBZFGAX0V3HPF81HHE0": {
+          "customer": {
+            "birthday": "1897-07-24",
+            "created_at": "2024-01-19T00:27:54.59Z",
+            "creation_source": "THIRD_PARTY",
+            "email_address": "client@exemple.test",
+            "family_name": "Exemple",
+            "given_name": "Camille",
+            "id": "8DDA5NZVBZFGAX0V3HPF81HHE0",
+            "note": "updated customer note",
+            "preferences": {
+              "email_unsubscribed": false
+            },
+            "updated_at": "2024-01-19T00:38:06Z",
+            "version": 3
+          }
+        },
+        "N18CPRVXR5214XPBBA6BZQWF3C": {
+          "customer": {
+            "created_at": "2024-01-19T00:27:54.59Z",
+            "creation_source": "THIRD_PARTY",
+            "family_name": "Exemple",
+            "given_name": "Marie",
+            "id": "N18CPRVXR5214XPBBA6BZQWF3C",
+            "preferences": {
+              "email_unsubscribed": false
+            },
+            "updated_at": "2024-01-19T00:38:06Z",
+            "version": 1
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "responses": {
+      "2GYD7WNXF7BJZW1PMGNXZ3Y8M8": {
+        "errors": [
+          {
+            "category": "INVALID_REQUEST_ERROR",
+            "code": "NOT_FOUND",
+            "detail": "Customer with ID `2GYD7WNXF7BJZW1PMGNXZ3Y8M8` not found."
+          }
+        ]
+      },
+      "8DDA5NZVBZFGAX0V3HPF81HHE0": {
+        "customer": {
+          "birthday": "1897-07-24",
+          "created_at": "2024-01-19T00:27:54.59Z",
+          "creation_source": "THIRD_PARTY",
+          "email_address": "client@exemple.test",
+          "family_name": "Exemple",
+          "given_name": "Camille",
+          "id": "8DDA5NZVBZFGAX0V3HPF81HHE0",
+          "note": "updated customer note",
+          "preferences": {
+            "email_unsubscribed": false
+          },
+          "updated_at": "2024-01-19T00:38:06Z",
+          "version": 3
+        }
+      },
+      "N18CPRVXR5214XPBBA6BZQWF3C": {
+        "customer": {
+          "created_at": "2024-01-19T00:27:54.59Z",
+          "creation_source": "THIRD_PARTY",
+          "family_name": "Exemple",
+          "given_name": "Marie",
+          "id": "N18CPRVXR5214XPBBA6BZQWF3C",
+          "preferences": {
+            "email_unsubscribed": false
+          },
+          "updated_at": "2024-01-19T00:38:06Z",
+          "version": 1
+        }
+      }
+    }
+  }
+}

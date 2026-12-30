@@ -1,0 +1,1537 @@
+{
+  "operations": [
+    {
+      "id": "instalment_schedule_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les échéanciers",
+        "en": "List instalment schedules"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "instalment_schedules"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "status": "input.status",
+          "mandate": "input.mandate",
+          "customer": "input.customer"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/instalment_schedules",
+        "key": "instalment_schedules"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "instalment_schedule_create_with_dates",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un échéancier à dates fixées",
+        "en": "Create an instalment schedule (with dates)"
+      },
+      "input": {
+        "fields": {
+          "instalment_schedules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "total_amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AUD",
+                                "CAD",
+                                "DKK",
+                                "EUR",
+                                "GBP",
+                                "NZD",
+                                "SEK",
+                                "USD"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "app_fee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "payment_reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "retry_if_possible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "instalments": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "amount": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "charge_date": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "date_string"
+                                            }
+                                          ],
+                                          "required": true,
+                                          "nullable": true
+                                        },
+                                        "description": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mandate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "instalment_schedules",
+          "create_with_dates"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "instalment_schedules": "input.instalment_schedules"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "instalment_schedule_create_with_schedule",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un échéancier à intervalle régulier",
+        "en": "Create an instalment schedule (with schedule)"
+      },
+      "input": {
+        "fields": {
+          "instalment_schedules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "total_amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "AUD",
+                                "CAD",
+                                "DKK",
+                                "EUR",
+                                "GBP",
+                                "NZD",
+                                "SEK",
+                                "USD"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "app_fee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "payment_reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "retry_if_possible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "instalments": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "start_date": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "date_string"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "interval": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "interval_unit": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "weekly",
+                                            "monthly",
+                                            "yearly"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "amounts": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_integers"
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mandate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "instalment_schedules",
+          "create_with_schedule"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "instalment_schedules": "input.instalment_schedules"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "instalment_schedule_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un échéancier",
+        "en": "Get a single instalment schedule"
+      },
+      "input": {
+        "fields": {
+          "instalment_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "instalment_schedules",
+          "input.instalment_schedule_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "instalment_schedule_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un échéancier",
+        "en": "Update an instalment schedule"
+      },
+      "input": {
+        "fields": {
+          "instalment_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "instalment_schedules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "instalment_schedules",
+          "input.instalment_schedule_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "instalment_schedules": "input.instalment_schedules"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "instalment_schedule_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un échéancier",
+        "en": "Cancel an instalment schedule"
+      },
+      "input": {
+        "fields": {
+          "instalment_schedule_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "instalment_schedules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "instalment_schedules",
+          "input.instalment_schedule_id",
+          "actions",
+          "cancel"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "instalment_schedules": "input.instalment_schedules"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "subscription_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements",
+        "en": "List subscriptions"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "mandate": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscriptions"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "mandate": "input.mandate",
+          "customer": "input.customer",
+          "status": "input.status"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/subscriptions",
+        "key": "subscriptions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "subscription_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un abonnement",
+        "en": "Create a subscription"
+      },
+      "input": {
+        "fields": {
+          "subscriptions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "start_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "count": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "end_date": {
+                        "pipeline": [
+                          {
+                            "rule": "date_string"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "interval": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "interval_unit": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "weekly",
+                                "monthly",
+                                "yearly"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "day_of_month": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "month": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "january",
+                                "february",
+                                "march",
+                                "april",
+                                "may",
+                                "june",
+                                "july",
+                                "august",
+                                "september",
+                                "october",
+                                "november",
+                                "december"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "currency": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "payment_reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "app_fee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "retry_if_possible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "links": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "mandate": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "subscriptions"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "subscriptions": "input.subscriptions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "subscription_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un abonnement",
+        "en": "Get a single subscription"
+      },
+      "input": {
+        "fields": {
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "subscriptions",
+          "input.subscription_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "subscription_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un abonnement",
+        "en": "Update a subscription"
+      },
+      "input": {
+        "fields": {
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriptions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "payment_reference": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "app_fee": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "retry_if_possible": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "subscriptions",
+          "input.subscription_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "subscriptions": "input.subscriptions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "subscription_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler un abonnement",
+        "en": "Cancel a subscription"
+      },
+      "input": {
+        "fields": {
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriptions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "subscriptions",
+          "input.subscription_id",
+          "actions",
+          "cancel"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "subscriptions": "input.subscriptions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "subscription_pause",
+      "effect": "write",
+      "labels": {
+        "fr": "Suspendre un abonnement",
+        "en": "Pause a subscription"
+      },
+      "input": {
+        "fields": {
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriptions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pause_cycles": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "subscriptions",
+          "input.subscription_id",
+          "actions",
+          "pause"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "subscriptions": "input.subscriptions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "subscription_resume",
+      "effect": "write",
+      "labels": {
+        "fr": "Reprendre un abonnement",
+        "en": "Resume a subscription"
+      },
+      "input": {
+        "fields": {
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscriptions": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "subscriptions",
+          "input.subscription_id",
+          "actions",
+          "resume"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        },
+        "body": {
+          "json": {
+            "subscriptions": "input.subscriptions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    }
+  ]
+}

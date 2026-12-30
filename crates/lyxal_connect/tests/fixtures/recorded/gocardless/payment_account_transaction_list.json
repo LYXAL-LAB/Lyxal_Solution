@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payment_account_transaction_id": "exemple",
+    "value_date_from": "2024-01-01",
+    "value_date_to": "2024-01-02",
+    "direction": "credit"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/payment_accounts/exemple/transactions",
+    "query": {
+      "value_date_from": "2024-01-01",
+      "value_date_to": "2024-01-02",
+      "direction": "credit"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payment_account_transactions": [
+        {
+          "id": "PATR1234",
+          "value_date": "2014-01-01",
+          "reference": "GC-058408d9",
+          "description": "Reward Payment (August 2024)",
+          "counterparty_name": "Acme Ltd",
+          "links": {
+            "payout": "PO123",
+            "outbound_payment": "OUT123",
+            "payment_bank_account": "BA123"
+          },
+          "currency": "GBP",
+          "direction": "credit",
+          "amount": 1000,
+          "balance_after_transaction": 1000
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "transactions": [
+      {
+        "id": "PATR1234",
+        "value_date": "2014-01-01",
+        "reference": "GC-058408d9",
+        "description": "Reward Payment (August 2024)",
+        "counterparty_name": "Acme Ltd",
+        "links": {
+          "payout": "PO123",
+          "outbound_payment": "OUT123",
+          "payment_bank_account": "BA123"
+        },
+        "currency": "GBP",
+        "direction": "credit",
+        "amount": 1000,
+        "balance_after_transaction": 1000
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

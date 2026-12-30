@@ -1,0 +1,2091 @@
+{
+  "operations": [
+    {
+      "id": "invoice_list",
+      "effect": "read",
+      "scopes": [
+        "INVOICES_READ"
+      ],
+      "labels": {
+        "fr": "Lister les factures",
+        "en": "ListInvoices"
+      },
+      "input": {
+        "fields": {
+          "location_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "invoices"
+        ],
+        "query": {
+          "location_id": "input.location_id",
+          "cursor": "input.cursor",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/invoices",
+        "key": "invoices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_create",
+      "effect": "write",
+      "scopes": [
+        "ORDERS_WRITE",
+        "INVOICES_WRITE"
+      ],
+      "labels": {
+        "fr": "Créer une facture",
+        "en": "CreateInvoice"
+      },
+      "input": {
+        "fields": {
+          "invoice": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "location_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "order_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "primary_recipient": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "customer_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "payment_requests": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "uid": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "request_method": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "EMAIL",
+                                                  "CHARGE_CARD_ON_FILE",
+                                                  "SHARE_MANUALLY",
+                                                  "CHARGE_BANK_ON_FILE",
+                                                  "SMS",
+                                                  "SMS_CHARGE_CARD_ON_FILE",
+                                                  "SMS_CHARGE_BANK_ON_FILE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "request_type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "BALANCE",
+                                                  "DEPOSIT",
+                                                  "INSTALLMENT"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "due_date": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "fixed_amount_requested_money": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "amount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "currency": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "UNKNOWN_CURRENCY",
+                                                              "AED",
+                                                              "AFN",
+                                                              "ALL",
+                                                              "AMD",
+                                                              "ANG",
+                                                              "AOA",
+                                                              "ARS",
+                                                              "AUD",
+                                                              "AWG",
+                                                              "AZN",
+                                                              "BAM",
+                                                              "BBD",
+                                                              "BDT",
+                                                              "BGN",
+                                                              "BHD",
+                                                              "BIF",
+                                                              "BMD",
+                                                              "BND",
+                                                              "BOB",
+                                                              "BOV",
+                                                              "BRL",
+                                                              "BSD",
+                                                              "BTN",
+                                                              "BWP",
+                                                              "BYR",
+                                                              "BZD",
+                                                              "CAD",
+                                                              "CDF",
+                                                              "CHE",
+                                                              "CHF",
+                                                              "CHW",
+                                                              "CLF",
+                                                              "CLP",
+                                                              "CNY",
+                                                              "COP",
+                                                              "COU",
+                                                              "CRC",
+                                                              "CUC",
+                                                              "CUP",
+                                                              "CVE",
+                                                              "CZK",
+                                                              "DJF",
+                                                              "DKK",
+                                                              "DOP",
+                                                              "DZD",
+                                                              "EGP",
+                                                              "ERN",
+                                                              "ETB",
+                                                              "EUR",
+                                                              "FJD",
+                                                              "FKP",
+                                                              "GBP",
+                                                              "GEL",
+                                                              "GHS",
+                                                              "GIP",
+                                                              "GMD",
+                                                              "GNF",
+                                                              "GTQ",
+                                                              "GYD",
+                                                              "HKD",
+                                                              "HNL",
+                                                              "HRK",
+                                                              "HTG",
+                                                              "HUF",
+                                                              "IDR",
+                                                              "ILS",
+                                                              "INR",
+                                                              "IQD",
+                                                              "IRR",
+                                                              "ISK",
+                                                              "JMD",
+                                                              "JOD",
+                                                              "JPY",
+                                                              "KES",
+                                                              "KGS",
+                                                              "KHR",
+                                                              "KMF",
+                                                              "KPW",
+                                                              "KRW",
+                                                              "KWD",
+                                                              "KYD",
+                                                              "KZT",
+                                                              "LAK",
+                                                              "LBP",
+                                                              "LKR",
+                                                              "LRD",
+                                                              "LSL",
+                                                              "LTL",
+                                                              "LVL",
+                                                              "LYD",
+                                                              "MAD",
+                                                              "MDL",
+                                                              "MGA",
+                                                              "MKD",
+                                                              "MMK",
+                                                              "MNT",
+                                                              "MOP",
+                                                              "MRO",
+                                                              "MUR",
+                                                              "MVR",
+                                                              "MWK",
+                                                              "MXN",
+                                                              "MXV",
+                                                              "MYR",
+                                                              "MZN",
+                                                              "NAD",
+                                                              "NGN",
+                                                              "NIO",
+                                                              "NOK",
+                                                              "NPR",
+                                                              "NZD",
+                                                              "OMR",
+                                                              "PAB",
+                                                              "PEN",
+                                                              "PGK",
+                                                              "PHP",
+                                                              "PKR",
+                                                              "PLN",
+                                                              "PYG",
+                                                              "QAR",
+                                                              "RON",
+                                                              "RSD",
+                                                              "RUB",
+                                                              "RWF",
+                                                              "SAR",
+                                                              "SBD",
+                                                              "SCR",
+                                                              "SDG",
+                                                              "SEK",
+                                                              "SGD",
+                                                              "SHP",
+                                                              "SLL",
+                                                              "SLE",
+                                                              "SOS",
+                                                              "SRD",
+                                                              "SSP",
+                                                              "STD",
+                                                              "SVC",
+                                                              "SYP",
+                                                              "SZL",
+                                                              "THB",
+                                                              "TJS",
+                                                              "TMT",
+                                                              "TND",
+                                                              "TOP",
+                                                              "TRY",
+                                                              "TTD",
+                                                              "TWD",
+                                                              "TZS",
+                                                              "UAH",
+                                                              "UGX",
+                                                              "USD",
+                                                              "USN",
+                                                              "USS",
+                                                              "UYI",
+                                                              "UYU",
+                                                              "UZS",
+                                                              "VEF",
+                                                              "VND",
+                                                              "VUV",
+                                                              "WST",
+                                                              "XAF",
+                                                              "XAG",
+                                                              "XAU",
+                                                              "XBA",
+                                                              "XBB",
+                                                              "XBC",
+                                                              "XBD",
+                                                              "XCD",
+                                                              "XDR",
+                                                              "XOF",
+                                                              "XPD",
+                                                              "XPF",
+                                                              "XPT",
+                                                              "XTS",
+                                                              "XXX",
+                                                              "YER",
+                                                              "ZAR",
+                                                              "ZMK",
+                                                              "ZMW",
+                                                              "BTC",
+                                                              "XUS"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "percentage_requested": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "tipping_enabled": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "automatic_payment_source": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "NONE",
+                                                  "CARD_ON_FILE",
+                                                  "BANK_ON_FILE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "card_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "reminders": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "delivery_method": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "EMAIL",
+                                "SHARE_MANUALLY",
+                                "SMS"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "invoice_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 191
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scheduled_at": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accepted_payment_methods": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "card": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "square_gift_card": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "bank_account": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "buy_now_pay_later": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "cash_app_pay": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "custom_fields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 30
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 2000
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "placement": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "ABOVE_LINE_ITEMS",
+                                                  "BELOW_LINE_ITEMS"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sale_or_service_date": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "payment_conditions": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 2000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "store_payment_method_enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "invoices"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "invoice": "input.invoice",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_search",
+      "effect": "read",
+      "scopes": [
+        "INVOICES_READ"
+      ],
+      "labels": {
+        "fr": "Rechercher des factures",
+        "en": "SearchInvoices"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "filter": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "location_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "customer_ids": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sort": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "field": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "INVOICE_SORT_DATE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "order": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "DESC",
+                                            "ASC"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "invoices",
+          "search"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "query": "input.query",
+            "limit": "input.limit",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/invoices",
+        "key": "invoices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_get",
+      "effect": "read",
+      "scopes": [
+        "INVOICES_READ"
+      ],
+      "labels": {
+        "fr": "Lire une facture",
+        "en": "GetInvoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "invoices",
+          "input.invoice_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_update",
+      "effect": "write",
+      "scopes": [
+        "ORDERS_WRITE",
+        "INVOICES_WRITE"
+      ],
+      "labels": {
+        "fr": "Modifier une facture",
+        "en": "UpdateInvoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "version": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "location_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "order_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "primary_recipient": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "customer_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "payment_requests": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "uid": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "request_method": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "EMAIL",
+                                                  "CHARGE_CARD_ON_FILE",
+                                                  "SHARE_MANUALLY",
+                                                  "CHARGE_BANK_ON_FILE",
+                                                  "SMS",
+                                                  "SMS_CHARGE_CARD_ON_FILE",
+                                                  "SMS_CHARGE_BANK_ON_FILE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "request_type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "BALANCE",
+                                                  "DEPOSIT",
+                                                  "INSTALLMENT"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "due_date": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "fixed_amount_requested_money": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "amount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "integer"
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    },
+                                                    "currency": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "UNKNOWN_CURRENCY",
+                                                              "AED",
+                                                              "AFN",
+                                                              "ALL",
+                                                              "AMD",
+                                                              "ANG",
+                                                              "AOA",
+                                                              "ARS",
+                                                              "AUD",
+                                                              "AWG",
+                                                              "AZN",
+                                                              "BAM",
+                                                              "BBD",
+                                                              "BDT",
+                                                              "BGN",
+                                                              "BHD",
+                                                              "BIF",
+                                                              "BMD",
+                                                              "BND",
+                                                              "BOB",
+                                                              "BOV",
+                                                              "BRL",
+                                                              "BSD",
+                                                              "BTN",
+                                                              "BWP",
+                                                              "BYR",
+                                                              "BZD",
+                                                              "CAD",
+                                                              "CDF",
+                                                              "CHE",
+                                                              "CHF",
+                                                              "CHW",
+                                                              "CLF",
+                                                              "CLP",
+                                                              "CNY",
+                                                              "COP",
+                                                              "COU",
+                                                              "CRC",
+                                                              "CUC",
+                                                              "CUP",
+                                                              "CVE",
+                                                              "CZK",
+                                                              "DJF",
+                                                              "DKK",
+                                                              "DOP",
+                                                              "DZD",
+                                                              "EGP",
+                                                              "ERN",
+                                                              "ETB",
+                                                              "EUR",
+                                                              "FJD",
+                                                              "FKP",
+                                                              "GBP",
+                                                              "GEL",
+                                                              "GHS",
+                                                              "GIP",
+                                                              "GMD",
+                                                              "GNF",
+                                                              "GTQ",
+                                                              "GYD",
+                                                              "HKD",
+                                                              "HNL",
+                                                              "HRK",
+                                                              "HTG",
+                                                              "HUF",
+                                                              "IDR",
+                                                              "ILS",
+                                                              "INR",
+                                                              "IQD",
+                                                              "IRR",
+                                                              "ISK",
+                                                              "JMD",
+                                                              "JOD",
+                                                              "JPY",
+                                                              "KES",
+                                                              "KGS",
+                                                              "KHR",
+                                                              "KMF",
+                                                              "KPW",
+                                                              "KRW",
+                                                              "KWD",
+                                                              "KYD",
+                                                              "KZT",
+                                                              "LAK",
+                                                              "LBP",
+                                                              "LKR",
+                                                              "LRD",
+                                                              "LSL",
+                                                              "LTL",
+                                                              "LVL",
+                                                              "LYD",
+                                                              "MAD",
+                                                              "MDL",
+                                                              "MGA",
+                                                              "MKD",
+                                                              "MMK",
+                                                              "MNT",
+                                                              "MOP",
+                                                              "MRO",
+                                                              "MUR",
+                                                              "MVR",
+                                                              "MWK",
+                                                              "MXN",
+                                                              "MXV",
+                                                              "MYR",
+                                                              "MZN",
+                                                              "NAD",
+                                                              "NGN",
+                                                              "NIO",
+                                                              "NOK",
+                                                              "NPR",
+                                                              "NZD",
+                                                              "OMR",
+                                                              "PAB",
+                                                              "PEN",
+                                                              "PGK",
+                                                              "PHP",
+                                                              "PKR",
+                                                              "PLN",
+                                                              "PYG",
+                                                              "QAR",
+                                                              "RON",
+                                                              "RSD",
+                                                              "RUB",
+                                                              "RWF",
+                                                              "SAR",
+                                                              "SBD",
+                                                              "SCR",
+                                                              "SDG",
+                                                              "SEK",
+                                                              "SGD",
+                                                              "SHP",
+                                                              "SLL",
+                                                              "SLE",
+                                                              "SOS",
+                                                              "SRD",
+                                                              "SSP",
+                                                              "STD",
+                                                              "SVC",
+                                                              "SYP",
+                                                              "SZL",
+                                                              "THB",
+                                                              "TJS",
+                                                              "TMT",
+                                                              "TND",
+                                                              "TOP",
+                                                              "TRY",
+                                                              "TTD",
+                                                              "TWD",
+                                                              "TZS",
+                                                              "UAH",
+                                                              "UGX",
+                                                              "USD",
+                                                              "USN",
+                                                              "USS",
+                                                              "UYI",
+                                                              "UYU",
+                                                              "UZS",
+                                                              "VEF",
+                                                              "VND",
+                                                              "VUV",
+                                                              "WST",
+                                                              "XAF",
+                                                              "XAG",
+                                                              "XAU",
+                                                              "XBA",
+                                                              "XBB",
+                                                              "XBC",
+                                                              "XBD",
+                                                              "XCD",
+                                                              "XDR",
+                                                              "XOF",
+                                                              "XPD",
+                                                              "XPF",
+                                                              "XPT",
+                                                              "XTS",
+                                                              "XXX",
+                                                              "YER",
+                                                              "ZAR",
+                                                              "ZMK",
+                                                              "ZMW",
+                                                              "BTC",
+                                                              "XUS"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "nullable": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "percentage_requested": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "tipping_enabled": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "automatic_payment_source": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "NONE",
+                                                  "CARD_ON_FILE",
+                                                  "BANK_ON_FILE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "card_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 255
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "reminders": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "delivery_method": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "EMAIL",
+                                "SHARE_MANUALLY",
+                                "SMS"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "invoice_number": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 191
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "title": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 255
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "description": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "scheduled_at": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "accepted_payment_methods": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "card": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "square_gift_card": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "bank_account": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "buy_now_pay_later": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  },
+                                  "cash_app_pay": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "nullable": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "custom_fields": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "label": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 30
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 2000
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        },
+                                        "placement": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "ABOVE_LINE_ITEMS",
+                                                  "BELOW_LINE_ITEMS"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "nullable": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "sale_or_service_date": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "payment_conditions": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 2000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "store_payment_method_enabled": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "fields_to_clear": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v2",
+          "invoices",
+          "input.invoice_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "invoice": "input.invoice",
+            "idempotency_key": "input.idempotency_key",
+            "fields_to_clear": "input.fields_to_clear"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_delete",
+      "effect": "write",
+      "scopes": [
+        "ORDERS_WRITE",
+        "INVOICES_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer une facture",
+        "en": "DeleteInvoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "invoices",
+          "input.invoice_id"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_attachment_delete",
+      "effect": "write",
+      "scopes": [
+        "INVOICES_WRITE"
+      ],
+      "labels": {
+        "fr": "Supprimer une pièce jointe d'une facture",
+        "en": "DeleteInvoiceAttachment"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v2",
+          "invoices",
+          "input.invoice_id",
+          "attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_cancel",
+      "effect": "write",
+      "scopes": [
+        "ORDERS_WRITE",
+        "INVOICES_WRITE"
+      ],
+      "labels": {
+        "fr": "Annuler une facture",
+        "en": "CancelInvoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "invoices",
+          "input.invoice_id",
+          "cancel"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "version": "input.version"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    },
+    {
+      "id": "invoice_publish",
+      "effect": "write",
+      "scopes": [
+        "ORDERS_WRITE",
+        "INVOICES_WRITE"
+      ],
+      "labels": {
+        "fr": "Envoyer une facture au client",
+        "en": "PublishInvoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "idempotency_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "invoices",
+          "input.invoice_id",
+          "publish"
+        ],
+        "headers": {
+          "square-version": "2026-12-16"
+        },
+        "body": {
+          "json": {
+            "version": "input.version",
+            "idempotency_key": "input.idempotency_key"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/errors/0/code"
+      }
+    }
+  ]
+}

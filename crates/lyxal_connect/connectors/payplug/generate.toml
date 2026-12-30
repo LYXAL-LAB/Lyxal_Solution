@@ -1,0 +1,120 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur payplug (lot P3 ; plan
+# §17.47). API de PayPlug, version 2019-08-06 (en-tête PayPlug-Version) : paiements par page de
+# paiement, paiements différés, remboursements, paiement en plusieurs fois, cartes enregistrées.
+#
+# PayPlug ne publie aucune description lisible par machine. specs/payplug/openapi.json a été écrite
+# pour ce connecteur d'après la documentation publique : chemins, noms, types et valeurs admises ;
+# aucun texte recopié.
+#
+# Montants : entiers en centimes. Mode test : clé d'API de test, même adresse que la production.
+# Aucune clé d'idempotence documentée : une création d'issue inconnue n'est jamais rejouée.
+# Non repris : Apple Pay (jeton de paiement), données de carte (saisies chez PayPlug seulement).
+
+# Opérations écrites à la main : changements d'état d'un paiement ou d'un plan (même adresse que la
+# mise à jour, corps fixe), vérification de la clé, paiements encaissés (déclencheur)
+keep = ["payment_capture", "payment_abort", "installment_plan_abort", "service_check", "payment_changes"]
+
+[connector]
+id = "payplug"
+version = "0.1.0"
+stability = "beta"
+categories = ["payment"]
+documentation = "https://docs.payplug.com/api/apiref.html"
+base_url = "https://api.payplug.com"
+max_pages = 50
+
+[source]
+path = "../../specs/payplug/openapi.json"
+url = "https://docs.payplug.com/api/apiref.html (documentation publique lue le 2026-12-29 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Clé d'API du portail en Authorization: Bearer. La documentation n'a aucune opération qui nomme le
+# compte : pas de « qui suis-je ».
+[auth]
+entries = [{ kind = "bearer", apply = "bearer" }]
+
+[headers]
+"PayPlug-Version" = "2019-08-06"
+
+[test]
+operation = "service_check"
+
+# Débit non publié : valeur prudente
+[rate_limit]
+level = "connection"
+per_second = 5
+
+# Refus : { object: "error", message, id, details } en texte libre, sans code ; seul le statut est repris
+[errors]
+style = "http_status"
+
+# Listes { object, page, per_page, has_more, data }, pages comptées depuis 0, 100 par page au plus
+[pagination]
+default = { style = "page_number", param = "page", size = "input.per_page", start = 0, has_more = "/has_more" }
+
+[output.operations]
+payment_list = { pointer = "/data", key = "payments" }
+refund_list = { pointer = "/data", key = "refunds" }
+
+# Mouvement d'argent ou moyen de prélever
+[writes]
+sensitive = ["payment_create", "refund_create", "installment_plan_create", "card_delete"]
+
+# Simulation : rien n'est écrit chez PayPlug
+[effects]
+"POST /v1/oney_payment_simulations" = "read"
+
+[inputs]
+free_objects = ["metadata"]
+plain = ["mobile_phone_number", "landline_phone_number"]
+
+[cases]
+auth = "bearer"
+
+[services.map]
+payments = "payments"
+installment_plans = "installment_plans"
+accounting_reports = "accounting_reports"
+
+[services.labels.payments]
+fr = "Paiements, remboursements et cartes enregistrées"
+en = "Payments, refunds and saved cards"
+
+[services.labels.installment_plans]
+fr = "Paiement en plusieurs fois"
+en = "Installment payments"
+
+[services.labels.accounting_reports]
+fr = "Relevés comptables"
+en = "Accounting reports"
+
+[exclude]
+"POST /v1/accounting_reports" = "le relevé ne se lit que par une adresse de téléchargement temporaire et sans authentification, jamais rendue"
+"GET /v1/accounting_reports/{accounting_report_id}" = "rend l'adresse temporaire du relevé, lisible sans authentification"
+
+[labels_fr]
+payment_list = "Lister les paiements"
+payment_create = "Créer un paiement"
+payment_get = "Lire un paiement"
+payment_update = "Remplacer les données propres d'un paiement"
+refund_list = "Lister les remboursements d'un paiement"
+refund_create = "Rembourser un paiement"
+refund_get = "Lire un remboursement"
+card_delete = "Supprimer une carte enregistrée"
+installment_plan_create = "Créer un paiement en plusieurs fois"
+installment_plan_get = "Lire un paiement en plusieurs fois"
+oney_simulation_get = "Simuler un paiement Oney en plusieurs fois"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/cards/{card_id}" = "card_delete"
+"GET /v1/installment_plans/{installment_plan_id}" = "installment_plan_get"
+"GET /v1/payments" = "payment_list"
+"GET /v1/payments/{payment_id}" = "payment_get"
+"GET /v1/payments/{payment_id}/refunds" = "refund_list"
+"GET /v1/payments/{payment_id}/refunds/{refund_id}" = "refund_get"
+"PATCH /v1/payments/{payment_id}" = "payment_update"
+"POST /v1/installment_plans" = "installment_plan_create"
+"POST /v1/oney_payment_simulations" = "oney_simulation_get"
+"POST /v1/payments" = "payment_create"
+"POST /v1/payments/{payment_id}/refunds" = "refund_create"

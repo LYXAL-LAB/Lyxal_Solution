@@ -1,0 +1,153 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "creditor_id": "exemple",
+    "creditors": {
+      "name": "Acme",
+      "address_line1": "338-346 Goswell Road",
+      "address_line2": "Islington",
+      "city": "London",
+      "postal_code": "EC1V 7LQ",
+      "country_code": "GB",
+      "bank_reference_prefix": "ACME"
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/creditors/exemple",
+    "query": {},
+    "body_json": {
+      "creditors": {
+        "name": "Acme",
+        "address_line1": "338-346 Goswell Road",
+        "address_line2": "Islington",
+        "city": "London",
+        "postal_code": "EC1V 7LQ",
+        "country_code": "GB",
+        "bank_reference_prefix": "ACME"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "creditors": {
+        "id": "CR123",
+        "created_at": "2014-01-01T12:00:00.000Z",
+        "name": "Acme",
+        "address_line1": "338-346 Goswell Road",
+        "address_line2": "Islington",
+        "address_line3": "exemple",
+        "city": "London",
+        "region": "exemple",
+        "postal_code": "EC1V 7LQ",
+        "country_code": "GB",
+        "can_create_refunds": false,
+        "bank_reference_prefix": "ACME",
+        "links": {
+          "default_aud_payout_account": "BA234",
+          "default_gbp_payout_account": "BA123",
+          "default_eur_payout_account": "BA456",
+          "default_sek_payout_account": "BA789",
+          "default_dkk_payout_account": "BA790",
+          "default_nzd_payout_account": "BA791",
+          "default_cad_payout_account": "BA792",
+          "default_usd_payout_account": "BA792"
+        },
+        "scheme_identifiers": [
+          {
+            "id": "SU123",
+            "created_at": "2014-01-01T12:00:00.000Z",
+            "name": "exemple",
+            "scheme": "bacs",
+            "reference": "exemple",
+            "status": "pending",
+            "minimum_advance_notice": 3,
+            "address_line1": "221B Baker Street",
+            "address_line2": "Marylebone",
+            "address_line3": "City of Westminster",
+            "city": "London",
+            "region": "Greater London",
+            "postal_code": "NW1 6XE",
+            "country_code": "GB",
+            "email": "user@example.com",
+            "phone_number": "+44 20 1234 1234",
+            "currency": "EUR",
+            "can_specify_mandate_reference": false
+          }
+        ],
+        "logo_url": "https://uploads.gocardless.com/logo.png",
+        "verification_status": "action_required",
+        "merchant_responsible_for_notifications": true,
+        "mandate_imports_enabled": true,
+        "custom_payment_pages_enabled": true,
+        "fx_payout_currency": "EUR",
+        "creditor_type": "company"
+      }
+    }
+  },
+  "output": {
+    "creditors": {
+      "id": "CR123",
+      "created_at": "2014-01-01T12:00:00.000Z",
+      "name": "Acme",
+      "address_line1": "338-346 Goswell Road",
+      "address_line2": "Islington",
+      "address_line3": "exemple",
+      "city": "London",
+      "region": "exemple",
+      "postal_code": "EC1V 7LQ",
+      "country_code": "GB",
+      "can_create_refunds": false,
+      "bank_reference_prefix": "ACME",
+      "links": {
+        "default_aud_payout_account": "BA234",
+        "default_gbp_payout_account": "BA123",
+        "default_eur_payout_account": "BA456",
+        "default_sek_payout_account": "BA789",
+        "default_dkk_payout_account": "BA790",
+        "default_nzd_payout_account": "BA791",
+        "default_cad_payout_account": "BA792",
+        "default_usd_payout_account": "BA792"
+      },
+      "scheme_identifiers": [
+        {
+          "id": "SU123",
+          "created_at": "2014-01-01T12:00:00.000Z",
+          "name": "exemple",
+          "scheme": "bacs",
+          "reference": "exemple",
+          "status": "pending",
+          "minimum_advance_notice": 3,
+          "address_line1": "221B Baker Street",
+          "address_line2": "Marylebone",
+          "address_line3": "City of Westminster",
+          "city": "London",
+          "region": "Greater London",
+          "postal_code": "NW1 6XE",
+          "country_code": "GB",
+          "email": "user@example.com",
+          "phone_number": "+44 20 1234 1234",
+          "currency": "EUR",
+          "can_specify_mandate_reference": false
+        }
+      ],
+      "logo_url": "https://uploads.gocardless.com/logo.png",
+      "verification_status": "action_required",
+      "merchant_responsible_for_notifications": true,
+      "mandate_imports_enabled": true,
+      "custom_payment_pages_enabled": true,
+      "fx_payout_currency": "EUR",
+      "creditor_type": "company"
+    }
+  }
+}

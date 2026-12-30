@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payment_id": "tr_5B8cwPMGnU",
+    "capture_id": "cpt_vytxeTZskVKR7C7WgdSP3d",
+    "embed": "payment",
+    "testmode": false
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/payments/tr_5B8cwPMGnU/captures/cpt_vytxeTZskVKR7C7WgdSP3d",
+    "query": {
+      "embed": "payment",
+      "testmode": "false"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "resource": "capture",
+      "id": "cpt_vytxeTZskVKR7C7WgdSP3d",
+      "mode": "live",
+      "description": "Capture for cart #12345",
+      "amount": {
+        "currency": "EUR",
+        "value": "35.95"
+      },
+      "metadata": "{\"bookkeeping_id\":12345}",
+      "status": "pending",
+      "paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+      "createdAt": "2023-08-02T09:29:56+00:00",
+      "_links": {
+        "self": {
+          "href": "...",
+          "type": "application/hal+json"
+        },
+        "payment": {
+          "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+          "type": "application/hal+json"
+        },
+        "documentation": {
+          "href": "...",
+          "type": "text/html"
+        }
+      }
+    }
+  },
+  "output": {
+    "resource": "capture",
+    "id": "cpt_vytxeTZskVKR7C7WgdSP3d",
+    "mode": "live",
+    "description": "Capture for cart #12345",
+    "amount": {
+      "currency": "EUR",
+      "value": "35.95"
+    },
+    "metadata": "{\"bookkeeping_id\":12345}",
+    "status": "pending",
+    "paymentId": "tr_5B8cwPMGnU6qLbRvo7qEZo",
+    "createdAt": "2023-08-02T09:29:56+00:00",
+    "_links": {
+      "self": {
+        "href": "...",
+        "type": "application/hal+json"
+      },
+      "payment": {
+        "href": "https://api.mollie.com/v2/payments/tr_5B8cwPMGnU6qLbRvo7qEZo",
+        "type": "application/hal+json"
+      },
+      "documentation": {
+        "href": "...",
+        "type": "text/html"
+      }
+    }
+  }
+}

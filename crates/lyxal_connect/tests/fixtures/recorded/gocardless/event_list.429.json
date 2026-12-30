@@ -1,0 +1,62 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "billing_request": "BRQ123",
+    "creditor": "CR123",
+    "export": "EX123",
+    "instalment_schedule": "IS123",
+    "mandate": "MD123",
+    "outbound_payment": "OUT123",
+    "payer_authorisation": "PAU123",
+    "payment": "PM123",
+    "payment_account_transaction": "PATR123",
+    "payout": "PO123",
+    "refund": "RF123",
+    "subscription": "SB123",
+    "scheme_identifier": "SB123",
+    "parent_event": "EV123"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/events",
+    "query": {
+      "billing_request": "BRQ123",
+      "creditor": "CR123",
+      "export": "EX123",
+      "instalment_schedule": "IS123",
+      "mandate": "MD123",
+      "outbound_payment": "OUT123",
+      "payer_authorisation": "PAU123",
+      "payment": "PM123",
+      "payment_account_transaction": "PATR123",
+      "payout": "PO123",
+      "refund": "RF123",
+      "subscription": "SB123",
+      "scheme_identifier": "SB123",
+      "parent_event": "EV123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "error": {
+        "errors": {
+          "0": {
+            "reason": "rate_limited"
+          }
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v2/online-checkout/merchant-settings",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "merchant_settings": {
+        "merchant_id": "MERCHANT_ID",
+        "payment_methods": {
+          "afterpay_clearpay": {
+            "enabled": true,
+            "item_eligibility_range": {
+              "max": {
+                "amount": 10000,
+                "currency": "USD"
+              },
+              "min": {
+                "amount": 100,
+                "currency": "USD"
+              }
+            },
+            "order_eligibility_range": {
+              "max": {
+                "amount": 10000,
+                "currency": "USD"
+              },
+              "min": {
+                "amount": 100,
+                "currency": "USD"
+              }
+            }
+          },
+          "apple_pay": {
+            "enabled": true
+          },
+          "cash_app_pay": {
+            "enabled": true
+          },
+          "google_pay": {
+            "enabled": true
+          }
+        },
+        "updated_at": "2022-06-16T22:25:35Z"
+      }
+    }
+  },
+  "output": {
+    "merchant_settings": {
+      "merchant_id": "MERCHANT_ID",
+      "payment_methods": {
+        "afterpay_clearpay": {
+          "enabled": true,
+          "item_eligibility_range": {
+            "max": {
+              "amount": 10000,
+              "currency": "USD"
+            },
+            "min": {
+              "amount": 100,
+              "currency": "USD"
+            }
+          },
+          "order_eligibility_range": {
+            "max": {
+              "amount": 10000,
+              "currency": "USD"
+            },
+            "min": {
+              "amount": 100,
+              "currency": "USD"
+            }
+          }
+        },
+        "apple_pay": {
+          "enabled": true
+        },
+        "cash_app_pay": {
+          "enabled": true
+        },
+        "google_pay": {
+          "enabled": true
+        }
+      },
+      "updated_at": "2022-06-16T22:25:35Z"
+    }
+  }
+}

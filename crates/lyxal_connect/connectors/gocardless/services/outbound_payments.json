@@ -1,0 +1,682 @@
+{
+  "operations": [
+    {
+      "id": "outbound_payment_import_entry_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les virements d'un lot importé",
+        "en": "List outbound payment import entries"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "outbound_payment_import": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outbound_payment_import_entries"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "outbound_payment_import": "input.outbound_payment_import"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/outbound_payment_import_entries",
+        "key": "outbound_payment_import_entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "outbound_payment_import_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lots de virements importés",
+        "en": "List outbound payment imports"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_at_gt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lt": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "validating",
+                    "valid",
+                    "invalid",
+                    "processing",
+                    "processed",
+                    "cancelled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outbound_payment_imports"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_at[gt]": "input.created_at_gt",
+          "created_at[lt]": "input.created_at_lt",
+          "created_at[gte]": "input.created_at_gte",
+          "created_at[lte]": "input.created_at_lte",
+          "status": "input.status"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/outbound_payment_imports",
+        "key": "outbound_payment_imports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "outbound_payment_import_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un lot de virements importé",
+        "en": "Get an outbound payment import"
+      },
+      "input": {
+        "fields": {
+          "outbound_payment_import_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outbound_payment_imports",
+          "input.outbound_payment_import_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "outbound_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les virements émis",
+        "en": "List outbound payments"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "created_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "verifying",
+                    "pending_approval",
+                    "scheduled",
+                    "executing",
+                    "executed",
+                    "cancelled",
+                    "failed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outbound_payments"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "created_from": "input.created_from",
+          "created_to": "input.created_to",
+          "status": "input.status"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/outbound_payments",
+        "key": "outbound_payments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "outbound_payment_stats",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les totaux des virements émis",
+        "en": "Outbound payment statistics"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outbound_payments",
+          "stats"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "outbound_payment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un virement émis",
+        "en": "Get an outbound payment"
+      },
+      "input": {
+        "fields": {
+          "outbound_payment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "outbound_payments",
+          "input.outbound_payment_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_account_transaction_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un mouvement d'un compte de paiement",
+        "en": "Get a single payment account transaction"
+      },
+      "input": {
+        "fields": {
+          "payment_account_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment_account_transactions",
+          "input.payment_account_transaction_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les comptes de paiement",
+        "en": "List payment accounts"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment_accounts"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payment_accounts",
+        "key": "payment_accounts"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un compte de paiement",
+        "en": "Get a single payment account details"
+      },
+      "input": {
+        "fields": {
+          "payment_account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment_accounts",
+          "input.payment_account_id"
+        ],
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    },
+    {
+      "id": "payment_account_transaction_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les mouvements d'un compte de paiement",
+        "en": "List payment account transactions"
+      },
+      "input": {
+        "fields": {
+          "payment_account_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "value_date_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "value_date_to": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit",
+                    "debit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payment_accounts",
+          "input.payment_account_transaction_id",
+          "transactions"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "value_date_from": "input.value_date_from",
+          "value_date_to": "input.value_date_to",
+          "direction": "input.direction"
+        },
+        "headers": {
+          "gocardless-version": "2015-07-06"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/meta/cursors/after",
+        "stop_on_empty": true
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payment_account_transactions",
+        "key": "transactions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/errors/0/reason"
+      }
+    }
+  ]
+}

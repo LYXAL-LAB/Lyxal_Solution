@@ -463,10 +463,10 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 136 | HiPay | Paiement, encaissement | Basic | documentation HTML seule | notifications signées (SHA) | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
 | 137 | Lemonway | Paiement, encaissement | OAuth2 client_credentials | fichiers listés par la référence, non servis sans compte (404) | notifications | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
 | 138 | Lyra / PayZen / Systempay | Paiement, encaissement | Basic | documentation HTML seule | IPN signée (HMAC-SHA256) | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
-| 139 | PayPlug | Paiement, encaissement | clé (Bearer) | documentation HTML seule | notification sans signature (relire l'objet par l'API) | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
+| 139 | PayPlug | Paiement, encaissement | clé (Bearer) | documentation HTML seule | notification sans signature (relire l'objet par l'API) | 0 : — |  | très fort | lot P3 livré (payplug : 16 opérations) |
 | 140 | Powens (Budget Insight) | Banque, agrégation bancaire | jeton | non trouvée sans compte | webhooks | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
 | 141 | Shine | Banque, agrégation bancaire | OAuth2 | référence readme.io, aucune description servie | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description lisible par machine) |
-| 142 | Stancer | Paiement, encaissement | clé (Basic) | description refusée sans compte (401) | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
+| 142 | Stancer | Paiement, encaissement | clé (Basic) | description refusée sans compte (401) | à vérifier | 0 : — |  | très fort | lot P3 livré (stancer : 66 opérations) |
 | 143 | Swan | Banque, agrégation bancaire | OAuth2 client_credentials (jeton de projet) / code (jeton d'utilisateur) | GraphQL : schéma SDL public (swan-io/swan-partner-frontend, MIT) ✓ (215 requêtes et mutations) | webhooks (secret partagé `x-swan-secret`) | 0 : — |  | très fort | C6 bis (swan) |
 | 144 | Treezor | Banque, agrégation bancaire | OAuth2 client_credentials + certificat client | non servie sans compte | webhooks signés | 0 : — |  | très fort | C6 reporté (certificat client TLS : CTO) |
 | 145 | Agicap | Comptabilité, trésorerie, dépenses | OAuth2 | portail injoignable | à vérifier | 0 : — |  | très fort | C6 reporté (aucune description servie sans compte) |
@@ -616,7 +616,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 289 | Wufoo | Formulaires, sondages | clé/jeton / personnalisée | — | décl. N8, AP 2, PD 1 | 5 : AP MK N8 PD ZP | 154 | fort | C12 |
 | 290 | Clockify | Projets, tâches, temps | clé/jeton | — | décl. N8, AP 3 | 5 : AP MK N8 PD ZP | 246 | fort | C13 |
 | 291 | Apify | Analytique, BI | clé/jeton / personnalisée | — | décl. AP 2, PD 2 | 5 : AP MK NG PD ZP | 270 | fort | C13 |
-| 292 | PayPal | Paiement, encaissement | OAuth2 / clé/jeton | — | vérification par l'API ou certificat (à étudier) | 5 : MK N8 NG PD ZP | 169 | fort | C13 |
+| 292 | PayPal | Paiement, encaissement | OAuth2 / clé/jeton | — | vérification par l'API ou certificat (à étudier) | 5 : MK N8 NG PD ZP | 169 | fort | lot P3 livré (paypal : 137 opérations) |
 | 293 | GetResponse | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, PD 4 | 5 : AP MK N8 PD ZP | 217 | fort | C13 |
 | 294 | Gumroad | Commerce en ligne, caisse, places de marché | OAuth2 / clé/jeton | — | décl. N8, PD 4 | 5 : MK N8 NG PD ZP | 195 | fort | C13 |
 | 295 | Formstack | Formulaires, sondages | OAuth2 / clé/jeton | — | décl. N8, AP 2, PD 2 | 5 : AP MK N8 PD ZP | 214 | fort | C13 |
@@ -658,7 +658,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 331 | Invoice Ninja | Comptabilité, trésorerie, dépenses | clé/jeton / personnalisée | — | décl. N8 | 5 : AP MK N8 PD ZP | 611 | fort | C15 |
 | 332 | Beamer | Projets, tâches, temps | clé/jeton | — | décl. AP 1 | 5 : AP MK NG PD ZP | 665 | fort | C15 |
 | 333 | Wistia | Messagerie, chat, visio | clé/jeton | — | décl. AP 2, PD 4 | 5 : AP MK NG PD ZP | 688 | fort | C15 |
-| 334 | Mollie | Paiement, encaissement | OAuth2 / clé/jeton | — | sans signature (relire l'objet) | 5 : AP MK NG PD ZP | 693 | fort | C15 |
+| 334 | Mollie | Paiement, encaissement | OAuth2 / clé/jeton | — | sans signature (relire l'objet) | 5 : AP MK NG PD ZP | 693 | fort | lot P3 livré (mollie : 155 opérations) |
 | 335 | Mautic | Marketing, e-mailing, SMS | OAuth2 / clé/jeton / personnalisée | — | décl. N8, AP 4, PD 3 | 5 : AP MK N8 PD ZP | 886 | fort | C16 |
 | 336 | Workable | Paie, RH, temps, recrutement | OAuth2 / clé/jeton | — | décl. N8, AP 2 | 5 : AP MK N8 NG ZP | 837 | fort | C16 |
 | 337 | Canny | Support client | clé/jeton | — | décl. AP 4, PD 3 | 5 : AP MK NG PD ZP | 1001 | fort | C16 |
@@ -678,7 +678,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 351 | Vero | Messagerie, chat, visio | clé/jeton | — | décl. AP 11 | 5 : AP MK N8 PD ZP | 2067 | fort | C17 |
 | 352 | Sage Intacct | Comptabilité, trésorerie, dépenses | OAuth2 / deux étapes | — | décl. AP 5 | 5 : AP MK NG PD ZP | 2544 | fort | C17 |
 | 353 | Gravity Forms | Formulaires, sondages | personnalisée | — | décl. AP 1, PD 1 | 4 : AP MK PD ZP | 33 | fort | C17 |
-| 354 | Square | Paiement, encaissement | OAuth2 | [APIs.guru : squareup.com](https://api.apis.guru/v2/specs/squareup.com/2.0/openapi.json) | HMAC-SHA256 (adresse + corps) | 4 : AP MK PD ZP | 74 | fort | C17 |
+| 354 | Square | Paiement, encaissement | OAuth2 | [APIs.guru : squareup.com](https://api.apis.guru/v2/specs/squareup.com/2.0/openapi.json) | HMAC-SHA256 (adresse + corps) | 4 : AP MK PD ZP | 74 | fort | lot P3 livré (square : 294 opérations) |
 | 355 | Manychat | Messagerie, chat, visio | clé/jeton | — | décl. PD 1 | 4 : AP MK PD ZP | 94 | fort | C17 |
 | 356 | Circle | CRM, ventes, prospection | clé/jeton | — | décl. AP 2, PD 2 | 4 : AP MK PD ZP | 97 | fort | C17 |
 | 357 | Supabase | Fichiers, documents, GED | OAuth2 / clé/jeton / personnalisée | — | décl. AP 1, PD 2 | 5 : AP MK N8 NG PD |  | fort | C17 |
@@ -893,7 +893,7 @@ Cosmos DB (API propres à chaque produit, autres hôtes et autres autorisations)
 | 566 | Emelia | CRM, ventes, prospection | clé/jeton | — | décl. N8 | 4 : MK N8 NG PD |  | fort | C29 |
 | 567 | Matrix | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 4 : AP MK N8 PD |  | fort | C29 |
 | 568 | Zuora | Paiement, encaissement | OAuth2 client_credentials / personnalisée | — | — | 4 : AP MK NG PD |  | fort | C29 |
-| 569 | GoCardless | Paiement, encaissement | — | — | Webhook-Signature (HMAC-SHA256 hex) | 2 : MK ZP | 302 | fort | C29 |
+| 569 | GoCardless | Paiement, encaissement | — | — | Webhook-Signature (HMAC-SHA256 hex) | 2 : MK ZP | 302 | fort | lot P3 livré (gocardless : 119 opérations) |
 | 570 | PagerDuty | Développement, hébergement, supervision | OAuth2 / clé/jeton | [api-schema](https://github.com/PagerDuty/api-schema) | décl. AP 3, PD 2 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 275 | moyen | C30 |
 | 571 | Pushover | Messagerie, chat, visio | clé/jeton / personnalisée | — | — | 6 : AP MK N8 NG PD ZP | 176 | moyen | C30 |
 | 572 | GitLab | Développement, hébergement, supervision | OAuth2 / clé/jeton | [APIs.guru : gitlab.com](https://api.apis.guru/v2/specs/gitlab.com/v3/swagger.json) | décl. N8, AP 1, PD 10 ; webhooks (NG) | 6 : AP MK N8 NG PD ZP | 485 | moyen | C30 |

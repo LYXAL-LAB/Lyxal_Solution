@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer_ids": [
+      "8DDA5NZVBZFGAX0V3HPF81HHE0",
+      "N18CPRVXR5214XPBBA6BZQWF3C",
+      "2GYD7WNXF7BJZW1PMGNXZ3Y8M8"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/customers/bulk-delete",
+    "query": {},
+    "body_json": {
+      "customer_ids": [
+        "8DDA5NZVBZFGAX0V3HPF81HHE0",
+        "N18CPRVXR5214XPBBA6BZQWF3C",
+        "2GYD7WNXF7BJZW1PMGNXZ3Y8M8"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "square-version": "2026-12-16",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "responses": {
+        "2GYD7WNXF7BJZW1PMGNXZ3Y8M8": {
+          "errors": [
+            {
+              "category": "INVALID_REQUEST_ERROR",
+              "code": "NOT_FOUND",
+              "detail": "Customer with ID `2GYD7WNXF7BJZW1PMGNXZ3Y8M8` not found."
+            }
+          ]
+        },
+        "8DDA5NZVBZFGAX0V3HPF81HHE0": {},
+        "N18CPRVXR5214XPBBA6BZQWF3C": {}
+      }
+    }
+  },
+  "output": {
+    "responses": {
+      "2GYD7WNXF7BJZW1PMGNXZ3Y8M8": {
+        "errors": [
+          {
+            "category": "INVALID_REQUEST_ERROR",
+            "code": "NOT_FOUND",
+            "detail": "Customer with ID `2GYD7WNXF7BJZW1PMGNXZ3Y8M8` not found."
+          }
+        ]
+      },
+      "8DDA5NZVBZFGAX0V3HPF81HHE0": {},
+      "N18CPRVXR5214XPBBA6BZQWF3C": {}
+    }
+  }
+}

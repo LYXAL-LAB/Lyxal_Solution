@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "payer_themes": {
+      "header_background_colour": "#FFFFFF",
+      "link_text_colour": "#3179D9",
+      "button_background_colour": "#00A87E",
+      "content_box_border_colour": "#D7D9DE"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/branding/payer_themes",
+    "query": {},
+    "body_json": {
+      "payer_themes": {
+        "header_background_colour": "#FFFFFF",
+        "link_text_colour": "#3179D9",
+        "button_background_colour": "#00A87E",
+        "content_box_border_colour": "#D7D9DE"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "payer_themes": {
+        "id": "PTH123"
+      }
+    }
+  },
+  "output": {
+    "payer_themes": {
+      "id": "PTH123"
+    }
+  }
+}

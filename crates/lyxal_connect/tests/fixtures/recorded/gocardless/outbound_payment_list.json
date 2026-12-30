@@ -1,0 +1,88 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "created_from": "2024-01-01",
+    "created_to": "2024-01-01"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/outbound_payments",
+    "query": {
+      "created_from": "2024-01-01",
+      "created_to": "2024-01-01"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "gocardless-version": "2015-07-06"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "outbound_payments": [
+        {
+          "id": "OUT123",
+          "created_at": "2024-01-01T12:00:00.001Z",
+          "status": "cancelled",
+          "amount": 1000,
+          "scheme": "faster_payments",
+          "currency": "GBP",
+          "execution_date": "2024-08-31",
+          "description": "Reward Payment (August 2024)",
+          "reference": "GC-QC2FI7GBEW7VCXL",
+          "is_withdrawal": true,
+          "links": {
+            "creditor": "CR123",
+            "customer": "CU123",
+            "recipient_bank_account": "BA123",
+            "outbound_payment_import": "IM123"
+          },
+          "verifications": {
+            "recipient_bank_account_holder_verification": {}
+          },
+          "metadata": {}
+        }
+      ],
+      "meta": {
+        "limit": 50,
+        "cursors": {
+          "before": "exemple",
+          "after": "exemple"
+        }
+      }
+    }
+  },
+  "output": {
+    "outbound_payments": [
+      {
+        "id": "OUT123",
+        "created_at": "2024-01-01T12:00:00.001Z",
+        "status": "cancelled",
+        "amount": 1000,
+        "scheme": "faster_payments",
+        "currency": "GBP",
+        "execution_date": "2024-08-31",
+        "description": "Reward Payment (August 2024)",
+        "reference": "GC-QC2FI7GBEW7VCXL",
+        "is_withdrawal": true,
+        "links": {
+          "creditor": "CR123",
+          "customer": "CU123",
+          "recipient_bank_account": "BA123",
+          "outbound_payment_import": "IM123"
+        },
+        "verifications": {
+          "recipient_bank_account_holder_verification": {}
+        },
+        "metadata": {}
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

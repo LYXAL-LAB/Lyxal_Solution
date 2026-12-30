@@ -1,0 +1,91 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "page_size": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/invoicing/search-recurring-invoices",
+    "query": {
+      "page_size": "1"
+    },
+    "body_json": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "recurring_invoices": [
+        {
+          "id": "exemplexxxxxxxxxxxxx",
+          "status": "DRAFT",
+          "plan_detail": {
+            "total_cycles": 1,
+            "frequency": {
+              "interval_unit": "DAY",
+              "interval_count": 1
+            },
+            "start_series_date": "exemplexxx",
+            "next_occurrence_date": "exemplexxx",
+            "completed_cycles": 1
+          },
+          "recurring_info": {
+            "detail": {
+              "currency_code": "EUR"
+            },
+            "invoicer": {},
+            "primary_recipients": [
+              {}
+            ],
+            "additional_recipients": [
+              "client@exemple.test"
+            ],
+            "items": [
+              {
+                "name": "exemple",
+                "quantity": "1",
+                "unit_amount": {
+                  "currency_code": "EUR",
+                  "value": "1"
+                }
+              }
+            ],
+            "configuration": {},
+            "amount": {}
+          },
+          "metadata": {
+            "create_time": "exemplexxxxxxxxxxxxx",
+            "created_by": "exemple",
+            "last_update_time": "exemplexxxxxxxxxxxxx",
+            "last_updated_by": "exemple",
+            "canceled_time": "exemplexxxxxxxxxxxxx"
+          },
+          "links": [
+            {
+              "href": "exemple",
+              "rel": "exemple"
+            }
+          ]
+        }
+      ],
+      "links": [
+        {
+          "href": "exemple",
+          "rel": "exemple",
+          "method": "CONNECT"
+        }
+      ],
+      "items": []
+    }
+  },
+  "output": {
+    "recurring_invoices": []
+  }
+}
