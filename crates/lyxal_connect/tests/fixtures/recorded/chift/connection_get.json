@@ -1,0 +1,84 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "connectionid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/connections/0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "connectionid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+      "name": "exemple",
+      "integration": "exemple",
+      "integrationid": 1,
+      "api": "exemple",
+      "data": {},
+      "status": "active",
+      "agent": {
+        "status": "up"
+      },
+      "datalayer": {
+        "status": "not_enabled",
+        "last_sync_date": "2026-01-15T10:00:00Z"
+      }
+    }
+  },
+  "output": {
+    "connectionid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "name": "exemple",
+    "integration": "exemple",
+    "integrationid": 1,
+    "api": "exemple",
+    "status": "active",
+    "agent": {
+      "status": "up"
+    },
+    "datalayer": {
+      "status": "not_enabled",
+      "last_sync_date": "2026-01-15T10:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "id": "myunisoft",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.myunisoft.name",
+    "description": "connect.myunisoft.description"
+  },
+  "categories": [
+    "accounting"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.api.myunisoft.fr/",
+  "hosts": {
+    "exact": [
+      "api.myunisoft.fr"
+    ],
+    "suffixes": [
+      "app.prodcomptable.myunisoft.fr"
+    ]
+  },
+  "base_url": "https://api.myunisoft.fr",
+  "auth": [
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "api_token",
+        "third_party_secret"
+      ],
+      "headers": [
+        {
+          "name": "authorization",
+          "template": "Bearer {api_token}"
+        },
+        {
+          "name": "x-third-party-secret",
+          "template": "{third_party_secret}"
+        }
+      ]
+    },
+    {
+      "kind": "session",
+      "apply": "bearer",
+      "parts": [
+        "mail",
+        "password",
+        "third_party_secret"
+      ],
+      "headers": [
+        {
+          "name": "x-third-party-secret",
+          "template": "{third_party_secret}"
+        }
+      ],
+      "login": {
+        "url": "https://app.prodcomptable.myunisoft.fr/api/authenticate/firm",
+        "body": {
+          "json": {
+            "mail": "secret.mail",
+            "password": "secret.password"
+          }
+        },
+        "token": "/api_token",
+        "ttl_seconds": 14400
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 2,
+    "burst": 10
+  },
+  "test": {
+    "operation": "key_whoami"
+  },
+  "whoami": {
+    "operation": "key_whoami"
+  },
+  "services": [
+    {
+      "id": "mad",
+      "labels": {
+        "fr": "Données comptables normalisées (MAD)",
+        "en": "Accounting data (MAD)"
+      }
+    },
+    {
+      "id": "firm",
+      "labels": {
+        "fr": "Cabinet, utilisateurs et modèles",
+        "en": "Firm, users and models"
+      }
+    },
+    {
+      "id": "folders",
+      "labels": {
+        "fr": "Dossiers, exercices et associés",
+        "en": "Folders, fiscal years and associates"
+      }
+    },
+    {
+      "id": "accounts",
+      "labels": {
+        "fr": "Plan comptable, balance et lettrage",
+        "en": "Accounts, balance and lettering"
+      }
+    },
+    {
+      "id": "analytics",
+      "labels": {
+        "fr": "Comptabilité analytique",
+        "en": "Analytic accounting"
+      }
+    },
+    {
+      "id": "entries",
+      "labels": {
+        "fr": "Écritures, commentaires et exports",
+        "en": "Entries, comments and exports"
+      }
+    },
+    {
+      "id": "journals",
+      "labels": {
+        "fr": "Journaux et comptes bancaires",
+        "en": "Journals and bank accounts"
+      }
+    },
+    {
+      "id": "review",
+      "labels": {
+        "fr": "Révision et immobilisations",
+        "en": "Review and fixed assets"
+      }
+    },
+    {
+      "id": "documents",
+      "labels": {
+        "fr": "Documents",
+        "en": "Documents"
+      }
+    },
+    {
+      "id": "dashboards",
+      "labels": {
+        "fr": "Tableaux de bord",
+        "en": "Dashboards"
+      }
+    },
+    {
+      "id": "references",
+      "labels": {
+        "fr": "Listes de référence",
+        "en": "Reference lists"
+      }
+    },
+    {
+      "id": "webhooks",
+      "labels": {
+        "fr": "Alertes sortantes",
+        "en": "Outgoing webhooks"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "signature",
+        "timestamp_header": "date",
+        "timestamp_unit": "milliseconds",
+        "content": "body+timestamp"
+      },
+      "secret": "supplied",
+      "items": "",
+      "event_type": "/name",
+      "labels": {
+        "name": "connect.myunisoft.events"
+      }
+    },
+    {
+      "id": "entries_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "entry_changes",
+      "dedup": "key",
+      "interval_seconds": 900,
+      "labels": {
+        "name": "connect.myunisoft.entries_polled"
+      }
+    }
+  ]
+}

@@ -1,0 +1,732 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur chift (lot P4 ; plan §17.48).
+# API unifiée de Chift : comptabilité, facturation, caisse, commerce, banque, paiement, hôtellerie
+# et dépenses des logiciels des clients d'une plateforme, générée depuis la description OpenAPI
+# publiée par Chift, puis relue (plan §6.3).
+#
+# Description lue pour les noms, chemins et schémas, non recopiée dans le dépôt ; régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/chift --spec <fichier>
+
+[connector]
+id = "chift"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://docs.chift.eu/api-reference/overview"
+base_url = "https://api.chift.eu"
+max_pages = 50
+
+[source]
+download = "https://docs.chift.eu/api-reference/openapi.json"
+license = "aucune licence déclarée par la description : non recopiée dans le dépôt (sha256 a7b4bc206ecf96a2e367ae4cf2132696a7f040afca9e27ab1b980bd4d3751568, relevée en décembre 2026), lue pour les noms, chemins et schémas"
+
+# Clés d'API du compte Chift (« Authentication ») : trois parties échangées contre un jeton de
+# 30 minutes. L'environnement (Sandbox ou Production) est celui de la clé, à la même adresse.
+[auth]
+entries = [
+    { kind = "session", apply = "bearer", parts = ["account_id", "client_id", "client_secret"], login = { url = "https://api.chift.eu/token", body = { json = { accountId = "secret.account_id", clientId = "secret.client_id", clientSecret = "secret.client_secret" } }, token = "/access_token", expires_in = "/expires_in", ttl_seconds = 1800 } },
+]
+
+[cases]
+auth = "session"
+
+[cases.replace]
+"john.doe@example.com" = "client@exemple.test"
+"John" = "Camille"
+"Doe" = "Exemple"
+
+# Aucune opération ne nomme le compte : l'essai lit la liste des alertes offertes, sans effet
+[test]
+operation = "webhook_type_list"
+
+# Débit de Chift par compte non publié (« Rate limits » : 429 avec Retry-After) ; réglage prudent
+[rate_limit]
+per_second = 5
+level = "connection"
+
+# { status, message, error_code, detail }
+[errors]
+style = "json_pointer"
+code = "/error_code"
+
+[exclude]
+"POST /token" = "demande de jeton : tenue par le moyen « session »"
+"POST /webhooks" = "reçoit le secret de signature de l'alerte : à créer dans l'espace Chift"
+"PATCH /webhooks/{webhookid}" = "reçoit le secret de signature de l'alerte : à modifier dans l'espace Chift"
+"GET /local-agents/releases" = "rend l'adresse de téléchargement signée d'un programme à installer : se télécharge dans l'espace Chift"
+
+[effects]
+"POST /insights/query-groups-join" = "read"
+"POST /consumers/{consumer_id}/accounting/chart-of-accounts/balance" = "read"
+
+# Clés du logiciel relié : saisies par le client sur la page de Chift, jamais par le connecteur
+# Numéros écrits librement par les logiciels (« +32 2 000 00 00 »)
+[inputs]
+plain = ["phone", "mobile"]
+
+[inputs.body_omitted]
+"POST /consumers/{consumer_id}/connections" = ["credentials"]
+"PATCH /consumers/{consumer_id}/connections/{connectionid}" = ["credentials"]
+
+# Taille de page de Chift par défaut, connue pour lire la dernière page par le total
+[inputs.defaults]
+accounting_analytic_account_list = { size = 50 }
+accounting_analytic_account_multi_analytic_plan_list = { size = 50 }
+accounting_analytic_plan_list = { size = 50 }
+accounting_attachment_list = { size = 50 }
+accounting_bank_account_list = { size = 50 }
+accounting_bookyear_list = { size = 50 }
+accounting_chart_of_account_balance_list = { size = 50 }
+accounting_chart_of_account_list = { size = 50 }
+accounting_client_list = { size = 50 }
+accounting_contact_list = { size = 50 }
+accounting_employee_list = { size = 50 }
+accounting_invoice_list = { size = 50 }
+accounting_invoice_multi_analytic_plan_list = { size = 50 }
+accounting_journal_entry_list = { size = 50 }
+accounting_journal_entry_multi_analytic_plan_list = { size = 50 }
+accounting_journal_list = { size = 50 }
+accounting_outstanding_list = { size = 50 }
+accounting_payment_method_list = { size = 50 }
+accounting_payment_term_list = { size = 50 }
+accounting_supplier_list = { size = 50 }
+accounting_vat_code_list = { size = 50 }
+banking_account_list = { size = 50 }
+banking_attachment_list = { size = 50 }
+banking_counterpart_list = { size = 50 }
+banking_financial_institution_list = { size = 50 }
+banking_transaction_list = { size = 50 }
+commerce_country_list = { size = 50 }
+commerce_customer_list = { size = 50 }
+commerce_location_list = { size = 50 }
+commerce_order_list = { size = 50 }
+commerce_payment_method_list = { size = 50 }
+commerce_product_category_list = { size = 50 }
+commerce_product_list = { size = 50 }
+commerce_tax_list = { size = 50 }
+invoicing_bank_account_list = { size = 50 }
+invoicing_bank_transaction_list = { size = 50 }
+invoicing_contact_list = { size = 50 }
+invoicing_invoice_list = { size = 50 }
+invoicing_opportunity_list = { size = 50 }
+invoicing_payment_list = { size = 50 }
+invoicing_payment_method_list = { size = 50 }
+invoicing_product_list = { size = 50 }
+invoicing_tax_list = { size = 50 }
+payment_balance_list = { size = 50 }
+payment_location_list = { size = 50 }
+payment_payment_list = { size = 50 }
+payment_payout_list = { size = 50 }
+payment_refund_list = { size = 50 }
+payment_transaction_list = { size = 50 }
+pms_accounting_category_list = { size = 50 }
+pms_accounting_transaction_list = { size = 50 }
+pms_customer_list = { size = 50 }
+pms_invoice_list = { size = 50 }
+pms_location_list = { size = 50 }
+pms_order_list = { size = 50 }
+pms_payment_list = { size = 50 }
+pms_payment_method_list = { size = 50 }
+pms_tax_list = { size = 50 }
+pos_accounting_category_list = { size = 50 }
+pos_customer_list = { size = 50 }
+pos_location_list = { size = 50 }
+pos_modifier_list = { size = 50 }
+pos_objective_list = { size = 50 }
+pos_order_list = { size = 50 }
+pos_payment_list = { size = 50 }
+pos_payment_method_list = { size = 50 }
+pos_product_category_list = { size = 50 }
+pos_product_list = { size = 50 }
+pos_tax_rate_list = { size = 50 }
+spend_analytic_account_list = { size = 50 }
+spend_analytic_plan_list = { size = 50 }
+spend_employee_list = { size = 50 }
+spend_expense_category_list = { size = 50 }
+spend_financial_movement_list = { size = 50 }
+spend_ledger_account_list = { size = 50 }
+spend_payable_list = { size = 50 }
+spend_supplier_list = { size = 50 }
+spend_tax_code_list = { size = 50 }
+sync_execution_list = { size = 50 }
+sync_flow_execution_log_list = { size = 50 }
+sync_flow_execution_transaction_list = { size = 50 }
+sync_issue_list = { size = 50 }
+sync_issue_object_list = { size = 50 }
+sync_object_kind_list = { size = 50 }
+sync_preview_list = { size = 50 }
+sync_preview_object_list = { size = 50 }
+
+# { items, page, size, total }, 50 lignes par défaut, 100 au plus
+[pagination]
+default = { style = "page_number", param = "page", size = "input.size", total = "/total" }
+
+# Un POST rejoué avec le même identifiant n'est exécuté qu'une fois (« Idempotency »)
+[writes]
+idempotency_header = "x-chift-client-requestid"
+# Lancements et envois au client, en plus des paiements et des suppressions
+sensitive = ["access_link_create", "consumer_reminder_send", "sync_flow_execute", "sync_issue_action_execute", "sync_object_action_execute", "sync_object_kind_action_execute", "accounting_matching_create"]
+
+[secrets.operations]
+# Réglages libres de la connexion au logiciel du client
+connection_list = ["/*/data"]
+connection_get = ["/data"]
+
+[pagination.operations]
+banking_opening_balance_get = { style = "none" }
+sync_mapping_get = { style = "none" }
+
+[output.operations]
+accounting_invoice_list = { pointer = "/items", key = "invoices" }
+accounting_invoice_multi_analytic_plan_list = { pointer = "/items", key = "invoices" }
+sync_object_kind_list = { pointer = "/items", key = "objects" }
+
+[secrets.exceptions]
+"access_link_create:url" = "page hébergée à remettre au client pour relier ou régler son logiciel, révocable par access_link_delete : elle ne donne pas accès au compte Chift"
+
+
+[services.labels.accounting]
+fr = "Comptabilité"
+en = "Accounting"
+
+[services.labels.banking]
+fr = "Banque"
+en = "Banking"
+
+[services.labels.connections]
+fr = "Connexions des clients"
+en = "Client connections"
+
+[services.labels.consumers]
+fr = "Clients de la plateforme"
+en = "Consumers"
+
+[services.labels.datalayer]
+fr = "Copie des données d'une connexion"
+en = "Datalayer"
+
+[services.labels.datastores]
+fr = "Magasins de données"
+en = "Datastores"
+
+[services.labels.e_commerce]
+fr = "Commerce en ligne"
+en = "eCommerce"
+
+[services.labels.insights]
+fr = "Analyses"
+en = "Insights"
+
+[services.labels.integrations]
+fr = "Logiciels offerts"
+en = "Integrations"
+
+[services.labels.invoicing]
+fr = "Facturation"
+en = "Invoicing"
+
+[services.labels.issues]
+fr = "Incidents"
+en = "Issues"
+
+[services.labels.payment]
+fr = "Paiements"
+en = "Payment"
+
+[services.labels.point_of_sale]
+fr = "Caisse"
+en = "Point of sale"
+
+[services.labels.property_management_system]
+fr = "Hôtellerie"
+en = "Property management system"
+
+[services.labels.spend_management]
+fr = "Dépenses"
+en = "Spend management"
+
+[services.labels.syncs]
+fr = "Synchronisations"
+en = "Syncs"
+
+[services.labels.webhooks]
+fr = "Alertes"
+en = "Webhooks"
+
+[labels_fr]
+access_link_create = "Créer un lien d'accès pour un client"
+access_link_delete = "Révoquer un lien d'accès d'un client"
+accounting_account_create = "Créer un compte comptable"
+accounting_analytic_account_create = "Créer un compte analytique"
+accounting_analytic_account_get = "Lire un compte analytique"
+accounting_analytic_account_list = "Lister les comptes analytiques"
+accounting_analytic_account_multi_analytic_plan_create = "Créer un compte analytique (plusieurs plans)"
+accounting_analytic_account_multi_analytic_plan_get = "Lire un compte analytique (plusieurs plans)"
+accounting_analytic_account_multi_analytic_plan_list = "Lister les comptes analytiques (plusieurs plans)"
+accounting_analytic_account_multi_analytic_plan_update = "Modifier un compte analytique (plusieurs plans)"
+accounting_analytic_account_update = "Modifier un compte analytique"
+accounting_analytic_plan_list = "Lister les plans analytiques"
+accounting_attachment_list = "Lister les pièces jointes comptables"
+accounting_bank_account_create = "Créer un compte bancaire de la comptabilité"
+accounting_bank_account_list = "Lister les comptes bancaires de la comptabilité"
+accounting_bank_transaction_create = "Créer des opérations bancaires dans la comptabilité"
+accounting_bookyear_list = "Lister les exercices comptables"
+accounting_chart_of_account_balance_list = "Lister les soldes des comptes"
+accounting_chart_of_account_list = "Lister les comptes du plan comptable"
+accounting_client_create = "Créer un client de la comptabilité"
+accounting_client_get = "Lire un client de la comptabilité"
+accounting_client_list = "Lister les clients de la comptabilité"
+accounting_client_update = "Modifier un client de la comptabilité"
+accounting_contact_list = "Lister les contacts d'un tiers"
+accounting_employee_list = "Lister les salariés de la comptabilité"
+accounting_expense_create = "Créer une note de frais comptable"
+accounting_export_fec_get = "Exporter les écritures au format FEC"
+accounting_financial_entry_create = "Créer une écriture de trésorerie"
+accounting_folder_get = "Lire un dossier comptable"
+accounting_folder_list = "Lister les dossiers comptables"
+accounting_invoice_create = "Créer une facture comptabilisée"
+accounting_invoice_get = "Lire une facture comptabilisée"
+accounting_invoice_list = "Lister les factures comptabilisées"
+accounting_invoice_multi_analytic_plan_create = "Créer une facture comptabilisée (plusieurs plans analytiques)"
+accounting_invoice_multi_analytic_plan_get = "Lire une facture comptabilisée (plusieurs plans analytiques)"
+accounting_invoice_multi_analytic_plan_list = "Lister les factures comptabilisées (plusieurs plans analytiques)"
+accounting_invoice_payment_create = "Enregistrer le paiement d'une facture comptabilisée"
+accounting_invoice_pdf_attach = "Joindre un PDF à une facture comptabilisée"
+accounting_journal_create = "Créer un journal comptable"
+accounting_journal_entry_create = "Créer une écriture comptable"
+accounting_journal_entry_get = "Lire une écriture comptable"
+accounting_journal_entry_list = "Lister les écritures comptables"
+accounting_journal_entry_multi_analytic_plan_list = "Lister les écritures comptables (plusieurs plans analytiques)"
+accounting_journal_list = "Lister les journaux comptables"
+accounting_matching_create = "Lettrer des écritures"
+accounting_outstanding_list = "Lister les encours des clients et fournisseurs"
+accounting_payment_method_list = "Lister les moyens de paiement de la comptabilité"
+accounting_payment_term_list = "Lister les conditions de paiement"
+accounting_supplier_create = "Créer un fournisseur de la comptabilité"
+accounting_supplier_get = "Lire un fournisseur de la comptabilité"
+accounting_supplier_list = "Lister les fournisseurs de la comptabilité"
+accounting_supplier_update = "Modifier un fournisseur de la comptabilité"
+accounting_vat_code_list = "Lister les codes de TVA"
+banking_account_list = "Lister les comptes bancaires"
+banking_attachment_list = "Lister les pièces jointes bancaires"
+banking_counterpart_list = "Lister les contreparties des opérations bancaires"
+banking_financial_institution_list = "Lister les banques"
+banking_opening_balance_get = "Lire le solde d'ouverture d'un compte bancaire"
+banking_transaction_list = "Lister les opérations bancaires"
+commerce_country_list = "Lister les pays du commerce en ligne"
+commerce_customer_get = "Lire un client de la boutique"
+commerce_customer_list = "Lister les clients de la boutique"
+commerce_location_list = "Lister les lieux de la boutique"
+commerce_order_create = "Créer une commande"
+commerce_order_get = "Lire une commande"
+commerce_order_list = "Lister les commandes"
+commerce_payment_method_list = "Lister les moyens de paiement de la boutique"
+commerce_product_category_list = "Lister les catégories de produits de la boutique"
+commerce_product_get = "Lire un produit de la boutique"
+commerce_product_list = "Lister les produits de la boutique"
+commerce_tax_list = "Lister les taux de taxe de la boutique"
+commerce_variant_get = "Lire une variante de produit"
+commerce_variant_quantity_set = "Fixer la quantité disponible d'une variante"
+connection_create = "Préparer la page d'activation d'une connexion"
+connection_delete = "Supprimer une connexion d'un client"
+connection_disable_datalayer = "Arrêter la copie des données d'une connexion"
+connection_enable_datalayer = "Activer la copie des données d'une connexion"
+connection_get = "Lire une connexion d'un client"
+connection_list = "Lister les connexions d'un client"
+connection_refresh_datalayer = "Actualiser la copie des données d'une connexion"
+connection_transaction_get = "Retrouver l'issue d'une requête d'une connexion"
+connection_update = "Préparer la page de mise à jour d'une connexion"
+consumer_create = "Créer un client de la plateforme"
+consumer_delete = "Supprimer un client de la plateforme"
+consumer_get = "Lire un client de la plateforme"
+consumer_issue_list = "Lister les incidents d'un client"
+consumer_list = "Lister les clients de la plateforme"
+consumer_reminder_send = "Envoyer un courriel de rappel à un client"
+consumer_update = "Modifier un client de la plateforme"
+datastore_data_create = "Ajouter des données à un magasin pour un client"
+datastore_data_delete = "Supprimer des données d'un magasin pour un client"
+datastore_data_get = "Lire les données d'un magasin pour un client"
+datastore_data_update = "Modifier des données d'un magasin pour un client"
+datastore_list = "Lister les magasins de données"
+insight_catalog_get = "Lire le catalogue des analyses"
+insight_query = "Interroger les analyses"
+integration_get = "Lire un logiciel offert"
+integration_image_get = "Lire le logo d'un logiciel offert"
+integration_list = "Lister les logiciels offerts"
+invoicing_bank_account_list = "Lister les comptes bancaires de la facturation"
+invoicing_bank_transaction_list = "Lister les opérations bancaires de la facturation"
+invoicing_contact_create = "Créer un contact de la facturation"
+invoicing_contact_get = "Lire un contact de la facturation"
+invoicing_contact_list = "Lister les contacts de la facturation"
+invoicing_document_upload = "Déposer un document PDF dans la facturation"
+invoicing_invoice_create = "Créer une facture"
+invoicing_invoice_get = "Lire une facture"
+invoicing_invoice_list = "Lister les factures"
+invoicing_opportunity_get = "Lire une opportunité"
+invoicing_opportunity_list = "Lister les opportunités"
+invoicing_payment_create = "Créer un paiement de facture"
+invoicing_payment_list = "Lister les paiements de factures"
+invoicing_payment_method_list = "Lister les moyens de paiement de la facturation"
+invoicing_payment_update = "Modifier un paiement de facture"
+invoicing_product_create = "Créer un produit de la facturation"
+invoicing_product_get = "Lire un produit de la facturation"
+invoicing_product_list = "Lister les produits de la facturation"
+invoicing_tax_get = "Lire une taxe de la facturation"
+invoicing_tax_list = "Lister les taxes de la facturation"
+issue_get = "Lire un incident"
+issue_list = "Lister les incidents du compte"
+payment_balance_list = "Lister les soldes d'encaissement"
+payment_location_list = "Lister les lieux d'encaissement"
+payment_payment_get = "Lire un paiement encaissé"
+payment_payment_list = "Lister les paiements encaissés"
+payment_payout_list = "Lister les versements"
+payment_refund_list = "Lister les remboursements"
+payment_transaction_list = "Lister les transactions d'encaissement"
+pms_accounting_category_list = "Lister les catégories comptables de l'hôtel"
+pms_accounting_transaction_list = "Lister les opérations comptables de l'hôtel"
+pms_closure_get = "Lire la clôture de l'hôtel d'un jour"
+pms_customer_get = "Lire un client de l'hôtel"
+pms_customer_list = "Lister les clients de l'hôtel"
+pms_invoice_list = "Lister les factures de l'hôtel"
+pms_location_list = "Lister les établissements hôteliers"
+pms_order_list = "Lister les commandes de l'hôtel"
+pms_payment_list = "Lister les paiements de l'hôtel"
+pms_payment_method_list = "Lister les moyens de paiement de l'hôtel"
+pms_tax_list = "Lister les taux de taxe de l'hôtel"
+pos_accounting_category_list = "Lister les catégories comptables de la caisse"
+pos_closure_get = "Lire la clôture de caisse d'un jour"
+pos_customer_create = "Créer un client de la caisse"
+pos_customer_get = "Lire un client de la caisse"
+pos_customer_list = "Lister les clients de la caisse"
+pos_location_list = "Lister les points de vente"
+pos_modifier_list = "Lister les options des produits de la caisse"
+pos_objective_list = "Lister les objectifs de vente"
+pos_order_get = "Lire un ticket de caisse"
+pos_order_list = "Lister les tickets de caisse"
+pos_order_update = "Modifier un ticket de caisse"
+pos_payment_list = "Lister les paiements de la caisse"
+pos_payment_method_list = "Lister les moyens de paiement de la caisse"
+pos_product_category_list = "Lister les catégories de produits de la caisse"
+pos_product_list = "Lister les produits de la caisse"
+pos_report_get = "Lire le rapport de caisse d'un jour"
+pos_sale_list = "Lire le total des ventes d'une période"
+pos_tax_rate_list = "Lister les taux de taxe de la caisse"
+spend_analytic_account_create = "Créer une valeur d'un plan analytique des dépenses"
+spend_analytic_account_get = "Lire une valeur d'un plan analytique des dépenses"
+spend_analytic_account_list = "Lister les valeurs des plans analytiques des dépenses"
+spend_analytic_account_update = "Modifier une valeur d'un plan analytique des dépenses"
+spend_analytic_plan_create = "Créer un plan analytique des dépenses"
+spend_analytic_plan_list = "Lister les plans analytiques des dépenses"
+spend_analytic_plan_update = "Modifier un plan analytique des dépenses"
+spend_employee_list = "Lister les salariés des dépenses"
+spend_expense_category_create = "Créer une catégorie de dépenses"
+spend_expense_category_list = "Lister les catégories de dépenses"
+spend_expense_category_update = "Modifier une catégorie de dépenses"
+spend_financial_movement_list = "Lister les mouvements financiers des dépenses"
+spend_financial_movement_mark_exported = "Marquer un mouvement financier comme exporté"
+spend_ledger_account_create = "Créer un compte comptable des dépenses"
+spend_ledger_account_list = "Lister les comptes comptables des dépenses"
+spend_ledger_account_update = "Modifier un compte comptable des dépenses"
+spend_legal_entity_list = "Lister les entités juridiques des dépenses"
+spend_payable_get = "Lire une dépense à payer"
+spend_payable_list = "Lister les dépenses à payer"
+spend_payable_mark_exported = "Marquer une dépense à payer comme exportée"
+spend_supplier_create = "Créer un fournisseur des dépenses"
+spend_supplier_get = "Lire un fournisseur des dépenses"
+spend_supplier_list = "Lister les fournisseurs des dépenses"
+spend_supplier_update = "Modifier un fournisseur des dépenses"
+spend_tax_code_create = "Créer un code de taxe des dépenses"
+spend_tax_code_list = "Lister les codes de taxe des dépenses"
+spend_tax_code_update = "Modifier un code de taxe des dépenses"
+sync_capability_list = "Lister les fonctions activées d'un client"
+sync_capability_update = "Modifier les fonctions activées d'un client"
+sync_create = "Préparer la page d'activation d'une synchronisation"
+sync_definition_capability_list = "Lister les fonctions d'une synchronisation du compte"
+sync_definition_capability_update = "Modifier les fonctions d'une synchronisation du compte"
+sync_definition_get = "Lire une synchronisation du compte"
+sync_definition_trigger_list = "Lister les heures d'exécution d'une synchronisation du compte"
+sync_definition_trigger_update = "Modifier les heures d'exécution d'une synchronisation du compte"
+sync_disable = "Désactiver une synchronisation d'un client"
+sync_enable = "Activer une synchronisation d'un client"
+sync_execution_list = "Lister les exécutions d'une synchronisation"
+sync_flow_disable = "Désactiver un flux d'un client"
+sync_flow_enable = "Activer un flux d'un client"
+sync_flow_execute = "Lancer un flux maintenant"
+sync_flow_execution_get = "Lire une exécution d'un flux"
+sync_flow_execution_list = "Lister les exécutions d'un flux pour un client"
+sync_flow_execution_log_list = "Lister le journal d'une exécution"
+sync_flow_execution_transaction_list = "Lister les requêtes d'une exécution"
+sync_flow_mapping_update = "Modifier les correspondances des flux d'un client"
+sync_flow_setting_list = "Lister les réglages de lancement d'un flux"
+sync_flow_update = "Modifier les réglages d'un flux d'un client"
+sync_get = "Lire une synchronisation d'un client"
+sync_integration_list = "Lister les logiciels d'une synchronisation"
+sync_issue_action_execute = "Exécuter une action sur un incident de synchronisation"
+sync_issue_get = "Lire un incident de synchronisation"
+sync_issue_list = "Lister les incidents d'une synchronisation"
+sync_issue_object_list = "Lister les objets d'un incident de synchronisation"
+sync_journey_get = "Lire l'avancement de l'installation d'un client"
+sync_list = "Lister les synchronisations du compte"
+sync_mapping_get = "Lire une table de correspondance d'un client"
+sync_mapping_link_get = "Lire le lien vers une table de correspondance"
+sync_mapping_list = "Lister les tables de correspondance d'un client"
+sync_mapping_update = "Modifier une table de correspondance d'un client"
+sync_object_action_execute = "Exécuter une action sur un objet synchronisé"
+sync_object_count_list = "Lister les nombres d'objets synchronisés"
+sync_object_get = "Lire un objet synchronisé"
+sync_object_kind_action_execute = "Exécuter une action sur une sorte d'objets synchronisés"
+sync_object_kind_list = "Lister les objets synchronisés d'une sorte"
+sync_object_list = "Lister les sortes d'objets synchronisés"
+sync_object_period_list = "Lister les périodes des objets synchronisés"
+sync_preview_create = "Lancer un aperçu de synchronisation"
+sync_preview_get = "Lire un aperçu de synchronisation"
+sync_preview_list = "Lister les aperçus de synchronisation"
+sync_preview_object_list = "Lister les objets d'un aperçu de synchronisation"
+sync_question_list = "Lister les questions posées à un client"
+sync_question_update = "Modifier les réponses d'un client"
+sync_trigger_list = "Lister les heures d'exécution d'un client"
+sync_trigger_update = "Modifier les heures d'exécution d'un client"
+webhook_delete = "Supprimer une alerte"
+webhook_get = "Lire une alerte"
+webhook_list = "Lister les alertes du compte"
+webhook_log_list = "Lister les envois d'une alerte"
+webhook_type_list = "Lister les sortes d'alertes offertes"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /consumers/{consumer_id}" = "consumer_delete"
+"DELETE /consumers/{consumer_id}/access-links/{access_id}" = "access_link_delete"
+"DELETE /consumers/{consumer_id}/connections/{connectionid}" = "connection_delete"
+"DELETE /consumers/{consumer_id}/datastore/{datastoreid}/data/{datastoredataid}" = "datastore_data_delete"
+"DELETE /webhooks/{webhookid}" = "webhook_delete"
+"GET /consumers" = "consumer_list"
+"GET /consumers/{consumer_id}" = "consumer_get"
+"GET /consumers/{consumer_id}/accounting/analytic-accounts" = "accounting_analytic_account_list"
+"GET /consumers/{consumer_id}/accounting/analytic-accounts/multi-analytic-plans" = "accounting_analytic_account_multi_analytic_plan_list"
+"GET /consumers/{consumer_id}/accounting/analytic-accounts/{analytic_account_id}" = "accounting_analytic_account_get"
+"GET /consumers/{consumer_id}/accounting/analytic-accounts/{analytic_account_id}/multi-analytic-plans/{analytic_plan}" = "accounting_analytic_account_multi_analytic_plan_get"
+"GET /consumers/{consumer_id}/accounting/analytic-plans" = "accounting_analytic_plan_list"
+"GET /consumers/{consumer_id}/accounting/attachments" = "accounting_attachment_list"
+"GET /consumers/{consumer_id}/accounting/bank-accounts" = "accounting_bank_account_list"
+"GET /consumers/{consumer_id}/accounting/bookyears" = "accounting_bookyear_list"
+"GET /consumers/{consumer_id}/accounting/chart-of-accounts" = "accounting_chart_of_account_list"
+"GET /consumers/{consumer_id}/accounting/clients" = "accounting_client_list"
+"GET /consumers/{consumer_id}/accounting/clients/{client_id}" = "accounting_client_get"
+"GET /consumers/{consumer_id}/accounting/contacts" = "accounting_contact_list"
+"GET /consumers/{consumer_id}/accounting/employees" = "accounting_employee_list"
+"GET /consumers/{consumer_id}/accounting/export-fec" = "accounting_export_fec_get"
+"GET /consumers/{consumer_id}/accounting/folders" = "accounting_folder_list"
+"GET /consumers/{consumer_id}/accounting/folders/{folder_id}" = "accounting_folder_get"
+"GET /consumers/{consumer_id}/accounting/invoices/multi-analytic-plans/type/{invoice_type}" = "accounting_invoice_multi_analytic_plan_list"
+"GET /consumers/{consumer_id}/accounting/invoices/multi-analytic-plans/{invoice_id}" = "accounting_invoice_multi_analytic_plan_get"
+"GET /consumers/{consumer_id}/accounting/invoices/type/{invoice_type}" = "accounting_invoice_list"
+"GET /consumers/{consumer_id}/accounting/invoices/{invoice_id}" = "accounting_invoice_get"
+"GET /consumers/{consumer_id}/accounting/journal/entries" = "accounting_journal_entry_list"
+"GET /consumers/{consumer_id}/accounting/journal/entries/multi-analytic-plans" = "accounting_journal_entry_multi_analytic_plan_list"
+"GET /consumers/{consumer_id}/accounting/journal/entries/{journal_entry_id}" = "accounting_journal_entry_get"
+"GET /consumers/{consumer_id}/accounting/journals" = "accounting_journal_list"
+"GET /consumers/{consumer_id}/accounting/outstandings" = "accounting_outstanding_list"
+"GET /consumers/{consumer_id}/accounting/payment-methods" = "accounting_payment_method_list"
+"GET /consumers/{consumer_id}/accounting/payment-terms" = "accounting_payment_term_list"
+"GET /consumers/{consumer_id}/accounting/suppliers" = "accounting_supplier_list"
+"GET /consumers/{consumer_id}/accounting/suppliers/{supplier_id}" = "accounting_supplier_get"
+"GET /consumers/{consumer_id}/accounting/vat-codes" = "accounting_vat_code_list"
+"GET /consumers/{consumer_id}/banking/accounts" = "banking_account_list"
+"GET /consumers/{consumer_id}/banking/attachments" = "banking_attachment_list"
+"GET /consumers/{consumer_id}/banking/counterparts" = "banking_counterpart_list"
+"GET /consumers/{consumer_id}/banking/financial-institutions" = "banking_financial_institution_list"
+"GET /consumers/{consumer_id}/banking/opening-balance" = "banking_opening_balance_get"
+"GET /consumers/{consumer_id}/banking/transactions" = "banking_transaction_list"
+"GET /consumers/{consumer_id}/commerce/countries" = "commerce_country_list"
+"GET /consumers/{consumer_id}/commerce/customers" = "commerce_customer_list"
+"GET /consumers/{consumer_id}/commerce/customers/{customer_id}" = "commerce_customer_get"
+"GET /consumers/{consumer_id}/commerce/locations" = "commerce_location_list"
+"GET /consumers/{consumer_id}/commerce/orders" = "commerce_order_list"
+"GET /consumers/{consumer_id}/commerce/orders/{order_id}" = "commerce_order_get"
+"GET /consumers/{consumer_id}/commerce/payment-methods" = "commerce_payment_method_list"
+"GET /consumers/{consumer_id}/commerce/product-categories" = "commerce_product_category_list"
+"GET /consumers/{consumer_id}/commerce/products" = "commerce_product_list"
+"GET /consumers/{consumer_id}/commerce/products/{product_id}" = "commerce_product_get"
+"GET /consumers/{consumer_id}/commerce/taxes" = "commerce_tax_list"
+"GET /consumers/{consumer_id}/commerce/variants/{variant_id}" = "commerce_variant_get"
+"GET /consumers/{consumer_id}/connections" = "connection_list"
+"GET /consumers/{consumer_id}/connections/{connection_id}/transactions" = "connection_transaction_get"
+"GET /consumers/{consumer_id}/connections/{connectionid}" = "connection_get"
+"GET /consumers/{consumer_id}/datastore/{datastoreid}/data" = "datastore_data_get"
+"GET /consumers/{consumer_id}/invoicing/bank-accounts" = "invoicing_bank_account_list"
+"GET /consumers/{consumer_id}/invoicing/bank-transactions" = "invoicing_bank_transaction_list"
+"GET /consumers/{consumer_id}/invoicing/contacts" = "invoicing_contact_list"
+"GET /consumers/{consumer_id}/invoicing/contacts/{contact_id}" = "invoicing_contact_get"
+"GET /consumers/{consumer_id}/invoicing/invoices" = "invoicing_invoice_list"
+"GET /consumers/{consumer_id}/invoicing/invoices/{invoice_id}" = "invoicing_invoice_get"
+"GET /consumers/{consumer_id}/invoicing/opportunities" = "invoicing_opportunity_list"
+"GET /consumers/{consumer_id}/invoicing/opportunities/{opportunity_id}" = "invoicing_opportunity_get"
+"GET /consumers/{consumer_id}/invoicing/payment-methods" = "invoicing_payment_method_list"
+"GET /consumers/{consumer_id}/invoicing/payments" = "invoicing_payment_list"
+"GET /consumers/{consumer_id}/invoicing/products" = "invoicing_product_list"
+"GET /consumers/{consumer_id}/invoicing/products/{product_id}" = "invoicing_product_get"
+"GET /consumers/{consumer_id}/invoicing/taxes" = "invoicing_tax_list"
+"GET /consumers/{consumer_id}/invoicing/taxes/{tax_id}" = "invoicing_tax_get"
+"GET /consumers/{consumer_id}/issues" = "consumer_issue_list"
+"GET /consumers/{consumer_id}/payment/balances" = "payment_balance_list"
+"GET /consumers/{consumer_id}/payment/locations" = "payment_location_list"
+"GET /consumers/{consumer_id}/payment/payments" = "payment_payment_list"
+"GET /consumers/{consumer_id}/payment/payments/{payment_id}" = "payment_payment_get"
+"GET /consumers/{consumer_id}/payment/payouts" = "payment_payout_list"
+"GET /consumers/{consumer_id}/payment/refunds" = "payment_refund_list"
+"GET /consumers/{consumer_id}/payment/transactions" = "payment_transaction_list"
+"GET /consumers/{consumer_id}/pms/accounting-categories" = "pms_accounting_category_list"
+"GET /consumers/{consumer_id}/pms/accounting-transactions" = "pms_accounting_transaction_list"
+"GET /consumers/{consumer_id}/pms/closures/{date}" = "pms_closure_get"
+"GET /consumers/{consumer_id}/pms/customers" = "pms_customer_list"
+"GET /consumers/{consumer_id}/pms/customers/{customer_id}" = "pms_customer_get"
+"GET /consumers/{consumer_id}/pms/invoices" = "pms_invoice_list"
+"GET /consumers/{consumer_id}/pms/locations" = "pms_location_list"
+"GET /consumers/{consumer_id}/pms/orders" = "pms_order_list"
+"GET /consumers/{consumer_id}/pms/payment-methods" = "pms_payment_method_list"
+"GET /consumers/{consumer_id}/pms/payments" = "pms_payment_list"
+"GET /consumers/{consumer_id}/pms/taxes" = "pms_tax_list"
+"GET /consumers/{consumer_id}/pos/accounting-categories" = "pos_accounting_category_list"
+"GET /consumers/{consumer_id}/pos/closures/{date}" = "pos_closure_get"
+"GET /consumers/{consumer_id}/pos/customers" = "pos_customer_list"
+"GET /consumers/{consumer_id}/pos/customers/{customer_id}" = "pos_customer_get"
+"GET /consumers/{consumer_id}/pos/locations" = "pos_location_list"
+"GET /consumers/{consumer_id}/pos/modifiers" = "pos_modifier_list"
+"GET /consumers/{consumer_id}/pos/objectives" = "pos_objective_list"
+"GET /consumers/{consumer_id}/pos/orders" = "pos_order_list"
+"GET /consumers/{consumer_id}/pos/orders/{order_id}" = "pos_order_get"
+"GET /consumers/{consumer_id}/pos/payment-methods" = "pos_payment_method_list"
+"GET /consumers/{consumer_id}/pos/payments" = "pos_payment_list"
+"GET /consumers/{consumer_id}/pos/product-categories" = "pos_product_category_list"
+"GET /consumers/{consumer_id}/pos/products" = "pos_product_list"
+"GET /consumers/{consumer_id}/pos/report" = "pos_report_get"
+"GET /consumers/{consumer_id}/pos/sales" = "pos_sale_list"
+"GET /consumers/{consumer_id}/pos/tax-rates" = "pos_tax_rate_list"
+"GET /consumers/{consumer_id}/spend_management/analytic-accounts" = "spend_analytic_account_list"
+"GET /consumers/{consumer_id}/spend_management/analytic-accounts/{analytic_account_id}/analytic-plans/{analytic_plan}" = "spend_analytic_account_get"
+"GET /consumers/{consumer_id}/spend_management/analytical-plans" = "spend_analytic_plan_list"
+"GET /consumers/{consumer_id}/spend_management/employees" = "spend_employee_list"
+"GET /consumers/{consumer_id}/spend_management/expense-categories" = "spend_expense_category_list"
+"GET /consumers/{consumer_id}/spend_management/financial-movements" = "spend_financial_movement_list"
+"GET /consumers/{consumer_id}/spend_management/ledger-accounts" = "spend_ledger_account_list"
+"GET /consumers/{consumer_id}/spend_management/legal-entities" = "spend_legal_entity_list"
+"GET /consumers/{consumer_id}/spend_management/payables" = "spend_payable_list"
+"GET /consumers/{consumer_id}/spend_management/payables/{payable_id}" = "spend_payable_get"
+"GET /consumers/{consumer_id}/spend_management/suppliers" = "spend_supplier_list"
+"GET /consumers/{consumer_id}/spend_management/suppliers/{supplier_id}" = "spend_supplier_get"
+"GET /consumers/{consumer_id}/spend_management/tax-codes" = "spend_tax_code_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}" = "sync_get"
+"GET /consumers/{consumer_id}/syncs/{syncid}/capabilities" = "sync_capability_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/flows/{flowid}/executions" = "sync_flow_execution_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/issues" = "sync_issue_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/issues/{issue_id}" = "sync_issue_get"
+"GET /consumers/{consumer_id}/syncs/{syncid}/issues/{issue_id}/objects" = "sync_issue_object_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/journey" = "sync_journey_get"
+"GET /consumers/{consumer_id}/syncs/{syncid}/mappings" = "sync_mapping_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/mappings/{mapping_key}" = "sync_mapping_get"
+"GET /consumers/{consumer_id}/syncs/{syncid}/mappings/{mapping_key}/link" = "sync_mapping_link_get"
+"GET /consumers/{consumer_id}/syncs/{syncid}/objects" = "sync_object_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/objects/{kind}" = "sync_object_kind_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/objects/{kind}/counts" = "sync_object_count_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/objects/{kind}/periods" = "sync_object_period_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/objects/{kind}/{object_id}" = "sync_object_get"
+"GET /consumers/{consumer_id}/syncs/{syncid}/previews" = "sync_preview_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/previews/{preview_id}" = "sync_preview_get"
+"GET /consumers/{consumer_id}/syncs/{syncid}/previews/{preview_id}/objects" = "sync_preview_object_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/questions" = "sync_question_list"
+"GET /consumers/{consumer_id}/syncs/{syncid}/triggers" = "sync_trigger_list"
+"GET /datastores" = "datastore_list"
+"GET /insights/catalog" = "insight_catalog_get"
+"GET /integrations" = "integration_list"
+"GET /integrations/{integrationid}" = "integration_get"
+"GET /integrations/{integrationid}/{image_type}.json" = "integration_image_get"
+"GET /issues" = "issue_list"
+"GET /issues/{issue_id}" = "issue_get"
+"GET /syncs" = "sync_list"
+"GET /syncs/{syncid}" = "sync_definition_get"
+"GET /syncs/{syncid}/capabilities" = "sync_definition_capability_list"
+"GET /syncs/{syncid}/executions" = "sync_execution_list"
+"GET /syncs/{syncid}/flows/{flowid}/executions/{executionid}" = "sync_flow_execution_get"
+"GET /syncs/{syncid}/flows/{flowid}/executions/{executionid}/logs" = "sync_flow_execution_log_list"
+"GET /syncs/{syncid}/flows/{flowid}/executions/{executionid}/transactions" = "sync_flow_execution_transaction_list"
+"GET /syncs/{syncid}/flows/{flowid}/settings" = "sync_flow_setting_list"
+"GET /syncs/{syncid}/integrations" = "sync_integration_list"
+"GET /syncs/{syncid}/triggers" = "sync_definition_trigger_list"
+"GET /webhooks" = "webhook_list"
+"GET /webhooks/list" = "webhook_type_list"
+"GET /webhooks/{webhookid}" = "webhook_get"
+"GET /webhooks/{webhookid}/logs" = "webhook_log_list"
+"PATCH /consumers/{consumer_id}" = "consumer_update"
+"PATCH /consumers/{consumer_id}/accounting/analytic-accounts/{analytic_account_id}" = "accounting_analytic_account_update"
+"PATCH /consumers/{consumer_id}/accounting/analytic-accounts/{analytic_account_id}/multi-analytic-plans/{analytic_plan}" = "accounting_analytic_account_multi_analytic_plan_update"
+"PATCH /consumers/{consumer_id}/accounting/clients/{client_id}" = "accounting_client_update"
+"PATCH /consumers/{consumer_id}/accounting/suppliers/{supplier_id}" = "accounting_supplier_update"
+"PATCH /consumers/{consumer_id}/connections/{connectionid}" = "connection_update"
+"PATCH /consumers/{consumer_id}/datastore/{datastoreid}/data/{datastoredataid}" = "datastore_data_update"
+"PATCH /consumers/{consumer_id}/invoicing/payments/{payment_id}" = "invoicing_payment_update"
+"PATCH /consumers/{consumer_id}/pos/orders/{order_id}" = "pos_order_update"
+"PATCH /consumers/{consumer_id}/spend_management/analytic-accounts/{analytic_account_id}/analytic-plans/{analytic_plan}" = "spend_analytic_account_update"
+"PATCH /consumers/{consumer_id}/spend_management/analytical-plans/{analytical_plan_id}" = "spend_analytic_plan_update"
+"PATCH /consumers/{consumer_id}/spend_management/expense-categories/{expense_category_id}" = "spend_expense_category_update"
+"PATCH /consumers/{consumer_id}/spend_management/financial-movements/{financial_movement_id}/mark-as-exported" = "spend_financial_movement_mark_exported"
+"PATCH /consumers/{consumer_id}/spend_management/ledger-accounts/{ledger_account_id}" = "spend_ledger_account_update"
+"PATCH /consumers/{consumer_id}/spend_management/payables/{payable_id}/mark-as-exported" = "spend_payable_mark_exported"
+"PATCH /consumers/{consumer_id}/spend_management/suppliers/{supplier_id}" = "spend_supplier_update"
+"PATCH /consumers/{consumer_id}/spend_management/tax-codes/{tax_code_id}" = "spend_tax_code_update"
+"PATCH /consumers/{consumer_id}/syncs/{syncid}" = "sync_flow_mapping_update"
+"PATCH /consumers/{consumer_id}/syncs/{syncid}/flows/{flowid}" = "sync_flow_update"
+"PATCH /consumers/{consumer_id}/syncs/{syncid}/mappings" = "sync_mapping_update"
+"PATCH /consumers/{consumer_id}/syncs/{syncid}/questions" = "sync_question_update"
+"POST /consumers" = "consumer_create"
+"POST /consumers/{consumer_id}/access-links" = "access_link_create"
+"POST /consumers/{consumer_id}/accounting/accounts" = "accounting_account_create"
+"POST /consumers/{consumer_id}/accounting/analytic-accounts" = "accounting_analytic_account_create"
+"POST /consumers/{consumer_id}/accounting/analytic-accounts/multi-analytic-plans/{analytic_plan}" = "accounting_analytic_account_multi_analytic_plan_create"
+"POST /consumers/{consumer_id}/accounting/bank-accounts" = "accounting_bank_account_create"
+"POST /consumers/{consumer_id}/accounting/bank-transactions" = "accounting_bank_transaction_create"
+"POST /consumers/{consumer_id}/accounting/chart-of-accounts/balance" = "accounting_chart_of_account_balance_list"
+"POST /consumers/{consumer_id}/accounting/clients" = "accounting_client_create"
+"POST /consumers/{consumer_id}/accounting/expenses" = "accounting_expense_create"
+"POST /consumers/{consumer_id}/accounting/financial-entries" = "accounting_financial_entry_create"
+"POST /consumers/{consumer_id}/accounting/invoices" = "accounting_invoice_create"
+"POST /consumers/{consumer_id}/accounting/invoices/multi-analytic-plans" = "accounting_invoice_multi_analytic_plan_create"
+"POST /consumers/{consumer_id}/accounting/invoices/payments" = "accounting_invoice_payment_create"
+"POST /consumers/{consumer_id}/accounting/invoices/pdf/{invoice_id}" = "accounting_invoice_pdf_attach"
+"POST /consumers/{consumer_id}/accounting/journal" = "accounting_journal_create"
+"POST /consumers/{consumer_id}/accounting/journal-entries" = "accounting_journal_entry_create"
+"POST /consumers/{consumer_id}/accounting/matching" = "accounting_matching_create"
+"POST /consumers/{consumer_id}/accounting/suppliers" = "accounting_supplier_create"
+"POST /consumers/{consumer_id}/commerce/orders" = "commerce_order_create"
+"POST /consumers/{consumer_id}/commerce/variants/set_quantity/{variant_id}" = "commerce_variant_quantity_set"
+"POST /consumers/{consumer_id}/connections" = "connection_create"
+"POST /consumers/{consumer_id}/connections/{connection_id}/disable_datalayer" = "connection_disable_datalayer"
+"POST /consumers/{consumer_id}/connections/{connection_id}/enable_datalayer" = "connection_enable_datalayer"
+"POST /consumers/{consumer_id}/connections/{connection_id}/refresh_datalayer" = "connection_refresh_datalayer"
+"POST /consumers/{consumer_id}/datastore/{datastoreid}/data" = "datastore_data_create"
+"POST /consumers/{consumer_id}/invoicing/contacts" = "invoicing_contact_create"
+"POST /consumers/{consumer_id}/invoicing/invoices" = "invoicing_invoice_create"
+"POST /consumers/{consumer_id}/invoicing/payments" = "invoicing_payment_create"
+"POST /consumers/{consumer_id}/invoicing/products" = "invoicing_product_create"
+"POST /consumers/{consumer_id}/invoicing/upload-document" = "invoicing_document_upload"
+"POST /consumers/{consumer_id}/pos/customers" = "pos_customer_create"
+"POST /consumers/{consumer_id}/reminders" = "consumer_reminder_send"
+"POST /consumers/{consumer_id}/spend_management/analytic-accounts/analytic-plans/{analytic_plan}" = "spend_analytic_account_create"
+"POST /consumers/{consumer_id}/spend_management/analytical-plans" = "spend_analytic_plan_create"
+"POST /consumers/{consumer_id}/spend_management/expense-categories" = "spend_expense_category_create"
+"POST /consumers/{consumer_id}/spend_management/ledger-accounts" = "spend_ledger_account_create"
+"POST /consumers/{consumer_id}/spend_management/suppliers" = "spend_supplier_create"
+"POST /consumers/{consumer_id}/spend_management/tax-codes" = "spend_tax_code_create"
+"POST /consumers/{consumer_id}/syncs" = "sync_create"
+"POST /consumers/{consumer_id}/syncs/{syncid}/disable" = "sync_disable"
+"POST /consumers/{consumer_id}/syncs/{syncid}/enable" = "sync_enable"
+"POST /consumers/{consumer_id}/syncs/{syncid}/flows/{flowid}/disable" = "sync_flow_disable"
+"POST /consumers/{consumer_id}/syncs/{syncid}/flows/{flowid}/enable" = "sync_flow_enable"
+"POST /consumers/{consumer_id}/syncs/{syncid}/issues/{issue_id}/actions/execute" = "sync_issue_action_execute"
+"POST /consumers/{consumer_id}/syncs/{syncid}/objects/{kind}/actions/execute" = "sync_object_kind_action_execute"
+"POST /consumers/{consumer_id}/syncs/{syncid}/objects/{kind}/{object_id}/actions/execute" = "sync_object_action_execute"
+"POST /consumers/{consumer_id}/syncs/{syncid}/previews" = "sync_preview_create"
+"POST /insights/query-groups-join" = "insight_query"
+"POST /syncs/{syncid}/flows/{flowid}/execute" = "sync_flow_execute"
+"PUT /consumers/{consumer_id}/syncs/{syncid}/capabilities" = "sync_capability_update"
+"PUT /consumers/{consumer_id}/syncs/{syncid}/triggers" = "sync_trigger_update"
+"PUT /syncs/{syncid}/capabilities" = "sync_definition_capability_update"
+"PUT /syncs/{syncid}/triggers" = "sync_definition_trigger_update"

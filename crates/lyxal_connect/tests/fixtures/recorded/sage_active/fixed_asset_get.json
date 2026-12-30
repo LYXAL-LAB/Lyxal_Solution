@@ -1,0 +1,102 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalFixedAssetGet($id: UUID!) {\n  fixedAssets(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        code\n        name\n        description\n        purchasedDate\n        purchasePrice\n        acquisitionType\n        currentValue\n        accumulatedDepreciation\n        fixedAssetCategoryId\n        fixedAssetCategory {\n          code\n          name\n        }\n        ledgerAccountId\n        ledgerAccount {\n          code\n          name\n        }\n        creationDate\n        modificationDate\n        depreciationAccountId\n        depreciationExpenseAccountId\n        currentValueAccountId\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalFixedAssetGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "fixedAssets": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "code": "EXEMPLE",
+                "name": "EXEMPLE",
+                "description": "EXEMPLE",
+                "purchasedDate": "2026-01-31T00:00:00.000Z",
+                "purchasePrice": 120.5,
+                "acquisitionType": "EXEMPLE",
+                "currentValue": "EXEMPLE",
+                "accumulatedDepreciation": "EXEMPLE",
+                "fixedAssetCategoryId": "99999999-8888-4777-8666-555555555555",
+                "fixedAssetCategory": {
+                  "code": "EXEMPLE",
+                  "name": "EXEMPLE"
+                },
+                "ledgerAccountId": "99999999-8888-4777-8666-555555555555",
+                "ledgerAccount": {
+                  "code": "EXEMPLE",
+                  "name": "EXEMPLE"
+                },
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "depreciationAccountId": "99999999-8888-4777-8666-555555555555",
+                "depreciationExpenseAccountId": "99999999-8888-4777-8666-555555555555",
+                "currentValueAccountId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "code": "EXEMPLE",
+    "name": "EXEMPLE",
+    "description": "EXEMPLE",
+    "purchasedDate": "2026-01-31T00:00:00.000Z",
+    "purchasePrice": 120.5,
+    "acquisitionType": "EXEMPLE",
+    "currentValue": "EXEMPLE",
+    "accumulatedDepreciation": "EXEMPLE",
+    "fixedAssetCategoryId": "99999999-8888-4777-8666-555555555555",
+    "fixedAssetCategory": {
+      "code": "EXEMPLE",
+      "name": "EXEMPLE"
+    },
+    "ledgerAccountId": "99999999-8888-4777-8666-555555555555",
+    "ledgerAccount": {
+      "code": "EXEMPLE",
+      "name": "EXEMPLE"
+    },
+    "creationDate": "2026-01-31T00:00:00.000Z",
+    "modificationDate": "2026-01-31T00:00:00.000Z",
+    "depreciationAccountId": "99999999-8888-4777-8666-555555555555",
+    "depreciationExpenseAccountId": "99999999-8888-4777-8666-555555555555",
+    "currentValueAccountId": "99999999-8888-4777-8666-555555555555"
+  }
+}

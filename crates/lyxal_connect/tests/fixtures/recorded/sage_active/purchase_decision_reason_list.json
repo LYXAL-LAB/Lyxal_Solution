@@ -1,0 +1,57 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalPurchaseDecisionReasonList {\n  purchaseInvoiceDecisionReasons {\n    nodes {\n      id\n      refuseReasonDescription\n      refused\n    }\n  }\n}",
+      "variables": {},
+      "operationName": "LyxalPurchaseDecisionReasonList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "purchaseInvoiceDecisionReasons": {
+          "nodes": [
+            {
+              "id": "99999999-8888-4777-8666-555555555555",
+              "refuseReasonDescription": "EXEMPLE",
+              "refused": "EXEMPLE"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": [
+    {
+      "id": "99999999-8888-4777-8666-555555555555",
+      "refuseReasonDescription": "EXEMPLE",
+      "refused": "EXEMPLE"
+    }
+  ]
+}

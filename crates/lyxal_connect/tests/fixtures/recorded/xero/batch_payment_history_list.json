@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.payments.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "batch_payment_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/BatchPayments/00000000-0000-0000-0000-000000000000/History",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "c58e2f9c-baad-42a4-8bb7-f32b6f88fa04",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1550898452503)/",
+      "HistoryRecords": [
+        {
+          "Changes": "Approved",
+          "DateUTCString": "2017-11-28T18:29:52",
+          "DateUTC": "/Date(1511893792813+0000)/",
+          "User": "Buzz Lightyear",
+          "Details": ""
+        }
+      ]
+    }
+  },
+  "output": {
+    "history_records": [
+      {
+        "Changes": "Approved",
+        "DateUTCString": "2017-11-28T18:29:52",
+        "DateUTC": "/Date(1511893792813+0000)/",
+        "User": "Buzz Lightyear",
+        "Details": ""
+      }
+    ]
+  }
+}

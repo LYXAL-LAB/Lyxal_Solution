@@ -1,0 +1,83 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.budgets.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "i_ds": "&quot;00000000-0000-0000-0000-000000000000&quot;",
+    "date_to": "2019-10-31",
+    "date_from": "2019-10-31"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Budgets",
+    "query": {
+      "IDs": "&quot;00000000-0000-0000-0000-000000000000&quot;",
+      "DateTo": "2019-10-31",
+      "DateFrom": "2019-10-31"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "04e93d48-e72f-4775-b7dd-15a041fab972",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551399323399)/",
+      "Budgets": [
+        {
+          "BudgetID": "847da917-9565-466c-a9cd-3ecf7eb9d094",
+          "CreatedIn": "BUDGETS_MANAGER",
+          "Status": "APPROVED",
+          "Description": "FY2021 budget",
+          "Type": "TRACKING",
+          "UpdatedDateUTC": "/Date(1622138002077+0000)/",
+          "BudgetLines": [],
+          "Tracking": []
+        },
+        {
+          "BudgetID": "93a4bab1-0021-4320-a2ec-c250528b4bc5",
+          "CreatedIn": "XERO_ANALYTICS",
+          "Status": "APPROVED",
+          "Description": "Overall Budget",
+          "Type": "OVERALL",
+          "UpdatedDateUTC": "/Date(1622137786913+0000)/",
+          "BudgetLines": [],
+          "Tracking": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "budgets": [
+      {
+        "BudgetID": "847da917-9565-466c-a9cd-3ecf7eb9d094",
+        "CreatedIn": "BUDGETS_MANAGER",
+        "Status": "APPROVED",
+        "Description": "FY2021 budget",
+        "Type": "TRACKING",
+        "UpdatedDateUTC": "/Date(1622138002077+0000)/",
+        "BudgetLines": [],
+        "Tracking": []
+      },
+      {
+        "BudgetID": "93a4bab1-0021-4320-a2ec-c250528b4bc5",
+        "CreatedIn": "XERO_ANALYTICS",
+        "Status": "APPROVED",
+        "Description": "Overall Budget",
+        "Type": "OVERALL",
+        "UpdatedDateUTC": "/Date(1622137786913+0000)/",
+        "BudgetLines": [],
+        "Tracking": []
+      }
+    ]
+  }
+}

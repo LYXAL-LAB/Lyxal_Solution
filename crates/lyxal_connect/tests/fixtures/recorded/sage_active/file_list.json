@@ -1,0 +1,87 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalFileList($first: Int, $after: String) {\n  files(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        status\n        entityId\n        entityType\n        uploadDate\n        businessDate\n        fileName\n        type\n        comment\n        mimeType\n        size\n        filesExport\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalFileList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "files": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "status": "EXEMPLE",
+                "entityId": "99999999-8888-4777-8666-555555555555",
+                "entityType": "EXEMPLE",
+                "uploadDate": "2026-01-31T00:00:00.000Z",
+                "businessDate": "2026-01-31T00:00:00.000Z",
+                "fileName": "EXEMPLE",
+                "type": "EXEMPLE",
+                "comment": "EXEMPLE",
+                "mimeType": "EXEMPLE",
+                "size": "EXEMPLE",
+                "filesExport": "EXEMPLE"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "files": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "status": "EXEMPLE",
+          "entityId": "99999999-8888-4777-8666-555555555555",
+          "entityType": "EXEMPLE",
+          "uploadDate": "2026-01-31T00:00:00.000Z",
+          "businessDate": "2026-01-31T00:00:00.000Z",
+          "fileName": "EXEMPLE",
+          "type": "EXEMPLE",
+          "comment": "EXEMPLE",
+          "mimeType": "EXEMPLE",
+          "size": "EXEMPLE",
+          "filesExport": "EXEMPLE"
+        }
+      }
+    ]
+  }
+}

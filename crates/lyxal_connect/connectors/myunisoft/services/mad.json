@@ -1,0 +1,1325 @@
+{
+  "operations": [
+    {
+      "id": "mad_firm_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter le cabinet",
+        "en": "Export the accounting firm"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "accountingFirm"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_folder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter le dossier (ou tous les dossiers du cabinet)",
+        "en": "Export the accounting folder"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "accountingFolder"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_account_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter le plan comptable",
+        "en": "Export accounts"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "class_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "accounts"
+        ],
+        "query": {
+          "version": "input.version",
+          "comment": "input.comment",
+          "classAccount": "input.class_account"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_export_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer l'export complet d'un dossier (JSON ou TRA)",
+        "en": "Start a full export"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "json",
+                    "tra"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_exercice": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "journal_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "all"
+        ],
+        "query": {
+          "version": "input.version",
+          "format": "input.format",
+          "idExercice": "input.id_exercice",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "journalIds": "input.journal_ids"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_export_status",
+      "effect": "read",
+      "labels": {
+        "fr": "Suivre l'export complet d'un dossier",
+        "en": "Get a full export status"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "export_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "all",
+          "status"
+        ],
+        "query": {
+          "exportId": "input.export_id"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_analytic_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les axes et sections analytiques",
+        "en": "Export analytics"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "analytics"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_associate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les associés",
+        "en": "Export associates"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "associates"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter la balance (12 mois au plus)",
+        "en": "Export the balance"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_exercice": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "class_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "balance"
+        ],
+        "query": {
+          "version": "input.version",
+          "idExercice": "input.id_exercice",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "classAccount": "input.class_account"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_bank_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les banques",
+        "en": "Export banks"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "banks"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les commentaires d'un compte ou d'une écriture",
+        "en": "Export comments"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "account",
+                    "entry",
+                    "entryTemp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "comments"
+        ],
+        "query": {
+          "version": "input.version",
+          "type": "input.type",
+          "id": "input.id"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_entry_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les écritures (exercice, ou période de 12 mois au plus)",
+        "en": "Export entries"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_exercice": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "journal_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4000
+                }
+              }
+            ]
+          },
+          "date_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "document",
+                    "myunisoft",
+                    "accounting"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "E",
+                    "M",
+                    "O",
+                    "EXT",
+                    "L",
+                    "IB",
+                    "P",
+                    "AN",
+                    "OD_TVA",
+                    "OD_CALC_IS",
+                    "OD_ECART",
+                    "REM_BQ",
+                    "RB_MANUEL",
+                    "WORKSHEET",
+                    "QUADRA",
+                    "CEGID",
+                    "ACD",
+                    "FEC",
+                    "EXCEL",
+                    "RB_JDC",
+                    "RB_QT",
+                    "RB_SB",
+                    "RB_FTP",
+                    "RTVR",
+                    "QUICK",
+                    "ABO",
+                    "PRLV_SEPA",
+                    "VIRT_SEPA",
+                    "API"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "comment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "entries"
+        ],
+        "query": {
+          "version": "input.version",
+          "idExercice": "input.id_exercice",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "journalIds": "input.journal_ids",
+          "dateFilter": "input.date_filter",
+          "source": "input.source",
+          "draft": "input.draft",
+          "comment": "input.comment"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_entry_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une écriture (identifiant, numéro de facture ou identifiant partenaire)",
+        "en": "Get an entry"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "entry"
+        ],
+        "query": {
+          "version": "input.version",
+          "id": "input.id",
+          "draft": "input.draft"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_fiscal_year_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les exercices",
+        "en": "Export fiscal years"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "exercices"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_journal_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les journaux",
+        "en": "Export journals"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "journals"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_movement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les mouvements (exercice, ou période de 12 mois au plus)",
+        "en": "Export movements"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "id_exercice": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "date_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "document",
+                    "myunisoft",
+                    "accounting"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "E",
+                    "M",
+                    "O",
+                    "EXT",
+                    "L",
+                    "IB",
+                    "P",
+                    "AN",
+                    "OD_TVA",
+                    "OD_CALC_IS",
+                    "OD_ECART",
+                    "REM_BQ",
+                    "RB_MANUEL",
+                    "WORKSHEET",
+                    "QUADRA",
+                    "CEGID",
+                    "ACD",
+                    "FEC",
+                    "EXCEL",
+                    "RB_JDC",
+                    "RB_QT",
+                    "RB_SB",
+                    "RB_FTP",
+                    "RTVR",
+                    "QUICK",
+                    "ABO",
+                    "PRLV_SEPA",
+                    "VIRT_SEPA",
+                    "API"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "class_account": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "lettering": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "none",
+                    "partial",
+                    "complete"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "draft": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "movements"
+        ],
+        "query": {
+          "version": "input.version",
+          "idExercice": "input.id_exercice",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "dateFilter": "input.date_filter",
+          "source": "input.source",
+          "classAccount": "input.class_account",
+          "lettering": "input.lettering",
+          "draft": "input.draft"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les moyens de paiement",
+        "en": "Export payment methods"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "payments"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "mad_vat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Exporter les paramètres de TVA",
+        "en": "Export VAT settings"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "1.0.0"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "mad",
+          "vats"
+        ],
+        "query": {
+          "version": "input.version"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "entry_changes",
+      "effect": "read",
+      "max_pages": 1,
+      "labels": {
+        "fr": "Lister les écritures enregistrées récemment",
+        "en": "List recently recorded entries"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+              }
+            ]
+          },
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

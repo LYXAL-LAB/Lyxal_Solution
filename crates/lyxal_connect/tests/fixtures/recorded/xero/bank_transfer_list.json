@@ -1,0 +1,173 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.banktransactions.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "if_modified_since": "2020-02-06T12:17:43.202-08:00",
+    "where": "HasAttachments==true",
+    "order": "Amount ASC",
+    "include_deleted": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/BankTransfers",
+    "query": {
+      "where": "HasAttachments==true",
+      "order": "Amount ASC",
+      "includeDeleted": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "if-modified-since": "2020-02-06T12:17:43.202-08:00"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "dfc0d130-9007-4a98-a5ef-6f01700f18e2",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551311318988)/",
+      "BankTransfers": [
+        {
+          "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+          "CreatedDateUTCString": "2016-10-17T20:46:01",
+          "CreatedDateUTC": "/Date(1476737161140+0000)/",
+          "DateString": "2016-11-12T21:10:00",
+          "Date": "/Date(1478985000000+0000)/",
+          "Status": "AUTHORISED",
+          "FromBankAccount": {
+            "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+            "Name": "Business Wells Fargo"
+          },
+          "ToBankAccount": {
+            "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+            "Name": "My Savings"
+          },
+          "Amount": 20.0,
+          "FromBankTransactionID": "a3eca480-bc04-4292-9bbd-5c57b8ba12b4",
+          "ToBankTransactionID": "4ca13f40-f3a0-4530-a442-a600f5696118",
+          "FromIsReconciled": true,
+          "ToIsReconciled": true,
+          "Reference": "Sub 098801",
+          "HasAttachments": true,
+          "FromTracking": [
+            {
+              "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+              "TrackingOptionID": "cd0a4b7e-3c6b-4b3c-8e2a-1f2d3c4b5a69",
+              "Name": "Region",
+              "Option": "North"
+            }
+          ],
+          "ToTracking": [
+            {
+              "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+              "TrackingOptionID": "9f8e7d6c-5b4a-3c2d-1e0f-a9b8c7d6e5f4",
+              "Name": "Region",
+              "Option": "South"
+            }
+          ]
+        },
+        {
+          "BankTransferID": "9f0153d5-617c-4903-887b-3875807aa27a",
+          "CreatedDateUTCString": "2016-10-21T23:28:42",
+          "CreatedDateUTC": "/Date(1477092522333+0000)/",
+          "DateString": "2016-10-19T20:10:00",
+          "Date": "/Date(1476907800000+0000)/",
+          "Status": "AUTHORISED",
+          "FromBankAccount": {
+            "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+            "Name": "Business Wells Fargo"
+          },
+          "ToBankAccount": {
+            "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+            "Name": "My Savings"
+          },
+          "Amount": 20.0,
+          "FromBankTransactionID": "cb74287e-5682-4973-b354-93e2c7a836d3",
+          "ToBankTransactionID": "4c48ba6c-f318-4405-aee6-b5efa2c70f55",
+          "FromIsReconciled": false,
+          "ToIsReconciled": false,
+          "Reference": "Sub 098801",
+          "HasAttachments": false,
+          "FromTracking": [],
+          "ToTracking": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "bank_transfers": [
+      {
+        "BankTransferID": "6221458a-ef7a-4d5f-9b1c-1b96ce03833c",
+        "CreatedDateUTCString": "2016-10-17T20:46:01",
+        "CreatedDateUTC": "/Date(1476737161140+0000)/",
+        "DateString": "2016-11-12T21:10:00",
+        "Date": "/Date(1478985000000+0000)/",
+        "Status": "AUTHORISED",
+        "FromBankAccount": {
+          "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+          "Name": "Business Wells Fargo"
+        },
+        "ToBankAccount": {
+          "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+          "Name": "My Savings"
+        },
+        "Amount": 20.0,
+        "FromBankTransactionID": "a3eca480-bc04-4292-9bbd-5c57b8ba12b4",
+        "ToBankTransactionID": "4ca13f40-f3a0-4530-a442-a600f5696118",
+        "FromIsReconciled": true,
+        "ToIsReconciled": true,
+        "Reference": "Sub 098801",
+        "HasAttachments": true,
+        "FromTracking": [
+          {
+            "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+            "TrackingOptionID": "cd0a4b7e-3c6b-4b3c-8e2a-1f2d3c4b5a69",
+            "Name": "Region",
+            "Option": "North"
+          }
+        ],
+        "ToTracking": [
+          {
+            "TrackingCategoryID": "e2f2f732-e92a-4f3a-9c4d-ee4da0182a13",
+            "TrackingOptionID": "9f8e7d6c-5b4a-3c2d-1e0f-a9b8c7d6e5f4",
+            "Name": "Region",
+            "Option": "South"
+          }
+        ]
+      },
+      {
+        "BankTransferID": "9f0153d5-617c-4903-887b-3875807aa27a",
+        "CreatedDateUTCString": "2016-10-21T23:28:42",
+        "CreatedDateUTC": "/Date(1477092522333+0000)/",
+        "DateString": "2016-10-19T20:10:00",
+        "Date": "/Date(1476907800000+0000)/",
+        "Status": "AUTHORISED",
+        "FromBankAccount": {
+          "AccountID": "6f7594f2-f059-4d56-9e67-47ac9733bfe9",
+          "Name": "Business Wells Fargo"
+        },
+        "ToBankAccount": {
+          "AccountID": "7e5e243b-9fcd-4aef-8e3a-c70be1e39bfa",
+          "Name": "My Savings"
+        },
+        "Amount": 20.0,
+        "FromBankTransactionID": "cb74287e-5682-4973-b354-93e2c7a836d3",
+        "ToBankTransactionID": "4c48ba6c-f318-4405-aee6-b5efa2c70f55",
+        "FromIsReconciled": false,
+        "ToIsReconciled": false,
+        "Reference": "Sub 098801",
+        "HasAttachments": false,
+        "FromTracking": [],
+        "ToTracking": []
+      }
+    ]
+  }
+}

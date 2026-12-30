@@ -1,0 +1,199 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "supplier_id": "exemple",
+    "external_reference": "SUPP-0001",
+    "first_name": "Camille",
+    "last_name": "Exemple",
+    "name": "Example Company S.A.",
+    "function": "Accountant",
+    "company_id": "<accounting-company-id>",
+    "phone": "+32 2 000 00 00",
+    "mobile": "+32 4 000 00 00",
+    "email": "client@exemple.test",
+    "language": "en",
+    "internal_notes": "Preferred contact: accounts receivable team.",
+    "website": "https://www.example.com",
+    "vat": "BE0000000000",
+    "company_number": "0000000000",
+    "iban": "BE00000000000000",
+    "bank_account": "0000000000",
+    "currency": "EUR"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/suppliers/exemple",
+    "query": {},
+    "body_json": {
+      "external_reference": "SUPP-0001",
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "name": "Example Company S.A.",
+      "function": "Accountant",
+      "company_id": "<accounting-company-id>",
+      "phone": "+32 2 000 00 00",
+      "mobile": "+32 4 000 00 00",
+      "email": "client@exemple.test",
+      "language": "en",
+      "internal_notes": "Preferred contact: accounts receivable team.",
+      "website": "https://www.example.com",
+      "vat": "BE0000000000",
+      "company_number": "0000000000",
+      "iban": "BE00000000000000",
+      "bank_account": "0000000000",
+      "currency": "EUR"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-chift-client-requestid"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "external_reference": "SUPP-0001",
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "name": "Example Company S.A.",
+      "function": "Accountant",
+      "is_company": false,
+      "company_id": "<accounting-company-id>",
+      "phone": "+32 2 000 00 00",
+      "mobile": "+32 4 000 00 00",
+      "email": "client@exemple.test",
+      "language": "en",
+      "internal_notes": "Preferred contact: accounts receivable team.",
+      "website": "https://www.example.com",
+      "vat": "BE0000000000",
+      "company_number": "0000000000",
+      "iban": "FR7630006000011234567890189",
+      "bank_account": "exemple",
+      "currency": "EUR",
+      "active": false,
+      "account_number": "<accounting-account-number>",
+      "id": "<this-supplier-id>",
+      "last_updated_on": "2026-01-15T10:30:00Z",
+      "addresses": [
+        {
+          "address_type": "main",
+          "name": "exemple",
+          "number": "exemple",
+          "box": "exemple",
+          "phone": "exemple",
+          "mobile": "exemple",
+          "email": "exemple",
+          "street": "exemple",
+          "city": "exemple",
+          "postal_code": "exemple",
+          "country": "FR"
+        }
+      ],
+      "third_party_account": "exemple",
+      "bank_accounts": [
+        {
+          "is_primary": false,
+          "currency": "EUR",
+          "iban": "FR7630006000011234567890189",
+          "bic_swift": "BNPAFRPP",
+          "account_number": "exemple",
+          "routing_code": {
+            "type": "unknown",
+            "value": "exemple"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "external_reference": "SUPP-0001",
+    "first_name": "Camille",
+    "last_name": "Exemple",
+    "name": "Example Company S.A.",
+    "function": "Accountant",
+    "is_company": false,
+    "company_id": "<accounting-company-id>",
+    "phone": "+32 2 000 00 00",
+    "mobile": "+32 4 000 00 00",
+    "email": "client@exemple.test",
+    "language": "en",
+    "internal_notes": "Preferred contact: accounts receivable team.",
+    "website": "https://www.example.com",
+    "vat": "BE0000000000",
+    "company_number": "0000000000",
+    "iban": "FR7630006000011234567890189",
+    "bank_account": "exemple",
+    "currency": "EUR",
+    "active": false,
+    "account_number": "<accounting-account-number>",
+    "id": "<this-supplier-id>",
+    "last_updated_on": "2026-01-15T10:30:00Z",
+    "addresses": [
+      {
+        "address_type": "main",
+        "name": "exemple",
+        "number": "exemple",
+        "box": "exemple",
+        "phone": "exemple",
+        "mobile": "exemple",
+        "email": "exemple",
+        "street": "exemple",
+        "city": "exemple",
+        "postal_code": "exemple",
+        "country": "FR"
+      }
+    ],
+    "third_party_account": "exemple",
+    "bank_accounts": [
+      {
+        "is_primary": false,
+        "currency": "EUR",
+        "iban": "FR7630006000011234567890189",
+        "bic_swift": "BNPAFRPP",
+        "account_number": "exemple",
+        "routing_code": {
+          "type": "unknown",
+          "value": "exemple"
+        }
+      }
+    ]
+  }
+}

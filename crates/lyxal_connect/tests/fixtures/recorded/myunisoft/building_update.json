@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "building_id": 1,
+    "acquisition_date": "2026-01-31",
+    "city": "PARIS",
+    "list_building_type_id": [
+      6
+    ],
+    "name": "Immeuble exemple"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/building",
+    "query": {
+      "building_id": "1"
+    },
+    "body_json": {
+      "acquisition_date": "2026-01-31",
+      "city": "PARIS",
+      "list_building_type_id": [
+        6
+      ],
+      "name": "Immeuble exemple"
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "Success",
+      "message": ""
+    }
+  },
+  "output": {
+    "code": "Success",
+    "message": ""
+  }
+}

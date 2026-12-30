@@ -157,6 +157,41 @@ impl Post {
         }
     }
 
+    /// Annonce une seconde fois le dernier message reçu.
+    pub(crate) async fn announce_again(&self) {
+        self.announce("$last.payload").await;
+    }
+
+    /// Copie le dernier message reçu dans les archives, et annonce la copie comme la remise
+    /// d'un message que Sieve range dans deux dossiers.
+    pub(crate) async fn announce_copy(&self) {
+        self.announce(
+            "{
+                LET $made = fn::mail_mailbox_create({ account: $last.payload.account, name: rand::string(8) });
+                IF !$made.ok { THROW <string> $made.error; };
+                LET $copy = fn::mail_message_copy({ messages: [$last.payload.message], target: <string> $made.data.id });
+                IF !$copy.ok { THROW <string> $copy.error; };
+                object::extend($last.payload, { message: <string> $copy.data.copied[0].id, mailbox: <string> $made.data.id });
+            }",
+        )
+        .await;
+    }
+
+    async fn announce(&self, payload: &str) {
+        run(
+            &self.site.client,
+            &format!(
+                "LET $last = (SELECT event_type, producer, source, payload, created_at FROM ONLY event_outbox WHERE event_type = 'mail.message.received' ORDER BY created_at DESC LIMIT 1);
+                 LET $payload = {payload};
+                 LET $again = fn::event_publish({{ event_id: rand::uuid::v7(), event_type: $last.event_type, producer: $last.producer, source: $last.source, payload: $payload, metadata: {{}} }});
+                 IF !$again.ok {{ THROW <string> $again.error; }};"
+            ),
+        )
+        .await;
+        self.received.set(self.received.get() + 1);
+        self.settled().await;
+    }
+
     pub(crate) async fn settled(&self) {
         for _ in 0..300 {
             let state: String = value(
@@ -209,15 +244,7 @@ async fn an_invitation_received_by_mail_enters_the_calendar() {
     assert!(!text.contains("METHOD:"));
 
     // Le même message annoncé deux fois, puis le même courrier renvoyé : rien ne change
-    run(
-        &post.site.client,
-        "LET $first = (SELECT event_type, producer, source, payload FROM ONLY event_outbox WHERE event_type = 'mail.message.received' LIMIT 1);
-         LET $again = fn::event_publish(object::extend($first, { event_id: rand::uuid::v7(), metadata: {} }));
-         IF !$again.ok { THROW <string> $again.error; };",
-    )
-    .await;
-    post.received.set(post.received.get() + 1);
-    post.settled().await;
+    post.announce_again().await;
     assert_eq!(post.queued().await, 1);
     post.give(CLIENT, &mail(CLIENT, "REQUEST", &first)).await;
     assert_eq!(post.queued().await, 2);

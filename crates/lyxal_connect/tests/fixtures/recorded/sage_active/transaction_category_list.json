@@ -1,0 +1,99 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalTransactionCategoryList($first: Int, $after: String) {\n  transactionCategories(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        reason\n        accountingAccountId\n        accountingAccount {\n          code\n          name\n        }\n        taxTreatmentId\n        taxTreatment {\n          taxCode\n        }\n        type\n        createdByDefault\n        disabled\n        default\n        creationDate\n        modificationDate\n        disabledDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalTransactionCategoryList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "transactionCategories": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "reason": "EXEMPLE",
+                "accountingAccountId": "99999999-8888-4777-8666-555555555555",
+                "accountingAccount": {
+                  "code": "EXEMPLE",
+                  "name": "EXEMPLE"
+                },
+                "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+                "taxTreatment": {
+                  "taxCode": "EXEMPLE"
+                },
+                "type": "EXEMPLE",
+                "createdByDefault": "EXEMPLE",
+                "disabled": false,
+                "default": "EXEMPLE",
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z",
+                "disabledDate": "2026-01-31T00:00:00.000Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "transaction_categories": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "reason": "EXEMPLE",
+          "accountingAccountId": "99999999-8888-4777-8666-555555555555",
+          "accountingAccount": {
+            "code": "EXEMPLE",
+            "name": "EXEMPLE"
+          },
+          "taxTreatmentId": "99999999-8888-4777-8666-555555555555",
+          "taxTreatment": {
+            "taxCode": "EXEMPLE"
+          },
+          "type": "EXEMPLE",
+          "createdByDefault": "EXEMPLE",
+          "disabled": false,
+          "default": "EXEMPLE",
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z",
+          "disabledDate": "2026-01-31T00:00:00.000Z"
+        }
+      }
+    ]
+  }
+}

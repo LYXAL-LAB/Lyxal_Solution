@@ -1,0 +1,130 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "conversion_date": {},
+    "conversion_balances": [],
+    "accounts": [
+      {
+        "Code": "200",
+        "Name": "Sales",
+        "Type": "SALES",
+        "ReportingCode": "REV.TRA.GOO"
+      },
+      {
+        "Code": "400",
+        "Name": "Advertising",
+        "Type": "OVERHEADS",
+        "ReportingCode": "EXP"
+      },
+      {
+        "Code": "610",
+        "Name": "Accounts Receivable",
+        "Type": "CURRENT",
+        "ReportingCode": "ASS.CUR.REC.TRA"
+      },
+      {
+        "Code": "800",
+        "Name": "Accounts Payable",
+        "Type": "CURRLIAB",
+        "ReportingCode": "LIA.CUR.PAY"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/Setup",
+    "query": {},
+    "body_json": {
+      "ConversionDate": {},
+      "ConversionBalances": [],
+      "Accounts": [
+        {
+          "Code": "200",
+          "Name": "Sales",
+          "Type": "SALES",
+          "ReportingCode": "REV.TRA.GOO"
+        },
+        {
+          "Code": "400",
+          "Name": "Advertising",
+          "Type": "OVERHEADS",
+          "ReportingCode": "EXP"
+        },
+        {
+          "Code": "610",
+          "Name": "Accounts Receivable",
+          "Type": "CURRENT",
+          "ReportingCode": "ASS.CUR.REC.TRA"
+        },
+        {
+          "Code": "800",
+          "Name": "Accounts Payable",
+          "Type": "CURRLIAB",
+          "ReportingCode": "LIA.CUR.PAY"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "80dcb65b-4d14-4350-84e6-1438a809244a",
+      "Status": "OK",
+      "ProviderName": "Java Public Example",
+      "DateTimeUTC": "/Date(1604457589645)/",
+      "ImportSummary": {
+        "Accounts": {
+          "Total": 17,
+          "New": 0,
+          "Updated": 8,
+          "Deleted": 0,
+          "Locked": 0,
+          "System": 9,
+          "Errored": 0,
+          "Present": true,
+          "NewOrUpdated": 8
+        },
+        "Organisation": {
+          "Present": false
+        }
+      }
+    }
+  },
+  "output": {
+    "Id": "80dcb65b-4d14-4350-84e6-1438a809244a",
+    "Status": "OK",
+    "ProviderName": "Java Public Example",
+    "DateTimeUTC": "/Date(1604457589645)/",
+    "ImportSummary": {
+      "Accounts": {
+        "Total": 17,
+        "New": 0,
+        "Updated": 8,
+        "Deleted": 0,
+        "Locked": 0,
+        "System": 9,
+        "Errored": 0,
+        "Present": true,
+        "NewOrUpdated": 8
+      },
+      "Organisation": {
+        "Present": false
+      }
+    }
+  }
+}

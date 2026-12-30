@@ -1,0 +1,173 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "date_from": "2026-01-15",
+    "date_to": "2026-01-15",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/pms/invoices",
+    "query": {
+      "size": "1",
+      "date_from": "2026-01-15",
+      "date_to": "2026-01-15"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "<this-id>",
+          "source_ref": {
+            "id": "<target-software-id>",
+            "model": "invoice"
+          },
+          "invoice_number": "INV-12345",
+          "creation_date": "2023-10-01T12:00:00",
+          "closing_date": "2023-10-10T12:00:00",
+          "partners": [
+            {
+              "id": "<this-id>",
+              "source_ref": {},
+              "type": "account"
+            }
+          ],
+          "items": [
+            {
+              "id": "<this-order-line-id>",
+              "source_ref": {},
+              "quantity": 1,
+              "unit_price": 10,
+              "total": 11,
+              "tax_amount": 1
+            }
+          ],
+          "payments": [
+            {
+              "source_ref": {},
+              "total": 11
+            }
+          ],
+          "service_id": "exemple",
+          "reservation": {
+            "id": "<this-id>",
+            "source_ref": {},
+            "start_date": "2024-10-01T12:00:00",
+            "end_date": "2024-10-10T12:00:00",
+            "creation_date": "2024-09-25T12:00:00",
+            "resource_id": {
+              "id": "<this-id>",
+              "source_ref": {}
+            },
+            "resource_name": "Room 101",
+            "resource_identifier": "R101"
+          },
+          "tax_amount": 21.0,
+          "untaxed_amount": 100.0,
+          "total": 121.0
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "invoices": [
+      {
+        "id": "<this-id>",
+        "source_ref": {
+          "id": "<target-software-id>",
+          "model": "invoice"
+        },
+        "invoice_number": "INV-12345",
+        "creation_date": "2023-10-01T12:00:00",
+        "closing_date": "2023-10-10T12:00:00",
+        "partners": [
+          {
+            "id": "<this-id>",
+            "source_ref": {},
+            "type": "account"
+          }
+        ],
+        "items": [
+          {
+            "id": "<this-order-line-id>",
+            "source_ref": {},
+            "quantity": 1,
+            "unit_price": 10,
+            "total": 11,
+            "tax_amount": 1
+          }
+        ],
+        "payments": [
+          {
+            "source_ref": {},
+            "total": 11
+          }
+        ],
+        "service_id": "exemple",
+        "reservation": {
+          "id": "<this-id>",
+          "source_ref": {},
+          "start_date": "2024-10-01T12:00:00",
+          "end_date": "2024-10-10T12:00:00",
+          "creation_date": "2024-09-25T12:00:00",
+          "resource_id": {
+            "id": "<this-id>",
+            "source_ref": {}
+          },
+          "resource_name": "Room 101",
+          "resource_identifier": "R101"
+        },
+        "tax_amount": 21.0,
+        "untaxed_amount": 100.0,
+        "total": 121.0
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "operations": [
+    {
+      "id": "waiting_account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte d'attente client",
+        "en": "Get the customer waiting account"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "customer_waiting_account",
+          "widget"
+        ],
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "dashboard_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le tableau de bord",
+        "en": "Get the dashboard"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "application_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 32
+                }
+              }
+            ]
+          },
+          "exercice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "dashboard"
+        ],
+        "query": {
+          "application_type": "input.application_type",
+          "exercice_id": "input.exercice_id"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "progression_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'avancement du dossier",
+        "en": "Get the folder progress"
+      },
+      "input": {
+        "fields": {
+          "society_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "exercice_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api",
+          "v1",
+          "dashboard",
+          "society",
+          "progression"
+        ],
+        "query": {
+          "exercice_id": "input.exercice_id",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "society-id": "input.society_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

@@ -215,7 +215,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_apply($params: object) {
         LET $meeting = (SELECT seq, collection.owner AS owner FROM ONLY $proposal.object);
         IF $meeting == NONE OR $meeting.seq != $proposal.seq OR $meeting.owner != $message.recipient { RETURN fn::error_result("CALENDAR_CHANGED", $p.language, {}); };
         -- La dernière proposition d'un invité remplace la précédente
-        fn::calendar_proposals_close($proposal.object, [$message.sender], { at: $proposal.instance });
+        fn::calendar_proposals_close($proposal.object, [$message.sender], [$proposal.instance]);
     };
     UPDATE $message.id SET state = "delivered", lease = NONE, reason = NONE, object = $proposal.object, instance = $proposal.instance;
     RETURN fn::result_ok({ stored: $write IS NOT NONE });

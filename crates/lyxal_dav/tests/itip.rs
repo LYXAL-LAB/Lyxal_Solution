@@ -1483,3 +1483,104 @@ fn a_guest_proposes_and_the_organizer_declines() {
         assert_eq!(propose(owner, stored, asked).unwrap_err(), expected);
     }
 }
+
+// --- Dates qu'un changement touche ---
+
+#[test]
+fn a_change_names_the_dates_it_touches() {
+    let day = |day: u32| at(&format!("2026-06-{day:02}T08:00:00Z")).as_second();
+    let series = |more: &str| one(&format!("{GUESTS}{DAILY}SUMMARY:Point\n{more}"));
+    // Le 3 juin, à cette heure
+    let apart = |guests: &str, hour: u32, more: &str| {
+        one(&format!(
+            "{guests}RECURRENCE-ID;TZID=Europe/Paris:20260603T100000\n\
+             DTSTART;TZID=Europe/Paris:20260603T{hour}0000\n\
+             DTEND;TZID=Europe/Paris:20260603T{}0000\n{more}",
+            hour + 1
+        ))
+    };
+    let without_claire = GUESTS.rsplit_once("ATTENDEE").unwrap().0;
+    let both = [BRUNO, CLAIRE];
+    let touched = |old: &str, new: Option<&str>| -> Vec<(Vec<String>, Option<Vec<i64>>)> {
+        let (old, new) = (calendar(old), new.map(calendar));
+        let found = changes(ANNE, Some(&old), new.as_ref()).rescheduled;
+        let found = found.into_iter().map(|one| {
+            let guests = one.guests.iter().map(|one| one.as_str().to_string());
+            (
+                guests.collect(),
+                one.instances.map(|all| all.into_iter().collect()),
+            )
+        });
+        found.collect()
+    };
+    let names = |all: &[&str]| all.iter().map(|one| one.to_string()).collect::<Vec<_>>();
+    let base = series("");
+    let moved = format!("{base}{}", apart(GUESTS, 14, ""));
+    for (case, old, new, expected) in [
+        ("titre", &base, series("LOCATION:Ici"), None),
+        (
+            "une date déplacée",
+            &base,
+            moved.clone(),
+            Some(vec![day(3)]),
+        ),
+        ("la même, revenue", &moved, base.clone(), Some(vec![day(3)])),
+        (
+            "la même, autrement décrite",
+            &moved,
+            format!("{base}{}", apart(GUESTS, 14, "LOCATION:Ici")),
+            None,
+        ),
+        (
+            "une date décrite, à la même heure",
+            &base,
+            format!("{base}{}", apart(GUESTS, 10, "LOCATION:Ici")),
+            None,
+        ),
+        (
+            "une date annulée",
+            &base,
+            format!("{base}{}", apart(GUESTS, 10, "STATUS:CANCELLED")),
+            Some(vec![day(3)]),
+        ),
+        (
+            "deux dates retirées",
+            &base,
+            series("EXDATE;TZID=Europe/Paris:20260604T100000,20260605T100000"),
+            Some(vec![day(4), day(5)]),
+        ),
+        (
+            "une date ajoutée",
+            &base,
+            series("RDATE;TZID=Europe/Paris:20260620T100000"),
+            Some(vec![day(20)]),
+        ),
+    ] {
+        let expected: Vec<_> = expected
+            .into_iter()
+            .map(|days| (names(&both), Some(days)))
+            .collect();
+        assert_eq!(touched(old, Some(&new)), expected, "{case}");
+    }
+    let whole = vec![(names(&both), None)];
+    for (case, new) in [
+        ("règle", base.replace("COUNT=10", "COUNT=5")),
+        ("heure", base.replace("T10", "T09")),
+        ("série annulée", series("STATUS:CANCELLED")),
+        (
+            "cette date et les suivantes",
+            moved.replace("RECURRENCE-ID;", "RECURRENCE-ID;RANGE=THISANDFUTURE;"),
+        ),
+    ] {
+        assert_eq!(touched(&base, Some(&new)), whole, "{case}");
+    }
+    assert_eq!(touched(&base, None), whole);
+
+    // Claire quitte une date ; Bruno, rien n'a changé pour lui
+    let left = format!("{base}{}", apart(without_claire, 10, ""));
+    let expected = vec![(names(&[CLAIRE]), Some(vec![day(3)]))];
+    assert_eq!(touched(&base, Some(&left)), expected);
+    // Claire quitte la série
+    let gone = base.replace(GUESTS, without_claire);
+    assert_eq!(touched(&base, Some(&gone)), [(names(&[CLAIRE]), None)]);
+}

@@ -1,0 +1,268 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "credit_note_id": "00000000-0000-0000-0000-000000000000",
+    "unitdp": 4,
+    "credit_notes": [
+      {
+        "Type": "ACCPAYCREDIT",
+        "Contact": {
+          "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8"
+        },
+        "Date": "2019-01-05",
+        "Status": "AUTHORISED",
+        "Reference": "HelloWorld",
+        "SentToContact": true,
+        "LineItems": [
+          {
+            "Description": "Foobar",
+            "Quantity": 2,
+            "UnitAmount": 20,
+            "AccountCode": "400"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/CreditNotes/00000000-0000-0000-0000-000000000000",
+    "query": {
+      "unitdp": "4"
+    },
+    "body_json": {
+      "CreditNotes": [
+        {
+          "Type": "ACCPAYCREDIT",
+          "Contact": {
+            "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8"
+          },
+          "Date": "2019-01-05",
+          "Status": "AUTHORISED",
+          "Reference": "HelloWorld",
+          "SentToContact": true,
+          "LineItems": [
+            {
+              "Description": "Foobar",
+              "Quantity": 2,
+              "UnitAmount": 20,
+              "AccountCode": "400"
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "db2f7659-6044-418d-a4c6-d4b93eba4e1e",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1551812704253)/",
+      "CreditNotes": [
+        {
+          "CreditNoteID": "f9256f04-5a99-4680-acb9-6b4639cc439a",
+          "CreditNoteNumber": "",
+          "Payments": [],
+          "ID": "f9256f04-5a99-4680-acb9-6b4639cc439a",
+          "CurrencyRate": 1.0,
+          "Type": "ACCPAYCREDIT",
+          "Reference": "HelloWorld",
+          "RemainingCredit": 46.0,
+          "Allocations": [],
+          "Contact": {
+            "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+            "ContactStatus": "ACTIVE",
+            "Name": "Liam Gallagher",
+            "FirstName": "Camille",
+            "LastName": "Exemple",
+            "EmailAddress": "client@exemple.test",
+            "BankAccountDetails": "",
+            "Addresses": [
+              {
+                "AddressType": "STREET",
+                "City": "",
+                "Region": "",
+                "PostalCode": "",
+                "Country": "",
+                "AttentionTo": ""
+              },
+              {
+                "AddressType": "POBOX",
+                "City": "Anytown",
+                "Region": "NY",
+                "PostalCode": "10101",
+                "Country": "USA",
+                "AttentionTo": ""
+              }
+            ],
+            "Phones": [
+              {
+                "PhoneType": "DEFAULT",
+                "PhoneNumber": "0100000000",
+                "PhoneAreaCode": "212",
+                "PhoneCountryCode": ""
+              },
+              {
+                "PhoneType": "DDI",
+                "PhoneNumber": "",
+                "PhoneAreaCode": "",
+                "PhoneCountryCode": ""
+              },
+              {
+                "PhoneType": "FAX",
+                "PhoneNumber": "0100000000",
+                "PhoneAreaCode": "212",
+                "PhoneCountryCode": ""
+              },
+              {
+                "PhoneType": "MOBILE",
+                "PhoneNumber": "0100000000",
+                "PhoneAreaCode": "212",
+                "PhoneCountryCode": ""
+              }
+            ],
+            "UpdatedDateUTC": "/Date(1551747281053+0000)/",
+            "ContactGroups": [],
+            "ContactPersons": [],
+            "HasValidationErrors": false
+          },
+          "DateString": "2019-01-05T00:00:00",
+          "Date": "/Date(1546646400000+0000)/",
+          "Status": "AUTHORISED",
+          "LineAmountTypes": "Exclusive",
+          "LineItems": [
+            {
+              "Description": "Foobar",
+              "UnitAmount": 20.0,
+              "TaxType": "INPUT2",
+              "TaxAmount": 6.0,
+              "LineAmount": 40.0,
+              "AccountCode": "400",
+              "Tracking": [],
+              "Quantity": 2.0,
+              "ValidationErrors": []
+            }
+          ],
+          "SubTotal": 40.0,
+          "TotalTax": 6.0,
+          "Total": 46.0,
+          "UpdatedDateUTC": "/Date(1551812704223+0000)/",
+          "UpdatedDateUTCString": "2019-03-05T19:05:04+00:00",
+          "CurrencyCode": "NZD"
+        }
+      ]
+    }
+  },
+  "output": {
+    "credit_notes": [
+      {
+        "CreditNoteID": "f9256f04-5a99-4680-acb9-6b4639cc439a",
+        "CreditNoteNumber": "",
+        "Payments": [],
+        "ID": "f9256f04-5a99-4680-acb9-6b4639cc439a",
+        "CurrencyRate": 1.0,
+        "Type": "ACCPAYCREDIT",
+        "Reference": "HelloWorld",
+        "RemainingCredit": 46.0,
+        "Allocations": [],
+        "Contact": {
+          "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+          "ContactStatus": "ACTIVE",
+          "Name": "Liam Gallagher",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "EmailAddress": "client@exemple.test",
+          "BankAccountDetails": "",
+          "Addresses": [
+            {
+              "AddressType": "STREET",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": "",
+              "AttentionTo": ""
+            },
+            {
+              "AddressType": "POBOX",
+              "City": "Anytown",
+              "Region": "NY",
+              "PostalCode": "10101",
+              "Country": "USA",
+              "AttentionTo": ""
+            }
+          ],
+          "Phones": [
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "212",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "DDI",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "FAX",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "212",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "MOBILE",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "212",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "UpdatedDateUTC": "/Date(1551747281053+0000)/",
+          "ContactGroups": [],
+          "ContactPersons": [],
+          "HasValidationErrors": false
+        },
+        "DateString": "2019-01-05T00:00:00",
+        "Date": "/Date(1546646400000+0000)/",
+        "Status": "AUTHORISED",
+        "LineAmountTypes": "Exclusive",
+        "LineItems": [
+          {
+            "Description": "Foobar",
+            "UnitAmount": 20.0,
+            "TaxType": "INPUT2",
+            "TaxAmount": 6.0,
+            "LineAmount": 40.0,
+            "AccountCode": "400",
+            "Tracking": [],
+            "Quantity": 2.0,
+            "ValidationErrors": []
+          }
+        ],
+        "SubTotal": 40.0,
+        "TotalTax": 6.0,
+        "Total": 46.0,
+        "UpdatedDateUTC": "/Date(1551812704223+0000)/",
+        "UpdatedDateUTCString": "2019-03-05T19:05:04+00:00",
+        "CurrencyCode": "NZD"
+      }
+    ]
+  }
+}

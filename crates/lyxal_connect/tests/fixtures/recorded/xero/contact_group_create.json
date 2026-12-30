@@ -1,0 +1,66 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.contacts"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "contact_groups": [
+      {
+        "Name": "VIPs"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/ContactGroups",
+    "query": {},
+    "body_json": {
+      "ContactGroups": [
+        {
+          "Name": "VIPs"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "5afe53f9-2271-45b8-9767-88d023b71d34",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1551745740920)/",
+      "ContactGroups": [
+        {
+          "ContactGroupID": "d7a86b80-8dac-4d89-a334-9dcf5753676c",
+          "Name": "Suppliers",
+          "Status": "ACTIVE",
+          "Contacts": [],
+          "HasValidationErrors": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "contact_groups": [
+      {
+        "ContactGroupID": "d7a86b80-8dac-4d89-a334-9dcf5753676c",
+        "Name": "Suppliers",
+        "Status": "ACTIVE",
+        "Contacts": [],
+        "HasValidationErrors": false
+      }
+    ]
+  }
+}

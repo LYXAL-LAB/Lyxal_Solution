@@ -1,0 +1,113 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "date": "2026-01-15"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/pms/closures/2026-01-15",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "date": "2025-01-01",
+      "status": "closed",
+      "closures": [
+        {
+          "id": "<this-closure-id>",
+          "total": 100.0,
+          "tax_amount": 21.0,
+          "currency": "EUR",
+          "payments": [
+            {
+              "total": 11
+            }
+          ],
+          "taxes": [
+            {
+              "tax_rate": "10",
+              "tax_amount": "1",
+              "total": "11"
+            }
+          ],
+          "operations": [
+            {
+              "type": "withdrawal",
+              "total": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "date": "2025-01-01",
+    "status": "closed",
+    "closures": [
+      {
+        "id": "<this-closure-id>",
+        "total": 100.0,
+        "tax_amount": 21.0,
+        "currency": "EUR",
+        "payments": [
+          {
+            "total": 11
+          }
+        ],
+        "taxes": [
+          {
+            "tax_rate": "10",
+            "tax_amount": "1",
+            "total": "11"
+          }
+        ],
+        "operations": [
+          {
+            "type": "withdrawal",
+            "total": 2
+          }
+        ]
+      }
+    ]
+  }
+}

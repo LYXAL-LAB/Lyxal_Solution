@@ -1,0 +1,95 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "summarize_errors": true,
+    "unitdp": 4,
+    "items": [
+      {
+        "Code": "ItemCode123",
+        "Name": "ItemName XYZ",
+        "Description": "Item Description ABC"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/Items",
+    "query": {
+      "summarizeErrors": "true",
+      "unitdp": "4"
+    },
+    "body_json": {
+      "Items": [
+        {
+          "Code": "ItemCode123",
+          "Name": "ItemName XYZ",
+          "Description": "Item Description ABC"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "ae7ef7c8-9024-4d42-8d59-5f26ed3f508b",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552331871904)/",
+      "Items": [
+        {
+          "ItemID": "a4544d51-48f6-441f-a623-99ecbced6ab7",
+          "Code": "abc65591",
+          "Description": "foobar",
+          "UpdatedDateUTC": "/Date(1552331871707)/",
+          "PurchaseDetails": {},
+          "SalesDetails": {},
+          "Name": "Hello11350",
+          "IsTrackedAsInventory": false,
+          "IsSold": true,
+          "IsPurchased": true,
+          "ValidationErrors": [
+            {
+              "Message": "Price List Item with Code ''abc'' already exists"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "ItemID": "a4544d51-48f6-441f-a623-99ecbced6ab7",
+        "Code": "abc65591",
+        "Description": "foobar",
+        "UpdatedDateUTC": "/Date(1552331871707)/",
+        "PurchaseDetails": {},
+        "SalesDetails": {},
+        "Name": "Hello11350",
+        "IsTrackedAsInventory": false,
+        "IsSold": true,
+        "IsPurchased": true,
+        "ValidationErrors": [
+          {
+            "Message": "Price List Item with Code ''abc'' already exists"
+          }
+        ]
+      }
+    ]
+  }
+}

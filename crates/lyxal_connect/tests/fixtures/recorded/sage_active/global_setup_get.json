@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalGlobalSetupGet($id: ID!) {\n  organizationGlobalSetupByOrgId(id: $id) {\n    id\n    legalMention1\n    legalMention2\n    legalMention3\n  }\n}",
+      "variables": {
+        "id": "11111111-2222-4333-8444-555555555555"
+      },
+      "operationName": "LyxalGlobalSetupGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "organizationGlobalSetupByOrgId": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "legalMention1": "EXEMPLE",
+          "legalMention2": "EXEMPLE",
+          "legalMention3": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "legalMention1": "EXEMPLE",
+    "legalMention2": "EXEMPLE",
+    "legalMention3": "EXEMPLE"
+  }
+}

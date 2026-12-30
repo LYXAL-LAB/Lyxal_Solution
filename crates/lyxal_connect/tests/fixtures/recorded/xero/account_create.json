@@ -1,0 +1,80 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "code": "123456",
+    "name": "Foobar",
+    "type": "EXPENSE",
+    "description": "Hello World"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/Accounts",
+    "query": {},
+    "body_json": {
+      "Code": "123456",
+      "Name": "Foobar",
+      "Type": "EXPENSE",
+      "Description": "Hello World"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "11814c9d-3b5e-492e-93b0-fad16bf3244f",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1550793549392)/",
+      "Accounts": [
+        {
+          "AccountID": "66b262e2-561e-423e-8937-47d558f13442",
+          "Code": "123456",
+          "Name": "Foobar",
+          "Status": "ACTIVE",
+          "Type": "EXPENSE",
+          "TaxType": "INPUT",
+          "Description": "Hello World",
+          "Class": "EXPENSE",
+          "EnablePaymentsToAccount": false,
+          "ShowInExpenseClaims": false,
+          "ReportingCode": "EXP",
+          "ReportingCodeName": "Expense",
+          "UpdatedDateUTC": "/Date(1550793549320+0000)/"
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounts": [
+      {
+        "AccountID": "66b262e2-561e-423e-8937-47d558f13442",
+        "Code": "123456",
+        "Name": "Foobar",
+        "Status": "ACTIVE",
+        "Type": "EXPENSE",
+        "TaxType": "INPUT",
+        "Description": "Hello World",
+        "Class": "EXPENSE",
+        "EnablePaymentsToAccount": false,
+        "ShowInExpenseClaims": false,
+        "ReportingCode": "EXP",
+        "ReportingCodeName": "Expense",
+        "UpdatedDateUTC": "/Date(1550793549320+0000)/"
+      }
+    ]
+  }
+}

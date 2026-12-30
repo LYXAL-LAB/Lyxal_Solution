@@ -1,0 +1,344 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.contacts.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "if_modified_since": "2020-02-06T12:17:43.202-08:00",
+    "where": "ContactStatus==&quot;ACTIVE&quot;",
+    "order": "Name ASC",
+    "page": 1,
+    "include_archived": true,
+    "summary_only": true,
+    "search_term": "Joe Bloggs",
+    "page_size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Contacts",
+    "query": {
+      "where": "ContactStatus==&quot;ACTIVE&quot;",
+      "order": "Name ASC",
+      "page": "1",
+      "includeArchived": "true",
+      "summaryOnly": "true",
+      "searchTerm": "Joe Bloggs",
+      "pageSize": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "if-modified-since": "2020-02-06T12:17:43.202-08:00"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "04e93d48-e72f-4775-b7dd-15a041fab972",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551399323399)/",
+      "pagination": {
+        "page": 1,
+        "pageSize": 100,
+        "pageCount": 1,
+        "itemCount": 1000
+      },
+      "Contacts": [
+        {
+          "ContactID": "5cc8cf28-567e-4d43-b287-687cfcaec47c",
+          "ContactStatus": "ACTIVE",
+          "Name": "Katherine Warren",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "CompanyNumber": "NumberBusiness1234",
+          "EmailAddress": "client@exemple.test",
+          "BankAccountDetails": "",
+          "TaxNumber": "",
+          "TaxNumbeType": "",
+          "Addresses": [
+            {
+              "AddressType": "STREET",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": ""
+            },
+            {
+              "AddressType": "POBOX",
+              "AddressLine1": "",
+              "AddressLine2": "",
+              "AddressLine3": "",
+              "AddressLine4": "",
+              "City": "Palo Alto",
+              "Region": "CA",
+              "PostalCode": "94020",
+              "Country": "United States"
+            }
+          ],
+          "Phones": [
+            {
+              "PhoneType": "DDI",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "(626)",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "FAX",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "MOBILE",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "UpdatedDateUTC": "/Date(1503348544227+0000)/",
+          "ContactGroups": [],
+          "IsSupplier": true,
+          "IsCustomer": true,
+          "SalesDefaultLineAmountType": "INCLUSIVE",
+          "PurchasesDefaultLineAmountType": "INCLUSIVE",
+          "Balances": {
+            "AccountsReceivable": {
+              "Outstanding": 760.0,
+              "Overdue": 920.0
+            },
+            "AccountsPayable": {
+              "Outstanding": 231.6,
+              "Overdue": 360.0
+            }
+          },
+          "ContactPersons": [],
+          "HasAttachments": false,
+          "HasValidationErrors": false
+        },
+        {
+          "ContactID": "3ec601ad-eddc-4ccb-a8ac-736e88293b1b",
+          "ContactStatus": "ACTIVE",
+          "Name": "Lisa Parker",
+          "FirstName": "Camille",
+          "LastName": "Exemple",
+          "EmailAddress": "client@exemple.test",
+          "BankAccountDetails": "",
+          "TaxNumber": "",
+          "TaxNumbeType": "",
+          "Addresses": [
+            {
+              "AddressType": "STREET",
+              "City": "",
+              "Region": "",
+              "PostalCode": "",
+              "Country": ""
+            },
+            {
+              "AddressType": "POBOX",
+              "AddressLine1": "",
+              "AddressLine2": "",
+              "AddressLine3": "",
+              "AddressLine4": "",
+              "City": "Anchorage",
+              "Region": "AK",
+              "PostalCode": "99501",
+              "Country": "United States"
+            }
+          ],
+          "Phones": [
+            {
+              "PhoneType": "DDI",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "DEFAULT",
+              "PhoneNumber": "0100000000",
+              "PhoneAreaCode": "(510)",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "FAX",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            },
+            {
+              "PhoneType": "MOBILE",
+              "PhoneNumber": "",
+              "PhoneAreaCode": "",
+              "PhoneCountryCode": ""
+            }
+          ],
+          "UpdatedDateUTC": "/Date(1503348546760+0000)/",
+          "ContactGroups": [],
+          "IsSupplier": false,
+          "IsCustomer": false,
+          "ContactPersons": [],
+          "HasAttachments": false,
+          "HasValidationErrors": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "ContactID": "5cc8cf28-567e-4d43-b287-687cfcaec47c",
+        "ContactStatus": "ACTIVE",
+        "Name": "Katherine Warren",
+        "FirstName": "Camille",
+        "LastName": "Exemple",
+        "CompanyNumber": "NumberBusiness1234",
+        "EmailAddress": "client@exemple.test",
+        "BankAccountDetails": "",
+        "TaxNumber": "",
+        "TaxNumbeType": "",
+        "Addresses": [
+          {
+            "AddressType": "STREET",
+            "City": "",
+            "Region": "",
+            "PostalCode": "",
+            "Country": ""
+          },
+          {
+            "AddressType": "POBOX",
+            "AddressLine1": "",
+            "AddressLine2": "",
+            "AddressLine3": "",
+            "AddressLine4": "",
+            "City": "Palo Alto",
+            "Region": "CA",
+            "PostalCode": "94020",
+            "Country": "United States"
+          }
+        ],
+        "Phones": [
+          {
+            "PhoneType": "DDI",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "DEFAULT",
+            "PhoneNumber": "0100000000",
+            "PhoneAreaCode": "(626)",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "FAX",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "MOBILE",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          }
+        ],
+        "UpdatedDateUTC": "/Date(1503348544227+0000)/",
+        "ContactGroups": [],
+        "IsSupplier": true,
+        "IsCustomer": true,
+        "SalesDefaultLineAmountType": "INCLUSIVE",
+        "PurchasesDefaultLineAmountType": "INCLUSIVE",
+        "Balances": {
+          "AccountsReceivable": {
+            "Outstanding": 760.0,
+            "Overdue": 920.0
+          },
+          "AccountsPayable": {
+            "Outstanding": 231.6,
+            "Overdue": 360.0
+          }
+        },
+        "ContactPersons": [],
+        "HasAttachments": false,
+        "HasValidationErrors": false
+      },
+      {
+        "ContactID": "3ec601ad-eddc-4ccb-a8ac-736e88293b1b",
+        "ContactStatus": "ACTIVE",
+        "Name": "Lisa Parker",
+        "FirstName": "Camille",
+        "LastName": "Exemple",
+        "EmailAddress": "client@exemple.test",
+        "BankAccountDetails": "",
+        "TaxNumber": "",
+        "TaxNumbeType": "",
+        "Addresses": [
+          {
+            "AddressType": "STREET",
+            "City": "",
+            "Region": "",
+            "PostalCode": "",
+            "Country": ""
+          },
+          {
+            "AddressType": "POBOX",
+            "AddressLine1": "",
+            "AddressLine2": "",
+            "AddressLine3": "",
+            "AddressLine4": "",
+            "City": "Anchorage",
+            "Region": "AK",
+            "PostalCode": "99501",
+            "Country": "United States"
+          }
+        ],
+        "Phones": [
+          {
+            "PhoneType": "DDI",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "DEFAULT",
+            "PhoneNumber": "0100000000",
+            "PhoneAreaCode": "(510)",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "FAX",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          },
+          {
+            "PhoneType": "MOBILE",
+            "PhoneNumber": "",
+            "PhoneAreaCode": "",
+            "PhoneCountryCode": ""
+          }
+        ],
+        "UpdatedDateUTC": "/Date(1503348546760+0000)/",
+        "ContactGroups": [],
+        "IsSupplier": false,
+        "IsCustomer": false,
+        "ContactPersons": [],
+        "HasAttachments": false,
+        "HasValidationErrors": false
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

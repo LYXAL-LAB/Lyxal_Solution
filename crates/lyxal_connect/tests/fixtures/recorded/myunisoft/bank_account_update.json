@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "id": 1,
+    "banking_integration": false,
+    "bic": "ABCDFRPP",
+    "diary_id": 1,
+    "iban": "FR7600000000000000000000000",
+    "is_default": true,
+    "owner": "Entreprise exemple",
+    "rib_label": "Banque exemple",
+    "start_date": "2026-01-31",
+    "rib_id": 1
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/rib/1",
+    "query": {},
+    "body_json": {
+      "banking_integration": false,
+      "bic": "ABCDFRPP",
+      "diary_id": 1,
+      "iban": "FR7600000000000000000000000",
+      "is_default": true,
+      "owner": "Entreprise exemple",
+      "rib_label": "Banque exemple",
+      "start_date": "2026-01-31",
+      "rib_id": 1
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "rib_id": 1
+    }
+  },
+  "output": {
+    "rib_id": 1
+  }
+}

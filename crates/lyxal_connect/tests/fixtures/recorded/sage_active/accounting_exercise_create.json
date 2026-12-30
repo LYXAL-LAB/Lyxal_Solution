@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "exercise": 1,
+    "description": "Exemple",
+    "start_date": "2026-01-31",
+    "number_periods": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalAccountingExerciseCreate($input: AccountingExerciseCreateGLDtoInput!) {\n  createAccountingExercise(input: $input) {\n    id\n  }\n}",
+      "variables": {
+        "input": {
+          "exercise": 1,
+          "description": "Exemple",
+          "startDate": "2026-01-31",
+          "numberPeriods": 1
+        }
+      },
+      "operationName": "LyxalAccountingExerciseCreate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createAccountingExercise": {
+          "id": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555"
+  }
+}

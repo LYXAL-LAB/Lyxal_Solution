@@ -1,0 +1,396 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "invoice_type": "customer_invoice",
+    "currency": "EUR",
+    "untaxed_amount": 200.0,
+    "tax_amount": 42.0,
+    "total": 242.0,
+    "reference": "INV-2026-0001",
+    "payment_communication": "+++000/0000/00000+++",
+    "customer_memo": "Thank you for your business.",
+    "payment_term_id": "<accounting-payment-term-id>",
+    "invoice_date": "2026-01-15",
+    "due_date": "2026-02-14",
+    "partner_id": "<accounting-client-id>",
+    "journal_id": "<accounting-journal-id>",
+    "shipping_country": "BE",
+    "lines": [
+      {
+        "unit_price": 100.0,
+        "unit_of_measure": "unit",
+        "quantity": 2.0,
+        "untaxed_amount": 200.0,
+        "tax_rate": 21.0,
+        "tax_amount": 42.0,
+        "total": 242.0,
+        "account_number": "<accounting-account-number>",
+        "tax_code": "<accounting-tax-code>",
+        "description": "Consulting services"
+      }
+    ],
+    "start_date": "2026-01-01",
+    "end_date": "2026-01-31",
+    "payment_method_id": "<accounting-payment-method-id>",
+    "delivery_date": "2026-01-15",
+    "credited_invoice_id": "<accounting-invoice-id>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/accounting/invoices/multi-analytic-plans",
+    "query": {},
+    "body_json": {
+      "invoice_type": "customer_invoice",
+      "currency": "EUR",
+      "untaxed_amount": 200.0,
+      "tax_amount": 42.0,
+      "total": 242.0,
+      "reference": "INV-2026-0001",
+      "payment_communication": "+++000/0000/00000+++",
+      "customer_memo": "Thank you for your business.",
+      "payment_term_id": "<accounting-payment-term-id>",
+      "invoice_date": "2026-01-15",
+      "due_date": "2026-02-14",
+      "partner_id": "<accounting-client-id>",
+      "journal_id": "<accounting-journal-id>",
+      "shipping_country": "BE",
+      "lines": [
+        {
+          "unit_price": 100.0,
+          "unit_of_measure": "unit",
+          "quantity": 2.0,
+          "untaxed_amount": 200.0,
+          "tax_rate": 21.0,
+          "tax_amount": 42.0,
+          "total": 242.0,
+          "account_number": "<accounting-account-number>",
+          "tax_code": "<accounting-tax-code>",
+          "description": "Consulting services"
+        }
+      ],
+      "start_date": "2026-01-01",
+      "end_date": "2026-01-31",
+      "payment_method_id": "<accounting-payment-method-id>",
+      "delivery_date": "2026-01-15",
+      "credited_invoice_id": "<accounting-invoice-id>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "x-chift-client-requestid"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "invoice_type": "customer_invoice",
+      "invoice_number": "exemple",
+      "currency": "EUR",
+      "untaxed_amount": 200.0,
+      "tax_amount": 42.0,
+      "total": 242.0,
+      "reference": "INV-2026-0001",
+      "payment_communication": "+++000/0000/00000+++",
+      "customer_memo": "Thank you for your business.",
+      "payment_term_id": "<accounting-payment-term-id>",
+      "withholding_tax": {
+        "tax_rate": -19.0,
+        "tax_code": "<accounting-tax-code>",
+        "tax_amount": -38.0
+      },
+      "id": "<this-invoice-id>",
+      "invoice_date": "2026-01-15",
+      "due_date": "2026-02-14",
+      "delivery_date": "2026-01-15",
+      "partner_id": "<accounting-client-id>",
+      "journal_id": "<accounting-journal-id>",
+      "payments": [
+        {
+          "id": "<this-payment-id>",
+          "name": "Payment PAY-0001",
+          "currency": "EUR",
+          "amount": 242.0,
+          "dedicated_amount": 242.0,
+          "payment_date": "2026-02-14",
+          "journal_type": "customer_invoice",
+          "journal_id": "<accounting-journal-id>",
+          "journal_name": "Bank journal",
+          "reconciled": false,
+          "communication": "+++000/0000/00000+++",
+          "matching_number": "<accounting-matching-number>"
+        }
+      ],
+      "status": "cancelled",
+      "last_updated_on": "2026-01-15T10:30:00Z",
+      "partner": {
+        "external_reference": "CUST-0001",
+        "first_name": "Camille",
+        "last_name": "Exemple",
+        "name": "Example Company S.A.",
+        "function": "Accountant",
+        "is_company": false,
+        "company_id": "<accounting-company-id>",
+        "phone": "+32 2 000 00 00",
+        "mobile": "+32 4 000 00 00",
+        "email": "client@exemple.test",
+        "language": "en",
+        "internal_notes": "Preferred contact: accounts payable team.",
+        "website": "https://www.example.com",
+        "vat": "BE0000000000",
+        "company_number": "0000000000",
+        "iban": "BE00000000000000",
+        "bank_account": "0000000000",
+        "currency": "EUR",
+        "active": false,
+        "account_number": "<accounting-account-number>",
+        "id": "<this-client-id>",
+        "last_updated_on": "2026-01-15T10:30:00Z",
+        "addresses": [
+          {
+            "address_type": "main",
+            "name": "exemple",
+            "number": "exemple",
+            "box": "exemple",
+            "phone": "exemple",
+            "mobile": "exemple",
+            "email": "exemple",
+            "street": "exemple",
+            "city": "exemple",
+            "postal_code": "exemple",
+            "country": "FR"
+          }
+        ],
+        "third_party_account": "exemple",
+        "bank_accounts": [
+          {
+            "is_primary": false,
+            "currency": "EUR",
+            "iban": "FR7630006000011234567890189",
+            "bic_swift": "BNPAFRPP",
+            "account_number": "exemple",
+            "routing_code": {}
+          }
+        ]
+      },
+      "due_dates": [
+        {
+          "due_date": "2026-02-14",
+          "payment_method": "bank_transfer",
+          "payment_method_id": "<accounting-payment-method-id>",
+          "amount": 242.0
+        }
+      ],
+      "attachments_info": {
+        "status": "unknown",
+        "attachments": [
+          {
+            "filename": "invoice-example.pdf",
+            "url": "https://example.com/attachments/invoice-example.pdf"
+          }
+        ]
+      },
+      "accounting_info": {
+        "main_currency": "EUR",
+        "main_currency_total": 100.0,
+        "account_number": "411001"
+      },
+      "payment_method_id": "<accounting-payment-method-id>",
+      "approval_status": "unknown",
+      "lines": [
+        {
+          "line_number": 1,
+          "unit_price": 100.0,
+          "unit_of_measure": "unit",
+          "quantity": 2.0,
+          "untaxed_amount": 200.0,
+          "tax_rate": 21.0,
+          "tax_amount": 42.0,
+          "total": 242.0,
+          "account_number": "<accounting-account-number>",
+          "tax_code": "<accounting-tax-code>",
+          "description": "Consulting services",
+          "analytic_distribution": [
+            {
+              "analytic_plan": "<accounting-analytic-plan-id>",
+              "analytic_accounts": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "invoice_type": "customer_invoice",
+    "invoice_number": "exemple",
+    "currency": "EUR",
+    "untaxed_amount": 200.0,
+    "tax_amount": 42.0,
+    "total": 242.0,
+    "reference": "INV-2026-0001",
+    "payment_communication": "+++000/0000/00000+++",
+    "customer_memo": "Thank you for your business.",
+    "payment_term_id": "<accounting-payment-term-id>",
+    "withholding_tax": {
+      "tax_rate": -19.0,
+      "tax_code": "<accounting-tax-code>",
+      "tax_amount": -38.0
+    },
+    "id": "<this-invoice-id>",
+    "invoice_date": "2026-01-15",
+    "due_date": "2026-02-14",
+    "delivery_date": "2026-01-15",
+    "partner_id": "<accounting-client-id>",
+    "journal_id": "<accounting-journal-id>",
+    "payments": [
+      {
+        "id": "<this-payment-id>",
+        "name": "Payment PAY-0001",
+        "currency": "EUR",
+        "amount": 242.0,
+        "dedicated_amount": 242.0,
+        "payment_date": "2026-02-14",
+        "journal_type": "customer_invoice",
+        "journal_id": "<accounting-journal-id>",
+        "journal_name": "Bank journal",
+        "reconciled": false,
+        "communication": "+++000/0000/00000+++",
+        "matching_number": "<accounting-matching-number>"
+      }
+    ],
+    "status": "cancelled",
+    "last_updated_on": "2026-01-15T10:30:00Z",
+    "partner": {
+      "external_reference": "CUST-0001",
+      "first_name": "Camille",
+      "last_name": "Exemple",
+      "name": "Example Company S.A.",
+      "function": "Accountant",
+      "is_company": false,
+      "company_id": "<accounting-company-id>",
+      "phone": "+32 2 000 00 00",
+      "mobile": "+32 4 000 00 00",
+      "email": "client@exemple.test",
+      "language": "en",
+      "internal_notes": "Preferred contact: accounts payable team.",
+      "website": "https://www.example.com",
+      "vat": "BE0000000000",
+      "company_number": "0000000000",
+      "iban": "BE00000000000000",
+      "bank_account": "0000000000",
+      "currency": "EUR",
+      "active": false,
+      "account_number": "<accounting-account-number>",
+      "id": "<this-client-id>",
+      "last_updated_on": "2026-01-15T10:30:00Z",
+      "addresses": [
+        {
+          "address_type": "main",
+          "name": "exemple",
+          "number": "exemple",
+          "box": "exemple",
+          "phone": "exemple",
+          "mobile": "exemple",
+          "email": "exemple",
+          "street": "exemple",
+          "city": "exemple",
+          "postal_code": "exemple",
+          "country": "FR"
+        }
+      ],
+      "third_party_account": "exemple",
+      "bank_accounts": [
+        {
+          "is_primary": false,
+          "currency": "EUR",
+          "iban": "FR7630006000011234567890189",
+          "bic_swift": "BNPAFRPP",
+          "account_number": "exemple",
+          "routing_code": {}
+        }
+      ]
+    },
+    "due_dates": [
+      {
+        "due_date": "2026-02-14",
+        "payment_method": "bank_transfer",
+        "payment_method_id": "<accounting-payment-method-id>",
+        "amount": 242.0
+      }
+    ],
+    "attachments_info": {
+      "status": "unknown",
+      "attachments": [
+        {
+          "filename": "invoice-example.pdf",
+          "url": "https://example.com/attachments/invoice-example.pdf"
+        }
+      ]
+    },
+    "accounting_info": {
+      "main_currency": "EUR",
+      "main_currency_total": 100.0,
+      "account_number": "411001"
+    },
+    "payment_method_id": "<accounting-payment-method-id>",
+    "approval_status": "unknown",
+    "lines": [
+      {
+        "line_number": 1,
+        "unit_price": 100.0,
+        "unit_of_measure": "unit",
+        "quantity": 2.0,
+        "untaxed_amount": 200.0,
+        "tax_rate": 21.0,
+        "tax_amount": 42.0,
+        "total": 242.0,
+        "account_number": "<accounting-account-number>",
+        "tax_code": "<accounting-tax-code>",
+        "description": "Consulting services",
+        "analytic_distribution": [
+          {
+            "analytic_plan": "<accounting-analytic-plan-id>",
+            "analytic_accounts": []
+          }
+        ]
+      }
+    ]
+  }
+}

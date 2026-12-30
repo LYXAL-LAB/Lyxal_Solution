@@ -1,0 +1,2787 @@
+{
+  "operations": [
+    {
+      "id": "account_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un compte",
+        "en": "Retrieves attachments for a specific accounts by using a unique account Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts",
+          "input.account_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "account_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'un compte",
+        "en": "Retrieves a specific attachment from a specific account using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts",
+          "input.account_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "account_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'un compte",
+        "en": "Retrieves an attachment for a specific account by filename"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Accounts",
+          "input.account_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "bank_transaction_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une opération bancaire",
+        "en": "Retrieves any attachments from a specific bank transactions"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BankTransactions",
+          "input.bank_transaction_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "bank_transaction_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'une opération bancaire",
+        "en": "Retrieves specific attachments from a specific BankTransaction using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BankTransactions",
+          "input.bank_transaction_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "bank_transaction_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'une opération bancaire",
+        "en": "Retrieves a specific attachment from a specific bank transaction by filename"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transaction_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BankTransactions",
+          "input.bank_transaction_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "bank_transfer_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un virement interne",
+        "en": "Retrieves attachments from a specific bank transfer"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transfer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BankTransfers",
+          "input.bank_transfer_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "bank_transfer_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'un virement interne",
+        "en": "Retrieves a specific attachment from a specific bank transfer using a unique attachment ID"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transfer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BankTransfers",
+          "input.bank_transfer_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "bank_transfer_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'un virement interne",
+        "en": "Retrieves a specific attachment on a specific bank transfer by file name"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "bank_transfer_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "BankTransfers",
+          "input.bank_transfer_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "contact_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un contact",
+        "en": "Retrieves attachments for a specific contact in a Xero organisation"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Contacts",
+          "input.contact_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "contact_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'un contact",
+        "en": "Retrieves a specific attachment from a specific contact using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Contacts",
+          "input.contact_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "contact_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'un contact",
+        "en": "Retrieves a specific attachment from a specific contact by file name"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Contacts",
+          "input.contact_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "credit_note_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un avoir",
+        "en": "Retrieves attachments for a specific credit notes"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "credit_note_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "CreditNotes",
+          "input.credit_note_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "credit_note_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'un avoir",
+        "en": "Retrieves a specific attachment from a specific credit note using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "credit_note_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "CreditNotes",
+          "input.credit_note_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "credit_note_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'un avoir",
+        "en": "Retrieves a specific attachment on a specific credit note by file name"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "credit_note_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "CreditNotes",
+          "input.credit_note_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "invoice_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une facture",
+        "en": "Retrieves attachments for a specific invoice or purchase bill"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Invoices",
+          "input.invoice_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "invoice_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'une facture",
+        "en": "Retrieves a specific attachment from a specific invoices or purchase bills by using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Invoices",
+          "input.invoice_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "invoice_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'une facture",
+        "en": "Retrieves an attachment from a specific invoice or purchase bill by filename"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Invoices",
+          "input.invoice_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "manual_journal_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une écriture manuelle",
+        "en": "Retrieves attachment for a specific manual journal"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals",
+          "input.manual_journal_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "manual_journal_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'une écriture manuelle",
+        "en": "Allows you to retrieve a specific attachment from a specific manual journal using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals",
+          "input.manual_journal_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "manual_journal_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'une écriture manuelle",
+        "en": "Retrieves a specific attachment from a specific manual journal by file name"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "manual_journal_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "ManualJournals",
+          "input.manual_journal_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "purchase_order_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un bon de commande",
+        "en": "Retrieves attachments for a specific purchase order"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_order_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "PurchaseOrders",
+          "input.purchase_order_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "purchase_order_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'un bon de commande",
+        "en": "Retrieves specific attachment for a specific purchase order using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_order_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "PurchaseOrders",
+          "input.purchase_order_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "purchase_order_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'un bon de commande",
+        "en": "Retrieves a specific attachment for a specific purchase order by filename"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "purchase_order_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "PurchaseOrders",
+          "input.purchase_order_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "quote_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un devis",
+        "en": "Retrieves attachments for a specific quote"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "quote_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Quotes",
+          "input.quote_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "quote_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'un devis",
+        "en": "Retrieves a specific attachment from a specific quote using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "quote_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Quotes",
+          "input.quote_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "quote_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'un devis",
+        "en": "Retrieves a specific attachment from a specific quote by filename"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "quote_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Quotes",
+          "input.quote_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "receipt_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'un justificatif de dépense",
+        "en": "Retrieves attachments for a specific expense claim receipt"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "receipt_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Receipts",
+          "input.receipt_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "receipt_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'un justificatif de dépense",
+        "en": "Retrieves a specific attachments from a specific expense claim receipts by using a unique attachment Id"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "receipt_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Receipts",
+          "input.receipt_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "receipt_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'un justificatif de dépense",
+        "en": "Retrieves a specific attachment from a specific expense claim receipts by file name"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "receipt_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "Receipts",
+          "input.receipt_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "repeating_invoice_attachment_list",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Lister les pièces jointes d'une facture récurrente",
+        "en": "Retrieves attachments from a specific repeating invoice"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repeating_invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "RepeatingInvoices",
+          "input.repeating_invoice_id",
+          "Attachments"
+        ],
+        "headers": {
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "pointer": "/Attachments",
+        "key": "attachments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "repeating_invoice_attachment_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger une pièce jointe d'une facture récurrente",
+        "en": "Retrieves a specific attachment from a specific repeating invoice"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repeating_invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attachment_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "RepeatingInvoices",
+          "input.repeating_invoice_id",
+          "Attachments",
+          "input.attachment_id"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    },
+    {
+      "id": "repeating_invoice_attachment_by_name_get",
+      "effect": "read",
+      "scopes": [
+        "accounting.attachments.read"
+      ],
+      "scopes_any": [
+        [
+          "accounting.attachments.read"
+        ],
+        [
+          "accounting.attachments"
+        ]
+      ],
+      "labels": {
+        "fr": "Télécharger par son nom une pièce jointe d'une facture récurrente",
+        "en": "Retrieves a specific attachment from a specific repeating invoices by file name"
+      },
+      "input": {
+        "fields": {
+          "xero_tenant_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repeating_invoice_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "file_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "api.xro",
+          "2.0",
+          "RepeatingInvoices",
+          "input.repeating_invoice_id",
+          "Attachments",
+          "input.file_name"
+        ],
+        "headers": {
+          "contenttype": "input.content_type",
+          "xero-tenant-id": "input.xero_tenant_id"
+        }
+      },
+      "output": {
+        "format": "binary"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/Type"
+      }
+    }
+  ]
+}

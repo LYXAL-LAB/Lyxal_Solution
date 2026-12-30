@@ -1,0 +1,199 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "variant_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/commerce/variants/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "<this-id>",
+      "source_ref": {
+        "id": "<target-software-id>",
+        "model": "invoice"
+      },
+      "parent_id": "<commerce-product-id>",
+      "name": "T-Shirt - M",
+      "description": "Classic cotton T-Shirt, available in several sizes.",
+      "description_html": "<p>Classic cotton T-Shirt, available in several sizes.</p>",
+      "categories": [
+        {
+          "id": "<this-category-id>",
+          "name": "Beverages"
+        }
+      ],
+      "created_on": "2026-01-15T10:30:00Z",
+      "sku": "TSHIRT-M",
+      "taxable": false,
+      "barcode": "5410000000000",
+      "available_quantity": 10.0,
+      "prices": [
+        {
+          "currency": "EUR",
+          "price": 100.0
+        }
+      ],
+      "unit_cost": {
+        "amount": 100.0,
+        "currency": "EUR"
+      },
+      "unit_of_measure": "piece",
+      "weight": 0.2,
+      "weight_unit": "kg",
+      "status": "unknown",
+      "inventory_details": [
+        {
+          "location": {
+            "id": "<this-location-id>",
+            "name": "Main warehouse"
+          },
+          "available_quantity": 10.0
+        }
+      ],
+      "common_attributes": [
+        {
+          "name": "Material",
+          "values": [
+            "Cotton"
+          ]
+        }
+      ],
+      "variant_attributes": [
+        {
+          "name": "Size",
+          "value": "M"
+        }
+      ],
+      "common_images": [
+        {
+          "id": "<commerce-image-id>",
+          "main_image": false,
+          "url": "https://example.com/images/product.png"
+        }
+      ],
+      "variant_images": [
+        {
+          "id": "<commerce-image-id>",
+          "main_image": false,
+          "url": "https://example.com/images/product.png"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "<this-id>",
+    "source_ref": {
+      "id": "<target-software-id>",
+      "model": "invoice"
+    },
+    "parent_id": "<commerce-product-id>",
+    "name": "T-Shirt - M",
+    "description": "Classic cotton T-Shirt, available in several sizes.",
+    "description_html": "<p>Classic cotton T-Shirt, available in several sizes.</p>",
+    "categories": [
+      {
+        "id": "<this-category-id>",
+        "name": "Beverages"
+      }
+    ],
+    "created_on": "2026-01-15T10:30:00Z",
+    "sku": "TSHIRT-M",
+    "taxable": false,
+    "barcode": "5410000000000",
+    "available_quantity": 10.0,
+    "prices": [
+      {
+        "currency": "EUR",
+        "price": 100.0
+      }
+    ],
+    "unit_cost": {
+      "amount": 100.0,
+      "currency": "EUR"
+    },
+    "unit_of_measure": "piece",
+    "weight": 0.2,
+    "weight_unit": "kg",
+    "status": "unknown",
+    "inventory_details": [
+      {
+        "location": {
+          "id": "<this-location-id>",
+          "name": "Main warehouse"
+        },
+        "available_quantity": 10.0
+      }
+    ],
+    "common_attributes": [
+      {
+        "name": "Material",
+        "values": [
+          "Cotton"
+        ]
+      }
+    ],
+    "variant_attributes": [
+      {
+        "name": "Size",
+        "value": "M"
+      }
+    ],
+    "common_images": [
+      {
+        "id": "<commerce-image-id>",
+        "main_image": false,
+        "url": "https://example.com/images/product.png"
+      }
+    ],
+    "variant_images": [
+      {
+        "id": "<commerce-image-id>",
+        "main_image": false,
+        "url": "https://example.com/images/product.png"
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.contacts.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "contact_group_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/ContactGroups/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "079c14f6-2c2d-464e-a2c7-0edf7e465723",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1551746772976)/",
+      "ContactGroups": [
+        {
+          "ContactGroupID": "17b44ed7-4389-4162-91cb-3dd5766e4e22",
+          "Name": "Oasis",
+          "Status": "ACTIVE",
+          "Contacts": [
+            {
+              "ContactID": "4e1753b9-018a-4775-b6aa-1bc7871cfee3",
+              "Name": "Noel Gallagher",
+              "Addresses": [],
+              "Phones": [],
+              "ContactGroups": [],
+              "ContactPersons": [],
+              "HasValidationErrors": false
+            },
+            {
+              "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+              "Name": "Liam Gallagher",
+              "Addresses": [],
+              "Phones": [],
+              "ContactGroups": [],
+              "ContactPersons": [],
+              "HasValidationErrors": false
+            }
+          ],
+          "HasValidationErrors": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "contact_groups": [
+      {
+        "ContactGroupID": "17b44ed7-4389-4162-91cb-3dd5766e4e22",
+        "Name": "Oasis",
+        "Status": "ACTIVE",
+        "Contacts": [
+          {
+            "ContactID": "4e1753b9-018a-4775-b6aa-1bc7871cfee3",
+            "Name": "Noel Gallagher",
+            "Addresses": [],
+            "Phones": [],
+            "ContactGroups": [],
+            "ContactPersons": [],
+            "HasValidationErrors": false
+          },
+          {
+            "ContactID": "430fa14a-f945-44d3-9f97-5df5e28441b8",
+            "Name": "Liam Gallagher",
+            "Addresses": [],
+            "Phones": [],
+            "ContactGroups": [],
+            "ContactPersons": [],
+            "HasValidationErrors": false
+          }
+        ],
+        "HasValidationErrors": false
+      }
+    ]
+  }
+}

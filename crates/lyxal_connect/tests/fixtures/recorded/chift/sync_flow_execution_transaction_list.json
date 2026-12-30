@@ -1,0 +1,95 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "syncid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "flowid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "executionid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/syncs/0190a2b4-7c1e-7d3a-9f00-1234567890ab/flows/0190a2b4-7c1e-7d3a-9f00-1234567890ab/executions/0190a2b4-7c1e-7d3a-9f00-1234567890ab/transactions",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "created_on": "2024-05-15T12:34:56Z",
+          "method": "POST",
+          "route": "/consumers/a65f95f4-7188-4866-a3ff-eb0fe17958c3/accounting/suppliers",
+          "status_code": 200,
+          "created_entity_id": "inv_123",
+          "id": "exemple",
+          "finished_on": "2026-01-15T10:00:00Z",
+          "connection_id": "exemple",
+          "consumer_id": "exemple",
+          "client_request_id": "exemple"
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "transactions": [
+      {
+        "created_on": "2024-05-15T12:34:56Z",
+        "method": "POST",
+        "route": "/consumers/a65f95f4-7188-4866-a3ff-eb0fe17958c3/accounting/suppliers",
+        "status_code": 200,
+        "created_entity_id": "inv_123",
+        "id": "exemple",
+        "finished_on": "2026-01-15T10:00:00Z",
+        "connection_id": "exemple",
+        "consumer_id": "exemple",
+        "client_request_id": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

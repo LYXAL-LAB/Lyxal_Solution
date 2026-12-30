@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "enum_name": "CustomerStatus",
+    "enum_language": "fr-FR"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "query": "query LyxalLocalizedEnumGet($enum_name: String!, $enum_language: String!) {\n  localizedEnumValues(enumName: $enum_name, language: $enum_language) {\n    value\n    label\n  }\n}",
+      "variables": {
+        "enum_name": "CustomerStatus",
+        "enum_language": "fr-FR"
+      },
+      "operationName": "LyxalLocalizedEnumGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "localizedEnumValues": {
+          "value": 120.5,
+          "label": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "value": 120.5,
+    "label": "EXEMPLE"
+  }
+}

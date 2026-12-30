@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "config": {
+    "account": "exemple"
+  },
+  "input": {
+    "banking_payment": {
+      "name": "Titre du paiement",
+      "price": 100.0,
+      "invoice_id": 100,
+      "paid": true,
+      "kind": "api"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/banking/payments.json",
+    "query": {},
+    "body_json": {
+      "banking_payment": {
+        "name": "Titre du paiement",
+        "price": 100.0,
+        "invoice_id": 100,
+        "paid": true,
+        "kind": "api"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 100,
+      "name": "Titre du paiement",
+      "price": "100.0",
+      "currency": "EUR",
+      "paid": true,
+      "kind": "api"
+    }
+  },
+  "output": {
+    "id": 100,
+    "name": "Titre du paiement",
+    "price": "100.0",
+    "currency": "EUR",
+    "paid": true,
+    "kind": "api"
+  }
+}

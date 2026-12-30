@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalUnitOfMeasurementSalesSetupGet($id: UUID!) {\n  unitOfMeasurementSalesSetups(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        active\n        category\n        unitOfMeasurementId\n      }\n    }\n  }\n}",
+      "variables": {
+        "id": "99999999-8888-4777-8666-555555555555"
+      },
+      "operationName": "LyxalUnitOfMeasurementSalesSetupGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "unitOfMeasurementSalesSetups": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "active": "EXEMPLE",
+                "category": "EXEMPLE",
+                "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "active": "EXEMPLE",
+    "category": "EXEMPLE",
+    "unitOfMeasurementId": "99999999-8888-4777-8666-555555555555"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "connection": "static",
+  "auth_mode": "session",
+  "credentials": {
+    "parts": {
+      "account_id": "account-id-essai",
+      "client_id": "client-id-essai",
+      "client_secret": "client-secret-essai"
+    }
+  },
+  "login": {
+    "request": {
+      "method": "POST",
+      "path": "/token",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body_json": {
+        "accountId": "account-id-essai",
+        "clientId": "client-id-essai",
+        "clientSecret": "client-secret-essai"
+      }
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "access_token": "jeton-session-essai",
+        "expires_in": 1800
+      }
+    }
+  },
+  "input": {
+    "consumer_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "syncid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+    "size": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/consumers/0190a2b4-7c1e-7d3a-9f00-1234567890ab/syncs/0190a2b4-7c1e-7d3a-9f00-1234567890ab/previews",
+    "query": {
+      "size": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-session-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "preview_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+          "status": "pending",
+          "started_at": "2026-01-15T10:00:00Z",
+          "finished_at": "2026-01-15T10:00:00Z",
+          "from_date": "2026-01-15",
+          "to_date": "2026-01-15",
+          "error": "exemple",
+          "counts": [
+            {
+              "kind": "invoice",
+              "title": "Purchase invoices",
+              "count": 1
+            }
+          ],
+          "issues": [
+            {
+              "kind": "configuration",
+              "code": "ERROR_SYNC_MISSING_MAPPING_VALUE",
+              "message": "exemple",
+              "cause": {},
+              "source_ids": []
+            }
+          ],
+          "refill_suggested": false,
+          "missing_accounts": [
+            {
+              "number": "exemple",
+              "account": "exemple",
+              "outcome": "created",
+              "capability": "spend_to_accounting.SupplierInvoices",
+              "capability_title": "Supplier invoices",
+              "source_ids": []
+            }
+          ],
+          "mappings_changed": false
+        }
+      ],
+      "total": 1000,
+      "page": 1,
+      "size": 1
+    }
+  },
+  "output": {
+    "previews": [
+      {
+        "preview_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ab",
+        "status": "pending",
+        "started_at": "2026-01-15T10:00:00Z",
+        "finished_at": "2026-01-15T10:00:00Z",
+        "from_date": "2026-01-15",
+        "to_date": "2026-01-15",
+        "error": "exemple",
+        "counts": [
+          {
+            "kind": "invoice",
+            "title": "Purchase invoices",
+            "count": 1
+          }
+        ],
+        "issues": [
+          {
+            "kind": "configuration",
+            "code": "ERROR_SYNC_MISSING_MAPPING_VALUE",
+            "message": "exemple",
+            "cause": {},
+            "source_ids": []
+          }
+        ],
+        "refill_suggested": false,
+        "missing_accounts": [
+          {
+            "number": "exemple",
+            "account": "exemple",
+            "outcome": "created",
+            "capability": "spend_to_accounting.SupplierInvoices",
+            "capability_title": "Supplier invoices",
+            "source_ids": []
+          }
+        ],
+        "mappings_changed": false
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

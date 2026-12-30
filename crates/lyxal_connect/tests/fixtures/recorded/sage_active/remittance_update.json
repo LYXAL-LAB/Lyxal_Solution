@@ -1,0 +1,56 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "id": "99999999-8888-4777-8666-555555555555",
+    "payment_method_id": "99999999-8888-4777-8666-555555555555",
+    "execution_date": "2026-01-31"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalRemittanceUpdate($input: RemittanceUpdateGLDtoInput!) {\n  updateRemittance(input: $input) {\n    id\n  }\n}",
+      "variables": {
+        "input": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+          "executionDate": "2026-01-31"
+        }
+      },
+      "operationName": "LyxalRemittanceUpdate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "updateRemittance": {
+          "id": "99999999-8888-4777-8666-555555555555"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555"
+  }
+}

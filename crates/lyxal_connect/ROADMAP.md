@@ -170,8 +170,8 @@ V1, PR V1-4 : Microsoft complet » ; plan §8.1 quinquies) ; restent pour Micros
 [`CONNECTEURS_A_VENIR.md`](CONNECTEURS_A_VENIR.md) : 24 lots de
 services dans l'ordre (P1 à P24), ajouts nécessaires au format (A1 à A9), accès à demander aux éditeurs et
 seuil au-delà duquel un connecteur ne s'écrit que sur demande. Cette liste fixe l'ordre ; les restes des
-lots C ci-dessous y sont repris. P1, P2 et P3 sont réalisés (README,
-« Connecteurs du lot P1 », « du lot P2 » et « du lot P3 »).
+lots C ci-dessous y sont repris. P1 à P4 sont réalisés (README,
+« Connecteurs du lot P1 » à « du lot P4 »).
 
 Compléments du lot P1 :
 
@@ -212,6 +212,17 @@ Compléments du lot P3 :
 * **PayPlug** : relevés comptables ; connexion OAuth 2.0 des partenaires.
 * **Square** : envoi d'images et de pièces (deux parties, dont une en JSON) ; révocation du jeton OAuth (en-tête
   `Client`, non déclarable).
+
+Compléments du lot P4 :
+
+* **Corps binaire brut** (à admettre dans le format) : 22 dépôts de pièce jointe de Xero, 12 envois de fichier de
+  MyUnisoft (écritures, relevés, factures, immobilisations).
+* **Xero** : paie, relevés bancaires et finance, réservés par Xero ; journal comptable, réservé à une offre
+  certifiée.
+* **Sage Active** : génération depuis le schéma, quand Lyxal pourra le télécharger ; dépôt de fichier ; Portugal.
+* **MyUnisoft** : création des alertes (bêta réservée aux partenaires, secret en entrée).
+* **VosFactures** : pièces jointes (dépôt en trois temps par une adresse signée).
+* **Chift** : sous-environnements, ouverts sur demande.
 
 ## Lots C
 
@@ -341,8 +352,6 @@ Compléments du lot C4 :
   réservée aux cabinets comptables ; description OpenAPI non téléchargeable sans compte.
 * Iopole (reporté) : documentation `docs.iopole.com` en pages ; `api.iopole.com/v1/openapi.json`
   répond 401 sans jeton.
-* VosFactures (reporté) : documentation HTML seulement (`vosfactures.fr/api`), aucune description
-  lisible par machine.
 * Libeo (reporté) : `docs.libeo.io` injoignable le 2026-12-22.
 * Esker, Generix, Docoon, iPaidThat (reportés) : aucun portail de développeur public trouvé
   (`developer.esker.com`, `developer.generixgroup.com`, `developers.docoon.com`,
@@ -916,7 +925,7 @@ d'instruction non publiés sauf mention contraire).
    2027-09-01) : réalisé en partie (README, « Connecteurs du lot C4 » : Axonaut, Sellsy, Abby).
    Reste, listé ci-dessus (« Compléments du lot C4 ») : connecteur générique des plateformes
    agréées selon XP Z12-013 (compte AFNOR pour les fichiers associés), les API de Chorus Pro
-   autres que « Factures » (livrée au lot CM2), VosFactures, Tiime, Docoon, Esker, Generix, Iopole, iPaidThat, Libeo (descriptions
+   autres que « Factures » (livrée au lot CM2), Tiime, Docoon, Esker, Generix, Iopole, iPaidThat, Libeo (descriptions
    non publiées : accès partenaire). À demander : contrat de l'entreprise avec **sa** plateforme
    agréée (liste DGFiP de 159 opérateurs) et ses identifiants d'API ; compte PISTE, raccordement
    API déclaré dans Chorus Pro et compte technique (qualification puis production) ; pour les
@@ -953,7 +962,7 @@ d'instruction non publiés sauf mention contraire).
 5. **C7 — BTP, ERP, comptabilité** : réalisé en partie (README, « Connecteurs du lot C7 » :
    Procore, périmètre du cœur d'un chantier, et Inqom). Reste, listé ci-dessus (« Compléments
    du lot C7 ») : reste de l'API de Procore, Fieldwire (style de pagination par en-têtes à
-   ajouter d'abord), PlanRadar, MyUnisoft, Finalcad, Archireport, Divalto, Cegid, EBP et EBP
+   ajouter d'abord), PlanRadar, Finalcad, Archireport, Divalto, Cegid, EBP et EBP
    Bâtiment, Sage (France). Batappli, Obat, Tolteck, Graneet, Onaya et
    Extrabat : aucune documentation d'API trouvée le 2026-12-21, à reprendre s'ils en publient.
    À demander : inscription de Lyxal aux portails partenaires de Cegid, EBP, Sage et MyUnisoft
@@ -1020,7 +1029,7 @@ d'instruction non publiés sauf mention contraire).
     chez les six éditeurs.
 20. **Lot C12 a — rendez-vous, relation client, documents à signer, liens courts et enquêtes** : réalisé
     (README, « Connecteurs du lot C12 a » : Cal.com, Attio, PandaDoc, Bitly, SurveyMonkey). Restent
-    Customer.io et Xero, parmi d'autres du lot C12. À demander : un compte d'essai et une application OAuth
+    Customer.io, parmi d'autres du lot C12. À demander : un compte d'essai et une application OAuth
     chez les cinq éditeurs, dont un compte européen chez SurveyMonkey.
 
 Hors programme :

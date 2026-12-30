@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalThirdPartyCodeModeGet {\n  thirdPartyCodeModeSettings {\n    customerCodeIsManual\n    supplierCodeIsManual\n    employeeCodeIsManual\n  }\n}",
+      "variables": {},
+      "operationName": "LyxalThirdPartyCodeModeGet"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "thirdPartyCodeModeSettings": {
+          "customerCodeIsManual": "EXEMPLE",
+          "supplierCodeIsManual": "EXEMPLE",
+          "employeeCodeIsManual": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "customerCodeIsManual": "EXEMPLE",
+    "supplierCodeIsManual": "EXEMPLE",
+    "employeeCodeIsManual": "EXEMPLE"
+  }
+}

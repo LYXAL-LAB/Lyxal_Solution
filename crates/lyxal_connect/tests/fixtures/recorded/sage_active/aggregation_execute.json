@@ -1,0 +1,160 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "entity_key": "Exemple",
+    "aggregation_type": "SUM",
+    "period_type": "Exemple",
+    "date_min": "Exemple",
+    "date_max": "Exemple",
+    "compare": false,
+    "top": -1,
+    "include_others": false,
+    "others_label": "Exemple",
+    "filter_name": "Exemple",
+    "group_by_name": "Exemple",
+    "value_column1": "Exemple",
+    "value_column2": "Exemple",
+    "distinct_count_name": "Exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalAggregationExecute($input: AggregationExecuteDtoInput!) {\n  aggregationExecute(input: $input) {\n    meta {\n      entityKey\n      context\n      aggregationType\n      periodType\n      dateMin\n      dateMax\n      compare\n      top\n      includeOthers\n      othersLabel\n      filterName\n      groupByName\n      valueColumn1\n      valueColumn2\n      distinctCountName\n      search\n      searchScope\n    }\n    rows {\n      groupId\n      groupValue\n      secondValue\n      dimensions {\n        name\n        groupId\n        groupValue\n        secondValue\n      }\n      period\n      value1\n      value2\n      periodN\n      periodN_1\n      valueN\n      valueN_1\n      deltaPercent\n    }\n  }\n}",
+      "variables": {
+        "input": {
+          "entityKey": "Exemple",
+          "aggregationType": "SUM",
+          "periodType": "Exemple",
+          "dateMin": "Exemple",
+          "dateMax": "Exemple",
+          "compare": false,
+          "top": -1,
+          "includeOthers": false,
+          "othersLabel": "Exemple",
+          "filterName": "Exemple",
+          "groupByName": "Exemple",
+          "valueColumn1": "Exemple",
+          "valueColumn2": "Exemple",
+          "distinctCountName": "Exemple"
+        }
+      },
+      "operationName": "LyxalAggregationExecute"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "aggregationExecute": {
+          "meta": {
+            "entityKey": "EXEMPLE",
+            "context": "EXEMPLE",
+            "aggregationType": "EXEMPLE",
+            "periodType": "EXEMPLE",
+            "dateMin": "2026-01-31T00:00:00.000Z",
+            "dateMax": "2026-01-31T00:00:00.000Z",
+            "compare": "EXEMPLE",
+            "top": "EXEMPLE",
+            "includeOthers": "EXEMPLE",
+            "othersLabel": "EXEMPLE",
+            "filterName": "EXEMPLE",
+            "groupByName": "EXEMPLE",
+            "valueColumn1": 120.5,
+            "valueColumn2": 120.5,
+            "distinctCountName": "EXEMPLE",
+            "search": "EXEMPLE",
+            "searchScope": "EXEMPLE"
+          },
+          "rows": [
+            {
+              "groupId": "99999999-8888-4777-8666-555555555555",
+              "groupValue": "EXEMPLE",
+              "secondValue": "EXEMPLE",
+              "dimensions": [
+                {
+                  "name": "EXEMPLE",
+                  "groupId": "99999999-8888-4777-8666-555555555555",
+                  "groupValue": "EXEMPLE",
+                  "secondValue": "EXEMPLE"
+                }
+              ],
+              "period": "EXEMPLE",
+              "value1": 120.5,
+              "value2": 120.5,
+              "periodN": "EXEMPLE",
+              "periodN_1": "EXEMPLE",
+              "valueN": 120.5,
+              "valueN_1": 120.5,
+              "deltaPercent": "EXEMPLE"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "output": {
+    "meta": {
+      "entityKey": "EXEMPLE",
+      "context": "EXEMPLE",
+      "aggregationType": "EXEMPLE",
+      "periodType": "EXEMPLE",
+      "dateMin": "2026-01-31T00:00:00.000Z",
+      "dateMax": "2026-01-31T00:00:00.000Z",
+      "compare": "EXEMPLE",
+      "top": "EXEMPLE",
+      "includeOthers": "EXEMPLE",
+      "othersLabel": "EXEMPLE",
+      "filterName": "EXEMPLE",
+      "groupByName": "EXEMPLE",
+      "valueColumn1": 120.5,
+      "valueColumn2": 120.5,
+      "distinctCountName": "EXEMPLE",
+      "search": "EXEMPLE",
+      "searchScope": "EXEMPLE"
+    },
+    "rows": [
+      {
+        "groupId": "99999999-8888-4777-8666-555555555555",
+        "groupValue": "EXEMPLE",
+        "secondValue": "EXEMPLE",
+        "dimensions": [
+          {
+            "name": "EXEMPLE",
+            "groupId": "99999999-8888-4777-8666-555555555555",
+            "groupValue": "EXEMPLE",
+            "secondValue": "EXEMPLE"
+          }
+        ],
+        "period": "EXEMPLE",
+        "value1": 120.5,
+        "value2": 120.5,
+        "periodN": "EXEMPLE",
+        "periodN_1": "EXEMPLE",
+        "valueN": 120.5,
+        "valueN_1": 120.5,
+        "deltaPercent": "EXEMPLE"
+      }
+    ]
+  }
+}

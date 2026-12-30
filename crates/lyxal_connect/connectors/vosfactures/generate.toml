@@ -1,0 +1,259 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur vosfactures (lot P4 ; plan
+# §17.48). API de VosFactures : documents de facturation, relances, récurrences, départements,
+# contacts, produits, tarifs, catégories, stock, paiements.
+#
+# VosFactures ne publie aucune description lisible par machine. specs/vosfactures/openapi.json a été
+# écrite pour ce connecteur d'après la documentation publique : chemins, noms, types et valeurs
+# admises ; aucun texte recopié. Une réponse n'est décrite que par un exemple fictif.
+#
+# Essais : pas d'environnement séparé ; un document créé avec test = true est rangé à part.
+# Aucune clé d'idempotence : une création d'issue inconnue n'est jamais rejouée ; oid et
+# oid_unique = "yes" empêchent deux documents pour la même commande.
+# Listes sans pagination documentée (récurrences, départements, adresses, catégories, entrepôts,
+# alertes) : une seule réponse est lue.
+
+# Opérations écrites à la main (functions/vosfactures.surql) : essai et « qui suis-je » (département
+# principal), documents nouveaux ou modifiés (interrogation)
+keep = ["department_whoami", "invoice_changes"]
+
+[connector]
+id = "vosfactures"
+version = "0.1.0"
+stability = "beta"
+categories = ["accounting"]
+documentation = "https://github.com/vosfactures/api"
+base_url = "https://{account}.vosfactures.fr"
+host_suffixes = ["vosfactures.fr"]
+max_pages = 100
+
+[source]
+path = "../../specs/vosfactures/openapi.json"
+url = "https://github.com/vosfactures/api et https://app.vosfactures.fr/api (documentation publique lue le 2026-12-30 : description écrite d'après elle)"
+license = "description écrite pour Lyxal d'après la documentation publique (faits seulement), sous la licence du crate"
+
+# Étiquette d'adresse account (premier mot de https://<compte>.vosfactures.fr) : connector.json,
+# address_labels, gardé d'une génération à l'autre
+
+# Code API du compte en Authorization: Bearer (page « API » de l'application), jamais dans l'adresse
+[auth]
+entries = [{ kind = "bearer", apply = "bearer" }]
+
+[test]
+operation = "department_whoami"
+
+[whoami]
+operation = "department_whoami"
+
+# Débit non publié : valeur prudente
+[rate_limit]
+level = "connection"
+per_second = 2
+
+# Refus : { code: "error", message: { champ: [texte] } } : le code est toujours « error », le texte
+# n'est jamais recopié ; seul le statut est repris
+[errors]
+style = "http_status"
+
+[inputs]
+comma_lists = true
+
+[inputs.defaults]
+invoice_list = { per_page = 100 }
+client_list = { per_page = 100 }
+product_list = { per_page = 100 }
+warehouse_document_list = { per_page = 100 }
+warehouse_action_list = { per_page = 100 }
+payment_list = { per_page = 100 }
+
+# Listes : tableaux à la racine
+[output.formats]
+invoice_pdf_download = "binary"
+invoice_attachments_download = "binary"
+
+[cases]
+config = { account = "exemple" }
+
+[pagination]
+default = { style = "page_number", param = "page", size = "input.per_page" }
+
+# token ouvre le document sans connexion, panel_url l'espace du client, api_token protège une alerte
+[secrets]
+redact = ["token", "api_token", "panel_url"]
+
+# Document émis, envoyé, annulé ou supprimé, mouvement d'argent ou de stock, fusion
+[writes]
+sensitive = [
+    "address_delete",
+    "category_delete",
+    "client_delete",
+    "client_merge",
+    "department_delete",
+    "department_update",
+    "invoice_cancel",
+    "invoice_create",
+    "invoice_delete",
+    "invoice_send_by_email",
+    "invoice_status_change",
+    "invoice_update",
+    "payment_create",
+    "payment_delete",
+    "payment_update",
+    "price_list_delete",
+    "recurring_create",
+    "recurring_update",
+    "warehouse_delete",
+    "warehouse_document_create",
+    "warehouse_document_delete",
+    "warehouse_document_update",
+    "webhook_delete",
+]
+
+[exclude]
+"POST /webhooks.json" = "reçoit en entrée le code qui protège l'adresse de réception ; à faire dans les paramètres du compte"
+"PUT /webhooks/{id}.json" = "reçoit en entrée le code qui protège l'adresse de réception ; à faire dans les paramètres du compte"
+"POST /account.json" = "reçoit ou rend un secret (mot de passe, code API, code d'intégration réservé aux partenaires)"
+"GET /account.json" = "reçoit ou rend un secret (mot de passe, code API, code d'intégration réservé aux partenaires)"
+"POST /account/delete.json" = "ouvre la suppression du compte entier"
+"POST /account/add_user.json" = "reçoit ou rend un secret (mot de passe, code API, code d'intégration réservé aux partenaires)"
+"POST /login.json" = "reçoit ou rend un secret (mot de passe, code API, code d'intégration réservé aux partenaires)"
+"GET /invoices/{id}/get_new_attachment_credentials.json" = "dépôt d'une pièce jointe en trois temps par une adresse signée (identifiants temporaires rendus, envoi hors de l'API)"
+"POST /invoices/{id}/add_attachment.json" = "dépôt d'une pièce jointe en trois temps par une adresse signée (identifiants temporaires rendus, envoi hors de l'API)"
+
+
+[services.labels]
+invoices = { fr = "Documents de facturation", en = "Invoicing documents" }
+clients = { fr = "Contacts", en = "Contacts" }
+departments = { fr = "Départements vendeurs", en = "Seller departments" }
+products = { fr = "Produits, tarifs et catégories", en = "Products, price lists and categories" }
+stock = { fr = "Stock", en = "Stock" }
+payments = { fr = "Paiements", en = "Payments" }
+webhooks = { fr = "Alertes sortantes", en = "Outgoing webhooks" }
+
+[labels_fr]
+invoice_list = "Lister les documents de facturation (12 derniers mois sans autre période)"
+invoice_get = "Lire un document de facturation"
+invoice_create = "Créer un document de facturation (facture, devis, avoir, acompte…)"
+invoice_update = "Modifier un document de facturation"
+invoice_delete = "Supprimer un document de facturation"
+invoice_pdf_download = "Télécharger un document de facturation en PDF"
+invoice_attachments_download = "Télécharger les pièces jointes d'un document (ZIP)"
+invoice_send_by_email = "Envoyer un document de facturation par courriel"
+invoice_status_change = "Changer l'état d'un document de facturation"
+invoice_cancel = "Annuler un document de facturation"
+reminder_report_get = "Lister les relances d'une période (7 jours au plus)"
+recurring_list = "Lister les récurrences"
+recurring_create = "Créer une récurrence"
+recurring_update = "Modifier une récurrence"
+department_list = "Lister les départements vendeurs"
+department_get = "Lire un département vendeur"
+department_create = "Créer un département vendeur"
+department_update = "Modifier un département vendeur"
+department_delete = "Supprimer un département vendeur"
+client_list = "Lister ou rechercher les contacts"
+client_get = "Lire un contact"
+client_create = "Créer un contact"
+client_update = "Modifier un contact"
+client_delete = "Supprimer un contact"
+client_merge = "Fusionner des contacts (les autres sont supprimés)"
+address_list = "Lister les adresses de livraison d'un contact"
+address_create = "Créer une adresse de livraison"
+address_update = "Modifier une adresse de livraison"
+address_delete = "Supprimer une adresse de livraison"
+product_list = "Lister les produits"
+product_get = "Lire un produit"
+product_create = "Créer un produit"
+product_update = "Modifier un produit (par identifiant ou par référence)"
+price_list_list = "Lister les tarifs"
+price_list_price_list = "Lire les prix de produits dans un tarif"
+price_list_create = "Créer un tarif"
+price_list_update = "Modifier un tarif"
+price_list_delete = "Supprimer un tarif"
+category_list = "Lister les catégories"
+category_get = "Lire une catégorie"
+category_create = "Créer une catégorie"
+category_update = "Modifier une catégorie"
+category_delete = "Supprimer une catégorie"
+warehouse_document_list = "Lister les documents de stock"
+warehouse_document_get = "Lire un document de stock"
+warehouse_document_create = "Créer un document de stock (entrée, livraison ou transfert)"
+warehouse_document_update = "Modifier un document de stock"
+warehouse_document_delete = "Supprimer un document de stock"
+warehouse_list = "Lister les entrepôts"
+warehouse_get = "Lire un entrepôt"
+warehouse_create = "Créer un entrepôt"
+warehouse_update = "Modifier un entrepôt"
+warehouse_delete = "Supprimer un entrepôt"
+warehouse_action_list = "Lister les mouvements de stock"
+payment_list = "Lister les paiements"
+payment_get = "Lire un paiement"
+payment_create = "Ajouter un paiement"
+payment_update = "Modifier un paiement"
+payment_delete = "Supprimer un paiement"
+webhook_list = "Lister les alertes sortantes"
+webhook_get = "Lire une alerte sortante"
+webhook_delete = "Supprimer une alerte sortante"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /addresses/{id}.json" = "address_delete"
+"DELETE /banking/payments/{id}.json" = "payment_delete"
+"DELETE /categories/{id}.json" = "category_delete"
+"DELETE /clients/{id}.json" = "client_delete"
+"DELETE /departments/{id}.json" = "department_delete"
+"DELETE /invoices/{id}.json" = "invoice_delete"
+"DELETE /price_lists/{id}.json" = "price_list_delete"
+"DELETE /warehouse_documents/{id}.json" = "warehouse_document_delete"
+"DELETE /warehouses/{id}.json" = "warehouse_delete"
+"DELETE /webhooks/{id}.json" = "webhook_delete"
+"GET /addresses.json" = "address_list"
+"GET /banking/payment/{id}.json" = "payment_get"
+"GET /banking/payments.json" = "payment_list"
+"GET /categories.json" = "category_list"
+"GET /categories/{id}.json" = "category_get"
+"GET /clients.json" = "client_list"
+"GET /clients/{id}.json" = "client_get"
+"GET /departments.json" = "department_list"
+"GET /departments/{id}.json" = "department_get"
+"GET /invoices.json" = "invoice_list"
+"GET /invoices/{id}.json" = "invoice_get"
+"GET /invoices/{id}.pdf" = "invoice_pdf_download"
+"GET /invoices/{id}/attachments_zip.json" = "invoice_attachments_download"
+"GET /price_lists.json" = "price_list_list"
+"GET /price_lists/{id}/prices_for_products.json" = "price_list_price_list"
+"GET /products.json" = "product_list"
+"GET /products/{id}.json" = "product_get"
+"GET /recurrings.json" = "recurring_list"
+"GET /reports/reminders_report.json" = "reminder_report_get"
+"GET /warehouse_actions.json" = "warehouse_action_list"
+"GET /warehouse_documents.json" = "warehouse_document_list"
+"GET /warehouse_documents/{id}.json" = "warehouse_document_get"
+"GET /warehouses.json" = "warehouse_list"
+"GET /warehouses/{id}.json" = "warehouse_get"
+"GET /webhooks.json" = "webhook_list"
+"GET /webhooks/{id}.json" = "webhook_get"
+"PATCH /addresses/{id}.json" = "address_update"
+"PATCH /banking/payments/{id}.json" = "payment_update"
+"POST /addresses.json" = "address_create"
+"POST /banking/payments.json" = "payment_create"
+"POST /categories.json" = "category_create"
+"POST /clients.json" = "client_create"
+"POST /clients/{id}/merge.json" = "client_merge"
+"POST /departments.json" = "department_create"
+"POST /invoices.json" = "invoice_create"
+"POST /invoices/cancel.json" = "invoice_cancel"
+"POST /invoices/{id}/change_status.json" = "invoice_status_change"
+"POST /invoices/{id}/send_by_email.json" = "invoice_send_by_email"
+"POST /price_lists.json" = "price_list_create"
+"POST /products.json" = "product_create"
+"POST /recurrings.json" = "recurring_create"
+"POST /warehouse_documents.json" = "warehouse_document_create"
+"POST /warehouses.json" = "warehouse_create"
+"PUT /categories/{id}.json" = "category_update"
+"PUT /clients/{id}.json" = "client_update"
+"PUT /departments/{id}.json" = "department_update"
+"PUT /invoices/{id}.json" = "invoice_update"
+"PUT /price_lists/{id}.json" = "price_list_update"
+"PUT /products/{id}.json" = "product_update"
+"PUT /recurrings/{id}.json" = "recurring_update"
+"PUT /warehouse_documents/{id}.json" = "warehouse_document_update"
+"PUT /warehouses/{id}.json" = "warehouse_update"

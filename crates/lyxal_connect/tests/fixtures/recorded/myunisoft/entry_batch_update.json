@@ -1,0 +1,90 @@
+{
+  "connection": "static",
+  "auth_mode": "composite_key",
+  "credentials": {
+    "parts": {
+      "api_token": "api-token-essai",
+      "third_party_secret": "third-party-secret-essai"
+    }
+  },
+  "input": {
+    "entries": [
+      {
+        "date_piece": "2026-01-31",
+        "etablissement_id": 3,
+        "diary_id": 42,
+        "entry_origin_partner_id": "exemple-1",
+        "entry_list": [
+          {
+            "deadline": "2026-01-31",
+            "credit": 0,
+            "debit": 120,
+            "account_id": 1,
+            "label": "Écriture exemple",
+            "piece2": "F-1"
+          },
+          {
+            "deadline": "2026-01-31",
+            "credit": 120,
+            "debit": 0,
+            "account_id": 2,
+            "label": "Écriture exemple",
+            "piece2": "F-1"
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/entry/batch",
+    "query": {},
+    "body_json": {
+      "entries": [
+        {
+          "date_piece": "2026-01-31",
+          "etablissement_id": 3,
+          "diary_id": 42,
+          "entry_origin_partner_id": "exemple-1",
+          "entry_list": [
+            {
+              "deadline": "2026-01-31",
+              "credit": 0,
+              "debit": 120,
+              "account_id": 1,
+              "label": "Écriture exemple",
+              "piece2": "F-1"
+            },
+            {
+              "deadline": "2026-01-31",
+              "credit": 120,
+              "debit": 0,
+              "account_id": 2,
+              "label": "Écriture exemple",
+              "piece2": "F-1"
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer api-token-essai",
+      "x-third-party-secret": "third-party-secret-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "batchId": "5b0c7f0e-3d1e-4f4b-9f3a-7c1f0b8e2a91",
+      "entryCount": 1
+    }
+  },
+  "output": {
+    "batchId": "5b0c7f0e-3d1e-4f4b-9f3a-7c1f0b8e2a91",
+    "entryCount": 1
+  }
+}

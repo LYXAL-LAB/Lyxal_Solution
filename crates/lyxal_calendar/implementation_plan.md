@@ -78,6 +78,9 @@ L'identifiant de `calendar_message` est l'empreinte BLAKE3 du compte et de l'`em
 deux fois, ou un message que Sieve range dans deux dossiers, ne donne qu'une ligne. Un courrier renvoyé
 donne une ligne nouvelle, que le moteur juge sans effet.
 
+Le contrôle porte sur un reçu (`calendar_message_receipt`, voir « Corrections » du 18e), pas sur la ligne, qui
+disparaît quand la personne l'efface.
+
 ### Restes corrigés
 
 * `fn::calendar_status_open` réserve ce qu'il rend : `due_at` est repoussé (10 s, doublé jusqu'à une heure).
@@ -199,7 +202,8 @@ courrier, chemin 1.
 | `fn::calendar_proposal_send` | Met en file une contre-proposition ou un refus, sans écrire la réunion ; un refus retire la proposition |
 | `fn::calendar_uid_open` (interne) | Objet d'un `UID` avec son texte, commune à la réception par courrier |
 | `fn::calendar_proposal_check` (interne) | Contrôle de la réunion que vise une proposition reçue |
-| `fn::calendar_proposals_close` (interne) | Retire de la boîte d'arrivée les propositions d'une réunion, toutes ou celles d'un auteur pour une occurrence |
+| `fn::calendar_proposals_close` (interne) | Retire de la boîte d'arrivée les propositions d'une réunion, toutes ou celles d'auteurs pour des occurrences |
+| `fn::calendar_settle_check` (interne) | Contrôle des propositions que retire une écriture : adresses et occurrences touchées |
 
 Étendues : `fn::calendar_message_check`, `fn::calendar_schedule_apply` (`proposal`), `fn::calendar_object_put`
 (`settles` : retire les propositions), `fn::calendar_object_delete`, `fn::calendar_mail_receive`. `calendar_message` : méthodes
@@ -248,6 +252,25 @@ Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune primitive nou
 * Réunion annulée puis recréée avec une `SEQUENCE` plus basse : acceptée si son `DTSTAMP` est plus récent.
 * Autres exigences non prises : revue du `README.md` (réponses non diffusées aux autres invités, changements d'un
   invité gardés chez lui, agenda par défaut supprimable).
+
+### Corrections : propositions qui reviennent, ou retirées à tort
+
+**Validé par le CTO le 2026-12-30 (délégation).**
+
+* **Une proposition refusée ou effacée revenait** quand `mail.message.received` était relivré, ou que Sieve avait
+  rangé le courrier dans deux dossiers : seule la ligne de `calendar_message`, supprimée, disait qu'on l'avait vu.
+  Table nouvelle `calendar_message_receipt` : même identifiant, organisation et date seulement, écrite dans la
+  transaction du message. Purgée au même âge (30 jours), après les messages ; effacée avec l'organisation ; lue
+  et écrite par la session système seule ; aucun texte, donc rien à resceller. Elle vaut pour toutes les méthodes.
+* **Changer une date retirait les propositions des autres dates.** `Changes::rescheduled` (`lyxal_dav`) nomme, pour
+  chaque invité, les occurrences touchées ; `settles` les porte jusqu'à `fn::calendar_proposals_close`.
+
+| Décision | Choix |
+| :--- | :--- |
+| Vider la ligne de `calendar_message` au lieu d'un reçu | non : une ligne sans texte contredit ses contrôles, et chaque lecture devrait l'écarter |
+| Proposition pour la réunion entière, une seule occurrence change | reste ouverte |
+| Occurrence décrite à part sans changer d'heure (lieu, titre) | ses propositions restent |
+| Début, durée, fuseau ou règle de la série, `RANGE=THISANDFUTURE`, invité ôté de la série, plus de 100 occurrences à la fois | toute la réunion : toutes les propositions de l'invité |
 
 ### Preuves
 

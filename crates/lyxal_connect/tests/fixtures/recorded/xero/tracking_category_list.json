@@ -1,0 +1,67 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "where": "Status==\"ACTIVE\"",
+    "order": "Name ASC",
+    "include_archived": true
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/TrackingCategories",
+    "query": {
+      "where": "Status==\"ACTIVE\"",
+      "order": "Name ASC",
+      "includeArchived": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "cec55068-8061-48e5-ac83-c77e7c54cf3d",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1555085855047)/",
+      "TrackingCategories": [
+        {
+          "Name": "BarFoo",
+          "Status": "ACTIVE",
+          "TrackingCategoryID": "22f10184-0deb-44ae-a312-b1f6ea70e51f",
+          "Options": []
+        },
+        {
+          "Name": "HelloWorld",
+          "Status": "ACTIVE",
+          "TrackingCategoryID": "0c9fce3e-a111-4d99-803a-62cf3f40e633",
+          "Options": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "tracking_categories": [
+      {
+        "Name": "BarFoo",
+        "Status": "ACTIVE",
+        "TrackingCategoryID": "22f10184-0deb-44ae-a312-b1f6ea70e51f",
+        "Options": []
+      },
+      {
+        "Name": "HelloWorld",
+        "Status": "ACTIVE",
+        "TrackingCategoryID": "0c9fce3e-a111-4d99-803a-62cf3f40e633",
+        "Options": []
+      }
+    ]
+  }
+}

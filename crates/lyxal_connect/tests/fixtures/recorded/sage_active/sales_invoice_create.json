@@ -1,0 +1,102 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555",
+    "customer_id": "99999999-8888-4777-8666-555555555555",
+    "document_date": "2026-01-31",
+    "lines": [
+      {
+        "productId": "99999999-8888-4777-8666-555555555555",
+        "totalQuantity": 2,
+        "unitPrice": 120
+      },
+      {
+        "productId": "99999999-8888-4777-8666-555555555555",
+        "totalQuantity": 1,
+        "unitPrice": 340
+      }
+    ],
+    "can_generate_payment_link": true,
+    "invoice_email": "client@exemple.test",
+    "payment_term_lines": [
+      {
+        "paymentMeanId": "99999999-8888-4777-8666-555555555555",
+        "type": "REMAINING_AMOUNT",
+        "value": 0,
+        "condition": "DAY_OF_PAYMENT",
+        "day": 30
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "mutation LyxalSalesInvoiceCreate($input: SalesInvoiceCreateGLDtoInput!) {\n  createSalesInvoice(input: $input) {\n    id\n    operationalNumber\n  }\n}",
+      "variables": {
+        "input": {
+          "customerId": "99999999-8888-4777-8666-555555555555",
+          "documentDate": "2026-01-31",
+          "lines": [
+            {
+              "productId": "99999999-8888-4777-8666-555555555555",
+              "totalQuantity": 2,
+              "unitPrice": 120
+            },
+            {
+              "productId": "99999999-8888-4777-8666-555555555555",
+              "totalQuantity": 1,
+              "unitPrice": 340
+            }
+          ],
+          "canGeneratePaymentLink": true,
+          "invoiceEmail": "client@exemple.test",
+          "paymentTermLines": [
+            {
+              "paymentMeanId": "99999999-8888-4777-8666-555555555555",
+              "type": "REMAINING_AMOUNT",
+              "value": 0,
+              "condition": "DAY_OF_PAYMENT",
+              "day": 30
+            }
+          ]
+        }
+      },
+      "operationName": "LyxalSalesInvoiceCreate"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "createSalesInvoice": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "operationalNumber": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "operationalNumber": "EXEMPLE"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.payments"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "prepayment_id": "00000000-0000-0000-0000-000000000000",
+    "allocation_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api.xro/2.0/Prepayments/00000000-0000-0000-0000-000000000000/Allocations/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "AllocationId": "2bb15054-3868-4f85-a9c6-0402ec8c1201",
+      "Date": "/Date(1551822670731)/",
+      "Invoice": [
+        {
+          "InvoiceID": "b7eb1fc9-a0f9-4e8e-9373-6689f5350832"
+        }
+      ],
+      "IsDeleted": true
+    }
+  },
+  "output": {
+    "AllocationId": "2bb15054-3868-4f85-a9c6-0402ec8c1201",
+    "Date": "/Date(1551822670731)/",
+    "Invoice": [
+      {
+        "InvoiceID": "b7eb1fc9-a0f9-4e8e-9373-6689f5350832"
+      }
+    ],
+    "IsDeleted": true
+  }
+}

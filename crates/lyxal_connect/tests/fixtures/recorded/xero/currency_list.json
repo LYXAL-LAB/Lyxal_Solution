@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "where": "Code==\"USD\"",
+    "order": "Code ASC"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/Currencies",
+    "query": {
+      "where": "Code==\"USD\"",
+      "order": "Code ASC"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "e6803fc8-8035-4251-b3e4-39d6b2de0f4a",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552322853043)/",
+      "Currencies": [
+        {
+          "Code": "NZD",
+          "Description": "New Zealand Dollar"
+        }
+      ]
+    }
+  },
+  "output": {
+    "currencies": [
+      {
+        "Code": "NZD",
+        "Description": "New Zealand Dollar"
+      }
+    ]
+  }
+}

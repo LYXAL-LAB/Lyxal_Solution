@@ -1,0 +1,77 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalBankAccountList {\n  bankAccounts {\n    id\n    paymentMethodId\n    disabled\n    isAccountForSepaPayments\n    isDefaultSepaPaymentsOut\n    isDefaultSepaCollection\n    referenceName\n    type\n    bankAccountStatus\n    iban\n    bic\n    bankName\n    bankingBankLogo\n    balanceAmount\n    bankingHasTransactions\n    bankingLastTransactionsReceived\n  }\n}",
+      "variables": {},
+      "operationName": "LyxalBankAccountList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "bankAccounts": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+          "disabled": false,
+          "isAccountForSepaPayments": false,
+          "isDefaultSepaPaymentsOut": false,
+          "isDefaultSepaCollection": false,
+          "referenceName": "EXEMPLE",
+          "type": "EXEMPLE",
+          "bankAccountStatus": "EXEMPLE",
+          "iban": "EXEMPLE",
+          "bic": "EXEMPLE",
+          "bankName": "EXEMPLE",
+          "bankingBankLogo": "EXEMPLE",
+          "balanceAmount": 120.5,
+          "bankingHasTransactions": "EXEMPLE",
+          "bankingLastTransactionsReceived": "EXEMPLE"
+        }
+      }
+    }
+  },
+  "output": {
+    "id": "99999999-8888-4777-8666-555555555555",
+    "paymentMethodId": "99999999-8888-4777-8666-555555555555",
+    "disabled": false,
+    "isAccountForSepaPayments": false,
+    "isDefaultSepaPaymentsOut": false,
+    "isDefaultSepaCollection": false,
+    "referenceName": "EXEMPLE",
+    "type": "EXEMPLE",
+    "bankAccountStatus": "EXEMPLE",
+    "iban": "EXEMPLE",
+    "bic": "EXEMPLE",
+    "bankName": "EXEMPLE",
+    "bankingBankLogo": "EXEMPLE",
+    "balanceAmount": 120.5,
+    "bankingHasTransactions": "EXEMPLE",
+    "bankingLastTransactionsReceived": "EXEMPLE"
+  }
+}

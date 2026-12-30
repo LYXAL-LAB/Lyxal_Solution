@@ -1,0 +1,75 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "linked_transaction_id": "00000000-0000-0000-0000-000000000000",
+    "linked_transactions": [
+      {
+        "SourceTransactionID": "00000000-0000-0000-0000-000000000000",
+        "SourceLineItemID": "00000000-0000-0000-0000-000000000000"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/LinkedTransactions/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "body_json": {
+      "LinkedTransactions": [
+        {
+          "SourceTransactionID": "00000000-0000-0000-0000-000000000000",
+          "SourceLineItemID": "00000000-0000-0000-0000-000000000000"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "bd364af7-08f0-432b-81db-c1e5ba05f3dd",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1552351488159)/",
+      "LinkedTransactions": [
+        {
+          "LinkedTransactionID": "e9684b6c-4df9-45a0-917b-85cc29857008",
+          "SourceTransactionID": "a848644a-f20f-4630-98c3-386bd7505631",
+          "SourceLineItemID": "b0df260d-3cc8-4ced-9bd6-41924f624ed3",
+          "ContactID": "4e1753b9-018a-4775-b6aa-1bc7871cfee3",
+          "Status": "DRAFT",
+          "Type": "BILLABLEEXPENSE",
+          "UpdatedDateUTC": "/Date(1552351055000+0000)/",
+          "SourceTransactionTypeCode": "ACCPAY"
+        }
+      ]
+    }
+  },
+  "output": {
+    "linked_transactions": [
+      {
+        "LinkedTransactionID": "e9684b6c-4df9-45a0-917b-85cc29857008",
+        "SourceTransactionID": "a848644a-f20f-4630-98c3-386bd7505631",
+        "SourceLineItemID": "b0df260d-3cc8-4ced-9bd6-41924f624ed3",
+        "ContactID": "4e1753b9-018a-4775-b6aa-1bc7871cfee3",
+        "Status": "DRAFT",
+        "Type": "BILLABLEEXPENSE",
+        "UpdatedDateUTC": "/Date(1552351055000+0000)/",
+        "SourceTransactionTypeCode": "ACCPAY"
+      }
+    ]
+  }
+}

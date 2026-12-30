@@ -1,0 +1,119 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "credentials": {
+    "parts": {
+      "subscription_key": "cle-abonnement-essai"
+    }
+  },
+  "config": {
+    "region": "fr"
+  },
+  "input": {
+    "organization_id": "11111111-2222-4333-8444-555555555555"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/graphql",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "x-api-key": "cle-abonnement-essai",
+      "content-type": "application/json",
+      "x-organizationid": "11111111-2222-4333-8444-555555555555"
+    },
+    "body_json": {
+      "query": "query LyxalTaxTreatmentList($first: Int, $after: String) {\n  taxTreatments(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        description\n        taxCode\n        inactive\n        isIntracomunity\n        registerType\n        taxGroupId\n        taxGroup {\n          taxGroupCode\n          name\n          taxType\n          vatTaxation\n        }\n        taxType\n        inputAccountingAccount {\n          code\n          accountLevel\n          accountType\n          description\n        }\n        outputAccountingAccount {\n          code\n          accountLevel\n          accountType\n          description\n        }\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+      "variables": {
+        "first": 100
+      },
+      "operationName": "LyxalTaxTreatmentList"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "taxTreatments": {
+          "edges": [
+            {
+              "node": {
+                "id": "99999999-8888-4777-8666-555555555555",
+                "description": "EXEMPLE",
+                "taxCode": "EXEMPLE",
+                "inactive": false,
+                "isIntracomunity": false,
+                "registerType": "EXEMPLE",
+                "taxGroupId": "99999999-8888-4777-8666-555555555555",
+                "taxGroup": {
+                  "taxGroupCode": "EXEMPLE",
+                  "name": "EXEMPLE",
+                  "taxType": "EXEMPLE",
+                  "vatTaxation": "EXEMPLE"
+                },
+                "taxType": "EXEMPLE",
+                "inputAccountingAccount": {
+                  "code": "EXEMPLE",
+                  "accountLevel": "EXEMPLE",
+                  "accountType": "EXEMPLE",
+                  "description": "EXEMPLE"
+                },
+                "outputAccountingAccount": {
+                  "code": "EXEMPLE",
+                  "accountLevel": "EXEMPLE",
+                  "accountType": "EXEMPLE",
+                  "description": "EXEMPLE"
+                },
+                "creationDate": "2026-01-31T00:00:00.000Z",
+                "modificationDate": "2026-01-31T00:00:00.000Z"
+              }
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "curseur-exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "tax_treatments": [
+      {
+        "node": {
+          "id": "99999999-8888-4777-8666-555555555555",
+          "description": "EXEMPLE",
+          "taxCode": "EXEMPLE",
+          "inactive": false,
+          "isIntracomunity": false,
+          "registerType": "EXEMPLE",
+          "taxGroupId": "99999999-8888-4777-8666-555555555555",
+          "taxGroup": {
+            "taxGroupCode": "EXEMPLE",
+            "name": "EXEMPLE",
+            "taxType": "EXEMPLE",
+            "vatTaxation": "EXEMPLE"
+          },
+          "taxType": "EXEMPLE",
+          "inputAccountingAccount": {
+            "code": "EXEMPLE",
+            "accountLevel": "EXEMPLE",
+            "accountType": "EXEMPLE",
+            "description": "EXEMPLE"
+          },
+          "outputAccountingAccount": {
+            "code": "EXEMPLE",
+            "accountLevel": "EXEMPLE",
+            "accountType": "EXEMPLE",
+            "description": "EXEMPLE"
+          },
+          "creationDate": "2026-01-31T00:00:00.000Z",
+          "modificationDate": "2026-01-31T00:00:00.000Z"
+        }
+      }
+    ]
+  }
+}

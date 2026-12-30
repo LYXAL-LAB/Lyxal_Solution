@@ -1,0 +1,51 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.attachments.read"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "credit_note_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api.xro/2.0/CreditNotes/00000000-0000-0000-0000-000000000000/Attachments",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "2bb15054-3868-4f85-a9c6-0402ec8c1201",
+      "Status": "OK",
+      "ProviderName": "Provider Name Example",
+      "DateTimeUTC": "/Date(1551822670731)/",
+      "Attachments": [
+        {
+          "AttachmentID": "b7eb1fc9-a0f9-4e8e-9373-6689f5350832",
+          "FileName": "HelloWorld.png",
+          "Url": "https://api.xero.com/api.xro/2.0/CreditNotes/249f15fa-f2a7-4acc-8769-0984103f2225/Attachments/HelloWorld.png",
+          "MimeType": "image/png",
+          "ContentLength": 76091
+        }
+      ]
+    }
+  },
+  "output": {
+    "attachments": [
+      {
+        "AttachmentID": "b7eb1fc9-a0f9-4e8e-9373-6689f5350832",
+        "FileName": "HelloWorld.png",
+        "Url": "https://api.xero.com/api.xro/2.0/CreditNotes/249f15fa-f2a7-4acc-8769-0984103f2225/Attachments/HelloWorld.png",
+        "MimeType": "image/png",
+        "ContentLength": 76091
+      }
+    ]
+  }
+}

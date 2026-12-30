@@ -1,0 +1,70 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.settings"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "account_id": "00000000-0000-0000-0000-000000000000"
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/api.xro/2.0/Accounts/00000000-0000-0000-0000-000000000000",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "76bb0543-8efe-4acc-b7f6-67dfcdec37b4",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1550798217216)/",
+      "Accounts": [
+        {
+          "AccountID": "7f3c0bec-f3e7-4073-b4d6-cc56dd027ef1",
+          "Code": "123456",
+          "Name": "FooBar",
+          "Status": "DELETED",
+          "Type": "EXPENSE",
+          "TaxType": "INPUT",
+          "Description": "Hello World",
+          "Class": "EXPENSE",
+          "EnablePaymentsToAccount": false,
+          "ShowInExpenseClaims": false,
+          "ReportingCode": "EXP",
+          "ReportingCodeName": "Expense",
+          "UpdatedDateUTC": "/Date(1550798217210+0000)/"
+        }
+      ]
+    }
+  },
+  "output": {
+    "accounts": [
+      {
+        "AccountID": "7f3c0bec-f3e7-4073-b4d6-cc56dd027ef1",
+        "Code": "123456",
+        "Name": "FooBar",
+        "Status": "DELETED",
+        "Type": "EXPENSE",
+        "TaxType": "INPUT",
+        "Description": "Hello World",
+        "Class": "EXPENSE",
+        "EnablePaymentsToAccount": false,
+        "ShowInExpenseClaims": false,
+        "ReportingCode": "EXP",
+        "ReportingCodeName": "Expense",
+        "UpdatedDateUTC": "/Date(1550798217210+0000)/"
+      }
+    ]
+  }
+}

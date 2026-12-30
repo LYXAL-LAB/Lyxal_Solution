@@ -1,0 +1,480 @@
+{
+  "operations": [
+    {
+      "id": "country_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pays",
+        "en": "List countries"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalCountryList($first: Int, $after: String) {\n  countries(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        isoCodeAlpha2\n        isoCodeAlpha3\n        isoNumber\n        creationDate\n        modificationDate\n        viesCode\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalCountryList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/countries/pageInfo/endCursor",
+        "has_more": "/data/countries/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/countries/edges",
+        "key": "countries"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "currency_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les devises",
+        "en": "List currencies"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalCurrencyList($first: Int, $after: String) {\n  currencies(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        description\n        precision\n        creationDate\n        modificationDate\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalCurrencyList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/currencies/pageInfo/endCursor",
+        "has_more": "/data/currencies/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/currencies/edges",
+        "key": "currencies"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "currency_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une devise",
+        "en": "Get a currency"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalCurrencyGet($id: UUID!) {\n  currencies(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        code\n        description\n        precision\n        creationDate\n        modificationDate\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalCurrencyGet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/currencies/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "document_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types de pièce d'identification",
+        "en": "List document types"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalDocumentTypeList($first: Int, $after: String) {\n  documentTypes(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        code\n        name\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalDocumentTypeList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/documentTypes/pageInfo/endCursor",
+        "has_more": "/data/documentTypes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/documentTypes/edges",
+        "key": "document_types"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "unit_of_measurement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les unités de mesure",
+        "en": "List units of measurement"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalUnitOfMeasurementList($first: Int, $after: String) {\n  unitOfMeasurements(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        name\n        numberOfDecimals\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalUnitOfMeasurementList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/unitOfMeasurements/pageInfo/endCursor",
+        "has_more": "/data/unitOfMeasurements/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/unitOfMeasurements/edges",
+        "key": "unit_of_measurements"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "unit_of_measurement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une unité de mesure",
+        "en": "Get a unit of measurement"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalUnitOfMeasurementGet($id: UUID!) {\n  unitOfMeasurements(where: { id: { eq: $id } }) {\n    edges {\n      node {\n        id\n        name\n        numberOfDecimals\n      }\n    }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "LyxalUnitOfMeasurementGet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/unitOfMeasurements/edges/0/node"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "zip_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes postaux",
+        "en": "List zip codes"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalZipCodeList($first: Int, $after: String) {\n  zipCodes(first: $first, after: $after) {\n    edges {\n      node {\n        id\n        country\n        countryId\n        zipCode\n        province\n        town\n      }\n    }\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n  }\n}",
+            "variables": {
+              "first": "input.first"
+            },
+            "operation_name": "LyxalZipCodeList"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/zipCodes/pageInfo/endCursor",
+        "has_more": "/data/zipCodes/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/zipCodes/edges",
+        "key": "zip_codes"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "localized_enum_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les libellés d'une énumération",
+        "en": "Get localized enum values"
+      },
+      "input": {
+        "fields": {
+          "enum_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              }
+            ],
+            "required": true
+          },
+          "enum_language": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalLocalizedEnumGet($enum_name: String!, $enum_language: String!) {\n  localizedEnumValues(enumName: $enum_name, language: $enum_language) {\n    value\n    label\n  }\n}",
+            "variables": {
+              "enum_name": "input.enum_name",
+              "enum_language": "input.enum_language"
+            },
+            "operation_name": "LyxalLocalizedEnumGet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/localizedEnumValues"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "localized_error_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le libellé d'une erreur",
+        "en": "Get a localized error message"
+      },
+      "input": {
+        "fields": {
+          "error_code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "error_language": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query LyxalLocalizedErrorGet($error_code: String!, $error_language: String!) {\n  localizedErrorMessage(errorCode: $error_code, language: $error_language) {\n    message\n  }\n}",
+            "variables": {
+              "error_code": "input.error_code",
+              "error_language": "input.error_language"
+            },
+            "operation_name": "LyxalLocalizedErrorGet"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/localizedErrorMessage"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

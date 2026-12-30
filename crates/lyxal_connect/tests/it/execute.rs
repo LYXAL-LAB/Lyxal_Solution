@@ -24,21 +24,21 @@ use lyxal_connect::{
     StartRequest, StaticCredentials, TokenSettings, TokenSource, ABBY, ACTIVECAMPAIGN, ACUITY,
     AGORAPULSE, AIRCALL, AIRTABLE, ALGOLIA, ALMA, ANKORSTORE, ANNUAIRE_ADMINISTRATION, API_CARTO,
     API_GEO, ASANA, ATTIO, AXONAUT, BAMBOOHR, BASEROW, BDNB, BITLY, BOAMP, BODACC, BOX, BOXTAL,
-    BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHORUS_PRO, CLICKUP, CLOSE, CRISP, DATA_ADEME,
-    DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT, EVOLIZ,
-    FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT, GEOPLATEFORME,
-    GITHUB, GOCARDLESS, GOOGLE, GRIST, HELLOASSO, HTTP, HUBSPOT, HUNTER, IADVIZE, INFOMANIAK,
-    INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES, INSEE_SIRENE,
-    INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE,
-    LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN,
-    MAILJET, MICROSOFT, MOLLIE, MONDAY, MON_ENTREPRISE, NOCRM, NOTION, ODOO, OPENDATASOFT,
-    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG, PENNYLANE, PIPEDRIVE, POSTHOG,
-    PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE,
-    SCALEWAY, SELLSY, SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, SQUARE, STANCER, STRIPE,
-    SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
-    TEST_OPENAPI, TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM,
-    URSSAF_TIERS_PRESTATION, WEBFLOW, WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS,
-    YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
+    BREVO, BRIDGE, CALENDLY, CAL_COM, CHARGEBEE, CHIFT, CHORUS_PRO, CLICKUP, CLOSE, CRISP,
+    DATA_ADEME, DATA_ECONOMIE, DATA_FAIR, DATA_LAPOSTE, DISCORD, DOLIBARR, DROPBOX, DROPCONTACT,
+    EVOLIZ, FACTORIAL, FATHOM, FIGMA, FINTECTURE, FOLK, FRESHDESK, FRESHSERVICE, FRONT,
+    GEOPLATEFORME, GITHUB, GOCARDLESS, GOOGLE, GRIST, HELLOASSO, HTTP, HUBSPOT, HUNTER, IADVIZE,
+    INFOMANIAK, INFO_FINANCIERE, INPI_RNE, INQOM, INSEE_MELODI, INSEE_METADONNEES, INSEE_SERIES,
+    INSEE_SIRENE, INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KLAVIYO,
+    LA_BONNE_ALTERNANCE, LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP,
+    MAILERLITE, MAILGUN, MAILJET, MICROSOFT, MOLLIE, MONDAY, MON_ENTREPRISE, MYUNISOFT, NOCRM,
+    NOTION, ODOO, OPENDATASOFT, OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PAYPLUG,
+    PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES,
+    RINGOVER, RNB, SAGE_ACCOUNTING, SAGE_ACTIVE, SALESFORCE, SCALEWAY, SELLSY, SENDCLOUD, SENDGRID,
+    SHOPIFY, SLACK, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY, SWAN, TALEEZ, TALLY,
+    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_REGION, TEST_SHOP,
+    TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION, VOSFACTURES, WEBFLOW,
+    WEBSTAT, WEEZEVENT, WHATSAPP, WOOCOMMERCE, WORDPRESS, XERO, YOUSIGN, ZENDESK, ZOHO_CRM, ZOOM,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -282,6 +282,15 @@ const HOSTS: &[&str] = &[
     "api-m.paypal.com",
     "api-m.sandbox.paypal.com",
     "api.payplug.com",
+    "api.chift.eu",
+    "api.xero.com",
+    "api.accounting.sage.com",
+    "exemple.vosfactures.fr",
+    "api.myunisoft.fr",
+    "app.prodcomptable.myunisoft.fr",
+    "api.fr.active.sage.com",
+    "api.es.active.sage.com",
+    "sbcauth.sage.fr",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1867,6 +1876,15 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "paypal",
         "payplug",
     ],
+    // Lot P4 : comptabilité et facturation
+    &[
+        "chift",
+        "xero",
+        "sage_accounting",
+        "vosfactures",
+        "myunisoft",
+        "sage_active",
+    ],
     &[
         "http",
         "test_shop",
@@ -2007,6 +2025,12 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "aircall" => AIRCALL,
         "folk" => FOLK,
         "close" => CLOSE,
+        "chift" => CHIFT,
+        "xero" => XERO,
+        "sage_accounting" => SAGE_ACCOUNTING,
+        "vosfactures" => VOSFACTURES,
+        "myunisoft" => MYUNISOFT,
+        "sage_active" => SAGE_ACTIVE,
         "payplug" => PAYPLUG,
         "paypal" => PAYPAL,
         "square" => SQUARE,
@@ -2244,8 +2268,13 @@ async fn recorded_cases_lot_p3() {
 }
 
 #[tokio::test]
-async fn recorded_cases_v1_and_test_connectors() {
+async fn recorded_cases_lot_p4() {
     replay_group(39).await;
+}
+
+#[tokio::test]
+async fn recorded_cases_v1_and_test_connectors() {
+    replay_group(40).await;
 }
 
 /// Rejoue les cas enregistrés des connecteurs du groupe `index` de `REPLAY_GROUPS`.

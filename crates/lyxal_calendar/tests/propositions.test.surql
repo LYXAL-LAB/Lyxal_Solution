@@ -149,8 +149,21 @@ array::len(fn::calendar_inbox_list({}).data.items) == 3;
 {
     LET $kept = fn::essai_put("chantier", { scheduling: true });
     LET $known = array::len(fn::essai_open("chantier"));
-    LET $moved = fn::essai_put("chantier", { scheduling: true, settles: ["paul@lyxal.test"] });
+    LET $moved = fn::essai_put("chantier", { scheduling: true, settles: [{ senders: ["paul@lyxal.test"] }] });
     RETURN $kept.ok AND $known == 2 AND $moved.ok AND fn::essai_open("chantier") == [["marie@lyxal.test", d"2027-01-17T09:00:00Z"]];
+};
+
+-- test: une date changée : les propositions pour elle seule sont retirées ; la réunion entière : toutes celles des invités prévenus
+{
+    LET $dates = [NONE, d"2027-01-17T09:00:00Z", d"2027-01-24T09:00:00Z"];
+    LET $made = array::flatten(["marie", "paul"].map(|$from| $dates.map(|$at| fn::essai_propose($from, "chantier", $at).ok)));
+    LET $both = ["marie@lyxal.test", "paul@lyxal.test"];
+    LET $one = fn::essai_put("chantier", { scheduling: true, settles: [{ senders: $both, instances: [d"2027-01-17T09:00:00Z"] }] });
+    LET $left = fn::essai_open("chantier");
+    LET $all = fn::essai_put("chantier", { scheduling: true, settles: [{ senders: ["marie@lyxal.test"], instances: [d"2027-01-24T09:00:00Z"] }, { senders: ["paul@lyxal.test"] }] });
+    RETURN array::all($made) AND $one.ok AND $all.ok
+        AND $left == [["marie@lyxal.test", NONE], ["marie@lyxal.test", d"2027-01-24T09:00:00Z"], ["paul@lyxal.test", NONE], ["paul@lyxal.test", d"2027-01-24T09:00:00Z"]]
+        AND fn::essai_open("chantier") == [["marie@lyxal.test", NONE]];
 };
 
 -- test: réunion supprimée : plus aucune
@@ -167,5 +180,8 @@ array::len(fn::calendar_inbox_list({}).data.items) == 3;
     fn::calendar_proposals_close(calendar_object:autre, NONE, NONE);
     RETURN $made.ok AND $other.found.object == calendar_object:autre AND fn::essai_open("autre") == []
         AND fn::calendar_uid_open({ identity: auth_identity:jean, tenant: auth_organization:alpha }, "rien") == NONE
-        AND fn::calendar_proposal_check({ object: "calendar_object:x", seq: 1 }).valid AND !fn::calendar_proposal_check({ object: "calendar_object:x" }).valid;
+        AND fn::calendar_proposal_check({ object: "calendar_object:x", seq: 1 }).valid AND !fn::calendar_proposal_check({ object: "calendar_object:x" }).valid
+        AND fn::calendar_settle_check({ senders: ["a@lyxal.test"], instances: [d"2027-01-17T09:00:00Z"] }).valid AND fn::calendar_settle_check({ senders: ["a@lyxal.test"] }).valid
+        AND !fn::calendar_settle_check({ senders: [] }).valid AND !fn::calendar_settle_check({ senders: ["a@lyxal.test"], instances: ["demain"] }).valid
+        AND !fn::calendar_settle_check("a@lyxal.test").valid;
 };

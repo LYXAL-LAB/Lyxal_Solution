@@ -1,0 +1,75 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "paymentservices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "branding_theme_id": "00000000-0000-0000-0000-000000000000",
+    "payment_services": [
+      {
+        "PaymentServiceID": "54b3b4f6-0443-4fba-bcd1-61ec0c35ca55",
+        "PaymentServiceName": "PayUpNow",
+        "PaymentServiceUrl": "https://www.payupnow.com/",
+        "PaymentServiceType": "Custom",
+        "PayNowText": "Time To Pay"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api.xro/2.0/BrandingThemes/00000000-0000-0000-0000-000000000000/PaymentServices",
+    "query": {},
+    "body_json": {
+      "PaymentServices": [
+        {
+          "PaymentServiceID": "54b3b4f6-0443-4fba-bcd1-61ec0c35ca55",
+          "PaymentServiceName": "PayUpNow",
+          "PaymentServiceUrl": "https://www.payupnow.com/",
+          "PaymentServiceType": "Custom",
+          "PayNowText": "Time To Pay"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "918feecb-067a-4ed9-841b-571c04eaada3",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1551139338915)/",
+      "PaymentServices": [
+        {
+          "PaymentServiceID": "00000000-0000-0000-0000-000000000000",
+          "PaymentServiceName": "ACME Payments",
+          "PaymentServiceUrl": "https://www.payupnow.com/",
+          "PaymentServiceType": "Custom",
+          "PayNowText": "Pay Now"
+        }
+      ]
+    }
+  },
+  "output": {
+    "payment_services": [
+      {
+        "PaymentServiceID": "00000000-0000-0000-0000-000000000000",
+        "PaymentServiceName": "ACME Payments",
+        "PaymentServiceUrl": "https://www.payupnow.com/",
+        "PaymentServiceType": "Custom",
+        "PayNowText": "Pay Now"
+      }
+    ]
+  }
+}

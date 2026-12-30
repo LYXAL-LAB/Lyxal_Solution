@@ -1,0 +1,65 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "accounting.invoices"
+  ],
+  "input": {
+    "xero_tenant_id": "YOUR_XERO_TENANT_ID",
+    "repeating_invoice_id": "00000000-0000-0000-0000-000000000000",
+    "history_records": [
+      {
+        "Details": "Hello World"
+      }
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/api.xro/2.0/RepeatingInvoices/00000000-0000-0000-0000-000000000000/History",
+    "query": {},
+    "body_json": {
+      "HistoryRecords": [
+        {
+          "Details": "Hello World"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "xero-tenant-id": "YOUR_XERO_TENANT_ID",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "Id": "d7525479-3392-44c0-bb37-ff4a0b5df5bd",
+      "Status": "OK",
+      "ProviderName": "Xero API Partner",
+      "DateTimeUTC": "/Date(1550899400362)/",
+      "HistoryRecords": [
+        {
+          "DateUTCString": "2019-02-23T05:23:20",
+          "DateUTC": "/Date(1550899400362)/",
+          "Details": "Hello World",
+          "ValidationErrors": []
+        }
+      ]
+    }
+  },
+  "output": {
+    "history_records": [
+      {
+        "DateUTCString": "2019-02-23T05:23:20",
+        "DateUTC": "/Date(1550899400362)/",
+        "Details": "Hello World",
+        "ValidationErrors": []
+      }
+    ]
+  }
+}
