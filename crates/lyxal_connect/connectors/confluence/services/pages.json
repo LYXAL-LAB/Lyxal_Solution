@@ -1593,9 +1593,6 @@
         "next": "/_links/next"
       },
       "max_pages": 50,
-      "errors": {
-        "style": "http_status"
-      },
       "functions": {
         "response": true
       }
@@ -1783,9 +1780,6 @@
         "next": "/_links/next"
       },
       "max_pages": 50,
-      "errors": {
-        "style": "http_status"
-      },
       "functions": {
         "response": true
       }
@@ -1868,9 +1862,6 @@
         "next": "/_links/next"
       },
       "max_pages": 50,
-      "errors": {
-        "style": "http_status"
-      },
       "functions": {
         "response": true
       }
@@ -1953,9 +1944,6 @@
         "next": "/_links/next"
       },
       "max_pages": 50,
-      "errors": {
-        "style": "http_status"
-      },
       "functions": {
         "response": true
       }
@@ -2125,9 +2113,6 @@
         "next": "/_links/next"
       },
       "max_pages": 50,
-      "errors": {
-        "style": "http_status"
-      },
       "functions": {
         "response": true
       }
@@ -2219,15 +2204,6 @@
           "limit": "input.limit"
         }
       },
-      "output": {
-        "redact": [
-          "mediaToken",
-          "token"
-        ]
-      },
-      "errors": {
-        "style": "http_status"
-      },
       "pagination": {
         "style": "cursor_param",
         "param": "cursor",
@@ -2236,6 +2212,12 @@
       "max_pages": 50,
       "functions": {
         "response": true
+      },
+      "output": {
+        "redact": [
+          "mediaToken",
+          "token"
+        ]
       }
     },
     {
@@ -2276,7 +2258,8 @@
       "functions": {
         "request": true,
         "response": true
-      }
+      },
+      "max_pages": 10
     }
   ]
 }
