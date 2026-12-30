@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Invitations entre collègues. Ces types portent des adresses et des textes chiffrés : aucun n'a
+//! Invitations. Ces types portent des adresses et des textes chiffrés : aucun n'a
 //! `Debug`.
 
 use super::{CalendarBytes, CalendarDatetime, CalendarRecordId, PersonRef};
@@ -38,7 +38,10 @@ pub(crate) struct Colleague {
 #[derive(Clone, SurrealValue)]
 pub(crate) struct OutgoingMessage {
     pub(crate) message: String,
-    pub(crate) recipient: String,
+    /// Collègue.
+    pub(crate) recipient: Option<String>,
+    /// Sinon, empreinte d'un invité d'ailleurs.
+    pub(crate) guest: Option<String>,
     pub(crate) method: String,
     pub(crate) sender: String,
     pub(crate) size: i64,
@@ -58,6 +61,11 @@ pub(crate) struct MessageClaimParams {
 pub(crate) struct ClaimedMessage {
     pub(crate) message: CalendarRecordId,
     pub(crate) tenant: CalendarRecordId,
+    /// Courrier : au nom de qui il part.
+    pub(crate) author: Option<CalendarRecordId>,
+    /// Courrier : langue du texte.
+    pub(crate) locale: Option<String>,
+    pub(crate) method: String,
     pub(crate) sender: String,
     pub(crate) content: CalendarBytes,
     pub(crate) sealed_key: String,
@@ -90,7 +98,7 @@ pub(crate) struct TargetObject {
     pub(crate) sealed_key: String,
 }
 
-/// Objet écrit par un message.
+/// Objet écrit par le worker.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ScheduleWrite {
     pub(crate) collection: String,
@@ -129,12 +137,81 @@ pub(crate) struct MessageFailParams {
     pub(crate) lease: String,
     pub(crate) reason: String,
     pub(crate) retry: bool,
+    /// Courrier : `SCHEDULE-STATUS` d'un abandon.
+    pub(crate) status: Option<String>,
 }
 
 /// Résultat de `fn::calendar_message_fail`.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct MessageFailed {
     pub(crate) retry: bool,
+}
+
+/// Paramètres de `fn::calendar_message_sent`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct MessageSentParams {
+    pub(crate) message: String,
+    pub(crate) lease: String,
+}
+
+/// Résultat de `fn::calendar_message_sent`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct MessageSent {
+    pub(crate) sent: bool,
+}
+
+/// Paramètres de `fn::calendar_message_outcome`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct MessageOutcomeParams {
+    pub(crate) message: String,
+    pub(crate) status: String,
+    pub(crate) reason: String,
+}
+
+/// Résultat de `fn::calendar_message_outcome`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct MessageOutcome {
+    pub(crate) noted: bool,
+}
+
+/// Paramètres de `fn::calendar_status_open`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct StatusOpenParams {
+    pub(crate) limit: i64,
+}
+
+/// Réunion où noter des échecs.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FailedMeeting {
+    pub(crate) object: CalendarRecordId,
+    pub(crate) tenant: CalendarRecordId,
+    pub(crate) collection: CalendarRecordId,
+    pub(crate) seq: i64,
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+    pub(crate) messages: Vec<FailedMessage>,
+}
+
+/// Courrier non parvenu.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct FailedMessage {
+    pub(crate) message: CalendarRecordId,
+    pub(crate) guest: String,
+    pub(crate) method: String,
+    pub(crate) status: String,
+}
+
+/// Paramètres de `fn::calendar_status_apply`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct StatusApplyParams {
+    pub(crate) messages: Vec<String>,
+    pub(crate) write: Option<ScheduleWrite>,
+}
+
+/// Résultat de `fn::calendar_status_apply`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct StatusApplied {
+    pub(crate) stored: bool,
 }
 
 /// Paramètres de `fn::calendar_inbox_list`.

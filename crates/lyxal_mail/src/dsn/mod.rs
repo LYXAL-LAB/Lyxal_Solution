@@ -336,6 +336,7 @@ impl DsnComposer {
             prefix: None,
             forward: None,
             tenant: Some(submission.tenant.to_sql()),
+            identity: None,
             account: None,
             idempotency_key: Some(idempotency_key),
             // Avis d'un envoi REQUIRETLS : envoyé sous REQUIRETLS (RFC 8689 §5)

@@ -30,9 +30,14 @@ version = ">=0.1.0"
 id = "lyxal_secrets"
 version = ">=0.1.0"
 
-# Adresses de courrier des personnes, pour les invitations
+# Adresses de courrier des personnes et envoi, pour les invitations
 [[dependencies]]
 id = "lyxal_mail"
+version = ">=0.1.0"
+
+# Langue et textes des invitations envoyées par courrier
+[[dependencies]]
+id = "lyxal_i18n"
 version = ">=0.1.0"
 
 [resources]
@@ -56,6 +61,7 @@ functions = [
     "functions/calendar_collection.surql",
     "functions/calendar_object.surql",
     "functions/calendar_schedule.surql",
+    "functions/calendar_mail.surql",
     "functions/calendar_inbox.surql",
     "functions/calendar_busy.surql",
     "functions/calendar_read.surql",
@@ -71,4 +77,4 @@ error_definitions = [
     "error/synchronisation/error_synchronisation.surql"
 ]
 events = ["events/calendar_guards.surql", "events/calendar_events.surql"]
-seeds = ["seeds/calendar_auth.surql"]
+seeds = ["seeds/calendar_auth.surql", "seeds/calendar_i18n.surql"]

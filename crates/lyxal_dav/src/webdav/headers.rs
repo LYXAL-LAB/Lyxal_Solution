@@ -95,6 +95,8 @@ pub struct DavHeaders {
     pub if_none_match: Option<ETagCondition>,
     /// `If-Schedule-Tag-Match` (RFC 6638 §8.3) : une seule valeur.
     pub if_schedule_tag_match: Option<ETag>,
+    /// `Schedule-Reply` (RFC 6638 §8.1) : faux si l'invité supprime sans répondre.
+    pub schedule_reply: bool,
     /// `If-Modified-Since`, sans effet à côté d'`If-None-Match`. Une date illisible est ignorée,
     /// comme l'exige la RFC 9110 §13.1.3.
     pub if_modified_since: Option<Timestamp>,
@@ -125,6 +127,7 @@ impl DavHeaders {
         let mut brief = false;
         let (mut if_modified_since, mut if_unmodified_since) = (None, None);
         let mut if_schedule_tag_match = None;
+        let mut schedule_reply = None;
         let mut content_type = None;
         let mut accept: Option<String> = None;
         let mut partial = false;
@@ -148,14 +151,16 @@ impl DavHeaders {
                     };
                     single(&mut destination, DavHeader::Destination, path)?;
                 }
-                "overwrite" => {
-                    let value = match text.map(str::trim) {
-                        Ok("T" | "t") => Some(true),
-                        Ok("F" | "f") => Some(false),
-                        _ => None,
-                    };
-                    single(&mut overwrite, DavHeader::Overwrite, value)?;
-                }
+                "overwrite" => single(
+                    &mut overwrite,
+                    DavHeader::Overwrite,
+                    text.ok().and_then(flag),
+                )?,
+                "schedule-reply" => single(
+                    &mut schedule_reply,
+                    DavHeader::ScheduleReply,
+                    text.ok().and_then(flag),
+                )?,
                 "if" => {
                     let bad = DavRequestError::Header(DavHeader::If);
                     let value = IfHeader::parse(text.map_err(|_| bad)?, authority)?;
@@ -214,6 +219,7 @@ impl DavHeaders {
             if_match: tags(has_match, &if_match, DavHeader::IfMatch)?,
             if_none_match: tags(has_none_match, &if_none_match, DavHeader::IfNoneMatch)?,
             if_schedule_tag_match,
+            schedule_reply: schedule_reply.unwrap_or(true),
             if_modified_since,
             if_unmodified_since,
             prefer,
@@ -238,6 +244,15 @@ impl DavHeaders {
             current,
             read,
         )
+    }
+}
+
+/// `T` ou `F`.
+fn flag(text: &str) -> Option<bool> {
+    match text.trim() {
+        "T" | "t" => Some(true),
+        "F" | "f" => Some(false),
+        _ => None,
     }
 }
 

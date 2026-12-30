@@ -2,7 +2,7 @@
 
 **Validé par le CTO le 2026-12-29 (délégation).** Règles d'ensemble :
 [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille les
-sous-lots 18a et 18b1 à 18b3 ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
+sous-lots 18a, 18b1 à 18b3 et 18c ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
 
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
@@ -10,7 +10,7 @@ sous-lots 18a et 18b1 à 18b3 ; les suivants y seront détaillés, fonctions Sur
 | 18b1 | Invitations entre collègues, boîtes d'arrivée et de départ, adresses d'une personne | fusionné |
 | 18b2 | Disponibilités des collègues par `POST` | réalisé |
 | 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé |
-| 18c | Invitations envoyées par courrier | à détailler |
+| 18c | Invitations envoyées par courrier | réalisé, validé par le CTO le 2026-12-30 (délégation) |
 | 18d | Invitations et réponses reçues par courrier | à détailler |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
 
@@ -327,3 +327,134 @@ primitive ; heures scellées par `SealedTexts`, liées à leur fiche, rescellée
 étendues ; `tests/planification.test.surql` ; essais entre deux personnes dans `tests/it/planning.rs`
 (réponse et écriture simultanées comprises) ; tag, heures et `POST` par l'hôte
 (`the_hosted_calendars_and_contacts_are_served`).
+
+## 18c — Invitations envoyées par courrier
+
+**Validé par le CTO le 2026-12-30 (délégation).**
+
+### Déroulement
+
+1. Comme au 18b1, une écriture compare deux versions. Un destinataire que l'organisation ne connaît pas
+   reçoit maintenant un message : il est rangé dans `calendar_message`, **dans la transaction de
+   l'événement**, sans `recipient` mais avec l'auteur, l'objet et une empreinte de l'invité.
+   `SCHEDULE-STATUS` vaut `1.1`.
+2. Le worker `lyxal_calendar:calendar.scheduling` compose le courrier (texte, iCalendar, pièce) et le
+   dépose par `MailIngest::queue_submission`, origine `module`, **au nom de l'organisateur** :
+   `lyxal_mail` contrôle son compte, son droit `mail.send` et son adresse. Le message passe à `sent`.
+3. `lyxal_mail` signe, envoie, réessaie. S'il échoue, `mail.submission.failed` ou `.bounced` nous parvient
+   par `lyxal_event` ; le message passe à `failed`.
+4. Le worker recopie l'échec sur la ligne de l'invité, sans changer le `Schedule-Tag`, puis le message
+   passe à `refused`.
+
+Une réponse (`REPLY`) à un organisateur extérieur suit le même chemin.
+
+### Règles
+
+* **Qui reçoit** : toute adresse qui n'est à personne ici, un courrier par destinataire, `To` = lui seul.
+  Une autre organisation de la même installation est servie de même.
+* **Rien ne part deux fois** : la clé d'idempotence du dépôt vient de l'identifiant du message. Arrêt entre
+  le dépôt et sa note : le message est repris, `lyxal_mail` rend l'envoi déjà en file.
+* **Quand écrire** : à chaque changement visible de l'invité. `significant` (18a) choisit l'objet du
+  courrier, « Nouvelle date » ou « Mise à jour », et non l'envoi : un changement de lieu doit se savoir.
+* **`SCHEDULE-STATUS`** (RFC 6638 §3.2.9) :
+
+  | Code | Quand |
+  | :-: | :--- |
+  | `1.1` | message rangé pour l'envoi. « Envoyé, remise inconnue » : la définition que la RFC donne pour iMIP |
+  | `3.7` | adresse refusée comme invalide |
+  | `3.8` | organisateur sans compte de courrier actif, sans `mail.send`, ou adresse qui n'est pas à lui |
+  | `5.1` | essais épuisés, ou message trop gros |
+  | `5.2` | refusé par le serveur du destinataire, ou retour de non-remise |
+
+  Jamais `1.2` (remis) : le serveur distant accepte sans dire que l'invité l'a reçu, et `1.2` pour une
+  adresse de l'installation dirait qui est hébergé ici. Pas de `1.0` non plus : il faudrait réécrire la
+  réunion une fois par invité pour dire que tout va bien, et chaque logiciel la relirait.
+* **Échec dépassé** : une nouvelle invitation au même invité détache la précédente ; son échec tardif ne
+  remplace pas l'état de la nouvelle.
+* **Objet supprimé** : rien à noter ; l'échec reste dans `calendar_message` et dans l'événement
+  `calendar.schedule.failed`.
+* **`Schedule-Reply: F`** (RFC 6638 §8.1) sur `DELETE` : l'invité supprime sans répondre. L'en-tête n'était
+  pas lu au 18b1 ; il l'est maintenant, vers un collègue comme vers l'extérieur. Il n'empêche pas les
+  annulations d'un organisateur. `SCHEDULE-AGENT=CLIENT` ou `NONE` : rien, comme au 18a.
+* **Bornes** : 200 messages par écriture et 1 000 par personne et par jour, collègues compris (18b1) ;
+  messages et destinataires du jour du compte de courrier de l'organisateur ; taille de `lyxal_mail`.
+  Une limite du jour atteinte est réessayée, puis abandonnée en `5.1`.
+
+### Le courrier
+
+`multipart/mixed` : une partie `multipart/alternative` (texte simple, puis `text/calendar;
+method=…; charset=UTF-8`), et pour `REQUEST` et `CANCEL` la pièce `invite.ics` (`application/ics`), que
+lisent les logiciels qui ne regardent pas l'alternative ; Stalwart fait de même. Ni HTML ni image.
+`Auto-Submitted: auto-generated` évite une réponse d'absence. `Message-ID` et `Date` sont mis par le
+worker d'envoi.
+
+* Titre, lieu, description et noms sont des textes d'utilisateur : dans un en-tête, caractères de contrôle
+  retirés et mots encodés (RFC 2047) ; ailleurs, dans un corps en Base64.
+* Une adresse d'invité ne paraît que dans `To` (la sienne) et dans l'iCalendar.
+* Textes par `lyxal_i18n`, espace `calendar`, français et anglais ; langue de l'organisateur, sinon de
+  l'organisation, sinon de l'installation. Celle de l'invité n'est pas connue.
+* Dates dans le fuseau de l'événement, écrit à côté ; date seule pour une journée entière ; dix dates au
+  plus.
+
+### Extension du contrat de `lyxal_mail`
+
+`fn::mail_submission_begin`, origine `module`, accepte `identity` et `tenant` ensemble : l'envoi part au
+nom de cette personne, sous les règles d'un dépôt qu'elle ferait elle-même (compte actif, `mail.send`,
+`fn::mail_sender_allowed`), et compte dans ses limites du jour, pas dans celle des modules. Réservé à la
+session système et au compte de service `mail.worker` : un relais `mail.relay` ne peut pas emprunter une
+adresse. `idempotency_key` devient permise, facultative, pour toute origine `module` ;
+elle est propre à l'organisation et au compte qui envoie. `lyxal_mail` ne sait
+rien des agendas.
+
+### Fonctions SurrealQL
+
+| Fonction | Module | Rôle |
+| :--- | :--- | :--- |
+| `fn::calendar_message_sent` | `lyxal_calendar` | Message déposé : `pending` → `sent`, sous bail |
+| `fn::calendar_message_outcome` | `lyxal_calendar` | Échec rapporté par `lyxal_mail` ; rejouable |
+| `fn::calendar_status_open` | `lyxal_calendar` | Réunions dont un échec est à noter, avec leur texte chiffré |
+| `fn::calendar_status_apply` | `lyxal_calendar` | Écrit la réunion et solde les messages, ensemble |
+| `fn::calendar_write_check` (interne) | `lyxal_calendar` | Contrôle d'un objet écrit par le worker, commun avec `fn::calendar_schedule_apply` |
+| `fn::calendar_status_check`, `fn::calendar_message_locale` (internes) | `lyxal_calendar` | Contrôle d'un `SCHEDULE-STATUS` ; langue d'un courrier |
+| `fn::calendar_message_settle` (interne) | `lyxal_calendar` | État d'un message abandonné : `failed` s'il reste une réunion où le noter, sinon `refused` |
+| `fn::auth_locale_candidates` | `lyxal_auth` | Langues voulues : celle de la personne, puis de l'organisation |
+| `fn::mail_module_person` (interne) | `lyxal_mail` | Compte et droit de la personne au nom de qui un module envoie |
+
+Étendues : `fn::calendar_message_check`, `_messages_refusal`, `_messages_insert`, `_message_claim`,
+`_message_fail`, `fn::calendar_object_put`, `_delete` ; `fn::mail_submission_begin`, `_origin`, `_refusal`,
+`fn::mail_send_counters`.
+
+`calendar_message` : `recipient` devient facultatif ; champs `author`, `object`, `guest`, `status` ; états
+`sent` et `failed`. Une seule table garde une seule file, un seul bail, une seule purge et un seul
+rescellement. Le texte chiffré d'un courrier commence par une ligne : sorte de message et adresse.
+
+Événement nouveau : `calendar.schedule.failed` (identifiants, méthode, code). Abonnements :
+`mail.submission.failed` et `.bounced`, hôte `lyxal_groupware`. Aucun code d'erreur nouveau.
+
+Dépendances nouvelles : manifeste, `lyxal_i18n` ; Cargo, `lyxal_mail`, `lyxal_i18n`, `lyxal_event` et
+`lyxal_crypto` (BLAKE3). `lyxal-groupware` installe `lyxal_i18n`.
+
+### Fonctions Core et cryptographie
+
+Core : `fn::validation_*`, rien à ajouter. Cryptographie : BLAKE3 existant de `lyxal_crypto` pour
+l'empreinte de l'invité (liée à l'objet) et la clé d'idempotence ; textes par `SealedTexts`. Aucune
+primitive nouvelle.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Transactions | événement et messages ensemble ; état de l'invité et message soldé ensemble |
+| Événements (`DEFINE EVENT`) | échec publié avec le changement d'état |
+| Index | la file (`state`, `due_at`) sert aussi aux échecs à noter ; (`object`, `guest`) pour détacher |
+| Relations, références | lien simple : un message a un objet au plus, et lui survit |
+| Permissions, accès | courrier lu et écrit par la session système seule |
+| `LIVE` | non : `lyxal_event` garde un échec même si l'hôte est arrêté, `LIVE` le perdrait |
+| `CHANGEFEED`, séquences, vues, champs calculés, plein texte, champs souples | sans objet |
+
+### Preuves
+
+`tests/courrier.test.surql` ; `lyxal_mail` : `tests/envoi.test.surql`, `tests/it/queue.rs` ;
+`lyxal_dav` : drapeau de première invitation, `Schedule-Reply` ; composition du courrier relue par
+`mail-parser` ; `lyxal-groupware`, d'une réunion enregistrée par CalDAV jusqu'au message reçu par un
+serveur SMTP d'essai, refus et échec compris (`tests/it/imip.rs`).

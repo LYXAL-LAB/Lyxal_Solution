@@ -73,4 +73,6 @@ pub enum DavHeader {
     IfNoneMatch,
     /// `If-Schedule-Tag-Match`.
     IfScheduleTagMatch,
+    /// `Schedule-Reply`.
+    ScheduleReply,
 }

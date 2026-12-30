@@ -3,7 +3,7 @@
 -- EVENTS : lyxal_calendar — publications
 -- MODULE : lyxal_calendar
 -- RÔLE   : calendar.collection.created, .updated, .deleted ; calendar.object.changed ;
---          calendar.access.granted, .revoked ; calendar.schedule.received
+--          calendar.access.granted, .revoked ; calendar.schedule.received, .failed
 -- ============================================================================
 -- Publiés par fn::event_publish dans la transaction de la mutation ; une publication refusée l'annule.
 -- Identifiants, organisation, sorte et numéro seulement : ni nom, ni UID, ni adresse. L'effacement par
@@ -102,6 +102,20 @@ THEN {
         producer: "lyxal_calendar",
         source: $after.id,
         payload: { message_id: <string> $after.id, identity: <string> $after.recipient, tenant: <string> $after.tenant, method: $after.method },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+DEFINE EVENT OVERWRITE calendar_message_failed_event ON TABLE calendar_message
+WHEN $event = "UPDATE" AND $after.author IS NOT NONE AND $before.state IN ["pending", "sent"] AND $after.state IN ["failed", "refused"]
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "calendar.schedule.failed",
+        producer: "lyxal_calendar",
+        source: $after.id,
+        payload: { message_id: <string> $after.id, identity: <string> $after.author, tenant: <string> $after.tenant, object_id: IF $after.object IS NONE { NONE } ELSE { <string> $after.object }, method: $after.method, status: $after.status },
         metadata: {}
     });
     IF !$published.ok { THROW $published.error.code; };

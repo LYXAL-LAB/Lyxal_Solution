@@ -399,9 +399,10 @@ impl DavStore for Site {
         &self,
         path: &ResourcePath,
         expected: &[ExpectedState],
+        reply: bool,
     ) -> Result<Result<(), WriteRefusal>, DavFailure> {
         match self.service(path).await? {
-            Some(store) => store.delete(path, expected).await,
+            Some(store) => store.delete(path, expected, reply).await,
             None => Ok(Err(self.unchangeable(path, Privilege::Unbind))),
         }
     }

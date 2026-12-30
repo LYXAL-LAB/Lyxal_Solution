@@ -104,6 +104,7 @@ fn begin(from: &str, recipients: Vec<SubmissionRecipient>, size: usize) -> Submi
         prefix: None,
         forward: None,
         tenant: None,
+        identity: None,
         account: None,
         idempotency_key: None,
         require_tls: None,
@@ -520,4 +521,47 @@ async fn a_module_submits_through_the_public_contract_without_mail_types() {
     assert_eq!(read.state, "queued");
     assert_eq!(read.client_reference.as_deref(), Some("notification_job_7"));
     assert_eq!(read.recipients[0].state, "scheduled");
+}
+
+/// Un module envoie au nom d'une personne : ses adresses seules, et une seule fois par clé.
+#[tokio::test]
+async fn a_module_submits_for_a_person_once() {
+    let bench = bench().await;
+    let domain = bench.domain("alpha").await;
+    bench.person("jean", "alpha", &domain).await;
+    let raw = Bytes::from_static(MESSAGE.as_bytes());
+    let submit = async |from: &str| {
+        let recipients = vec![recipient("paul@ailleurs.test")];
+        let mut params = begin(from, recipients, raw.len());
+        params.origin = Some(SubmissionOrigin::Module);
+        params.tenant = Some("auth_organization:alpha".into());
+        params.identity = Some("auth_identity:jean".into());
+        params.idempotency_key = Some("0123456789abcdef".repeat(4));
+        let queued = bench
+            .ingest
+            .queue_submission(&bench.system, params, raw.clone());
+        queued.await
+    };
+    assert_eq!(
+        code(submit("jean@alpha.test").await),
+        "MAIL_PERMISSION_DENIED"
+    );
+    bench
+        .run(
+            "CREATE auth_role:courrier CONTENT { tenant: auth_organization:alpha, scope: 'organization', key: 'courrier', name: 'Courrier' };
+             RELATE auth_role:courrier->auth_role_grants->auth_permission:⟨mail.send⟩;
+             FOR $member IN (SELECT VALUE id FROM auth_member_of WHERE in = auth_identity:jean) { RELATE $member->auth_has_role->auth_role:courrier; };",
+        )
+        .await;
+    assert_eq!(
+        code(submit("marie@alpha.test").await),
+        "MAIL_SENDER_FORBIDDEN"
+    );
+    let first = submit("jean@alpha.test").await.expect("mise en file");
+    let again = submit("jean@alpha.test").await.expect("envoi retrouvé");
+    assert_eq!(again.submission, first.submission);
+    let sent: i64 = bench
+        .value("RETURN array::len(SELECT id FROM mail_submission WHERE state = 'queued')")
+        .await;
+    assert_eq!(sent, 1);
 }

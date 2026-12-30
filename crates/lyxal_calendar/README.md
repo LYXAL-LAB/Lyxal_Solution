@@ -3,7 +3,8 @@
 **État : modèle de données et règles (sous-lot 16a), magasin WebDAV et maintenance (16b), recherches et
 création CalDAV (16c), requêtes des logiciels rejouées (16d), export, restauration et conformité (16e), servis par `lyxal-groupware`, qui annonce
 `calendar-access`.** Aucun logiciel d'agenda réel n'a encore été essayé ; partage et temps occupé servis (17) ; invitations entre collègues (18b1), disponibilités (18b2), `Schedule-Tag`, heures de travail et agenda par
-défaut (18b3) servis ; suite : invitations par courrier (18)
+défaut (18b3), invitations envoyées par courrier (18c) servis ; suite : invitations et réponses reçues par
+courrier (18d)
 ([`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -37,7 +38,7 @@ deux restent séparés. La couche de protocole (XML DAV, iCalendar) est dans
 | `calendar_object` | événement, tâche ou note : nom, UID, sorte, numéro, taille, bornes de temps |
 | `calendar_body` | texte iCalendar chiffré par `lyxal_crypto` et sa clé scellée ; la base ne lit ni titre ni lieu |
 | `calendar_tombstone` | objets supprimés, pour la synchronisation |
-| `calendar_message` | invitation, réponse ou annulation : destinataire, sorte, texte chiffré, état de la remise |
+| `calendar_message` | invitation, réponse ou annulation : destinataire (aucun pour un courrier, dont l'adresse est dans le texte chiffré), sorte, texte chiffré, état de la remise |
 | `calendar_inbox` | réglages de la boîte d'arrivée d'une personne : agenda par défaut, heures de travail chiffrées |
 | `calendar_message_day` | messages envoyés par une personne en un jour |
 | `calendar_settings` | limites de l'installation et des organisations, disponibilités ouvertes ou non |
@@ -98,13 +99,14 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 
 - **Collègue** : adhésion active, `calendar.access`, et une adresse à lui : vérifiée sur son identité,
   de son compte de courrier, ou alias qui ne mène qu'à lui.
-- **État** (`SCHEDULE-STATUS`) : `1.2` pour un collègue, `5.2` pour toute autre adresse, à qui rien
-  n'est encore envoyé (courrier : 18c). Le texte rangé diffère alors du texte reçu : la réponse n'a pas
-  d'ETag et le logiciel relit.
+- **État** (`SCHEDULE-STATUS`) : `1.2` pour un collègue, `1.1` pour toute autre adresse, servie par
+  courrier. Le texte rangé diffère alors du texte reçu : la réponse n'a pas d'ETag et le logiciel relit.
 - **Agenda qui reçoit** : celui où la réunion est déjà, sinon l'agenda par défaut de la personne, sinon
   son premier qui accepte les événements, créé au besoin.
 - **Refus** : `unique-scheduling-object-resource` (réunion déjà dans un autre agenda de la personne),
   `same-organizer-in-all-components` (organisateur remplacé), `max-attendees-per-instance`.
+- `Schedule-Reply: F` sur `DELETE` : l'invité supprime sans répondre. Les annulations d'un organisateur
+  partent toujours.
 - Une session de personne ne peut pas ranger de message : seul l'hôte le fait, au nom de la personne,
   droit jugé dans la transaction.
 - Déplacer un objet ou supprimer un agenda entier ne prévient personne.
@@ -117,6 +119,33 @@ l'organisation ; le meilleur niveau reçu l'emporte.
   interroger rendent la même réponse (`3.7`).
 - `freebusy_open` de `calendar_settings` (oui sans réglage, par installation ou par organisation) : les
   collègues voient quand chacun est occupé. Fermé, il faut un partage, au niveau `freebusy` au moins.
+
+### Par courrier (iMIP, RFC 6047)
+
+- **Qui** : toute adresse qui n'est pas celle d'un collègue. Un membre sans `calendar.access` et une autre
+  organisation de l'installation sont servis de même.
+- **Envoi** : rangé avec l'événement, dans sa transaction ; le même worker compose le courrier et le
+  dépose par `MailIngest::queue_submission`, au nom de l'organisateur ou de l'invité qui répond.
+  `lyxal_mail` contrôle son compte, son droit `mail.send` et son adresse, et compte l'envoi dans ses
+  limites. Repris après un arrêt, le message retrouve l'envoi déjà en file.
+- **Forme** : un courrier par destinataire, `multipart/alternative` (texte simple, puis `text/calendar;
+  method=…`), et la pièce `invite.ics` sauf pour une réponse. Titre, lieu et noms sont encodés
+  (RFC 2047) : aucun texte ne peut ajouter un en-tête. `Auto-Submitted: auto-generated`.
+- **Langue** : celle de l'auteur, sinon de l'organisation, sinon de l'installation (français, anglais ;
+  clés `calendar.mail.*` de `lyxal_i18n`, que l'organisation peut remplacer). Dates dans le fuseau de
+  l'événement, dix au plus.
+- **Échec** : noté sur la ligne de l'invité, sans changer le `Schedule-Tag`, et publié
+  (`calendar.schedule.failed`).
+
+  | `SCHEDULE-STATUS` | Raison |
+  | :-: | :--- |
+  | `3.7` | adresse refusée comme invalide |
+  | `3.8` | auteur sans compte de courrier actif, sans `mail.send`, ou adresse qui n'est pas à lui |
+  | `5.1` | essais épuisés, ou message trop gros |
+  | `5.2` | refusé par le serveur du destinataire, ou retour de non-remise |
+
+  Jamais `1.2` : un serveur accepte un message sans dire que l'invité l'a reçu.
+- Une nouvelle invitation au même invité remplace la précédente, échec compris.
 
 ### `Schedule-Tag`
 
@@ -151,6 +180,8 @@ l'organisation ; le meilleur niveau reçu l'emporte.
 | `fn::calendar_object_get_many`, `_list` | lectures par noms ; par page, avec une période facultative |
 | `fn::calendar_schedule_context`, `_people` | adresses et fuseau du propriétaire ; collègues parmi des adresses |
 | `fn::calendar_message_claim`, `_fail`, `fn::calendar_schedule_open`, `_apply` | remise des messages (worker) |
+| `fn::calendar_message_sent`, `_outcome` | courrier déposé ; son échec, rapporté par `lyxal_mail` (worker) |
+| `fn::calendar_status_open`, `_apply` | événements où noter un échec ; son écriture (worker) |
 | `fn::calendar_inbox_list`, `_get`, `_delete` | boîte d'arrivée |
 | `fn::calendar_changes` | changements depuis un numéro |
 | `fn::calendar_inbox_settings`, `_set` | agenda par défaut et heures de travail |
@@ -163,7 +194,8 @@ Les lectures d'objets acceptent `person`, réservé à la session système : l'h
 personne dont il vient de contrôler le droit.
 
 Événements, sans nom, UID ni adresse : `calendar.collection.created`, `.updated`, `.deleted`,
-`calendar.object.changed`, `calendar.schedule.received`, `calendar.access.granted`, `.revoked`.
+`calendar.object.changed`, `calendar.schedule.received`, `.failed`, `calendar.access.granted`, `.revoked`.
+Abonnements : `mail.submission.failed` et `.bounced`, pour l'hôte `lyxal_groupware`.
 
 Mesures de bout en bout, chiffrement compris (`tests/it/measures.rs` : 10 000 objets d'1 Kio dans
 l'agenda, base en mémoire, médianes) :
@@ -189,6 +221,8 @@ fermeture par ligne coûte cinq fois plus.
 | `sealed_texts` | chiffrement des textes par `lyxal_secrets::SealedTexts` |
 | `CalendarMaintenance` | suppressions, agendas des personnes parties, textes rescellés après une rotation puis ancienne clé libérée |
 | `CalendarScheduleWorker`, `ScheduleSignal` | remise des invitations ; son réveil |
+| `InvitationMail` | compose un courrier et le dépose dans la file de `lyxal_mail` |
+| `MailOutcomeConsumer`, `MAIL_SUBSCRIPTIONS` | échecs d'envoi, par `lyxal_event` |
 | `CalendarModule` | module pour `lyxal_runtime` |
 
 * **Deux sessions.** Chaque opération passe d'abord par la session de la personne, où la base juge son
@@ -289,9 +323,10 @@ le lot 18 exige le courrier (lots 5 et 6). Les lots 16 et 17 ne dépendent pas d
 | Vers | Usage |
 | :--- | :--- |
 | `lyxal_dav` | XML DAV, iCalendar, récurrences bornées, fuseaux |
-| `lyxal_mail` | Invitations par e-mail : envoi par son contrat public de dépôt ; réception en s'abonnant à `mail.message.received` (pièce `text/calendar`) |
+| `lyxal_mail` | Invitations par courrier : envoi par son contrat public de dépôt ; réception, plus tard, en s'abonnant à `mail.message.received` |
+| `lyxal_i18n` | Textes et dates des courriers |
 | `lyxal_core`, `lyxal_error`, `lyxal_surreal` | Entrées validées par le Core (§5.7.8), erreurs `CALENDAR_*`, wrappers `store.call_fn` |
-| `lyxal_crypto` | Chiffrement au repos (niveau A) |
+| `lyxal_crypto` | Chiffrement au repos (niveau A), empreintes |
 | `lyxal_secrets` | Clé « fichiers » de chaque organisation |
 | `lyxal_auth` | Identités, organisations, permissions `calendar.*`, mots de passe d'application |
 | `lyxal_scheduler` | Rappels (la maintenance est planifiée par l'hôte) |

@@ -546,6 +546,7 @@ impl ReportSender {
             prefix: None,
             forward: None,
             tenant: None,
+            identity: None,
             account: None,
             idempotency_key: Some(idempotency_key(&job.job, address)),
             require_tls: None,

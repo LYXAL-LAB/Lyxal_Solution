@@ -138,12 +138,15 @@ pub struct SubmissionBeginParams {
     pub prefix: Option<String>,
     /// Transfert ou redirection : réception d'origine.
     pub forward: Option<ForwardReception>,
-    /// Avis : organisation (`auth_organization:<clé>`).
+    /// Avis, ou module avec `identity` : organisation (`auth_organization:<clé>`).
     pub tenant: Option<String>,
+    /// Module : personne au nom de qui il envoie (`auth_identity:<clé>`), sous ses adresses et
+    /// dans ses limites. Session système ou `mail.worker`.
+    pub identity: Option<String>,
     /// Redirection ou réponse d'absence (exigé) : compte du script (`mail_account:<clé>`).
     pub account: Option<String>,
-    /// Transfert ou avis (exigée) : clé d'idempotence (64 chiffres hexadécimaux), empreinte de
-    /// l'alias ou du destinataire, de l'expéditeur et des octets ; un envoi déjà mis en file sous
+    /// Transfert ou avis (exigée), module (facultative) : clé d'idempotence (64 chiffres
+    /// hexadécimaux), empreinte de ce qui désigne le message ; un envoi déjà mis en file sous
     /// cette clé est rendu tel quel (`queued`).
     pub idempotency_key: Option<String>,
     /// `REQUIRETLS` (RFC 8689, sous-lot 7f ; faux par défaut) : envoi seulement en TLS vérifié

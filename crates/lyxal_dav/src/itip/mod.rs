@@ -62,6 +62,8 @@ pub struct Message {
     pub sender: Address,
     /// Destinataires d'un même texte, triés.
     pub recipients: Vec<Address>,
+    /// Première invitation de ces destinataires.
+    pub first: bool,
     /// Faux si ni les dates ni la liste des occurrences ne changent pour ces destinataires.
     pub significant: bool,
     /// Texte iCalendar, `METHOD` compris ; sans rappel ni paramètre propre au serveur.
@@ -74,6 +76,7 @@ impl std::fmt::Debug for Message {
         f.debug_struct("Message")
             .field("method", &self.method)
             .field("recipients", &self.recipients.len())
+            .field("first", &self.first)
             .field("significant", &self.significant)
             .field("bytes", &self.text.len())
             .finish()
