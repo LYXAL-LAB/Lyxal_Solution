@@ -240,10 +240,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_target_check($target: any) -> object
         create: $flag($target.create), seen: $flag($target.seen), answered: $flag($target.answered), flagged: $flag($target.flagged),
         deleted: $flag($target.deleted), draft: $flag($target.draft),
         keywords: IF $keywords.valid {
-            array::map($keywords.value, |$k: any| { LET $text = fn::validation_required_string($k, 1, 128); RETURN IF $text.valid { fn::validation_regex($text.value, fn::mail_keyword_pattern()) } ELSE { $text }; })
+            array::map($keywords.value, |$k: any| { LET $text = fn::validation_required_string($k, 1, 255); RETURN IF $text.valid { fn::validation_regex($text.value, fn::mail_keyword_pattern()) } ELSE { $text }; })
         } ELSE { $keywords }
     }, $named));
-} COMMENT "Interne : contrôle d'une cible d'un élément de fn::mail_delivery_commit par les primitives de lyxal_core ({ mailbox (identifiant), special_use (inbox, drafts, sent, junk, trash, archive), path (chemin, 1 024 caractères), ou quarantine (score, attachment, dmarc : message retenu, sans désignation de dossier, drapeaux ni mots-clés écrits), create, seen, answered, flagged, deleted, draft (faux par défaut), keywords (100 atomes IMAP de 128 caractères au plus, [] par défaut) } ; clés inconnues refusées) ; rapport de lyxal_core";
+} COMMENT "Interne : contrôle d'une cible d'un élément de fn::mail_delivery_commit par les primitives de lyxal_core ({ mailbox (identifiant), special_use (inbox, drafts, sent, junk, trash, archive), path (chemin, 1 024 caractères), ou quarantine (score, attachment, dmarc : message retenu, sans désignation de dossier, drapeaux ni mots-clés écrits), create, seen, answered, flagged, deleted, draft (faux par défaut), keywords (100 atomes IMAP de 255 caractères au plus, [] par défaut) } ; clés inconnues refusées) ; rapport de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_seen_check($seen: any) -> object {
     LET $now = time::now();
@@ -458,14 +458,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     });
     -- Mots-clés au-delà des limites du message ou du dossier : écartés, le message est remis
     LET $thread = fn::mail_thread_assign({ account: $account, message_id: $item.message_id, in_reply_to: $item.in_reply_to, references: $item.references, base_subject: $item.base_subject, is_report: $item.is_report });
-    LET $email_id = <string> rand::uuid::v7();
     -- Verdict junk (lot 11, décision J22) : mot-clé $junk posé dans le dossier de rôle junk du compte
     LET $junk = IF $item.reception.spam.verdict = "junk" { (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = $account AND role = "junk" LIMIT 1) } ELSE { NONE };
     LET $made = array::map($placed, |$t| {
         LET $marked = IF $junk IS NOT NONE AND $t.mailbox = $junk AND !("$junk" IN $t.keywords) { array::concat(["$junk"], $t.keywords) } ELSE { $t.keywords };
         LET $kept = array::slice($marked, 0, $settings.max_keywords_per_message);
         LET $keywords = IF fn::mail_keywords_room([{ mailbox: $t.mailbox, keywords: $kept }], $settings.max_keywords_per_mailbox) { $kept } ELSE { [] };
-        RETURN fn::mail_delivery_inscribe($account, $owner, $content, $item, object::extend($t, { keywords: $keywords }), $thread, $email_id);
+        RETURN fn::mail_delivery_inscribe($account, $owner, $content, $item, object::extend($t, { keywords: $keywords }), $thread);
     });
     fn::mail_delivery_seen_write($account, $owner.tenant, $item.sieve.seen ?? []);
     -- Réponse reconnue à un message envoyé par le compte (lot 11, décision J6) : échantillon sain,
@@ -477,14 +476,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     LET $recorded = (CREATE ONLY $delivery CONTENT { tenant: $owner.tenant, account: $account, messages: $made.message, expires_at: time::now() + 7d });
     IF $recorded == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
     RETURN { messages: $made, duplicate: false, discarded: false };
-} COMMENT "Interne : un élément de fn::mail_delivery_commit ($account : compte actif ; $item : élément validé ; $settings : réglages effectifs de l'organisation). Message déjà remis : { messages : [{ message, uid, mailbox (NONE si le message n'existe plus) }], duplicate: true, discarded (aucune cible à la première remise), rejected (raison du refus d'un filtre à la première remise, NONE sinon) } ; sans cible : contenu et fichier libérés, identifiants vus et fiche d'idempotence écrits (raison du refus sieve.rejected comprise), { messages: [], duplicate: false, discarded: true } ; sinon contrôles d'abord (contenu, fichier, taille, quota pour une inscription par dossier, UID) : une erreur d'élément est rendue ({ error }) sans rien écrire ni annuler les autres ; puis contenu lié à son fichier ; cible quarantine : message retenu (fn::mail_quarantine_put) et fiche d'idempotence, { messages: [], duplicate: false, discarded: false, quarantine } ; autres cibles : dossiers à créer créés (limite atteinte : boîte de réception), un message par dossier (origine delivery, même email_id, même fil ; mot-clé $junk posé dans le dossier de rôle junk pour un verdict junk ; mots-clés au-delà des limites écartés), identifiants vus, échantillon d'apprentissage (learn, si l'organisation apprend des réponses) et fiche d'idempotence : { messages, duplicate: false, discarded: false }";
+} COMMENT "Interne : un élément de fn::mail_delivery_commit ($account : compte actif ; $item : élément validé ; $settings : réglages effectifs de l'organisation). Message déjà remis : { messages : [{ message, uid, mailbox (NONE si le message n'existe plus) }], duplicate: true, discarded (aucune cible à la première remise), rejected (raison du refus d'un filtre à la première remise, NONE sinon) } ; sans cible : contenu et fichier libérés, identifiants vus et fiche d'idempotence écrits (raison du refus sieve.rejected comprise), { messages: [], duplicate: false, discarded: true } ; sinon contrôles d'abord (contenu, fichier, taille, quota pour une inscription par dossier, UID) : une erreur d'élément est rendue ({ error }) sans rien écrire ni annuler les autres ; puis contenu lié à son fichier ; cible quarantine : message retenu (fn::mail_quarantine_put) et fiche d'idempotence, { messages: [], duplicate: false, discarded: false, quarantine } ; autres cibles : dossiers à créer créés (limite atteinte : boîte de réception), un message par dossier (origine delivery, même fil, un email_id par dossier : un Email JMAP n'a qu'un dossier ; mot-clé $junk posé dans le dossier de rôle junk pour un verdict junk ; mots-clés au-delà des limites écartés), identifiants vus, échantillon d'apprentissage (learn, si l'organisation apprend des réponses) et fiche d'idempotence : { messages, duplicate: false, discarded: false }";
 
-DEFINE FUNCTION OVERWRITE fn::mail_delivery_inscribe($account: record<mail_account>, $owner: object, $content: object, $item: object, $target: object, $thread: object, $email_id: string) -> object {
+DEFINE FUNCTION OVERWRITE fn::mail_delivery_inscribe($account: record<mail_account>, $owner: object, $content: object, $item: object, $target: object, $thread: object) -> object {
     LET $box = (SELECT uid_next FROM ONLY $target.mailbox);
     LET $modseq = fn::mail_modseq_next($account);
     LET $created = (CREATE ONLY fn::mail_message_key($target.mailbox, $box.uid_next) CONTENT {
         tenant: $owner.tenant, account: $account, owner: $owner.identity, mailbox: $target.mailbox, content: $content.id, protection: $content.protection,
-        origin: "delivery", reception: $item.reception, email_id: $email_id,
+        origin: "delivery", reception: $item.reception,
         uid: $box.uid_next, modseq: $modseq, create_modseq: $modseq, thread: $thread.thread, thread_orphan: $thread.orphan,
         received_at: $item.received_at, sent_at: $item.envelope.date, sent_offset: IF $item.envelope.date IS NONE { NONE } ELSE { $item.sent_offset }, size: $content.size,
         seen: $target.seen, answered: $target.answered, flagged: $target.flagged, deleted: $target.deleted, draft: $target.draft, keywords: $target.keywords,
@@ -494,4 +493,4 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_inscribe($account: record<mail_accou
     -- Inscription filtrée après le lien du contenu : tout le lot est annulé
     IF $created == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
     RETURN { message: $created.id, uid: $created.uid, mailbox: $target.mailbox };
-} COMMENT "Interne : inscription d'un message remis dans un dossier ($target : mailbox, drapeaux et mots-clés) d'origine delivery (UID suivant du dossier, numéro de modification suivant du compte, fil et email_id communs aux dossiers de l'élément) ; { message, uid, mailbox } ; écriture filtrée : THROW MAIL_WRITE_FORBIDDEN";
+} COMMENT "Interne : inscription d'un message remis dans un dossier ($target : mailbox, drapeaux et mots-clés) d'origine delivery (UID suivant du dossier, numéro de modification suivant du compte, fil commun aux dossiers de l'élément, email_id propre à chaque inscription) ; { message, uid, mailbox } ; écriture filtrée : THROW MAIL_WRITE_FORBIDDEN";

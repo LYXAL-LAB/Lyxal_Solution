@@ -24,6 +24,7 @@ mod spam;
 mod sts;
 mod submission;
 mod subscription;
+mod sync;
 mod types;
 
 pub use account::{
@@ -145,5 +146,9 @@ pub use submission::{
 pub use subscription::{
     Subscription, SubscriptionListParams, SubscriptionPage, SubscriptionSetParams,
     SubscriptionState,
+};
+pub use sync::{
+    AccountScope, AccountScopeParams, JmapChanges, JmapChangesParams, JmapStates, MailboxChanges,
+    SyncPoint,
 };
 pub use types::{MailBytes, MailDatetime, MailRecordId, MailValue};

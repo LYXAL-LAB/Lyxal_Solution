@@ -18,7 +18,7 @@ pub(crate) const MAX_TARGETS: usize = 8;
 /// Mots-clés au plus par dossier de remise.
 const MAX_KEYWORDS: usize = 100;
 /// Taille au plus d'un mot-clé, en octets.
-const MAX_KEYWORD_BYTES: usize = 128;
+const MAX_KEYWORD_BYTES: usize = 255;
 /// Taille au plus d'un chemin de dossier, en caractères.
 const MAX_PATH_CHARS: usize = 1_024;
 /// Taille au plus d'un identifiant de dossier (`:mailboxid`).

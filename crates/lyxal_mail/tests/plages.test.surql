@@ -110,7 +110,7 @@ UPDATE passe:ids SET m1 = <string> fn::essai_message(fn::essai_id("jean"), fn::e
     RETURN $ids == $uids.map(|$u| fn::mail_message_key($inbox, $u))
         AND $uids == [1, 2, 9, 10, 11, 12, 13, 14]
         AND (SELECT VALUE message FROM mail_message_date WHERE mailbox = $inbox).sort() == $ids.sort()
-        AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message);
+        AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false);
 };
 
 -- test: pages par UID à travers le trou des effacements : sans doublon ni manque, curseur
@@ -203,7 +203,7 @@ UPDATE type::record(fn::essai_id("m1")) SET uid = 600, modseq = 2000;
 -- test: règle de lecture par fiche : le titulaire lit ses fiches, jamais celles d'une autre boîte ni d'une autre organisation
 -- en tant que: jean
 RETURN count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:jean) AND count(SELECT id FROM mail_message) > 0
-    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message)
+    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false)
     AND count(SELECT id FROM mail_tombstone) == count(SELECT id FROM mail_tombstone WHERE owner = auth_identity:jean) AND count(SELECT id FROM mail_tombstone) > 0;
 
 -- test: contrôle par fiche : aucune permission du courrier n'exige de niveau d'assurance ; titulaire recopié sur chaque fiche
@@ -215,7 +215,7 @@ RETURN (SELECT VALUE min_aal FROM auth_permission WHERE module = "lyxal_mail").a
 
 -- test: contrôle par fiche : le compte de service voit toute fiche
 -- en tant que: worker
-RETURN count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message_date)
+RETURN count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false) == count(SELECT id FROM mail_message_date)
     AND count(SELECT id FROM mail_message WHERE owner = auth_identity:marie) > 0 AND count(SELECT id FROM mail_message WHERE owner = auth_identity:jean) > 0;
 
 -- test: contrôle par fiche : l'administrateur d'Alpha ne lit jamais le contenu d'une boîte (décision M11)
@@ -265,12 +265,12 @@ RETURN (SELECT VALUE permissions_version FROM ONLY auth_identity:jean) > 1
 -- test: session issue d'une clé d'API : la titulaire lit ses fiches directement
 -- en tant que: marie_cle
 RETURN count(SELECT id FROM mail_message) > 0 AND count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:marie)
-    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message);
+    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false);
 
 -- test: session issue d'un mot de passe d'application : la titulaire lit ses fiches directement
 -- en tant que: marie_app
 RETURN count(SELECT id FROM mail_message) > 0 AND count(SELECT id FROM mail_message) == count(SELECT id FROM mail_message WHERE owner = auth_identity:marie)
-    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message);
+    AND count(SELECT id FROM mail_message_date) == count(SELECT id FROM mail_message) + count(SELECT id FROM mail_message WHERE deleted = false);
 
 -- préparation: clé d'API et mot de passe d'application de marie révoqués
 {

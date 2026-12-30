@@ -28,6 +28,9 @@ use crate::models::{
     ThreadGetParams, ThreadMessages, TombstonesPurged, TransferParams,
 };
 use crate::models::{
+    AccountScope, AccountScopeParams, JmapChanges, JmapChangesParams, JmapStates, MailboxChanges,
+};
+use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
     DkimPending, DkimPendingParams, DkimSigners, DkimSignersParams, DnsDeclareParams, DnsDeclared,
     DnsSyncParams, DnsSynced, DsnDoneParams, DsnMarked, DsnPending, DsnPendingParams, QueueClaim,
@@ -437,6 +440,32 @@ impl MailStore {
     /// indexer.
     pub async fn search_reindex(&self, params: SearchReindexParams) -> Call<SearchReindexResult> {
         self.call_fn("mail_search_reindex", params).await
+    }
+
+    /// `fn::mail_account_scope` : contrôle du titulaire sur un compte avant des lectures JMAP sous
+    /// la session système (au nom de l'utilisateur).
+    pub async fn account_scope(&self, params: AccountScopeParams) -> Call<AccountScope> {
+        self.call_fn("mail_account_scope", params).await
+    }
+
+    /// `fn::mail_jmap_states` : états JMAP courants d'un compte.
+    pub async fn jmap_states(&self, params: AccountScopeParams) -> Call<JmapStates> {
+        self.call_fn("mail_jmap_states", params).await
+    }
+
+    /// `fn::mail_email_changes` : messages changés depuis un état JMAP.
+    pub async fn email_changes(&self, params: JmapChangesParams) -> Call<JmapChanges> {
+        self.call_fn("mail_email_changes", params).await
+    }
+
+    /// `fn::mail_thread_changes` : fils changés depuis un état JMAP.
+    pub async fn thread_changes(&self, params: JmapChangesParams) -> Call<JmapChanges> {
+        self.call_fn("mail_thread_changes", params).await
+    }
+
+    /// `fn::mail_mailbox_changes` : dossiers changés depuis un état JMAP.
+    pub async fn mailbox_changes(&self, params: JmapChangesParams) -> Call<MailboxChanges> {
+        self.call_fn("mail_mailbox_changes", params).await
     }
 
     /// `fn::mail_message_changes` : changements depuis un numéro de modification.

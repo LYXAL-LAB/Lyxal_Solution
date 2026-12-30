@@ -139,6 +139,33 @@ IF !record::exists(error_definition:MAIL_CHANGES_TOO_OLD) THEN (
     }
 ) END;
 
+IF !record::exists(error_definition:MAIL_CHANGES_UNAVAILABLE) THEN (
+    CREATE error_definition:MAIL_CHANGES_UNAVAILABLE CONTENT {
+        code: "MAIL_CHANGES_UNAVAILABLE",
+        module: "mail",
+        domain: "messages",
+        category: "business",
+        severity: "error",
+        message: "Changes cannot be computed from this state",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Changements non calculables",
+                description: "Cet état n'est pas connu de ce compte, ou une seule modification porte plus de changements que la limite demandée.",
+                resolution: "Refaites une synchronisation complète."
+            },
+            en: {
+                label: "Changes unavailable",
+                description: "This state is unknown to this account, or a single change carries more items than the requested limit.",
+                resolution: "Run a full synchronization again."
+            }
+        }
+    }
+) END;
+
 IF !record::exists(error_definition:MAIL_KEYWORD_LIMIT) THEN (
     CREATE error_definition:MAIL_KEYWORD_LIMIT CONTENT {
         code: "MAIL_KEYWORD_LIMIT",

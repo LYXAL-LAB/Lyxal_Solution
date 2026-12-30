@@ -743,7 +743,7 @@ RETURN count(SELECT VALUE id FROM mail_quarantine) == 0 AND fn::mail_quarantine_
     LET $owner = (SELECT tenant, identity FROM ONLY $row.account);
     LET $item = object::extend($row.entry, { received_at: $row.received_at, reception: object::extend($row.entry.reception, { dmarc: "fail" }) });
     LET $content = (SELECT id, protection, size FROM ONLY $row.content);
-    fn::mail_delivery_inscribe($row.account, $owner, $content, $item, { mailbox: $box.id, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }, { thread: "t", orphan: false }, "e");
+    fn::mail_delivery_inscribe($row.account, $owner, $content, $item, { mailbox: $box.id, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }, { thread: "t", orphan: false });
 };
 
 -- test: quarantaine : fiche close sans message inscrit refusée par la garde

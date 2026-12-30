@@ -5,6 +5,7 @@
 
 use lyxal_surreal::SurrealValue;
 
+use super::sync::JmapStates;
 use super::types::{MailDatetime, MailRecordId};
 
 /// Compte de courrier d'un membre.
@@ -34,6 +35,8 @@ pub struct Account {
     pub uid_validity_next: i64,
     /// Plancher des changements (effacements purgés jusqu'à ce numéro).
     pub changes_floor: i64,
+    /// États JMAP : dernier changement de chaque type.
+    pub states: JmapStates,
     /// Dossiers du compte.
     pub mailbox_count: i64,
     /// Adresses du compte.

@@ -392,7 +392,7 @@ RETURN fn::mail_sieve_prepare({ account: fn::essai_id("jean"), script: fn::essai
         AND $merged == [{ key: "a", mailbox: NONE, segments: NONE, seen: true, answered: true, flagged: false, deleted: false, draft: false, keywords: ["$w", "$x"] }];
 };
 
--- test: remise vers plusieurs dossiers : un message par dossier (même email_id, même fil), dossier créé, dossier absent vers la boîte de réception, drapeaux et mots-clés ; identifiants vus écrits
+-- test: remise vers plusieurs dossiers : un message par dossier (un email_id par dossier, même fil), dossier créé, dossier absent vers la boîte de réception, drapeaux et mots-clés ; identifiants vus écrits
 -- en tant que: worker
 {
     LET $jean = fn::essai_id("jean");
@@ -405,10 +405,10 @@ RETURN fn::mail_sieve_prepare({ account: fn::essai_id("jean"), script: fn::essai
     LET $rows = (SELECT mailbox, email_id, thread, seen, flagged, keywords, content FROM $done.messages.message);
     LET $factures = (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = type::record($jean) AND path = "Factures/2026" LIMIT 1);
     RETURN $done.duplicate == false AND $done.discarded == false AND array::len($done.messages) == 3
-        AND array::len(array::distinct($rows.email_id)) == 1 AND array::len(array::distinct($rows.thread)) == 1 AND array::len(array::distinct($rows.content)) == 1
+        AND array::len(array::distinct($rows.email_id)) == 3 AND array::len(array::distinct($rows.thread)) == 1 AND array::len(array::distinct($rows.content)) == 1
         AND $rows.find(|$r| $r.mailbox = type::record(fn::essai_id("jean_inbox"))).{ seen, flagged } == { seen: true, flagged: true }
         AND $rows.find(|$r| $r.mailbox = $factures).keywords == ["$devis"]
-        AND $done.messages.map(|$m| $m.uid) == [1, 1, 1] AND fn::essai_garder("email_id", $rows[0].email_id) IS NOT NONE
+        AND $done.messages.map(|$m| $m.uid) == [1, 1, 1] AND fn::essai_garder("thread", $rows[0].thread) IS NOT NONE
         AND fn::mail_sieve_seen_claim({ account: $jean, delivery_key: string::repeat("1", 64), hash: string::repeat("ab", 16), expires_at: time::now() + 1d }).data == { seen: true }
         AND fn::essai_coherent($jean);
 };
@@ -441,8 +441,13 @@ RETURN fn::mail_sieve_prepare({ account: fn::essai_id("jean"), script: fn::essai
     RETURN $taken.data == { seen: false } AND $row.delivery == string::repeat("2", 64) AND $row.expires_at > time::now();
 };
 
--- test: un événement mail.message.received par message inscrit, même email_id
-RETURN fn::essai_evenements("mail.message.received").filter(|$e| $e.email_id = fn::essai_garde("email_id")).map(|$e| $e.account) == array::repeat(fn::essai_id("jean"), 3);
+-- test: un événement mail.message.received par message inscrit, chacun son email_id
+{
+    LET $thread = fn::essai_garde("thread");
+    LET $made = (SELECT VALUE email_id FROM mail_message WHERE thread = $thread);
+    RETURN array::len($made) == 3
+        AND fn::essai_evenements("mail.message.received").filter(|$e| $e.email_id IN $made).map(|$e| $e.account) == array::repeat(fn::essai_id("jean"), 3);
+};
 
 -- test: même élément remis de nouveau : doublon, mêmes messages, rien d'écrit
 -- en tant que: worker
@@ -485,7 +490,7 @@ RETURN fn::essai_evenements("mail.message.received").filter(|$e| $e.email_id = f
         AND fn::mail_delivery_commit({ account: $jean, items: [$long] }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
--- test: internes : identifiants vus écrits (échéance reportée), inscription d'un message dans un dossier de plus (même email_id)
+-- test: internes : identifiants vus écrits (échéance reportée), inscription d'un message dans un dossier de plus (email_id propre, même fil)
 {
     LET $jean = type::record(fn::essai_id("jean"));
     fn::mail_delivery_seen_write($jean, auth_organization:alpha, [{ hash: string::repeat("EF", 16), expires_at: time::now() + 3d }]);
@@ -496,9 +501,9 @@ RETURN fn::essai_evenements("mail.message.received").filter(|$e| $e.email_id = f
     LET $made = fn::mail_delivery_inscribe($jean, $owner, $content,
         { reception: $message.reception, received_at: time::now(), envelope: $message.envelope, structure: $message.structure, subject_reply: false, has_attachment: false },
         { mailbox: type::record(fn::essai_id("jean_junk")), seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] },
-        { thread: $message.thread, orphan: false }, $message.email_id);
+        { thread: $message.thread, orphan: false });
     RETURN $seen > time::now() + 2d AND $made.uid == 1 AND $made.mailbox == type::record(fn::essai_id("jean_junk"))
-        AND (SELECT VALUE email_id FROM ONLY $made.message) == $message.email_id AND fn::essai_coherent(<string> $jean);
+        AND (SELECT VALUE email_id FROM ONLY $made.message) != $message.email_id AND (SELECT VALUE thread FROM ONLY $made.message) == $message.thread AND fn::essai_coherent(<string> $jean);
 };
 
 -- test: garde des identifiants vus : identifiant d'un autre compte

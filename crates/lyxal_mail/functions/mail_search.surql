@@ -185,7 +185,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_leaf_valid($node: object) -> bool {
                     AND fn::validation_integer($range.min, 1, 4294967295).valid AND fn::validation_integer($range.max, 1, 4294967295).valid AND $range.min <= $range.max)
         }
         ELSE IF $op = "flag" { $keys == ["name"] AND fn::validation_enum($node.name, ["seen", "answered", "flagged", "deleted", "draft"], true).valid }
-        ELSE IF $op = "keyword" { $keys == ["value"] AND fn::validation_required_string($node.value, 1, 128).valid AND fn::validation_regex($node.value, fn::mail_keyword_pattern()).valid }
+        ELSE IF $op = "keyword" { $keys == ["value"] AND fn::validation_required_string($node.value, 1, 255).valid AND fn::validation_regex($node.value, fn::mail_keyword_pattern()).valid }
         ELSE IF $op IN ["larger", "smaller", "modseq"] { $keys == ["value"] AND fn::validation_integer($node.value, 0, NONE).valid }
         ELSE IF $op IN ["received_before", "received_since", "sent_before", "sent_since"] { $keys == ["value"] AND fn::validation_datetime($node.value, NONE, NONE).valid }
         ELSE IF $op IN ["email_id", "thread_id"] { $keys == ["value"] AND fn::validation_required_string($node.value, 1, 128).valid }

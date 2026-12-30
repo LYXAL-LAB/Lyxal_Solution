@@ -150,7 +150,7 @@ proptest! {
     }
 
     #[test]
-    fn keyword_round_trip(keyword in "[!#$&'+-\\[^-z|~]{1,128}") {
+    fn keyword_round_trip(keyword in "[!#$&'+-\\[^-z|~]{1,255}") {
         let flag = Flag::Keyword(Keyword::new(&keyword).expect("mot-clé"));
         let mut written = Vec::new();
         flag.serialize(&mut written);
