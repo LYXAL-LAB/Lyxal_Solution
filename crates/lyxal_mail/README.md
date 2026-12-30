@@ -2116,11 +2116,11 @@ mais SurrealDB sur disque (RocksDB) et boîte de 2 000 messages, une seule passe
 
 | Écriture | Médiane | 95ᵉ centile |
 | :--- | ---: | ---: |
-| Brouillon de 2 Kio créé | 207 ms | 281 ms |
-| 100 messages rangés dans un autre dossier | 9,4 s | 18,2 s |
-| Message de 2 Kio importé | 260 ms | 329 ms |
-| 25 Mio téléversés (3 essais) | 3,0 s | 3,1 s |
-| 100 messages supprimés (1 essai) | 13,3 s | |
+| Brouillon de 2 Kio créé | 301 ms | 365 ms |
+| 100 messages rangés dans un autre dossier | 8,3 s | 9,3 s |
+| Message de 2 Kio importé | 362 ms | 455 ms |
+| 25 Mio téléversés (3 essais) | 3,6 s | 4,4 s |
+| 100 messages supprimés (1 essai) | 7,2 s | |
 
 Ranger et supprimer sont lents pour tous les protocoles : voir « Suppressions lentes de SurrealDB »
 dans la [`ROADMAP.md`](ROADMAP.md).
