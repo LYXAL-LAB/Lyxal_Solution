@@ -551,6 +551,7 @@ impl ReportSender {
             idempotency_key: Some(idempotency_key(&job.job, address)),
             require_tls: None,
             tls_required_no: None,
+            jmap: None,
         };
         let queued = self
             .ingest

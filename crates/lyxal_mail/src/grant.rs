@@ -94,6 +94,7 @@ pub struct AccountGrant {
     tenant: MailRecordId,
     name: Option<String>,
     max_message_bytes: u64,
+    may_send: bool,
 }
 
 impl std::fmt::Debug for AccountGrant {
@@ -125,6 +126,7 @@ impl AccountGrant {
             tenant: scope.tenant,
             name: scope.name,
             max_message_bytes: u64::try_from(scope.max_message_bytes).unwrap_or_default(),
+            may_send: scope.may_send,
         })
     }
 
@@ -146,6 +148,12 @@ impl AccountGrant {
     /// Taille d'un message au plus, en octets.
     pub fn max_message_bytes(&self) -> u64 {
         self.max_message_bytes
+    }
+
+    /// La personne a le droit d'envoyer. Seulement pour l'annoncer : la base le contrôle à chaque
+    /// envoi.
+    pub fn may_send(&self) -> bool {
+        self.may_send
     }
 
     /// Paramètres d'une lecture de tout le compte ([`MailStore::jmap_states`],

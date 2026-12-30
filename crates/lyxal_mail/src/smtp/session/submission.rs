@@ -9,36 +9,20 @@
 //! Mox (`smtpserver/server.go`, `cmdAuth`, `submit`), sans code repris ; RFC 4954, 6409, 8314.
 
 use lyxal_mail_proto::sasl::{Credentials, SaslData};
-use lyxal_mail_proto::smtp::{AuthError, AuthExchange, AuthStep, DsnRet};
+use lyxal_mail_proto::smtp::{AuthError, AuthExchange, AuthStep};
 use lyxal_surreal::ToSql;
 
 use super::*;
 use crate::delivery::ScanOutcome;
 use crate::login::{LoginAttempt, LoginRefusal};
-use crate::models::{
-    DsnNotify, DsnReturn, SenderCheckParams, SubmissionBeginParams, SubmissionOrigin,
-};
+use crate::models::SenderCheckParams;
 use crate::net::MailProtocol;
 use crate::store::MailStore;
 use crate::submission::{
-    normalize_address, prepare_message, sender_addresses, submission_received, SenderRefusal,
-    SubmissionMetrics, MAX_AUTH_FAILURES,
+    copy_bytes, dsn_request, normalize_address, outbound_recipient, recipient_address,
+    submission_received, Checked, MessageRefusal, Outgoing, SenderRefusal, SubmissionMetrics,
+    MAX_AUTH_FAILURES,
 };
-
-/// Vrai si l'en-tête porte un seul champ `TLS-Required`, de valeur `No` (RFC 8689 §3 : sans égard
-/// à la casse, espaces repliées) ; un champ répété ou une autre valeur ne sont pas honorés.
-pub(crate) fn tls_required_no(headers: &MessageHeaders<'_>) -> bool {
-    let mut fields = headers
-        .fields
-        .iter()
-        .filter(|field| field.is("TLS-Required"));
-    match (fields.next(), fields.next()) {
-        (Some(field), None) => String::from_utf8_lossy(field.value)
-            .trim_matches([' ', '\t', '\r', '\n'])
-            .eq_ignore_ascii_case("no"),
-        _ => false,
-    }
-}
 
 /// Fin d'un échange `AUTH` sans identifiants à vérifier.
 enum SaslEnd {
@@ -332,17 +316,11 @@ impl SmtpSession {
             self.shared.metrics.refused(RefusedReason::Limits);
             return Flow::Close;
         }
-        let envid = match &mail.dsn_envid {
-            None => None,
-            Some(_) => match mail.decoded_envid() {
-                Some(envid) => Some(envid),
-                None => {
-                    self.io.reply(501, "5.5.4", "Invalid ENVID parameter");
-                    self.error();
-                    return Flow::Continue;
-                }
-            },
-        };
+        if mail.dsn_envid.is_some() && mail.decoded_envid().is_none() {
+            self.io.reply(501, "5.5.4", "Invalid ENVID parameter");
+            self.error();
+            return Flow::Continue;
+        }
         let sender = match &mail.reverse_path {
             ReversePath::Null => String::new(),
             ReversePath::Mailbox(mailbox) => match normalize_address(&mailbox.to_string()) {
@@ -353,10 +331,6 @@ impl SmtpSession {
         if let Some(flow) = self.sender_refused(vec![sender.clone()], 0).await {
             return flow;
         }
-        let ret = mail.dsn_ret.map(|ret| match ret {
-            DsnRet::Full => DsnReturn::Full,
-            DsnRet::Headers => DsnReturn::Hdrs,
-        });
         if mail.requiretls {
             self.shared.metrics.requiretls_accepted();
         }
@@ -372,7 +346,7 @@ impl SmtpSession {
             forwards: Vec::new(),
             backscatter: false,
             outbound: Vec::new(),
-            dsn: (ret.is_some() || envid.is_some()).then_some(DsnRequest { ret, envid }),
+            dsn: dsn_request(&mail),
             accepted: 0,
             max_bytes: self.shared.config.max_message_bytes,
             chunks: None,
@@ -407,15 +381,11 @@ impl SmtpSession {
         let address = match &rcpt.forward_path {
             _ if rcpt.source_route => None,
             ForwardPath::Postmaster => None,
-            ForwardPath::Mailbox(mailbox) => match mailbox.domain() {
-                // Partie locale gardée sous sa forme d'enveloppe (guillemets, échappements)
-                Domain::Name(name) => {
-                    to_ascii_domain(name).map(|domain| (mailbox.smtp_local_part(), domain))
-                }
-                Domain::Ipv4(_) | Domain::Ipv6(_) => None,
-            },
+            ForwardPath::Mailbox(mailbox) => {
+                recipient_address(mailbox).map(|address| (mailbox.local_part().is_ascii(), address))
+            }
         };
-        let Some((local, domain)) = address else {
+        let Some((is_ascii, address)) = address else {
             self.io.reply(553, "5.1.3", "Invalid recipient address");
             self.shared
                 .metrics
@@ -423,9 +393,8 @@ impl SmtpSession {
             self.error();
             return Flow::Continue;
         };
-        let address = format!("{local}@{domain}");
         // Partie locale UTF-8 : aucune adresse de l'installation ne peut correspondre (S16)
-        let resolved = if local.is_ascii() {
+        let resolved = if is_ascii {
             self.shared
                 .store
                 .recipient_resolve(RecipientResolveParams {
@@ -469,20 +438,6 @@ impl SmtpSession {
                 }
             },
         };
-        let notify = rcpt.dsn_notify.map(|notify| {
-            [
-                (notify.never, DsnNotify::Never),
-                (notify.success, DsnNotify::Success),
-                (notify.failure, DsnNotify::Failure),
-                (notify.delay, DsnNotify::Delay),
-            ]
-            .into_iter()
-            .filter_map(|(set, word)| set.then_some(word))
-            .collect::<Vec<_>>()
-        });
-        let orcpt = rcpt
-            .dsn_orcpt
-            .map(|orcpt| format!("{};{}", orcpt.address_type, orcpt.address));
         let Some(transaction) = self.transaction.as_mut() else {
             return Flow::Continue;
         };
@@ -491,11 +446,7 @@ impl SmtpSession {
             .iter()
             .any(|known| known.address == address)
         {
-            transaction.outbound.push(SubmissionRecipient {
-                address,
-                notify,
-                orcpt,
-            });
+            transaction.outbound.push(outbound_recipient(address, rcpt));
         }
         transaction.accepted += 1;
         self.shared.metrics.recipient_accepted();
@@ -521,19 +472,19 @@ impl SmtpSession {
             submission.ingest.clone(),
         );
         let size = received.len() as u64;
-        if parse_mime(&received, &MimeLimits::default()).is_err() {
-            self.io.reply(554, "5.6.0", "Malformed message");
-            self.refuse(RefusedReason::Malformed, size, 554);
-            return Flow::Continue;
-        }
-        let Ok(headers) = MessageHeaders::parse(&received) else {
-            self.io.reply(554, "5.6.0", "Malformed message header");
-            self.refuse(RefusedReason::Malformed, size, 554);
-            return Flow::Continue;
-        };
-        let senders = match sender_addresses(&headers) {
-            Ok(senders) => senders,
-            Err(SenderRefusal::Malformed) => {
+        let message = match Checked::read(&received) {
+            Ok(message) => message,
+            Err(MessageRefusal::Message) => {
+                self.io.reply(554, "5.6.0", "Malformed message");
+                self.refuse(RefusedReason::Malformed, size, 554);
+                return Flow::Continue;
+            }
+            Err(MessageRefusal::Header) => {
+                self.io.reply(554, "5.6.0", "Malformed message header");
+                self.refuse(RefusedReason::Malformed, size, 554);
+                return Flow::Continue;
+            }
+            Err(MessageRefusal::Sender(SenderRefusal::Malformed)) => {
                 self.io.reply(
                     550,
                     "5.6.0",
@@ -542,14 +493,14 @@ impl SmtpSession {
                 self.refuse(RefusedReason::Policy, size, 550);
                 return Flow::Continue;
             }
-            Err(SenderRefusal::Forbidden) => return self.spoofed(size),
-            Err(SenderRefusal::TooMany) => {
+            Err(MessageRefusal::Sender(SenderRefusal::Forbidden)) => return self.spoofed(size),
+            Err(MessageRefusal::Sender(SenderRefusal::TooMany)) => {
                 self.io.reply(550, "5.7.1", "Too many sender addresses");
                 self.refuse(RefusedReason::Policy, size, 550);
                 return Flow::Continue;
             }
         };
-        if let Some(flow) = self.sender_refused(senders.clone(), size).await {
+        if let Some(flow) = self.sender_refused(message.senders.clone(), size).await {
             return flow;
         }
         // Un compte compromis n'envoie pas un fichier infecté (plan §8.5, étape 4)
@@ -585,9 +536,7 @@ impl SmtpSession {
             &date,
         );
         // Copie à ranger (nos en-têtes, sans `Bcc`) : réservée avant d'être faite
-        let needed = size
-            .saturating_mul(2)
-            .saturating_add(header.len() as u64 + 256);
+        let needed = size.saturating_add(copy_bytes(size, &header));
         let reserved = memory
             .get_or_insert_with(|| self.shared.budget.reservation(MemoryClass::Inbound, needed))
             .try_reserve_within_limit(needed);
@@ -597,33 +546,18 @@ impl SmtpSession {
             self.refuse(RefusedReason::Limits, size, 452);
             return Flow::Continue;
         }
-        // `TLS-Required: No` (RFC 8689 §3, §4.1) : ignoré sous REQUIRETLS ; honoré à l'envoi
-        // (décision W13)
-        let tls_required_no = !transaction.require_tls && tls_required_no(&headers);
-        let prepared = Bytes::from(prepare_message(&headers, &header, &date, &hostname));
-        drop(headers);
-        let eight_bit = prepared.iter().any(|byte| *byte >= 0x80);
         let recipients = transaction.outbound.len();
-        let params = SubmissionBeginParams {
-            origin: Some(SubmissionOrigin::Submission),
+        let (params, prepared) = message.prepare(Outgoing {
             from: transaction.sender.clone(),
-            header_from: senders,
             recipients: transaction.outbound.clone(),
-            size: i64::try_from(prepared.len()).unwrap_or(i64::MAX),
-            smtputf8: Some(transaction.smtputf8),
-            eight_bit: Some(eight_bit),
+            smtputf8: transaction.smtputf8,
             dsn: transaction.dsn.clone(),
-            client_reference: None,
-            return_token: None,
-            prefix: None,
-            forward: None,
-            tenant: None,
-            identity: None,
-            account: None,
-            idempotency_key: None,
-            require_tls: Some(transaction.require_tls),
-            tls_required_no: Some(tls_required_no),
-        };
+            require_tls: transaction.require_tls,
+            received: &header,
+            date: &date,
+            hostname: &hostname,
+            jmap: None,
+        });
         let started = Instant::now();
         let queued = ingest.queue_submission(&store, params, prepared).await;
         self.shared

@@ -73,13 +73,13 @@ use crate::outbound::client::{
     SmtpConnection, TargetTls, TlsConnectorProvider,
 };
 use crate::outbound::config::{IpFamily, OutboundConfig, OutboundTls, RelayTls};
-use crate::outbound::content;
 use crate::outbound::local::{LocalMessage, LocalOutcome, LocalRoute};
 use crate::outbound::metrics::ConnectionPolicy;
 use crate::outbound::metrics::{stage_name, OutboundMetrics};
 use crate::outbound::mx::{MxHost, MxPlan, ResolveFailure};
 use crate::outbound::pool::{ConnectionPool, DestinationLimiter, PoolKey};
 use crate::outbound::prepare::{arc_sealer_domain, ArcSealing, Preparer};
+use crate::outbound::{content, WRITE_REPLAY};
 use crate::report::{Endpoints, ReportLedger, TallyPolicy};
 use crate::spam::SentTo;
 use crate::store::MailStore;
@@ -577,7 +577,7 @@ impl Inner {
                         self.metrics.arc_sealing(preparation.arc);
                     }
                     self.produce_dsn(&preparation.dsn, &items).await;
-                    if preparation.malformed {
+                    if preparation.stopped {
                         // Destinataires mis en échec par fn::mail_queue_prepare
                         self.untrack(&claim, &selected);
                         items.retain(|item| item.submission.to_sql() != submission);
@@ -592,6 +592,11 @@ impl Inner {
                         item.prefix =
                             (!preparation.prefix.is_empty()).then(|| preparation.prefix.clone());
                     }
+                }
+                // Envoi annulé depuis sa réservation : plus rien à écrire ni à rendre
+                Err(error) if error.code() == "MAIL_SUBMISSION_STATE_INVALID" => {
+                    self.untrack(&claim, &selected);
+                    items.retain(|item| item.submission.to_sql() != submission);
                 }
                 Err(error) => {
                     tracing::warn!(code = %error.code(), "préparation d'un envoi en échec : reprise plus tard");
@@ -1668,6 +1673,7 @@ impl Inner {
         let mut dues: Vec<DsnDue> = Vec::new();
         let mut done: Vec<String> = Vec::new();
         let stage = failed.first().map(|f| f.stage);
+        let account = job.items.first().and_then(|item| item.account.as_ref());
         if !delivered.is_empty() {
             let recipients: Vec<String> = delivered.iter().map(|d| d.recipient.clone()).collect();
             for item in &delivered {
@@ -1680,13 +1686,14 @@ impl Inner {
                 .chunks(WRITE_BATCH)
                 .zip(recipients.chunks(WRITE_BATCH))
             {
-                match self
-                    .services
-                    .store
-                    .queue_complete(QueueCompleteParams {
-                        claim: job.claim.clone(),
-                        items: items.to_vec(),
-                    })
+                let params = QueueCompleteParams {
+                    claim: job.claim.clone(),
+                    items: items.to_vec(),
+                };
+                let store = &self.services.store;
+                let _turn = self.preparer.turns.take(account).await;
+                match WRITE_REPLAY
+                    .run(|| store.queue_complete(params.clone()))
                     .await
                 {
                     Ok(result) => {
@@ -1732,16 +1739,14 @@ impl Inner {
                 .chunks(WRITE_BATCH)
                 .zip(recipients.chunks(WRITE_BATCH))
             {
-                match self
-                    .services
-                    .store
-                    .queue_fail(QueueFailParams {
-                        claim: job.claim.clone(),
-                        items: items.to_vec(),
-                        destination: destination.take(),
-                    })
-                    .await
-                {
+                let params = QueueFailParams {
+                    claim: job.claim.clone(),
+                    items: items.to_vec(),
+                    destination: destination.take(),
+                };
+                let store = &self.services.store;
+                let _turn = self.preparer.turns.take(account).await;
+                match WRITE_REPLAY.run(|| store.queue_fail(params.clone())).await {
                     Ok(result) => {
                         self.metrics.lost(result.lost.len());
                         for item in &result.items {
@@ -1861,7 +1866,11 @@ impl Inner {
                     MailDatetime::from_timestamp(i64::try_from(seconds).ok()?, 0)
                 }),
             };
-            match self.services.store.queue_release(params).await {
+            let store = &self.services.store;
+            match WRITE_REPLAY
+                .run(|| store.queue_release(params.clone()))
+                .await
+            {
                 Ok(result) => self
                     .metrics
                     .released(usize::try_from(result.released).unwrap_or(0)),

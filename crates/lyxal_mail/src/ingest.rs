@@ -127,6 +127,9 @@ pub struct ReceivedDelivery {
     /// Échantillon d'apprentissage écrit avec l'inscription (réponse reconnue, message jugé
     /// sain ; plan du lot 11, décision J6).
     pub learn: Option<DeliveryLearn>,
+    /// Avis de non-remise : admis dans un compte suspendu, dont un envoi différé vient d'être
+    /// arrêté.
+    pub notice: bool,
 }
 
 /// Remise réservée par [`MailIngest::reserve`], à finir par [`MailIngest::complete`].
@@ -387,7 +390,12 @@ impl MailIngest {
     /// remis à ce compte (même empreinte) n'est ni écrit ni inscrit à nouveau.
     pub async fn receive(&self, delivery: ReceivedDelivery) -> MailResult<DeliveryOutcome> {
         match self
-            .reserve(&delivery.account, &delivery.raw, &delivery.delivery_key)
+            .reserve(
+                &delivery.account,
+                &delivery.raw,
+                &delivery.delivery_key,
+                delivery.notice,
+            )
             .await?
         {
             Reservation::Duplicate { messages, rejected } => {
@@ -406,6 +414,7 @@ impl MailIngest {
         account: &str,
         raw: &Bytes,
         delivery_key: &str,
+        notice: bool,
     ) -> MailResult<Reservation> {
         let memory = self.admit(raw)?;
         let size = raw.len() as u64;
@@ -414,6 +423,7 @@ impl MailIngest {
             account: account.to_string(),
             size: i64::try_from(size).unwrap_or(i64::MAX),
             delivery_key: delivery_key.to_string(),
+            notice,
         };
         match CONFLICT_REPLAY
             .run(|| self.system.delivery_begin(begin.clone()))
@@ -472,7 +482,11 @@ impl MailIngest {
         item.sieve = sieve;
         // Message écarté : rien à apprendre
         item.learn = delivery.learn.filter(|_| item.object.is_some());
-        match self.queue.commit(&delivery.account, item).await {
+        let committed = self
+            .queue
+            .commit(&delivery.account, item, delivery.notice)
+            .await;
+        match committed {
             Ok(outcome) => {
                 // Un message retenu en quarantaine est indexé aussi : prêt à sa libération
                 if let (

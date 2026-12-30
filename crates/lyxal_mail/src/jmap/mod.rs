@@ -17,13 +17,16 @@ mod email;
 mod email_set;
 mod error;
 mod filter;
+mod identity;
 mod mailbox_set;
+mod metrics;
 mod objects;
 mod query;
 mod read;
 pub mod service;
 mod set;
 mod state;
+mod submission;
 mod text;
 mod upload;
 
@@ -37,13 +40,17 @@ use lyxal_mail_proto::jmap::core::method::CoreMethod;
 use lyxal_mail_proto::jmap::core::request::CoreLimits;
 use lyxal_mail_proto::jmap::core::session::Account;
 use lyxal_mail_proto::jmap::core::types::Id;
-use lyxal_mail_proto::jmap::mail::method::{MailCapability, MailMethod, MAIL, QUOTA};
+use lyxal_mail_proto::jmap::mail::method::{
+    MailCapability, MailMethod, SubmissionCapability, MAIL, QUOTA, SUBMISSION,
+};
 use lyxal_mail_proto::jmap::mail::search::EmailSort;
+use lyxal_storage::ContentScanner;
 use lyxal_surreal::{SurrealPool, ToSql};
 use serde_json::{json, Value};
 use surrealdb::types::RecordIdKey;
 
 use crate::content::MailContent;
+use crate::delivery::AntivirusStage;
 use crate::grant::AccountGrant;
 use crate::ingest::MailIngest;
 use crate::models::MailRecordId;
@@ -53,6 +60,7 @@ use crate::store::MailStore;
 
 pub use blob::Download;
 use error::{method_error, unreadable};
+use metrics::SendingMetrics;
 use read::PreviewCache;
 use service::{Call, JmapScope, JmapService};
 pub use upload::UploadError;
@@ -61,10 +69,28 @@ pub use upload::UploadError;
 const PREVIEW_CACHE_BYTES: usize = 8 * 1024 * 1024;
 /// Longueur d'un nom de dossier au plus, en octets : ce que `fn::mail_mailbox_create` admet.
 const MAX_MAILBOX_NAME_BYTES: u64 = 255;
+/// Départ différé au plus, en secondes : 30 jours, comme `fn::mail_submission_begin`.
+const MAX_DELAYED_SEND: u64 = 2_592_000;
 
 /// Méthodes du courrier servies par ce nœud.
 #[derive(Clone)]
 pub struct MailJmap(Arc<Inner>);
+
+/// Ce que l'hôte remet au courrier.
+pub struct MailParts {
+    /// Session système de l'hôte.
+    pub store: MailStore,
+    /// Fichiers lus.
+    pub content: MailContent,
+    /// Fichiers écrits et envois mis en file.
+    pub ingest: MailIngest,
+    /// Index plein texte ; sans lui, une recherche dans le texte est refusée.
+    pub search: Option<SearchIndex>,
+    /// Antivirus des messages envoyés, le même qu'aux ports 587 et 465.
+    pub scanner: Option<Arc<dyn ContentScanner>>,
+    /// Nom de l'hôte, pour les en-têtes ajoutés aux messages envoyés.
+    pub hostname: String,
+}
 
 struct Inner {
     /// Session système de l'hôte.
@@ -77,28 +103,31 @@ struct Inner {
     /// Index plein texte ; sans lui, une recherche dans le texte est refusée.
     search: Option<SearchIndex>,
     previews: PreviewCache,
+    antivirus: AntivirusStage,
+    hostname: String,
+    sending: SendingMetrics,
 }
 
 impl MailJmap {
-    /// Service sur la session système de l'hôte (`store`), ses fichiers lus (`content`) et écrits
-    /// (`ingest`), le budget de mémoire du nœud et son index plein texte (`search`), s'il en a un.
-    pub fn new(
-        store: MailStore,
-        content: MailContent,
-        ingest: MailIngest,
-        memory: MemoryBudget,
-        search: Option<SearchIndex>,
-        limits: CoreLimits,
-    ) -> Self {
+    /// Service sur ce que l'hôte lui remet, dans le budget de mémoire du nœud.
+    pub fn new(parts: MailParts, memory: MemoryBudget, limits: CoreLimits) -> Self {
         Self(Arc::new(Inner {
-            store,
-            content,
-            ingest,
+            store: parts.store,
+            content: parts.content,
+            ingest: parts.ingest,
             memory,
             limits,
-            search,
+            search: parts.search,
             previews: PreviewCache::new(PREVIEW_CACHE_BYTES),
+            antivirus: AntivirusStage::new(parts.scanner),
+            hostname: parts.hostname,
+            sending: SendingMetrics::default(),
         }))
+    }
+
+    /// Mesures des envois du nœud, sans adresse ni compte.
+    pub fn snapshot(&self) -> BTreeMap<String, u64> {
+        self.0.sending.snapshot()
     }
 
     /// Contrôle le titulaire ; `None` sans compte de courrier utilisable par cette personne.
@@ -201,6 +230,14 @@ fn served(method: &str) -> Option<MailMethod> {
                 | MailMethod::QuotaChanges
                 | MailMethod::QuotaQuery
                 | MailMethod::QuotaQueryChanges
+                | MailMethod::IdentityGet
+                | MailMethod::IdentityChanges
+                | MailMethod::IdentitySet
+                | MailMethod::EmailSubmissionGet
+                | MailMethod::EmailSubmissionChanges
+                | MailMethod::EmailSubmissionQuery
+                | MailMethod::EmailSubmissionQueryChanges
+                | MailMethod::EmailSubmissionSet
         )
     })
 }
@@ -208,7 +245,11 @@ fn served(method: &str) -> Option<MailMethod> {
 #[async_trait]
 impl JmapService for MailJmap {
     fn capabilities(&self) -> BTreeMap<&'static str, Value> {
-        BTreeMap::from([(MAIL, json!({})), (QUOTA, json!({}))])
+        BTreeMap::from([
+            (MAIL, json!({})),
+            (QUOTA, json!({})),
+            (SUBMISSION, json!({})),
+        ])
     }
 
     fn method_capability(&self, method: &str) -> Option<&'static str> {
@@ -237,14 +278,25 @@ impl JmapScope for MailScope {
             email_query_sort_options: EmailSort::PROPERTIES.to_vec(),
             may_create_top_level_mailbox: true,
         };
+        let mut account_capabilities = BTreeMap::from([
+            (MAIL, serde_json::to_value(mail).unwrap_or_default()),
+            (QUOTA, json!({})),
+        ]);
+        if self.grant.may_send() {
+            let submission = SubmissionCapability {
+                max_delayed_send: MAX_DELAYED_SEND,
+                submission_extensions: ["FUTURERELEASE", "SIZE", "DSN", "REQUIRETLS"]
+                    .map(|extension| (extension, Vec::new()))
+                    .into(),
+            };
+            let submission = serde_json::to_value(submission).unwrap_or_default();
+            account_capabilities.insert(SUBMISSION, submission);
+        }
         Account {
             name: self.grant.name().unwrap_or_default().to_owned(),
             is_personal: true,
             is_read_only: false,
-            account_capabilities: BTreeMap::from([
-                (MAIL, serde_json::to_value(mail).unwrap_or_default()),
-                (QUOTA, json!({})),
-            ]),
+            account_capabilities,
         }
     }
 
@@ -283,6 +335,20 @@ impl JmapScope for MailScope {
             Some(MailMethod::EmailSet) => self.email_set(arguments, call).await,
             Some(MailMethod::EmailCopy) => self.email_copy(arguments, call).await,
             Some(MailMethod::EmailImport) => self.email_import(arguments, call).await,
+            Some(MailMethod::IdentityGet) => self.identity_get(arguments).await,
+            Some(MailMethod::IdentityChanges) => {
+                self.changes(objects::Synced::Identity, arguments).await
+            }
+            Some(MailMethod::IdentitySet) => self.identity_set(arguments, call).await,
+            Some(MailMethod::EmailSubmissionGet) => self.submission_get(arguments, meter).await,
+            Some(MailMethod::EmailSubmissionChanges) => {
+                self.changes(objects::Synced::Submission, arguments).await
+            }
+            Some(MailMethod::EmailSubmissionQuery) => self.submission_query(arguments, meter).await,
+            Some(MailMethod::EmailSubmissionQueryChanges) => {
+                self.submission_query_changes(arguments)
+            }
+            Some(MailMethod::EmailSubmissionSet) => self.submission_set(arguments, call).await,
             _ => Err(MethodErrorKind::UnknownMethod.into()),
         }
     }

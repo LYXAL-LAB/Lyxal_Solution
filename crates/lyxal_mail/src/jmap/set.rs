@@ -13,7 +13,9 @@ use std::time::Duration;
 use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind, SetError};
 use lyxal_mail_proto::jmap::core::method::SetResponse;
 use lyxal_mail_proto::jmap::mail::email::TOO_MANY_KEYWORDS;
+use lyxal_mail_proto::jmap::mail::identity::FORBIDDEN_FROM;
 use lyxal_mail_proto::jmap::mail::mailbox::{MAILBOX_HAS_CHILD, MAILBOX_HAS_EMAIL};
+use lyxal_mail_proto::jmap::mail::submission::CANNOT_UNSEND;
 use lyxal_surreal::LyxalSurrealError;
 use tokio::time::Instant;
 
@@ -72,6 +74,8 @@ pub(super) fn try_later() -> SetError {
 pub(super) enum Written {
     Mailbox,
     Email,
+    Identity,
+    Submission,
 }
 
 impl Written {
@@ -79,6 +83,8 @@ impl Written {
         match self {
             Self::Mailbox => states.mailbox,
             Self::Email => states.email,
+            Self::Identity => states.identity,
+            Self::Submission => states.submission,
         }
     }
 }
@@ -154,6 +160,12 @@ impl<'s> Writer<'s> {
         });
     }
 
+    /// Note une écriture faite dont les états sont inconnus : le client relira les changements.
+    pub(super) fn note_unknown(&mut self) {
+        self.expected = None;
+        self.interleaved = true;
+    }
+
     /// `oldState` et `newState`.
     pub(super) async fn states(&self) -> Result<(Option<String>, String), MethodError> {
         let write = |state| state::write(SyncPoint::at(state));
@@ -226,6 +238,13 @@ pub(super) fn refusal(error: MailError) -> Failure {
             SetError::new(SetError::OVER_QUOTA)
         }
         "MAIL_MESSAGE_TOO_LARGE" => SetError::new(SetError::TOO_LARGE),
+        "MAIL_SENDER_FORBIDDEN" => SetError::new(FORBIDDEN_FROM),
+        "MAIL_IDENTITY_NOT_FOUND" | "MAIL_SUBMISSION_NOT_FOUND" => {
+            SetError::new(SetError::NOT_FOUND)
+        }
+        "MAIL_IDENTITY_LIMIT_REACHED" => SetError::new(SetError::OVER_QUOTA),
+        "MAIL_IDENTITY_PROTECTED" => SetError::new(SetError::FORBIDDEN),
+        "MAIL_SUBMISSION_NOT_CANCELABLE" => SetError::new(CANNOT_UNSEND),
         "MAIL_INVALID_PARAMETERS" => {
             let fields = error.invalid_fields();
             let names = fields.iter().filter_map(|(field, _)| property(field));
@@ -257,6 +276,11 @@ fn property(field: &str) -> Option<&'static str> {
         "parent" => "parentId",
         "role" => "role",
         "sort_order" => "sortOrder",
+        "address" => "email",
+        "reply_to" => "replyTo",
+        "bcc" => "bcc",
+        "text_signature" => "textSignature",
+        "html_signature" => "htmlSignature",
         "add" | "remove" | "replace" | "keywords" => "keywords",
         _ => return None,
     })
@@ -286,6 +310,11 @@ mod tests {
             ("MAIL_QUOTA_EXCEEDED", false, "overQuota"),
             ("MAIL_MESSAGE_TOO_LARGE", false, "tooLarge"),
             ("MAIL_CONTENT_UNAVAILABLE", true, "rateLimit"),
+            ("MAIL_IDENTITY_NOT_FOUND", false, "notFound"),
+            ("MAIL_IDENTITY_LIMIT_REACHED", false, "overQuota"),
+            ("MAIL_IDENTITY_PROTECTED", false, "forbidden"),
+            ("MAIL_SENDER_FORBIDDEN", false, "forbiddenFrom"),
+            ("MAIL_SUBMISSION_NOT_CANCELABLE", false, "cannotUnsend"),
         ] {
             let error = refused(code, retryable).object().unwrap();
             assert_eq!(error.kind(), kind, "{code}");

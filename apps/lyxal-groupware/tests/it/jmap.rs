@@ -39,6 +39,7 @@ const JMAP: &str =
 const CORE: &str = "urn:ietf:params:jmap:core";
 const MAIL: &str = "urn:ietf:params:jmap:mail";
 const QUOTA: &str = "urn:ietf:params:jmap:quota";
+const SUBMISSION: &str = "urn:ietf:params:jmap:submission";
 
 /// Hôte démarré avec un support de fichiers, et jean, paul et claire (autre organisation).
 pub(crate) struct Host {
@@ -188,6 +189,28 @@ impl Host {
             headers: basic(JEAN_LOGIN, &self.passwords.jmap),
         }
     }
+
+    /// Logiciel de paul, qui a son propre compte.
+    pub(crate) async fn paul(&self) -> Client<'_> {
+        run(
+            &self.client,
+            "LET $paul = (SELECT VALUE identity FROM ONLY auth_credential_identifier WHERE value = 'paul@exemple.fr' LIMIT 1);
+             CREATE auth_session:paul CONTENT { identity: $paul, organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };",
+        )
+        .await;
+        let password = issue_password(
+            &self.client,
+            &self.config,
+            ("paul", "alpha"),
+            "Courrier",
+            &["mail.mailbox.access", "mail.send"],
+            &[AppProtocol::Jmap],
+        );
+        Client {
+            host: self,
+            headers: basic("paul@exemple.fr", &password.await),
+        }
+    }
 }
 
 pub(crate) struct Delivered {
@@ -238,7 +261,7 @@ impl Client<'_> {
 const JSON: &str = "Content-Type: application/json\r\n";
 
 fn request(calls: Value) -> String {
-    json!({ "using": [CORE, MAIL, QUOTA], "methodCalls": calls }).to_string()
+    json!({ "using": [CORE, MAIL, QUOTA, SUBMISSION], "methodCalls": calls }).to_string()
 }
 
 pub(crate) fn key(record: &str) -> String {

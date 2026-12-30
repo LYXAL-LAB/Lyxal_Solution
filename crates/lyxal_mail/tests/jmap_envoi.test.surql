@@ -250,6 +250,10 @@ UPDATE type::record(fn::essai_id("trois")) SET canceled_at = time::now();
         AND fn::mail_jmap_submission_find(type::record($marie), type::record($id)) IS NONE;
 };
 
+-- test: titulaire sans la permission mail.send : compte lisible, envoi annoncé fermé
+-- en tant que: paul
+RETURN fn::mail_account_scope({}).ok AND fn::mail_account_scope({}).data.may_send == false;
+
 -- test: un autre membre et l'administrateur ne lisent rien de l'historique de jean
 -- en tant que: admin
 RETURN fn::mail_jmap_submission_list({ account: fn::essai_id("jean") }).ok == false AND fn::mail_jmap_submission_query({ account: fn::essai_id("jean") }).ok == false
@@ -279,6 +283,10 @@ RETURN fn::essai_depot("differe", { hold: { request: "for;3600", seconds: 3600 }
     RETURN $row.hold == "for;3600" AND $row.send_at == $row.created_at + 1h AND $row.expires_at == $row.send_at + 120h AND $next == [$row.send_at, $row.send_at]
         AND fn::essai_vu("differe").undo == "pending" AND array::len(fn::mail_queue_claim({ node: "essai" }).data.items.filter(|$i| $i.submission = type::record(fn::essai_id("differe")))) == 0;
 };
+
+-- test: différé : la demande est rendue au titulaire
+-- en tant que: jean
+RETURN fn::mail_submission_get({ submission: fn::essai_id("differe") }).data.hold == "for;3600";
 
 -- test: différé, droit inchangé au départ : préparé, rien d'arrêté
 RETURN fn::essai_partir("differe").data.stopped == false AND fn::essai_vu("differe").undo == "final";

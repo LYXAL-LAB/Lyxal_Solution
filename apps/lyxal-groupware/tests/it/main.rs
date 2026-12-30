@@ -21,6 +21,7 @@ mod imip_software;
 mod imports;
 mod jmap;
 mod jmap_search;
+mod jmap_submission;
 mod jmap_write;
 mod limits;
 mod listeners;

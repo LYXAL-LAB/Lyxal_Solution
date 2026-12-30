@@ -13,9 +13,10 @@
 //!
 //! Atomicité : une écriture du fichier en échec fait abandonner l'envoi
 //! (`fn::mail_submission_abort` au nom de l'utilisateur, compteurs rendus) ; une clôture refusée
-//! par la base fait supprimer le fichier, que rien ne référence, et abandonner l'envoi ; une
-//! panne dont on ne sait pas si la clôture a eu lieu ne fait rien supprimer : l'envoi `pending`
-//! et son fichier sont retirés par la maintenance au bout d'une heure (`fn::mail_queue_purge`).
+//! par la base fait supprimer le fichier, que rien ne référence, et abandonner l'envoi ; après une
+//! panne dont on ne sait pas si la clôture a eu lieu, l'envoi est relu : en file, il est rendu
+//! comme tel ; encore ouvert, il est abandonné ; illisible, rien n'est supprimé et un envoi resté
+//! `pending` est retiré avec son fichier par la maintenance (`fn::mail_queue_purge`).
 
 use bytes::Bytes;
 use lyxal_surreal::ToSql;
@@ -27,6 +28,22 @@ use crate::models::{
 };
 use crate::store::MailStore;
 
+/// Message qui n'a pas été mis en file.
+pub(crate) struct QueueFailure {
+    pub(crate) error: MailError,
+    /// La mise en file a peut-être eu lieu : l'appelant ne doit pas dire que rien n'est parti.
+    pub(crate) unknown: bool,
+}
+
+impl From<MailError> for QueueFailure {
+    fn from(error: MailError) -> Self {
+        Self {
+            error,
+            unknown: false,
+        }
+    }
+}
+
 impl MailIngest {
     /// Inscrit un message déposé dans la file d'envoi : `begin` sous la session de l'appelant
     /// (`caller`), fichier et clôture sous la session système de l'hôte. `params.size` doit être
@@ -37,15 +54,31 @@ impl MailIngest {
         params: SubmissionBeginParams,
         raw: Bytes,
     ) -> MailResult<SubmissionQueued> {
+        self.enqueue(caller, params, raw, None)
+            .await
+            .map_err(|failure| failure.error)
+    }
+
+    /// Comme [`Self::queue_submission`], et dit si l'envoi a pu partir malgré l'échec ;
+    /// `if_state` : état (`EmailSubmission`) exigé d'un dépôt JMAP.
+    pub(crate) async fn enqueue(
+        &self,
+        caller: &MailStore,
+        params: SubmissionBeginParams,
+        raw: Bytes,
+        if_state: Option<i64>,
+    ) -> Result<SubmissionQueued, QueueFailure> {
         if !self.is_available() {
             return Err(MailError::Unavailable(
                 "stockage chiffré indisponible (support ou clé maîtresse)".to_string(),
-            ));
+            )
+            .into());
         }
         let size = raw.len() as u64;
         let reserved = CONFLICT_REPLAY
             .run(|| caller.submission_begin(params.clone()))
-            .await?;
+            .await
+            .map_err(MailError::from)?;
         // Transfert ou avis déjà mis en file (nouvel essai, reprise) : aucun second envoi
         if let Some(queued) = reserved.queued {
             return Ok(queued);
@@ -64,12 +97,13 @@ impl MailIngest {
             Ok(object) => object,
             Err(error) => {
                 self.release(caller, &submission).await;
-                return Err(error);
+                return Err(error.into());
             }
         };
         let commit = SubmissionCommitParams {
             submission: submission.clone(),
             object: object.clone(),
+            if_state,
         };
         match CONFLICT_REPLAY
             .run(|| self.system().submission_commit(commit.clone()))
@@ -77,14 +111,50 @@ impl MailIngest {
         {
             Ok(queued) => Ok(queued),
             Err(error) => {
+                let conflict = error.is_transient_conflict();
                 let error = MailError::from(error);
-                if !error.is_business() {
-                    return Err(error);
+                if !error.is_business() && !conflict {
+                    return self.settle(caller, &submission, error).await;
                 }
                 let error = self.abandon(&object, error).await;
                 self.release(caller, &submission).await;
-                Err(error)
+                Err(error.into())
             }
+        }
+    }
+
+    /// Clôture dont l'issue est inconnue (panne) : l'envoi, dont l'identifiant est connu, est relu.
+    /// En file, il est rendu, sans états ; encore ouvert, il est abandonné ; illisible, personne ne
+    /// sait s'il partira.
+    async fn settle(
+        &self,
+        caller: &MailStore,
+        submission: &str,
+        error: MailError,
+    ) -> Result<SubmissionQueued, QueueFailure> {
+        let params = SubmissionRefParams {
+            submission: submission.to_string(),
+        };
+        let unknown = |error| QueueFailure {
+            error,
+            unknown: true,
+        };
+        let Ok(read) = self.system().submission_get(params.clone()).await else {
+            return Err(unknown(error));
+        };
+        if let Some(queued_at) = read.queued_at {
+            return Ok(SubmissionQueued {
+                submission: read.id,
+                recipients: read.recipient_count,
+                queued_at,
+                old_state: None,
+                new_state: None,
+            });
+        }
+        // L'abandon et une clôture encore en cours écrivent la même fiche : une seule passe
+        match caller.submission_abort(params).await {
+            Ok(_) => Err(error.into()),
+            Err(_) => Err(unknown(error)),
         }
     }
 

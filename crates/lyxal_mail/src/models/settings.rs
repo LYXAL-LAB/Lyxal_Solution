@@ -59,6 +59,8 @@ pub struct StoredSettings {
     pub delay_notice_hours: Option<i64>,
     /// Installation seulement : durée de vie d'un envoi en file, en heures (1 à 720).
     pub expire_hours: Option<i64>,
+    /// Délai pendant lequel un envoi JMAP peut être annulé, en secondes (0 à 120).
+    pub send_undo_seconds: Option<i64>,
     /// Filtres Sieve : scripts par compte (1 à 256).
     pub sieve_max_scripts: Option<i64>,
     /// Filtres Sieve : taille d'un script, en octets (1 Kio à 1 Mio).
@@ -151,6 +153,8 @@ pub struct EffectiveSettings {
     pub delay_notice_hours: i64,
     /// Durée de vie d'un envoi en file, en heures (installation).
     pub expire_hours: i64,
+    /// Délai pendant lequel un envoi JMAP peut être annulé, en secondes.
+    pub send_undo_seconds: i64,
     /// Filtres Sieve : scripts par compte (plafonné par l'installation).
     pub sieve_max_scripts: i64,
     /// Filtres Sieve : taille d'un script, en octets (plafonnée par l'installation).
@@ -259,6 +263,8 @@ pub struct SettingsSetParams {
     pub delay_notice_hours: Option<i64>,
     /// Installation seulement : durée de vie d'un envoi en file, en heures (1 à 720).
     pub expire_hours: Option<i64>,
+    /// Délai pendant lequel un envoi JMAP peut être annulé, en secondes (0 à 120).
+    pub send_undo_seconds: Option<i64>,
     /// Filtres Sieve : scripts par compte (1 à 256).
     pub sieve_max_scripts: Option<i64>,
     /// Filtres Sieve : taille d'un script, en octets (1 Kio à 1 Mio).

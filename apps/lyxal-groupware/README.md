@@ -645,11 +645,11 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
 Code : `src/net/https.rs`, `src/dav/`, `src/web/` (connexion, corps, réponses longues et mesures,
 communs avec JMAP), `src/login.rs` (connexion commune à tous les protocoles).
 
-## 4 terdecies. JMAP : courrier (sous-lots 12c à 12e de `lyxal_mail`)
+## 4 terdecies. JMAP : courrier (sous-lots 12c à 12f de `lyxal_mail`)
 
-Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche et écriture dans une
+Section `[jmap]`, désactivée par défaut. Lecture, synchronisation, recherche, écriture et envoi dans une
 boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP en lecture »,
-« recherche JMAP » et « JMAP en écriture ». La recherche dans le texte demande l'index du nœud (`[search]`).
+« recherche JMAP », « JMAP en écriture » et « identités et envoi JMAP ». La recherche dans le texte demande l'index du nœud (`[search]`).
 
 | Adresse | Réponse |
 | :--- | :--- |
@@ -663,7 +663,7 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
 * **Découverte** (RFC 8620 §2.2) : avec `[dns.publish]`, `lyxal_mail` déclare pour chaque domaine de
   courrier actif `_jmap._tcp.<domaine>` : `SRV 0 1 443 <host>`.
 * **Connexion** : HTTP Basic, mot de passe d'application au protocole `jmap` et permission
-  `mail.mailbox.access`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
+  `mail.mailbox.access` ; l'envoi demande aussi `mail.send`. Mêmes refus, tous identiques, et même contrôle à chaque requête que DAV.
 * **Session** : le compte de courrier de la personne dans l'organisation du mot de passe ;
   aucun compte si elle n'en a pas. L'adresse de notification, obligatoire dans une session, répond
   `404` jusqu'au sous-lot 12h.
@@ -680,7 +680,9 @@ boîte ; méthodes : [`lyxal_mail`](../../crates/lyxal_mail/README.md), « JMAP 
   600 requêtes par minute et 4 à la fois (`429`) ; requête et réponse d'un même appel dans
   `max_response_bytes`, réservés sur le budget du nœud (`503` s'il est épuisé). Une réponse de plus de
   64 Kio suit le client et est abandonnée comme celles de DAV.
-* **Journal et mesures** : comme DAV, sous `mail.https.jmap` ; jamais le compte, l'adresse demandée,
+* **Envoi** : même antivirus, même file et mêmes limites que les ports 587 et 465 ; il part quand un
+  nœud a `[outbound]`.
+* **Journal et mesures** : comme DAV, sous `mail.https.jmap` (dont `submissions.*`) ; jamais le compte, l'adresse demandée,
   un identifiant ni un contenu.
 
 Code : `src/jmap/`, `src/web/`.

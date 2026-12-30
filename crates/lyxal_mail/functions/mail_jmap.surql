@@ -35,9 +35,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_scope($params: object) {
     RETURN fn::result_ok({
         account: $id, tenant: $loaded.account.tenant,
         name: (SELECT VALUE primary_address.address FROM ONLY $id),
-        max_message_bytes: fn::mail_settings_effective({ tenant: $loaded.account.tenant }).max_message_bytes
+        max_message_bytes: fn::mail_settings_effective({ tenant: $loaded.account.tenant }).max_message_bytes,
+        may_send: fn::mail_can({ action: "send", tenant: $loaded.account.tenant })
     });
-} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
+} COMMENT "Contrôle des droits du titulaire sur un compte avant des lectures sous la session système de l'hôte ({ account (absent : celui de la session) }) : le seul contrôle fn::mail_can d'une requête JMAP, fait au nom de l'utilisateur (modèle de fn::mail_mailbox_scope) ; { account, tenant, name (adresse principale), max_message_bytes (réglage effectif), may_send (permission mail.send) } pour la session JMAP ; compte invisible : MAIL_ACCOUNT_NOT_FOUND ; autre identité, administrateur compris (décision M11) : MAIL_PERMISSION_DENIED. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_jmap_states

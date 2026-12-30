@@ -351,7 +351,10 @@ pub(crate) struct Outbound {
 }
 
 pub(crate) async fn outbound() -> Outbound {
-    let bench = bench().await;
+    outbound_on(bench().await).await
+}
+
+pub(crate) async fn outbound_on(bench: Bench) -> Outbound {
     let domain = bench.domain("alpha").await;
     bench
         .system
@@ -517,6 +520,7 @@ impl Outbound {
             idempotency_key: None,
             require_tls: None,
             tls_required_no: None,
+            jmap: None,
         }
     }
 
@@ -553,6 +557,7 @@ impl Outbound {
             .submission_commit(SubmissionCommitParams {
                 submission: reserved.submission.to_sql(),
                 object,
+                if_state: None,
             })
             .await
             .expect("mise en file");
@@ -1029,6 +1034,7 @@ async fn notify_success_to_a_server_without_dsn_is_relayed() {
             idempotency_key: None,
             require_tls: None,
             tls_required_no: None,
+            jmap: None,
         })
         .await
         .unwrap();
@@ -1057,6 +1063,7 @@ async fn notify_success_to_a_server_without_dsn_is_relayed() {
         .submission_commit(SubmissionCommitParams {
             submission: reserved.submission.to_sql(),
             object,
+            if_state: None,
         })
         .await
         .unwrap();

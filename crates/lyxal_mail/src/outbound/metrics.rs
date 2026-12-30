@@ -61,7 +61,7 @@ impl ConnectionPolicy {
 }
 
 /// Étapes comptées, dans l'ordre des mesures.
-const STAGES: [AttemptStage; 9] = [
+const STAGES: [AttemptStage; 10] = [
     AttemptStage::Dns,
     AttemptStage::Connect,
     AttemptStage::Tls,
@@ -71,6 +71,7 @@ const STAGES: [AttemptStage; 9] = [
     AttemptStage::Data,
     AttemptStage::Local,
     AttemptStage::Content,
+    AttemptStage::Sender,
 ];
 
 /// Nom d'une étape.
@@ -85,6 +86,7 @@ pub fn stage_name(stage: AttemptStage) -> &'static str {
         AttemptStage::Data => "data",
         AttemptStage::Local => "local",
         AttemptStage::Content => "content",
+        AttemptStage::Sender => "sender",
         AttemptStage::Expired => "expired",
         AttemptStage::Canceled => "canceled",
         AttemptStage::Bounce => "bounce",
@@ -104,8 +106,8 @@ pub struct OutboundMetrics {
     delivered: AtomicU64,
     relayed: AtomicU64,
     delivered_local: AtomicU64,
-    retried: [AtomicU64; 9],
-    failed: [AtomicU64; 9],
+    retried: [AtomicU64; 10],
+    failed: [AtomicU64; 10],
     expired: AtomicU64,
     released: AtomicU64,
     connections_opened: AtomicU64,

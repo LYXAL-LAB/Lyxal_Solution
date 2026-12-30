@@ -15,7 +15,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 12 — JMAP courrier (lecture, synchronisation, recherche et écriture faites, sous-lots 12a à 12e) | Dépôt, identités, push, WebSocket, Sieve | Stalwart `jmap` | lots 6, 8 |
+| 12 — JMAP courrier (lecture, synchronisation, recherche, écriture et envoi faits, sous-lots 12a à 12f) | Réponse d'absence et Sieve, push, WebSocket, conformité | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
@@ -260,6 +260,13 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   SurrealKV (`README.md`). La file d'envoi, elle, ne retire plus de
   fiche. Ranger 100 messages en JMAP coûte ce que coûte la base (mesure alternée) : à revoir avec un
   moteur SurrealKV, ou en masquant les fiches avant de les retirer par la maintenance.
+* **Avis d'un envoi JMAP (sous-lot 12f).** L'avis de non-remise arrive dans la boîte de la personne,
+  mais `dsnBlobIds` reste vide : rien ne le relie à l'envoi. À décider au 12j selon les logiciels.
+* **Écriture d'un résultat impossible (file d'envoi).** Base coupée au moment d'écrire l'issue d'un
+  envoi : ses destinataires restent réservés tant que le nœud vit, puis repartent. Garder l'issue en
+  mémoire et la réécrire dès le retour de la base éviterait ce second envoi.
+* **`fn::mail_queue_stats`** lit toutes les fiches en attente ; elle peut passer par l'index
+  `due_second`, comme la réservation.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil et compteurs y sont tenus fiche par fiche. Même

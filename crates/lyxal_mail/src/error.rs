@@ -114,18 +114,22 @@ impl MailError {
         }
     }
 
+    /// Détail d'un refus rendu par une fonction SurrealQL.
+    pub(crate) fn detail(&self, name: &str) -> Option<&serde_json::Value> {
+        match self {
+            Self::Surreal(error) => match error.as_ref() {
+                LyxalSurrealError::Call(LyxalCallError::Business(business)) => {
+                    business.details.get(name)
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
     /// Champs en cause d'un `MAIL_INVALID_PARAMETERS` et leurs codes (`details.fields`).
     pub(crate) fn invalid_fields(&self) -> Vec<(String, Vec<String>)> {
-        let Self::Surreal(error) = self else {
-            return Vec::new();
-        };
-        let LyxalSurrealError::Call(LyxalCallError::Business(business)) = error.as_ref() else {
-            return Vec::new();
-        };
-        let fields = business
-            .details
-            .get("fields")
-            .and_then(|fields| fields.as_object());
+        let fields = self.detail("fields").and_then(|fields| fields.as_object());
         fields
             .into_iter()
             .flatten()
@@ -140,17 +144,9 @@ impl MailError {
     /// Code d'un autre module porté par le détail d'un refus (`details.code`, par exemple le
     /// code `INFRA_*` d'un `MAIL_DNS_REFUSED`) ; aucun pour une autre erreur.
     pub fn detail_code(&self) -> Option<String> {
-        match self {
-            Self::Surreal(error) => match error.as_ref() {
-                LyxalSurrealError::Call(LyxalCallError::Business(business)) => business
-                    .details
-                    .get("code")
-                    .and_then(|code| code.as_str())
-                    .map(str::to_string),
-                _ => None,
-            },
-            _ => None,
-        }
+        self.detail("code")
+            .and_then(|code| code.as_str())
+            .map(str::to_string)
     }
 }
 

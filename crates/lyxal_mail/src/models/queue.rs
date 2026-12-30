@@ -170,9 +170,11 @@ pub struct DsnDue {
 pub struct QueuePrepared {
     /// Envoi préparé.
     pub prepared: bool,
+    /// Envoi arrêté : message illisible, ou droit d'envoi perdu avant le départ.
+    pub stopped: bool,
     /// Adresse d'enveloppe posée (adresse de retour).
     pub envelope_from: Option<String>,
-    /// Destinataires en échec (message illisible).
+    /// Destinataires en échec (envoi arrêté).
     pub failed: i64,
     /// Avis dus.
     pub dsn: Vec<DsnDue>,
