@@ -104,6 +104,30 @@ fn a_broken_element_is_refused_alone() {
     assert!(file.object(4, &Limits::default()).is_err());
 }
 
+/// RFC 6868 : un nom de fuseau s'écrit autrement dans un paramètre et dans un texte.
+#[test]
+fn a_zone_is_found_however_its_name_is_written() {
+    for (text, param) in [
+        ("mon\"fuseau", "mon^'fuseau"),
+        ("a^b", "a^^b"),
+        ("a\\nb", "a^nb"),
+        ("a\\;b", "\"a;b\""),
+        ("a\\\\b", "a\\b"),
+        ("été", "été"),
+    ] {
+        let file = format!(
+            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//T//T//FR\r\nBEGIN:VTIMEZONE\r\n\
+             TZID:{text}\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0500\r\n\
+             TZOFFSETTO:+0500\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:a\r\n\
+             DTSTART;TZID={param}:20260101T090000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        );
+        let objects = objects(file.as_bytes());
+        assert_eq!(objects, whole(file.as_bytes()), "{text}");
+        let object = objects[0].as_deref().unwrap();
+        assert!(object.contains("BEGIN:VTIMEZONE"), "{text}");
+    }
+}
+
 #[test]
 fn a_file_is_bounded_before_it_is_read() {
     let limits = Limits::import();
