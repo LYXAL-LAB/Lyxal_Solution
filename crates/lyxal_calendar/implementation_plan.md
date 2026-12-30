@@ -6,7 +6,7 @@ Règles d'ensemble : [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGE
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
 | 18d | Invitations et réponses reçues par courrier | validé par le CTO le 2026-12-30 (délégation) |
-| 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | réalisé, à valider par le CTO |
+| 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | réalisé, validé par le CTO le 2026-12-30 (délégation) |
 
 ## 18d — Invitations, réponses et annulations reçues par courrier
 
@@ -138,7 +138,7 @@ réponse, rejeu, chaque refus, et deux organisations de l'installation.
 
 ## 18e — Conformité, contre-propositions, logiciels simulés
 
-**À valider par le CTO.**
+**Validé par le CTO le 2026-12-30 (délégation).**
 
 ### Ce que font les logiciels (sources publiques)
 
