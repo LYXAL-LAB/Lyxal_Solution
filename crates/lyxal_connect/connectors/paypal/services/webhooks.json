@@ -1,0 +1,840 @@
+{
+  "operations": [
+    {
+      "id": "webhook_event_simulate",
+      "effect": "write",
+      "labels": {
+        "fr": "Simuler un événement",
+        "en": "Simulate webhook event"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]+$"
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9.]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "resource_version": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "notifications",
+          "simulate-event"
+        ],
+        "body": {
+          "json": {
+            "webhook_id": "input.webhook_id",
+            "url": "input.url",
+            "event_type": "input.event_type",
+            "resource_version": "input.resource_version"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les adresses d'alerte",
+        "en": "List webhooks"
+      },
+      "input": {
+        "fields": {
+          "anchor_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "APPLICATION",
+                    "ACCOUNT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks"
+        ],
+        "query": {
+          "anchor_type": "input.anchor_type"
+        }
+      },
+      "output": {
+        "pointer": "/webhooks",
+        "key": "webhooks"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une adresse d'alerte",
+        "en": "Create webhook"
+      },
+      "input": {
+        "fields": {
+          "url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "required": true
+          },
+          "event_types": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks"
+        ],
+        "body": {
+          "json": {
+            "url": "input.url",
+            "event_types": "input.event_types"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "available_event_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les types d'événement disponibles",
+        "en": "List available events"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-event-types"
+        ]
+      },
+      "output": {
+        "pointer": "/event_types",
+        "key": "webhooks_event_types"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements envoyés",
+        "en": "List event notifications"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-events"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "start_time": "input.start_time",
+          "end_time": "input.end_time",
+          "transaction_id": "input.transaction_id",
+          "event_type": "input.event_type"
+        }
+      },
+      "output": {
+        "pointer": "/events",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_event_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un événement envoyé",
+        "en": "Show event notification details"
+      },
+      "input": {
+        "fields": {
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-events",
+          "input.event_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_event_resend",
+      "effect": "write",
+      "labels": {
+        "fr": "Renvoyer un événement",
+        "en": "Resend event notification"
+      },
+      "input": {
+        "fields": {
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "webhook_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-events",
+          "input.event_id",
+          "resend"
+        ],
+        "body": {
+          "json": {
+            "webhook_ids": "input.webhook_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_lookup_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les associations d'alerte",
+        "en": "List webhook lookups"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-lookup"
+        ]
+      },
+      "output": {
+        "pointer": "/webhooks_lookups",
+        "key": "webhooks_lookup"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_lookup_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Associer l'application au compte qui reçoit les alertes",
+        "en": "Create webhook lookup"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-lookup"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_lookup_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une association d'alerte",
+        "en": "Show webhook lookup details"
+      },
+      "input": {
+        "fields": {
+          "webhook_lookup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-lookup",
+          "input.webhook_lookup_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_lookup_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une association d'alerte",
+        "en": "Delete webhook lookup"
+      },
+      "input": {
+        "fields": {
+          "webhook_lookup_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks-lookup",
+          "input.webhook_lookup_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une adresse d'alerte",
+        "en": "Show webhook details"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une adresse d'alerte",
+        "en": "Update webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "op": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "add",
+                                      "remove",
+                                      "replace",
+                                      "move",
+                                      "copy",
+                                      "test"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ],
+                              "nullable": true
+                            },
+                            "from": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks",
+          "input.webhook_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une adresse d'alerte",
+        "en": "Delete webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks",
+          "input.webhook_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "webhook_event_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements suivis par une adresse d'alerte",
+        "en": "List event subscriptions for webhook"
+      },
+      "input": {
+        "fields": {
+          "webhook_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "notifications",
+          "webhooks",
+          "input.webhook_id",
+          "event-types"
+        ]
+      },
+      "output": {
+        "pointer": "/event_types",
+        "key": "event_types"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    }
+  ]
+}

@@ -3446,6 +3446,20 @@ required = true
         self.assertIn("^carte:[a-z]+$", str(source["pipeline"]))
         self.assertIn("propriétés exigées par la spécification", self.refused(spec, self.with_settings(omitted)))
 
+    def test_openapi_3_2_is_read_and_its_unread_forms_are_refused(self):
+        """OpenAPI 3.2 lue comme 3.1 ; une forme nouvelle que le générateur ne lit pas l'arrête (lot P3)."""
+        spec = copy.deepcopy(MINIMAL)
+        _, expected, _ = self.generated(spec)
+        spec["openapi"] = "3.2.0"
+        _, operations, _ = self.generated(spec)
+        self.assertEqual(sorted(operations), sorted(expected))
+        extra = copy.deepcopy(spec)
+        extra["paths"]["/v1/widgets"]["query"] = {"responses": {}}
+        self.assertIn("forme OpenAPI 3.2 non lue : query", self.refused(extra, self.with_settings("")))
+        extra = copy.deepcopy(spec)
+        extra["paths"]["/v1/widgets"]["get"]["parameters"].append({"name": "q", "in": "querystring"})
+        self.assertIn("querystring", self.refused(extra, self.with_settings("")))
+
     def test_a_base_type_without_fields_stays_open(self):
         """Objet réduit à « @odata.type » (type abstrait de Graph) : types dérivés admis."""
         base = {"type": "object", "properties": {"@odata.type": {"type": "string"}}}

@@ -1,0 +1,1651 @@
+{
+  "operations": [
+    {
+      "id": "authorization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une autorisation de paiement",
+        "en": "Show details for authorized payment"
+      },
+      "input": {
+        "fields": {
+          "authorization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payments",
+          "authorizations",
+          "input.authorization_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "authorization_capture",
+      "effect": "write",
+      "labels": {
+        "fr": "Encaisser une autorisation de paiement",
+        "en": "Capture authorized payment"
+      },
+      "input": {
+        "fields": {
+          "authorization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ]
+          },
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 127
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ]
+          },
+          "note_to_payer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_code": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[\\S\\s]*$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 32
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^((-?[0-9]+)|(-?([0-9]+)?[.][0-9]+))$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "final_capture": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "payment_instruction": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "platform_fees": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "amount": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "currency_code": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "currency_code"
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[\\S\\s]*$"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 32
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^((-?[0-9]+)|(-?([0-9]+)?[.][0-9]+))$"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "payee": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "email_address": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 3,
+                                                            "max_length": 254
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[A-Za-z]{2,}$"
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "merchant_id": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 13,
+                                                            "max_length": 13
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[2-9A-HJ-NP-Z]{13}$"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "disbursement_mode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "INSTANT",
+                                "DELAYED"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "payee_pricing_tier_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 20
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^.*$"
+                            }
+                          }
+                        ]
+                      },
+                      "payee_receivable_fx_rate_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4000
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^.*$"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "soft_descriptor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 22
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments",
+          "authorizations",
+          "input.authorization_id",
+          "capture"
+        ],
+        "headers": {
+          "prefer": "input.prefer"
+        },
+        "body": {
+          "json": {
+            "invoice_id": "input.invoice_id",
+            "note_to_payer": "input.note_to_payer",
+            "amount": "input.amount",
+            "final_capture": "input.final_capture",
+            "payment_instruction": "input.payment_instruction",
+            "soft_descriptor": "input.soft_descriptor"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      },
+      "idempotency_header": "paypal-request-id"
+    },
+    {
+      "id": "authorization_reauthorize",
+      "effect": "write",
+      "labels": {
+        "fr": "Renouveler une autorisation de paiement",
+        "en": "Reauthorize authorized payment"
+      },
+      "input": {
+        "fields": {
+          "authorization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_code": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[\\S\\s]*$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 32
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^((-?[0-9]+)|(-?([0-9]+)?[.][0-9]+))$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments",
+          "authorizations",
+          "input.authorization_id",
+          "reauthorize"
+        ],
+        "headers": {
+          "prefer": "input.prefer"
+        },
+        "body": {
+          "json": {
+            "amount": "input.amount"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      },
+      "idempotency_header": "paypal-request-id"
+    },
+    {
+      "id": "authorization_void",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une autorisation de paiement",
+        "en": "Void authorized payment"
+      },
+      "input": {
+        "fields": {
+          "authorization_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments",
+          "authorizations",
+          "input.authorization_id",
+          "void"
+        ],
+        "headers": {
+          "prefer": "input.prefer"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      },
+      "idempotency_header": "paypal-request-id"
+    },
+    {
+      "id": "capture_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un encaissement",
+        "en": "Show captured payment details"
+      },
+      "input": {
+        "fields": {
+          "capture_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payments",
+          "captures",
+          "input.capture_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "capture_refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser un encaissement",
+        "en": "Refund captured payment"
+      },
+      "input": {
+        "fields": {
+          "capture_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "prefer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ]
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "currency_code": {
+                        "pipeline": [
+                          {
+                            "rule": "currency_code"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[\\S\\s]*$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "value": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 32
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^((-?[0-9]+)|(-?([0-9]+)?[.][0-9]+))$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "custom_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 127
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          },
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 127
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          },
+          "note_to_payer": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          },
+          "payment_instruction": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "platform_fees": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "amount": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "currency_code": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "currency_code"
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[\\S\\s]*$"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    },
+                                                    "value": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 1,
+                                                            "max_length": 32
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^((-?[0-9]+)|(-?([0-9]+)?[.][0-9]+))$"
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "payee": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "email_address": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 3,
+                                                            "max_length": 254
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[A-Za-z]{2,}$"
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "merchant_id": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "required_string",
+                                                          "options": {
+                                                            "min_length": 13,
+                                                            "max_length": 13
+                                                          }
+                                                        },
+                                                        {
+                                                          "rule": "regex",
+                                                          "options": {
+                                                            "pattern": "^[2-9A-HJ-NP-Z]{13}$"
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments",
+          "captures",
+          "input.capture_id",
+          "refund"
+        ],
+        "headers": {
+          "prefer": "input.prefer"
+        },
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "custom_id": "input.custom_id",
+            "invoice_id": "input.invoice_id",
+            "note_to_payer": "input.note_to_payer",
+            "payment_instruction": "input.payment_instruction"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      },
+      "idempotency_header": "paypal-request-id"
+    },
+    {
+      "id": "eligible_payment_method_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher les moyens de paiement ouverts à un client",
+        "en": "Find a list of eligible payment methods."
+      },
+      "input": {
+        "fields": {
+          "pay_pal_client_metadata_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 68
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9-{}(),]*$"
+                }
+              }
+            ]
+          },
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "country_code": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^([A-Z]{2}|C2)$"
+                            }
+                          }
+                        ]
+                      },
+                      "channel": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "browser_type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9a-zA-Z_,. -]+$"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "client_os": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9a-zA-Z_,. -]+$"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "device_type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 30
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9a-zA-Z_,. -]+$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 36
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9a-zA-Z_-]+$"
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 3,
+                              "max_length": 254
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(?:[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*|\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")@(?:(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?|\\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[A-Za-z0-9-]*[A-Za-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+)\\])$"
+                            }
+                          }
+                        ]
+                      },
+                      "phone": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "country_code": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 3
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{1,3}?$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "national_number": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 14
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{1,14}?$"
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "extension_number": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 15
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^[0-9]{1,15}?$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "purchase_units": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "amount": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "currency_code": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "currency_code"
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[\\S\\s]*$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "value": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 32
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^((-?[0-9]+)|(-?([0-9]+)?[.][0-9]+))$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "breakdown": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    "item_total": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "shipping": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "handling": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "tax_total": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "insurance": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "shipping_discount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "discount": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "is_object"
+                                                        },
+                                                        {
+                                                          "rule": "max_serialized_length",
+                                                          "options": {
+                                                            "max_length": 65536
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  "unknown_keys": "reject"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "payee": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "email_address": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 3,
+                                                "max_length": 254
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[A-Za-z]{2,}$"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "merchant_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 13,
+                                                "max_length": 13
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^[2-9A-HJ-NP-Z]{13}$"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "preferences": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "payment_flow": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ONE_TIME_PAYMENT",
+                                "RECURRING_PAYMENT",
+                                "VAULT_WITH_PAYMENT",
+                                "VAULT_WITHOUT_PAYMENT"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "include_account_details": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "include_vault_tokens": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "payment_source_constraint": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "constraint_type": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "INCLUDE",
+                                            "EXCLUDE"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "payment_sources": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 75,
+                                          "min_length": 1
+                                        }
+                                      },
+                                      {
+                                        "rule": "each",
+                                        "options": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "PAYPAL",
+                                                  "VENMO",
+                                                  "PAYPAL_CREDIT",
+                                                  "PAYPAL_PAY_LATER"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v2",
+          "payments",
+          "find-eligible-methods"
+        ],
+        "headers": {
+          "paypal-client-metadata-id": "input.pay_pal_client_metadata_id"
+        },
+        "body": {
+          "json": {
+            "customer": "input.customer",
+            "purchase_units": "input.purchase_units",
+            "preferences": "input.preferences"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "refund_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un remboursement",
+        "en": "Show refund details"
+      },
+      "input": {
+        "fields": {
+          "refund_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[\\S\\s]*$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v2",
+          "payments",
+          "refunds",
+          "input.refund_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    }
+  ]
+}

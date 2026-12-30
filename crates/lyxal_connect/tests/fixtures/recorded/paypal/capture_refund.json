@@ -1,0 +1,125 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "capture_id": "2GG279541U471931P",
+    "prefer": "return=representation",
+    "amount": {
+      "value": "1.00",
+      "currency_code": "USD"
+    },
+    "custom_id": "RefundCustom-123",
+    "invoice_id": "RefundInvoice-123"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/payments/captures/2GG279541U471931P/refund",
+    "query": {},
+    "body_json": {
+      "amount": {
+        "value": "1.00",
+        "currency_code": "USD"
+      },
+      "custom_id": "RefundCustom-123",
+      "invoice_id": "RefundInvoice-123"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "prefer": "return=representation",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "paypal-request-id"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "0K35355239430361V",
+      "amount": {
+        "currency_code": "USD",
+        "value": "1.00"
+      },
+      "seller_payable_breakdown": {
+        "gross_amount": {
+          "currency_code": "USD",
+          "value": "1.00"
+        },
+        "paypal_fee": {
+          "currency_code": "USD",
+          "value": "0.00"
+        },
+        "net_amount": {
+          "currency_code": "USD",
+          "value": "1.00"
+        },
+        "total_refunded_amount": {
+          "currency_code": "USD",
+          "value": "11.00"
+        }
+      },
+      "invoice_id": "RefundInvoice-14_10_2024_4_58_32_pm",
+      "custom_id": "RefundCustom-14_10_2024_4_58_32_pm",
+      "status": "COMPLETED",
+      "create_time": "2024-10-14T14:58:34-07:00",
+      "update_time": "2024-10-14T14:58:34-07:00",
+      "links": [
+        {
+          "href": "https://api.paypal.com/v2/payments/refunds/0K35355239430361V",
+          "rel": "self",
+          "method": "GET"
+        },
+        {
+          "href": "https://api.paypal.com/v2/payments/captures/7TK53561YB803214S",
+          "rel": "up",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "0K35355239430361V",
+    "amount": {
+      "currency_code": "USD",
+      "value": "1.00"
+    },
+    "seller_payable_breakdown": {
+      "gross_amount": {
+        "currency_code": "USD",
+        "value": "1.00"
+      },
+      "paypal_fee": {
+        "currency_code": "USD",
+        "value": "0.00"
+      },
+      "net_amount": {
+        "currency_code": "USD",
+        "value": "1.00"
+      },
+      "total_refunded_amount": {
+        "currency_code": "USD",
+        "value": "11.00"
+      }
+    },
+    "invoice_id": "RefundInvoice-14_10_2024_4_58_32_pm",
+    "custom_id": "RefundCustom-14_10_2024_4_58_32_pm",
+    "status": "COMPLETED",
+    "create_time": "2024-10-14T14:58:34-07:00",
+    "update_time": "2024-10-14T14:58:34-07:00",
+    "links": [
+      {
+        "href": "https://api.paypal.com/v2/payments/refunds/0K35355239430361V",
+        "rel": "self",
+        "method": "GET"
+      },
+      {
+        "href": "https://api.paypal.com/v2/payments/captures/7TK53561YB803214S",
+        "rel": "up",
+        "method": "GET"
+      }
+    ]
+  }
+}

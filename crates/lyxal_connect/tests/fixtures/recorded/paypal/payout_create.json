@@ -1,0 +1,86 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "sender_batch_header": {},
+    "items": [
+      {
+        "amount": {
+          "currency": "EUR",
+          "value": "exemple"
+        },
+        "receiver": "exemple"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/payments/payouts",
+    "query": {},
+    "body_json": {
+      "sender_batch_header": {},
+      "items": [
+        {
+          "amount": {
+            "currency": "EUR",
+            "value": "exemple"
+          },
+          "receiver": "exemple"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "paypal-request-id"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "batch_header": {
+        "payout_batch_id": "exemple",
+        "batch_status": "DENIED",
+        "time_created": "2026-01-15T10:00:00Z",
+        "sender_batch_header": {
+          "sender_batch_id": "exemple",
+          "recipient_type": "EMAIL",
+          "email_subject": "exemple",
+          "email_message": "exemple"
+        }
+      },
+      "links": [
+        {
+          "href": "exemple",
+          "rel": "exemple",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "batch_header": {
+      "payout_batch_id": "exemple",
+      "batch_status": "DENIED",
+      "time_created": "2026-01-15T10:00:00Z",
+      "sender_batch_header": {
+        "sender_batch_id": "exemple",
+        "recipient_type": "EMAIL",
+        "email_subject": "exemple",
+        "email_message": "exemple"
+      }
+    },
+    "links": [
+      {
+        "href": "exemple",
+        "rel": "exemple",
+        "method": "GET"
+      }
+    ]
+  }
+}

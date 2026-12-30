@@ -1,0 +1,128 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "pay_pal_client_metadata_id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+    "id": "5O190127TN364715T",
+    "payment_source": {
+      "paypal": {
+        "name": {
+          "given_name": "Camille",
+          "surname": "Exemple"
+        },
+        "email_address": "customer@example.com",
+        "experience_context": {
+          "payment_method_preference": "IMMEDIATE_PAYMENT_REQUIRED",
+          "brand_name": "EXAMPLE INC",
+          "locale": "en-US",
+          "landing_page": "LOGIN",
+          "shipping_preference": "SET_PROVIDED_ADDRESS",
+          "user_action": "PAY_NOW",
+          "return_url": "https://example.com/returnUrl",
+          "cancel_url": "https://example.com/cancelUrl"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/checkout/orders/5O190127TN364715T/confirm-payment-source",
+    "query": {},
+    "body_json": {
+      "payment_source": {
+        "paypal": {
+          "name": {
+            "given_name": "Camille",
+            "surname": "Exemple"
+          },
+          "email_address": "customer@example.com",
+          "experience_context": {
+            "payment_method_preference": "IMMEDIATE_PAYMENT_REQUIRED",
+            "brand_name": "EXAMPLE INC",
+            "locale": "en-US",
+            "landing_page": "LOGIN",
+            "shipping_preference": "SET_PROVIDED_ADDRESS",
+            "user_action": "PAY_NOW",
+            "return_url": "https://example.com/returnUrl",
+            "cancel_url": "https://example.com/cancelUrl"
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "paypal-client-metadata-id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "5O190127TN364715T",
+      "status": "PAYER_ACTION_REQUIRED",
+      "payment_source": {
+        "paypal": {
+          "name": {
+            "given_name": "Camille",
+            "surname": "Exemple"
+          },
+          "email_address": "customer@example.com"
+        }
+      },
+      "payer": {
+        "name": {
+          "given_name": "Camille",
+          "surname": "Exemple"
+        },
+        "email_address": "customer@example.com"
+      },
+      "links": [
+        {
+          "href": "https://api.paypal.com/v2/checkout/orders/5O190127TN364715T",
+          "rel": "self",
+          "method": "GET"
+        },
+        {
+          "href": "https://www.paypal.com/checkoutnow?token=5O190127TN364715T",
+          "rel": "payer-action",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "5O190127TN364715T",
+    "status": "PAYER_ACTION_REQUIRED",
+    "payment_source": {
+      "paypal": {
+        "name": {
+          "given_name": "Camille",
+          "surname": "Exemple"
+        },
+        "email_address": "customer@example.com"
+      }
+    },
+    "payer": {
+      "name": {
+        "given_name": "Camille",
+        "surname": "Exemple"
+      },
+      "email_address": "customer@example.com"
+    },
+    "links": [
+      {
+        "href": "https://api.paypal.com/v2/checkout/orders/5O190127TN364715T",
+        "rel": "self",
+        "method": "GET"
+      },
+      {
+        "href": "https://www.paypal.com/checkoutnow?token=5O190127TN364715T",
+        "rel": "payer-action",
+        "method": "GET"
+      }
+    ]
+  }
+}

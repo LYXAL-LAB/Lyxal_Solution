@@ -1,0 +1,204 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "pay_pal_client_metadata_id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+    "prefer": "return=representation",
+    "intent": "CAPTURE",
+    "purchase_units": [
+      {
+        "invoice_id": "90210",
+        "amount": {
+          "currency_code": "USD",
+          "value": "230.00",
+          "breakdown": {
+            "item_total": {
+              "currency_code": "USD",
+              "value": "220.00"
+            },
+            "shipping": {
+              "currency_code": "USD",
+              "value": "10.00"
+            }
+          }
+        },
+        "items": [
+          {
+            "name": "T-Shirt",
+            "description": "Super Fresh Shirt",
+            "unit_amount": {
+              "currency_code": "USD",
+              "value": "20.00"
+            },
+            "quantity": "1",
+            "category": "PHYSICAL_GOODS",
+            "sku": "sku01",
+            "image_url": "https://example.com/static/images/items/1/tshirt_green.jpg",
+            "url": "https://example.com/url-to-the-item-being-purchased-1",
+            "upc": {
+              "type": "UPC-A",
+              "code": "123456789012"
+            }
+          },
+          {
+            "name": "Shoes",
+            "description": "Running, Size 10.5",
+            "sku": "sku02",
+            "unit_amount": {
+              "currency_code": "USD",
+              "value": "100.00"
+            },
+            "quantity": "2",
+            "category": "PHYSICAL_GOODS",
+            "image_url": "https://example.com/static/images/items/1/shoes_running.jpg",
+            "url": "https://example.com/url-to-the-item-being-purchased-2",
+            "upc": {
+              "type": "UPC-A",
+              "code": "987654321012"
+            }
+          }
+        ]
+      }
+    ],
+    "payment_source": {
+      "paypal": {
+        "experience_context": {
+          "payment_method_preference": "IMMEDIATE_PAYMENT_REQUIRED",
+          "landing_page": "LOGIN",
+          "shipping_preference": "GET_FROM_FILE",
+          "user_action": "PAY_NOW",
+          "return_url": "https://example.com/returnUrl",
+          "cancel_url": "https://example.com/cancelUrl"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v2/checkout/orders",
+    "query": {},
+    "body_json": {
+      "intent": "CAPTURE",
+      "purchase_units": [
+        {
+          "invoice_id": "90210",
+          "amount": {
+            "currency_code": "USD",
+            "value": "230.00",
+            "breakdown": {
+              "item_total": {
+                "currency_code": "USD",
+                "value": "220.00"
+              },
+              "shipping": {
+                "currency_code": "USD",
+                "value": "10.00"
+              }
+            }
+          },
+          "items": [
+            {
+              "name": "T-Shirt",
+              "description": "Super Fresh Shirt",
+              "unit_amount": {
+                "currency_code": "USD",
+                "value": "20.00"
+              },
+              "quantity": "1",
+              "category": "PHYSICAL_GOODS",
+              "sku": "sku01",
+              "image_url": "https://example.com/static/images/items/1/tshirt_green.jpg",
+              "url": "https://example.com/url-to-the-item-being-purchased-1",
+              "upc": {
+                "type": "UPC-A",
+                "code": "123456789012"
+              }
+            },
+            {
+              "name": "Shoes",
+              "description": "Running, Size 10.5",
+              "sku": "sku02",
+              "unit_amount": {
+                "currency_code": "USD",
+                "value": "100.00"
+              },
+              "quantity": "2",
+              "category": "PHYSICAL_GOODS",
+              "image_url": "https://example.com/static/images/items/1/shoes_running.jpg",
+              "url": "https://example.com/url-to-the-item-being-purchased-2",
+              "upc": {
+                "type": "UPC-A",
+                "code": "987654321012"
+              }
+            }
+          ]
+        }
+      ],
+      "payment_source": {
+        "paypal": {
+          "experience_context": {
+            "payment_method_preference": "IMMEDIATE_PAYMENT_REQUIRED",
+            "landing_page": "LOGIN",
+            "shipping_preference": "GET_FROM_FILE",
+            "user_action": "PAY_NOW",
+            "return_url": "https://example.com/returnUrl",
+            "cancel_url": "https://example.com/cancelUrl"
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "paypal-client-metadata-id": "1295065d-6f34-42dc-ac65-fac0c86af250",
+      "prefer": "return=representation",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "paypal-request-id"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "5O190127TN364715T",
+      "status": "PAYER_ACTION_REQUIRED",
+      "payment_source": {
+        "paypal": {}
+      },
+      "links": [
+        {
+          "href": "https://api-m.paypal.com/v2/checkout/orders/5O190127TN364715T",
+          "rel": "self",
+          "method": "GET"
+        },
+        {
+          "href": "https://www.paypal.com/checkoutnow?token=5O190127TN364715T",
+          "rel": "payer-action",
+          "method": "GET"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "5O190127TN364715T",
+    "status": "PAYER_ACTION_REQUIRED",
+    "payment_source": {
+      "paypal": {}
+    },
+    "links": [
+      {
+        "href": "https://api-m.paypal.com/v2/checkout/orders/5O190127TN364715T",
+        "rel": "self",
+        "method": "GET"
+      },
+      {
+        "href": "https://www.paypal.com/checkoutnow?token=5O190127TN364715T",
+        "rel": "payer-action",
+        "method": "GET"
+      }
+    ]
+  }
+}

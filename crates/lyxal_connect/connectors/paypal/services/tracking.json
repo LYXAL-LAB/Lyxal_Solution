@@ -1,0 +1,1128 @@
+{
+  "operations": [
+    {
+      "id": "tracker_find",
+      "effect": "read",
+      "labels": {
+        "fr": "Chercher le suivi de colis d'une transaction",
+        "en": "List tracking information"
+      },
+      "input": {
+        "fields": {
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 13,
+                  "max_length": 13
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[2-9A-HJ-NP-Z]{13}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "shipping",
+          "trackers"
+        ],
+        "query": {
+          "transaction_id": "input.transaction_id",
+          "tracking_number": "input.tracking_number",
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "tracker_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter le suivi de colis d'une transaction",
+        "en": "Add tracking information for PayPal transaction"
+      },
+      "input": {
+        "fields": {
+          "trackers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "transaction_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[a-zA-Z0-9]*$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tracking_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "tracking_number_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "CARRIER_PROVIDED",
+                                      "E2E_PARTNER_PROVIDED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "CANCELLED",
+                                      "DELIVERED",
+                                      "LOCAL_PICKUP",
+                                      "ON_HOLD",
+                                      "SHIPPED",
+                                      "SHIPMENT_CREATED",
+                                      "DROPPED_OFF",
+                                      "IN_TRANSIT",
+                                      "RETURNED",
+                                      "LABEL_PRINTED",
+                                      "ERROR",
+                                      "UNCONFIRMED",
+                                      "PICKUP_FAILED",
+                                      "DELIVERY_DELAYED",
+                                      "DELIVERY_SCHEDULED",
+                                      "DELIVERY_FAILED",
+                                      "INRETURN",
+                                      "IN_PROCESS",
+                                      "NEW",
+                                      "VOID",
+                                      "PROCESSED",
+                                      "NOT_SHIPPED",
+                                      "COMPLETED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "shipment_date": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 10,
+                                    "max_length": 10
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$"
+                                  }
+                                }
+                              ]
+                            },
+                            "carrier": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "carrier_name_other": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "notify_buyer": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "last_updated_time": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 20,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])[T,t]([0-1][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)([.][0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$"
+                                  }
+                                }
+                              ]
+                            },
+                            "shipment_direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "FORWARD",
+                                      "RETURN"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "tracking_url": {
+                              "pipeline": [
+                                {
+                                  "rule": "url",
+                                  "options": {
+                                    "max_length": 250
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "fulfillment_provider": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "shipping",
+          "trackers"
+        ],
+        "body": {
+          "json": {
+            "trackers": "input.trackers"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "tracker_batch_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter le suivi de colis de plusieurs transactions",
+        "en": "Add tracking information for multiple PayPal transactions"
+      },
+      "input": {
+        "fields": {
+          "trackers": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "transaction_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[a-zA-Z0-9]*$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "tracking_number": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "tracking_number_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "CARRIER_PROVIDED",
+                                      "E2E_PARTNER_PROVIDED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "status": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "CANCELLED",
+                                      "DELIVERED",
+                                      "LOCAL_PICKUP",
+                                      "ON_HOLD",
+                                      "SHIPPED",
+                                      "SHIPMENT_CREATED",
+                                      "DROPPED_OFF",
+                                      "IN_TRANSIT",
+                                      "RETURNED",
+                                      "LABEL_PRINTED",
+                                      "ERROR",
+                                      "UNCONFIRMED",
+                                      "PICKUP_FAILED",
+                                      "DELIVERY_DELAYED",
+                                      "DELIVERY_SCHEDULED",
+                                      "DELIVERY_FAILED",
+                                      "INRETURN",
+                                      "IN_PROCESS",
+                                      "NEW",
+                                      "VOID",
+                                      "PROCESSED",
+                                      "NOT_SHIPPED",
+                                      "COMPLETED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "shipment_date": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 10,
+                                    "max_length": 10
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$"
+                                  }
+                                }
+                              ]
+                            },
+                            "carrier": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "carrier_name_other": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "notify_buyer": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "last_updated_time": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 20,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])[T,t]([0-1][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)([.][0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$"
+                                  }
+                                }
+                              ]
+                            },
+                            "shipment_direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "FORWARD",
+                                      "RETURN"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "tracking_url": {
+                              "pipeline": [
+                                {
+                                  "rule": "url",
+                                  "options": {
+                                    "max_length": 250
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "fulfillment_provider": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^.*$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "shipping",
+          "trackers-batch"
+        ],
+        "body": {
+          "json": {
+            "trackers": "input.trackers"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "tracker_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un suivi de colis",
+        "en": "Show tracking information"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-_]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 13,
+                  "max_length": 13
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[2-9A-HJ-NP-Z]{13}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "shipping",
+          "trackers",
+          "input.id"
+        ],
+        "query": {
+          "account_id": "input.account_id"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "tracker_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier ou annuler un suivi de colis",
+        "en": "Update or cancel tracking information for PayPal transaction"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9-_]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "transaction_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9]*$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracking_number": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          },
+          "tracking_number_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CARRIER_PROVIDED",
+                    "E2E_PARTNER_PROVIDED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CANCELLED",
+                    "DELIVERED",
+                    "LOCAL_PICKUP",
+                    "ON_HOLD",
+                    "SHIPPED",
+                    "SHIPMENT_CREATED",
+                    "DROPPED_OFF",
+                    "IN_TRANSIT",
+                    "RETURNED",
+                    "LABEL_PRINTED",
+                    "ERROR",
+                    "UNCONFIRMED",
+                    "PICKUP_FAILED",
+                    "DELIVERY_DELAYED",
+                    "DELIVERY_SCHEDULED",
+                    "DELIVERY_FAILED",
+                    "INRETURN",
+                    "IN_PROCESS",
+                    "NEW",
+                    "VOID",
+                    "PROCESSED",
+                    "NOT_SHIPPED",
+                    "COMPLETED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "shipment_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 10,
+                  "max_length": 10
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$"
+                }
+              }
+            ]
+          },
+          "carrier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          },
+          "carrier_name_other": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          },
+          "notify_buyer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "last_updated_time": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 20,
+                  "max_length": 64
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])[T,t]([0-1][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)([.][0-9]+)?([Zz]|[+-][0-9]{2}:[0-9]{2})$"
+                }
+              }
+            ]
+          },
+          "shipment_direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "FORWARD",
+                    "RETURN"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tracking_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 250
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          },
+          "fulfillment_provider": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^.*$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "v1",
+          "shipping",
+          "trackers",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "transaction_id": "input.transaction_id",
+            "tracking_number": "input.tracking_number",
+            "tracking_number_type": "input.tracking_number_type",
+            "status": "input.status",
+            "shipment_date": "input.shipment_date",
+            "carrier": "input.carrier",
+            "carrier_name_other": "input.carrier_name_other",
+            "notify_buyer": "input.notify_buyer",
+            "last_updated_time": "input.last_updated_time",
+            "shipment_direction": "input.shipment_direction",
+            "tracking_url": "input.tracking_url",
+            "fulfillment_provider": "input.fulfillment_provider"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    },
+    {
+      "id": "order_tracker_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier ou annuler le suivi de colis d'une commande",
+        "en": "Update or cancel tracking information for an order"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tracker_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 36
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Z0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 32767
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "op": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "add",
+                                      "remove",
+                                      "replace",
+                                      "move",
+                                      "copy",
+                                      "test"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 1000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[\\S\\s]*$"
+                                  }
+                                }
+                              ]
+                            },
+                            "value": {
+                              "pipeline": [
+                                {
+                                  "rule": "allowed_types",
+                                  "options": {
+                                    "allowed_types": [
+                                      "array",
+                                      "bool",
+                                      "decimal",
+                                      "float",
+                                      "int",
+                                      "object",
+                                      "string"
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "from": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 1000000
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^[\\S\\s]*$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v2",
+          "checkout",
+          "orders",
+          "input.id",
+          "trackers",
+          "input.tracker_id"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/name"
+      }
+    }
+  ]
+}

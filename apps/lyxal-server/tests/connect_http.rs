@@ -836,6 +836,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             "ovhcloud",
             "pandadoc",
             "payfit",
+            "paypal",
             "pennylane",
             "pipedrive",
             "posthog",

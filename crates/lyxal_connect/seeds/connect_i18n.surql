@@ -3782,3 +3782,33 @@ IF !record::exists(i18n_translation:["connect.square.events", "fr", "installatio
 IF !record::exists(i18n_translation:["connect.square.events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.square.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.square.events⟩, locale: i18n_locale:⟨en⟩, text: "Square event (signed webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Square (alerte signée)"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.paypal.name⟩) THEN (
+    CREATE i18n_key:⟨connect.paypal.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "paypal.name", full_key: "connect.paypal.name", description: "Nom du connecteur paypal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.name⟩, locale: i18n_locale:⟨fr⟩, text: "PayPal", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.name⟩, locale: i18n_locale:⟨en⟩, text: "PayPal", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.paypal.description⟩) THEN (
+    CREATE i18n_key:⟨connect.paypal.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "paypal.description", full_key: "connect.paypal.description", description: "Description du connecteur paypal", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.description⟩, locale: i18n_locale:⟨fr⟩, text: "Encaissement PayPal : commandes, paiements, remboursements, factures, abonnements, virements groupés et litiges", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Encaissement PayPal : commandes, paiements, remboursements, factures, abonnements, virements groupés et litiges"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.description⟩, locale: i18n_locale:⟨en⟩, text: "PayPal checkout: orders, payments, refunds, invoices, subscriptions, payouts and disputes", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Encaissement PayPal : commandes, paiements, remboursements, factures, abonnements, virements groupés et litiges"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.paypal.transactions_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.paypal.transactions_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "paypal.transactions_polled", full_key: "connect.paypal.transactions_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.transactions_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.transactions_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.transactions_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Nouvelle transaction PayPal", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvelle transaction PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.paypal.transactions_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.paypal.transactions_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.paypal.transactions_polled⟩, locale: i18n_locale:⟨en⟩, text: "New PayPal transaction", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvelle transaction PayPal"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -4,7 +4,7 @@ PR G2).
 Outil hors exécution (plan `crates/lyxal_connect/implementation_plan.md` §6.1 à §6.3) : il n'est
 jamais appelé par Lyxal en marche, ne fait aucun appel réseau et ne traduit rien. Il lit :
 
-* la description de l'API : OpenAPI 3.0 et 3.1 (JSON ; YAML si le module `yaml` (PyYAML) est
+* la description de l'API : OpenAPI 3.0, 3.1 et 3.2 (JSON ; YAML si le module `yaml` (PyYAML) est
   installé), ou Swagger 2.0, converti en OpenAPI 3 avant la lecture ; et, PR G2, ramenés à la
   même forme avant la lecture (extensions `x-lyxal-*`) : un schéma GraphQL (SDL `.graphql`,
   `.graphqls`, `.gql`, ou résultat d'introspection JSON : une opération par requête et mutation
@@ -484,10 +484,28 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
         return discovery_to_openapi(document), f"Google Discovery {document.get('id', '?')}"
     if str(document.get("swagger", "")).startswith("2."):
         return swagger_to_openapi(document), "Swagger 2.0 (converti)"
-    version = str(document.get("openapi", ""))
-    if not re.match(r"3\.[01]\.", version):
-        raise GenerateError("description : OpenAPI 3.0, 3.1, Swagger 2.0, GraphQL, Google Discovery ou Dropbox Stone attendu")
+    version = openapi_version(document)
+    if version is None:
+        raise GenerateError("description : OpenAPI 3.0 à 3.2, Swagger 2.0, GraphQL, Google Discovery ou Dropbox Stone attendu")
     return document, f"OpenAPI {version}"
+
+
+def openapi_version(document: dict) -> str | None:
+    """Version OpenAPI 3.0, 3.1 ou 3.2 d'une description, sinon `None`. Les formes propres à 3.2 que
+    le générateur ne lit pas (`query`, `additionalOperations`, paramètre `querystring`, `itemSchema`)
+    arrêtent la génération plutôt que d'être ignorées (descriptions de PayPal, lot P3)."""
+    version = str(document.get("openapi", ""))
+    if not re.match(r"3\.[0-2]\.", version):
+        return None
+    if version.startswith("3.2."):
+        for path, item in (document.get("paths") or {}).items():
+            unread = sorted({"query", "additionalOperations"} & set(item if isinstance(item, dict) else {}))
+            if unread:
+                raise GenerateError(f"{path} : forme OpenAPI 3.2 non lue : {', '.join(unread)}")
+        text = json.dumps([document.get("paths"), document.get("components")], default=str)
+        if '"in": "querystring"' in text or '"itemSchema": {' in text:
+            raise GenerateError("description : forme OpenAPI 3.2 non lue : paramètre querystring ou itemSchema")
+    return version
 
 
 def spec_files(path: Path) -> list[Path]:
@@ -541,9 +559,9 @@ def merge_openapi(files: list[Path], several_hosts: bool = False) -> dict:
     documents = [(file, load_document(file)) for file in files]
     prefixes = merged_prefixes(documents)
     for file, document in documents:
-        version = str(document.get("openapi", ""))
-        if not re.match(r"3\.[01]\.", version):
-            raise GenerateError(f"{file.name} : OpenAPI 3.0 ou 3.1 attendu")
+        version = openapi_version(document)
+        if version is None:
+            raise GenerateError(f"{file.name} : OpenAPI 3.0 à 3.2 attendu")
         merged["openapi"] = merged["openapi"] or version
         servers = [s.get("url") for s in document.get("servers") or []][:1]
         if file.name in prefixes:

@@ -877,7 +877,8 @@ page sans `max_pages`. Le générateur écarte lui-même ces paramètres et le n
 écrit le paquet d'un connecteur depuis sa spécification (plan §6) ; il ne s'exécute jamais dans
 Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 
-* **Entrées** : OpenAPI 3.0 et 3.1 en JSON, ou en YAML si le module `yaml` (PyYAML) est installé
+* **Entrées** : OpenAPI 3.0, 3.1 et 3.2 (lot P3 ; ses formes nouvelles non lues, comme la méthode
+  `query`, arrêtent la génération) en JSON, ou en YAML si le module `yaml` (PyYAML) est installé
   (lecteur en C quand il est compilé ; sans PyYAML, la génération n'est pas rejouée, comme une
   spécification absente) ; une description recopiée compressée (`<nom>.<suffixe>.gz` :
   Microsoft Graph, 45 Mio en YAML) est lue décompressée et son empreinte est celle du contenu ;

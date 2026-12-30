@@ -1,0 +1,316 @@
+{
+  "connection": "oauth",
+  "scopes": [],
+  "input": {
+    "id": "RI-5VG36420NF0175035",
+    "plan_detail": {
+      "total_cycles": 8,
+      "frequency": {
+        "interval_unit": "MONTH",
+        "interval_count": 2
+      },
+      "start_series_date": "2026-01-19"
+    },
+    "recurring_info": {
+      "detail": {
+        "currency_code": "EUR",
+        "note": "Merci de votre confiance."
+      },
+      "primary_recipients": [
+        {
+          "billing_info": {
+            "email_address": "client@exemple.test"
+          }
+        }
+      ],
+      "items": [
+        {
+          "name": "Prestation",
+          "quantity": "1",
+          "unit_amount": {
+            "currency_code": "EUR",
+            "value": "50.00"
+          }
+        }
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v2/invoicing/recurring-invoices/RI-5VG36420NF0175035",
+    "query": {},
+    "body_json": {
+      "plan_detail": {
+        "total_cycles": 8,
+        "frequency": {
+          "interval_unit": "MONTH",
+          "interval_count": 2
+        },
+        "start_series_date": "2026-01-19"
+      },
+      "recurring_info": {
+        "detail": {
+          "currency_code": "EUR",
+          "note": "Merci de votre confiance."
+        },
+        "primary_recipients": [
+          {
+            "billing_info": {
+              "email_address": "client@exemple.test"
+            }
+          }
+        ],
+        "items": [
+          {
+            "name": "Prestation",
+            "quantity": "1",
+            "unit_amount": {
+              "currency_code": "EUR",
+              "value": "50.00"
+            }
+          }
+        ]
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "RI-9Y6699772R098892C",
+      "status": "ACTIVE",
+      "plan_detail": {
+        "total_cycles": 8,
+        "frequency": {
+          "interval_unit": "MONTH",
+          "interval_count": 1
+        },
+        "start_series_date": "2026-01-19",
+        "completed_cycles": 0
+      },
+      "recurring_info": {
+        "detail": {
+          "reference": "0001",
+          "currency_code": "USD",
+          "note": "Thank you",
+          "terms_and_conditions": "Your terms and conditions",
+          "memo": "Gift pack",
+          "category_code": "SHIPPABLE",
+          "payment_term": {
+            "term_type": "DUE_ON_RECEIPT"
+          }
+        },
+        "primary_recipients": [
+          {
+            "billing_info": {
+              "email_address": "marchand@exemple.test"
+            }
+          }
+        ],
+        "items": [
+          {
+            "id": "ITEM-3LD558161T864042C",
+            "name": "pen",
+            "quantity": "1",
+            "unit_amount": {
+              "currency_code": "USD",
+              "value": "12.00"
+            },
+            "unit_of_measure": "QUANTITY"
+          }
+        ],
+        "configuration": {
+          "tax_calculated_after_discount": true,
+          "tax_inclusive": false,
+          "allow_tip": true,
+          "partial_payment": {
+            "allow_partial_payment": true,
+            "minimum_amount_due": {
+              "currency_code": "USD",
+              "value": "2.00"
+            }
+          },
+          "template_id": "TEMP-1B23377148371954V"
+        },
+        "amount": {
+          "breakdown": {
+            "item_total": {
+              "currency_code": "USD",
+              "value": "12.00"
+            },
+            "discount": {
+              "invoice_discount": {
+                "amount": {
+                  "currency_code": "USD",
+                  "value": "0.00"
+                }
+              },
+              "item_discount": {
+                "currency_code": "USD",
+                "value": "0.00"
+              }
+            },
+            "tax_total": {
+              "currency_code": "USD",
+              "value": "0.00"
+            }
+          },
+          "currency_code": "USD",
+          "value": "12.00"
+        }
+      },
+      "metadata": {
+        "create_time": "2026-01-20T05:17:06Z",
+        "last_update_time": "2026-01-20T05:17:06Z"
+      },
+      "links": [
+        {
+          "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201",
+          "rel": "self",
+          "method": "GET"
+        },
+        {
+          "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201",
+          "rel": "delete",
+          "method": "DELETE"
+        },
+        {
+          "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201",
+          "rel": "replace",
+          "method": "PUT"
+        },
+        {
+          "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201/cancel",
+          "rel": "cancel",
+          "method": "POST"
+        },
+        {
+          "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201/activate",
+          "rel": "activate",
+          "method": "POST"
+        }
+      ]
+    }
+  },
+  "output": {
+    "id": "RI-9Y6699772R098892C",
+    "status": "ACTIVE",
+    "plan_detail": {
+      "total_cycles": 8,
+      "frequency": {
+        "interval_unit": "MONTH",
+        "interval_count": 1
+      },
+      "start_series_date": "2026-01-19",
+      "completed_cycles": 0
+    },
+    "recurring_info": {
+      "detail": {
+        "reference": "0001",
+        "currency_code": "USD",
+        "note": "Thank you",
+        "terms_and_conditions": "Your terms and conditions",
+        "memo": "Gift pack",
+        "category_code": "SHIPPABLE",
+        "payment_term": {
+          "term_type": "DUE_ON_RECEIPT"
+        }
+      },
+      "primary_recipients": [
+        {
+          "billing_info": {
+            "email_address": "marchand@exemple.test"
+          }
+        }
+      ],
+      "items": [
+        {
+          "id": "ITEM-3LD558161T864042C",
+          "name": "pen",
+          "quantity": "1",
+          "unit_amount": {
+            "currency_code": "USD",
+            "value": "12.00"
+          },
+          "unit_of_measure": "QUANTITY"
+        }
+      ],
+      "configuration": {
+        "tax_calculated_after_discount": true,
+        "tax_inclusive": false,
+        "allow_tip": true,
+        "partial_payment": {
+          "allow_partial_payment": true,
+          "minimum_amount_due": {
+            "currency_code": "USD",
+            "value": "2.00"
+          }
+        },
+        "template_id": "TEMP-1B23377148371954V"
+      },
+      "amount": {
+        "breakdown": {
+          "item_total": {
+            "currency_code": "USD",
+            "value": "12.00"
+          },
+          "discount": {
+            "invoice_discount": {
+              "amount": {
+                "currency_code": "USD",
+                "value": "0.00"
+              }
+            },
+            "item_discount": {
+              "currency_code": "USD",
+              "value": "0.00"
+            }
+          },
+          "tax_total": {
+            "currency_code": "USD",
+            "value": "0.00"
+          }
+        },
+        "currency_code": "USD",
+        "value": "12.00"
+      }
+    },
+    "metadata": {
+      "create_time": "2026-01-20T05:17:06Z",
+      "last_update_time": "2026-01-20T05:17:06Z"
+    },
+    "links": [
+      {
+        "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201",
+        "rel": "self",
+        "method": "GET"
+      },
+      {
+        "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201",
+        "rel": "delete",
+        "method": "DELETE"
+      },
+      {
+        "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201",
+        "rel": "replace",
+        "method": "PUT"
+      },
+      {
+        "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201/cancel",
+        "rel": "cancel",
+        "method": "POST"
+      },
+      {
+        "href": "https://api-m.paypal.com/v2/invoicing/recurring-invoices/RI-8K163274UC7208201/activate",
+        "rel": "activate",
+        "method": "POST"
+      }
+    ]
+  }
+}

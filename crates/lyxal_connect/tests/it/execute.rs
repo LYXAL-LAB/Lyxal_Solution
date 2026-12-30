@@ -32,8 +32,8 @@ use lyxal_connect::{
     INTERCOM, JOTFORM, JOURNAL_OFFICIEL, JOURS_FERIES, JUDILIBRE, KLAVIYO, LA_BONNE_ALTERNANCE,
     LEGIFRANCE, LEMLIST, LINEAR, LIVESTORM, LUCCA, MAGENTO, MAILCHIMP, MAILERLITE, MAILGUN,
     MAILJET, MICROSOFT, MOLLIE, MONDAY, MON_ENTREPRISE, NOCRM, NOTION, ODOO, OPENDATASOFT,
-    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP, PROCORE,
-    QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE, SCALEWAY, SELLSY,
+    OPEN_URSSAF, OVHCLOUD, PANDADOC, PAYFIT, PAYPAL, PENNYLANE, PIPEDRIVE, POSTHOG, PRESTASHOP,
+    PROCORE, QONTO, QUICKBOOKS, RECHERCHE_ENTREPRISES, RINGOVER, RNB, SALESFORCE, SCALEWAY, SELLSY,
     SENDCLOUD, SENDGRID, SHOPIFY, SLACK, SPENDESK, SQUARE, STANCER, STRIPE, SUMUP, SURVEYMONKEY,
     SWAN, TALEEZ, TALLY, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
     TEST_REGION, TEST_SHOP, TEST_STONE, TODOIST, TRELLO, TWILIO, TYPEFORM, URSSAF_TIERS_PRESTATION,
@@ -279,6 +279,8 @@ const HOSTS: &[&str] = &[
     "api.stancer.com",
     "connect.squareup.com",
     "connect.squareupsandbox.com",
+    "api-m.paypal.com",
+    "api-m.sandbox.paypal.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1856,7 +1858,7 @@ const REPLAY_GROUPS: &[&[&str]] = &[
         "magento",
     ],
     &["close", "folk", "aircall", "crisp", "nocrm", "salesforce"],
-    &["gocardless", "mollie", "stancer", "square"],
+    &["gocardless", "mollie", "stancer", "square", "paypal"],
     &[
         "http",
         "test_shop",
@@ -1997,6 +1999,7 @@ pub fn package(id: &str) -> EmbeddedPackage {
         "aircall" => AIRCALL,
         "folk" => FOLK,
         "close" => CLOSE,
+        "paypal" => PAYPAL,
         "square" => SQUARE,
         "stancer" => STANCER,
         "mollie" => MOLLIE,
