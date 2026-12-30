@@ -2,8 +2,9 @@
 
 //! Worker `lyxal_calendar:calendar.scheduling` : applique les messages à l'agenda de chaque
 //! collègue, confie les autres au courrier, et note dans la réunion ceux qui ont échoué. Un par
-//! nœud ; le bail d'un message laissé par un nœud arrêté expire, un autre le reprend. L'objet et la remise sont écrits ensemble : un message rejoué ne change rien ; un
-//! courrier rejoué retrouve l'envoi déjà en file.
+//! nœud ; le bail d'un message laissé par un nœud arrêté expire, un autre le reprend. L'objet
+//! et la remise sont écrits ensemble : un message rejoué ne change rien ; un courrier rejoué
+//! retrouve l'envoi déjà en file.
 
 use super::{
     addresses, guest_mark,
@@ -85,7 +86,8 @@ impl From<MailFailure> for Failure {
     }
 }
 
-/// Ce qu'un message change à l'objet rangé ; `None` : rien. Texte à ranger, et s'il n'apporte que des réponses d'invités.
+/// Ce qu'un message change à l'objet rangé ; `None` : rien. Texte à ranger, et s'il
+/// n'apporte que des réponses d'invités.
 type Outcome = Result<Option<(String, bool)>, ItipError>;
 
 impl CalendarScheduleWorker {
