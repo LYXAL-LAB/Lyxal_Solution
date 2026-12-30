@@ -23,6 +23,8 @@ pub struct MaintenanceReport {
     pub departed: u64,
     /// Réglages d'invitation de personnes parties : datés, rendus ou effacés.
     pub settings: u64,
+    /// Imports : interrompus, ou suivis de plus de 30 jours effacés.
+    pub imports: u64,
     /// Textes rescellés.
     pub keys_resealed: u64,
     /// Clés « fichiers » retirées, libérées.
@@ -61,6 +63,7 @@ impl CalendarMaintenance {
             ("deleting", &mut report.deleting),
             ("tombstones", &mut report.tombstones),
             ("messages", &mut report.messages),
+            ("imports", &mut report.imports),
         ] {
             *count = self.purge(step, cancellation).await?;
         }

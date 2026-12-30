@@ -92,3 +92,17 @@ THEN {
     });
     IF !$published.ok { THROW $published.error.code; };
 };
+
+DEFINE EVENT OVERWRITE contacts_import_event ON TABLE contacts_import
+WHEN $event = "UPDATE" AND $before.state = "running" AND $after.state != "running"
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "contacts.import.finished",
+        producer: "lyxal_contacts",
+        source: $after.id,
+        payload: { import_id: <string> $after.id, identity: <string> $after.identity, tenant: <string> $after.tenant, state: $after.state, error: $after.error, total: $after.total, counts: $after.counts },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};

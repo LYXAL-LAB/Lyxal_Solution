@@ -1,259 +1,8 @@
-# Lot 18 — Invitations
+# Lot 18 — Invitations : corrections
 
-Règles d'ensemble : [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Les sous-lots
-18a, 18b et 18c, fusionnés, sont décrits par le [`README.md`](README.md).
+Le lot 18 est fusionné et décrit par le [`README.md`](README.md). Reste ici ce que livre cette branche.
 
-| Sous-lot | Contenu | État |
-| :-: | :--- | :-: |
-| 18d | Invitations et réponses reçues par courrier | validé par le CTO le 2026-12-30 (délégation) |
-| 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | réalisé, validé par le CTO le 2026-12-30 (délégation) |
-
-## 18d — Invitations, réponses et annulations reçues par courrier
-
-**Validé par le CTO le 2026-12-30 (délégation).**
-
-### Déroulement
-
-1. `lyxal_mail` inscrit un message et publie `mail.message.received`, comme aujourd'hui : la remise ne
-   change pas et n'attend rien. Le handler `calendar.mail_received` lit l'événement après elle.
-2. Il s'arrête sur l'événement seul si le courrier est indésirable, retenu ou sans `DMARC pass`. Sinon il lit
-   la fiche du message : une seule adresse `From`, dossier autre que « Indésirables » et « Corbeille », une
-   partie `text/calendar` à traiter. **Un courrier sans agenda n'est jamais ouvert.**
-3. Il lit cette partie seule (plage du contenu), la décode, contrôle le texte hors de la boucle asynchrone et
-   le range chiffré dans `calendar_message`, la file du 18b1, par `fn::calendar_mail_receive`, qui juge le
-   destinataire, l'`UID` et le correspondant.
-4. Le worker `calendar.scheduling` l'applique par `Scheduling::receive` (18a), comme le message d'un
-   collègue : organisateur, invité, `SEQUENCE` et dates y sont jugés. Le message est ensuite dans la boîte
-   d'arrivée CalDAV.
-
-### Qui peut agir
-
-* **Expéditeur vérifié** : `reception.dmarc = "pass"` et une seule adresse `From`. `none`, `fail`,
-  `temperror` ou la dérogation ARC ne suffisent pas. `Sender` et `Reply-To` ne comptent pas.
-* `REPLY` : l'expéditeur est l'invité qui répond, le destinataire est l'organisateur, l'`UID` est dans un de
-  ses agendas. `REQUEST`, `CANCEL` : l'expéditeur est l'organisateur.
-* `REQUEST` d'un `UID` déjà dans l'agenda : mise à jour, appliquée si l'organisateur est le même. `UID`
-  nouveau : seulement d'un **correspondant connu**.
-* **Connu** veut dire : l'adresse est sur une fiche des carnets que la personne voit (les siens, ou partagés
-  avec elle et non masqués), ou elle est celle d'un collègue qui a un agenda. C'est ce que la personne ou son organisation a
-  inscrit elle-même. Non retenu : « déjà reçu un courrier de lui », qu'un inconnu obtient seul ; « déjà
-  écrit à lui » (`mail_spam_reputation`, sorte `sent_to`), empreinte sous une clé interne à l'anti-spam,
-  absente si l'anti-spam est coupé ; expéditeurs approuvés, réglage de filtrage qui vise aussi des domaines
-  entiers.
-* **Provisoire** (AG20) : la réponse que le courrier prête à la personne est ignorée, à l'ajout comme à chaque
-  mise à jour. Une réunion nouvelle est donc `NEEDS-ACTION` ; ensuite sa propre réponse est gardée tant que les
-  dates ne changent pas, et redemandée sinon. Le créneau est `BUSY-TENTATIVE` pour ses collègues, et son logiciel lui demande de répondre.
-  Rien n'est répondu à sa place.
-* Une personne ne reçoit pas d'elle-même une invitation ou une annulation : sa copie ne remplace pas
-  l'original.
-* **Refus** : rien ne change dans l'agenda, le message reste dans la boîte aux lettres, l'expéditeur n'en sait
-  rien. Le journal porte l'identifiant du message et la raison.
-* Autre organisation de la même installation : même chemin, mêmes contrôles.
-* Courrier libéré de quarantaine : il garde son verdict et n'agit pas ; la personne ouvre la pièce elle-même.
-* Boîte sans personne, personne sans `calendar.access` ou partie : rien.
-
-### Autres méthodes
-
-| Méthode | Sort | Pourquoi |
-| :--- | :--- | :--- |
-| `COUNTER`, `DECLINECOUNTER` | 18e | une contre-proposition se montre et se décide |
-| `ADD` | ignorée | rare, dépend de l'ordre d'arrivée ; la mise à jour entière suivante la rattrape |
-| `REFRESH` | ignorée | y répondre renverrait la réunion sans que l'organisateur le veuille |
-| `PUBLISH` | ignorée | n'invite personne ; s'ajoute par le logiciel |
-
-### Courrier hostile
-
-* Parties lues dans la structure déjà rangée (1 000 parties et 20 niveaux au plus, bornes de la remise), sans
-  entrer dans un message joint. Une partie doit annoncer sa méthode (RFC 6047 §2.4), en UTF-8 ou ASCII.
-* Plusieurs parties : celle du corps l'emporte sur les pièces jointes ; deux du même rang, rien.
-* 1,5 Mio encodé et 1 Mio décodé au plus, contrôlés avant la lecture et après le décodage ; lecture sous
-  `Limits` et `Budget` de `lyxal_dav` (profondeur, composants, occurrences).
-* `METHOD` différente de celle du MIME, plusieurs `VCALENDAR`, `UID` absent, plus de 200 participants : rien
-  n'est rangé.
-* 1 000 messages reçus par courrier, par personne et par jour UTC ; au-delà, ignorés et notés.
-
-### Deux fois le même
-
-L'identifiant de `calendar_message` est l'empreinte BLAKE3 du compte et de l'`email_id` : un événement livré
-deux fois, ou un message que Sieve range dans deux dossiers, ne donne qu'une ligne. Un courrier renvoyé
-donne une ligne nouvelle, que le moteur juge sans effet.
-
-Le contrôle porte sur un reçu (`calendar_message_receipt`, voir « Corrections » du 18e), pas sur la ligne, qui
-disparaît quand la personne l'efface.
-
-### Restes corrigés
-
-* `fn::calendar_status_open` réserve ce qu'il rend : `due_at` est repoussé (10 s, doublé jusqu'à une heure).
-  Un échec impossible à noter passe derrière les autres au lieu de bloquer la file.
-* Étape de maintenance `settings` : les réglages `calendar_inbox` d'une personne partie sont datés
-  (`departed_at`), puis effacés après le délai, qu'elle ait ou non un agenda ; l'étape `departed` ne s'en
-  occupe plus.
-
-### Fonctions SurrealQL
-
-| Fonction | Module | Rôle |
-| :--- | :--- | :--- |
-| `fn::calendar_mail_receive` | `lyxal_calendar` | Juge un courrier et le met dans la file : `{ outcome }` = `queued`, `duplicate`, `unknown`, `own`, `no_calendar` ou `limit` |
-| `fn::calendar_correspondent_known` (interne) | `lyxal_calendar` | L'adresse est-elle celle d'un correspondant connu |
-| `fn::calendar_retry_delay` (interne) | `lyxal_calendar` | Recul d'un essai, commun à la file et aux échecs à noter |
-| `fn::contacts_known` | `lyxal_contacts` | L'adresse est-elle dans un carnet que la personne voit |
-| `fn::contacts_visible_books`, `fn::contacts_book_words` (internes) | `lyxal_contacts` | Carnets qu'une personne voit, et texte cherché dans l'index : communs avec `fn::contacts_complete` |
-
-Étendues : `fn::calendar_message_claim` (rend `by_mail`), `fn::calendar_schedule_open` (rejuge
-« connu » : l'événement a pu être supprimé entre-temps), `fn::calendar_status_open`, `fn::calendar_message_fail`,
-`fn::calendar_message_settle`, `fn::calendar_purge`. Appelées : `fn::mail_account_get`, `fn::mail_message_get`,
-`fn::mail_mailbox_get`, `fn::mail_content_open`, `fn::auth_members_permitted`.
-
-Champs : `calendar_message.by_mail`, `calendar_message_day.received`, `calendar_inbox.departed_at`. Aucun
-code d'erreur nouveau. Abonnement : `mail.message.received`, hôte `lyxal_groupware`.
-
-`lyxal_calendar` dépend maintenant de `lyxal_contacts` (manifeste seulement ; pas de cycle).
-`lyxal_mail` : une fonction Rust publique, `mime::decode_transfer`, sur le décodeur existant d'IMAP.
-
-### Limites connues
-
-* Un message déplacé avant sa lecture change d'identifiant : il n'agit pas.
-* Une invitation envoyée par un service au nom d'un autre (`From` différent de l'organisateur) n'agit pas.
-* DMARC vérifie un domaine : la partie locale est garantie par ce domaine.
-
-### Fonctions Core et cryptographie
-
-Core : `fn::validation_*`, rien à ajouter. Cryptographie : BLAKE3 et `SealedTexts` existants, aucune
-primitive nouvelle.
-
-### Possibilités SurrealDB évaluées
-
-| Possibilité | Décision |
-| :--- | :--- |
-| Transactions | message rangé et compté ensemble ; objet et remise ensemble (18b1) |
-| Plein texte | utilisé : l'index de complétion des carnets réduit la recherche, l'égalité exacte décide ; un index de plus sur chaque adresse serait écrit à chaque fiche |
-| Index | la file (`state`, `due_at`) sert telle quelle ; (`collection`, `uid`) pour l'`UID` |
-| Événements (`DEFINE EVENT`) | `calendar.schedule.received`, déjà publié à l'application |
-| Permissions, accès | session système de l'hôte seule, au nom de la personne |
-| `LIVE` | non : `lyxal_event` garde un courrier reçu pendant un arrêt du worker |
-| Relations, `CHANGEFEED`, séquences, vues, champs calculés, vecteurs, champs souples | sans objet |
-
-### Preuves
-
-`tests/recus.test.surql`, essais de `src/schedule/incoming.rs` (courriers hostiles) ; `lyxal_contacts` : `tests/completion.test.surql` ;
-`lyxal-groupware`, du message reçu en SMTP jusqu'à l'agenda lu en CalDAV, avec un DNS d'essai qui publie SPF et DMARC (`tests/it/imip_received.rs`) : invitation, mise à jour, annulation,
-réponse, rejeu, chaque refus, et deux organisations de l'installation.
-
-## 18e — Conformité, contre-propositions, logiciels simulés
-
-**Validé par le CTO le 2026-12-30 (délégation).**
-
-### Ce que font les logiciels (sources publiques)
-
-| Logiciel | Contre-proposition | Source |
-| :--- | :--- | :--- |
-| Outlook, Exchange | propose un début et une fin, rien d'autre ; `COUNTER` d'un seul événement et d'un seul `ATTENDEE`, **sans `ORGANIZER`**, avec `X-MS-OLK-ORIGINALSTART` et `X-MS-OLK-ORIGINALEND` ; acceptée, l'organisateur déplace la réunion ; ne sait pas envoyer `DECLINECOUNTER` | [MS-STANOICAL] §2.2.118, 2.2.122, 2.2.123 ; [MS-OXCICAL] |
-| Thunderbird | affiche le `COUNTER` reçu par courrier, compare `SEQUENCE`, respecte `X-MICROSOFT-DISALLOW-COUNTER` ; refuser envoie `DECLINECOUNTER`, accepter modifie l'événement | `calendar/base/modules/utils/calItipUtils.sys.mjs` |
-| Google Agenda | « Proposer une autre heure », avec Exchange aussi ; forme du message **non établie** (aucun exemple brut public trouvé) | annonce Google Workspace, juillet 2018 |
-| Apple Calendrier | **non établi** : aucune documentation ni source trouvée | — |
-
-Stalwart, sabre et CalDAVTester ne traitent pas `COUNTER`.
-
-### Contre-propositions
-
-1. **Reçue**, par courrier (mêmes contrôles qu'au 18d) ou d'un collègue : `Scheduling::receive` vérifie que le
-   titulaire organise la réunion, que l'expéditeur y est invité, qu'il n'y a qu'un événement, daté, et que
-   `SEQUENCE` n'est pas dépassée. Rend `Applied::Proposed { instance }`. **Rien n'est écrit dans la réunion**, ni
-   la date ni la réponse de l'invité.
-2. **Montrée** : le message `COUNTER` appliqué est dans la boîte d'arrivée CalDAV de l'organisateur, et
-   `calendar.schedule.received` le signale avec sa méthode (sans donnée personnelle). Une nouvelle proposition du même invité pour la
-   même occurrence remplace la précédente.
-3. **Acceptée** : l'organisateur modifie sa réunion ; la mise à jour part à tous (18a). Nouvelle date,
-   annulation ou suppression : les propositions de la réunion sont retirées de sa boîte.
-4. **Refusée** : `POST` d'un iCalendar `METHOD:DECLINECOUNTER` sur la boîte de départ ; le refus part à l'invité,
-   collègue ou par courrier, et la proposition est retirée. L'effacer de la boîte d'arrivée la retire sans
-   prévenir.
-5. **Envoyée** : `POST` d'un `METHOD:COUNTER` sur la boîte de départ d'un invité. Refusée si l'organisateur
-   l'interdit (`X-MICROSOFT-DISALLOW-COUNTER:TRUE`).
-
-Le texte envoyé est toujours recomposé depuis la copie rangée : d'une demande, on ne prend que `UID`,
-`RECURRENCE-ID`, les dates, `LOCATION`, `COMMENT`, le `PARTSTAT` de l'auteur ou, pour un refus, l'invité visé. `DECLINECOUNTER` reçu : visible
-dans la boîte d'arrivée, sans autre effet.
-
-### Moteur (`lyxal_dav::itip`)
-
-* `Method::Counter`, `Method::DeclineCounter` ; `Applied::Proposed` ; `Scheduling::proposal(stored, asked)`, pour
-  les deux, rend `Proposal { message, instance }` ; `DavStore::propose` rend `Proposed`.
-* Corrigé par la revue : `REPLY` sans `ORGANIZER` accepté (**toutes les réponses d'Outlook étaient refusées**) ;
-  `SCHEDULE-STATUS` écrit à la réponse (`REQUEST-STATUS`, sinon `2.0` ; RFC 6638 §4.2) ; `COMMENT` de l'invité
-  transmis dans sa réponse ; `SCHEDULE-FORCE-SEND` inconnu ignoré et noté `2.3` (§7.2).
-* Corrigé par les cas de CalDAVTester : passages de `SCHEDULE-AGENT` entre `SERVER`, `CLIENT` et `NONE` (table du
-  §3.2.1.2 : rien ne partait) ; réponse écrite pour un invité nouveau remise à `NEEDS-ACTION` ; `SEQUENCE` qui ne
-  recule plus ; réunion recréée après son annulation ; réunions à venir d'un agenda supprimé annulées ou refusées.
-
-### Protocole
-
-`POST` sur la boîte de départ : la RFC 6638 n'y prévoit que les disponibilités. Un `METHOD` `COUNTER` ou
-`DECLINECOUNTER` y est une **extension Lyxal**, pour son interface ; réponse `schedule-response`, un
-destinataire, `1.2` ou `1.1`. Refus : `valid-scheduling-message` (400), `valid-organizer` (403, au nom d'un
-autre), 404 (réunion inconnue), 507 (limite du jour). Aucun logiciel du commerce ne s'en sert : Thunderbird et Outlook écrivent par
-courrier, chemin 1.
-
-### Fonctions SurrealQL (`functions/calendar_proposal.surql`)
-
-| Fonction | Rôle |
-| :--- | :--- |
-| `fn::calendar_proposal_open` | Réunion d'un `UID` dans les agendas de la personne, avec son texte chiffré, ses adresses et le fuseau |
-| `fn::calendar_proposal_send` | Met en file une contre-proposition ou un refus, sans écrire la réunion ; un refus retire la proposition |
-| `fn::calendar_uid_open` (interne) | Objet d'un `UID` avec son texte, commune à la réception par courrier |
-| `fn::calendar_proposal_check` (interne) | Contrôle de la réunion que vise une proposition reçue |
-| `fn::calendar_proposals_close` (interne) | Retire de la boîte d'arrivée les propositions d'une réunion, toutes ou celles d'auteurs pour des occurrences |
-| `fn::calendar_settle_check` (interne) | Contrôle des propositions que retire une écriture : adresses et occurrences touchées |
-
-Étendues : `fn::calendar_message_check`, `fn::calendar_schedule_apply` (`proposal`), `fn::calendar_object_put`
-(`settles` : retire les propositions), `fn::calendar_object_delete`, `fn::calendar_mail_receive`. `calendar_message` : méthodes
-`COUNTER` et `DECLINECOUNTER`, `object` posé aussi pour une proposition reçue, champ nouveau `instance` (date
-d'origine de l'occurrence).
-
-Codes d'erreur : aucun nouveau (`CALENDAR_OBJECT_NOT_FOUND`, `CALENDAR_CHANGED`, `CALENDAR_MESSAGE_LIMIT`,
-`CALENDAR_PERMISSION_DENIED`, `CALENDAR_INVALID_PARAMETERS`). Événement : aucun nouveau. Bornes : une proposition compte dans les 1 000 messages par personne et par
-jour, envoyés comme reçus ; 1 Mio par demande ; une proposition ouverte par invité et par occurrence.
-
-### Nos courriers jugés indésirables
-
-Mesuré avec les règles embarquées, invitation signée : 4,5 = `FROM_INVALID` 2 + `ENV_FROM_INVALID` 2 +
-`MIME_MA_MISSING_HTML` 1 + deux fois 0,1 − 0,7 (DKIM et DMARC). Les deux premières viennent des domaines
-`.test` de l'essai, absents de la liste des suffixes publics : prouvé, les mêmes courriers en `.fr` ont
-un score négatif et `.test` ajoute exactement 4 (`our_mails_are_not_junk`). Le reste vient de notre forme, corrigée :
-
-* partie `text/html` de même contenu que le texte ;
-* réponse, contre-proposition et refus : `multipart/alternative` seul, sans `multipart/mixed` d'une seule partie ;
-* textes en `quoted-printable` au lieu de Base64 ; objet et nom écrits en clair quand ils sont en ASCII.
-
-Ni règle, ni poids, ni seuil changés ; aucune exception.
-
-### Fonctions Core et cryptographie
-
-Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune primitive nouvelle.
-
-### Possibilités SurrealDB évaluées
-
-| Possibilité | Décision |
-| :--- | :--- |
-| Table à part pour les propositions | non : le message appliqué est la proposition, déjà chiffré, purgé, rescellé et montré par la boîte d'arrivée |
-| Transactions | proposition rangée et précédente retirée ensemble ; refus mis en file et proposition retirée ensemble |
-| Index | (`object`, `guest`) sert aussi à retrouver les propositions d'une réunion |
-| Références (`REFERENCE ON DELETE`) | non sur `object` : un courrier d'annulation survit à la réunion ; retrait explicite |
-| Événements (`DEFINE EVENT`) | `calendar.schedule.received` porte déjà la méthode |
-| `LIVE`, `CHANGEFEED`, relations, séquences, vues, champs calculés, plein texte, vecteurs, champs souples | sans objet |
-
-### Décisions hors plan
-
-* Le `PARTSTAT` d'un `COUNTER` n'est pas appliqué : une contre-proposition ne change rien seule. Un invité qui
-  « refuse et propose » dans Outlook reste donc « sans réponse » jusqu'à la décision.
-* `POST` d'une contre-proposition : extension Lyxal (ci-dessus).
-* Agenda supprimé : les réunions passées partent sans message ; au-delà de 1 000 messages du jour, `507` et
-  l'agenda reste, une partie des réunions déjà annulée.
-* Réunion annulée puis recréée avec une `SEQUENCE` plus basse : acceptée si son `DTSTAMP` est plus récent.
-* Autres exigences non prises : revue du `README.md` (réponses non diffusées aux autres invités, changements d'un
-  invité gardés chez lui, agenda par défaut supprimable).
-
-### Corrections : propositions qui reviennent, ou retirées à tort
+## Corrections : propositions qui reviennent, ou retirées à tort
 
 **Validé par le CTO le 2026-12-30 (délégation).**
 
@@ -272,8 +21,675 @@ Core : `fn::validation_*`, rien à ajouter. Cryptographie : aucune primitive nou
 | Occurrence décrite à part sans changer d'heure (lieu, titre) | ses propositions restent |
 | Début, durée, fuseau ou règle de la série, `RANGE=THISANDFUTURE`, invité ôté de la série, plus de 100 occurrences à la fois | toute la réunion : toutes les propositions de l'invité |
 
-### Preuves
+Fonctions touchées : `fn::calendar_mail_receive` (reçu), `fn::calendar_proposals_close`,
+`fn::calendar_settle_check`, `fn::calendar_object_put` (`settles`), `fn::calendar_purge` (reçus).
 
-`crates/lyxal_dav/tests/itip.rs` ; `tests/propositions.test.surql` ; à travers l'hôte, `tests/it/imip_software.rs`
-(formes d'Outlook, Gmail, Apple et Thunderbird, dans les deux sens), `tests/it/proposals.rs`, `tests/it/scheduling.rs` (cas de CalDAVTester) ; score anti-spam de nos
-courriers, essai permanent ; fuzzing de `itip`.
+# Lot 20 — Agendas et contacts : abonnement `.ics`, import, rappels, JMAP
+
+Plan détaillé, étude en lecture seule du 2026-12-30. **Validé par le CTO le 2026-12-30 (délégation)**, décisions D1 à D16
+telles que recommandées (§10). D8 : seulement après une mesure qui montre que la règle ordinaire est trop lente.
+
+* Base lue : `pr348` (`886ed4154`), plus le lot 12 en cours (`de5849c26`, 12a à 12c). `cal` = `crates/lyxal_calendar`,
+  `con` = `crates/lyxal_contacts`, `dav` = `crates/lyxal_dav`, `ml` = `crates/lyxal_mail`,
+  `mp` = `crates/lyxal_mail_proto`, `gw` = `apps/lyxal-groupware`.
+* « (estim.) » : estimation. « À vérifier » : non constaté. « Mesuré » : essayé le jour même sur
+  `surreal` 3.3.4 en mémoire, ou écrit dans un README du dépôt.
+* Cadre : `docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md` (AG1 à AG16) et `implementation_plan.md` l. 301.
+
+## 1. Ce que le lot apporte, et dans quel ordre
+
+### 1.1 Pour une personne
+
+1. **« Je veux voir mon agenda Lyxal dans un autre logiciel. »** Elle crée une adresse secrète, la colle
+   ailleurs, et la coupe quand elle veut.
+2. **« J'arrive avec mes anciens agendas et contacts. »** Elle remet un fichier `.ics` ou `.vcf` ; tout
+   arrive dans l'agenda choisi, sans doublon et **sans qu'aucun invité ne reçoive de message**.
+3. **« Prévenez-moi, même si mon téléphone n'est pas réglé. »** Elle allume les rappels d'un agenda ;
+   ils arrivent par les canaux qu'elle a choisis dans les notifications.
+4. **« Mon futur webmail montre courrier, agendas et contacts ensemble. »** C'est JMAP : une seule
+   connexion, un seul état, les mêmes données que CalDAV et CardDAV.
+
+### 1.2 Ce que les logiciels réels utilisent
+| Constat | Preuve |
+| :--- | :--- |
+| iPhone, macOS, DAVx5, Thunderbird, Outlook (CalDav Synchronizer), eM Client, Evolution, KDE passent par CalDAV et CardDAV, **déjà servis** | plan d'ensemble §4 |
+| Aucun logiciel courant trouvé qui exige JMAP pour les agendas ou les contacts | recherche web du 2026-12-30 ; absence de preuve, pas preuve d'absence |
+| Stalwart juge le support des clients « encore émergent » ; Mailtemi et OpenCloud en développement | billet `stalw.art/blog/jmap-collaboration/` (non daté) |
+| `jmaplib` (Python) couvre agendas et contacts, testé par ses auteurs contre Fastmail, Stalwart, Cyrus | page du paquet (à vérifier à l'usage) |
+
+| Norme | État relevé le 2026-12-30 |
+| :--- | :--- |
+| JMAP pour les contacts | **RFC 9610, publiée** ; JSContact RFC 9553, conversion vCard RFC 9555 : publiées |
+| JMAP pour les agendas | **brouillon -36** (2 déc. 2026), en file d'édition RFC : approuvé, non publié |
+| JSCalendar 2.0 (`jscalendarbis`) | **brouillon -25**, attend l'accord du directeur de zone ; remplace la RFC 8984, **incompatible** (`recurrenceRule` au singulier, `organizerCalendarAddress`) |
+| Conversion iCalendar ↔ JSCalendar | **brouillon -33** (24 déc. 2026), même état |
+| JMAP pour les tâches | brouillon -07, simple document de travail |
+| Partage JMAP (Principals) | RFC 9670, publiée |
+
+Le programme cite la RFC 8984 : **il faut viser JSCalendar 2.0**, sur lequel JMAP Calendars -36 s'appuie.
+
+### 1.3 Ordre proposé
+* **D'abord** (utile tout de suite, sans le lot 12) : adresse `.ics`, import, rappels.
+* **Ensuite** : contacts JMAP (RFC publiée, petits), puis agendas JMAP, avec le webmail pour premier client.
+* **Repoussé hors du lot** : tâches JMAP (brouillon jeune ; les tâches restent servies par CalDAV),
+  abonnement à un agenda extérieur (la feuille de route de `cal` le met après le programme),
+  `Principal/set`, agenda des anniversaires (cycle contacts → agendas).
+
+## 2. Existant réutilisable et place du noyau JMAP
+
+### 2.1 Ce qui existe
+| Besoin | Existant |
+| :--- | :--- |
+| Lire et éditer un texte ligne par ligne | `dav/src/ical/{parse,write,merge}.rs`, `dav/src/vcard/{parse,convert}.rs`, `Vcard::apply` |
+| Découper un fichier par UID | `split_by_uid`, `dav/src/ical/split.rs:40` ; rendu par morceau l. 168 |
+| Lire un vieux `.vcf` (2.1, jeux de caractères) | `parse_vcards_import`, `dav/src/vcard/parse.rs:33` |
+| Trouver les alarmes d'une fenêtre | `expand_alarms`, `dav/src/recur/alarms.rs:64` (répétitions comprises, 3 000 au plus, `complete` ; acquittées et annulées rendues : à l'appelant de trier) |
+| Savoir qu'un objet a une alarme | `has_alarm`, `dav/src/ical/projection.rs:41` |
+| Masquer en « Occupé » | `cal/src/privacy.rs` |
+| Ranger un objet sans prévenir personne | `fn::calendar_object_put` : `messages` facultatif, `scheduling` faux par défaut (`cal/functions/calendar_object.surql:45`) |
+| `SCHEDULE-AGENT` déjà lu | `dav/src/itip/view.rs:354` |
+| Changements d'un agenda, d'un carnet | `fn::calendar_changes`, `fn::contacts_changes` |
+| Invitations d'une écriture | `cal/src/schedule/outgoing.rs`, moteur `dav/src/itip/` |
+| Complétion et recherche de contacts | index plein texte `contacts_card_search` |
+| Appel d'une adresse choisie par une personne | `Destination::UserChosen`, `crates/lyxal_outbound/src/destination.rs:169` |
+| Consommateur d'événement à secret scellé | `crates/lyxal_notification/src/consumer.rs:36` (abonnements), l. 446 et suivantes (remise) |
+| Écoute HTTPS, connexion, limites | `gw/src/dav/`, `gw/src/login.rs` ; JMAP : `gw/src/jmap/` (lot 12) |
+
+**Manques constatés**
+
+* `calendar_tombstone` et `contacts_tombstone` ne gardent que le **nom**, pas l'identifiant de l'objet :
+  JMAP ne pourrait pas dire quel objet a disparu.
+* Rien ne distingue « créé » de « modifié » depuis un numéro.
+* Un UID est unique **par agenda** (et par carnet), alors que JMAP le veut unique **par compte**.
+* `Limits` de `lyxal_dav` borne un texte à 1 Mio et 2 000 composants (`dav/src/limits.rs:38-42`) : un
+  fichier d'import demande ses propres bornes.
+
+### 2.2 Où mettre le noyau JMAP
+
+Aujourd'hui : syntaxe dans `mp/src/jmap/core/` (≈ 4 600 lignes, aucun type du courrier), registre dans
+`ml/src/jmap/service.rs` (569 lignes : `JmapService`, `JmapScope`, `Meter`, `JmapServer`). Ce registre ne
+tient au courrier que par `MemoryReservation` (`ml/src/net/memory.rs`).
+
+`lyxal_contacts` ne dépend pas de `lyxal_mail` et ne doit pas en dépendre. Trois possibilités :
+
+| Voie | Pour | Contre |
+| :--- | :--- | :--- |
+| **A. Crate commun `lyxal_jmap`** | propriétaire unique, aucun cycle, sert à trois modules | déplace du code que le lot 12 modifie |
+| B. Rester dans `lyxal_mail`, les contacts en dépendent | aucun déplacement | couplage contacts → courrier interdit par §5.2 ; la syntaxe du courrier entre dans les contacts |
+| C. Les méthodes d'agendas et de contacts dans l'hôte | aucun crate | logique de module dans l'hôte, interdit |
+
+**Recommandé : A.** `crates/lyxal_jmap` reçoit `core/`, le registre et la réserve de mémoire.
+
+```text
+lyxal_surreal   lyxal_crypto
+        ▲          ▲
+        └─ lyxal_jmap ─┐            (aucun module, aucune table, aucun code d'erreur)
+              ▲        │
+   lyxal_mail_proto    │      lyxal_dav (conversions JSCalendar, JSContact)
+              ▲        │         ▲
+          lyxal_mail ──┤   lyxal_contacts ── lyxal_jmap
+              ▲        │         
+        lyxal_calendar ┘      hôte lyxal-groupware : inscrit les trois services
+```
+
+* **Aucun cycle** : `lyxal_jmap` ne connaît que `lyxal_surreal` et `lyxal_crypto` (`blake3_hex`).
+* **Licence** : ce noyau est écrit pour Lyxal d'après les RFC (`mp/SOURCES.md` §17), donc une licence
+  permissive serait possible. Le garder **AGPL-3.0-only** est plus simple ; seul l'hôte AGPL s'en sert.
+  `check_agpl_isolation.py` reste vert dans les deux cas (à vérifier à l'extraction).
+* **Coordination** : extraction en un seul commit mécanique, entre deux sous-lots du lot 12, faite par
+  l'agent du lot 12 ou après sa pause. Les fuzz `jmap_*` suivent.
+* **Changements du registre** : un service peut ouvrir **plusieurs comptes** (ceux qui m'ont partagé
+  quelque chose) ; aujourd'hui `open` n'en rend qu'un et deux services de même identifiant s'écrasent.
+  Le compte d'une personne est commun aux trois services : les capacités y sont fusionnées.
+* La porte JMAP exige la seule permission du courrier : elle doit accepter `calendar.access` **ou**
+  `contacts.access`, chaque service vérifiant la sienne.
+
+## 3. Contrats
+
+### 3.1 Règles communes
+* Signature `fn::<module>_<nom>($params: object)`, entrées par `fn::validation_fields_execute(…, "reject")`,
+  retour `fn::result_ok` / `fn::error_result`, `COMMENT`, écriture principale vérifiée.
+* `language` partout ; `person` réservé à la session système, comme aujourd'hui.
+* « Propriétaire » : propriétaire de l'agenda, ou niveau `manage`.
+* Schémas réécrits en place (régime pré-production), appelants mis à jour dans le même changement.
+
+### 3.2 Tables et champs nouveaux
+| Table | Contenu | Clés |
+| :--- | :--- | :--- |
+| `calendar_feed` | `tenant`, `collection`, `created_by`, `label` (1 à 64), `digest`, `level` (`busy`, `details`), `expires_at`, `revoked_at`, `last_read_on` (jour), `created_at` | `digest` unique ; `collection` |
+| `calendar_alarm` | `tenant`, `collection`, `object`, `due_at`, `locked_until`, `generation`, `attempts` ; même clé que l'objet | `due_at` ; `collection` |
+| `calendar_import` / `contacts_import` | `tenant`, `identity`, cible, `state` (`running`, `done`, `interrupted`, `failed`), compteurs, `issues` (100 au plus : rang et code), `options`, `heartbeat_at`, dates | `(identity, created_at)` |
+| `calendar_notice` (20j) | avis JMAP « un autre a changé cet événement » : `identity`, `object`, `kind`, `by`, texte chiffré, `seq`, date | `(identity, seq)` |
+
+| Champ | Table | Rôle |
+| :--- | :--- | :--- |
+| `reminders` (`none`, `on`) | `calendar_view` | rappels voulus par cette personne pour cet agenda, `none` par défaut |
+| `object` / `card`, `create_seq` | tombales des deux modules | dire quel objet a disparu, et s'il était connu du client |
+| `create_seq` | `calendar_object`, `contacts_card` | numéro d'arrivée **dans l'agenda actuel** : créé ou modifié |
+| `draft` | `calendar_object` | événement JMAP non encore envoyé (`isDraft`) |
+| `feed_level` (`none`, `busy`, `details`) | `calendar_settings` | ce que l'organisation accepte de laisser sortir |
+| `reminders_allowed` | `calendar_settings` | rappels permis dans l'organisation |
+
+Toutes ces tables : `SELECT` au seul propriétaire de la ligne (ou `NONE`), écritures gardées par les
+fonctions et événements de garde, comme les tables actuelles. `digest` jamais rendu.
+
+### 3.3 Adresse d'abonnement (`lyxal_calendar`)
+| Fonction | Paramètres → données | Droit |
+| :--- | :--- | :--- |
+| `fn::calendar_feed_create` | `{ calendar, label, level, digest, expires_at?, person }` → `{ feed, label, level, expires_at }` | session système au nom d'un propriétaire (le jeton est tiré en Rust) |
+| `fn::calendar_feed_list` | `{ calendar }` → `{ items: [{ feed, label, level, expires_at, last_read_on, created_at }] }` | propriétaire |
+| `fn::calendar_feed_revoke` | `{ feed }` → `{ revoked: true }` | propriétaire, ou `calendar.manage` de l'organisation |
+| `fn::calendar_feed_open` | `{ digest }` → `{ feed, calendar, person, name, level, epoch, seq }` | session système |
+| `fn::calendar_feed_audit` | `{ tenant, limit, after }` → adresses actives (agenda, niveau, date ; **sans titre d'événement ni adresse**) | `calendar.manage` |
+
+Erreurs nouvelles : `CALENDAR_FEED_NOT_FOUND` (inconnue, échue, révoquée, agenda supprimé ou niveau
+désormais interdit : **une seule réponse**), `CALENDAR_FEED_LIMIT` (10 par agenda),
+`CALENDAR_FEED_LEVEL_FORBIDDEN`.
+
+### 3.4 Rappels (`lyxal_calendar`)
+| Fonction | Paramètres → données | Droit |
+| :--- | :--- | :--- |
+| `fn::calendar_reminders_set` | `{ calendar, enabled }` → `{ calendar, enabled }` | toute personne qui lit les titres de l'agenda |
+| `fn::calendar_alarm_claim` | `{ limit ≤ 100, lease }` → `{ items: [{ object, calendar, generation, due_at, content, sealed_key, people: [{ identity, level }] }] }` | session système |
+| `fn::calendar_alarm_commit` | `{ object, generation, next_due?, fired: [{ identity, occurrence, trigger, … , secret }] }` → `{ published }` | session système ; publie les événements **et** avance l'échéance dans la même transaction |
+| `fn::calendar_alarm_fail` | `{ object, generation, code }` → `{ attempts, next_try }` | session système |
+
+`fn::calendar_object_put` reçoit de plus `alarm_at` facultatif : l'échéance s'écrit avec l'objet, dans la
+même transaction ; absent, la ligne disparaît. Erreurs : `CALENDAR_REMINDERS_DISABLED`,
+`CALENDAR_ALARM_STALE` (génération dépassée).
+
+### 3.5 Import
+| Fonction | Paramètres → données | Droit |
+| :--- | :--- | :--- |
+| `fn::calendar_object_put_many` | `{ calendar, items (1 à 100, comme `_put` sans `messages`), on_duplicate: "skip" \| "replace", person }` → `{ created, replaced, unchanged, skipped, refused: [{ index, code }] }` | session système au nom d'une personne qui écrit |
+| `fn::contacts_card_put_many` | idem avec `book` | idem |
+| `fn::calendar_import_open`, `_progress`, `_close`, `_get` et `fn::contacts_import_*` | suivi : compteurs, rangs et codes, jamais de contenu | système ; `_get` : l'auteur |
+
+`refused` par élément, le reste du lot est gardé ; limite d'agenda ou quota atteint : arrêt net, dit
+dans le rapport. Erreurs : `*_IMPORT_NOT_FOUND`, `*_IMPORT_BUSY` (un seul en cours par personne),
+`*_IMPORT_TOO_LARGE`, `*_IMPORT_UNREADABLE`.
+
+### 3.6 Synchronisation JMAP
+| Fonction | Paramètres → données |
+| :--- | :--- |
+| `fn::calendar_account_state` | `{ owner, person }` → `[{ calendar, epoch, seq, floor }]` des agendas visibles de ce compte |
+| `fn::calendar_account_changes` | `{ owner, since: [{ calendar, epoch, seq }], limit ≤ 500, person }` → `{ created, updated, destroyed, state, more }` (identifiants) |
+| `fn::calendar_event_get_many` | `{ objects (1 à 500), content, max_bytes, person }` → comme `_object_get_many`, par identifiant |
+| `fn::calendar_event_list` | `{ owner, calendars?, from?, until?, uid?, after, limit, person }` → fiches (identifiants et projections) |
+| `fn::contacts_account_state`, `_account_changes`, `fn::contacts_contact_get_many`, `_contact_list` | mêmes formes ; `_list` avec `text`, `name`, `email` sur l'index existant |
+| `fn::calendar_notice_list`, `_dismiss` (20j) | avis de changement faits par autrui |
+
+Écritures : les fonctions actuelles (`_object_put`, `_delete`, `_move`, `_collection_*`, `_card_*`,
+`_book_*`, `_access_*`). **Aucune règle d'écriture nouvelle pour JMAP**, sauf `CALENDAR_UID_EXISTS`
+({ object }) quand `unique_uid: true` est demandé par la voie JMAP.
+
+**État d'un compte sans écriture nouvelle.** Les numéros sont par agenda. Un compteur par personne
+serait une ligne chaude écrite à chaque enregistrement. Proposé : l'état JMAP est un texte opaque qui
+porte, pour chaque agenda, une clé courte et son numéro (environ 12 octets par agenda ; 3 agendas : une
+cinquantaine de caractères, 100 agendas : 1,6 Kio (estim.)). Règles :
+
+* agenda absent de l'état → ses objets sont « créés » ;
+* agenda disparu, époque changée ou numéro sous `floor` → `cannotCalculateChanges` ;
+* objet passé d'un agenda à l'autre du même compte → « modifié » (même identifiant, d'où le champ
+  `object` des tombales) ; vers un autre compte → « supprimé » ici, « créé » là-bas ;
+* pages : la borne haute est gardée dans l'état intermédiaire, comme au lot 12.
+
+### 3.7 Rust
+| Où | Quoi |
+| :--- | :--- |
+| `dav/src/jscontact/`, `dav/src/jscalendar/` | conversions pures : `card_to_json`, `card_patch`, `event_to_json`, `event_patch` ; budget et bornes ; erreurs sans donnée |
+| `cal/src/feed.rs` | `CalendarFeeds { create, open, render }` : jeton, empreinte, texte rendu |
+| `cal/src/import.rs`, `con/src/import.rs` | lecture hors boucle asynchrone, lots de 100, suivi |
+| `cal/src/reminder.rs` | `CalendarReminderWorker` : `LyxalWorker` `lyxal_calendar:calendar.reminders` |
+| `cal/src/jmap/`, `con/src/jmap/` | `CalendarJmap`, `ContactsJmap` : `impl JmapService` |
+| `gw/src/feed.rs`, `gw/src/import.rs` | routes ; `gw/src/services.rs` inscrit les services |
+| `crates/lyxal_notification/src/consumer.rs` | consommateur de `calendar.alarm.due` |
+
+Chaque appel SurrealQL garde son enveloppe d'une ligne avec `XxxParams` et `XxxResult` nommés.
+
+**Routes** (hôte `lyxal-groupware`, `lyxal-server` ne liant aucun crate AGPL) :
+
+| Route | Identité |
+| :--- | :--- |
+| `GET`, `HEAD /feeds/<jeton>.ics` | aucune : l'adresse est le secret |
+| `POST /api/v1/calendars/<agenda>/feeds` → `{ url }` rendue une fois | session d'utilisateur |
+| `POST /api/v1/calendars/<agenda>/import`, `POST /api/v1/contacts/<carnet>/import` → `202 { import }` | mot de passe d'application, puis session |
+| `GET /api/v1/imports/<id>` | idem |
+
+L'écoute n'accepte aujourd'hui que l'authentification Basic. **Créer une adresse publique ne doit pas être permis à
+un simple mot de passe d'application** : l'adresse survivrait à sa révocation. L'accès par jeton de
+session (`Bearer`) est donc un préalable du 20a ; `lyxal_auth` sait vérifier une session, l'hôte ne
+l'accepte pas encore (taille à vérifier).
+
+### 3.8 Événements
+| Événement | Contenu |
+| :--- | :--- |
+| `calendar.alarm.due` | `alarm_id`, `identity`, `tenant`, `calendar_id`, `object_id`, `occurrence`, `trigger_at`, `starts_at`, `all_day`, `timezone`, `expires_at`, `secret` (`enc:v2` : titre, lieu) |
+| `calendar.feed.created`, `.revoked` | `feed_id`, `collection_id`, `tenant`, `level`, `actor` |
+| `calendar.import.finished`, `contacts.import.finished` | identifiants et compteurs |
+
+Pendant un import, `calendar.object.changed` part toujours, un par objet : le `ChangeHub` et les sessions
+en direct doivent regrouper (à mesurer). `lyxal_calendar` ne nomme jamais `lyxal_notification`.
+
+## 4. Conversions : ne rien perdre
+**Règle : le texte iCalendar ou vCard rangé reste la seule vérité** (AG2). JSON est calculé à la lecture ;
+une écriture JMAP devient des **éditions ciblées** des lignes touchées. Une ligne que le JSON ne sait pas
+dire n'est donc jamais réécrite, même si le client l'ignore.
+
+### 4.1 Ce qui n'a pas d'équivalent direct
+| iCalendar → JSCalendar | Traitement |
+| :--- | :--- |
+| `X-…`, `VALARM` inhabituels, sous-composants inconnus | propriété `iCalendar` (`properties`, `components`, format jCal), rendue **seulement si demandée** (brouillon -36 §5.7) |
+| paramètres inconnus d'une ligne convertie | `iCalendar.convertedProperties` |
+| `VTIMEZONE` de nom non IANA (Outlook) | zone résolue par `ZoneResolver` ; bloc d'origine gardé dans le texte |
+| `RDATE` de type `PERIOD`, plusieurs `RRULE` | occurrences rendues dans `recurrenceOverrides` ; bornées ; `RRULE` multiples : lecture seule (à vérifier sur corpus) |
+| `RANGE=THISANDFUTURE` | développé à la lecture ; modification refusée proprement en V1 |
+| `VTODO`, `VJOURNAL` | absents de `CalendarEvent`, comptés nulle part ; toujours servis par CalDAV |
+| texte illisible | l'événement est rendu avec ses seules dates connues de la base, en lecture seule |
+
+| JSCalendar → iCalendar | Traitement |
+| :--- | :--- |
+| propriété JSON sans équivalent | ligne `JSPROP;JSPTR=…`, identifiants d'éléments en `JSID` |
+| dates entières | `showWithoutTime` ↔ `VALUE=DATE` |
+| `utcStart`, `utcEnd` | traduits à l'écriture, jamais rangés |
+| participants | `ATTENDEE` édité ligne par ligne, paramètres inconnus gardés |
+
+| vCard ↔ JSContact (RFC 9555) | Traitement |
+| :--- | :--- |
+| propriétés et paramètres inconnus | `vCardProps`, `vCardParams` |
+| propriété JSON inconnue | `JSPROP` ; identité d'élément : `PROP-ID` |
+| cartes 3.0, groupes Apple (`item1.X-ABLabel`) | étiquette lue comme `label` ; lignes gardées |
+| photo | `blobId` ; demande le téléversement (12e) pour l'écriture |
+| cartes 2.1 | converties par `Vcard::render` avant toute édition, déjà le cas |
+
+### 4.2 Identifiants d'éléments : pas de SHA-1
+
+Le plan d'ensemble (§11.3) signalait un besoin de SHA-1 pour les UUID de version 5. Lecture faite :
+le brouillon de conversion -33 §2.1.4 dit que ces méthodes **ne sont pas obligatoires** ; il demande
+seulement des clés valides et de préférence stables. La RFC 9555 prend `PROP-ID`.
+
+Proposé : `JSID` ou `PROP-ID` s'il existe ; sinon une clé tirée de la valeur de la ligne (adresse d'un
+participant, `UID` d'une alarme…) par `lyxal_crypto::blake3`, tronquée à 16 caractères, avec un rang en
+cas d'égalité. Même texte, mêmes clés. **Aucune extension de `lyxal_crypto`.** Ces clés ne sont pas
+écrites dans le texte tant que le client ne modifie pas l'élément.
+
+### 4.3 Preuve demandée
+* `texte → JSON → édition vide → texte` : **identique à l'octet** sur tout le corpus de `lyxal_dav`.
+* Modifier un titre : seules `SUMMARY`, `SEQUENCE`, `DTSTAMP`, `LAST-MODIFIED` changent.
+* `JSON → texte → JSON` égal sur les exemples des normes.
+* Fuzz des quatre conversions.
+
+**Porter Stalwart ou écrire ?** `calcard/src/jscalendar` compte environ 11 500 lignes et `jscontact` 8 100, sur son
+propre modèle d'objets, avec reconstruction complète du texte et `sha1`. Notre modèle est l'édition par
+ligne. Recommandé : **écrire**, en reprenant ses tableaux de correspondance et ses essais (option
+AGPL-3.0-only de sa double licence, `SOURCES.md` à jour). Taille : 4 000 à 5 500 lignes (estim.).
+
+## 5. Les quatre services
+
+### 5.1 Adresse `.ics` secrète
+* **Jeton** : 32 octets d'`OsRng`, base64url (43 caractères). La base ne garde que l'empreinte BLAKE3 :
+  256 bits de hasard rendent une clé HMAC inutile, et une rotation de clé ne casse aucune adresse.
+* **Montrée une seule fois.** Perdue : on en crée une autre et on coupe l'ancienne.
+* **Ce qui sort**
+
+| Niveau | Contenu |
+| :--- | :--- |
+| `busy` (par défaut) | « Occupé », dates, récurrence ; événements transparents et annulés omis |
+| `details` | titre, dates, lieu, description, statut ; **jamais** participants, organisateur, pièces jointes, alarmes, catégories, lignes `X-…` |
+
+  Un événement `PRIVATE` ou `CONFIDENTIAL` reste « Occupé » dans les deux niveaux. L'interface prévient
+  qu'une description peut contenir un lien de visioconférence. Tâches et notes : jamais. L'`UID` rendu
+  est une valeur dérivée (empreinte de l'adresse et de l'UID) : l'UID réel sert à répondre à une invitation.
+* **Fenêtre** : ce qui touche les 90 derniers jours et les 400 prochains ; série entière si elle touche la
+  fenêtre ; 5 000 objets et 10 Mio au plus, la fin la plus lointaine coupée et comptée dans les mesures.
+* **Fraîcheur** : `ETag` tiré de (`epoch`, `seq`, niveau, jour). Rien n'a changé : `304` sans lire un seul
+  texte. `REFRESH-INTERVAL` d'une heure ; `Cache-Control: private, no-cache`, `Referrer-Policy: no-referrer`,
+  `X-Robots-Tag: noindex`.
+* **Débit** : par adresse 30 lectures entières et 600 demandes par heure (`429` et `Retry-After`) ; par
+  réseau, un compteur d'échecs qui freine les essais au hasard. Limites par nœud.
+* **Mauvaise adresse** : `404` identique dans tous les cas ; **jeton jamais journalisé** (le journal
+  écrit `/feeds/…`), ni dans les erreurs, les mesures ou les événements.
+* **Coupure** : immédiate à la révocation, au transfert de l'agenda, au départ du propriétaire, à sa
+  suppression, ou quand l'organisation resserre `feed_level`. Aucun cache de contenu : seule la lecture en
+  cours se termine.
+* Un agenda extérieur en abonnement : **non prévu ici** (§10, D5).
+
+### 5.2 Import `.ics` et `.vcf`
+| Borne | Valeur proposée |
+| :--- | :--- |
+| Fichier | 20 Mio, lu en flux dans une mémoire réservée ; aucune archive ZIP |
+| Éléments | 10 000 par fichier, et les limites de l'agenda ou du carnet |
+| Un élément | limite de l'organisation (1 Mio) ; au-delà, refusé seul |
+| Lots | 100 éléments par transaction |
+| En même temps | un par personne, deux par nœud |
+
+* Lecture par `parse_calendar` et `parse_vcards_import` avec des `Limits` propres à l'import, hors de la
+  boucle asynchrone ; `split_by_uid` fait un objet par UID, série et exceptions ensemble.
+* **Déroulé** : `202`, puis travail dans un worker supervisé du nœud (`LyxalWorker`, `JoinSet`), fichier en
+  mémoire seulement, **jamais rangé**. Hôte arrêté : le suivi passe à `interrupted` et la personne remet
+  le fichier ; ce qui est déjà là est reconnu. Simple, et aucun fichier personnel ne traîne.
+* **Aucune invitation, jamais.** Trois protections :
+  1. l'import n'a pas de paramètre `messages` ;
+  2. `METHOD` est retiré ; un fichier `CANCEL` ou `REPLY` est refusé avec une explication ;
+  3. `SCHEDULE-AGENT=NONE` est posé sur `ORGANIZER` et chaque `ATTENDEE` : une modification **plus tard**
+     n'écrit pas non plus aux invités. Sans elle, corriger une vieille réunion importée préviendrait
+     tout le monde.
+* **Doublons**
+
+| Cas | Par défaut | Au choix |
+| :--- | :--- | :--- |
+| même UID dans l'agenda visé, même texte | inchangé | — |
+| même UID, texte différent | gardé tel quel, compté | remplacer |
+| même UID dans un autre agenda de la personne | ignoré, compté | importer si ce n'est pas une réunion |
+| pas d'UID | UID tiré du contenu (`blake3`) : remettre le fichier ne double rien | — |
+| fiche sans UID commun, mais même nom **et** même e-mail | importée et signalée | ignorer |
+
+* **Alarmes gardées**, mais les rappels Lyxal restent éteints tant que la personne ne les allume pas ;
+  une alarme passée ne sonne jamais.
+* **Rapport** : compteurs et 100 rangs au plus avec leur code. Jamais de titre ni de nom, ni en base, ni au journal.
+* L'événement et la fiche d'un fichier ne sont jamais ouverts : aucune adresse distante (`PHOTO`,
+  `ATTACH`, `URL`) n'est appelée.
+
+### 5.3 Rappels
+
+```text
+écriture d'un objet ──► calendar_alarm.due_at (même transaction)
+worker (bail court) ──► lit le texte, choisit les occurrences et les personnes
+fn::calendar_alarm_commit ──► calendar.alarm.due + échéance suivante (même transaction)
+lyxal_event ──► lyxal_notification (autre hôte, sans lien Cargo) ──► canaux et heures calmes de la personne
+```
+
+* **Éteints par défaut, agenda par agenda, pour chaque personne** : le téléphone sonne déjà, et un double
+  rappel fait couper les deux. Chez un agenda partagé, chacun choisit pour soi, et reçoit seulement ce
+  que son niveau lui laisse voir.
+* **Pourquoi un worker et pas `lyxal_scheduler`** : une planification par événement ferait des dizaines
+  de milliers de lignes ; une tâche à la minute donnerait jusqu'à 60 s de retard. Le worker se réveille à
+  la prochaine échéance connue, 30 s au plus tard, et plusieurs nœuds se partagent par bail et génération.
+* **Titre et lieu** : scellés dans `secret`, comme les messages de `lyxal_auth` ; jamais en clair dans
+  `event_outbox`. Suppose la même clé applicative sur les deux hôtes (à vérifier). Le consommateur les descelle pour
+  le contexte de l'événement, puis les rescelle dans `notification_run`.
+* **Une seule fois par personne** : `idempotency_key = alarme, occurrence, instant, identité`.
+* **Écartés** : occurrence annulée, invitation refusée, alarme `ACKNOWLEDGED`, événement déjà terminé,
+  retard de plus de 24 h. Reprise après un arrêt : un seul rappel par événement.
+* **`ACTION:EMAIL`** : traité comme les autres quand les rappels sont allumés, vers la personne
+  seulement ; les `ATTENDEE` de l'alarme sont **ignorés** (sinon n'importe quel fichier importé ferait
+  écrire à des tiers).
+* **Bornes** : 60 rappels par heure et 300 par jour et par personne ; répétitions limitées à 5 par alarme ;
+  alarmes plus fréquentes que toutes les 5 minutes regroupées. À l'heure pile, les envois sont étalés sur
+  les 30 secondes **précédentes** (brouillon -36 §9.3.3).
+* **Langue et heure** : phrases dans `lyxal_i18n` ; heure écrite dans le fuseau de la personne.
+* Parcours `calendar_reminder` fourni par `lyxal_notification` (seed) : fil dans l'application et push ;
+  e-mail au choix.
+
+### 5.4 JMAP
+**Comptes.** Un compte par personne, commun au courrier, aux agendas et aux contacts ; plus un compte par
+personne qui m'a partagé quelque chose de non masqué (`isPersonal: false`). Mélanger les agendas partagés
+au mien casserait la règle d'unicité : une réunion à laquelle mon collègue et moi sommes invités a le
+même UID chez nous deux. Agendas de l'organisation sans propriétaire présent : compte de l'organisation.
+
+**Contacts (RFC 9610)** : `AddressBook/get, changes, set`, `ContactCard/get, changes, query, queryChanges,
+set, copy`. `maxAddressBooksPerCard` = 1. Filtres `text`, `name`, `email`, `uid`, `inAddressBook`, `kind`,
+dates, sur la base ; `phone`, `address`, `note`… sont chiffrés : lecture bornée des textes, puis
+`unsupportedFilter` au-delà. Annuaire de l'organisation : non exposé en V1.
+
+**Agendas (brouillon -36)** : `Calendar/get, changes, set`, `CalendarEvent/get, changes, query,
+queryChanges, set, copy`, `ParticipantIdentity/get, changes, set`, `CalendarEventNotification/*`, puis
+`CalendarAlert`.
+
+| Point du brouillon | Traitement proposé |
+| :--- | :--- |
+| occurrences développées (`expandRecurrences`) | identifiant composé (objet et occurrence), jamais rangé ni vu dans `changes` ; 1 an de fenêtre et 3 000 occurrences au plus |
+| UID unique par compte | exigé à l'écriture JMAP (`alreadyExists` avec `existingId`) ; un doublon venu de CalDAV reste visible, les deux objets sont rendus. **Écart déclaré** : l'interdire casserait `COPY` et les imports |
+| `sendSchedulingMessages`, faux par défaut | faux : rangé sans prévenir ; vrai : même moteur iTIP que CalDAV. L'objet garde la dernière version **envoyée**, sinon le prochain enregistrement CalDAV comparerait à une version jamais reçue |
+| réponse à une invitation | REPLY par le même chemin ; Stalwart a corrigé un oubli ici (CHANGELOG l. 74) : cas d'essai |
+| supprimer un agenda | aucun message aux invités, comme le brouillon l'exige ; refus `calendarHasEvent` si non vide sans `onDestroyRemoveEvents` |
+| `privacy: "secret"` | invisible aux autres : aujourd'hui toute classe autre que `PUBLIC`, `CONFIDENTIAL` comprise, donne « Occupé » (`cal/src/privacy.rs:73`) ; faire de même en JMAP serait un écart : à trancher au 20h |
+| niveau `freebusy` | agenda absent de JMAP en V1 ; `getAvailability` au 20j |
+| `hideAttendees` | refusé en écriture en V1 (`invalidProperties`) ; le filtrage touche les requêtes, les avis et les invitations |
+| alertes `email` | le serveur DOIT écrire à la personne : allumer les rappels de l'agenda lors de l'écriture JMAP d'une telle alerte, ou la refuser (§10, D11) |
+| `shareWith` | `null` tant que RFC 9670 n'est pas servie (20j) |
+
+**Capacité annoncée seulement quand tout le nécessaire est là**, et derrière un réglage de l'hôte
+`[jmap] calendars`, faux par défaut tant que les brouillons ne sont pas des RFC.
+
+**Même état que CalDAV** : mêmes fonctions d'écriture, donc mêmes numéros, mêmes pierres tombales, mêmes
+quotas. Stalwart a dû corriger une tombale oubliée et des objets JMAP vides vus en CalDAV (CHANGELOG
+l. 717, 888) : deux cas d'essai.
+
+## 6. Sécurité, isolation, vie privée
+| Risque | Parade |
+| :--- | :--- |
+| Adresse `.ics` transmise ou indexée | niveau « Occupé » par défaut, `noindex`, date du dernier usage, coupure immédiate, liste pour l'administrateur |
+| Deviner une adresse | 256 bits, `404` unique, frein par réseau |
+| Adresse créée par un mot de passe volé | session d'utilisateur exigée ; événement `calendar.feed.created` |
+| Un délégué publie l'agenda d'un autre | réservé au propriétaire et au niveau `manage` |
+| Fichier piégé (récurrence infinie, un million de lignes) | `Limits`, `Budget`, 20 Mio, échéance, tâche bloquante en mémoire réservée, fuzz existants |
+| Import qui écrit à des tiers | les trois protections du §5.2, `ATTENDEE` d'alarme ignorés |
+| Rappel qui dévoile un événement privé | chaque personne passe par `calendar_level` et `privacy.rs` ; titre scellé |
+| Rappel après retrait d'un partage | droits relus à la réservation **et** dans la transaction de publication |
+| Requête JMAP coûteuse | bornes du lot 12 (10 Mo, 16 appels, 500 objets, 30 s, `Meter`) et de la fenêtre développée |
+| Confusion entre comptes JMAP | identifiant de compte résolu en base à chaque appel ; jamais cru |
+| Fuite entre organisations | `tenant` dans chaque lecture ; essais croisés de deux organisations sur chaque fonction |
+| Clé de tri ou de recherche en clair | aucune nouvelle donnée en clair : titres et lieux restent chiffrés |
+
+* **Recherche dans les titres d'événements** : les textes sont chiffrés. V1 : lecture bornée de la fenêtre
+  demandée (sans dates : 2 000 objets récents, puis `unsupportedFilter`). Un index à jetons opaques comme
+  celui du courrier (lot 9) est possible plus tard.
+* **Données de tiers** : un fichier importé peut contenir des personnes sans lien avec l'organisation ;
+  elles suivent les règles des fiches (chiffrement, effacement, départ).
+* **Conservation** : suivis d'import 30 jours, adresses coupées 90 jours, avis JMAP 90 jours ;
+  par la maintenance existante.
+* **Journal et mesures** : compteurs par issue ; ni titre, nom, adresse, UID, jeton ou IP.
+
+## 7. Possibilités SurrealDB évaluées
+
+Essais « mesuré » : `surreal` 3.3.4 `memory`, machine chargée, une exécution par essai : ordres de grandeur.
+
+| Possibilité | Décision proposée |
+| :--- | :--- |
+| Relations `TYPE RELATION` | **utilisée** par l'existant (`calendar_access`, `contacts_access`), pour trouver les comptes partagés. Non retenue pour `calendar_feed` : une adresse n'a pas de personne à l'autre bout |
+| Plein texte, vecteurs `HNSW` | plein texte **utilisé** pour les contacts (`contacts_card_search`), non retenu pour les événements : il faudrait des titres en clair. Vecteurs non retenus : aucune recherche par ressemblance |
+| `LIVE SELECT` | **utilisée** par le `ChangeHub` du lot 12 pour le push JMAP (une requête par nœud). Non retenue pour les rappels : c'est l'heure qui déclenche, pas une écriture |
+| `CHANGEFEED`, `SHOW CHANGES` | non retenue : aucun filtre par personne, durée de garde propre à la table, et les tombales existent déjà. Non mesurée |
+| Séquences | non retenue : elles laissent des trous et ne suivent pas la transaction ; le numéro par agenda est gardé sous garde |
+| Compteur par personne | non retenue : ligne chaude à chaque écriture ; l'état composé (§3.6) l'évite. Lire et condenser l'état de 100 agendas : **0,5 ms** (mesuré) |
+| Vues `AS SELECT` | non retenue : 2,3 % de conflits à 20 écrivains (mesure antérieure du dépôt) |
+| Champs `VALUE`, `COMPUTED` | non retenue pour l'échéance : elle vient du texte chiffré, donc de Rust. `VALUE` pour les dates de mise à jour, comme l'existant |
+| Index simple | **utilisée** : `calendar_alarm.due_at` ; 100 échéances triées parmi 20 000 : **1,4 à 2,3 ms**, avec `IndexScan` ; réservées et repoussées : **4,9 ms** (mesuré) |
+| Index unique | **utilisée** : `calendar_feed.digest` ; une adresse parmi 10 000 : **0,4 ms** (mesuré) |
+| Index unique (propriétaire, UID) | non retenue : fonctionne (mesuré : le second est refusé, sans propriétaire pas de contrainte), mais refuserait un `COPY` CalDAV permis |
+| Index composé | **utilisée** : `(collection, seq)`, `(identity, created_at)` |
+| Index `COUNT` | à mesurer au 20g pour `total` de `query` ; sinon `calculateTotal` borné |
+| `DEFINE EVENT` | **utilisée** : gardes et `fn::event_publish` avec `THROW` en cas d'échec |
+| Permissions par table et par champ | **utilisée** : `digest` et texte fermés ; la lecture par le propriétaire reste possible |
+| `DEFINE ACCESS` | non retenue pour l'adresse `.ics` : une session par lecture anonyme coûterait plus et donnerait une identité inutile |
+| Transactions | **utilisée** : lots de 100, échéance avec l'objet, rappel avec sa publication |
+| Objets imbriqués | **utilisée** : `issues` et `options` d'un import (100 au plus). Table séparée pour les échéances : il faut les trier |
+| `FLEXIBLE` | non retenue : aucune donnée libre nouvelle ; les restes JSON vont dans le texte |
+
+Rappels de coût du dépôt à respecter : une seule projection par page (une fonction par ligne coûte cinq
+fois plus), clés d'index dans des variables simples, égalité par clé plutôt que `IN`.
+
+## 8. Fonctions `lyxal_core` et besoins signalés
+**Réutilisées** : `fn::validation_fields_execute`, `_boolean`, `_integer`, `_datetime`, `_enum`,
+`_path_segment`, `_required_string`, `_array_length`, `_array_of_strings`, `_array_unique`,
+`_language_code`, `_record` ; nettoyage du libellé par les primitives `sanitize` (nom exact au 20a).
+
+| Besoin | Situation | Proposition |
+| :--- | :--- | :--- |
+| Lots de 100 éléments | les fermetures recopient le lot à chaque contrôle | utiliser `fn::validation_checks_report`, réservé aux fonctions du worker **sur décision du CTO** (D8) |
+| Empreinte de forme fixe (64 caractères hexadécimaux) | validateur dédié non cherché à fond | à vérifier ; sinon longueur et jeu de caractères par l'existant |
+
+| Besoin cryptographique | Situation |
+| :--- | :--- |
+| SHA-1, UUID de version 5 | **plus nécessaire** (§4.2) |
+| Jeton, empreinte, secret d'un rappel | couverts : `OsRng`, `blake3`, `CryptoEngine::seal` avec contexte lié à l'événement |
+| Scellement groupé des clés à l'import | `FileKeys::seal_many` n'existe pas ; 2,5 ms par clé, soit 25 s pour 10 000. Ce n'est pas une primitive mais un appel groupé de `lyxal_secrets`. À mesurer d'abord : des scellements en parallèle suffisent peut-être |
+
+Le chiffrement des notifications push JMAP (Web Push) relève du 12i, déjà couvert.
+
+## 9. Découpage, essais et mesures
+
+### 9.1 Sous-lots
+| Sous-lot | Contenu | Dépend de | Taille |
+| :--- | :--- | :--- | :--- |
+| **20a** | adresse `.ics` : table, fonctions, rendu, route, jeton de session sur l'hôte | rien du lot 12 | M |
+| **20b** | import `.ics` et `.vcf` : lots, doublons, suivi, routes | rien du lot 12 | M |
+| **20c** | rappels : échéances, worker, `calendar.alarm.due`, consommateur et parcours dans `lyxal_notification` | rien du lot 12 | L |
+| **20d** | crate `lyxal_jmap` : déplacement, plusieurs comptes par service, porte par permission | une pause du lot 12 | S |
+| **20e** | conversions JSContact dans `lyxal_dav` | rien | M |
+| **20f** | conversions JSCalendar 2.0 dans `lyxal_dav`, corpus, fuzz | rien (brouillons figés -25, -33) | L |
+| **20g** | socle de synchronisation (tombales, `create_seq`, état) et contacts JMAP | 20d, 20e ; photos : 12e | L |
+| **20h** | agendas JMAP en lecture : `Calendar`, `CalendarEvent`, requêtes et occurrences | 20f, 20g ; outils de requête : 12d | L |
+| **20i** | agendas JMAP en écriture : éditions ciblées, invitations, réponses, `copy` | 20h | L |
+| **20j** | push (`CalendarAlert`), avis de changement, `ParticipantIdentity`, partage et disponibilités (RFC 9670), réglage ouvert | 20c, 20i, 12h, 12i | L |
+
+* **Peuvent partir maintenant : 20a, 20b, 20c, 20e, 20f**, et la partie SurrealQL du 20g (utile seule, elle
+  ne touche aucun fichier du lot 12).
+* 20a et 20b touchent les mêmes fichiers de `lyxal-groupware` (configuration, routes) : l'un après l'autre.
+* On peut s'arrêter après 20c (valeur pour tous), après 20g (contacts), après 20i (webmail complet
+  hors push et partage).
+* Le coût de connexion par requête relevé au lot 12 (24 ms) doit être réglé au 12d avant de mesurer 20g.
+
+### 9.2 Essais
+| Domaine | Essais |
+| :--- | :--- |
+| SurrealQL | `tests/*.test.surql` : chaque fonction, chaque code, propriétaire, délégué, lecteur, étranger, autre organisation, écriture interdite |
+| Adresse `.ics` | niveaux ligne par ligne, privé jamais visible, révocation, transfert, `304`, débit, jeton absent du journal ; import dans de vrais logiciels au lot 22 |
+| Import | fichiers de `lyxal_dav`, remise deux fois sans doublon, arrêt au milieu, **aucune ligne dans `calendar_message`**, puis modification sans message ; exports réels au lot 22 |
+| Rappels | heure d'été, série, occurrence annulée, deux nœuds, arrêt de 2 h, partage retiré, heures calmes |
+| Conversions | §4.3, exemples des normes, cas du CHANGELOG de Stalwart |
+| JMAP | chaque méthode, état après chaque coupure de page, écriture CalDAV vue en JMAP et l'inverse, 10 000 objets ; `jmaplib` comme client d'essai (à vérifier) |
+| CI | tests du module, isolation AGPL, dépendances cryptographiques, erreurs déclarées |
+
+### 9.3 Objectifs chiffrés
+
+Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 s, export de 10 000 objets 9,7 s.
+
+| Mesure | Objectif |
+| :--- | :--- |
+| Adresse `.ics`, rien de changé (`304`) | ≤ 10 ms p95 |
+| Adresse `.ics`, 500 objets dans la fenêtre | ≤ 800 ms p95 |
+| Import de 1 000 événements | ≤ 20 s |
+| Import de 10 000 fiches | ≤ 3 min, mémoire ≤ 100 Mio |
+| Enregistrement avec une alarme | + 3 ms au plus |
+| Rappel : de l'échéance à l'événement publié | ≤ 5 s p95, 1 000 à la même minute |
+| Conversion d'un événement ordinaire | ≤ 100 µs ; série de 500 exceptions ≤ 20 ms |
+| `ContactCard/get` de 500 fiches | ≤ 700 ms p95 |
+| `CalendarEvent/query` et `get` d'un mois (280 objets) | ≤ 400 ms p95 |
+| `changes` sans changement | ≤ 15 ms p95 |
+| `CalendarEvent/set` d'un titre | ≤ 100 ms p95 |
+
+Ces objectifs sont des cibles proposées, non des mesures.
+
+## 10. Décisions (validées par le CTO le 2026-12-30, délégation)
+| N° | Question | Recommandation | Alternative |
+| :--- | :--- | :--- | :--- |
+| **D1** | Quoi d'abord ? | `.ics`, import, rappels, puis contacts JMAP, puis agendas JMAP | suivre la fin du lot 12 et commencer par JMAP |
+| **D2** | Noyau JMAP | crate commun `lyxal_jmap`, déplacé pendant une pause du lot 12 | rester dans `lyxal_mail`, contacts dépendant du courrier |
+| **D3** | Version de JSCalendar | 2.0 (brouillon -25) et JMAP Calendars -36, réglage éteint tant que ce ne sont pas des RFC ; contacts ouverts | attendre les RFC avant de coder 20h ; ou RFC 8984, incompatible avec -36 |
+| **D4** | Conversions | écrites dans `lyxal_dav` en éditions ciblées, tableaux repris de Stalwart ; clés sans SHA-1 | porter `calcard` entier, avec SHA-1 à faire entrer dans `lyxal_crypto` |
+| **D5** | Abonnement à un agenda extérieur | hors du lot, comme la feuille de route | sous-lot de plus : `lyxal_outbound` en destination choisie, agenda en lecture seule, relu toutes les heures |
+| **D6** | Ce que l'organisation laisse sortir en `.ics` | « Occupé » par défaut, détails ouverts par l'administrateur | détails permis d'emblée (plus commode, plus de fuites) |
+| **D7** | Adresse perdue | montrée une fois, on en refait une | la garder scellée et la réafficher, comme les webhooks de `lyxal_connect` |
+| **D8** | Contrôle des lots d'import | `fn::validation_checks_report` pour les deux fonctions `_put_many` | règle ordinaire, plus lente (à mesurer) |
+| **D9** | Réunions importées | `SCHEDULE-AGENT=NONE` : plus jamais de message, même après une modification | ne rien poser : l'organisateur reprend la main, au risque d'écrire à d'anciens invités |
+| **D10** | Rappels | éteints par défaut, par agenda et par personne ; titre et lieu scellés dans l'événement | allumés par défaut ; ou message sans titre |
+| **D11** | Alarmes `EMAIL` | envoyées à la personne seule, si ses rappels sont allumés ; une alerte `email` posée par JMAP les allume pour cet agenda, et la réponse le dit | refuser ces alertes en JMAP (écart à la norme) |
+| **D12** | UID en double dans un compte | refusés à l'écriture JMAP, tolérés depuis CalDAV, écart déclaré | unicité par personne partout : casse `COPY` et certains imports |
+| **D13** | État JMAP | composé des numéros de chaque agenda, aucune écriture de plus | compteur par personne : état court, ligne chaude |
+| **D14** | Agendas partagés en JMAP | un compte par personne qui partage | tout dans mon compte : UID en double fréquents |
+| **D15** | Partage et disponibilités (RFC 9670) | au 20j, après l'écriture | dans un lot propre après le webmail |
+| **D16** | Créer une adresse `.ics` | session d'utilisateur exigée, donc `Bearer` sur l'hôte dès 20a | attendre le webmail pour ouvrir la création ; ou la permettre au mot de passe d'application |
+
+### Points incertains
+* Les trois brouillons peuvent encore bouger ; JSCalendar 2.0 et la conversion n'ont pas l'accord final.
+* Aucun logiciel tiers d'agendas JMAP trouvé pour les essais réels : la preuve viendra du webmail et d'une
+  bibliothèque cliente.
+* `Bearer` sur l'hôte : prévu avec le webmail par le lot 12 ; taille non étudiée.
+* Clé applicative commune aux deux hôtes, pour le secret d'un rappel : à vérifier.
+* Durées de rappel : calculées, pas mesurées.
+* Grand import : un `calendar.object.changed` par objet écrit (1 000 pour 1 000), sans abonné aujourd'hui, donc aucune
+  livraison. L'effet sur les sessions en direct reste à mesurer avec elles (20d et suivants).
+* Le lot 20 dépend des lots 12, 18 et 19 dans le programme ; 20a à 20c, 20e et 20f s'en affranchissent (D1).
+
+## 11. Sous-lot 20b : contrats à la réalisation
+
+Précise les §3.5 et §5.2. Les points de ce §11 qui s'écartent des §1 à §10 ou les complètent sont rassemblés au
+§11.5.
+
+### 11.1 Déroulement
+
+```text
+POST …/import ─► connexion, place dans le nœud, droit d'écrire, corps lu en mémoire réservée
+             ─► fn::*_import_open ─► 202 { import } ─► file du worker lyxal_calendar:calendar.import
+worker : découpage du texte ─► par lot de 100 éléments (ou 4 Mio) :
+   lecture et contrôle hors boucle ─► fn::*_import_plan (déjà là ? ailleurs ?) ─► comparaison des textes déchiffrés
+   ─► scellement en parallèle ─► fn::*_put_many ─► fn::*_import_progress
+             ─► fn::*_import_progress, une dernière fois : done, failed (code) ou interrupted
+```
+
+* **Un élément illisible ne fait pas échouer le fichier.** `lyxal_dav` découpe d'abord le texte, sans l'interpréter,
+  (`ical::CalendarFile`, `vcard::CardFile`) ; chaque élément est ensuite lu seul avec les bornes d'un objet.
+  Lire tout le fichier d'un coup aurait refusé 10 000 événements pour un seul mal fermé, et occupé plusieurs
+  centaines de mégaoctets. `split_by_uid` choisit toujours les fuseaux de chaque objet.
+* **Rang** : place de l'élément dans le fichier, à partir de 1 ; une série et ses exceptions comptent pour un.
+
+### 11.2 Fonctions SurrealQL (`functions/calendar_import.surql`, `functions/contacts_import.surql`)
+
+| Fonction | Paramètres → données | Droit |
+| :--- | :--- | :--- |
+| `fn::calendar_import_open` | `{ calendar, size, options: { on_duplicate, elsewhere }, person }` → `{ import }` | système, au nom d'une personne qui écrit |
+| `fn::calendar_import_plan` | `{ calendar, options, items: [{ uid, size, meeting }] (1 à 100), person }` → `{ items: [{ action, object, content, sealed_key }] }` ; `action` : `create`, `replace`, `skip`, `elsewhere`, `meeting` ; le texte n'est rendu que si la taille est la même | idem |
+| `fn::calendar_object_put_many` | `{ calendar, options, items (1 à 100), person }` → `{ outcomes }` : par élément, `create`, `replace`, `skip`, `elsewhere` ou le code de son refus | idem |
+| `fn::calendar_import_progress` | `{ import, total, counts, issues, state, error }` (totaux depuis le début, donc rejouable ; un état autre que `running` est définitif) → `{ import }` | système |
+| `fn::calendar_import_get` | `{ import }` → suivi | l'auteur |
+| `fn::contacts_import_open`, `_plan`, `_progress`, `_get`, `fn::contacts_card_put_many` | mêmes formes ; `book`, option `similar` (`import`, `skip`) à la place d'`elsewhere` ; `outcomes: [{ outcome, similar }]` | idem |
+| internes : `fn::calendar_import_options_check`, `_counts_check`, `_issue_check`, `_item_check`, `_target`, `_decide`, `_write` ; `fn::contacts_import_*` de mêmes noms, `fn::contacts_card_store`, `fn::contacts_card_similar` et `fn::contacts_person_check` | contrôle des entrées, droit de la personne relu à chaque lot, décision par élément (une seule fois, pour `_plan` et `_put_many`), écriture | — |
+
+`fn::calendar_purge` et `fn::contacts_purge` gagnent l'étape `imports` : suivi sans battement depuis 2 minutes
+passé à `interrupted`, suivis de plus de 30 jours effacés.
+
+### 11.3 Codes
+
+`CALENDAR_IMPORT_NOT_FOUND` (404), `_BUSY` (409), `_TOO_LARGE` (413), `_UNREADABLE` (422) ; de plus, au rapport :
+`_METHOD` (fichier de réponse ou d'annulation), `_ITEM_INVALID` (élément illisible), `_MEETING` (réunion gérée ici,
+non remplacée), `_ATTENDEES` (trop d'invités pour y poser `SCHEDULE-AGENT`). `CONTACTS_IMPORT_*` : de même sans `_METHOD` ni `_MEETING`, avec `_SIMILAR` (fiche semblable).
+
+### 11.4 Possibilités SurrealDB évaluées pour le 20b
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Transactions | **utilisée** : un lot de 100 par appel ; une erreur de la base annule le lot entier, un refus ne touche que son élément |
+| Index unique | **utilisée** : `running_for` (personne d'un import en cours, `NONE` sinon) ; deux ouvertures simultanées, une seule passe |
+| Index composé | **utilisée** : `(state, heartbeat_at)` et `created_at` pour le nettoyage ; `(book, display_name)` sur les fiches, pour trouver une fiche semblable |
+| Objets imbriqués | **utilisée** : `options`, `counts`, `issues` |
+| `DEFINE EVENT` | **utilisée** : `*.import.finished` au passage hors de `running` |
+| Permissions | **utilisée** : `SELECT` au seul auteur, dans son organisation |
+| `LIVE SELECT` | non retenue : la personne relit le suivi, une requête par relecture |
+| Références | **utilisée** : le suivi part avec la personne et l'organisation |
+| Relations, plein texte, vecteurs, `CHANGEFEED`, séquences, vues, `COMPUTED`, `FLEXIBLE`, `DEFINE ACCESS` | sans objet ici |
+
+### 11.5 Décisions hors plan — validées par le CTO le 2026-12-30 (délégation)
+
+| Décision | Raison |
+| :--- | :--- |
+| `unchanged` est compté par Rust et absent de `_put_many` ; fonction de plus `_import_plan` | la base ne voit que des textes chiffrés : elle ne peut pas comparer |
+| Découpage du texte avant lecture (`CalendarFile`, `CardFile`) au lieu de lire tout le fichier avec `Limits::import` | §11.1 ; ces bornes ne servent plus qu'à la taille et au nombre de composants du fichier, `split_by_uid` reste |
+| Le nom de l'objet est tiré de son identifiant par la base, et non donné par élément | aucun conflit de nom possible |
+| Réunion gérée ici (elle a un `Schedule-Tag`) jamais remplacée par un import | ses invités ont été prévenus par Lyxal ; la remplacer les laisserait avec une version périmée |
+| `METHOD` `ADD`, `REFRESH`, `COUNTER` et `DECLINECOUNTER` refusés aussi | ce sont des messages, pas des agendas |
+| « Un import par personne » : un pour les agendas et un pour les carnets | aucun module ne lit la table de l'autre |
+| Panne de la base ou du coffre-fort : `interrupted`, comme un arrêt ; droit perdu, limite ou quota atteints : `failed` avec le code | remettre le fichier suffit dans le premier cas seulement |
+| Adresse : `GET /api/v1/imports/<id>` où l'identifiant nomme sa table (`calendar_import:…`, `contacts_import:…`) | une seule route pour les deux modules, sans table commune |
+| Options par l'adresse : `duplicates=skip\|replace`, `elsewhere=skip\|import`, `similar=import\|skip` | le corps est le fichier |
+| Silence de 2 minutes, et non 5, avant de dire un import interrompu | un lot dure moins de 10 s ; la personne attend moins pour recommencer |
+| Contrôle ordinaire (`fn::validation_fields_execute`) gardé pour les lots, D8 non retenue pour l'instant | mesuré : 250 à 300 ms par lot de 100, contre 91 à 134 ms par la forme directe, sur 0,95 à 1,68 s d'écriture. Les objectifs sont tenus de peu sans elle, hôte non optimisé et machine chargée : 1 000 événements en 17,7 s (20), 10 000 fiches en 174 s (180), 12 à 15 Mio de plus (100) |
+| Adresse électronique de plus de 320 caractères laissée dans le texte de la fiche, hors des champs de recherche | refuser la fiche perdrait un contact |
+| Élément dont l'`UID` est déjà dans le lot traité au lot suivant | la même règle « déjà là » décide pour lui |
+| `UID` absent tiré de l'empreinte BLAKE3 du texte (`lyxal_crypto`) | le même fichier remis n'ajoute rien |
+| Type de contenu exigé (`text/calendar` ; `text/vcard`, `text/x-vcard`, `text/directory`) | un autre site ne peut pas faire envoyer un fichier par le navigateur d'une personne connectée |
+| Droit d'écrire contrôlé avant de lire le corps, puis à l'ouverture et à chaque lot | 20 Mio ne sont pas reçus pour rien ; un partage retiré arrête l'import |
+| Troisième import sur un nœud : `429` avec `Retry-After: 30` ; fichier à recevoir en 2 minutes (`408`) | la personne recommence ; une place n'est pas tenue par un client lent |
+| Un seul worker `lyxal_calendar:calendar.import` pour les deux modules | la limite de deux imports est celle du nœud |
+| Refus de l'hôte `GROUPWARE_API_FORBIDDEN`, `_NOT_FOUND`, `_MEDIA_TYPE`, `_TIMEOUT` ; les autres sont ceux de DAV (`GROUPWARE_DAV_*`), au contrat `{ ok, data, error }` | même connexion et mêmes limites que DAV |

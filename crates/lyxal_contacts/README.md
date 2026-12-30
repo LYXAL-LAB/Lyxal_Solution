@@ -1,7 +1,7 @@
 # `lyxal_contacts` — carnets d'adresses et CardDAV
 
 **État : servi par `lyxal-groupware` (lot 19).** Carnets, fiches et groupes, CardDAV, complétion d'une
-adresse, annuaire de l'organisation. Aucun logiciel réel n'a encore été essayé. Suite :
+adresse, annuaire de l'organisation, fichiers `.vcf` importés (20b). Aucun logiciel réel n'a encore été essayé. Suite :
 [`ROADMAP.md`](ROADMAP.md) ; cadre :
 [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md).
 
@@ -21,6 +21,7 @@ Module du Noyau Technique (SurrealQL et Rust). La lecture des fiches et le proto
 | `contacts_body` | fiche entière, chiffrée par `lyxal_secrets::SealedTexts` |
 | `contacts_tombstone` | fiches supprimées, pour la synchronisation |
 | `contacts_access` | partages : relation personne, rôle ou organisation → carnet, avec un niveau |
+| `contacts_import` | suivi d'un fichier importé : état, comptes, rang et code des 100 premiers éléments signalés ; ni fichier, ni nom ; 30 jours |
 | `contacts_settings` | limites ; ouverture de l'annuaire par une organisation |
 
 * **En clair** : nom, organisation et adresses électroniques, pour la complétion. Téléphone, adresse
@@ -63,11 +64,14 @@ lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire co
 | `fn::contacts_complete` | destinataires proposés au fil de la frappe |
 | `fn::contacts_known` | une adresse est-elle dans un carnet que la personne voit (invitations reçues par courrier) |
 | `fn::contacts_settings_get`, `_set` | limites et annuaire |
+| `fn::contacts_import_open`, `_plan`, `_progress` | import d'un fichier : ouverture, ce que devient chaque fiche, avancement (session système) |
+| `fn::contacts_card_put_many` | écriture d'un lot de 100 fiches importées (session système, au nom d'une personne) |
+| `fn::contacts_import_get` | suivi, pour la personne qui a remis le fichier |
 | `fn::contacts_purge`, `fn::contacts_sync_reset` | maintenance |
 | `fn::contacts_key_reseal_list`, `fn::contacts_key_reseal` | clés des textes après une rotation de la clé « fichiers » |
 
 Événements, sans nom, UID ni adresse : `contacts.book.created`, `.updated`, `.deleted`,
-`contacts.card.changed`, `contacts.access.granted`, `.revoked`.
+`contacts.card.changed`, `contacts.import.finished` (comptes), `contacts.access.granted`, `.revoked`.
 
 ### Complétion
 
@@ -81,12 +85,25 @@ lit en lit tout. Un carnet partagé avec toute l'organisation sert d'annuaire co
   `fn::auth_organization_directory`. Une personne ne lit pas ses collègues par sa propre session : seul
   l'hôte, en son nom, rend l'annuaire.
 
+### Import d'un fichier `.vcf`
+
+`POST /api/v1/contacts/<carnet>/import` ([hôte](../../apps/lyxal-groupware/README.md#import-de-fichiers-ics-et-vcf-sous-lot-20b)),
+aux règles des agendas ([`lyxal_calendar`](../lyxal_calendar/README.md#import-dun-fichier-ics)) : 20 Mio et
+10 000 fiches au plus, chaque fiche lue seule, rien de plus quand le fichier est remis, `duplicates=skip` ou
+`replace`, lots de 100. De plus :
+
+* **Contact semblable** : même nom affiché et une adresse commune, sous un autre `UID`. Importé et signalé
+  (`similar=import`), ou laissé de côté et signalé (`skip`) ; jamais fusionné.
+* **Réparations** : celles d'une fiche reçue. Une adresse électronique de plus de 320 caractères reste dans
+  la fiche, sans servir à la complétion.
+
 ## Crate Rust
 
 | Élément | Rôle |
 | :--- | :--- |
 | `ContactsStore` | appels typés des fonctions `fn::contacts_*` |
 | `ContactsDav` | magasin du moteur de `lyxal_dav` pour une personne |
+| `ContactsImports` | range un fichier `.vcf` dans un carnet |
 | `ContactsMaintenance` | suppressions, carnets des personnes parties, textes rescellés après une rotation |
 | `ContactsModule` | module pour `lyxal_runtime` |
 

@@ -47,7 +47,7 @@ impl CalendarText {
         read.await.ok()
     }
 
-    fn parse(text: Vec<u8>) -> Result<Self, DavCondition> {
+    pub(crate) fn parse(text: Vec<u8>) -> Result<Self, DavCondition> {
         let limits = Limits::default();
         let refuse = |error| match error {
             DavFormatError::TooLarge { .. } => DavCondition::MaxResourceSize,

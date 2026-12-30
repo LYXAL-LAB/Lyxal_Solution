@@ -284,6 +284,34 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_import_open`.
+    pub async fn import_open(&self, params: ImportOpenParams) -> Call<ImportOpened> {
+        self.call_fn_replayed(REPLAY, "calendar_import_open", params)
+            .await
+    }
+
+    /// `fn::calendar_import_plan`.
+    pub(crate) async fn import_plan(&self, params: ImportPlanParams) -> Call<ImportPlan> {
+        self.call_fn("calendar_import_plan", params).await
+    }
+
+    /// `fn::calendar_object_put_many`.
+    pub(crate) async fn object_put_many(&self, params: ImportPutParams) -> Call<ImportWritten> {
+        self.call_fn_replayed(REPLAY, "calendar_object_put_many", params)
+            .await
+    }
+
+    /// `fn::calendar_import_progress`.
+    pub(crate) async fn import_progress(&self, params: ImportProgressParams) -> Call<ImportOpened> {
+        self.call_fn_replayed(REPLAY, "calendar_import_progress", params)
+            .await
+    }
+
+    /// `fn::calendar_import_get`.
+    pub async fn import_get(&self, params: ImportGetParams) -> Call<Import> {
+        self.call_fn("calendar_import_get", params).await
+    }
+
     /// `fn::calendar_purge`.
     pub async fn purge(&self, params: PurgeParams) -> Call<PurgeStep> {
         self.call_fn_replayed(REPLAY, "calendar_purge", params)

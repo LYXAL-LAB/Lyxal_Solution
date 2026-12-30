@@ -5,7 +5,7 @@
 //! construire ([`DavLimits::memory_for`]).
 
 use super::error::DavError;
-use crate::web::body::{self, Answers, Cut};
+use crate::web::body::{self, Answers, Cut, BODY_TIMEOUT};
 use crate::web::metrics::Record;
 use axum::body::{Body, Bytes};
 use axum::extract::Request;
@@ -51,7 +51,7 @@ pub(super) async fn receive(
         length + tree
     };
     let max = limits.xml.max_input_bytes;
-    let bytes = body::receive(request, max, needed, &mut reservation).await?;
+    let bytes = body::receive(request, max, BODY_TIMEOUT, needed, &mut reservation).await?;
     let body = reservation.reserved();
     Ok((bytes, RequestMemory { reservation, body }))
 }
@@ -90,7 +90,7 @@ mod tests {
     use super::super::memory_store::{dav, path, MemoryStore, Node, NodeKind};
     use super::*;
     use crate::net::https::serve;
-    use crate::web::body::{whole, BODY_TIMEOUT};
+    use crate::web::body::whole;
     use crate::web::metrics::WebMetrics;
     use crate::web::Link;
     use axum::http::{header, Method, StatusCode};
