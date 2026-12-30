@@ -615,8 +615,8 @@ Ces objectifs sont des cibles proposées, non des mesures.
 
 ## 11. Sous-lot 20b : contrats à la réalisation
 
-Précise les §3.5 et §5.2. **Les points de ce §11 qui s'écartent des §1 à §10 ou les complètent sont à valider par
-le CTO** ; ils sont rassemblés au §11.5.
+Précise les §3.5 et §5.2. Les points de ce §11 qui s'écartent des §1 à §10 ou les complètent sont rassemblés au
+§11.5.
 
 ### 11.1 Déroulement
 
@@ -670,7 +670,7 @@ non remplacée), `_ATTENDEES` (trop d'invités pour y poser `SCHEDULE-AGENT`). `
 | Références | **utilisée** : le suivi part avec la personne et l'organisation |
 | Relations, plein texte, vecteurs, `CHANGEFEED`, séquences, vues, `COMPUTED`, `FLEXIBLE`, `DEFINE ACCESS` | sans objet ici |
 
-### 11.5 Décisions hors plan — à valider par le CTO
+### 11.5 Décisions hors plan — validées par le CTO le 2026-12-30 (délégation)
 
 | Décision | Raison |
 | :--- | :--- |
