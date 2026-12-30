@@ -276,7 +276,7 @@ RETURN fn::mail_content_begin({ account: fn::essai_id("marie"), size: 10 }).erro
         AND $s3 == { accounts: 0, messages: 0, done: false } AND $s4 == { accounts: 0, messages: 0, done: false }
         AND $s5 == { accounts: 1, messages: 0, done: true } AND $s6 == { accounts: 0, messages: 0, done: true }
         AND $tombs_before == 0 AND !record::exists($marie)
-        AND [mail_mailbox, mail_message, mail_message_date, mail_thread, mail_content, mail_tombstone, mail_address].all(|$t| array::len(SELECT * FROM $t WHERE account = $marie) == 0)
+        AND [mail_mailbox, mail_message, mail_thread, mail_content, mail_tombstone, mail_address].all(|$t| array::len(SELECT * FROM $t WHERE account = $marie) == 0)
         AND (SELECT VALUE marie_objects FROM ONLY passe:ids).all(|$o| (SELECT VALUE state FROM ONLY type::record($o)) == "deleted")
         AND (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.account.deleted") == [{ account_id: <string> $marie, tenant: "auth_organization:alpha" }];
 };
@@ -342,7 +342,7 @@ RETURN fn::mail_message_copy({ messages: [fn::essai_id("q1")], target: fn::essai
     LET $account = type::record(fn::essai_id("jean"));
     LET $content = (SELECT VALUE id FROM ONLY mail_content WHERE account = $account AND state = "stored" AND refs = 0 LIMIT 1);
     CREATE fn::mail_message_key(type::record(fn::essai_id("jean_inbox")), 100) CONTENT { tenant: auth_organization:alpha, account: $account, owner: auth_identity:jean, mailbox: type::record(fn::essai_id("jean_inbox")), content: $content,
-        origin: "append", uid: 100, modseq: 1000, create_modseq: 1000, thread: "t", received_at: time::now(), size: 300 };
+        origin: "append", uid: 100, modseq: 1000, create_modseq: 1000, email_id: <string> rand::uuid::v7(), thread: "t", received_at: time::now(), size: 300 };
 };
 
 -- test: le titulaire n'efface pas la date du dépassement sans libérer de place

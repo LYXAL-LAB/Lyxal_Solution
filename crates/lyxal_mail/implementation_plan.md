@@ -86,7 +86,7 @@ RFC 9425, 9661 et 9749 ne sont pas nommées dans le programme : seuls « quotas 
 
 1. **Rien ne dit si un message est « nouveau » depuis un état donné.** Un déplacement crée une fiche au même `email_id` (`create_modseq` neuf) : il paraîtrait créé.
 2. **Pas d'index sur `email_id`** (`07_…:302-309`) ; la pierre tombale ne porte ni `email_id` ni fil.
-3. **La vue par date est par dossier** (`mail_message_date`) ; décision déjà renvoyée au lot 12 (`lm/ROADMAP.md:243`).
+3. **La vue par date est par dossier** (`mail_message_date`, remplacée depuis par deux champs de `mail_message`, voir « Lot court ») ; décision déjà renvoyée au lot 12 (`lm/ROADMAP.md:243`).
 4. **`unseen` n'est pas `unreadEmails`** : il compte tout message sans `$seen` (`mail_guard.surql:323,347,357`), brouillons et `\Deleted` compris ; RFC 8621 §2 exclut les brouillons, §4.1.1 interdit de compter les `\Deleted`. **Aucun compteur de fils.**
 5. Pas de recherche sur tout un compte.
 6. Pas d'identité, de téléversement, d'abonnement push ni d'envoi différé. `mail_submission` n'a ni message source, ni fil, ni identité, ni date d'envoi, ni index par compte ; ses fiches sont purgées après 14 jours.
@@ -1022,9 +1022,9 @@ Une écriture dont l'issue est inconnue, ou une panne après une écriture, rép
 
 ---
 
-# Lot court — un seul retrait par message déplacé ou effacé
+# Lot court — un seul retrait par message déplacé ou effacé (validé par le CTO le 2026-12-30, délégation)
 
-> **À valider par le CTO.** Mesures et prototype jetable seulement ; aucun code du module n'est écrit.
+> **Validé par le CTO le 2026-12-30 (délégation).** Trois conditions à prouver : isolement des lectures, pire cas de `fn::mail_query_ranks`, réservation et purges sans ralentissement. Résultats et écarts au plan proposé en M11.
 
 ## M1. Constat
 
@@ -1048,15 +1048,16 @@ Le module et ses dépendances comptent déjà 122 tables : même coût. Les banc
 
 | Champ de `mail_message` | Valeur | Index |
 | :--- | :--- | :--- |
-| `mailbox_order` (texte) | `<dossier>_<10^16 + date en µs>_<10^10 + UID>` : la clé actuelle de la vue du dossier | simple |
-| `account_order` (texte, absent si `\Deleted`) | `<compte>_<5·10^17 − date en µs>_<email_id>` : la clé actuelle de la vue du compte | simple |
+| `mailbox_order` (texte) | `<dossier>_<5·10^17 − date en µs>_<2·10^10 − UID>` : croissante du plus récent au plus ancien | simple |
+| `account_order` (texte, absent si `\Deleted`) | `<compte>_<5·10^17 − date en µs>_<email_id>` : même ordre | simple |
 
 Les deux sont calculés par `VALUE` : aucun appelant ne les écrit, et ils ne peuvent pas différer du message. Une entrée d'index se retire sans relire le catalogue.
 
 * **Déplacement** : 1 fiche retirée au lieu de 3, 1 créée au lieu de 3.
 * **`\Deleted` posé ou retiré** : aucune fiche retirée ni créée.
 * **Effacement** : 1 fiche retirée au lieu de 3 (de 2 si le message était `\Deleted`).
-* **Lectures** : mêmes clés, mêmes curseurs, mêmes fenêtres ; `FROM mail_message_date:⟨a⟩..⟨b⟩` devient `FROM mail_message WHERE mailbox_order >= $a AND mailbox_order < $b`. La vue du compte prend aussi des fenêtres dimensionnées sur la densité (dates extrêmes et comptes lus dans ses dossiers), car `LIMIT` n'arrête pas un parcours d'index dans une fonction (vérifié).
+* **Lectures** : `FROM mail_message WITH INDEX mail_message_mailbox_order WHERE mailbox_order > $a AND mailbox_order < $b … LIMIT n`, sans `ORDER BY`. Écrite ainsi, et ainsi seulement, la lecture suit l'index dans son ordre et `LIMIT` l'arrête (vérifié en mémoire, sur RocksDB et sur SurrealKV). Les fenêtres dimensionnées sur la densité et les dates extrêmes des dossiers (`received_min`, `received_max`) disparaissent donc.
+* `email_id` n'a plus de valeur par défaut : la clé du compte en dépend, il est donné à la création.
 
 ## M3. Mesure du prototype
 
@@ -1081,7 +1082,7 @@ Lectures (RocksDB, membre ; session système entre parenthèses) :
 | 5 000 messages du compte | 720 ms (144) | 256 ms (147) |
 | Compter 20 000 messages (rang de `queryChanges`) | 350 ms (79) | 828 ms (244) |
 
-Seul le comptage est plus lent. `fn::mail_query_ranks` ne compte que les messages plus récents que chaque ajout ; pour un message qui vient d'arriver, c'est presque rien. Le pire cas (vieux message rendu visible dans une grande boîte) est à mesurer.
+Seul le comptage est plus lent. `fn::mail_query_ranks` ne compte que les messages plus récents que chaque ajout ; pour un message qui vient d'arriver, c'est presque rien. Pire cas mesuré et borné en M11.
 
 ## M4. Rien n'est perdu
 
@@ -1108,12 +1109,12 @@ Seul le comptage est plus lent. `fn::mail_query_ranks` ne compte que les message
 
 ## M6. Purges de fond
 
-La maintenance retire jusqu'à 1 000 pierres tombales par transaction : 20 à 30 s sur RocksDB. Proposition : 100 par transaction, la tâche enchaînant les lots. Même contrôle pour `fn::mail_queue_purge` et `fn::mail_account_purge_step`. La réservation de la file d'envoi (`fn::mail_queue_claim`) retire jusqu'à 10 secondes vides, soit 0,3 s sur RocksDB, et non « environ 1 ms par `DELETE` » comme l'écrit son commentaire : ce retrait passe à la maintenance, qui le fait déjà.
+La maintenance retirait 200 pierres tombales par transaction (`MAINTENANCE_BATCH` de l'hôte), 2,5 à 6 s sur RocksDB ; elle en retire 100 (`MAIL_MAINTENANCE_BATCH`), 50 lots au plus par passage. Même lot pour `fn::mail_queue_purge` et `fn::mail_account_purge_step`. La réservation de la file d'envoi ne retire plus aucune seconde vide : la maintenance le fait déjà.
 
 ## M7. Fonctions et fichiers
 
-* Retirés : `09_mail_message_date.surql`, sa ligne du manifeste et de la migration, les écritures de la vue dans `fn::mail_message_apply`.
-* Modifiées : `fn::mail_message_apply`, `fn::mail_message_date_page`, `fn::mail_account_date_page`, `fn::mail_account_date_key` (rend un texte), `fn::mail_query_page`, `_rows`, `_ranks`, `fn::mail_tombstone_purge`, `fn::mail_queue_claim`. **Aucune fonction publique nouvelle, aucun contrat changé, aucun code d'erreur, aucun code Rust d'exécution** hormis la taille des lots de maintenance.
+* Retirés : `09_mail_message_date.surql`, sa ligne du manifeste, `received_min` et `received_max` de `mail_mailbox`, `fn::mail_account_date_key`, `fn::mail_account_date_page`, les écritures de la vue dans `fn::mail_message_apply`.
+* Modifiées : `fn::mail_message_apply`, `fn::mail_message_date_page`, `fn::mail_message_date_key_text`, `fn::mail_query_page`, `_rows`, `_ranks`, `fn::mail_tombstone_purge`, `fn::mail_account_purge_step`, `fn::mail_queue_claim`, `fn::mail_queue_due_read`. Interne nouvelle : `fn::mail_account_date_key_text`. **Aucune fonction publique nouvelle ; un seul contrat resserré, `fn::mail_email_query_changes` (borne, M11) ; aucun code d'erreur, aucun code Rust d'exécution** hormis la taille des lots de maintenance.
 * Core : aucune primitive nouvelle. Cryptographie : rien.
 * Banc : `bench_mail_module.py --moves` installe tous les modules lus dans `apps/lyxal-groupware/build.rs` et accepte `--engine surrealkv` (déjà ajouté, c'est l'outil de mesure).
 
@@ -1121,7 +1122,7 @@ La maintenance retire jusqu'à 1 000 pierres tombales par transaction : 20 à 30
 
 | Possibilité | Choix |
 | :--- | :--- |
-| **Champ `VALUE` et index d'un seul champ** | **utilisés** : bornes haute et basse suivies par l'index, lecture dans les deux sens |
+| **Champ `VALUE` et index d'un seul champ** | **utilisés** : bornes haute et basse suivies par l'index, dans l'ordre de lecture |
 | **Index composé (dossier, date)** | **non retenu**, mesuré : une seule des deux bornes est suivie, une page ancienne relit tout ce qui est plus récent |
 | **Champ `COMPUTED`** | **non retenu** : non rangé, donc pas d'index |
 | **Table de vue (`AS SELECT`)** | **non retenue** : une fiche de plus à retirer par message, ce que le lot supprime |
@@ -1140,6 +1141,39 @@ Les essais des vues par date, de la recherche JMAP et de la synchronisation gard
 
 **Pour SurrealKV** (mesures de ce lot, base complète de l'hôte) : retirer une fiche coûte 4 à 10 ms contre 20 à 33 ms ; déplacer et effacer vont de 3,5 à 7 fois plus vite aujourd'hui, de 1,6 à 4 fois après ce lot ; les lectures par fenêtre sont équivalentes.
 
-**Contre SurrealKV** (`RECHERCHE_SOURCES.md`, 1 000 000 de messages) : une lecture en ordre décroissant ralentit tant que les écritures récentes ne sont pas rangées dans ses fichiers : première page en 143 ms contre 1,6 ms sur RocksDB, retour à 1,3 ms après un redémarrage. Or une boîte se lit toujours du plus récent au plus ancien.
+**Contre SurrealKV** (`RECHERCHE_SOURCES.md`, 1 000 000 de messages) : une lecture en ordre décroissant ralentit tant que les écritures récentes ne sont pas rangées dans ses fichiers : première page en 143 ms contre 1,6 ms sur RocksDB, retour à 1,3 ms après un redémarrage. Depuis ce lot, les pages par date se lisent en ordre croissant de clé : ce reproche ne les touche plus. Les autres lectures décroissantes restent à recenser.
 
 **Avis** : ne pas choisir sur ce lot seul. Ce lot utile aux deux moteurs d'abord ; puis un essai sur la machine de production ou équivalente, avec les deux moteurs : première page pendant une remise continue, plusieurs écrivains, coupure brutale et reprise, sauvegarde, place sur disque après plusieurs jours.
+
+## M11. Résultats
+
+Machine chargée (4 cœurs partagés) ; environ 25 ms d'aller-retour et d'authentification compris dans chaque lecture.
+
+**Écritures**, base de l'hôte, 100 messages, 2 000 en boîte, médiane de 5 :
+
+| | RocksDB avant | après | SurrealKV avant | après |
+| :--- | ---: | ---: | ---: | ---: |
+| Déplacer | 5,5 s | **3,4 s** | 2,2 s | **1,5 s** |
+| Effacer | 4,6 s | **2,2 s** | 1,3 s | **0,8 s** |
+| Poser `\Deleted` | 1,6 s | **0,6 s** | 0,8 s | **0,5 s** |
+| Effacer les `\Deleted` | 2,8 s | **2,1 s** | 1,2 s | **0,7 s** |
+
+**Lectures** par la session système, RocksDB, 20 000 puis 100 000 messages : page de 50 en 52 à 59 ms puis 39 à 46 ms, au début comme au milieu ; page de 5 000 en 117 à 139 ms puis 145 à 156 ms. Le coût ne dépend plus de la taille de la boîte.
+
+**Condition 1, isolement.** Chaque fiche lue est aussi filtrée par `account` (et `mailbox`), en plus des bornes. Essais (`plages.test.surql`) : comptes et dossiers aux clés voisines (`z`, `z0`, `z_1`, `zz`, `z_4999…`), bornes 1970 et 9999, dossier ou curseur d'autrui, clés non modifiables par le titulaire ; 300 messages aux dates mêlées, pages égales au tri complet.
+
+**Condition 2, `queryChanges`.** Au plus 20 000 messages lus ; au-delà, `cannotCalculateChanges`. Session système :
+
+| Rangs demandés | RocksDB, 100 000 messages | SurrealKV, 20 000 messages |
+| :--- | ---: | ---: |
+| 1 message ancien (rang 19 989), compte / dossier | 518 / 528 ms | 482 / 580 ms |
+| 1 000 messages au hasard parmi les 19 990 premiers, compte / dossier | 1,7 / **2,3 s** | 1,6 / 1,3 s |
+| le plus ancien de 100 000 : `cannotCalculateChanges`, compte / dossier | 457 / 427 ms | sans objet |
+
+Le pire cas vient des 1 000 lectures, une par message apparu, non des 20 000 messages comptés.
+
+**Condition 3, file d'envoi.** 20 destinataires réservés, derrière 0, 100, 900 et 3 000 secondes vides : 44, 44, 45 et 48 ms sur RocksDB, 41, 42, 46 et 46 ms sur SurrealKV. **Défaut plus ancien trouvé et corrigé** : derrière 3 000 secondes vides (possible après une panne), l'ancienne réservation ne rendait aucun destinataire, même en en retirant 10 par appel. La lecture part maintenant de la première seconde non vide, trouvée par l'index `mail_queue_recipient_due`.
+
+**Purge des pierres tombales**, lot de 100 : 1,0 s sur RocksDB (99 par seconde), 0,3 s sur SurrealKV (327 par seconde). Un passage toutes les 10 minutes en retire 5 000 au plus, soit 720 000 par jour pour l'installation : 51 s de travail par passage sur RocksDB. Une installation qui efface ou déplace plus de messages que cela, jour après jour, prendrait du retard.
+
+**Drapeau seul.** Octets écrits au journal de RocksDB pour `\Seen` : 231 avec les deux index comme sans ; aucune entrée réécrite. `\Deleted` : 307 au lieu de 178, l'entrée du compte étant retirée. **Deux drapeaux simultanés** (SurrealKV, 60 paires) : dans un même dossier, 60 conflits avant et 60 après ; dans deux dossiers, 23 avant et 31 après. C'est le conflit déjà existant sur la fiche du compte, rejoué par Rust.

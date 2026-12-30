@@ -145,7 +145,7 @@ async fn fast_load(bench: &Bench, account: &str, inbox: &str, total: usize) {
                     LET $box = (SELECT uid_next FROM ONLY {inbox});
                     LET $m = (SELECT VALUE modseq FROM ONLY {account}) + 1;
                     CREATE fn::mail_message_key({inbox}, $box.uid_next) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: auth_identity:jean, mailbox: {inbox},
-                        content: $c, origin: 'import', uid: $box.uid_next, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+                        content: $c, origin: 'import', uid: $box.uid_next, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
                         received_at: time::now(), size: 4096, keywords: [], message_id: string::concat(<string> record::id($c), '@charge.test'), base_subject: 'Sujet',
                         envelope: {{ subject: 'Sujet', from: [{{ name: 'Expéditeur', address: string::concat('exp', <string> ($box.uid_next % 13), '@ailleurs.test') }}], to: [{{ address: 'jean@alpha.test' }}] }},
                         structure: {{ type: 'text/plain', size: 4096, lines: 80 }} }};

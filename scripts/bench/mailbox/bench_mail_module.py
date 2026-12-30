@@ -179,7 +179,7 @@ FAST_LOAD = """FOR $c IN {ids} {{
     LET $box = (SELECT uid_next FROM ONLY {inbox});
     LET $m = (SELECT VALUE modseq FROM ONLY {account}) + 1;
     CREATE fn::mail_message_key({inbox}, $box.uid_next) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: auth_identity:jean, mailbox: {inbox},
-        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
         received_at: time::now(), size: 4096, keywords: [], message_id: string::concat($c, "@banc.test"), base_subject: "Sujet",
         envelope: {{ subject: "Sujet", from: [{{ name: "Expéditeur", address: "exp@ailleurs.test" }}], to: [{{ address: "jean@bench.test" }}] }},
         structure: {{ type: "text/plain", size: 4096, lines: 80 }} }};
@@ -364,7 +364,7 @@ SORT_LOAD = """FOR $c IN {ids} {{
     LET $reply = $n > 1 AND $n % 2 = 0;
     LET $parent = string::concat("m", <string> ($n - 1 - ($n % 7)), "@banc.test");
     CREATE fn::mail_message_key({inbox}, $n) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: auth_identity:jean, mailbox: {inbox},
-        content: type::record($c), origin: "import", uid: $n, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        content: type::record($c), origin: "import", uid: $n, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
         received_at: time::now(), sent_at: d"2026-01-01T00:00:00Z" + <duration> string::concat(<string> (($n * 7919) % 31536000), "s"),
         sent_offset: (($n % 5) - 2) * 60, size: 4096, keywords: [],
         message_id: string::concat("m", <string> $n, "@banc.test"), base_subject: string::concat("Sujet ", <string> ($n % 997)), subject_reply: $reply,
@@ -492,7 +492,7 @@ FT_LOAD = """FOR $c IN {ids} {{
     LET $box = (SELECT uid_next FROM ONLY {inbox});
     LET $m = (SELECT VALUE modseq FROM ONLY {account}) + 1;
     CREATE fn::mail_message_key({inbox}, $box.uid_next) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: {owner}, mailbox: {inbox},
-        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, email_id: <string> rand::uuid::v7(), thread: <string> rand::uuid::v7(),
         received_at: time::now(), size: 4096, keywords: [], seen: $box.uid_next % 3 = 0, message_id: string::concat($c, "@banc.test"), base_subject: "Sujet",
         envelope: {{ subject: "Sujet", from: [{{ name: "Expéditeur", address: "exp@ailleurs.test" }}] }}, structure: {{ type: "text/plain", size: 4096, lines: 80 }} }};
 }};"""
@@ -952,7 +952,7 @@ def main():
         consistent = root.one(f"""RETURN {{
             account: (SELECT VALUE message_count FROM ONLY {account}) == array::len(SELECT VALUE id FROM mail_message WHERE account = {account}),
             uids: array::len(SELECT VALUE id FROM mail_message WHERE mailbox = {inbox}) == array::len(array::distinct(SELECT VALUE uid FROM mail_message WHERE mailbox = {inbox})),
-            dates: count(SELECT id FROM mail_message_date WHERE mailbox IS NOT NONE) == count(SELECT id FROM mail_message)
+            dates: count(SELECT id FROM mail_message WHERE mailbox_order != fn::mail_message_date_key_text(mailbox, received_at, uid)) == 0
         }};""")[0]
         results["consistent"] = consistent
     for name, threshold in (("flag_member", THRESHOLDS["flag"]), ("page_first_member", THRESHOLDS["page"]),

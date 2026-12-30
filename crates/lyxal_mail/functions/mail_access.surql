@@ -213,12 +213,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_content_release($content: record<mail_content
 -- ----------------------------------------------------------------------------
 -- Identifiants ordonnés des messages (internes, décision P1)
 -- ----------------------------------------------------------------------------
--- SurrealDB 3.3.4 n'applique pas LIMIT au parcours d'un index dans une fonction, et évalue la
--- permission d'une table sur chaque ligne parcourue : une page lue par index coûte autant que le
--- dossier. Une plage d'identifiants d'enregistrement bornée ne parcourt que les fiches qu'elle
--- contient. Les clés sont des textes de largeur fixe (entiers décalés, sans remplissage) :
--- <clé du dossier>_<10^10 + UID> pour mail_message,
--- <clé du dossier>_<10^16 + date interne en µs>_<10^10 + UID> pour mail_message_date.
+-- SurrealDB 3.3.4 évalue la permission d'une table sur chaque ligne parcourue : une lecture doit ne
+-- parcourir que ce qu'elle rend. Une plage d'identifiants bornée le fait. Un index d'un seul champ
+-- aussi, dans une fonction, à trois conditions : WITH INDEX (sinon une égalité à côté fait prendre un
+-- autre index, donc un autre ordre), LIMIT, et pas d'ORDER BY (avec lui, toute la plage est lue). Les
+-- fiches viennent alors dans l'ordre croissant de l'index (essai « dates mêlées », tests/plages).
+-- Les clés sont des textes de largeur fixe (entiers décalés, sans remplissage) :
+-- <clé du dossier>_<10^10 + UID> pour l'identifiant de mail_message ; pour les lectures par date, du
+-- plus récent au plus ancien, <clé du dossier>_<5·10^17 − µs>_<2·10^10 − UID> (mailbox_order) et
+-- <clé du compte>_<5·10^17 − µs>_<email_id> (account_order).
 
 DEFINE FUNCTION OVERWRITE fn::mail_message_key_text($mailbox: record<mail_mailbox>, $uid: int) -> string {
     RETURN string::concat(<string> record::id($mailbox), "_", <string> (10000000000 + $uid));
@@ -228,7 +231,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_key($mailbox: record<mail_mailbox>, $
     RETURN type::record("mail_message", fn::mail_message_key_text($mailbox, $uid));
 } COMMENT "Interne : identifiant du message d'UID $uid dans le dossier $mailbox (mail_message:⟨<clé du dossier>_<10^10 + UID>⟩), posé à l'inscription et vérifié par la garde";
 
-DEFINE FUNCTION OVERWRITE fn::mail_message_date_key_text($mailbox: record<mail_mailbox>, $micros: int, $uid: int) -> string {
-    RETURN string::concat(<string> record::id($mailbox), "_", <string> (10000000000000000 + $micros), "_", <string> (10000000000 + $uid));
-} COMMENT "Interne : clé (texte) de la vue par date d'un message (date interne en microsecondes depuis 1970, $micros ; UID, $uid) dans le dossier $mailbox ; l'ordre des clés est celui des dates, puis des UID";
+DEFINE FUNCTION OVERWRITE fn::mail_message_date_key_text($mailbox: record<mail_mailbox>, $received_at: datetime, $uid: int) -> string {
+    RETURN string::concat(<string> record::id($mailbox), "_", <string> (500000000000000000 - time::micros($received_at)), "_", <string> (20000000000 - $uid));
+} COMMENT "Interne : clé (texte) d'un message (date interne $received_at, UID $uid) dans son dossier $mailbox : l'ordre croissant des clés va de la date la plus récente à la plus ancienne, puis de l'UID le plus grand au plus petit ; largeur fixe de l'an 0 à l'an 9999";
+
+DEFINE FUNCTION OVERWRITE fn::mail_account_date_key_text($account: record<mail_account>, $received_at: datetime, $email_id: string) -> string {
+    RETURN string::concat(<string> record::id($account), "_", <string> (500000000000000000 - time::micros($received_at)), "_", $email_id);
+} COMMENT "Interne : clé (texte) d'un message dans tout son compte $account : l'ordre croissant des clés va de la date interne la plus récente à la plus ancienne, puis suit email_id ; largeur fixe de l'an 0 à l'an 9999";
 

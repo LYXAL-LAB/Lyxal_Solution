@@ -8,8 +8,8 @@
 -- à E7). La réservation (fn::mail_queue_claim) lit les baux expirés après un arrêt brutal (index
 -- (state, locked_until), repris sans essai compté), puis les secondes de l'échéancier
 -- mail_queue_due par une plage bornée, de l'origine à l'instant présent, et pour chacune ses
--- destinataires échus par l'index (state, next_attempt_at), lecture bornée aux deux bouts. Toute écriture d'un résultat
--- exige le jeton de la réservation et un bail non échu (garde, « fencing ») : sinon le
+-- destinataires échus par l'index due_second. Les secondes vides sont retirées par la maintenance
+-- seule (un DELETE coûte de 4 à 30 ms sur disque). Toute écriture d'un résultat exige le jeton de la réservation et un bail non échu (garde, « fencing ») : sinon le
 -- destinataire est rendu dans lost, ou MAIL_QUEUE_CLAIM_LOST quand tout le lot est perdu, et rien
 -- n'est écrit pour lui. Les éléments des lots du worker sont contrôlés par appels directs des
 -- primitives de lyxal_core et fn::validation_checks_report (décision E32 du CTO,
@@ -155,38 +155,34 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_due_second_read($second: object, $now: 
     RETURN (SELECT id, domain, next_attempt_at FROM mail_queue_recipient WHERE due_second = $key AND next_attempt_at <= $now ORDER BY next_attempt_at);
 } COMMENT "Interne : destinataires programmés (scheduled) d'une seconde de l'échéancier ($second : { id, at }) lus par l'index de leur seconde (due_second), échus à l'instant $now, dans l'ordre des échéances : [{ id, domain, next_attempt_at }]";
 
-DEFINE FUNCTION OVERWRITE fn::mail_queue_due_read($now: datetime, $limit: int, $excluded: array) -> object {
+DEFINE FUNCTION OVERWRITE fn::mail_queue_due_read($now: datetime, $limit: int, $excluded: array) -> array {
     -- Baux expirés (reprise après un arrêt brutal) : index (state, locked_until), seuls les baux échus sont lus
     LET $expired = (SELECT id, domain, locked_until FROM mail_queue_recipient WHERE state = "running" AND locked_until <= $now ORDER BY locked_until);
     LET $blocked = fn::mail_queue_due_blocked($expired, $excluded, $now);
     LET $start = array::slice(array::filter($expired, |$d| $d.domain NOTINSIDE $blocked), 0, $limit);
-    LET $upper = <string> (10000000000 + time::unix($now) + 1);
-    LET $stale = $now - 1m;
+    LET $last = time::unix($now);
+    LET $upper = <string> (10000000000 + $last + 1);
     -- Secondes de l'échéancier par pages de 100 (10 au plus) : des destinataires d'une destination
-    -- suspendue ou d'un domaine exclu en tête n'affament pas les autres
-    LET $state = array::fold(<array> (0..10), { rows: $start, empty: [], from: "0", done: array::len($start) >= $limit }, |$acc, $step| {
+    -- suspendue ou d'un domaine exclu en tête n'affament pas les autres. Chaque page part de la
+    -- première seconde qui a encore un destinataire programmé : les secondes vides qui la précèdent,
+    -- quel que soit leur nombre avant le passage de la maintenance, ne sont pas lues
+    LET $state = array::fold(<array> (0..10), { rows: $start, seen: 0, done: array::len($start) >= $limit }, |$acc, $step| {
         IF $acc.done { RETURN $acc; };
-        LET $page = (SELECT id, at FROM type::record("mail_queue_due", $acc.from..$upper) LIMIT 101);
-        -- Borne basse incluse : la dernière seconde de la page précédente est relue, puis écartée
-        LET $fresh = IF $step = 0 { $page } ELSE { array::slice($page, 1) };
-        LET $read = array::fold($fresh, { rows: $acc.rows, empty: $acc.empty }, |$inner, $second| {
-            IF array::len($inner.rows) >= $limit { RETURN $inner; };
+        LET $seen = $acc.seen;
+        LET $first = (SELECT VALUE due_second FROM mail_queue_recipient WITH INDEX mail_queue_recipient_due WHERE due_second > $seen AND due_second <= $last LIMIT 1)[0];
+        IF $first IS NONE { RETURN { rows: $acc.rows, seen: $seen, done: true }; };
+        LET $lower = <string> (10000000000 + $first);
+        LET $page = (SELECT id, at FROM type::record("mail_queue_due", $lower..$upper) LIMIT 100);
+        LET $rows = array::fold($page, $acc.rows, |$rows, $second| {
+            IF array::len($rows) >= $limit { RETURN $rows; };
             LET $found = fn::mail_queue_due_second_read($second, $now);
             LET $unusable = fn::mail_queue_due_blocked($found, $excluded, $now);
-            RETURN {
-                rows: array::concat($inner.rows, array::filter($found, |$d| $d.domain NOTINSIDE $unusable)),
-                empty: IF array::len($found) = 0 AND $second.at < $stale { array::append($inner.empty, $second.id) } ELSE { $inner.empty }
-            };
+            RETURN array::concat($rows, array::filter($found, |$d| $d.domain NOTINSIDE $unusable));
         });
-        RETURN {
-            rows: $read.rows,
-            empty: $read.empty,
-            from: IF array::len($page) = 0 { $acc.from } ELSE { <string> record::id(array::last($page).id) },
-            done: array::len($read.rows) >= $limit OR array::len($fresh) < 100
-        };
+        RETURN { rows: $rows, seen: IF array::len($page) = 0 { $first } ELSE { time::unix(array::last($page).at) }, done: array::len($rows) >= $limit OR array::len($page) < 100 };
     });
-    RETURN { rows: array::slice($state.rows, 0, $limit), empty: $state.empty };
-} COMMENT "Interne : jusqu'à $limit destinataires échus à l'instant $now : baux expirés d'abord (index (state, locked_until)), puis destinataires programmés lus seconde par seconde (secondes de l'échéancier par plages bornées de 100, 10 pages au plus ; destinataires de chaque seconde par l'index (state, next_attempt_at)), destinations suspendues et domaines de $excluded écartés ; { rows : [{ id, domain }], empty : secondes passées depuis plus d'une minute sans destinataire programmé }";
+    RETURN array::slice($state.rows, 0, $limit);
+} COMMENT "Interne : jusqu'à $limit destinataires échus à l'instant $now : [{ id, domain }], baux expirés d'abord (index (state, locked_until)), puis destinataires programmés lus seconde par seconde (secondes de l'échéancier par plages bornées de 100, 10 pages au plus, chacune depuis la première seconde non vide ; destinataires de chaque seconde par l'index due_second), destinations suspendues et domaines de $excluded écartés";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_claim
@@ -206,10 +202,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_claim($params: object) {
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
-    LET $due = fn::mail_queue_due_read($now, $p.limit, array::map($p.exclude_domains, |$d| fn::sanitize_lowercase($d)));
-    -- Secondes vides : dix au plus par réservation (un DELETE coûte environ 1 ms, une seconde vide relue coûte une lecture d'index à chaque réservation), le reste par la maintenance
-    IF array::len($due.empty) > 0 { DELETE array::slice($due.empty, 0, 10); };
-    LET $picked = $due.rows;
+    LET $picked = fn::mail_queue_due_read($now, $p.limit, array::map($p.exclude_domains, |$d| fn::sanitize_lowercase($d)));
     IF array::len($picked) = 0 { RETURN fn::result_ok({ claim: NONE, items: [] }); };
     LET $claim = <string> rand::uuid::v7();
     LET $until = $now + duration::from_secs($p.lease_seconds);

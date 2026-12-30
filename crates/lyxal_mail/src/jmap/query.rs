@@ -3,7 +3,7 @@
 //! `Email/query` et `Email/queryChanges` (RFC 8621 §4.4, §4.5), `Mailbox/query` et
 //! `Mailbox/queryChanges` (§2.3, §2.4).
 //!
-//! Une recherche sans texte lit la vue par date du compte ou du dossier, fenêtre après fenêtre, et
+//! Une recherche sans texte lit les messages du compte ou du dossier par date, fenêtre après fenêtre, et
 //! s'arrête dès que la page demandée est connue ; un autre tri, un total ou une position comptée
 //! depuis la fin obligent à lire tous les résultats. Au-delà de [`MAX_SCANNED`] messages lus, la
 //! recherche est refusée : jamais une liste ou un total incomplets.
@@ -88,7 +88,7 @@ impl Found {
             as u64
     }
 
-    /// Ordre de la vue par date : le plus récent d'abord ; à égalité, l'ordre de la base.
+    /// Ordre des lectures par date : le plus récent d'abord ; à égalité, l'ordre de la base.
     fn natural(&self, other: &Self) -> Ordering {
         other
             .received_at

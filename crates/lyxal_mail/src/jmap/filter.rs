@@ -3,8 +3,8 @@
 //! Filtre d'`Email/query` traduit en critères de `fn::mail_email_query`.
 //!
 //! Le programme est simplifié en chemin : un critère toujours vrai ou toujours faux disparaît, et
-//! le dossier exigé de tous les résultats devient la source de la recherche, dont la vue par date
-//! est bien plus courte que celle du compte.
+//! le dossier exigé de tous les résultats devient la source de la recherche, dont le
+//! parcours par date est bien plus court que celui du compte.
 
 use lyxal_mail_proto::imap::Flag;
 use lyxal_mail_proto::jmap::core::error::{MethodError, MethodErrorKind};

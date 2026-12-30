@@ -76,7 +76,6 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, messages inscrits (un par dossier, aucun pour un message écarté ou refusé), raison du refus d'un filtre Sieve (`rejected`), fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
 | `mail_network_block` | Liste de blocage de l'installation (S18) : réseau (plage CIDR, unique), motif (`manual`, `errors`, `harvest`, `smuggling`), récidives (`strikes`), fin (`expires_at` ; absente : entrée manuelle sans fin), auteur d'une entrée manuelle |
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, l'`email_id` et le fil du message, pour `QRESYNC` et `Email/changes` |
-| `mail_message_date` | Vue des messages d'un dossier par date interne, d'identifiant ordonné `⟨<clé du dossier>_<10^16 + µs>_<10^10 + UID>⟩`, tenue par les événements des messages, fermée à l'écriture directe (pages par date) ; et vue des messages visibles de tout le compte (sous-lot 12a) |
 | `mail_thread` | Fils d'un compte vus par JMAP (sous-lot 12a) : voir « État actuel : synchronisation JMAP » |
 | `mail_upload` | Fichiers téléversés par JMAP et pas encore utilisés (sous-lot 12e) : voir « État actuel : JMAP en écriture » |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
@@ -104,11 +103,11 @@ Une fiche invisible est « introuvable ». Les fonctions qui touchent aux fichie
 contenu, maintenance) passent par les fonctions publiques de `lyxal_storage` : elles s'exécutent
 sous la session système de l'hôte (ou un compte de service qui a aussi `storage.worker`).
 
-**Règle de lecture par fiche (décision P1).** `mail_message`, `mail_message_date`,
+**Règle de lecture par fiche (décision P1).** `mail_message`,
 `mail_tombstone`, `mail_mailbox` et `mail_subscription` (lot 8b) portent l'organisation et le titulaire du compte (`tenant`, `owner`, recopiés et
 gardés ; le titulaire d'un compte ne change jamais : l'identité ne se remplace pas, et une
 identité supprimée met le compte en suppression). Leur permission `select`, même texte sur les
-cinq tables, compare ces champs à la session lue par chemins : session active et non expirée,
+quatre tables, compare ces champs à la session lue par chemins : session active et non expirée,
 sujet actif, session postérieure à son `not_before`, version des droits du jeton à jour (un
 membre retiré de l'organisation, un rôle ou une permission retirés : refus dès l'écriture qui
 l'incrémente), puis titulaire dans son organisation active avec `mail.mailbox.access`, ou compte
@@ -168,16 +167,17 @@ Toutes : `$params: object`, entrées par le moteur de `lyxal_core` (`fn::validat
 pour les fonctions appelées à chaque commande IMAP : listes, drapeaux, copies, déplacements,
 effacements, abonnements, recherche), `fn::result_ok` /
 `fn::error_result`, écriture principale vérifiée (`MAIL_WRITE_FORBIDDEN`), listes par curseur.
-**Lectures bornées (décision P1).** Dans une fonction, SurrealDB 3.3.4 n'applique pas `LIMIT` au
-parcours d'un index et évalue la permission de la table sur chaque ligne parcourue : les pages
-(`mail_message_list`) se lisent donc par plages d'identifiants bornées des deux côtés, qui ne
-parcourent que les fiches qu'elles contiennent, permissions des tables comprises (aucune
-lecture hors des permissions). Pages par UID : fenêtres d'UID ; pages par date : fenêtres de
-dates de la vue `mail_message_date`, dimensionnées sur la densité du dossier (bornes
-`received_min`, `received_max`), puis lecture des messages par identifiants. Un UID effacé ne
-coûte rien. Les changements depuis un numéro de modification ne parcourent que les fiches
-changées (index `(compte, modseq)`). Clés texte de largeur fixe, car le moteur de validation de
-`lyxal_core` ne lit pas un identifiant tableau (`mail_message:[dossier, uid]`).
+**Lectures bornées (décision P1).** Dans une fonction, SurrealDB 3.3.4 évalue la permission de la
+table sur chaque ligne parcourue : une page ne doit parcourir que ce qu'elle rend. Pages par UID :
+plages d'identifiants bornées. Pages par date : deux clés calculées du message, `mailbox_order`
+(dossier, date, UID) et `account_order` (compte, date, `email_id` ; absente sous `\Deleted`),
+croissantes du plus récent au plus ancien, chacune sous un index d'un seul champ. `LIMIT` arrête
+ce parcours, et les fiches arrivent dans l'ordre de l'index, à trois conditions vérifiées sur
+3.3.4 : `WITH INDEX`, deux bornes sur la clé, pas d'`ORDER BY` (`functions/mail_access.surql`).
+Chaque lecture contrôle aussi le compte et le dossier de la fiche. Un UID effacé ne coûte rien.
+Les changements depuis un numéro de modification ne parcourent que les fiches changées (index
+`(compte, modseq)`). Clés texte de largeur fixe, car le moteur de validation de `lyxal_core` ne
+lit pas un identifiant tableau (`mail_message:[dossier, uid]`).
 Fonctions internes (`COMMENT` « Interne ») : `fn::mail_can`, `fn::mail_settings_effective`,
 `fn::mail_session_account`, `fn::mail_address_normalize`, `fn::mail_modseq_next`,
 `fn::mail_thread_assign`, `fn::mail_content_release`, `fn::mail_content_bucket` (bucket
@@ -186,7 +186,7 @@ Fonctions internes (`COMMENT` « Interne ») : `fn::mail_can`, `fn::mail_setting
 `fn::mail_keyword_pattern`, `fn::mail_keywords_rule`, `fn::mail_keywords_check`,
 `fn::mail_keywords_room`, `fn::mail_message_target_fields`, `fn::mail_message_targets`,
 `fn::mail_message_uids_resolve`, `fn::mail_flags_apply`, `fn::mail_messages_load`,
-`fn::mail_message_key`, `fn::mail_message_key_text`, `fn::mail_message_date_key_text`,
+`fn::mail_message_key`, `fn::mail_message_key_text`, `fn::mail_message_date_key_text`, `fn::mail_account_date_key_text`,
 `fn::mail_message_rows`, `fn::mail_message_uid_page`, `fn::mail_page_span`, `fn::mail_message_date_page`,
 `fn::mail_mailbox_path_parse`, `fn::mail_mailbox_ensure`, `fn::mail_subscription_key`,
 `fn::mail_search_check`, `fn::mail_search_leaf_valid`, `fn::mail_search_match`, `fn::mail_recipient_accounts`,
@@ -261,8 +261,8 @@ membre, autre organisation ; écritures filtrées (`MAIL_WRITE_FORBIDDEN`) ; éc
 refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une organisation ;
 `plages` : identifiants ordonnés, pages par UID à travers des UID effacés, pages par date à
 travers des dates éloignées et des égalités, aucune fiche d'un autre compte lue par une plage
-d'identifiants (autre membre, autre organisation, administrateur), vue par date fermée à
-l'écriture directe, identifiant et UID gardés.
+d'identifiants (autre membre, autre organisation, administrateur), clés de date jamais choisies
+par l'appelant, identifiant et UID gardés.
 
 ## État actuel : rapports reçus (sous-lot 7a du lot 7)
 
@@ -1678,7 +1678,7 @@ réception (6f) s'appuient sur ces fonctions.
 | :--- | :--- |
 | `mail_submission` | Envoi `mail_submission:s<UUID v7 en hexadécimal>` : origine (`submission` : dépôt authentifié ; `module` : contrat public ; `forward` : transfert ; `dsn` : avis vers l'extérieur), compte et titulaire, expéditeur, adresses des champs d'en-tête contrôlées, adresse d'enveloppe et jeton de retour (unique, lisible du compte de service seulement), référence du module appelant, contenu (fichier chiffré `queue/<clé>.eml` du bucket `lyxal-mail`), préfixe (`DKIM-Signature`, compte de service seulement), demande d'avis (`RET`, `ENVID`), réception d'origine d'un transfert (`spf`, `envelope_dkim`), états `pending` → `queued` → `done`, destinataires ouverts, abandon, fin de vie (`expire_hours`) |
 | `mail_queue_recipient` | Destinataire en file `⟨<clé de l'envoi>_<10^3 + rang>⟩` : adresse, domaine, route locale, `NOTIFY`, `ORCPT`, état (`scheduled`, `running`, `delivered`, `relayed`, `failed`, `expired`, `canceled`, `bounced`), essais, échéance, bail et jeton de réservation (compte de service seulement), dernier résultat (étape, codes, texte assaini, serveur, TLS), retard, avis produits |
-| `mail_queue_due` | Échéancier par seconde `⟨<10^10 + seconde Unix>⟩` (E5, mesure du sous-lot 6d) : une fiche par seconde où des destinataires sont programmés, posée par l'événement des destinataires, jamais remise à jour ; les destinataires d'une seconde se lisent par l'index d'égalité `due_second` (calculé), les baux expirés par l'index `(state, locked_until)` ; secondes vides retirées par la réservation (dix au plus) et la maintenance ; fermé à l'écriture directe |
+| `mail_queue_due` | Échéancier par seconde `⟨<10^10 + seconde Unix>⟩` (E5, mesure du sous-lot 6d) : une fiche par seconde où des destinataires sont programmés, posée par l'événement des destinataires, jamais remise à jour ; les destinataires d'une seconde se lisent par l'index d'égalité `due_second` (calculé), les baux expirés par l'index `(state, locked_until)` ; secondes vides retirées par la maintenance, sautées d'ici là par la réservation ; fermé à l'écriture directe |
 | `mail_queue_destination` | Suspension d'une destination injoignable (5 min doublé, 2 h au plus) et échecs consécutifs |
 | `mail_dkim_key` | Fiche publique d'une clé DKIM (`rsa-sha256` 2 048 bits, `ed25519-sha256`) : sélecteur, `p=`, chemin du secret `mail/dkim/<domaine>/<sélecteur>` (compte de service seulement), `pending` → `active` ; `dns_state` : état de son enregistrement dans `lyxal_infra` |
 | `mail_send_counter` | Limites d'envoi : messages et destinataires d'un compte par jour UTC, messages des modules d'une organisation par heure, transferts par jour ; pris par l'événement de création d'un envoi, rendus à l'abandon, purgés |
@@ -1755,11 +1755,13 @@ au sous-lot 6d dans une file de 10 000 : 500 en 944 ms (p95 1 031 ms), **50 en 1
 base de Lyxal OS quelle que soit la table, proportionnellement au nombre de tables définies (0,14
 ms avec 100 tables, 0,27 ms avec 100 tables à champs `REFERENCE`, 0,01 ms dans une base vide),
 même par lot (`DELETE` de 500 fiches en une instruction : même coût par fiche) ; un `UPDATE` ou
-un `CREATE` coûte environ 0,015 ms. Choix (voies du plan comparées, `ROADMAP.md`) :
+un `CREATE` coûte environ 0,015 ms. Ces chiffres sont ceux du moteur en mémoire : sur disque,
+un `DELETE` coûte 10 à 33 ms (RocksDB) ou 3,5 à 10 ms (SurrealKV). Choix (voies du plan comparées, `ROADMAP.md`) :
 
 * **index seul** (repli du plan) écarté tel quel : dans une fonction, SurrealDB 3.3.4 n'applique
   pas `LIMIT` au parcours d'un index (constat P1, confirmé : 20 000 échus lus pour en rendre 500,
-  65 ms de plus) et ne borne une lecture d'index par dates que d'un côté (l'autre borne est un
+  65 ms de plus ; `LIMIT` n'arrête le parcours que si l'index est
+  nommé par `WITH INDEX`, porte un seul champ et que la requête n'a pas d'`ORDER BY`) et ne borne une lecture d'index par dates que d'un côté (l'autre borne est un
   filtre : avec 100 000 programmés plus tard, toute la fin de l'index est parcourue) ; une borne
   exactement à la seconde ronde ne rendait même aucune ligne dans une fonction ;
 * **fiches réutilisées** : impossible pour une clé qui porte l'instant (l'identifiant d'une fiche
@@ -1769,8 +1771,10 @@ un `CREATE` coûte environ 0,015 ms. Choix (voies du plan comparées, `ROADMAP.m
   d'identifiants bornée qui respecte `LIMIT`) + **égalité d'index** sur un entier calculé
   (`due_second`) pour les destinataires d'une seconde + **lots plus petits** (50 par
   réservation, réglage `outbound.claim_batch`, plusieurs lectures au fil de l'envoi). Le `DELETE`
-  ne reste qu'une fois par seconde passée et vide (dix au plus par réservation, le reste par la
-  maintenance).
+  ne reste qu'une fois par seconde passée et vide, à la maintenance seule. Chaque page de la
+  réservation part de la première seconde non vide : avec 0, 100, 900 ou 3 000 secondes vides en
+  tête, 20 destinataires se réservent en 44, 44, 45 et 48 ms (RocksDB, base de l'hôte, dont
+  environ 25 ms d'authentification).
 
 Après (même banc, secondes vides du chargement retirées par la maintenance comme en service) :
 500 destinataires parmi 100 000 : médiane 241 ms, p95 253 ms (4 fois moins) ; **50 destinataires :
@@ -1892,8 +1896,8 @@ Socle des méthodes `/changes` et des vues JMAP ; méthodes : section suivante.
   à part (RFC 8621 §2) ; donner ou retirer le rôle `trash` recompte les fils partagés.
 * **Fils.** `mail_thread` : une fiche par fil, ses messages par dossier. Un fil vide garde sa
   fiche jusqu'à la purge des effacements.
-* **Vue par date du compte.** `mail_message_date` porte aussi une fiche par message visible du
-  compte, du plus récent au plus ancien ; page lue par `fn::mail_account_date_page`.
+* **Messages du compte par date.** `mail_message.account_order`, du plus récent au plus ancien ;
+  page lue par `fn::mail_query_page`.
 
 | Fonction | Contrat |
 | :--- | :--- |
@@ -1998,10 +2002,10 @@ froid manque son objectif ; une boîte de 100 000 messages n'a pas été mesuré
 | :--- | :--- |
 | `Mailbox/query`, `/queryChanges` | filtre, tri, `sortAsTree`, `filterAsTree` ; `queryChanges` répond toujours `cannotCalculateChanges` |
 | `Email/query` | tous les filtres de la RFC 8621 ; tris `receivedAt`, `sentAt`, `size`, `from`, `to`, `subject`, `hasKeyword` ; `collapseThreads`, `position`, `anchor`, `calculateTotal` |
-| `Email/queryChanges` | sans filtre ou `inMailbox` seul, trié par `receivedAt`, sans `collapseThreads` ; sinon `cannotCalculateChanges` |
+| `Email/queryChanges` | sans filtre ou `inMailbox` seul, trié par `receivedAt`, sans `collapseThreads`, et 20 000 messages au plus devant le plus ancien apparu ; sinon `cannotCalculateChanges` |
 | `SearchSnippet/get` | sujet et passage du corps, mots trouvés entre `<mark>` et `</mark>`, tout le reste échappé |
 
-* **Chemins.** Trié par réception décroissante, sans texte : la vue par date du dossier ou du compte
+* **Chemins.** Trié par réception décroissante, sans texte : la clé de date du dossier ou du compte
   est lue fenêtre après fenêtre, jusqu'à la page demandée. Un autre tri, un total que les compteurs
   ne donnent pas ou une position comptée depuis la fin obligent à tout lire. Un texte part de ce que
   trouve l'index ; les autres messages ne sont lus que si le filtre peut leur convenir (`OR`, `NOT`).
@@ -2138,8 +2142,7 @@ ceux d'un membre moins de 1 ms (jeton). Seuils de la décision C5 (lot 0).
 | Changement de drapeau (`_flags_set`, un message) | 15 / 16 ms | 13 / 18 ms | — | 20 ms : **tenu** |
 | Remise (`fn::mail_message_create`) | 28 / 31 ms, 35,6 par seconde | 28 / 35 ms, 34,4 par seconde | 45 / 44 ms (validation seule : 38 à 40 ms) | 300 par seconde : **non tenu** |
 
-**Coût par fiche lue.** La règle de lecture des tables `mail_message`, `mail_message_date` et
-`mail_tombstone` lit la session et son sujet par chemins et compare des champs recopiés sur la
+**Coût par fiche lue.** La règle de lecture des tables `mail_message` et `mail_tombstone` lit la session et son sujet par chemins et compare des champs recopiés sur la
 fiche (`tenant`, `owner`) : environ 13 µs par fiche dans une clause `PERMISSIONS` (mesure isolée
 sur 1 000 fiches), contre environ 360 µs pour `fn::mail_can` et 90 µs pour une fonction faite de
 requêtes ; en situation, 1 200 changements coûtent environ 10 ms de plus à un membre qu'à la
@@ -2159,7 +2162,7 @@ messages. Environ un tiers des remises restent refusées après trois rejeux : l
 du compte sérialise ses écritures. Repli du §19 du plan à décider sur cette mesure.
 
 Cohérence vérifiée en fin de banc : compteurs du compte égaux aux messages, UID uniques dans le
-dossier, une fiche de la vue par date par message.
+dossier, clé de date de chaque message.
 
 ### Mesures d'IMAP, côté base (sous-lot 8b, `bench_mail_module.py --imap`)
 
@@ -2216,7 +2219,7 @@ système) : une boîte réelle, qui a peu de non lus, répond bien plus vite.
 par UID (6 s par lot de 500, tout le dossier parcouru) ; sans tri, par l'index
 `(dossier, deleted)`, elle ne coûte plus rien de notable. Reste l'effacement lui-même : environ
 6 ms par message, aussi sous la session système et pour un `DELETE` direct de 500 messages
-(2,9 s) — gardes et compteurs de chaque fiche (pierre tombale, vue par date, compteurs du dossier
+(2,9 s) — gardes et compteurs de chaque fiche (pierre tombale, compteurs du dossier
 et du compte, lecteurs du contenu). Non tenu : à traiter avec le CTO (`ROADMAP.md`).
 
 **Limite de SurrealDB 3.3.4 relevée.** `array::concat` refuse un résultat de plus de 1 Mio
