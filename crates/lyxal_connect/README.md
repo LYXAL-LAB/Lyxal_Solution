@@ -111,7 +111,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement, garde du jeton d'une connexion supprimée qui a des suppressions chez le fournisseur à reprendre (`cleanup_until`, 7 jours au plus) |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), rotation (chemin de l'ancien secret `previous_secret_path` accepté jusqu'à `previous_valid_until`, rotation en attente `rotation` : chemin du nouveau secret, chevauchement, auteur, demande ; rang `rotations`), bascule à issue inconnue chez le fournisseur (`rotation_unsettled_at`, compteur `rotations_unsettled`), réaffichages de l'adresse (`url_reveals`, `url_revealed_at`), secret reçu à la poignée de main (`secret_learned_at`, posé après le rangement) et réservation de son rangement (`secret_learning` : jeton et échéance), abonné |
-| `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
+| `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
+| `connect_poll_seen` | Clés d'éléments déjà vues par un abonnement d'interrogation, une ligne par clé, identifiant `[abonnement, clé]` (lue et écrite par identifiant, sans index) : toutes les clés de la borne du curseur, y compris l'existant du premier passage, jamais signalé ; aucune donnée de l'élément ; `seen_at` rafraîchi au plus une fois par jour tant que le service rend encore la clé ; purgée par `connect.purge` quand le service ne la rend plus depuis 7 jours de passes réussies, ou avec son abonnement ; session système seulement |
 | `connect_remote_cleanup` | Suppressions chez le fournisseur restées en échec au retrait d'un point d'arrivée ou à la suppression d'une connexion (PR A5) : connexion dont le jeton sert, point retiré, schéma d'abonnement et données gardées du déclencheur (sans secret), configuration du point, identifiant et ressource de l'abonnement chez le fournisseur, ancien abonnement d'une rotation, essais, prochain essai (recul exponentiel), échéance (7 jours), dernier code, réservation à génération ; une ligne n'existe que tant que la suppression reste à faire ; écrite par la session système seulement, lisible par `connect.webhook.manage` |
 | `connect_usage_batch` | Lots de compteurs déjà ajoutés (PR A6) : identifiant du lot tiré par le nœud, instant, nombre de cumuls ; inscrit par `fn::connect_usage_flush` dans la même transaction que les ajouts (lot renvoyé après une réponse perdue : rien d'ajouté), gardé 7 jours ; aucun accès d'un utilisateur |
 | `connect_usage` | Compteurs d'utilisation par jour (UTC), organisation, connexion et service (PR A6) : clé `[organisation, jour, connexion, service]` (`""` : appel refusé avant la préparation), connecteur, appels réussis, refusés et en échec, octets envoyés et reçus ; écrite par la session système seulement (`fn::connect_usage_flush`), lisible par `connect.audit.read`, gardée 400 jours (réglable) ; aucune donnée personnelle |
@@ -298,7 +299,8 @@ transaction, lire » (décision L27) :
    des données : noms exacts, suffixes « le nom et ses sous-noms ») ou **choisie** (connecteur
    HTTP générique : seul hôte de `config.base_url`, contrôle SSRF complet de `lyxal_outbound`) ;
    secret appliqué au dernier moment (`bearer`, `basic`, `api_key_header` avec l'en-tête déclaré
-   `header`, `api_key_query` avec le paramètre déclaré `param`) ; corps JSON (le type de contenu
+   `header`, `api_key_query` avec le paramètre déclaré `param`, `api_key_form` avec le champ de
+   formulaire déclaré `param`) ; corps JSON (le type de contenu
    posé par la fonction est gardé), formulaire, texte, octets, ou encodeur nommé ;
 5. **Transport** (`lyxal_outbound`) : débit (seau par connexion, application ou connecteur, débit
    déclaré divisé par le nombre de nœuds vivants qui hébergent `lyxal_connect`, relu chaque
@@ -616,14 +618,16 @@ abonnement) ; sans exécutant sur le nœud, elle attend la passe planifiée.
    reprise par un autre nœud ou échue → `CONNECT_POLL_FENCED`, rien n'est écrit) : éléments
    contrôlés par le moteur de `lyxal_core` (clé, horodatage ISO 8601, type, données de 64 Kio au
    plus, 500 par page) ; **déduplication déclarée** : première occurrence d'une clé dans la page,
-   clé absente de la fenêtre des 500 dernières clés vues, et, en mode `timestamp`, horodatage au
+   clé jamais vue par l'abonnement (`connect_poll_seen`, sans limite de nombre), et, en mode `timestamp`, horodatage au
    moins égal au **repère fixé au début de la passe** (`high_water` : plus grand horodatage des
    passes terminées) ; le plus grand horodatage des pages de la passe est gardé à part
    (`pass_high_water`, même quand la passe reprend à une autre exécution) et promu dans
    `high_water` à la fin de la passe complète seulement (une réponse paginée des plus récents aux
    plus anciens ne fait donc pas écarter les éléments des pages suivantes) ; éléments déjà rangés écartés (index unique de la boîte
-   d'arrivée) ; **premier passage** (`primed_at` absent) : rien n'est signalé, les clés vont dans
-   la fenêtre (décision L21) ; ensuite, nouveautés rangées dans la boîte d'arrivée (source :
+   d'arrivée) ; **premier passage** (`primed_at` absent) : rien n'est signalé, les clés sont notées
+   (décision L21) ; quand il donne un curseur, l'opération est relue aussitôt depuis ce curseur,
+   toujours sans rien signaler : un service au curseur inclusif, ou relu un jour en arrière, rend
+   alors l'existant de la borne, qui n'est plus pris pour une nouveauté à la passe suivante ; ensuite, nouveautés rangées dans la boîte d'arrivée (source :
    l'abonnement) et signalées en un lot par `connect.trigger.items` (identifiants seulement) ;
    réservation prolongée de page en page ;
 4. le curseur rendu n'est gardé qu'à la **fin de la passe** (dernière page, sans `next`) ; au-delà
@@ -2722,7 +2726,7 @@ schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
 | `edusign` | OpenAPI des pages de l'éditeur réunie, non recopiée (adresse et empreinte) | clé d'API en `Bearer` | 240, dont 83 lectures ; 1 écrite à la main ; 13 exclues |
 | `wedof` | OpenAPI de l'éditeur, non recopiée (adresse et empreinte) | clé d'API dans `x-api-key` | 228, dont 96 lectures ; 5 écrites à la main ; 20 exclues |
 | `dendreo` | OpenAPI de l'éditeur (API V2), non recopiée (adresse et empreinte) | clé d'API et identifiant du compte (`composite_key`, en-têtes `authorization` et `of`) | 85, dont 39 lectures ; 2 écrites à la main ; aucune exclue |
-| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`api_key_query`) ; adresse du site saisie | 55, dont 27 lectures |
+| `moodle` | Écrit à la main d'après les fonctions que Moodle 4.5 déclare | jeton de service web (`api_key_form`) ; adresse du site saisie | 55, dont 27 lectures |
 
 **À savoir avant de proposer un connecteur à un client.**
 
@@ -2736,10 +2740,9 @@ schéma ne se lit qu'avec un compte (`CONNECTEURS_A_VENIR.md`).
 * `moodle` : un administrateur active les services web et choisit, dans un « service », les fonctions que le jeton peut
   appeler. Une fonction non choisie est refusée. Le site doit être joignable en HTTPS et son hôte permis par l'installation.
 
-**Jeton de Moodle.** Moodle le lit dans l'adresse ou dans le corps, jamais dans un en-tête. Il est posé par Rust à partir du
-coffre-fort, dans l'adresse (moyen existant, comme Webstat) : aucune opération ne le demande ni ne le voit, les erreurs et
-le journal de Lyxal n'en portent rien. Il reste visible du **journal d'accès du serveur Moodle du client**. Le poser
-dans le corps demande un moyen nouveau, soumis au CTO. Les paramètres, eux, partent toujours dans le corps.
+**Jeton de Moodle.** Moodle le lit dans l'adresse ou dans le corps, jamais dans un en-tête. Rust le prend dans le
+coffre-fort et le pose dans le corps du formulaire (moyen `api_key_form`) : il n'est ni dans l'adresse, ni dans le journal
+d'accès du serveur du client, ni dans les erreurs et le journal de Lyxal. Aucune opération ne le demande ni ne le voit.
 
 **Aucun de ces services n'offre de clé d'idempotence.** Une écriture d'issue inconnue n'est jamais rejouée : relire avant
 de recommencer.
@@ -2748,9 +2751,15 @@ de recommencer.
 personnels des apprenants (Wedof, Dendreo), clé d'inscription d'un groupe et mot de passe d'un test (Moodle). Jamais
 saisis : mots de passe, lien de connexion automatique, clé d'inscription. Exclues : les opérations dont c'est le seul objet.
 
-**Écritures sensibles.** Suppressions, désinscriptions, rôles et messages (Moodle) ; envoi de convocations et de documents à
-signer (Edusign) ; validation, refus et facturation d'un dossier (Wedof) ; listées dans le `coverage.md` de chaque
-connecteur généré.
+**Écritures sensibles** (listées dans le `coverage.md` de chaque connecteur généré). Dans tous : suppressions.
+
+* Wedof : tout ce qui change l'état officiel d'un dossier de formation ou de certification, d'un partenariat ou d'une session
+  de jury ; présence déclarée ; notes ; facturation ; messages et modèles de messages ; webhooks, qui envoient les données
+  des apprenants à une adresse libre.
+* Edusign : présences, retards et absences justifiées ; feuille effacée, verrouillée ou rouverte ; envois aux apprenants et
+  aux signataires ; administrateurs et réglages ; webhooks.
+* Dendreo : comptes du personnel. L'API n'offre ni assiduité, ni envoi en masse.
+* Moodle : désinscriptions, rôles et messages.
 
 **Compte de la connexion.** L'établissement (`edusign`), l'organisme par son SIRET (`wedof`), le site et la personne du jeton
 (`moodle`). `learning360` et `dendreo` n'ont pas d'opération qui le dise.
@@ -2768,8 +2777,8 @@ passage ; leurs événements ne portent ni nom ni adresse électronique.
 
 Wedof et Dendreo ont des webhooks, mais aucun des deux ne publie le calcul de sa signature : ils ne sont pas offerts.
 
-**Comparaison avec des projets ouverts.** Moodle : Pipedream passe aussi le jeton dans l'adresse, et les paramètres avec lui ;
-ici les paramètres restent dans le corps. Edusign : Pipedream utilise la même clé en `Bearer`. Wedof : Activepieces reçoit les
+**Comparaison avec des projets ouverts.** Moodle : Pipedream passe le jeton et les paramètres dans l'adresse ;
+ici tout est dans le corps, sauf le nom de la fonction. Edusign : Pipedream utilise la même clé en `Bearer`. Wedof : Activepieces reçoit les
 webhooks sans vérifier leur signature ; ici l'interrogation les remplace. 360Learning et Dendreo n'y sont pas : seule la
 documentation de l'éditeur fait foi.
 
@@ -2784,11 +2793,11 @@ documentation de l'éditeur fait foi.
 
 **Essais.** Cas rejoués (`recorded_cases_lot_p7`), un fichier SurrealQL par connecteur.
 
-## Décisions prises au lot P7, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P7, absentes du plan (validées par le CTO le 2026-12-30, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
-| Moodle, jeton | Moyen existant `api_key_query`, posé par Rust ; moyen « jeton dans le corps » signalé |
+| Moodle, jeton | Moyen `api_key_form` : posé par Rust dans le corps du formulaire, jamais dans l'adresse |
 | Moodle, paquet | Écrit à la main : une seule adresse pour toutes les fonctions, ce que le générateur ne sait pas distinguer |
 | Moodle, périmètre | 55 fonctions courantes ; un objet par appel, pour qu'un refus ne porte que sur lui |
 | Moodle, création d'une personne | Mot de passe créé et envoyé par Moodle, jamais saisi |
@@ -2876,7 +2885,7 @@ Mapotempo n'y sont pas : seule la documentation de l'éditeur fait foi.
 **Essais.** Cas rejoués (`recorded_cases_lot_p6`), un fichier SurrealQL par connecteur ; compte extérieur de `samsara`
 après l'accord (`tests/it/environments.rs`).
 
-## Décisions prises au lot P6, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P6, absentes du plan (validées par le CTO le 2026-12-30, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |
@@ -5889,7 +5898,7 @@ connecteurs, catégorie `productivity`.
 | Clé de l'Agenda | Empreinte SHA-256 bornée et stable de l'identifiant et de la date de modification (`fn::utils_cache_key`, primitive pure de la liste blanche) : un identifiant de 1 024 caractères ne bloque plus l'abonnement ; Gmail garde l'identifiant du message (entier de 64 bits en hexadécimal, 16 caractères au plus) |
 | Curseur | Gardé à la fin de la passe seulement (dernière page) ; page suivante gardée pour reprendre une passe inachevée avec le même curseur |
 | Contrat de l'opération de liste | Sortie `{ items: [{ key, at, type, data }], cursor }` ; entrée `cursor` déclarée par l'opération ; `CONNECT_POLL_CURSOR_INVALID` ajouté à la liste fermée des codes des fonctions de réponse |
-| Premier passage | Les clés rendues au premier passage entrent dans la fenêtre (utile aux services sans curseur) ; rien n'est rangé ni signalé |
+| Premier passage | Les clés rendues au premier passage sont notées dans `connect_poll_seen` ; un premier passage qui donne un curseur est relu une fois depuis ce curseur (p8-corr) ; rien n'est rangé ni signalé |
 | Événement | Un `connect.trigger.items` par page porteuse de nouveautés (lot), avec les identifiants des messages ; pas un événement par élément |
 | Boîte d'arrivée | Champs `poll` et `source` ajoutés ; `webhook` devenu facultatif ; déduplication par `[source, identifiant]` ; `connect.webhook.received` seulement pour un webhook |
 | Échecs | Intervalle doublé à chaque échec de suite (6 h au plus) ; une connexion inutilisable suspend ses abonnements sans échec compté |

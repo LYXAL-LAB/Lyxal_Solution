@@ -249,7 +249,7 @@ Compléments du lot P6 :
 Compléments du lot P7 :
 
 * **Digiforma** : lire le schéma GraphQL avec un compte, puis générer.
-* **Moodle** : jeton posé dans le corps du formulaire (moyen à admettre) ; API REST de Moodle 5.3, quand elle couvrira ces
+* **Moodle** : API REST de Moodle 5.3, quand elle couvrira ces
   fonctions ; envoi de fichiers.
 * **Dendreo** : contacts, créneaux, inscriptions et règlements, quand la V2 les offrira ; webhooks, quand le calcul de leur
   signature sera publié.

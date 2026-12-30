@@ -5565,25 +5565,24 @@ liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
 obtenue le 2026-12-30 (délégation).
 
-### 17.51. Lot P7 : 360Learning, Edusign, Wedof, Dendreo et Moodle (fait) — décisions hors plan à valider par le CTO
+### 17.51. Lot P7 : 360Learning, Edusign, Wedof, Dendreo et Moodle (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P7 », « Décisions prises au lot P7 »),
-`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P7 »). Aucune table, aucun code d'erreur, aucun
-moyen d'authentification, aucune dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
+`CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P7 »). Aucune table, aucun code d'erreur, aucune
+dépendance nouveaux ; ni le format de paquet, ni le générateur, ni le Rust d'exécution, ni
 `lyxal_core`, ni `lyxal_crypto` ne changent ; aucun compte créé, aucune API appelée avec des identifiants.
 
-**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste : la validation des décisions,
+**Pour reprendre.** Fait : les cinq connecteurs, leurs essais et les documents. Reste :
 Digiforma (un compte est nécessaire pour lire son schéma), les essais réels. La suite est le lot P8 (§17.53).
 
 Bilan : `learning360` (148 opérations), `edusign` (240), `wedof` (228), `dendreo` (85) et `moodle` (55), soit 756, un cas
 enregistré par opération au moins. Catalogue : 171 connecteurs dont 8 d'essai, 26 304 opérations déclarées.
 
-Décisions hors plan, **à valider par le CTO** :
+Décisions hors plan, **validées par le CTO le 2026-12-30** (délégation) :
 
 1. **Moodle, jeton** : Moodle le lit dans l'adresse ou dans le corps (`array_merge($_GET, $_POST)` dans
-   `webservice/rest/server.php`), jamais dans un en-tête. Il est posé par Rust avec le moyen existant `api_key_query`, jamais
-   par une opération. Il reste donc dans l'adresse, visible du journal d'accès du serveur du client. **À décider** : ajouter un
-   moyen qui le pose dans le corps du formulaire (`api_key_form`).
+   `webservice/rest/server.php`), jamais dans un en-tête. Il est posé par Rust dans le corps du formulaire (moyen
+   `api_key_form`, §17.54), jamais par une opération : il n'est pas dans le journal d'accès du serveur du client.
 2. **Moodle, paquet écrit à la main** : toutes les fonctions ont la même adresse et la même méthode, distinguées par un
    paramètre ; le générateur nomme une opération par sa méthode et son chemin. 55 fonctions courantes, un objet par
    appel ; mot de passe d'une personne créé et envoyé par Moodle.
@@ -5609,12 +5608,12 @@ Décisions hors plan, **à valider par le CTO** :
 
 **Signalé, rien d'écrit** :
 
-* **format** : jeton posé dans le corps du formulaire (Moodle) ; page demandée dans le corps d'un `POST` (listes d'Edusign,
+* **format** : page demandée dans le corps d'un `POST` (listes d'Edusign,
   rendues entières) ;
 * **générateur** : opérations distinguées par un paramètre de requête ;
 * **`lyxal_core`**, **`lyxal_crypto`** : aucun besoin.
 
-**Risques** : le jeton de Moodle est écrit dans le journal d'accès du site du client ; un site Moodle n'ouvre que les fonctions
+**Risques** : un site Moodle n'ouvre que les fonctions
 choisies par son administrateur, un refus n'est donc pas une panne ; l'API V2 de Dendreo change encore ; plusieurs écritures de Wedof
 agissent sur un dossier CPF réel ; aucun service n'a de clé d'idempotence. Une liste longue à relire tient dans
 10 pages par passe ; la passe suivante reprend à la page gardée, rien n'est perdu.
@@ -5633,7 +5632,7 @@ agissent sur un dossier CPF réel ; aucun service n'a de clé d'idempotence. Une
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
-**à obtenir**.
+obtenue le 2026-12-30 (délégation).
 
 ### 17.52. Durée d'installation du catalogue — enregistrement en arrière-plan (fait) — validé par le CTO le 2026-12-30 (délégation)
 
@@ -5844,8 +5843,6 @@ Décisions hors plan, **à valider par le CTO** :
 * **`lyxal_crypto`** : HMAC-SHA512 en vérification (Hibob) ;
 * **format** : plusieurs signatures dans un même en-tête (Personio pendant une rotation) ; curseur imbriqué dans le corps
   (`pagination.cursor`, Hibob) ;
-* **cas déjà livrés** : 146 cas de `jira` (lot P5) ont pour corps de réponse un texte JSON au lieu d'un objet ; l'exemple de
-  l'éditeur est écrit ainsi. Ils passent, mais prouvent moins : à corriger dans le générateur ;
 * **`lyxal_core`** : aucun besoin.
 
 **Risques** : données très personnelles, à n'ouvrir qu'aux rôles RH du client ; une requête par seconde chez Workable et
@@ -5867,6 +5864,53 @@ date sans fuseau chez Hibob est lue en UTC, et la relecture d'un jour couvre l'�
 liste blanche. Rust : constantes des paquets et listes d'essais. Erreurs : codes existants, aucun message du
 fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions neuves en `0.1.0`. Validation CTO :
 **à obtenir**.
+
+
+### 17.54. Corrections après les lots P7 et P8 (fait) — validé par le CTO le 2026-12-30 (délégation)
+
+**1. Interrogation : tout l'existant de la borne est retenu.** L'abonnement ne gardait que ses 500 dernières clés. Avec un
+curseur inclusif et plus de 500 éléments à la même date, les clés évincées revenaient comme des nouveautés. Le défaut
+était général.
+
+* Table `connect_poll_seen` : une ligne par clé, identifiant `[abonnement, clé]`, sans donnée de l'élément. Le champ `seen` de
+  l'abonnement disparaît.
+* Premier passage en deux lectures : la seconde part du curseur rendu par la première, sans rien signaler. Beaucoup de
+  connecteurs ne rendent aucun élément au premier passage puis relisent une borne inclusive : sans elle, l'existant de la borne
+  était signalé à la deuxième passe, même sous 500 éléments. La reprise d'un curseur refusé suit le même chemin.
+* Conséquences : un appel de plus par abonnement neuf ou curseur repris ; un changement survenu entre les deux lectures
+  (quelques secondes) est pris pour l'existant.
+* Purge : une clé que le service ne rend plus depuis 7 jours de passes réussies ; toutes celles d'un abonnement supprimé.
+  Celles d'un abonnement à l'arrêt sont gardées.
+* Écarté : ranger ces clés dans la boîte d'arrivée, marquées « déjà vues ». Sa purge suit l'âge du message : la borne d'un
+  service peu actif y serait oubliée, puis signalée. Il aurait fallu une seconde règle de purge et un filtre dans chaque
+  lecture.
+
+**2. Moyen `api_key_form`** (§17.51, point 1) : clé posée par Rust dans un champ du formulaire (`CONNECTORS.md`, §8). Le nom
+du champ est réservé, dans le paquet et à chaque requête ; un corps qui n'est pas un formulaire est refusé. `moodle` y passe,
+`api_key_query` n'y reste pas. Aucune primitive cryptographique. Preuve : `test_auth` (clé absente de l'adresse, des erreurs, du
+journal et de la fiche de la connexion).
+
+**3. Écritures sensibles** de `wedof` (132 relues), `edusign` (157) et `dendreo` (46) : état officiel d'un dossier, présence
+déclarée, envois aux apprenants, comptes, webhooks vers une adresse libre.
+
+**4. Cas de `jira`** : 146 réponses étaient un texte JSON, l'éditeur écrivant ainsi ses exemples. Le générateur les décode
+quand le schéma décrit un objet ou une liste. Seul `jira` est touché. Les corps **envoyés** étaient bons : leurs exemples sont
+des objets, et les trois opérations dont l'exemple est un texte (plans, `json-patch`) ne sont pas offertes.
+
+**Possibilités SurrealDB évaluées.**
+
+| Possibilité | Choix |
+| :--- | :--- |
+| Identifiant composé `[abonnement, clé]` | Utilisé : lecture et écriture par identifiant, unicité sans index de plus |
+| Index | Utilisé : `seen_at`, pour la purge |
+| Transaction | Utilisée : clés notées, éléments rangés et curseur avancé dans la même écriture gardée par la génération |
+| Objet imbriqué (liste dans la fiche) | Retiré : borné, réécrit en entier à chaque page |
+| Relations | Non retenues : aucun parcours, une clé n'est lue que par son abonnement |
+| Durée de vie automatique d'une ligne | N'existe pas : purge par `connect.purge` |
+| Plein texte, vecteurs, séquences, vues, `LIVE`, `CHANGEFEED` | Sans objet |
+| Moyen `api_key_form`, écritures sensibles, générateur | Aucune donnée ni fonction SurrealQL nouvelle |
+
+**Core réutilisé** : contrôles existants de `fn::connect_poll_commit` ; aucun besoin nouveau.
 
 
 ## Annexe A — Décisions L1 à L32 en vigueur
