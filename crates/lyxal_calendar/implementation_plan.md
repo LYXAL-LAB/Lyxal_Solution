@@ -568,7 +568,7 @@ Référence du dépôt : enregistrer 68 ms, lire 19 ms, mois de 280 objets 0,27 
 
 | Mesure | Objectif |
 | :--- | :--- |
-| Adresse `.ics`, rien de changé (`304`) | ≤ 10 ms p95 |
+| Adresse `.ics`, rien de changé (`304`) | ≤ 10 ms p95 — **non prouvé** (16 à 24 ms relevées sans optimisation, machine chargée), à remesurer au 20j en version optimisée |
 | Adresse `.ics`, 500 objets dans la fenêtre | ≤ 800 ms p95 |
 | Import de 1 000 événements | ≤ 20 s |
 | Import de 10 000 fiches | ≤ 3 min, mémoire ≤ 100 Mio |

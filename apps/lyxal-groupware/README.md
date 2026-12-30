@@ -650,7 +650,8 @@ et [`lyxal_contacts`](../../crates/lyxal_contacts/README.md#import-dun-fichier-v
   leur nombre seulement, et mesures `feeds.cut` et `feeds.unreadable`. Débits atteints : `limited.feeds`.
 * **Relevés** du 30 décembre 2026 (`feeds::measures` : client TLS, hôte non optimisé, serveur SurrealDB 3.3.4 sur la
   même machine, très chargée ; 500 objets, 416 Kio) : fichier entier, médiane 384 ms, 95ᵉ centile 681 ms (objectif :
-  800 ms) ; `304`, médiane 8 ms, 95ᵉ centile 16 ms (objectif : 10 ms, non atteint ; à relever sur un hôte optimisé).
+  800 ms) ; `304`, médiane 8 ms, 95ᵉ centile 16 ms (objectif : 10 ms, **non prouvé** ; à
+  remesurer en version optimisée au sous-lot 20j).
 
 ### Conformité
 
