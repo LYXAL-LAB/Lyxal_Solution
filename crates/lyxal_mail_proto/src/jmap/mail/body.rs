@@ -565,6 +565,19 @@ pub fn body_value(part: &BodyPart, body: &[u8], max: Option<u64>) -> BodyValue {
     }
 }
 
+/// Vrai si le texte de `part` peut être lu comme de l'UTF-8 ([`decode_text`]) : UTF-8 ou ASCII
+/// déclaré, charset absent ou inconnu.
+pub(super) fn maybe_utf8(part: &BodyPart) -> bool {
+    charset(part).is_none_or(|label| {
+        let label = label.trim();
+        let ascii_or_utf8 = ["us-ascii", "utf-8", "utf8"];
+        ascii_or_utf8
+            .iter()
+            .any(|name| label.eq_ignore_ascii_case(name))
+            || Charset::from_label(label.as_bytes()).is_none()
+    })
+}
+
 /// Texte des octets décodés d'une partie `text/*`, et vrai si son charset est inconnu ou faux.
 pub(super) fn decode_text<'b>(part: &BodyPart, bytes: &'b [u8]) -> (Cow<'b, str>, bool) {
     let declared = charset(part).unwrap_or(Cow::Borrowed("us-ascii"));

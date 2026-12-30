@@ -19,6 +19,7 @@ use lyxal_mail_proto::jmap::mail::quota::{
 use lyxal_mail_proto::jmap::mail::thread::Thread;
 use serde_json::Value;
 
+use super::service::Meter;
 use super::state::{self, QuotaState};
 use super::{id, json_of, key, method_error, unreadable, MailScope};
 use crate::error::MailError;
@@ -28,6 +29,10 @@ use crate::models::{AccountGetParams, JmapChanges, JmapMailbox, SyncPoint, Threa
 const DEFAULT_CHANGES: i64 = 500;
 /// Changements au plus : borne de `fn::mail_email_changes` et des deux autres.
 const MAX_CHANGES: i64 = 5_000;
+/// Messages de fils lus sans en connaître d'abord le nombre.
+const FIRST_THREAD_EMAILS: i64 = 2_000;
+/// Mémoire comptée par message d'un fil : identifiant dans la réponse de la base, puis en JSON.
+const THREAD_EMAIL_BYTES: u64 = 512;
 /// Identifiant du seul quota : volume des messages.
 const STORAGE_QUOTA: &str = "storage";
 
@@ -135,19 +140,32 @@ impl MailScope {
         })
     }
 
-    pub(super) async fn thread_get(&self, mut fields: Fields) -> Result<Value, MethodError> {
+    pub(super) async fn thread_get(
+        &self,
+        mut fields: Fields,
+        meter: &mut Meter,
+    ) -> Result<Value, MethodError> {
         let get = GetArguments::read(&mut fields, &self.mail.limits)?;
         let get = fields.arguments(Some(get))?;
         let properties = select_properties(get.properties.as_deref(), &Thread::PROPERTIES)?;
-        let read = self
-            .mail
-            .store
-            .thread_get(ThreadGetParams {
-                account: self.grant.scope().account,
-                threads: get.ids.map(texts),
-            })
+        // Mémoire prise avant chaque lecture ; `run` la rend à la fin de l'appel
+        let mut params = ThreadGetParams {
+            account: self.grant.scope().account,
+            threads: get.ids.map(texts),
+            max_emails: FIRST_THREAD_EMAILS,
+        };
+        meter.take(count(params.max_emails) * THREAD_EMAIL_BYTES)?;
+        let store = &self.mail.store;
+        let mut read = store
+            .thread_get(params.clone())
             .await
             .map_err(method_error)?;
+        if read.more && read.total > params.max_emails {
+            let more = count(read.total - params.max_emails);
+            meter.take(more.saturating_mul(THREAD_EMAIL_BYTES))?;
+            params.max_emails = read.total;
+            read = store.thread_get(params).await.map_err(method_error)?;
+        }
         if read.more {
             return Err(MethodErrorKind::RequestTooLarge.into());
         }

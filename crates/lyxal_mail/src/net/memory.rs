@@ -170,6 +170,20 @@ impl MemoryReservation {
         }
     }
 
+    /// Sépare ce qui dépasse `bytes` octets (arrondis au pas supérieur) dans une réservation à part,
+    /// à remettre à un travail qui survit à celui-ci. Le budget ne change pas.
+    pub fn split_off(&mut self, bytes: u64) -> Self {
+        let keep = bytes.next_multiple_of(MEMORY_GRANULE).min(self.reserved);
+        let moved = self.reserved - keep;
+        self.reserved = keep;
+        Self {
+            budget: self.budget.clone(),
+            class: self.class,
+            limit: self.limit,
+            reserved: moved,
+        }
+    }
+
     /// Octets réservés.
     pub fn reserved(&self) -> u64 {
         self.reserved

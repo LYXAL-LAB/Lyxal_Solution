@@ -174,7 +174,11 @@ RETURN fn::mail_account_scope({}).data == { account: type::record(fn::essai_id("
 {
     LET $p = (SELECT * FROM ONLY passe:ids);
     LET $read = fn::mail_thread_get({ threads: [$p.fil4, "inconnu", $p.fil] }).data;
-    RETURN $read == { threads: [{ id: $p.fil4, emails: [$p.e4] }, { id: $p.fil, emails: [$p.e1, $p.e2, $p.e3] }], missing: ["inconnu"], more: false, state: $p.etats1.thread }
+    RETURN $read == { threads: [{ id: $p.fil4, emails: [$p.e4] }, { id: $p.fil, emails: [$p.e1, $p.e2, $p.e3] }], missing: ["inconnu"], more: false, total: 4, state: $p.etats1.thread }
+        AND fn::mail_thread_get({ threads: [$p.fil4, $p.fil], max_emails: 4 }).data.total == 4
+        AND array::len(fn::mail_thread_get({ threads: [$p.fil4, $p.fil], max_emails: 4 }).data.threads) == 2
+        AND fn::mail_thread_get({ threads: [$p.fil4, "inconnu", $p.fil], max_emails: 3 }).data == { threads: [], missing: [], more: true, total: 4, state: $p.etats1.thread }
+        AND fn::mail_thread_get({ max_emails: 0 }).error.code == "MAIL_INVALID_PARAMETERS"
         AND array::sort::asc(fn::mail_thread_get({ account: $p.jean }).data.threads.id) == array::sort::asc([$p.fil, $p.fil4])
         AND fn::mail_thread_get({ threads: "x" }).error.code == "MAIL_INVALID_PARAMETERS";
 };

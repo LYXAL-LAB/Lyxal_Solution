@@ -263,16 +263,6 @@ fn render(
     Ok((Value::Object(object), fresh))
 }
 
-/// Travail de calcul hors de la boucle asynchrone.
-pub(super) async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> T + Send + 'static,
-) -> Result<T, MethodError> {
-    tokio::task::spawn_blocking(work).await.map_err(|_| {
-        tracing::error!("JMAP : calcul interrompu");
-        MethodErrorKind::ServerFail.into()
-    })
-}
-
 impl MailScope {
     pub(super) async fn email_rows(
         &self,
@@ -387,7 +377,7 @@ impl MailScope {
         let rendered = if bytes == 0 {
             work()?
         } else {
-            blocking(work).await??
+            meter.blocking(start, work).await??
         };
         meter.release_to(start);
         let mut values = Vec::with_capacity(rendered.len());
@@ -440,9 +430,8 @@ impl MailScope {
                 // Structure et texte tirés du message
                 meter.take(bytes.len() as u64)?;
                 let (properties, body) = (properties.clone(), body.clone());
-                let value =
-                    blocking(move || render_parsed(&bytes, &blob, &properties, &body)).await??;
-                meter.release_to(start);
+                let work = move || render_parsed(&bytes, &blob, &properties, &body);
+                let value = meter.blocking(start, work).await??;
                 match value {
                     Some(value) => {
                         meter.hold(&value)?;
