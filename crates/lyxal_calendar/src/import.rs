@@ -377,6 +377,7 @@ impl Item {
             starts_at: self.text.starts_at,
             ends_at: self.text.ends_at,
             recurring: self.text.recurring,
+            alarm: self.text.alarm,
             meeting: self.meeting,
             content: sealed.content.into(),
             sealed_key: sealed.sealed_key,

@@ -35,6 +35,8 @@ pub(crate) struct CalendarText {
     pub(crate) starts_at: CalendarDatetime,
     pub(crate) ends_at: CalendarDatetime,
     pub(crate) recurring: bool,
+    /// Porte une alarme.
+    pub(crate) alarm: bool,
 }
 
 impl CalendarText {
@@ -92,6 +94,7 @@ impl CalendarText {
             starts_at: date(first)?,
             ends_at: date(last)?,
             recurring: projection.recurring,
+            alarm: projection.has_alarm,
             text: if unchanged {
                 text
             } else {
@@ -100,6 +103,15 @@ impl CalendarText {
             unchanged,
             calendar,
         })
+    }
+}
+
+/// Nom de la base IANA.
+pub(crate) fn zone_name(zone: &Zone) -> Option<String> {
+    match zone {
+        Zone::Utc => Some("UTC".to_string()),
+        Zone::Iana(zone) => zone.iana_name().map(str::to_string),
+        _ => None,
     }
 }
 

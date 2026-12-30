@@ -22,6 +22,8 @@ pub struct CalendarLimits {
     pub departed_retention_days: i64,
     /// Temps occupé visible des collègues, sans partage.
     pub freebusy_open: bool,
+    /// Les membres peuvent allumer les rappels.
+    pub reminders_allowed: bool,
 }
 
 /// Résultat des fonctions de réglage.
@@ -57,6 +59,8 @@ pub struct SettingsSetParams {
     pub departed_retention_days: Option<i64>,
     /// Temps occupé visible des collègues, sans partage.
     pub freebusy_open: Option<bool>,
+    /// Les membres peuvent allumer les rappels.
+    pub reminders_allowed: Option<bool>,
     /// Limites remises par défaut.
     pub clear: Vec<String>,
 }
@@ -64,7 +68,7 @@ pub struct SettingsSetParams {
 /// Paramètres de `fn::calendar_purge`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct PurgeParams {
-    /// `deleting`, `tombstones`, `messages` ou `departed`.
+    /// Étape de la maintenance.
     pub step: String,
     /// Dernier agenda vu.
     pub after: Option<String>,
