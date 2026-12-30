@@ -2,8 +2,10 @@
 
 //! Invitations : [`outgoing`] compose les messages d'une écriture, rangés avec elle ; [`worker`]
 //! les applique à l'agenda de chaque collègue, et confie les autres au courrier ([`mail`]), dont
-//! [`outcome`] apprend les échecs.
+//! [`outcome`] apprend les échecs. [`incoming`] range dans la même file ceux qui arrivent par
+//! courrier.
 
+mod incoming;
 mod mail;
 mod notice;
 mod outcome;
@@ -19,6 +21,7 @@ use lyxal_surreal::ToSql;
 use std::sync::Arc;
 use tokio::sync::Notify;
 
+pub use incoming::{ReceivedMailConsumer, MAIL_RECEIVED_HANDLER, MAIL_RECEIVED_SUBSCRIPTION};
 pub use mail::InvitationMail;
 pub use outcome::{MailOutcomeConsumer, MAIL_OUTCOME_HANDLER, MAIL_SUBSCRIPTIONS};
 pub(crate) use outgoing::{Invitations, Planned};

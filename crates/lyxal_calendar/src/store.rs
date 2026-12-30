@@ -214,6 +214,12 @@ impl CalendarStore {
             .await
     }
 
+    /// `fn::calendar_mail_receive`.
+    pub(crate) async fn mail_receive(&self, params: MailReceiveParams) -> Call<MailReceived> {
+        self.call_fn_replayed(REPLAY, "calendar_mail_receive", params)
+            .await
+    }
+
     /// `fn::calendar_status_open`.
     pub(crate) async fn status_open(&self, params: StatusOpenParams) -> Call<Vec<FailedMeeting>> {
         self.call_fn_replayed(REPLAY, "calendar_status_open", params)

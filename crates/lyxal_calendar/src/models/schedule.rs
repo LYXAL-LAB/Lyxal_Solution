@@ -63,6 +63,8 @@ pub(crate) struct ClaimedMessage {
     pub(crate) tenant: CalendarRecordId,
     /// Courrier : au nom de qui il part.
     pub(crate) author: Option<CalendarRecordId>,
+    /// Reçu par courrier.
+    pub(crate) by_mail: bool,
     /// Courrier : langue du texte.
     pub(crate) locale: Option<String>,
     pub(crate) method: String,
@@ -172,6 +174,31 @@ pub(crate) struct MessageOutcomeParams {
 #[derive(Clone, SurrealValue)]
 pub(crate) struct MessageOutcome {
     pub(crate) noted: bool,
+}
+
+/// Paramètres de `fn::calendar_mail_receive`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct MailReceiveParams {
+    pub(crate) account: String,
+    pub(crate) uid: String,
+    pub(crate) message: ReceivedMessage,
+}
+
+/// Message d'agenda reçu par courrier, chiffré.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ReceivedMessage {
+    pub(crate) message: String,
+    pub(crate) method: String,
+    pub(crate) sender: String,
+    pub(crate) size: i64,
+    pub(crate) content: CalendarBytes,
+    pub(crate) sealed_key: String,
+}
+
+/// Résultat de `fn::calendar_mail_receive`.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct MailReceived {
+    pub(crate) outcome: String,
 }
 
 /// Paramètres de `fn::calendar_status_open`.

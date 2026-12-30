@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Worker `lyxal_calendar:calendar.scheduling` : applique les messages à l'agenda de chaque
-//! collègue, confie les autres au courrier, et note dans la réunion ceux qui ont échoué. Un par
+//! personne, venus d'un collègue ou du courrier, confie les autres au courrier, et note dans la réunion ceux qui ont échoué. Un par
 //! nœud ; le bail d'un message laissé par un nœud arrêté expire, un autre le reprend. L'objet
 //! et la remise sont écrits ensemble : un message rejoué ne change rien ; un courrier rejoué
 //! retrouve l'envoi déjà en file.
@@ -17,6 +17,7 @@ use jiff::Timestamp;
 use lyxal_dav::{
     ical::{Calendar, ComponentKind, Property},
     itip::{with_statuses, Applied, ItipError, Method, Scheduling},
+    text::{Edit, Param},
     tz::Zone,
     Address, Limits,
 };
@@ -231,9 +232,15 @@ impl CalendarScheduleWorker {
         let owner = addresses(&target.addresses);
         let zone = target.timezone.as_deref().and_then(Zone::iana);
         let (text, sender) = (text.to_vec(), sender.clone());
+        // Ajouté sans que la personne l'ait demandé : elle n'a encore rien répondu
+        let provisional = message.by_mail && target.found.is_none();
         let work = move || {
             let zone = zone.unwrap_or(Zone::Utc);
-            receive(&owner, &zone, stored.as_deref(), &text, &sender)
+            let done = receive(&owner, &zone, stored.as_deref(), &text, &sender)?;
+            Ok(match done {
+                Some((text, answers)) if provisional => Some((unanswered(&text, &owner)?, answers)),
+                done => done,
+            })
         };
         let done = tokio::task::spawn_blocking(work).await;
         let done = done.map_err(|_| CalendarError::Interrupted)?;
@@ -344,7 +351,7 @@ pub(crate) fn new_object() -> CalendarRecordId {
 }
 
 /// `UID` et composant dont parle un message.
-fn described(message: &Calendar) -> Option<(String, &'static str)> {
+pub(super) fn described(message: &Calendar) -> Option<(String, &'static str)> {
     message.top_level().find_map(|(_, component)| {
         let kind = match component.kind() {
             ComponentKind::VEvent => "VEVENT",
@@ -375,6 +382,21 @@ fn receive(
         Applied::Store { change, text } => Some((text, change.keeps_schedule_tag())),
         Applied::Unchanged | Applied::Outdated => None,
     })
+}
+
+/// `text` où `owner` n'a pas répondu, quoi que dise l'organisateur.
+fn unanswered(text: &str, owner: &[Address]) -> Result<String, ItipError> {
+    let calendar = parsed(text.as_bytes()).ok_or(ItipError::Unsupported)?;
+    let entries = calendar
+        .top_level()
+        .flat_map(|(_, component)| component.entries_named(&Property::Attendee));
+    let mine = entries.filter(|entry| entry.address().is_some_and(|one| owner.contains(&one)));
+    let edits = mine
+        .filter_map(|entry| entry.line())
+        .map(|line| Edit::set_param(line, Param::new("PARTSTAT", "NEEDS-ACTION")))
+        .collect();
+    let calendar = calendar.apply(edits, &Limits::default())?.value;
+    Ok(calendar.source().as_str().to_string())
 }
 
 /// Texte de la réunion `object` avec l'état des `messages` échoués, s'il change.

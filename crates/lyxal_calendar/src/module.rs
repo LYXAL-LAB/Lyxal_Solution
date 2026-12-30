@@ -37,6 +37,7 @@ impl CalendarModule {
             "lyxal_auth",
             "lyxal_secrets",
             "lyxal_mail",
+            "lyxal_contacts",
             "lyxal_i18n",
         ] {
             builder = builder.dependency(ModuleId::new(name));

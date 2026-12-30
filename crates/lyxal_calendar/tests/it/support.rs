@@ -88,6 +88,7 @@ pub async fn bench() -> Bench {
         "lyxal_infra",
         "lyxal_mail",
         "lyxal_i18n",
+        "lyxal_contacts",
         MODULE_ID,
     ] {
         let (manifest, folder) = load(name);

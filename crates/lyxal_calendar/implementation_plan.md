@@ -2,7 +2,7 @@
 
 **Validé par le CTO le 2026-12-29 (délégation).** Règles d'ensemble :
 [`PLAN_AGENDAS_CONTACTS.md`](../../docs/14-roadmap/PLAN_AGENDAS_CONTACTS.md) §12. Ce plan détaille les
-sous-lots 18a, 18b1 à 18b3 et 18c ; les suivants y seront détaillés, fonctions SurrealQL nommées, avant leur écriture.
+sous-lots 18a, 18b1 à 18b3, 18c et 18d ; le dernier y sera détaillé, fonctions SurrealQL nommées, avant son écriture.
 
 | Sous-lot | Contenu | État |
 | :-: | :--- | :-: |
@@ -11,7 +11,7 @@ sous-lots 18a, 18b1 à 18b3 et 18c ; les suivants y seront détaillés, fonction
 | 18b2 | Disponibilités des collègues par `POST` | réalisé |
 | 18b3 | `Schedule-Tag`, heures de travail, agenda par défaut choisi | réalisé |
 | 18c | Invitations envoyées par courrier | réalisé, validé par le CTO le 2026-12-30 (délégation) |
-| 18d | Invitations et réponses reçues par courrier | à détailler |
+| 18d | Invitations et réponses reçues par courrier | à valider par le CTO |
 | 18e | Conformité RFC 6638, contre-propositions, logiciels simulés | à détailler |
 
 ## 18a — `lyxal_dav::itip`
@@ -456,3 +456,130 @@ primitive nouvelle.
 `lyxal_dav` : drapeau de première invitation, `Schedule-Reply` ; composition du courrier relue par
 `mail-parser` ; `lyxal-groupware`, d'une réunion enregistrée par CalDAV jusqu'au message reçu par un
 serveur SMTP d'essai, refus et échec compris (`tests/it/imip.rs`).
+
+## 18d — Invitations, réponses et annulations reçues par courrier
+
+**À valider par le CTO.**
+
+### Déroulement
+
+1. `lyxal_mail` inscrit un message et publie `mail.message.received`, comme aujourd'hui : la remise ne
+   change pas et n'attend rien. Le handler `calendar.mail_received` lit l'événement après elle.
+2. Il s'arrête sur l'événement seul si le courrier est indésirable, retenu ou sans `DMARC pass`. Sinon il lit
+   la fiche du message : une seule adresse `From`, dossier autre que « Indésirables » et « Corbeille », une
+   partie `text/calendar` à traiter. **Un courrier sans agenda n'est jamais ouvert.**
+3. Il lit cette partie seule (plage du contenu), la décode, contrôle le texte hors de la boucle asynchrone et
+   le range chiffré dans `calendar_message`, la file du 18b1, par `fn::calendar_mail_receive`, qui juge le
+   destinataire, l'`UID` et le correspondant.
+4. Le worker `calendar.scheduling` l'applique par `Scheduling::receive` (18a), comme le message d'un
+   collègue : organisateur, invité, `SEQUENCE` et dates y sont jugés. Le message est ensuite dans la boîte
+   d'arrivée CalDAV.
+
+### Qui peut agir
+
+* **Expéditeur vérifié** : `reception.dmarc = "pass"` et une seule adresse `From`. `none`, `fail`,
+  `temperror` ou la dérogation ARC ne suffisent pas. `Sender` et `Reply-To` ne comptent pas.
+* `REPLY` : l'expéditeur est l'invité qui répond, le destinataire est l'organisateur, l'`UID` est dans un de
+  ses agendas. `REQUEST`, `CANCEL` : l'expéditeur est l'organisateur.
+* `REQUEST` d'un `UID` déjà dans l'agenda : mise à jour, appliquée si l'organisateur est le même. `UID`
+  nouveau : seulement d'un **correspondant connu**.
+* **Connu** veut dire : l'adresse est sur une fiche des carnets que la personne voit (les siens, ou partagés
+  avec elle et non masqués), ou elle est celle d'un collègue qui a un agenda. C'est ce que la personne ou son organisation a
+  inscrit elle-même. Non retenu : « déjà reçu un courrier de lui », qu'un inconnu obtient seul ; « déjà
+  écrit à lui » (`mail_spam_reputation`, sorte `sent_to`), empreinte sous une clé interne à l'anti-spam,
+  absente si l'anti-spam est coupé ; expéditeurs approuvés, réglage de filtrage qui vise aussi des domaines
+  entiers.
+* **Provisoire** (AG20) : à l'ajout, la réponse de la personne est mise à `NEEDS-ACTION`, quoi que dise le
+  courrier. Le créneau est donc `BUSY-TENTATIVE` pour ses collègues, et son logiciel lui demande de répondre.
+  Rien n'est répondu à sa place.
+* Une personne ne reçoit pas d'elle-même une invitation ou une annulation : sa copie ne remplace pas
+  l'original.
+* **Refus** : rien ne change dans l'agenda, le message reste dans la boîte aux lettres, l'expéditeur n'en sait
+  rien. Le journal porte l'identifiant du message et la raison.
+* Autre organisation de la même installation : même chemin, mêmes contrôles.
+* Courrier libéré de quarantaine : il garde son verdict et n'agit pas ; la personne ouvre la pièce elle-même.
+* Boîte sans personne, personne sans `calendar.access` ou partie : rien.
+
+### Autres méthodes
+
+| Méthode | Sort | Pourquoi |
+| :--- | :--- | :--- |
+| `COUNTER`, `DECLINECOUNTER` | 18e | une contre-proposition se montre et se décide |
+| `ADD` | ignorée | rare, dépend de l'ordre d'arrivée ; la mise à jour entière suivante la rattrape |
+| `REFRESH` | ignorée | y répondre renverrait la réunion sans que l'organisateur le veuille |
+| `PUBLISH` | ignorée | n'invite personne ; s'ajoute par le logiciel |
+
+### Courrier hostile
+
+* Parties lues dans la structure déjà rangée (1 000 parties et 20 niveaux au plus, bornes de la remise), sans
+  entrer dans un message joint. Une partie doit annoncer sa méthode (RFC 6047 §2.4), en UTF-8 ou ASCII.
+* Plusieurs parties : celle du corps l'emporte sur les pièces jointes ; deux du même rang, rien.
+* 1,5 Mio encodé et 1 Mio décodé au plus, contrôlés avant la lecture et après le décodage ; lecture sous
+  `Limits` et `Budget` de `lyxal_dav` (profondeur, composants, occurrences).
+* `METHOD` différente de celle du MIME, plusieurs `VCALENDAR`, `UID` absent, plus de 200 participants : rien
+  n'est rangé.
+* 1 000 messages reçus par courrier, par personne et par jour UTC ; au-delà, ignorés et notés.
+
+### Deux fois le même
+
+L'identifiant de `calendar_message` est l'empreinte BLAKE3 du compte et de l'`email_id` : un événement livré
+deux fois, ou un message que Sieve range dans deux dossiers, ne donne qu'une ligne. Un courrier renvoyé
+donne une ligne nouvelle, que le moteur juge sans effet.
+
+### Restes corrigés
+
+* `fn::calendar_status_open` réserve ce qu'il rend : `due_at` est repoussé (10 s, doublé jusqu'à une heure).
+  Un échec impossible à noter passe derrière les autres au lieu de bloquer la file.
+* Étape de maintenance `settings` : les réglages `calendar_inbox` d'une personne partie sont datés
+  (`departed_at`), puis effacés après le délai, qu'elle ait ou non un agenda ; l'étape `departed` ne s'en
+  occupe plus.
+
+### Fonctions SurrealQL
+
+| Fonction | Module | Rôle |
+| :--- | :--- | :--- |
+| `fn::calendar_mail_receive` | `lyxal_calendar` | Juge un courrier et le met dans la file : `{ outcome }` = `queued`, `duplicate`, `unknown`, `own`, `no_calendar` ou `limit` |
+| `fn::calendar_correspondent_known` (interne) | `lyxal_calendar` | L'adresse est-elle celle d'un correspondant connu |
+| `fn::calendar_retry_delay` (interne) | `lyxal_calendar` | Recul d'un essai, commun à la file et aux échecs à noter |
+| `fn::contacts_known` | `lyxal_contacts` | L'adresse est-elle dans un carnet que la personne voit |
+| `fn::contacts_visible_books`, `fn::contacts_book_words` (internes) | `lyxal_contacts` | Carnets qu'une personne voit, et texte cherché dans l'index : communs avec `fn::contacts_complete` |
+
+Étendues : `fn::calendar_message_claim` (rend `by_mail`), `fn::calendar_schedule_open` (rejuge
+« connu » : l'événement a pu être supprimé entre-temps), `fn::calendar_status_open`, `fn::calendar_message_fail`,
+`fn::calendar_message_settle`, `fn::calendar_purge`. Appelées : `fn::mail_account_get`, `fn::mail_message_get`,
+`fn::mail_mailbox_get`, `fn::mail_content_open`, `fn::auth_members_permitted`.
+
+Champs : `calendar_message.by_mail`, `calendar_message_day.received`, `calendar_inbox.departed_at`. Aucun
+code d'erreur nouveau. Abonnement : `mail.message.received`, hôte `lyxal_groupware`.
+
+`lyxal_calendar` dépend maintenant de `lyxal_contacts` (manifeste seulement ; pas de cycle).
+`lyxal_mail` : une fonction Rust publique, `mime::decode_transfer`, sur le décodeur existant d'IMAP.
+
+### Limites connues
+
+* Un message déplacé avant sa lecture change d'identifiant : il n'agit pas.
+* Une invitation envoyée par un service au nom d'un autre (`From` différent de l'organisateur) n'agit pas.
+* DMARC vérifie un domaine : la partie locale est garantie par ce domaine.
+
+### Fonctions Core et cryptographie
+
+Core : `fn::validation_*`, rien à ajouter. Cryptographie : BLAKE3 et `SealedTexts` existants, aucune
+primitive nouvelle.
+
+### Possibilités SurrealDB évaluées
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Transactions | message rangé et compté ensemble ; objet et remise ensemble (18b1) |
+| Plein texte | utilisé : l'index de complétion des carnets réduit la recherche, l'égalité exacte décide ; un index de plus sur chaque adresse serait écrit à chaque fiche |
+| Index | la file (`state`, `due_at`) sert telle quelle ; (`collection`, `uid`) pour l'`UID` |
+| Événements (`DEFINE EVENT`) | `calendar.schedule.received`, déjà publié à l'application |
+| Permissions, accès | session système de l'hôte seule, au nom de la personne |
+| `LIVE` | non : `lyxal_event` garde un courrier reçu pendant un arrêt du worker |
+| Relations, `CHANGEFEED`, séquences, vues, champs calculés, vecteurs, champs souples | sans objet |
+
+### Preuves
+
+`tests/recus.test.surql`, `tests/it/received.rs` ; `lyxal_contacts` : `tests/completion.test.surql` ;
+`lyxal-groupware`, du message reçu en SMTP jusqu'à l'agenda lu en CalDAV, avec un DNS d'essai qui publie SPF et DMARC (`tests/it/imip_received.rs`) : invitation, mise à jour, annulation,
+réponse, rejeu, puis chaque refus.

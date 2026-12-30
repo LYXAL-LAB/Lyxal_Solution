@@ -123,10 +123,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_message_claim($params: object) {
     LET $lease = rand::string(20);
     LET $until = $now + duration::from_secs($p.lease_seconds);
     RETURN fn::result_ok($due.map(|$one| {
-        LET $row = (UPDATE ONLY $one.id SET lease = $lease, due_at = $until, attempts += 1 RETURN id AS message, tenant, recipient, author, method, sender, content, sealed_key, lease);
+        LET $row = (UPDATE ONLY $one.id SET lease = $lease, due_at = $until, attempts += 1 RETURN id AS message, tenant, recipient, author, by_mail, method, sender, content, sealed_key, lease);
         RETURN IF $row.author IS NONE { $row } ELSE { object::extend($row, { locale: fn::calendar_message_locale($row.author, $row.tenant) }) };
     }));
-} COMMENT "Réserve les messages dus, du plus ancien au plus récent ({ limit (20), lease_seconds (120) }) : [{ message, tenant, recipient, author, locale (courrier : langue de son auteur), method, sender, content, sealed_key, lease }]. Sans conclusion avant la fin du bail, un message est repris. Droit : calendar.worker";
+} COMMENT "Réserve les messages dus, du plus ancien au plus récent ({ limit (20), lease_seconds (120) }) : [{ message, tenant, recipient, author, by_mail, locale (courrier : langue de son auteur), method, sender, content, sealed_key, lease }]. Sans conclusion avant la fin du bail, un message est repris. Droit : calendar.worker";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_schedule_open($params: object) {
     LET $report = fn::validation_fields_execute($params, {
@@ -138,7 +138,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_open($params: object) {
     IF !$report.valid { RETURN fn::error_result("CALENDAR_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
     LET $p = $report.value;
     IF !fn::calendar_can({ action: "worker" }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
-    LET $message = (SELECT tenant, recipient, method FROM ONLY $p.message);
+    LET $message = (SELECT tenant, recipient, method, by_mail, sender FROM ONLY $p.message);
     IF $message == NONE { RETURN fn::error_result("CALENDAR_MESSAGE_NOT_FOUND", $p.language, {}); };
     LET $person = { identity: $message.recipient, tenant: $message.tenant };
     LET $addresses = fn::calendar_addresses($person);
@@ -149,8 +149,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_open($params: object) {
         LET $collection = (SELECT id, timezone FROM ONLY $object.collection);
         RETURN fn::result_ok({ addresses: $addresses, collection: $collection.id, timezone: $collection.timezone, found: object::extend($row, $body) });
     };
-    -- Seule une invitation ouvre un agenda à qui n'en a pas
-    IF $message.method != "REQUEST" { RETURN fn::result_ok({ addresses: $addresses, collection: NONE, timezone: NONE, found: NONE }); };
+    -- Seule une invitation ouvre un agenda à qui n'en a pas ; par courrier, celle d'un correspondant connu :
+    -- la réunion trouvée à la réception a pu être supprimée depuis
+    IF $message.method != "REQUEST" OR ($message.by_mail AND !fn::calendar_correspondent_known($person, $message.sender)) { RETURN fn::result_ok({ addresses: $addresses, collection: NONE, timezone: NONE, found: NONE }); };
     LET $owner = $person.identity;
     LET $tenant = $person.tenant;
     LET $home = fn::calendar_inbox_default($person, $p.component);
@@ -159,7 +160,7 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_open($params: object) {
     LET $created = fn::calendar_collection_insert($person, IF $taken { string::concat("agenda-", rand::string(16)) } ELSE { "agenda" }, "Agenda", {});
     IF $created.code IS NOT NONE { RETURN fn::error_result($created.code, $p.language, {}); };
     RETURN fn::result_ok({ addresses: $addresses, collection: $created.calendar.collection, timezone: NONE, found: NONE });
-} COMMENT "Où appliquer un message chez son destinataire ({ message, uid, component }) : { addresses (les siennes), collection, timezone, found : { object, seq, content, sealed_key } }. found : l'objet de cet UID dans un de ses agendas ; NONE : à créer dans collection, l'agenda de ses invitations (fn::calendar_inbox_default), ouvert au besoin pour une invitation (NONE pour une réponse ou une annulation). Droit : calendar.worker (session système)";
+} COMMENT "Où appliquer un message chez son destinataire ({ message, uid, component }) : { addresses (les siennes), collection, timezone, found : { object, seq, content, sealed_key } }. found : l'objet de cet UID dans un de ses agendas ; NONE : à créer dans collection, l'agenda de ses invitations (fn::calendar_inbox_default), ouvert au besoin pour une invitation (NONE pour une réponse, une annulation, ou l'invitation par courrier d'un inconnu). Droit : calendar.worker (session système)";
 
 DEFINE FUNCTION OVERWRITE fn::calendar_write_check($v: any) -> object {
     RETURN fn::validation_fields_execute($v, {
@@ -208,6 +209,10 @@ DEFINE FUNCTION OVERWRITE fn::calendar_schedule_apply($params: object) {
     RETURN fn::result_ok({ stored: $write IS NOT NONE });
 } COMMENT "Conclut un message réservé ({ message, lease, write }) : l'objet du destinataire et la remise dans la même transaction. write : { collection, seq (numéro lu ; absent : objet nouveau), answers (rien que des réponses d'invités : le Schedule-Tag reste), object, uid, component, size, starts_at, ends_at, recurring, content, sealed_key }, absent si le message ne change rien. CALENDAR_CHANGED : relire et recommencer ; CALENDAR_MESSAGE_NOT_FOUND : bail perdu. Droit : calendar.worker";
 
+DEFINE FUNCTION OVERWRITE fn::calendar_retry_delay($attempts: int) -> duration {
+    RETURN duration::from_secs(math::min([3600, 10 * math::pow(2, math::max([0, math::min([$attempts, 12]) - 1]))]));
+} COMMENT "Interne : attente après $attempts essais : 10 s, 20 s, 40 s… une heure au plus";
+
 DEFINE FUNCTION OVERWRITE fn::calendar_message_fail($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         message: { checks: [|$v: any| fn::validation_record($v, "calendar_message")], required: true },
@@ -222,10 +227,9 @@ DEFINE FUNCTION OVERWRITE fn::calendar_message_fail($params: object) {
     IF !fn::calendar_can({ action: "worker" }) { RETURN fn::error_result("CALENDAR_PERMISSION_DENIED", $p.language, {}); };
     LET $message = (SELECT id, state, lease, attempts, author, object FROM ONLY $p.message);
     IF $message == NONE OR $message.state != "pending" OR $message.lease != $p.lease { RETURN fn::error_result("CALENDAR_MESSAGE_NOT_FOUND", $p.language, {}); };
-    -- 10 s, 20 s, 40 s… une heure au plus ; abandon au douzième essai, six heures environ
+    -- Abandon au douzième essai, six heures environ
     LET $again = $p.retry AND $message.attempts < 12;
-    LET $wait = duration::from_secs(math::min([3600, 10 * math::pow(2, math::min([$message.attempts, 12]) - 1)]));
-    IF $again { UPDATE $message.id SET due_at = time::now() + $wait, lease = NONE, reason = $p.reason; }
+    IF $again { UPDATE $message.id SET due_at = time::now() + fn::calendar_retry_delay($message.attempts), lease = NONE, reason = $p.reason; }
     ELSE { fn::calendar_message_settle($message, $p.status, $p.reason); };
     RETURN fn::result_ok({ retry: $again });
 } COMMENT "Note l'échec d'un message réservé ({ message, lease, reason (code), retry, status (courrier : SCHEDULE-STATUS de l'abandon, 5.1 par défaut) }) : { retry } ; repris avec recul, ou abandonné (fn::calendar_message_settle) si l'échec est définitif ou au douzième essai. Droit : calendar.worker";

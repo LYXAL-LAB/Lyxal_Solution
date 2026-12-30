@@ -4,7 +4,7 @@
 -- MODULE : lyxal_calendar
 -- RÔLE   : Invitations, réponses et annulations à remettre ; boîte d'arrivée
 -- ============================================================================
--- Écrit avec l'événement qui le cause. Pour un collègue (recipient) : appliqué par le worker à son agenda
+-- Écrit avec l'événement qui le cause, ou à la réception d'un courrier (by_mail). Pour un collègue (recipient) : appliqué par le worker à son agenda
 -- (pending → delivered), puis visible dans sa boîte jusqu'à ce que son logiciel l'efface. Pour une personne
 -- d'ailleurs (author, guest) : courrier confié à lyxal_mail (pending → sent) ; un échec (failed) est noté
 -- dans l'événement, puis soldé (refused). L'hôte seul écrit : une session de personne ne peut pas forger une invitation. Pas de relation : l'annulation doit
@@ -28,13 +28,20 @@ DEFINE FIELD OVERWRITE recipient ON TABLE calendar_message
     TYPE option<record<auth_identity>>
     REFERENCE ON DELETE CASCADE
     READONLY
-    COMMENT "Collègue destinataire ; NONE pour un courrier";
+    COMMENT "Personne à qui l'appliquer ; NONE pour un courrier à envoyer";
 
 DEFINE FIELD OVERWRITE author ON TABLE calendar_message
     TYPE option<record<auth_identity>>
     REFERENCE ON DELETE CASCADE
     READONLY
     COMMENT "Courrier : propriétaire de l'agenda, au nom de qui il part";
+
+DEFINE FIELD OVERWRITE by_mail ON TABLE calendar_message
+    TYPE bool
+    DEFAULT false
+    ASSERT !$value OR $this.recipient IS NOT NONE
+    READONLY
+    COMMENT "Reçu par courrier, d'un expéditeur vérifié : n'ajoute un événement que s'il est connu du destinataire";
 
 DEFINE FIELD OVERWRITE object ON TABLE calendar_message
     TYPE option<record<calendar_object>>
@@ -99,12 +106,12 @@ DEFINE FIELD OVERWRITE reason ON TABLE calendar_message
 DEFINE FIELD OVERWRITE attempts ON TABLE calendar_message
     TYPE int
     DEFAULT 0
-    COMMENT "Essais commencés";
+    COMMENT "Essais commencés ; repart de zéro pour un échec à noter";
 
 DEFINE FIELD OVERWRITE due_at ON TABLE calendar_message
     TYPE datetime
     DEFAULT time::now()
-    COMMENT "Prochain essai, ou fin du bail de l'essai en cours";
+    COMMENT "Prochain essai (remise, ou échec à noter), ou fin du bail de l'essai en cours";
 
 DEFINE FIELD OVERWRITE lease ON TABLE calendar_message
     TYPE option<string>
