@@ -211,7 +211,7 @@ fn decode_values(raw: &str, limits: &Limits, caret: Caret) -> Result<Vec<String>
 }
 
 /// Retire les guillemets et décode `^n`, `^'` et `^^` ; un autre `^` reste tel quel.
-fn decode_value(raw: &str, caret: Caret) -> String {
+pub(crate) fn decode_value(raw: &str, caret: Caret) -> String {
     if caret == Caret::Literal {
         return raw.replace('"', "");
     }

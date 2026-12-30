@@ -9,6 +9,7 @@
 
 mod body;
 mod error;
+mod import;
 mod site;
 
 #[cfg(test)]
@@ -28,6 +29,9 @@ use axum::http::{header, HeaderMap, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use body::RequestMemory;
 use error::DavError;
+use import::ImportQueue;
+pub(crate) use import::ImportWorker;
+pub use import::{ImportEnd, ImportOwner, Importer, PendingImport};
 use lyxal_auth::services::AppProtocol;
 use lyxal_dav::webdav::{
     DavBody, DavCall, DavContext, DavEngine, DavFailure, DavHeaders, DavLimits, DavMethod,
@@ -54,6 +58,8 @@ pub struct DavService {
     pub home: XmlName,
     /// Magasin de tout ce qui est sous son segment.
     pub store: OpenStore,
+    /// Import de fichiers.
+    pub import: Option<Arc<dyn Importer>>,
 }
 
 impl DavService {
@@ -95,6 +101,7 @@ pub(crate) struct DavSite {
     /// En-tête `DAV`.
     capabilities: HeaderValue,
     metrics: Arc<WebMetrics>,
+    imports: ImportQueue,
 }
 
 impl DavSite {
@@ -135,6 +142,7 @@ impl DavSite {
             sync_prefix: format!("https://{host}/ns/sync/"),
             capabilities: HeaderValue::from_str(&capabilities).ok()?,
             metrics,
+            imports: ImportQueue::default(),
         })
     }
 
@@ -166,6 +174,9 @@ impl DavSite {
             headers.insert("dav", self.capabilities.clone());
             headers.insert(header::ALLOW, HeaderValue::from_static(METHODS));
             return finish(response, record);
+        }
+        if request.uri().path().starts_with(import::API) {
+            return self.import(request, link, record).await;
         }
         let (session, guard) = match self.door.admit(request.headers(), link).await {
             Ok(admitted) => admitted,

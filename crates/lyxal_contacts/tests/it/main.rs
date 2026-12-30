@@ -4,6 +4,7 @@
 
 mod completion;
 mod dav;
+mod import;
 mod maintenance;
 mod measures;
 mod sharing;

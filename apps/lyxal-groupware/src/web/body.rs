@@ -26,7 +26,7 @@ use tokio::time::Instant;
 /// Morceau d'une réponse, et taille au-delà de laquelle un corps est lu hors de la boucle
 /// asynchrone.
 pub(crate) const CHUNK: usize = 64 * 1024;
-/// Délai de lecture d'un corps entier.
+/// Délai de lecture du corps entier d'une requête ordinaire.
 pub(crate) const BODY_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Corps de requête non lu.
@@ -42,12 +42,13 @@ pub(crate) enum BodyError {
     Timeout,
 }
 
-/// Lit le corps de `request`, `max` octets au plus. `needed` : mémoire que demande un corps de
-/// cette longueur, son traitement compris ; elle est réservée avant la lecture quand la longueur
-/// est annoncée.
+/// Lit le corps de `request`, `max` octets au plus, en moins de `delay`. `needed` : mémoire que
+/// demande un corps de cette longueur, son traitement compris ; elle est réservée avant la
+/// lecture quand la longueur est annoncée.
 pub(crate) async fn receive(
     request: Request,
     max: usize,
+    delay: Duration,
     needed: impl Fn(usize) -> usize,
     reservation: &mut MemoryReservation,
 ) -> Result<Vec<u8>, BodyError> {
@@ -65,10 +66,12 @@ pub(crate) async fn receive(
     }
     let body = request.into_body().into_data_stream();
     let read = read_all(body, announced, max, reservation);
-    let bytes = tokio::time::timeout(BODY_TIMEOUT, read)
+    let bytes = tokio::time::timeout(delay, read)
         .await
         .map_err(|_| BodyError::Timeout)??;
-    if !reservation.reserve_to(needed(bytes.len()) as u64) {
+    // Lu sans longueur annoncée, le corps peut occuper plus de place que sa taille
+    let spare = bytes.capacity() - bytes.len();
+    if !reservation.reserve_to((needed(bytes.len()) + spare) as u64) {
         return Err(BodyError::Memory);
     }
     Ok(bytes)

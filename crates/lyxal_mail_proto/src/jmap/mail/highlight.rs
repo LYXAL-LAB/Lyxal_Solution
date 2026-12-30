@@ -107,17 +107,19 @@ impl Needles {
             if !segment.contains(char::is_alphanumeric) {
                 continue;
             }
-            let mut any = false;
-            for piece in pieces(segment) {
+            let pieces = pieces(segment);
+            // Un mot d'un seul morceau est déjà vu en entier
+            let mut seen = pieces.first() == Some(&(0..segment.len()));
+            for piece in pieces {
                 if segment
                     .get(piece.clone())
                     .is_some_and(|text| self.found(text))
                 {
-                    any = true;
+                    seen = true;
                     push(&mut spans, start + piece.start..start + piece.end);
                 }
             }
-            if !any && self.found(segment) {
+            if !seen && self.found(segment) {
                 push(&mut spans, start..start + segment.len());
             }
         }
@@ -127,7 +129,8 @@ impl Needles {
     /// Texte entier, mots trouvés marqués, coupé à `max` octets ; `None` si aucun n'est trouvé.
     pub fn mark(&self, text: &str, max: usize) -> Option<String> {
         let line = one_line(text);
-        let spans = self.spans(&line, line.len());
+        // Rien n'est montré au-delà de `max`
+        let spans = self.spans(&line, max);
         (!spans.is_empty()).then(|| write(&line, 0, &spans, max))
     }
 

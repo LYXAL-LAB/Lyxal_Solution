@@ -6,12 +6,13 @@
 //!   [`Calendar::source`] ;
 //! * [`Calendar::apply`] change les lignes désignées par des [`crate::text::Edit`] ;
 //! * [`check_resource`] applique les règles d'une ressource CalDAV, [`split_by_uid`] découpe un
-//!   import, [`CalendarProjection`] rend ce que la base doit ranger ;
+//!   agenda lu, [`CalendarFile`] un fichier avant de le lire, [`CalendarProjection`] rend ce que la base doit ranger ;
 //! * [`write_calendar`] n'écrit que ce que le serveur crée lui-même.
 //!
 //! Une règle de récurrence est ici un texte ([`Value::Recur`]) : [`crate::recur`] l'interprète.
 
 mod address;
+mod file;
 mod merge;
 mod model;
 mod names;
@@ -22,6 +23,7 @@ mod split;
 mod value;
 mod write;
 
+pub use file::CalendarFile;
 pub use merge::CalendarMerge;
 pub(crate) use merge::PRODID;
 pub use model::{Calendar, Component, ComponentId, Entry};

@@ -61,6 +61,7 @@ pub(crate) fn configured(name: &str, extra: &str) -> GroupwareConfig {
 fn calendars(store: &Arc<MemoryStore>) -> DavService {
     let store = store.clone();
     DavService {
+        import: None,
         store: Arc::new(move |_, _| store.clone()),
         segment: "calendars",
         permission: "mail.mailbox.access",
@@ -211,6 +212,21 @@ impl Connection {
             body.len()
         );
         self.0.write_all(request.as_bytes()).await.expect("envoi");
+        self.0.flush().await.expect("envoi");
+    }
+
+    /// Annonce un corps de `length` octets sans l'envoyer.
+    pub(crate) async fn announce(
+        &mut self,
+        method: &str,
+        path: &str,
+        headers: &str,
+        length: usize,
+    ) {
+        let head = format!(
+            "{method} {path} HTTP/1.1\r\nHost: {HOST}\r\nContent-Length: {length}\r\n{headers}\r\n"
+        );
+        self.0.write_all(head.as_bytes()).await.expect("envoi");
         self.0.flush().await.expect("envoi");
     }
 
@@ -950,7 +966,15 @@ pub(crate) async fn delivered(
     name: &str,
     dav: &str,
 ) -> (Started, Database, Passwords, SocketAddr) {
-    let database: Database = database(name).await.into();
+    delivered_on(database(name).await.into(), certificates, name, dav).await
+}
+
+pub(crate) async fn delivered_on(
+    database: Database,
+    certificates: &TestCertificates,
+    name: &str,
+    dav: &str,
+) -> (Started, Database, Passwords, SocketAddr) {
     let config = configured(name, &format!("{}{dav}", certificates.tls_section()));
     let sockets = HttpsSockets::bind(&config).unwrap();
     let https = sockets.dav_addrs()[0];
@@ -1295,6 +1319,7 @@ fn discovery_is_published_for_the_services_served() {
     };
     assert_eq!(dav(&on, &[]), None);
     let contacts = DavService {
+        import: None,
         segment: "contacts",
         capabilities: &["addressbook"],
         ..calendars(&store)

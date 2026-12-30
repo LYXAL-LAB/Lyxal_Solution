@@ -5,6 +5,7 @@
 
 mod access;
 mod collection;
+mod import;
 mod object;
 mod schedule;
 mod settings;
@@ -18,6 +19,14 @@ pub use collection::{
     Calendar, CalendarCreateParams, CalendarDeleteParams, CalendarDeleted, CalendarGetParams,
     CalendarHomeParams, CalendarListParams, CalendarPage, CalendarSummary, CalendarTransferParams,
     CalendarTransferred, CalendarUpdateParams, ExpectedEntry, StoredProperty,
+};
+pub use import::{
+    Elsewhere, Import, ImportCounts, ImportGetParams, ImportIssue, ImportOpenParams, ImportOpened,
+    ImportOptions, ImportState, OnDuplicate,
+};
+pub(crate) use import::{
+    ImportAction, ImportItem, ImportPlan, ImportPlanItem, ImportPlanParams, ImportPlanned,
+    ImportProgressParams, ImportPutParams, ImportWritten,
 };
 pub use object::{
     CalendarChange, CalendarChanges, CalendarObject, ChangesParams, ObjectDeleted, ObjectGetParams,

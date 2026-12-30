@@ -154,6 +154,34 @@ impl ContactsStore {
             .await
     }
 
+    /// `fn::contacts_import_open`.
+    pub async fn import_open(&self, params: ImportOpenParams) -> Call<ImportOpened> {
+        self.call_fn_replayed(REPLAY, "contacts_import_open", params)
+            .await
+    }
+
+    /// `fn::contacts_import_plan`.
+    pub(crate) async fn import_plan(&self, params: ImportPlanParams) -> Call<ImportPlan> {
+        self.call_fn("contacts_import_plan", params).await
+    }
+
+    /// `fn::contacts_card_put_many`.
+    pub(crate) async fn card_put_many(&self, params: ImportPutParams) -> Call<ImportWritten> {
+        self.call_fn_replayed(REPLAY, "contacts_card_put_many", params)
+            .await
+    }
+
+    /// `fn::contacts_import_progress`.
+    pub(crate) async fn import_progress(&self, params: ImportProgressParams) -> Call<ImportOpened> {
+        self.call_fn_replayed(REPLAY, "contacts_import_progress", params)
+            .await
+    }
+
+    /// `fn::contacts_import_get`.
+    pub async fn import_get(&self, params: ImportGetParams) -> Call<Import> {
+        self.call_fn("contacts_import_get", params).await
+    }
+
     /// `fn::contacts_purge`.
     pub async fn purge(&self, params: PurgeParams) -> Call<PurgeStep> {
         self.call_fn_replayed(REPLAY, "contacts_purge", params)

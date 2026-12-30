@@ -7,7 +7,7 @@
 
 DEFINE FUNCTION OVERWRITE fn::contacts_purge($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        step: { checks: [|$v: any| fn::validation_enum($v, ["deleting", "tombstones", "departed"], true)], required: true },
+        step: { checks: [|$v: any| fn::validation_enum($v, ["deleting", "tombstones", "departed", "imports"], true)], required: true },
         after: { checks: [|$v: any| fn::validation_record($v, "contacts_book")] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 1000)], default: 500 },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
@@ -34,6 +34,15 @@ DEFINE FUNCTION OVERWRITE fn::contacts_purge($params: object) {
         DELETE $old.id;
         RETURN fn::result_ok({ done: array::len($old), after: NONE, more: array::len($old) = $p.limit });
     };
+    IF $p.step = "imports" {
+        LET $silent_before = time::now() - 2m;
+        LET $lost = (SELECT VALUE id FROM contacts_import WHERE state = "running" AND heartbeat_at < $silent_before LIMIT $p.limit);
+        UPDATE $lost SET state = "interrupted";
+        LET $old_before = time::now() - 30d;
+        LET $old = (SELECT VALUE id FROM contacts_import WHERE created_at < $old_before LIMIT $p.limit);
+        DELETE $old;
+        RETURN fn::result_ok({ done: array::len($lost) + array::len($old), after: NONE, more: array::len($old) = $p.limit OR array::len($lost) = $p.limit });
+    };
     -- Personnes parties : date notée au premier constat, retirée si la personne revient, carnet supprimé après le délai
     LET $page = (SELECT id, tenant, owner, state, departed_at FROM contacts_book WHERE $p.after IS NONE OR id > $p.after ORDER BY id LIMIT $p.limit);
     LET $closed_before = time::now() - duration::from_days($settings.departed_retention_days);
@@ -48,7 +57,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_purge($params: object) {
         RETURN 1;
     });
     RETURN fn::result_ok({ done: math::sum($done), after: array::last($page).id, more: array::len($page) = $p.limit });
-} COMMENT "Une étape de maintenance ({ step, after, limit }) : deleting (contacts d'un carnet supprimé, puis le carnet), tombstones (suppressions plus vieilles que leur conservation ; un jeton plus ancien est ensuite refusé), departed (carnets dont le propriétaire n'est plus dans l'organisation : date notée, puis suppression après le délai ; after : dernier carnet vu). { done, after, more }. Droit : contacts.worker (et auth.organization.manage pour departed)";
+} COMMENT "Une étape de maintenance ({ step, after, limit }) : deleting (contacts d'un carnet supprimé, puis le carnet), tombstones (suppressions plus vieilles que leur conservation ; un jeton plus ancien est ensuite refusé), departed (carnets dont le propriétaire n'est plus dans l'organisation : date notée, puis suppression après le délai ; after : dernier carnet vu), imports (suivis d'import sans signe de vie depuis 2 minutes dits interrompus, suivis de plus de 30 jours effacés). { done, after, more }. Droit : contacts.worker (et auth.organization.manage pour departed)";
 
 DEFINE FUNCTION OVERWRITE fn::contacts_sync_reset($params: object) {
     LET $report = fn::validation_fields_execute($params, {

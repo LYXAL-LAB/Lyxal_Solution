@@ -18,6 +18,7 @@ mod imaptest;
 mod imip;
 mod imip_received;
 mod imip_software;
+mod imports;
 mod jmap;
 mod jmap_search;
 mod limits;

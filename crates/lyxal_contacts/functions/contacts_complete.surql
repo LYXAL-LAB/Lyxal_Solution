@@ -35,9 +35,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_complete($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         search: { checks: [|$v: any| fn::validation_required_string($v, 2, 100)], required: true },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 50)], default: 10 },
-        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
-            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
-        }, "reject")] },
+        person: { checks: [|$v: any| fn::contacts_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };
@@ -72,9 +70,7 @@ DEFINE FUNCTION OVERWRITE fn::contacts_complete($params: object) {
 DEFINE FUNCTION OVERWRITE fn::contacts_known($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         address: { checks: [|$v: any| fn::validation_required_string($v, 3, 1024)], required: true },
-        person: { checks: [|$v: any| fn::validation_fields_execute($v, {
-            identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true }, tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
-        }, "reject")] },
+        person: { checks: [|$v: any| fn::contacts_person_check($v)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::error_result("CONTACTS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field }); };

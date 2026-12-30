@@ -10,6 +10,7 @@
 mod properties;
 
 use crate::{
+    import::new_card,
     models::*,
     text::{datetime, timestamp, CardText},
     ContactsError, ContactsStore,
@@ -28,7 +29,6 @@ use lyxal_dav::{
 use lyxal_secrets::SealedTexts;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, ToSql};
 use properties::Draft;
-use uuid::Uuid;
 
 /// Fiches lus au plus par appel.
 const PAGE: usize = 1_000;
@@ -432,11 +432,7 @@ impl ContactsDav {
         let previous = self.card(book, name, false).await?;
         let card = match previous.and_then(|(_, one)| one.card) {
             Some(previous) => previous.id,
-            None => {
-                // Une lettre d'abord : l'identifiant s'écrit sans guillemets
-                let key = format!("o{}", Uuid::now_v7().simple());
-                ContactsRecordId::new("contacts_card", key)
-            }
+            None => new_card(),
         };
         let organization = &self.person.organization;
         let sealed = self.bodies.seal(organization, &card, &text.text).await;

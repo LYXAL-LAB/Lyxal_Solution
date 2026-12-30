@@ -51,6 +51,13 @@ DEFINE FUNCTION OVERWRITE fn::contacts_settings_effective($params: object) -> ob
     };
 } COMMENT "Interne : limites effectives ({ tenant }) : celle de l'organisation, plafonnée par celle de l'installation (1 Mio par contact, 20 000 contacts par carnet, 50 carnets et 1 Gio par personne sans réglage) ; conservation des suppressions (90 jours) et des carnets d'une personne partie (30 jours), de l'installation seulement ; annuaire de l'organisation (directory), fermé sans réglage";
 
+DEFINE FUNCTION OVERWRITE fn::contacts_person_check($v: any) -> object {
+    RETURN fn::validation_fields_execute($v, {
+        identity: { checks: [|$x: any| fn::validation_record($x, "auth_identity")], required: true },
+        tenant: { checks: [|$x: any| fn::validation_record($x, "auth_organization")], required: true }
+    }, "reject");
+} COMMENT "Interne : contrôle du paramètre person des fonctions appelées par la session de l'hôte ({ identity, tenant })";
+
 DEFINE FUNCTION OVERWRITE fn::contacts_person($params: object) -> option<object> {
     -- Lectures par la session de l'hôte : le droit a été contrôlé avant, au nom de la personne
     IF $params.person IS NOT NONE { RETURN IF fn::auth_session_valid({}).system { $params.person } ELSE { NONE }; };
