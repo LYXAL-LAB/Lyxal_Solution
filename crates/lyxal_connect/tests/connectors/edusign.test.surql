@@ -30,3 +30,9 @@
         AND ($read(200, { NAME: "Centre" })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($read(429, {})).error.details == { status: 429, retry_after: "3" } AND ($read(401, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED";
 };
+
+-- test: school_whoami : requête sans entrée
+-- en tant que: runner
+{
+    RETURN fn::connect_op_edusign_v0_school_whoami_request({ input: {}, language: "fr" }) == { method: "GET", path: ["v3", "school"], headers: { accept: "application/json" }, auth: "default" };
+};

@@ -52,3 +52,26 @@
         AND array::len(($read({ cursor: "2026-10-25 02:50:00" }, NONE, [object::extend($row, { updated_at: "2026-10-25 02:10:00" })], NONE)).data.output.items) = 1
         AND ($read($given, NONE, [{ id: 7 }], NONE)).error.code = "CONNECT_RESPONSE_INVALID";
 };
+
+-- test: action_de_formation_changes : même lecture que les participants, sans tarif ni coordonnée
+-- en tant que: runner
+{
+    LET $given = { cursor: "2026-12-01 09:00:00" };
+    LET $request = fn::connect_op_dendreo_v0_action_de_formation_changes_request({ input: $given, page: NONE, config: {}, account: {}, language: "fr" });
+    LET $row = { id: 3, intitule: "Sécurité", prix: 900, created_at: "2026-12-01 10:00:00", updated_at: "2026-12-01 10:00:00" };
+    LET $asked = { response: { status: 200, headers: {}, body: { data: [$row], links: { next: NULL } } }, input: $given, page: NONE, language: "fr" };
+    LET $read = fn::connect_op_dendreo_v0_action_de_formation_changes_response($asked);
+    RETURN $request.path == ["v2", "actions-de-formation"] AND $request.query == fn::connect_op_dendreo_v0_changes_query({ input: $given })
+        AND fn::connect_op_dendreo_v0_changes_from("2026-01-01 01:30:00") = "2025-12-31 23:30:00"
+        AND $read.data.output.items[0].type = "action_de_formation.created" AND $read.data.output.items[0].data.prix IS NONE
+        AND $read.data == (fn::connect_op_dendreo_v0_changes_read($asked, "action_de_formation")).data;
+};
+
+-- test: erreurs : classées, texte du service jamais recopié
+-- en tant que: runner
+{
+    LET $err = |$status: int| fn::connect_op_dendreo_v0_error({ response: { status: $status, headers: { "retry-after": "2" }, body: { message: "personne@exemple.test" } }, language: "fr" }).error;
+    RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429)).details.retry_after = "2"
+        AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
+};

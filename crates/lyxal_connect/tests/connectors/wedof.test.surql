@@ -57,3 +57,26 @@
         AND ($read($given, { page: 2, top: "2024-03-05T00:00:00Z" }, [])).data.output == { items: [], cursor: "2024-03-05T00:00:00Z" }
         AND ($read($given, NONE, [{ externalId: "D-1" }])).error.code = "CONNECT_RESPONSE_INVALID";
 };
+
+-- test: dossiers de certification : date de changement d'état, même lecture que les dossiers de formation
+-- en tant que: runner
+{
+    LET $given = { cursor: "2026-12-01T09:00:00Z" };
+    LET $folder = { externalId: "CF-1", state: "success", stateLastUpdate: "2026-12-01T10:00:00.000Z", attendee: { lastName: "Exemple" } };
+    LET $asked = { response: { status: 200, headers: {}, body: [$folder] }, input: $given, page: { page: 2, top: "2026-12-01T10:00:00Z" }, language: "fr" };
+    LET $read = fn::connect_op_wedof_v0_certification_folder_changes_response($asked);
+    RETURN (fn::connect_op_wedof_v0_changes_query({ input: $given }, "stateLastUpdate")) == { sort: "stateLastUpdate", order: "desc", limit: "100", page: "1", filterOnStateDate: "stateLastUpdate", since: "2026-12-01T09:00:00Z" }
+        AND $read.data.output.items[0].key = "CF-1|2026-12-01T10:00:00.000Z" AND $read.data.output.items[0].type = "certification_folder.state_changed"
+        AND $read.data.output.items[0].data.attendee IS NONE AND $read.data.next == { page: 3, top: "2026-12-01T10:00:00Z" }
+        AND $read.data == (fn::connect_op_wedof_v0_changes_read($asked, "stateLastUpdate", "certification_folder.state_changed")).data
+        AND (fn::connect_op_wedof_v0_organism_whoami_request({ input: {}, language: "fr" })).path == ["organisms", "me"];
+};
+
+-- test: erreurs : classées, texte du service jamais recopié
+-- en tant que: runner
+{
+    LET $err = |$status: int| fn::connect_op_wedof_v0_error({ response: { status: $status, headers: { "retry-after": "2" }, body: { message: "personne@exemple.test" } }, language: "fr" }).error;
+    RETURN ($err(429)).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(429)).details.retry_after = "2"
+        AND ($err(401)).code = "CONNECT_REMOTE_AUTH_FAILED" AND ($err(503)).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(403)).code = "CONNECT_REMOTE_REJECTED" AND ($err(403)).details == { status: 403 };
+};

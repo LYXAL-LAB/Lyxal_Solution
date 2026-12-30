@@ -63,3 +63,17 @@
         AND ($read({ assignment_ids: [61], cursor: "1700000100" }, [])).data.output == { items: [], cursor: "1700000100" }
         AND ($read({ assignment_ids: [61] }, [{ id: 81 }])).error.code = "CONNECT_RESPONSE_INVALID";
 };
+
+-- test: requête et refus : fonction nommée dans l'adresse, code de Moodle seul gardé
+-- en tant que: runner
+{
+    LET $answer = |$status: int, $body: any| { response: { status: $status, headers: { "retry-after": "2" }, body: $body }, language: "fr" };
+    LET $err = |$status: int, $body: any| (fn::connect_op_moodle_v0_error($answer($status, $body))).error;
+    RETURN (fn::connect_op_moodle_v0_site_whoami_request({ input: {}, language: "fr" })) == fn::connect_op_moodle_v0_call("core_webservice_get_site_info", {})
+        AND (fn::connect_op_moodle_v0_call("f", { a: 1 })).body == { encoder: "form_brackets", value: { a: 1 } }
+        AND fn::connect_op_moodle_v0_refused($answer(200, { errorcode: "accessexception" })) AND fn::connect_op_moodle_v0_refused($answer(500, NONE))
+        AND !fn::connect_op_moodle_v0_refused($answer(200, NULL))
+        AND ($err(200, { errorcode: "invalidtoken" })).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($err(429, {})).code = "CONNECT_REMOTE_RATE_LIMITED" AND ($err(503, {})).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($err(200, { errorcode: "accessexception", message: "personne@exemple.test" })).details == { status: 200, provider_code: "accessexception" };
+};
