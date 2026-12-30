@@ -262,8 +262,6 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   moteur SurrealKV, ou en masquant les fiches avant de les retirer par la maintenance.
 * **Avis d'un envoi JMAP (sous-lot 12f).** L'avis de non-remise arrive dans la boîte de la personne,
   mais `dsnBlobIds` reste vide : rien ne le relie à l'envoi. À décider au 12j selon les logiciels.
-* **`fn::mail_queue_stats`** lit toutes les fiches en attente ; elle peut passer par l'index
-  `due_second`, comme la réservation.
 * **Coût d'un déplacement et d'un effacement (lot 12).** Le socle JMAP ajoute 27 % à un déplacement
   par lot de 100 (13,4 à 17,1 ms par message) et environ un tiers à un effacement, `\Deleted` posé
   compris (10,3 à 13,8 ms) : fil et compteurs y sont tenus fiche par fiche. Même
