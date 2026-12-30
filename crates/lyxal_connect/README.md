@@ -2569,7 +2569,7 @@ Xero vérifie une adresse en envoyant un lot vide signé : Lyxal répond `200` e
 fonction écrite à la main ; signature des alertes de Xero et de MyUnisoft (`tests/it/webhook_forms.rs`) ; compte
 extérieur et en-têtes joints (`tests/it/environments.rs`).
 
-## Décisions prises au lot P4, absentes du plan (à valider par le CTO)
+## Décisions prises au lot P4, absentes du plan (validées par le CTO le 2026-12-30, délégation)
 
 | Sujet | Décision |
 | :--- | :--- |

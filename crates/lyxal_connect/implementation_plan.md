@@ -5318,7 +5318,7 @@ liste blanche. Rust : constantes des paquets et listes d'essais seulement. Erreu
 message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
 Validation CTO : à obtenir pour les décisions ci-dessus.
 
-### 17.48. Lot P4 : Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures (fait) — décisions hors plan à valider par le CTO
+### 17.48. Lot P4 : Chift, Xero, Sage Accounting, Sage Active, MyUnisoft et VosFactures (fait) — décisions hors plan validées par le CTO le 2026-12-30 (délégation)
 
 Ce qui existe est décrit par le `README.md` (« Connecteurs du lot P4 », « Décisions prises au lot P4 »),
 `CONNECTORS.md` (§13, §14) et `ROADMAP.md` (« Compléments du lot P4 »). Aucune table, aucun code d'erreur, aucun
@@ -5332,7 +5332,7 @@ Bilan : `chift` (237 opérations), `xero` (256), `sage_accounting` (286), `sage_
 `vosfactures` (64), un cas enregistré par opération au moins. Catalogue : 154 connecteurs dont 8 d'essai, 23 361
 opérations déclarées.
 
-Décisions hors plan, à valider par le CTO :
+Décisions hors plan, validées par le CTO le 2026-12-30 (délégation) :
 
 1. **Lot d'alertes vide** (seul changement du Rust d'exécution, `src/webhook/mod.rs`) : un lot vide au pointeur
    `items` déclaré, dont la signature est bonne, répond `200` sans rien ranger. Xero contrôle ainsi l'adresse. Un
@@ -5395,7 +5395,7 @@ Xero (lot vide compris) et de MyUnisoft ; compte extérieur de Xero, de Sage Acc
 **Checklist.** Architecture : tout reste dans `lyxal_connect`. SurrealQL : fonctions pures à `COMMENT`, sous la
 liste blanche. Rust : lot vide des alertes, constantes des paquets et listes d'essais. Erreurs : codes existants,
 aucun message du fournisseur recopié. Événements, cryptographie : inchangés. Zéro dette : versions `0.1.0`.
-Validation CTO : à obtenir pour les décisions ci-dessus.
+Validation CTO : obtenue le 2026-12-30 (délégation).
 
 ## Annexe A — Décisions L1 à L32 en vigueur
 
