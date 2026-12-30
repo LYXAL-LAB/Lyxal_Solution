@@ -106,7 +106,7 @@ impl Params {
     }
 
     fn store_rest(self, object: &mut Object) {
-        let rest = jcard::params(self.0.iter());
+        let rest = json::jcal_params(self.0.iter());
         if !rest.is_empty() {
             object.insert("vCardParams".into(), rest.into());
         }

@@ -18,7 +18,7 @@ mod validate;
 mod write;
 
 use crate::{
-    json::{self, check_received, Blobs, ConvertError, JsonLimits, NoBlobs, Object},
+    json::{self, check_received, ConvertError, JsonLimits, Object, ReadOptions, WriteOptions},
     text::Edit,
     vcard::{parse_vcards, Vcard, ANNIVERSARY_LABEL},
     Limits, Parsed,
@@ -28,26 +28,6 @@ use read::{Reading, Role, NAME};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use write::{Plan, Planner};
-
-/// Réglages d'une lecture.
-#[derive(Clone, Copy)]
-pub struct ReadOptions<'a> {
-    /// `uid` d'une carte qui n'en a pas ; `None` pour une valeur tirée du texte.
-    pub fallback_uid: Option<&'a str>,
-    /// Magasin des photos et des clés.
-    pub blobs: &'a dyn Blobs,
-    /// Bornes du JSON.
-    pub limits: &'a JsonLimits,
-}
-
-/// Réglages d'une création.
-#[derive(Clone, Copy)]
-pub struct WriteOptions<'a> {
-    /// Magasin des photos et des clés.
-    pub blobs: &'a dyn Blobs,
-    /// Bornes du JSON.
-    pub limits: &'a JsonLimits,
-}
 
 /// Carte vue en JSContact.
 pub struct CardView<'a> {
@@ -429,23 +409,4 @@ pub fn write_card(wanted: &Object, options: &WriteOptions) -> Result<String, Con
 /// Applique un `PatchObject` à un objet complet : tout ou rien.
 pub fn apply_patch(object: &mut Object, patch: &Object) -> Result<(), ConvertError> {
     json::apply_patch(object, patch, &JsonLimits::default())
-}
-
-impl Default for ReadOptions<'_> {
-    fn default() -> Self {
-        Self {
-            fallback_uid: None,
-            blobs: &NoBlobs,
-            limits: JsonLimits::shared(),
-        }
-    }
-}
-
-impl Default for WriteOptions<'_> {
-    fn default() -> Self {
-        Self {
-            blobs: &NoBlobs,
-            limits: JsonLimits::shared(),
-        }
-    }
 }

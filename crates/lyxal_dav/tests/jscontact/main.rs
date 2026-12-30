@@ -8,8 +8,8 @@ mod random;
 mod rfc9555;
 
 use lyxal_dav::{
-    jscontact::{write_card, CardView, ReadOptions, WriteOptions},
-    json::ConvertError,
+    jscontact::{write_card, CardView},
+    json::{ConvertError, ReadOptions, WriteOptions},
     vcard::{parse_vcards, Vcard},
     Diagnostic, DiagnosticKind, Limits,
 };

@@ -9,12 +9,11 @@ use super::{
     jcard,
     spec::{path_of, Form, Spec, GENDERS, KINDS},
     validate::validate,
-    ReadOptions,
 };
 use crate::{
     json::{
         self, check_rendered, derived_id, derived_uid, escape_token, is_id, ConvertError,
-        JsonLimit, Object,
+        JsonLimit, Object, ReadOptions,
     },
     text::{is_token, Param},
     vcard::{basic_offset, Dialect, Entry, PartialDate, Property, Value, Vcard, VcardVersion},

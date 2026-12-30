@@ -11,10 +11,9 @@ use super::{
     read::{is_derived, is_language, ElementId, Lines, Reading, Role, NAME, SCALARS},
     render::{render, Context, Rendered, Translations},
     spec::{Spec, GENDERS, SPECS},
-    ReadOptions,
 };
 use crate::{
-    json::{self, escape_token, parse_pointer, ConvertError, Object},
+    json::{self, escape_token, parse_pointer, ConvertError, Object, ReadOptions},
     text::{is_token, ContentLine, Edit, Param},
     vcard::{downgrade, Entry, Property, Surroundings, Value, Vcard, VcardVersion},
 };
