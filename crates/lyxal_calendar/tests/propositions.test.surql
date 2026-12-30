@@ -99,10 +99,10 @@ array::len(fn::calendar_inbox_list({}).data.items) == 3;
     LET $seq = (SELECT VALUE seq FROM ONLY calendar_object:chantier);
     LET $ask = { person: fn::essai_person("jean"), object: "calendar_object:chantier", seq: $seq, message: fn::essai_message("jean", "marie", "DECLINECOUNTER"), declined: "marie@lyxal.test" };
     LET $stale = fn::calendar_proposal_send(object::extend($ask, { seq: $seq + 1 })).error.code;
-    LET $before = array::len(fn::essai_open("chantier"));
+    LET $known = array::len(fn::essai_open("chantier"));
     LET $sent = fn::calendar_proposal_send($ask);
     LET $row = (SELECT recipient, sender, state, object FROM ONLY type::record($ask.message.message));
-    RETURN $stale == "CALENDAR_CHANGED" AND $before == 3 AND $sent.data == { queued: true }
+    RETURN $stale == "CALENDAR_CHANGED" AND $known == 3 AND $sent.data == { queued: true }
         AND $row == { recipient: auth_identity:marie, sender: "jean@lyxal.test", state: "pending", object: NONE }
         AND fn::essai_open("chantier") == [["marie@lyxal.test", d"2027-01-17T09:00:00Z"], ["paul@lyxal.test", NONE]]
         AND (SELECT VALUE seq FROM ONLY calendar_object:chantier) == $seq
@@ -148,9 +148,9 @@ array::len(fn::calendar_inbox_list({}).data.items) == 3;
 -- test: nouvelle date : les propositions des invités prévenus sont retirées ; un autre changement les garde
 {
     LET $kept = fn::essai_put("chantier", { scheduling: true });
-    LET $before = array::len(fn::essai_open("chantier"));
+    LET $known = array::len(fn::essai_open("chantier"));
     LET $moved = fn::essai_put("chantier", { scheduling: true, settles: ["paul@lyxal.test"] });
-    RETURN $kept.ok AND $before == 2 AND $moved.ok AND fn::essai_open("chantier") == [["marie@lyxal.test", d"2027-01-17T09:00:00Z"]];
+    RETURN $kept.ok AND $known == 2 AND $moved.ok AND fn::essai_open("chantier") == [["marie@lyxal.test", d"2027-01-17T09:00:00Z"]];
 };
 
 -- test: réunion supprimée : plus aucune
